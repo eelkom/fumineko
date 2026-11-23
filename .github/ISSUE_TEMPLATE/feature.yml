@@ -12,8 +12,15 @@ body:
     id: fr
     attributes:
       label: FR-ID
-      description: requirements.md의 기능 ID. 새 기능이면 new-feature 스킬로 번호를 먼저 받는다.
+      description: requirements.md의 기능 ID. 새 기능이면 issue-to-pr 스킬로 번호를 먼저 받는다.
       placeholder: FR-TIMER-02
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 배경 · 의도
+      description: 왜 만드는가. 어떤 문제나 관찰에서 나왔는가. 1~3문장.
     validations:
       required: true
   - type: textarea

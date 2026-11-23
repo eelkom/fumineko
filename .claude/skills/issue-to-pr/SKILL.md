@@ -1,0 +1,87 @@
+---
+name: issue-to-pr
+description: 저장소 파일을 바꾸는 모든 작업(기능, 버그, 문서, 프로토타입, 규칙·도구)을 이슈에서 PR까지 끌고 간다. 의도를 맞추고, 중복 이슈를 확인하고, 이슈를 열고(기능이면 FR-ID와 requirements.md), origin/main에서 브랜치를 파 커밋하고, 검토한 뒤 묻지 않고 PR을 연다. "기능 추가", "고쳐 줘", "문서 바꿔", "작업 시작", "PR 올려" 같은 요청에 쓴다. 질문에 답하거나 파일을 읽기만 하는 일에는 쓰지 않는다.
+---
+
+# 이슈에서 PR까지
+
+규칙의 원문은 `AGENTS.md`의 "이슈 → 구현 → 클로즈"와 "Git 규칙"이다. 여기에는 순서와 이 저장소만의 판단만 적는다.
+
+## 1. 의도를 맞춘다
+
+이슈를 쓰기 전에 세 가지를 한두 문장씩 정한다. 대화에서 이미 분명하면 묻지 않고 적기만 한다.
+
+- **배경**: 왜 하는가. 어떤 문제나 관찰에서 나왔는가.
+- **바뀌는 것**: 기능이면 사용자가 무엇을 경험하는가(화면 구조·API는 적지 않는다). 그 밖이면 무엇이 어떻게 달라지는가.
+- **하지 말 것**: 이번에 넓히지 않을 범위.
+
+"흔들리지 않는 원칙"(처벌 없음, 기록 보존, 하루 1~2분, 돈으로 허리를 사지 않음)과 부딪히면 멈추고 알린다.
+
+## 2. 이미 있는지 본다
+
+```bash
+gh issue list --state all --search "<핵심어>" --limit 10
+grep -n "<핵심어>" docs/product/requirements.md
+```
+
+열린 이슈가 있으면 거기서 이어 간다. 기존 FR의 동작을 바꾸면 새 번호를 만들지 않고 그 FR-ID를 쓴다.
+
+## 3. 기능이면 FR-ID를 정한다
+
+도메인은 requirements.md 절 제목 끝 괄호다(`## G. 집중 타이머 (TIMER)`). 다음 번호는 그 도메인에서 **쓰인 적 있는 가장 큰 번호 + 1**이다. 지금 문서에 없어도 과거에 쓰였으면 재사용하지 않는다.
+
+```bash
+D=TIMER
+grep -oE "FR-$D-[0-9]+" docs/product/requirements.md | sort -t- -k3 -n | tail -1
+git log -p --all -S "FR-$D-" -- docs/product/requirements.md | grep -oE "FR-$D-[0-9]+" | sort -t- -k3 -n | tail -1
+```
+
+## 4. 이슈를 연다
+
+| 작업 | 양식 | 제목 | 라벨 |
+| --- | --- | --- | --- |
+| 기능 | `.github/ISSUE_TEMPLATE/feature.yml` | `feat(<도메인>): <사용자 관점 한 문장>` | `type:feature` |
+| 버그 | `bug.yml` | `fix(<도메인>): <요약>` | `type:bug` |
+| 문서·도구·프로토타입·잡무 | `task.yml` | `docs·chore·feat(<영역>): <요약>` | `type:docs` 또는 `type:task` |
+
+`gh issue create`는 양식을 쓰지 못하므로 본문을 양식 모양 그대로 쓴다: 양식의 `label`마다 `### <label>` 제목과 값을, 양식 순서대로. 1의 세 가지는 "배경 · 의도", "사용자가 경험하는 것"(또는 "바뀌는 것"), "범위 밖"에 들어간다. 수용 기준은 `AC-1`부터 번호를 붙인다. `area:*` 라벨을 달고, 한쪽 플랫폼만이면 `platform:*`도 단다.
+
+```bash
+gh issue create --title "<제목>" --label <type> --label <area> --body-file <본문 파일>
+```
+
+기능이 크면(화면 상태가 셋 이상이거나 데이터 변경이 있으면) `docs/specs/_template.md`로 스펙을 따로 쓰고 계획을 확인받는다.
+
+**모호성 점검**: 기능 이슈와 다른 세션에 넘길 이슈는, 이슈 본문만 준 서브에이전트 둘에게 구현 계획을 따로 짜게 한다. 두 계획이 갈리는 곳이 이슈가 모호한 곳이니 이슈를 고친다.
+
+## 5. 브랜치와 커밋
+
+```bash
+git fetch origin
+git switch -c <type>/<짧은-영문-이름> origin/main
+```
+
+다른 세션과 클론을 함께 쓰면 워크트리에서 한다(AGENTS.md Git 규칙 2).
+
+- 기능이면 첫 커밋은 requirements.md다. 새 FR은 그 도메인 절의 **끝**에 `### FR-<도메인>-NN  <제목>`, 아직 없는 부분은 문장 끝에 `[구현 필요]`. 숫자는 `packages/domain`, 인터페이스는 `packages/contracts`를 같은 PR에서 고친다.
+- 커밋 제목은 `type(scope): 요약 · #N`, FR이 있으면 본문 끝에 `FR: FR-<도메인>-NN`.
+
+## 6. 검토한다
+
+- 관련 테스트와 검사를 돌리고 결과를 남긴다.
+- 코드가 바뀌었으면 `/code-review`를 `REVIEW.md` 기준으로 돌린다. `막음` 지적은 고친다.
+
+## 7. 묻지 않고 PR을 연다
+
+푸시한 뒤 `.github/pull_request_template.md`를 위에서부터 채워 바로 연다.
+
+- 제목은 `type(scope): 요약`만. 이슈 번호와 FR-ID는 "연결" 칸에.
+- "한눈에" 첫 줄은 바뀌기 전 → 후를 쉬운 말 한 줄로. 근거는 아래 칸에.
+- 이슈를 이 PR로 끝내면 `Closes #N`, 일이 남으면 `Refs #N`.
+
+```bash
+git push -u origin HEAD
+gh pr create --base main --title "<제목>" --body-file <본문 파일>
+```
+
+사용자에게 이슈·PR 링크와 "한눈에" 세 줄을 알린다. 병합은 사용자가 정한다. `Refs`로 남긴 이슈는 마지막 PR 뒤 `close-issue`로 닫는다.
