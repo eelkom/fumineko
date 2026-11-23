@@ -48,11 +48,17 @@ export function createSegment(
   };
 }
 
-/** 처음 열었을 때 받는 선물 마디 */
+/**
+ * 처음 열었을 때 받는 선물 마디. id를 고정해 두 탭이 동시에 처음 열거나 게스트 기록을 계정에 합쳐도
+ * 같은 레코드를 덮어쓸 뿐 선물이 늘지 않는다.
+ */
+export const GIFT_SEGMENT_IDS = ["00000000-0000-4000-8000-00000000a001", "00000000-0000-4000-8000-00000000a002"] as const;
+
 export const createGiftSegments = (deps: DomainDeps): Segment[] =>
-  Array.from({ length: GIFT_SEGMENTS }, () =>
-    createSegment(deps, { source: "gift", pattern: { rarity: "common", patternId: GIFT_PATTERN } }),
-  );
+  GIFT_SEGMENT_IDS.slice(0, GIFT_SEGMENTS).map((id) => ({
+    ...createSegment(deps, { source: "gift", pattern: { rarity: "common", patternId: GIFT_PATTERN } }),
+    id,
+  }));
 
 /**
  * 기록으로 자라는 마디는 하루 하나다. 지운 기록도 그날의 마디를 이미 받았으므로 센다.

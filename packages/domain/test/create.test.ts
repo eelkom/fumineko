@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, segmentSchema, startTimer, timerSessionSchema } from "../src";
+import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, segmentSchema, startTimer, timerSessionSchema } from "../src";
 import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
@@ -14,6 +14,7 @@ describe("AC-2 레코드 만들기", () => {
     const s = createSegment(deps, { source: "daily_entry", refId: e.id, mood: 4 });
     expect(segmentSchema.parse(s)).toMatchObject({ patternId: "knit", rarity: "common", earnedLocalDate: "2026-11-24" });
     expect(createGiftSegments(deps).map((g) => g.patternId)).toEqual(["ribbon", "ribbon"]);
+    expect(createGiftSegments(deps).map((g) => g.id)).toEqual([...GIFT_SEGMENT_IDS]);
   });
 
   it("AC-2 자정 직전 기록은 그날, 자정 뒤 기록은 다음 날이다", () => {
