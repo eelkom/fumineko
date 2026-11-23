@@ -1,6 +1,10 @@
 // 커밋 메시지 규칙. 기준은 AGENTS.md의 Git 규칙이다.
 const TYPES = ["feat", "fix", "docs", "refactor", "style", "test", "chore", "perf", "build", "ci"];
 const TITLE = new RegExp(`^(${TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: \\S.*$`);
+const MAX_TITLE = 72;
+const ID = "N?FR-[A-Z]+-\\d{2,}";
+const ID_IN_TITLE = new RegExp(`\\b${ID}\\b`);
+const FR_TRAILER = new RegExp(`^FR: ${ID}(, ${ID})*$`);
 
 export function checkCommit(message) {
   const lines = message.split(/\r?\n/).filter((line) => !line.startsWith("#"));
@@ -11,10 +15,21 @@ export function checkCommit(message) {
   if (/^(Merge|Revert) /.test(title)) return errors;
 
   if (!TITLE.test(title)) {
-    errors.push(`제목 형식이 맞지 않습니다: "${title}"\n형식: type(scope): 한국어 요약 (type: ${TYPES.join(", ")})`);
+    errors.push(`제목 형식이 맞지 않습니다: "${title}"\n형식: type(scope): 한국어 요약 · #N (type: ${TYPES.join(", ")})`);
   }
   if (/[.。]$/.test(title.trim())) {
     errors.push("제목 끝의 마침표를 지워 주세요.");
+  }
+  if (Array.from(title).length > MAX_TITLE) {
+    errors.push(`제목이 ${MAX_TITLE}자를 넘습니다. 요약을 줄이고 부연은 본문에 적어 주세요.`);
+  }
+  if (ID_IN_TITLE.test(title)) {
+    errors.push("FR·NFR-ID는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: FR: FR-TIMER-02, NFR-TIME-01");
+  }
+  for (const line of lines) {
+    if (/^FR:/.test(line) && !FR_TRAILER.test(line)) {
+      errors.push(`FR 트레일러 형식이 맞지 않습니다: "${line}"\n형식: FR: FR-TIMER-02, NFR-TIME-01`);
+    }
   }
   if (lines.some((line) => /[\u2013\u2014]/u.test(line))) {
     errors.push("em dash 또는 en dash가 있습니다. 가운데점(·), 쉼표, 물결표(~)로 바꿔 주세요.");

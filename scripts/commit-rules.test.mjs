@@ -8,6 +8,19 @@ test("올바른 제목은 통과한다", () => {
   assert.deepEqual(checkCommit("Merge pull request #3 from eelkom/feat/x"), []);
 });
 
+test("FR 트레일러는 본문 마지막 문단에 쓴다", () => {
+  assert.deepEqual(checkCommit("feat(timer): 완료하면 영구 마디를 만든다 · #12\n\n설명\n\nFR: FR-TIMER-02"), []);
+  assert.deepEqual(checkCommit("feat(note): 쪽지를 보여 준다 · #10\n\nFR: FR-NOTE-01, FR-NOTE-02, NFR-TIME-01"), []);
+  assert.equal(checkCommit("feat(note): 쪽지를 보여 준다\n\nFR: FR-NOTE-01 FR-NOTE-02").length, 1);
+  assert.equal(checkCommit("feat(note): 쪽지를 보여 준다\n\nFR: note-01").length, 1);
+});
+
+test("제목의 FR-ID와 긴 제목을 막는다", () => {
+  assert.equal(checkCommit("feat(timer): 완료하면 영구 마디를 만든다 · FR-TIMER-02 · #12").length, 1);
+  assert.equal(checkCommit("fix(time): 자정 판정을 고친다 · NFR-TIME-01").length, 1);
+  assert.equal(checkCommit(`feat(note): ${"가".repeat(70)}`).length, 1);
+});
+
 test("형식·마침표·대시·AI 공동 작성자를 막는다", () => {
   assert.equal(checkCommit("타이머 고침").length, 1);
   assert.equal(checkCommit("feat(timer): 고친다.").length, 1);

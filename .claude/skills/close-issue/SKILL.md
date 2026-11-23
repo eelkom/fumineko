@@ -27,7 +27,7 @@ gh pr list --state all --search "#N" --json number,title,state --limit 20
 | requirements.md가 최종 동작과 일치 | 이슈의 FR 절을 읽고 동작과 맞는지, 끝난 부분에 `[구현 필요]`가 남지 않았는지 |
 | 인터페이스가 바뀌었다면 contracts 일치 | 서버·앱 PR이 API·상품을 바꿨으면 `packages/contracts`에 같은 변경이 있는지 |
 | 영향받는 앱 전부 통과 | CI 결과. 플랫폼 기능은 iOS·Android 둘 다 확인 기록이 있는지 |
-| 커밋이 FR-ID와 이슈를 참조 | `git log --first-parent origin/main --grep "#N"` |
+| 커밋이 이슈와 FR-ID를 참조 | 이슈: `git log --first-parent origin/main --grep "#N"`. FR: `git log origin/main --grep "^FR:.*FR-<도메인>-NN"` |
 
 FR과 무관한 버그·잡무 이슈는 첫째·둘째 줄을 "해당 없음"으로 적는다.
 
