@@ -44,7 +44,7 @@ git log -p --all -S "FR-$D-" -- docs/product/requirements.md | grep -oE "FR-$D-[
 | 버그 | `bug.yml` | `fix(<도메인>): <요약>` | `type:bug` |
 | 문서·도구·프로토타입·잡무 | `task.yml` | `docs·chore·feat(<영역>): <요약>` | `type:docs` 또는 `type:task` |
 
-`gh issue create`는 양식을 쓰지 못하므로 본문을 양식 모양 그대로 쓴다: 양식의 `label`마다 `### <label>` 제목과 값을, 양식 순서대로. 1의 세 가지는 "배경 · 의도", "사용자가 경험하는 것"(또는 "바뀌는 것"), "범위 밖"에 들어간다. 수용 기준은 `AC-1`부터 번호를 붙인다. `area:*` 라벨을 달고, 한쪽 플랫폼만이면 `platform:*`도 단다.
+`gh issue create`는 양식을 쓰지 못하므로 본문을 양식 모양 그대로 쓴다: 양식의 `label`마다 `### <label>` 제목과 값을, 양식 순서대로. 양식의 구분선(`---` 마크다운 칸) 자리에는 본문에도 `---` 줄을 넣는다. 웹 양식은 구분선을 본문에 남기지 않으므로 손으로 쓸 때만 생긴다. 1의 세 가지는 "배경 · 의도", "사용자가 경험하는 것"(또는 "바뀌는 것"), "범위 밖"에 들어간다. 수용 기준은 `AC-1`부터 번호를 붙인다. `area:*` 라벨을 달고, 한쪽 플랫폼만이면 `platform:*`도 단다.
 
 ```bash
 gh issue create --title "<제목>" --label <type> --label <area> --body-file <본문 파일>

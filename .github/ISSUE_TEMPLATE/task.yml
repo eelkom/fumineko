@@ -22,6 +22,9 @@ body:
       description: 무엇이 어떻게 달라지는가. 바뀌기 전 → 후로 쓴다.
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: "---"
   - type: textarea
     id: acceptance
     attributes:
@@ -41,6 +44,9 @@ body:
     attributes:
       label: 관련 FR · NFR
       description: 없으면 "해당 없음".
+  - type: markdown
+    attributes:
+      value: "---"
   - type: checkboxes
     id: area
     attributes:

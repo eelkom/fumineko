@@ -31,6 +31,9 @@ body:
       placeholder: 집중 타이머를 끝까지 채우면 임시 허리가 사라지면서 영구 마디가 하나 생긴다.
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: "---"
   - type: textarea
     id: acceptance
     attributes:
@@ -54,6 +57,9 @@ body:
     attributes:
       label: 범위 밖
       description: 이번에 하지 않는 것. 에이전트가 범위를 넓히지 않게 한다.
+  - type: markdown
+    attributes:
+      value: "---"
   - type: checkboxes
     id: area
     attributes:
