@@ -317,6 +317,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .surf .head{animation:none;transform:rotate(-6deg);transition:transform .5s ease}
 .look .ear{animation:flop .25s ease-in-out 2 alternate}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
+.pf-surf{margin-left:auto;align-self:center;border:1px solid var(--ink);background:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.pf-surf:active{transform:scale(.96)}
+.pf-surf:disabled{opacity:.4;cursor:default}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .pf-txt span{font-size:13px;color:var(--ink-3)}
 .streak-hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--ink);padding:18px}
@@ -495,7 +498,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
+    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span><button type="button" class="pf-surf" id="pfSurfBtn">파도 타기</button></div></div>
     <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
@@ -1685,18 +1688,22 @@ function pfSurf(ms) {
   pfRaf = requestAnimationFrame(frame);
 }
 let pfTimer = 0;
-function pfCycle() {
+/* Runs the loop from phase `start`. The surf button starts at the wave; with reduced motion only that one
+   user-asked phase plays and the dog then stands still. */
+function pfCycle(start = 0) {
   clearTimeout(pfTimer);
-  const pf = $('pfDog');
-  if (reduceMotion) return;
+  const pf = $('pfDog'), btn = $('pfSurfBtn');
+  if (reduceMotion && !start) return;
   const phases = [['walk', 4800], ['surf', 5000], ['stretch', 2200], ['look', 1600]];
-  let i = 0;
+  let i = start;
   const next = () => {
-    if ($('panelLog').hidden || document.hidden) { pfTimer = setTimeout(next, 800); return; }
     pf.classList.remove('walk', 'surf', 'stretch', 'look');
+    btn.disabled = false;
+    if (reduceMotion && i > start) return;
+    if ($('panelLog').hidden || document.hidden) { pfTimer = setTimeout(next, 800); return; }
     const [cls, ms] = phases[i++ % phases.length];
     pf.classList.add(cls);
-    if (cls === 'surf') pfSurf(ms);
+    if (cls === 'surf') { pfSurf(ms); btn.disabled = true; }
     pfTimer = setTimeout(next, ms);
   };
   next();
@@ -1800,6 +1807,7 @@ mountAll();
 scheduleIdle();
 if (!profile) showOnboard(1);
 pfCycle();
+$('pfSurfBtn').onclick = () => pfCycle(1);
 </script>
 
 </body></html>
