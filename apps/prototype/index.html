@@ -499,7 +499,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
       <span class="count" id="count">0/80</span>
     </div>
     <div class="prompts" id="prompts"></div>
-    <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 · +5cm</button>
+    <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 +5cm</button>
     <button type="button" class="link" id="btnCancelEdit" hidden>고치지 않고 돌아가기</button>
     <p class="msg" id="dailyMsg"></p>
     </div>
@@ -1203,7 +1203,7 @@ function renderDaily() {
   if (!selectedMood) $('prompts').innerHTML = '';
   else if (!$('prompts').innerHTML) renderPrompts();
   $('coach').hidden = !!te || editing || !!selectedMood || coachSeen();
-  btn.textContent = editing ? '고친 기록 저장' : '허리 늘리기 · +5cm';
+  btn.textContent = editing ? '고친 기록 저장' : '허리 늘리기 +5cm';
   btn.disabled = !selectedMood;
   $('moods').classList.toggle('picked', !!selectedMood);
   msg.textContent = '';
