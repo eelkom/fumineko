@@ -262,7 +262,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report-actions button{border-radius:0;font-weight:600}
 .report-actions button:first-child{background:var(--ink);color:#fff}
 .top-actions{display:flex;gap:6px}
-.tabs{grid-template-columns:repeat(3,1fr);margin-top:10px}
+/* Bottom navigation, as in the app: fixed to the screen, aligned with the 420px column. */
+.tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,420px);margin:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);border-bottom:0;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink-3);box-shadow:none}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-selected="true"]{color:var(--ink);box-shadow:none}
+.app{padding-bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+.toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
+#panelDaily,#panelFocus,#panelLog{margin-top:8px}
 .detail:empty{display:none}
 .stats-below{margin-top:28px;border-top:1px solid var(--line)}
 .ghost,.breeds .chip,.prompt{min-height:44px}
@@ -364,9 +371,9 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </section>
 
   <div class="tabs" role="tablist">
-    <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button">오늘 기록</button>
-    <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button">집중 타이머</button>
-    <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button">모아보기</button>
+    <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z M14 7l3 3"/></svg>오늘 기록</button>
+    <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5 M10 3.5h4"/></svg>집중 타이머</button>
+    <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg>모아보기</button>
   </div>
 
   <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
@@ -1080,6 +1087,8 @@ const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabFocus', 'panelFocu
 function selectTab(which) {
   Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
   if (which === 'log') renderLog();
+  const top = $(TABS[which][1]).getBoundingClientRect().top;
+  if (top > innerHeight * .6) window.scrollBy({ top: top - 90, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 $('tabDaily').addEventListener('click', () => selectTab('daily'));
 $('tabFocus').addEventListener('click', () => selectTab('focus'));
