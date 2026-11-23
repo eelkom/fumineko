@@ -280,6 +280,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
 .recall-t{font-size:14px;color:var(--ink)}
 .log{list-style:none;margin:0;padding:0}
+.streak-hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--ink);padding:18px}
+.sh-k{font-family:var(--f-latin);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.sh-n{font-family:var(--f-latin);font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em}
+.sh-n small{font-size:20px;margin-left:4px;font-family:var(--f-body)}
+.sh-sub{font-size:13px;color:var(--ink-2)}
+.sh-guard{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:none;border-radius:0;font-size:12px;color:var(--ink-2)}
+.streak-goal{display:flex;flex-direction:column;gap:8px}
 .cap .len{font-size:inherit;font-weight:600;letter-spacing:inherit;font-family:inherit}
 .cap #capGoal{color:var(--ink-2)}
 .cap-bar{margin:8px 20px 0;height:2px}
@@ -327,6 +334,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .done-next{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
 .link{border:0;background:none;padding:0 4px;min-height:44px;font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
 #btnMore,#btnCancelEdit{align-self:center}
+.link.back{align-self:flex-start;margin:-10px 0 -12px -4px;text-decoration:none}
 h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3)}
 .settings{border-top:0;margin:0;padding:0}
 .on-my #days,.on-my #stageWrap{display:none}
@@ -407,8 +415,8 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <div class="tabs" role="tablist">
-    <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z M14 7l3 3"/></svg>오늘 기록</button>
-    <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5 M10 3.5h4"/></svg>집중 타이머</button>
+    <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z M14 7l3 3"/></svg>오늘</button>
+    <button role="tab" id="tabStreak" aria-selected="false" aria-controls="panelStreak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16 M9 3v4 M15 3v4 M9 14.5l2 2 4-4"/></svg>스트릭</button>
     <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.9 4-5.8 7.5-5.8s6.3 1.9 7.5 5.8"/></svg>마이페이지</button>
   </div>
 
@@ -435,8 +443,9 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     <div id="recall"></div>
   </section>
 
-  <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="pick"><h3 class="sub">캐릭터</h3><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
+  <section class="card" id="panelStreak" role="tabpanel" aria-labelledby="tabStreak" hidden>
+    <div class="streak-hero" id="streakHero"></div>
+    <div class="streak-goal" id="streakGoal"></div>
     <h3 class="sub">리포트</h3>
     <div class="rswitch" id="rswitch" role="tablist" aria-label="리포트">
       <button type="button" role="tab" data-v="week" aria-selected="true">WEEKLY</button>
@@ -444,6 +453,10 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     </div>
     <div class="rview" id="rview"></div>
     <button type="button" class="ghost r-share" id="rShare">공유하기 (시연)</button>
+  </section>
+
+  <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
+    <div class="pick"><h3 class="sub">캐릭터</h3><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
     <h3 class="sub">기록</h3>
     <ol class="log" id="log"></ol>
     <h3 class="sub">설정</h3>
@@ -461,7 +474,8 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     </div>
   </section>
 
-  <section class="card" id="panelFocus" role="tabpanel" aria-labelledby="tabFocus" hidden>
+  <section class="card" id="panelFocus" aria-label="집중 타이머" hidden>
+    <button type="button" class="link back" id="focusBack">← 오늘 기록으로</button>
     <h2>집중하는 동안 허리가 늘어나요</h2>
     <div class="presets" id="presets"></div>
     <label class="switch"><input type="checkbox" id="fast">10배속 (녹화용)</label>
@@ -1165,7 +1179,7 @@ const GUARD_DEMO = 2;
 $('guardN').textContent = GUARD_DEMO;
 $('btnGuard').setAttribute('aria-label', `허리 보호대 ${GUARD_DEMO}개`);
 $('btnGuard').addEventListener('click', () => toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`));
-$('weekSum').addEventListener('click', () => { if (rView !== 'week') $('rswitch').querySelector('[data-v="week"]').click(); selectTab('log'); });
+$('weekSum').addEventListener('click', () => { if (rView !== 'week') { rView = 'week'; $('rswitch').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x.dataset.v === 'week'))); } selectTab('streak'); });
 $('btnCancelEdit').addEventListener('click', () => { editing = false; resetForm(); renderDaily(); });
 $('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
 function resetForm() {
@@ -1260,19 +1274,24 @@ $('btnFocus').addEventListener('click', () => run ? abandonFocus() : startFocus(
 $('fast').addEventListener('change', e => { state.settings.fast10x = e.target.checked; saveState(state); });
 
 /* ---- tabs ---- */
-const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabFocus', 'panelFocus'], log: ['tabLog', 'panelLog'] };
+const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabDaily', 'panelFocus'], streak: ['tabStreak', 'panelStreak'], log: ['tabLog', 'panelLog'] };
 function selectTab(which) {
-  Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
-  document.body.classList.toggle('on-my', which === 'log');
-  if (which === 'log') { renderLog(); window.scrollTo(0, 0); return; }
-  placeSay();
+  // the focus timer is a booster reached from today's record, so the 오늘 tab stays lit for it
+  const tabOf = which === 'focus' ? 'daily' : which;
+  Object.entries(TABS).forEach(([k, [t, p]]) => { $(p).hidden = k !== which; if (k !== 'focus') $(t).setAttribute('aria-selected', String(k === tabOf)); });
+  const sub = which === 'log' || which === 'streak';
+  document.body.classList.toggle('on-my', sub);
   if (which === 'log') renderLog();
+  if (which === 'streak') renderStreak();
+  if (sub) { window.scrollTo(0, 0); return; }
+  placeSay();
   const panel = $(TABS[which][1]);
   const top = panel.getBoundingClientRect().top, head = document.querySelector('.top').getBoundingClientRect().bottom;
   if (top > innerHeight * .6) window.scrollTo({ top: scrollY + top - head - 12, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 $('tabDaily').addEventListener('click', () => selectTab('daily'));
-$('tabFocus').addEventListener('click', () => selectTab('focus'));
+$('tabStreak').addEventListener('click', () => selectTab('streak'));
+$('focusBack').addEventListener('click', () => { if (!run) selectTab('daily'); else toast('집중이 끝나면 돌아갈 수 있어요'); });
 $('tabLog').addEventListener('click', () => selectTab('log'));
 
 /* ---- overlays ---- */
@@ -1535,9 +1554,19 @@ $('recall').addEventListener('click', ev => { const b = ev.target.closest('.reca
 
 /* ---- log: every record, newest first ---- */
 let rView = 'week';
-function renderLog() {
+function renderStreak() {
+  const st = computeStreak(state.entries, today()), cm = lengthCm(state.segments), mp = milestoneProgress(cm);
+  $('streakHero').innerHTML = `<span class="sh-k">STREAK</span><b class="sh-n">${st.current}<small>일</small></b>
+    <span class="sh-sub">${st.current ? `${st.current}일째 이어서 기록하고 있어요` : '오늘 기록하면 1일째가 돼요'} · 최장 ${st.longest}일</span>
+    <button type="button" class="sh-guard" id="shGuard"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 이어져요</button>`;
+  $('streakGoal').innerHTML = mp.next
+    ? `<div class="goal-row"><span>다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})</span><strong>${formatLength(mp.remainingCm)} 남음</strong></div><div class="bar"><i style="width:${(mp.ratio * 100).toFixed(1)}%"></i></div>`
+    : '<div class="goal-row"><span>모든 목표를 이뤘어요</span></div>';
   if (rView === 'week') renderWeekly($('rview')); else renderMonthly($('rview'));
   $('rShare').textContent = rView === 'week' ? '리포트 공유하기 (시연)' : '월페이퍼로 저장 (시연)';
+}
+$('streakHero').addEventListener('click', ev => { if (ev.target.closest('#shGuard')) toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`); });
+function renderLog() {
   const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
     : '<li class="log-empty">아직 기록이 없어요. 오늘의 컬러를 골라 첫 마디를 늘려 봐요</li>';
@@ -1547,7 +1576,7 @@ $('rswitch').addEventListener('click', ev => {
   const b = ev.target.closest('button[data-v]'); if (!b || b.dataset.v === rView) return;
   rView = b.dataset.v;
   $('rswitch').querySelectorAll('button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-  renderLog();
+  renderStreak();
 });
 $('rShare').addEventListener('click', () => toast(rView === 'week' ? '시연용 화면이에요. 실제 공유는 앱에서 지원할 예정이에요' : '시연용 화면이에요. 실제 저장은 앱에서 지원할 예정이에요'));
 
@@ -1561,7 +1590,7 @@ document.addEventListener('click', ev => {
   charId = b.dataset.char; C = CHARS[charId].c;
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
-  if (!$('panelLog').hidden) renderLog(); // the report and wallpaper draw the character too
+  if (!$('panelStreak').hidden) renderStreak(); // the report and wallpaper draw the character too
   if (!$('onboard').hidden) $('onboard').querySelectorAll('.ob-dog').forEach(d => { d.innerHTML = obDog(); d.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', 'var(--gift)')); });
 });
 
