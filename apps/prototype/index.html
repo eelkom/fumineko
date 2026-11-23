@@ -852,6 +852,18 @@ function setDogMood(cls, ms) {
   clearTimeout(moodTimer);
   moodTimer = setTimeout(() => dog.classList.remove(cls), ms);
 }
+/* Idle greeting: every so often the character plays the same little hello as when it is picked
+   (squinting smile, head tilt, ear flop, quick wag). Skipped while busy, hidden or with reduced motion. */
+let idleTimer = 0;
+function scheduleIdle() {
+  clearTimeout(idleTimer);
+  if (reduceMotion) return;
+  idleTimer = setTimeout(() => {
+    const busy = run || document.hidden || dog.classList.contains('happy') || dog.classList.contains('sad') || document.querySelector('.scrim');
+    if (!busy) setDogMood('happy', 1100);
+    scheduleIdle();
+  }, 8000 + Math.random() * 6000);
+}
 function headPoint() {
   const f = dog.querySelector('.d-fill .head').getBoundingClientRect();
   return { x: f.left + f.width * 0.7, y: f.top };
@@ -1406,6 +1418,7 @@ function mountAll() {
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
 }
 mountAll();
+scheduleIdle();
 </script>
 
 </body></html>
