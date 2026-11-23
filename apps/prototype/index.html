@@ -285,7 +285,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-in{flex:none;transform-origin:center}
 .pf-in svg{display:block;overflow:visible}
 /* My page: the dog walks in place by default. The buttons stop it gently (legs settle), play one move, then walk again. */
-.pf-dog .leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .6s ease-in-out}
+.leg{transform-box:fill-box;transform-origin:50% 6%}
+.pf-dog .leg{transition:transform .6s ease-in-out}
+/* Home: when a link is added the dog takes two steps forward, starting and ending on planted legs. */
+.strut .leg-a{animation:strut .7s ease-in-out 2}
+.strut .leg-b{animation:strut .7s ease-in-out 2 reverse}
+@keyframes strut{0%,100%{transform:rotate(0)}25%{transform:rotate(16deg)}75%{transform:rotate(-16deg)}}
 .walk .leg-a{animation:step 1.2s ease-in-out infinite}
 .walk .leg-b{animation:step 1.2s ease-in-out infinite;animation-delay:-.6s}
 @keyframes step{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
@@ -1189,6 +1194,7 @@ function grow(seg) {
   appendSegment(seg);
   renderStats(true);
   setDogMood('happy', 1300);
+  if (!reduceMotion) { dog.classList.remove('strut'); void dog.offsetWidth; dog.classList.add('strut'); setTimeout(() => dog.classList.remove('strut'), 1450); }
   const crossed = milestonesCrossed(beforeCm, lengthCm(state.segments));
   setTimeout(() => {
     const h = headPoint(); burst(h.x, h.y, seg.source === 'focus_timer' ? '뿅!' : '+5cm');
