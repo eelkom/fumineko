@@ -1,6 +1,6 @@
 # 0005. 선택형 로그인과 동기화는 Supabase로 시작하고, 어댑터 뒤에 두어 나중에 직접 만든 서버로 옮긴다
 
-- 상태: Accepted (2026-11-24)
+- 상태: Accepted (2026-11-24). 로그인 안내 방향과 App Store 4.8 서술은 [ADR 0006](0006-web-app-state-and-parity.md)이 보완
 - 관련: [ADR 0001](0001-monorepo-and-ssot.md), [ADR 0002](0002-mobile-expo-react-native.md), [ADR 0003](0003-web-nextjs-static.md), [ADR 0004](0004-web-app-nextjs-first.md), `docs/tech/architecture.md`, `docs/ops/accounts-and-secrets.md`
 
 ## 맥락

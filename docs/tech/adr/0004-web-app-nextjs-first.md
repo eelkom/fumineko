@@ -1,6 +1,6 @@
 # 0004. 웹에서도 앱 기능을 체험하게 하고, 그 화면은 Next.js 안에 React로 웹부터 만든다
 
-- 상태: Accepted (2026-11-24)
+- 상태: Accepted (2026-11-24). "코드를 나누는 원칙"은 [ADR 0006](0006-web-app-state-and-parity.md)이 대체
 - 관련: [ADR 0001](0001-monorepo-and-ssot.md), [ADR 0002](0002-mobile-expo-react-native.md), [ADR 0003](0003-web-nextjs-static.md)(이 결정이 대체), [ADR 0005](0005-auth-sync-supabase-first.md)(로그인·동기화), `docs/tech/architecture.md`
 
 ## 맥락

@@ -1,7 +1,7 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화)에 있다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화), [ADR 0006](adr/0006-web-app-state-and-parity.md)(웹 앱 상태, 웹·앱을 같게 하는 기준)에 있다. 웹 앱 작업 범위와 순서는 [스펙 001](../specs/001-web-app/spec.md).
 
 ## 구성
 
@@ -15,10 +15,11 @@
 | `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
-| `packages/contracts` | 서버 API 스키마, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 서버·결제 작업 때 |
+| `packages/dachs-geometry` | 닥스 그림 계산(마디 배치, 물결, 앞구르기, 걷기)과 모션 상수. 순수 함수. 웹 DOM SVG와 모바일이 함께 쓴다 | 앱에 포함 | 웹 앱 작업 때 |
+| `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화·서버·결제 작업 때 |
 | `packages/i18n` | ko·en·ja 문구 | 앱에 포함 | 첫 화면 작업 때 |
-| `packages/tokens` | 디자인 토큰(W3C DTCG JSON) | 앱에 포함 | 첫 화면 작업 때 |
-| `packages/analytics` | 분석 이벤트 타입(`EventMap`) | 앱에 포함 | 분석 작업 때 |
+| `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인 | 앱에 포함 | 첫 화면 작업 때 |
+| `packages/analytics` | 분석 이벤트 타입(`EventMap`). 웹 앱 활성화 퍼널 | 앱에 포함 | 웹 앱 공개 때 |
 | `packages/config` | 공용 tsconfig·ESLint | 개발용 | 앱 생성 때 |
 | `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |
 
@@ -60,7 +61,8 @@ flowchart LR
 - 앱은 패키지를 가져다 쓴다. 패키지는 앱을 가져오지 않는다. 앱끼리도 서로 가져오지 않는다.
 - `packages/domain`은 `zod` 말고는 의존하지 않는다. React Native·DOM·Node API를 쓰지 않는다.
 - 결제 SDK는 `apps/mobile/src/billing/` 안에서만 import한다.
-- 이 규칙은 ESLint `no-restricted-imports`와 의존성 검사(dependency-cruiser)로 CI에서 막는다.
+- `packages/dachs-geometry`도 의존성이 없는 순수 TypeScript다.
+- 이 규칙은 ESLint 경계 규칙(`no-restricted-imports` 등) 하나로 에디터와 CI에서 막는다.
 
 ## 안정성 장치
 
@@ -81,10 +83,12 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 
 | 층 | 도구 | 대상 |
 | --- | --- | --- |
-| 도메인 단위·속성 | Vitest, fast-check | `packages/domain`, `packages/contracts` |
+| 도메인 단위·속성 | Vitest, fast-check | `packages/domain`, `packages/dachs-geometry`, `packages/contracts` |
+| 웹 스토어·통합 | Vitest, Testing Library, user-event | 스토어 액션, 기록·타이머·놀이 같은 화면 흐름 |
+| 웹 컴포넌트 카탈로그 | Storybook(Vitest 애드온, a11y 애드온) | 닥스 컴포넌트부터. 시각 회귀는 화면이 안정된 뒤 |
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
 | 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
-| 웹 E2E | Playwright | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름 |
+| 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름, 두 탭 동시 기록 |
 | 네이티브 | XCTest, JUnit | 위젯 타임라인, 닥스 가드 모듈 |
 
 ## 개발 자동화
@@ -103,6 +107,8 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
 | E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
+| 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`)을 `/code-review`와 함께 프론트엔드 PR에서 실행 | 웹 앱 생성 |
+| 분석·오류 수집 | PostHog, Sentry. 에러에 앱 버전, 커밋, 기기, 시간대를 남긴다 | 웹 앱 공개 |
 | React·Next.js 에이전트 스킬 | Vercel의 `vercel-react-best-practices`, `next-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣는다. 코드 나누는 원칙은 ADR 0004가 우선 | 웹 앱 생성 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
