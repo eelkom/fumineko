@@ -709,8 +709,7 @@ function dogMarkup(segs, map, interactive) {
   const fx = `transform="translate(${REAR_W + len} 0)"`, tube = `y="${BODY_Y}" height="${BODY_H}" rx="8" width="0"`;
   return `<svg width="${W}" height="${DOG_H}" viewBox="0 0 ${W} ${DOG_H}">
   <g class="d-beads">${segs.map((sg, i) => beadMarkup(sg, i, map)).join('')}</g>
-  <defs><filter id="rough" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></defs>
-  <g class="d-ol" filter="url(#rough)">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
+  <g class="d-ol">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
   <g class="d-fill">${rearG(false)}
     <g class="d-segs">${segRects(segs.length, false)}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
     <g class="d-seams">${segSeams(segs.length)}</g>
