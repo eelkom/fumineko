@@ -314,6 +314,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bend .tail{animation:wagfast .2s ease-in-out infinite alternate}
 .bend .head{animation:none;transform:rotate(-6deg);transition:transform .5s ease}
 .roll .tongue{opacity:1}
+.roll .head{transform:rotate(16deg)}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
 .pf-acts{display:flex;gap:8px}
 .pf-act{border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
@@ -1668,7 +1669,7 @@ function renderProfile() {
 /* The waist as one curve over u in [0,1] (tail end to chest end). Both moves keep the ends where they are,
    flat and level, so the waist meets the rear and the chest without a kink and the legs stay planted.
    surf: one crest travels the waist; the sin^2 envelope pins the ends.
-   roll: a roller-coaster loop (a prolate cycloid) rides from tail to head; the turning angle eases 0 -> 2pi
+   roll: a forward roll. A loop (a prolate cycloid) starts behind the chest and rolls back to the rump; the turning angle eases 0 -> 2pi
    across a window, so outside it the waist lies flat. Size eases in and out of the move. */
 let pfRaf = 0;
 function pfBend(kind, ms) {
@@ -1695,7 +1696,7 @@ function pfBend(kind, ms) {
     if (t > ms || !pf.classList.contains('bend')) return done();
     const f = Math.min(1, t / 600, (ms - t) / 600);
     amp = (kind === 'surf' ? A : R) * f;
-    mid = u0 + (u1 - u0) * ease(clamp(t / ms));
+    mid = u1 - (u1 - u0) * ease(clamp(t / ms));
     waves.forEach(w => w.setAttribute('d', line(0, 1, t)));
     if (kind === 'roll') {
       const top = line(mid, mid + wu / 2, t);
