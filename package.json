@@ -4,6 +4,11 @@
   "packageManager": "pnpm@9.15.0",
   "scripts": {
     "prepare": "git config core.hooksPath .githooks",
+    "typecheck": "turbo run typecheck",
+    "test": "turbo run test",
     "check:commit-rules": "node --test scripts/commit-rules.test.mjs"
+  },
+  "devDependencies": {
+    "turbo": "^2.11.13"
   }
 }

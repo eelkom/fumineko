@@ -1,0 +1,30 @@
+/** 마디 하나의 길이(cm). 허리 길이는 마디 수 × 이 값으로만 파생한다. */
+export const SEGMENT_CM = 5;
+export const NOTE_MAX = 80;
+export const GIFT_SEGMENTS = 2;
+
+/** 이름은 화면 문구라 `packages/i18n`이 id로 찾는다. */
+export const MILESTONES = [
+  { id: "sausage", cm: 15 },
+  { id: "baguette", cm: 65 },
+  { id: "sofa", cm: 200 },
+  { id: "car", cm: 450 },
+  { id: "bus", cm: 1200 },
+  { id: "whale", cm: 2500 },
+] as const;
+export type Milestone = (typeof MILESTONES)[number];
+
+export const MOODS = [1, 2, 3, 4, 5] as const;
+export type Mood = (typeof MOODS)[number];
+
+/** 그날 기분이 마디 무늬를 정한다. 집중 마디는 따로 지그재그다. */
+export const MOOD_PATTERNS = { 1: "wave", 2: "dots", 3: "stripe", 4: "knit", 5: "hearts" } as const;
+export const FOCUS_PATTERN = "zigzag";
+export const GIFT_PATTERN = "ribbon";
+export const EPIC_PATTERNS = ["galaxy", "rainbow", "gold"] as const;
+
+export const REWARD_ODDS = { epic: 0.05, rare: 0.17, friendVisit: 0.12 } as const;
+
+/** 25분 집중이면 임시 마디 5개. 짧은 집중도 눈에 보이도록 최소 2개. */
+export const FOCUS_SEC_PER_TEMP_SEGMENT = 300;
+export const FOCUS_MIN_TEMP_SEGMENTS = 2;
