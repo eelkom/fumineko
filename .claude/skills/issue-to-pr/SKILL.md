@@ -69,6 +69,12 @@ git switch -c <type>/<짧은-영문-이름> origin/main
 ## 6. 검토한다
 
 - 관련 테스트와 검사를 돌리고 결과를 남긴다.
+- 커밋 단위를 확인한다(`AGENTS.md` Git 규칙 8). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 그다음 모든 커밋이 혼자 통과하는지 돌린다.
+  ```bash
+  git rebase --autosquash origin/main
+  git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main
+  git log --format=%s origin/main..HEAD | grep -E "^(fixup|amend)!" && echo "fixup 커밋이 남았다"
+  ```
 - 코드가 바뀌었으면 PR을 열기 전에 `/code-review`를 돌린다. 문서만 바뀌었으면 생략한다.
   - 수준: 보통은 `medium`. 기록 저장·마이그레이션·날짜·결제·개인 정보(`REVIEW.md` 1~5번)를 건드리면 `high`.
   - 리뷰어에게는 대화 맥락을 주지 않는다. 이슈 번호, `REVIEW.md`, diff만 준다. 작성자의 가정을 공유하지 않아야 같은 실수를 놓치지 않고, 이슈만으로 판단이 안 되면 이슈가 부실하다는 신호다.
