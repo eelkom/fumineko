@@ -283,9 +283,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cap .len{font-size:inherit;font-weight:600;letter-spacing:inherit;font-family:inherit}
 .cap #capGoal{color:var(--ink-2)}
 .cap-bar{margin:8px 20px 0;height:2px}
-.swap{position:absolute;left:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;padding:0}
-.swap[aria-expanded="true"]{background:var(--ink);color:#fff}
-.main-breeds{margin:12px 20px 0}
 .onboard{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto}
 .onboard[hidden]{display:none}
 .ob{width:min(100%,420px);min-height:100%;display:flex;flex-direction:column;gap:18px;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
@@ -316,7 +313,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .coach[hidden]{display:none}
 @keyframes coach{50%{transform:translateY(-3px)}}
 .guard{display:inline-flex;align-items:center;gap:3px;margin:-14px 0 -14px 8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font:inherit;letter-spacing:inherit;vertical-align:middle}
-.main-breeds[hidden]{display:none}
 .entry-form{display:flex;flex-direction:column;gap:16px}
 #panelDaily{padding-top:14px;margin-top:0}
 .entry-form[hidden]{display:none}
@@ -404,10 +400,9 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
-    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="say" id="say"></button><button type="button" class="swap" id="btnSwap" aria-expanded="false" aria-controls="mainBreeds" aria-label="캐릭터 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3.5-3.5 M18 16H6l3.5 3.5"/></svg></button></div></div>
+    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="say" id="say"></button></div></div>
     <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span><button type="button" class="guard" id="btnGuard" aria-label="허리 보호대"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="guardN">2</span></button></span><span id="capGoal"></span></div>
     <div class="bar cap-bar"><i id="goalBar"></i></div>
-    <div class="breeds main-breeds" id="mainBreeds" role="radiogroup" aria-label="캐릭터" hidden></div>
     <div class="detail" id="detail"></div>
   </section>
 
@@ -1058,26 +1053,31 @@ function placeSay() {
     const cv = $('canvas').getBoundingClientRect(), h = head.getBoundingClientRect();
     const svgTop = dog.firstElementChild.getBoundingClientRect().top;
     const bodyTop = svgTop + BODY_Y - 4 - cv.top;                        // outline of the back, in canvas px
-    const tail = dog.querySelector('.d-fill .tail').getBoundingClientRect();
-    const leftEdge = Math.max(cv.left + 64, tail.right > cv.left ? tail.right + 6 : cv.left);
+    const leftEdge = cv.left + 10; // the tail is kept clear vertically by the floor check below
     const leftRoom = h.left - leftEdge - 8, rightRoom = cv.right - h.right - 10;
-    const side = leftRoom >= 130 ? 'left' : rightRoom >= 130 ? 'right' : '';
-    if (!side || h.right < cv.left || h.left > cv.right) { el.style.visibility = 'hidden'; return; }
-    el.classList.toggle('flip', side === 'right');
-    el.style.maxWidth = Math.min(210, (side === 'left' ? leftRoom : rightRoom) - 6) + 'px';
-    const w = el.offsetWidth, ht = el.offsetHeight;
-    const x = side === 'left' ? h.left - cv.left - 8 - w : h.right - cv.left + 8;
-    // sit above whatever part of the body is right under the bubble (back, neck, scarf, tail)
-    let floor = bodyTop;
-    dog.querySelectorAll('.d-fill .d-front > path, .d-fill .d-rear > path, .d-fill .d-scarf').forEach(p => {
-      const b = p.getBoundingClientRect();
-      if (b.width && b.right > cv.left + x && b.left < cv.left + x + w) floor = Math.min(floor, b.top - cv.top);
-    });
-    const y = floor - ht - 8;
-    if (y < 4) { el.style.visibility = 'hidden'; return; }
-    el.style.left = x.toFixed(0) + 'px';
-    el.style.top = y.toFixed(0) + 'px';
-    el.style.visibility = 'visible';
+    if (h.right < cv.left || h.left > cv.right) { el.style.visibility = 'hidden'; return; }
+    const parts = [...dog.querySelectorAll('.d-fill .d-front > path, .d-fill .d-rear > path, .d-fill .d-scarf, .d-fill .d-segs rect')].map(p => p.getBoundingClientRect()).filter(b => b.width);
+    // try the sky left of the head (over the tail if it is low), then between tail and head, then right of the head;
+    // the bubble always sits above whatever body part is under it
+    const tail = dog.querySelector('.d-fill .tail').getBoundingClientRect();
+    const midRoom = h.left - Math.max(leftEdge, tail.right + 6) - 8;
+    for (const side of ['left', 'mid', 'right']) {
+      const room = side === 'left' ? leftRoom : side === 'mid' ? midRoom : rightRoom;
+      if (room < 130) continue;
+      el.classList.toggle('flip', side === 'right');
+      el.style.maxWidth = Math.min(210, room - 6) + 'px';
+      const w = el.offsetWidth, ht = el.offsetHeight;
+      const x = side === 'right' ? h.right - cv.left + 8 : h.left - cv.left - 8 - w;
+      let floor = bodyTop;
+      parts.forEach(b => { if (b.right > cv.left + x && b.left < cv.left + x + w) floor = Math.min(floor, b.top - cv.top); });
+      const y = floor - ht - 8;
+      if (y < 4) continue;
+      el.style.left = x.toFixed(0) + 'px';
+      el.style.top = y.toFixed(0) + 'px';
+      el.style.visibility = 'visible';
+      return;
+    }
+    el.style.visibility = 'hidden';
   });
 }
 stage.addEventListener('scroll', placeSay, { passive: true });
@@ -1166,10 +1166,6 @@ $('guardN').textContent = GUARD_DEMO;
 $('btnGuard').setAttribute('aria-label', `허리 보호대 ${GUARD_DEMO}개`);
 $('btnGuard').addEventListener('click', () => toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`));
 $('weekSum').addEventListener('click', () => { if (rView !== 'week') $('rswitch').querySelector('[data-v="week"]').click(); selectTab('log'); });
-$('btnSwap').addEventListener('click', () => {
-  const open = $('mainBreeds').hidden;
-  $('mainBreeds').hidden = !open; $('btnSwap').setAttribute('aria-expanded', String(open));
-});
 $('btnCancelEdit').addEventListener('click', () => { editing = false; resetForm(); renderDaily(); });
 $('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
 function resetForm() {
