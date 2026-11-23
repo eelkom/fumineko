@@ -625,7 +625,7 @@ function createInitialState({ withSamples, now, rng }) {
       const e = createEntry({ mood, note, now: d, rng }); e.isSample = true;
       state.entries.push(e);
       state.segments.push(createSegment(state.segments, { source: 'daily_entry', now: d, rng, refId: e.id,
-        pattern: { rarity: patternId === 'hearts' ? 'rare' : 'common', patternId } }));
+        pattern: { rarity: 'common', patternId } }));
     });
   }
   return state;
@@ -760,6 +760,10 @@ function starPath(cx, cy, r) {
   for (let k = 0; k < 10; k++) { const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? r * .45 : r; d += (k ? 'L' : 'M') + (cx + rr * Math.cos(a)).toFixed(1) + ' ' + (cy + rr * Math.sin(a)).toFixed(1); }
   return d + 'Z';
 }
+/* A recorded or focus link is a piece of that day's fabric: its colour as the ground, the pattern in white.
+   Gift links keep the coat with a beige pattern. */
+const linkGround = (sg, map) => sg.source === 'gift' ? C.base : segColor(sg, map);
+const linkInk = (sg, map) => sg.source === 'gift' ? segColor(sg, map) : '#fff';
 function patMarkup(seg, c) {
   const Y = BODY_Y, cy = Y + 13, line = `stroke="${c}" stroke-width="1.9" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const edge = seg.rarity === 'rare' ? `<rect x="1.5" y="${Y + 1.5}" width="37" height="23" rx="7" fill="none" stroke="#F5C842" stroke-width="2.2"/>` : '';
@@ -789,9 +793,9 @@ function dogMarkup(segs, map, interactive) {
   return `<svg width="${W}" height="${DOG_H}" viewBox="0 0 ${W} ${DOG_H}">
   <g class="d-ol">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
   <g class="d-fill">${rearG(false)}
-    <g class="d-segs">${segRects(segs.length, false)}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
+    <g class="d-segs">${segRects(segs.length, false, segs.map(sg => linkGround(sg, map)))}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
     <g class="d-seams">${segSeams(segs.length)}</g>
-    <g class="d-pats">${segs.map((sg, i) => `<g data-k="${i}" transform="translate(${REAR_W + i * SEGW} 0)">${patMarkup(sg, segColor(sg, map))}</g>`).join('')}</g>
+    <g class="d-pats">${segs.map((sg, i) => `<g data-k="${i}" transform="translate(${REAR_W + i * SEGW} 0)">${patMarkup(sg, linkInk(sg, map))}</g>`).join('')}</g>
     <g class="d-front-wrap" ${fx}>${frontG(false)}${SCARF}</g>
   </g>
   <rect class="d-sel" y="${BODY_Y + 2}" height="${BODY_H - 4}" width="${SEGW - 4}" rx="7" fill="#fff" opacity="0" style="pointer-events:none"/>
@@ -800,9 +804,9 @@ function dogMarkup(segs, map, interactive) {
 }
 /* Body = one rounded "link" per segment. Neighbours overlap 4px, so their rounded corners leave a small notch
    (the visible gap between segments); a faint seam line marks each joint. */
-function segRects(n, ol) {
+function segRects(n, ol, fills) {
   let h = '';
-  for (let i = 0; i < n; i++) h += `<rect data-k="${i}" y="${BODY_Y}" height="${BODY_H}" rx="8" x="${REAR_W + i * SEGW - 2}" width="${SEGW + 4}" ${ol ? S(true) : `fill="${C.base}"`}/>`;
+  for (let i = 0; i < n; i++) h += `<rect data-k="${i}" y="${BODY_Y}" height="${BODY_H}" rx="8" x="${REAR_W + i * SEGW - 2}" width="${SEGW + 4}" ${ol ? S(true) : `fill="${fills ? fills[i] : C.base}"`}/>`;
   return h;
 }
 function segSeams(n) {
@@ -831,9 +835,9 @@ function paintMarks() {
   svg.querySelector('.d-hits').innerHTML = state.segments.map((sg, i) => `<rect class="hit" data-id="${sg.id}" x="${REAR_W + i * SEGW}" y="40" width="${SEGW}" height="${DOG_H - 40}" fill="transparent" tabindex="0" role="button" aria-label="${i + 1}번째 마디"/>`).join('');
   const n = state.segments.length;
   svg.querySelector('.d-segs-ol').innerHTML = segRects(n, true);
-  svg.querySelector('.d-segs').innerHTML = segRects(n, false);
+  svg.querySelector('.d-segs').innerHTML = segRects(n, false, state.segments.map(sg => linkGround(sg, map)));
   svg.querySelector('.d-seams').innerHTML = segSeams(n);
-  svg.querySelector('.d-pats').innerHTML = state.segments.map((sg, i) => `<g data-k="${i}">${patMarkup(sg, segColor(sg, map))}</g>`).join('');
+  svg.querySelector('.d-pats').innerHTML = state.segments.map((sg, i) => `<g data-k="${i}">${patMarkup(sg, linkInk(sg, map))}</g>`).join('');
   svg.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
   const i = state.segments.findIndex(sg => sg.id === selectedSegId), sel = svg.querySelector('.d-sel');
   if (i >= 0) { sel.setAttribute('x', REAR_W + i * SEGW + 2); sel.setAttribute('opacity', '.28'); } else sel.setAttribute('opacity', '0');
