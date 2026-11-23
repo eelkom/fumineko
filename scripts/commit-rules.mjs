@@ -5,6 +5,7 @@ const MAX_TITLE = 72;
 const ID = "N?FR-[A-Z]+-\\d{2,}";
 const ID_IN_TITLE = new RegExp(`\\b${ID}\\b`);
 const FR_TRAILER = new RegExp(`^FR: ${ID}(, ${ID})*$`);
+const REFS_TRAILER = /^Refs: #\d+(, #\d+)*$/;
 
 export function checkCommit(message) {
   const lines = message.split(/\r?\n/).filter((line) => !line.startsWith("#"));
@@ -15,7 +16,7 @@ export function checkCommit(message) {
   if (/^(Merge|Revert) /.test(title)) return errors;
 
   if (!TITLE.test(title)) {
-    errors.push(`제목 형식이 맞지 않습니다: "${title}"\n형식: type(scope): 한국어 요약 · #N (type: ${TYPES.join(", ")})`);
+    errors.push(`제목 형식이 맞지 않습니다: "${title}"\n형식: type(scope): 한국어 요약 (type: ${TYPES.join(", ")})`);
   }
   if (/[.。]$/.test(title.trim())) {
     errors.push("제목 끝의 마침표를 지워 주세요.");
@@ -26,7 +27,13 @@ export function checkCommit(message) {
   if (ID_IN_TITLE.test(title)) {
     errors.push("FR·NFR-ID는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: FR: FR-TIMER-02, NFR-TIME-01");
   }
+  if (/(^|\s)#\d+\b/.test(title)) {
+    errors.push("이슈 번호는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: Refs: #12");
+  }
   for (const line of lines) {
+    if (/^Refs\b/.test(line) && !REFS_TRAILER.test(line)) {
+      errors.push(`Refs 트레일러 형식이 맞지 않습니다: "${line}"\n형식: Refs: #12, #15`);
+    }
     if (/^FR:/.test(line) && !FR_TRAILER.test(line)) {
       errors.push(`FR 트레일러 형식이 맞지 않습니다: "${line}"\n형식: FR: FR-TIMER-02, NFR-TIME-01`);
     }
