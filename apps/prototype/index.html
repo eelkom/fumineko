@@ -181,7 +181,7 @@ button{cursor:pointer}
 
 /* ---- Editorial override: fashion-app grammar. Hairlines instead of fills, square corners,
    spaced Latin labels, the dog shown full-bleed like a product photo, mood as colour swatches. ---- */
-:root{--ink:#111111;--ink-2:#555555;--ink-3:#9A9A9A;--line:#E6E6E6;--fill:#F5F5F5;--fill-2:#E9E9E9;--accent:#111111;
+:root{--ink:#111111;--ink-2:#555555;--ink-3:#767676;--line:#E6E6E6;--fill:#F5F5F5;--fill-2:#E9E9E9;--accent:#111111;
   --f-latin:"Inter Tight","Noto Sans KR",system-ui,sans-serif}
 [hidden]{display:none!important}
 body{letter-spacing:0}
@@ -262,7 +262,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report-actions button{border-radius:0;font-weight:600}
 .report-actions button:first-child{background:var(--ink);color:#fff}
 .top-actions{display:flex;gap:6px}
-.tabs{grid-template-columns:repeat(3,1fr)}
+.tabs{grid-template-columns:repeat(3,1fr);margin-top:10px}
+.detail:empty{display:none}
+.stats-below{margin-top:28px;border-top:1px solid var(--line)}
+.ghost,.breeds .chip,.prompt,.mtabs button{min-height:44px}
+.prompt{padding:0 12px}
+.prompt.more{min-width:44px}
 
 /* ---- diary-app patterns under trial: mood faces, prompts, recall, year pixels, log ---- */
 .mood i svg{display:block;width:100%;height:100%}
@@ -355,16 +360,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="detail" id="detail"></div>
   </section>
 
-  <section class="stats" aria-live="polite">
-    <div class="stat"><span class="len-label">허리 길이</span><b class="len" id="len">10cm</b><span class="len-sub" id="lenSub">마디 2개</span></div>
-    <div class="stat"><span class="len-label">연속 기록</span><b class="big" id="streak">0일</b><span class="len-sub" id="longest">최장 0일</span></div>
-  </section>
-
-  <section class="goal">
-    <div class="goal-row"><span id="goalName">다음 목표</span><strong id="goalLeft"></strong></div>
-    <div class="bar"><i id="goalBar"></i></div>
-  </section>
-
   <div class="tabs" role="tablist">
     <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button">오늘 기록</button>
     <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button">집중 타이머</button>
@@ -372,7 +367,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   </div>
 
   <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
-    <div id="recall"></div>
     <h2>오늘의 컬러</h2>
     <div class="moods" id="moods"></div>
     <div class="note-wrap">
@@ -383,6 +377,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 · +5cm</button>
     <p class="msg" id="dailyMsg"></p>
     <div id="slipBox"></div>
+    <div id="recall"></div>
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
@@ -397,6 +392,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <div class="clock" id="clock">00:30</div>
     <div class="clock-sub" id="clockSub">끝까지 하면 영구 마디 +1</div>
     <button class="primary" id="btnFocus" type="button">집중 시작</button>
+  </section>
+
+  <section class="stats stats-below" aria-live="polite">
+    <div class="stat"><span class="len-label">허리 길이</span><b class="len" id="len">10cm</b><span class="len-sub" id="lenSub">마디 2개</span></div>
+    <div class="stat"><span class="len-label">연속 기록</span><b class="big" id="streak">0일</b><span class="len-sub" id="longest">최장 0일</span></div>
+  </section>
+
+  <section class="goal">
+    <div class="goal-row"><span id="goalName">다음 목표</span><strong id="goalLeft"></strong></div>
+    <div class="bar"><i id="goalBar"></i></div>
   </section>
 
   <footer class="foot">
@@ -868,7 +873,7 @@ function renderDetail() {
   const box = $('detail');
   const seg = state.segments.find(s => s.id === selectedSegId);
   if (dog.firstElementChild) paintMarks();
-  if (!seg) { box.innerHTML = `<span class="txt">마디를 누르면 그날의 기록이 보여요</span>`; box.style.removeProperty('--m'); renderDays(); return; }
+  if (!seg) { box.innerHTML = ''; box.style.removeProperty('--m'); renderDays(); return; }
   const map = entryMap(), e = map[seg.refId];
   const rar = seg.rarity === 'common' ? `<span class="badge">${PATTERN_NAMES[seg.patternId]}</span>` : `<span class="badge ${seg.rarity}">${seg.rarity === 'epic' ? '에픽' : '레어'} · ${PATTERN_NAMES[seg.patternId]}</span>`;
   let title, body;
@@ -929,7 +934,8 @@ function renderDaily() {
   const btn = $('btnGrow'), msg = $('dailyMsg');
   renderRecall();
   if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; $('prompts').innerHTML = ''; return; }
-  if (!$('prompts').innerHTML) renderPrompts();
+  if (!selectedMood) $('prompts').innerHTML = '';
+  else if (!$('prompts').innerHTML) renderPrompts();
   btn.textContent = '허리 늘리기 · +5cm';
   btn.disabled = !selectedMood;
   $('moods').classList.toggle('picked', !!selectedMood);
@@ -971,6 +977,7 @@ $('moods').addEventListener('click', ev => {
   selectedMood = Number(b.dataset.mood);
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   renderDaily();
+  $('btnGrow').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
 });
 $('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
 $('btnGrow').addEventListener('click', () => {
