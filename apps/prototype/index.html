@@ -619,7 +619,7 @@ const CHARS = {
     name: '닥스훈트',
     c: { base: '#C97A45', far: '#A9622F', leg: '#C97A45', dark: '#7E3F1E', light: '#E6AA78' },
     tail: 'M21 64 C12 60 8 50 10 40 C11 35.5 16 36.5 15.5 41 C14.5 49 18 56 25 60 Z',
-    head: ol => `<g transform="translate(-8 2)"><circle ${S(ol, C.base)} cx="62" cy="36" r="20"/>${ol ? '' : `<g transform="translate(67 0) scale(.9 1) translate(-62 0)"><ellipse fill="${C.light}" cx="62" cy="46" rx="10" ry="7"/>${F.blush(48, 76, 44)}${F.tongue(47)}${F.mouth(47)}<ellipse fill="${OL}" cx="62" cy="42.5" rx="3.8" ry="2.8"/>${F.eyes(55, 69, 35)}</g>`}<g><g class="ear"><path ${F.earFill(ol)} d="M48 19 C41.5 19.5 38 26 37.5 35 C37 44 38.5 51.5 42 52.5 C45.5 53.5 48 49.5 48.5 44 C49 37 49.5 29 52 23 Z"/><path ${F.earFill(ol)} d="M77.5 18.5 C83.5 19 87.5 25.5 88 34.5 C88.5 43.5 87 51 83.5 52 C80 53 78.5 49 78.3 43.5 C78 36 78 28.5 75.5 22.5 Z"/></g></g></g>`,
+    head: ol => `<circle ${S(ol, C.base)} cx="56" cy="40" r="20"/><ellipse ${S(ol, C.base)} cx="77" cy="47" rx="15" ry="9.5"/>${ol ? '' : `<ellipse fill="${C.light}" cx="79" cy="50" rx="11" ry="5.6"/><ellipse fill="#F49E9E" opacity=".6" cx="68" cy="49" rx="4" ry="2.4"/><path class="tongue" fill="#E9716E" stroke="${OL}" stroke-width="1.3" d="M80 56.5 Q80.5 62 84 61.6 Q87 61.2 86.6 56 Z"/><path d="M73 52 q.8 1.8 2.6 2 Q81 59 88 54.2" stroke="${OL}" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/><ellipse fill="${OL}" cx="90.5" cy="44.5" rx="4.2" ry="3.4"/><g class="eye"><circle fill="${OL}" cx="65.5" cy="39" r="2.9"/></g>`}<g class="ear"><path ${F.earFill(ol)} d="M47 25 C39 27 36 38 37 50 C38 62 43 68 49.5 66 C55 64 55.5 54 54.5 44 C54 35.5 53 29 47 25 Z"/></g>`,
   },
   corgi: {
     name: '웰시코기',
@@ -1140,7 +1140,8 @@ const SLEEP_EYES = `<svg width="16" height="7" viewBox="0 0 16 7" aria-hidden="t
 const M_PARTS = {
   dachs: {
     tail: '<path d="M19 15 C11 14 6 9 4 2" fill="none" stroke="#3A1D0E" stroke-width="2.4" stroke-linecap="round"/>',
-    face: c => `<circle cx="15" cy="17" r="12.5" fill="${c.base}" stroke="${MO}" stroke-width="1.8"/><g transform="translate(17.5 0) scale(.9 1) translate(-15 0)"><ellipse cx="15" cy="23" rx="6" ry="4" fill="${c.light}"/>${MF.blush(8, 22, 21.5)}${MF.mouth(24.5)}<ellipse cx="15" cy="20.5" rx="2.3" ry="1.7" fill="${MO}"/>${MF.eyes(11, 19, 15.5)}<path d="M8 7 C4.5 7.5 3 11 3 15.5 C3 20 3.8 24 5.8 24.8 C7.8 25.5 8.8 23 8.8 20 C8.8 16 9 12.5 10.5 9.5 Z M22 7 C25.5 7.5 27.5 11 27.5 15.5 C27.5 20 26.7 24 24.7 24.8 C22.7 25.5 21.7 23 21.7 20 C21.7 16 21.5 12.5 20 9.5 Z" fill="${c.dark}" stroke="${MO}" stroke-width="1.5" stroke-linejoin="round"/></g>`,
+    sil: 'M0 13 C6 13 10 4 20 3 C30 2 38 8 41 15 C44 21 44 27 38 29 L30 30 C24 31 20 36 17 45 L0 45',
+    face: c => `<ellipse cx="36.5" cy="22.5" rx="6.5" ry="3.8" fill="${c.light}"/><ellipse cx="29.5" cy="21" rx="2.6" ry="1.6" fill="#F49E9E" opacity=".6"/><path d="M32 23.5 q.5 1 1.5 1.2 Q36.5 27.6 40.5 24.8" stroke="${MO}" stroke-width="1.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 6 C10 9 8 19 11 27 C13 31 18 30 19 25 C20 18 20 10 16 6Z" fill="${c.dark}" stroke="${MO}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="28" cy="13" r="1.9" fill="${MO}"/><circle cx="41.5" cy="18" r="2.4" fill="${MO}"/>`,
   },
   corgi: {
     tail: '<path d="M19 14 C16 13 14 11 14 8" fill="none" stroke="#3A1D0E" stroke-width="2.6" stroke-linecap="round"/>',
@@ -1164,11 +1165,14 @@ const MF = {
 };
 function mTail() { return `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true">${M_PARTS[charId].tail}</svg>`; }
 function mHead() {
-  const c = CHARS[charId].c;
+  const c = CHARS[charId].c, p = M_PARTS[charId];
+  if (p.sil) return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+  <path d="${p.sil}" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>${p.face(c)}
+  <path d="M2.5 14.5 V43.5" stroke="#8FB59A" stroke-width="4"/></svg>`;
   return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
   <path d="M0 15 L5 15 C11 15 14 22 14 31 C14 40 11 47 5 47 L0 47" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>
   <path d="M2.5 16.5 V45.5" stroke="#8FB59A" stroke-width="4"/>
-  <g transform="translate(-1 2) scale(1.15)">${M_PARTS[charId].face(c)}</g></svg>`;
+  <g transform="translate(-1 2) scale(1.15)">${p.face(c)}</g></svg>`;
 }
 function moodByDate() {
   const m = {};
