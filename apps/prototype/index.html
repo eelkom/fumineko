@@ -446,8 +446,6 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelStreak" role="tabpanel" aria-labelledby="tabStreak" hidden>
-    <div class="streak-hero" id="streakHero"></div>
-    <div class="streak-goal" id="streakGoal"></div>
     <h3 class="sub">리포트</h3>
     <div class="rswitch" id="rswitch" role="tablist" aria-label="리포트">
       <button type="button" role="tab" data-v="week" aria-selected="true">WEEKLY</button>
@@ -455,6 +453,9 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     </div>
     <div class="rview" id="rview"></div>
     <button type="button" class="ghost r-share" id="rShare">공유하기 (시연)</button>
+    <h3 class="sub">연속 기록</h3>
+    <div class="streak-hero" id="streakHero"></div>
+    <div class="streak-goal" id="streakGoal"></div>
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
@@ -1460,7 +1461,7 @@ function mHead() {
   return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
   <path d="M0 15 L5 15 C11 15 14 22 14 31 C14 40 11 47 5 47 L0 47" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>
   <path d="M2.5 16.5 V45.5" stroke="#8FB59A" stroke-width="4"/>
-  <g transform="translate(-1 2) scale(1.15)">${p.face(c)}</g></svg>`;
+  <g transform="translate(0 4) scale(1.04)">${p.face(c)}</g></svg>`;
 }
 function moodByDate() {
   const m = {};
@@ -1508,6 +1509,13 @@ function renderMonthly(host) {
     note.innerHTML = `<span class="k">${head} · ${MOODS[mood - 1].label}</span><p>${slipForDay(date, mood).text}</p><small>닥스의 한마디</small>`;
   };
   $('mgrid').addEventListener('click', ev => { const b = ev.target.closest('button.mc'); if (b) show(b.dataset.date); });
+  // the head sits on the last day, always in the last row: give that row just enough room so the head clears the row above
+  const rowsEl = host.querySelectorAll('.mrow'), lastRow = rowsEl[rowsEl.length - 1], prevRow = rowsEl[rowsEl.length - 2], headEl = host.querySelector('.m-head');
+  if (headEl && prevRow) {
+    const top = Math.min(...[...headEl.querySelectorAll('path, circle, ellipse, rect')].map(e => e.getBoundingClientRect().top));
+    const room = top - prevRow.getBoundingClientRect().bottom;
+    if (room < 4) lastRow.style.marginTop = (4 - room).toFixed(1) + 'px';
+  }
   show(moods[t] ? t : null);
 }
 
