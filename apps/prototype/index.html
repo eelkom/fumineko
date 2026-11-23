@@ -204,7 +204,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .print{padding:0;box-shadow:none;border-radius:0;background:none}
 .cap{display:flex;justify-content:space-between;align-items:baseline;padding:12px 20px 0;font-family:var(--f-latin);font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--ink)}
 .cap span:last-child{color:var(--ink-3)}
-.detail{margin:0 20px;padding:10px 0 14px;min-height:0;border-radius:0;background:none;border-bottom:1px solid var(--line);font-size:13px}
+.detail{margin:0 20px;padding:8px 0 10px;min-height:0;border-radius:0;background:none;border-bottom:1px solid var(--line);font-size:13px;line-height:1.45}
 .detail .dot{border-radius:0;width:18px;height:18px}
 .detail b{font-weight:600}
 .badge{border-radius:0;background:none;border:1px solid var(--line);font-size:10px}
@@ -298,7 +298,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 @keyframes coach{50%{transform:translateY(-3px)}}
 .guard{display:inline-flex;align-items:center;gap:3px;margin:-14px 0 -14px 8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font:inherit;letter-spacing:inherit;vertical-align:middle}
 .main-breeds[hidden]{display:none}
-.entry-form{display:flex;flex-direction:column;gap:20px}
+.entry-form{display:flex;flex-direction:column;gap:16px}
+#panelDaily{padding-top:14px;margin-top:0}
 .entry-form[hidden]{display:none}
 .done{display:flex;flex-direction:column;gap:14px}
 .done[hidden]{display:none}
@@ -405,7 +406,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     </div>
     <div class="entry-form" id="entryForm">
     <h2 id="formTitle">오늘의 컬러</h2>
-    <div class="coach" id="coach" hidden>오늘 기분에 맞는 색을 하나 골라 보세요. 한 번 누르면 시작이에요</div>
+    <div class="coach" id="coach" hidden>오늘 기분에 맞는 색을 하나 골라 보세요</div>
     <div class="moods" id="moods"></div>
     <div class="note-wrap">
       <input class="note" id="note" maxlength="80" placeholder="한 줄 남기기 (안 써도 돼요)" autocomplete="off">
@@ -772,7 +773,7 @@ function patMarkup(seg, c, ground) {
 }
 function patBody(seg, c, Y, cy, line) {
   switch (seg.patternId) {
-    case 'ribbon': return `<rect x="18" y="${Y + 3}" width="4" height="20" fill="${c}"/><path fill="${c}" d="M20 ${Y + 10} C15.5 ${Y + 4.5} 11 ${Y + 6.5} 12.5 ${Y + 10} C13.5 ${Y + 12.5} 17 ${Y + 12} 20 ${Y + 10} Z M20 ${Y + 10} C24.5 ${Y + 4.5} 29 ${Y + 6.5} 27.5 ${Y + 10} C26.5 ${Y + 12.5} 23 ${Y + 12} 20 ${Y + 10} Z"/><circle cx="20" cy="${Y + 10}" r="2.2" fill="${c}"/>`;
+    case 'ribbon': return `<path fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" d="M20 ${Y + 13} L13 ${Y + 8.5} V${Y + 17.5} Z M20 ${Y + 13} L27 ${Y + 8.5} V${Y + 17.5} Z"/><circle cx="20" cy="${Y + 13}" r="2.4" fill="${c}"/>`;
     case 'wave': return `<path d="M6 ${cy - 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0 M6 ${cy + 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
     case 'knit': return `<path ${line} d="M8 ${cy - 4} l3 3 l3 -3 M17 ${cy - 4} l3 3 l3 -3 M26 ${cy - 4} l3 3 l3 -3 M8 ${cy + 3} l3 3 l3 -3 M17 ${cy + 3} l3 3 l3 -3 M26 ${cy + 3} l3 3 l3 -3"/>`;
     case 'stripe': return `<rect x="5" y="${Y + 8}" width="30" height="3.5" fill="${c}"/><rect x="5" y="${Y + 14.5}" width="30" height="3.5" fill="${c}"/>`;
@@ -936,7 +937,7 @@ function friendVisit() {
 /* ---- detail ---- */
 function renderDetail() {
   const box = $('detail');
-  const seg = state.segments.find(s => s.id === selectedSegId);
+  const seg = state.segments.find(s => s.id === selectedSegId) || state.segments[state.segments.length - 1];
   if (dog.firstElementChild) paintMarks();
   if (!seg) { box.innerHTML = ''; box.style.removeProperty('--m'); renderDays(); return; }
   const map = entryMap(), e = map[seg.refId];
@@ -1065,7 +1066,8 @@ $('moods').addEventListener('click', ev => {
   markCoachSeen();
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   renderDaily();
-  $('btnGrow').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
+  const gb = $('btnGrow').getBoundingClientRect().bottom, navTop = document.querySelector('.tabs').getBoundingClientRect().top;
+  if (gb > navTop - 8) window.scrollBy({ top: gb - navTop + 16, behavior: reduceMotion ? 'auto' : 'smooth' });
 });
 $('todayDone').addEventListener('click', ev => {
   if (ev.target.closest('#btnEdit')) {
