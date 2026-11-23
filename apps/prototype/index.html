@@ -1,0 +1,827 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>노비노비</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap">
+<style>
+/* Layout: one phone-width column (max 420px). Stats on top, the long dog on a horizontal "walk" strip, then one tabbed card for 기록/집중. */
+:root{
+  --bg:#EAF1EE; --surface:#FFFFFF; --surface-2:#F3F7F5; --line:#D5E0DB;
+  --ink:#1F2B2A; --ink-2:#55635F; --ink-3:#86938F;
+  --accent:#1E6B57; --accent-ink:#FFFFFF; --accent-soft:#D3E9E1;
+  --coat:#B86A3C; --coat-d:#8E4C27; --belly:#E7B07E; --dog-ink:#2A1C15; --blush:#F29A9A; --rib:#E9E2D3;
+  --mood1:#7D8CA3; --mood2:#93B8CF; --mood3:#8FC29C; --mood4:#F1C04F; --mood5:#F29185;
+  --gift:#E2D6BF; --focus:#3F5F7A;
+  --ground:#C9D8D1; --shadow:rgba(31,43,42,.12);
+  --f-display:"Jua","Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic",system-ui,sans-serif;
+  --f-body:"Gowun Dodum","Apple SD Gothic Neo","Malgun Gothic","Noto Sans KR",system-ui,sans-serif;
+  --segw:56px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#121917; --surface:#1B2422; --surface-2:#222D2A; --line:#2F3C38;
+  --ink:#ECF2EF; --ink-2:#AEBBB6; --ink-3:#7D8A86;
+  --accent:#57C7A6; --accent-ink:#0D1A16; --accent-soft:#1F3A32;
+  --coat:#C27646; --coat-d:#94532D; --belly:#E2AE80; --dog-ink:#1E140F; --rib:#CFC6B4;
+  --gift:#CDBFA4; --focus:#5D82A3; --ground:#2C3935; --shadow:rgba(0,0,0,.35); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#121917; --surface:#1B2422; --surface-2:#222D2A; --line:#2F3C38;
+  --ink:#ECF2EF; --ink-2:#AEBBB6; --ink-3:#7D8A86;
+  --accent:#57C7A6; --accent-ink:#0D1A16; --accent-soft:#1F3A32;
+  --coat:#C27646; --coat-d:#94532D; --belly:#E2AE80; --dog-ink:#1E140F; --rib:#CFC6B4;
+  --gift:#CDBFA4; --focus:#5D82A3; --ground:#2C3935; --shadow:rgba(0,0,0,.35); color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+.app{max-width:420px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:14px 40px;display:flex;flex-direction:column;gap:14px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.brand{font-family:var(--f-display);font-size:22px;letter-spacing:.5px;color:var(--accent)}
+.brand small{font-family:var(--f-body);font-size:12px;color:var(--ink-3);margin-left:6px;letter-spacing:0}
+.ghost{border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 14px;font-size:14px}
+.stats{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.len-label{font-size:13px;color:var(--ink-2)}
+.len{font-family:var(--f-display);font-size:46px;line-height:1;font-variant-numeric:tabular-nums;display:inline-block}
+.len.bump{animation:bump .5s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bump{0%{transform:scale(1)}40%{transform:scale(1.14)}100%{transform:scale(1)}}
+.len-sub{font-size:13px;color:var(--ink-3)}
+.streak{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:8px 12px;text-align:right}
+.streak b{font-family:var(--f-display);font-weight:400;font-size:20px;color:var(--ink)}
+.streak div{font-size:12px;color:var(--ink-3)}
+.goal{display:flex;flex-direction:column;gap:6px}
+.goal-row{display:flex;justify-content:space-between;font-size:14px;color:var(--ink-2);gap:8px}
+.goal-row strong{color:var(--ink);font-weight:400;font-family:var(--f-display);font-size:15px}
+.bar{height:10px;border-radius:99px;background:var(--surface-2);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .8s cubic-bezier(.3,1.3,.5,1)}
+
+/* ---- stage ---- */
+.stage-wrap{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:22px;overflow:hidden}
+.stage{overflow-x:auto;overflow-y:hidden;display:flex;padding:18px 0 8px;scrollbar-width:thin;overscroll-behavior-x:contain}
+.dog{position:relative;display:flex;align-items:flex-end;height:150px;margin-inline:auto;padding-inline:8px 4px;flex:none}
+.dog::after{content:"";position:absolute;left:0;right:0;bottom:4px;height:2px;background:var(--ground);border-radius:2px}
+.dog svg{display:block;flex:none;overflow:visible}
+.part-rear{width:84px;height:150px}
+.part-front{width:140px;height:150px}
+.c{fill:var(--coat)} .cd{fill:var(--coat-d)} .bl{fill:var(--belly)} .ink{fill:var(--dog-ink)} .rib{fill:var(--rib)}
+.shadow{fill:var(--shadow)}
+.tail{transform-box:view-box;transform-origin:30px 72px;animation:wag 3.2s ease-in-out infinite}
+@keyframes wag{0%,55%,100%{transform:rotate(0)}64%{transform:rotate(-16deg)}73%{transform:rotate(10deg)}82%{transform:rotate(-12deg)}91%{transform:rotate(4deg)}}
+.happy .tail{animation:wagfast .18s ease-in-out infinite alternate}
+@keyframes wagfast{from{transform:rotate(-18deg)}to{transform:rotate(14deg)}}
+.sad .tail{animation:none;transform:rotate(-58deg);transition:transform .4s}
+.eye{transform-box:fill-box;transform-origin:center;animation:blink 5.5s infinite}
+@keyframes blink{0%,93%,100%{transform:scaleY(1)}96%{transform:scaleY(.08)}}
+.eye-happy,.eye-sad{opacity:0}
+.happy .eye-open,.sad .eye-open{opacity:0}
+.happy .eye-happy{opacity:1}
+.sad .eye-sad{opacity:1}
+.head{transform-box:view-box;transform-origin:70px 64px;animation:sniff 8s ease-in-out infinite;transition:transform .4s}
+@keyframes sniff{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-4deg)}82%{transform:rotate(1deg)}88%{transform:rotate(-3deg)}}
+.sad .head{animation:none;transform:rotate(9deg)}
+.happy .head{animation:none;transform:rotate(-6deg)}
+.ear{transform-box:view-box;transform-origin:80px 30px;transition:transform .4s}
+.happy .ear{animation:flop .3s ease-in-out infinite alternate}
+@keyframes flop{from{transform:rotate(-6deg)}to{transform:rotate(6deg)}}
+.sad .ear{transform:rotate(14deg)}
+.happy{animation:hop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes hop{30%{transform:translateY(-6px)}}
+
+.seg{position:relative;flex:none;width:0;height:150px;border:0;padding:0;background:none;transition:width .75s cubic-bezier(.28,1.65,.5,1),transform .25s}
+.seg.in{width:var(--segw)}
+.seg::before{content:"";position:absolute;left:-1px;right:-1px;top:60px;height:54px;background:linear-gradient(var(--coat) 0 80%,var(--belly) 80%)}
+.sw{position:absolute;left:0;right:0;top:57px;height:47px;background-color:var(--m);box-shadow:inset -1px 0 rgba(0,0,0,.10)}
+.sw::after{content:"";position:absolute;left:0;right:0;bottom:0;height:7px;background:color-mix(in srgb,var(--m) 72%,#000);background-image:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 2px,transparent 2px 5px)}
+.seg.sel{transform:translateY(-6px)}
+.seg.sel .sw{outline:3px solid var(--ink);outline-offset:-3px;z-index:1}
+.seg:focus-visible{outline:none}.seg:focus-visible .sw{outline:3px solid var(--accent);outline-offset:-3px}
+.p-knit .sw{background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.07) 0 2px,transparent 2px 7px)}
+.p-stripe .sw{background-image:repeating-linear-gradient(0deg,rgba(255,255,255,.5) 0 5px,transparent 5px 12px)}
+.p-dots .sw{background-image:radial-gradient(rgba(255,255,255,.7) 2.6px,transparent 3.2px);background-size:12px 12px;background-position:3px 2px}
+.p-zigzag .sw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='12'%3E%3Cpath d='M0 8 L3.5 4 L7 8 L10.5 4 L14 8' stroke='white' stroke-opacity='.65' stroke-width='2' fill='none'/%3E%3C/svg%3E")}
+.p-check .sw{background-image:conic-gradient(rgba(255,255,255,.35) 25%,transparent 0 50%,rgba(255,255,255,.35) 0 75%,transparent 0);background-size:14px 14px}
+.p-hearts .sw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='18' height='16'%3E%3Cpath d='M9 13.5 L4.2 8.8 A2.7 2.7 0 0 1 9 5.2 A2.7 2.7 0 0 1 13.8 8.8 Z' fill='white' fill-opacity='.85'/%3E%3C/svg%3E")}
+.p-stars .sw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='18'%3E%3Cpath d='M10 2.5l2 4.2 4.6.5-3.4 3.1.9 4.5L10 12.6l-4.1 2.2.9-4.5-3.4-3.1 4.6-.5z' fill='%23FFF6C4'/%3E%3C/svg%3E")}
+.p-bone .sw{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='16'%3E%3Cpath d='M6 6.4a2.1 2.1 0 1 1 1.9-2.2h6.2a2.1 2.1 0 1 1 1.9 2.2 2.1 2.1 0 1 1-1.9 2.2H7.9A2.1 2.1 0 1 1 6 6.4z' fill='white' fill-opacity='.85'/%3E%3C/svg%3E")}
+.p-galaxy .sw{background-color:#28305E;background-image:radial-gradient(#fff 1.1px,transparent 1.6px),radial-gradient(#FFE9A8 1.6px,transparent 2.2px),linear-gradient(160deg,#28305E,#3A4F8A);background-size:11px 13px,23px 19px,100% 100%;background-position:0 0,6px 7px,0 0;animation:twinkle 2.4s ease-in-out infinite alternate}
+@keyframes twinkle{to{background-position:3px 2px,9px 5px,0 0}}
+.p-rainbow .sw{background-image:repeating-linear-gradient(100deg,#F29185 0 10px,#F1C04F 10px 20px,#8FC29C 20px 30px,#93B8CF 30px 40px);background-size:80px 100%;animation:slide 3s linear infinite}
+@keyframes slide{to{background-position:80px 0}}
+.p-gold .sw{background-image:linear-gradient(110deg,#C9952D 0,#F7E08F 40%,#FFF5CF 48%,#C9952D 62%,#B88424 100%);background-size:220% 100%;animation:shine 2.6s ease-in-out infinite}
+@keyframes shine{0%{background-position:100% 0}100%{background-position:-100% 0}}
+.r-epic .sw{box-shadow:inset 0 0 0 2px rgba(255,255,255,.35)}
+.r-epic::after{content:"";position:absolute;left:50%;top:40px;width:10px;height:10px;margin-left:-5px;background:#FFE58A;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);animation:spark 1.8s ease-in-out infinite}
+@keyframes spark{0%,100%{transform:scale(.5) rotate(0);opacity:.4}50%{transform:scale(1.2) rotate(45deg);opacity:1}}
+.r-rare::after{content:"";position:absolute;left:50%;top:44px;width:6px;height:6px;margin-left:-3px;border-radius:50%;background:#FFE58A;opacity:.9}
+.sample-tag{position:absolute;top:116px;left:50%;transform:translateX(-50%);font-size:10px;color:var(--ink-3);white-space:nowrap}
+
+.temp{position:relative;flex:none;height:150px;width:0}
+.temp::before{content:"";position:absolute;left:-1px;right:-1px;top:60px;height:54px;background:var(--coat);opacity:.38}
+.temp .sw{background:repeating-linear-gradient(90deg,color-mix(in srgb,var(--focus) 45%,transparent) 0 calc(var(--segw) - 3px),transparent calc(var(--segw) - 3px) var(--segw));border-top:2px dashed var(--focus);border-bottom:2px dashed var(--focus);box-shadow:none}
+.temp .sw::after{display:none}
+.temp.collapse{transition:width .55s cubic-bezier(.5,0,.3,1)}
+.temp-label{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-family:var(--f-display);font-size:14px;color:var(--focus);white-space:nowrap;background:var(--surface);padding:0 6px;border-radius:8px}
+
+.detail{min-height:58px;margin:0 12px 12px;padding:10px 12px;border-radius:14px;background:var(--surface-2);font-size:14px;color:var(--ink-2);display:flex;gap:10px;align-items:center}
+.detail .dot{flex:none;width:28px;height:28px;border-radius:9px;background:var(--m,var(--gift));border:2px solid rgba(0,0,0,.08)}
+.detail b{color:var(--ink);font-weight:400;font-family:var(--f-display);font-size:15px}
+.detail .txt{min-width:0;overflow-wrap:anywhere}
+.badge{display:inline-block;font-size:11px;padding:1px 7px;border-radius:99px;border:1px solid var(--line);margin-left:4px;color:var(--ink-2);vertical-align:1px}
+.badge.rare{border-color:#D9A93A;color:#A87812}.badge.epic{background:#2E3A6E;color:#FFE58A;border-color:#2E3A6E}
+.hint-scroll{position:absolute;right:12px;top:10px;font-size:11px;color:var(--ink-3)}
+
+/* ---- panel ---- */
+.tabs{display:grid;grid-template-columns:1fr 1fr;background:var(--surface-2);border:1px solid var(--line);border-radius:14px;padding:4px;gap:4px}
+.tabs button{border:0;background:none;padding:9px;border-radius:10px;font-family:var(--f-display);font-size:16px;color:var(--ink-2)}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px var(--shadow)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:22px;padding:18px 16px;display:flex;flex-direction:column;gap:14px}
+.card h2{margin:0;font-family:var(--f-display);font-weight:400;font-size:19px;text-wrap:balance}
+.moods{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.mood{border:2px solid transparent;background:var(--surface-2);border-radius:14px;padding:10px 2px 8px;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--ink-2);transition:transform .15s}
+.mood i{width:26px;height:26px;border-radius:50%;background:var(--m);display:block;transition:transform .25s cubic-bezier(.3,1.8,.5,1)}
+.mood[aria-pressed="true"]{border-color:var(--ink);color:var(--ink);background:var(--surface)}
+.mood[aria-pressed="true"] i{transform:scale(1.2)}
+.mood:active{transform:scale(.95)}
+.note-wrap{position:relative}
+.note{width:100%;border:1px solid var(--line);background:var(--surface-2);border-radius:12px;padding:12px 52px 12px 12px;font-size:15px}
+.note::placeholder{color:var(--ink-3)}
+.count{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:12px;color:var(--ink-3);font-variant-numeric:tabular-nums}
+.primary{border:0;background:var(--accent);color:var(--accent-ink);border-radius:16px;padding:15px;font-family:var(--f-display);font-size:18px;transition:transform .12s,opacity .2s}
+.primary:active{transform:scale(.97)}
+.primary:disabled{opacity:.45;cursor:default}
+.primary.stop{background:var(--surface-2);color:var(--ink);border:1px solid var(--line)}
+.msg{font-size:14px;color:var(--ink-2);text-align:center;margin:-4px 0 0}
+.presets{display:flex;gap:6px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--surface-2);border-radius:99px;padding:8px 14px;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--surface);border-color:var(--ink)}
+.clock{font-family:var(--f-display);font-size:54px;text-align:center;line-height:1;font-variant-numeric:tabular-nums}
+.clock-sub{text-align:center;font-size:13px;color:var(--ink-3);margin-top:-8px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.switch{display:flex;align-items:center;gap:10px;font-size:14px;color:var(--ink-2);cursor:pointer}
+.switch input{appearance:none;width:42px;height:24px;border-radius:99px;background:var(--line);position:relative;flex:none;margin:0;transition:background .2s;cursor:pointer}
+.switch input::after{content:"";position:absolute;left:3px;top:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.switch input:checked{background:var(--accent)}
+.switch input:checked::after{transform:translateX(18px)}
+.foot{display:flex;flex-direction:column;gap:10px;padding:14px 4px 0;border-top:1px dashed var(--line);font-size:13px;color:var(--ink-3)}
+.reset-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px;color:var(--ink-2)}
+.reset-box .btns{display:flex;gap:6px;flex-wrap:wrap}
+
+/* ---- overlays ---- */
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translate(-50%,30px);opacity:0;background:var(--ink);color:var(--surface);padding:11px 18px;border-radius:14px;font-size:15px;transition:.3s;z-index:40;max-width:calc(100% - 32px);text-align:center;pointer-events:none}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.toast.epic{background:linear-gradient(110deg,#2E3A6E,#4B5FA8);color:#FFE58A}
+.pop{position:fixed;width:10px;height:10px;border-radius:50%;pointer-events:none;z-index:30;animation:pop .8s cubic-bezier(.2,.8,.3,1) forwards}
+@keyframes pop{to{transform:translate(var(--dx),var(--dy)) scale(.2);opacity:0}}
+.pop-word{position:fixed;z-index:31;pointer-events:none;font-family:var(--f-display);font-size:28px;color:var(--accent);animation:popword .9s cubic-bezier(.3,1.6,.5,1) forwards}
+@keyframes popword{0%{transform:translate(-50%,0) scale(.3);opacity:0}30%{transform:translate(-50%,-24px) scale(1.15);opacity:1}100%{transform:translate(-50%,-44px) scale(1);opacity:0}}
+.friend{position:absolute;bottom:12px;left:0;width:96px;pointer-events:none;z-index:2;animation:walk 5.5s linear forwards}
+.friend svg{animation:bob .32s ease-in-out infinite alternate;display:block}
+@keyframes walk{from{transform:translateX(-110px)}to{transform:translateX(480px)}}
+@keyframes bob{to{transform:translateY(-3px)}}
+.scrim{position:fixed;inset:0;background:rgba(10,18,16,.55);display:flex;align-items:center;justify-content:center;z-index:50;padding:20px;animation:fade .25s}
+@keyframes fade{from{opacity:0}}
+.celebrate{background:var(--surface);border-radius:26px;padding:28px 24px;text-align:center;max-width:320px;width:100%;animation:rise .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes rise{from{transform:scale(.6);opacity:0}}
+.celebrate .big{font-family:var(--f-display);font-size:30px;margin:6px 0 4px;text-wrap:balance}
+.celebrate p{margin:0;color:var(--ink-2)}
+.confetti{position:fixed;top:-12px;width:8px;height:14px;z-index:51;pointer-events:none;animation:fall linear forwards}
+@keyframes fall{to{transform:translate(var(--dx),110vh) rotate(var(--r))}}
+.report{width:min(330px,100%);aspect-ratio:9/16;max-height:calc(100vh - 120px);border-radius:26px;background:var(--accent);color:var(--accent-ink);padding:22px 20px;display:flex;flex-direction:column;gap:12px;overflow:hidden;animation:rise .45s cubic-bezier(.3,1.5,.5,1);position:relative}
+.report .eyebrow{font-size:12px;letter-spacing:1.5px;opacity:.8}
+.report h3{margin:0;font-family:var(--f-display);font-weight:400;font-size:26px;line-height:1.2}
+.report .grow{font-family:var(--f-display);font-size:56px;line-height:1}
+.report .mini{background:rgba(255,255,255,.14);border-radius:16px;height:96px;overflow:hidden;display:flex;align-items:center;justify-content:center}
+.report .mini .dog{transform-origin:center;padding:0}
+.report .mini .dog::after{display:none}
+.moodbar{display:flex;height:16px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.18)}
+.moodbar span{display:block;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12px}
+.legend span{display:flex;align-items:center;gap:4px}
+.legend i{width:9px;height:9px;border-radius:50%;display:block}
+.facts{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:auto}
+.facts div{background:rgba(255,255,255,.14);border-radius:14px;padding:9px 11px;font-size:12px}
+.facts b{display:block;font-family:var(--f-display);font-weight:400;font-size:21px}
+.report .wm{font-family:var(--f-display);font-size:14px;opacity:.85;display:flex;justify-content:space-between}
+.report-actions{position:fixed;bottom:calc(18px + env(safe-area-inset-bottom,0px));left:50%;transform:translateX(-50%);display:flex;gap:8px;z-index:52}
+.report-actions button{border:0;border-radius:99px;padding:10px 18px;background:var(--surface);color:var(--ink);font-family:var(--f-display);font-size:15px}
+@media (prefers-reduced-motion: reduce){
+  *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
+}
+</style>
+
+<div class="app" id="app">
+  <header class="top">
+    <div class="brand">노비노비<small>닥스 허리 키우기 · 프로토타입</small></div>
+    <button class="ghost" id="btnReport" type="button">주간 리포트</button>
+  </header>
+
+  <section class="stats" aria-live="polite">
+    <div>
+      <div class="len-label">허리 길이</div>
+      <div class="len" id="len">10cm</div>
+      <div class="len-sub" id="lenSub">마디 2개</div>
+    </div>
+    <div class="streak"><b id="streak">0일</b><div>연속 기록</div><div id="longest">최장 0일</div></div>
+  </section>
+
+  <section class="goal">
+    <div class="goal-row"><span id="goalName">다음 목표</span><strong id="goalLeft"></strong></div>
+    <div class="bar"><i id="goalBar"></i></div>
+  </section>
+
+  <section class="stage-wrap" id="stageWrap">
+    <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
+    <div class="stage" id="stage"><div class="dog" id="dog"></div></div>
+    <div class="detail" id="detail"></div>
+  </section>
+
+  <div class="tabs" role="tablist">
+    <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button">오늘 기록</button>
+    <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button">집중 타이머</button>
+  </div>
+
+  <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
+    <h2>오늘 기분은 어땠어요?</h2>
+    <div class="moods" id="moods"></div>
+    <div class="note-wrap">
+      <input class="note" id="note" maxlength="80" placeholder="한 줄 남기기 (안 써도 돼요)" autocomplete="off">
+      <span class="count" id="count">0/80</span>
+    </div>
+    <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 +5cm</button>
+    <p class="msg" id="dailyMsg">기분을 고르면 마디가 하나 자라요</p>
+  </section>
+
+  <section class="card" id="panelFocus" role="tabpanel" aria-labelledby="tabFocus" hidden>
+    <h2>집중하는 동안 허리가 쭉 늘어나요</h2>
+    <div class="presets" id="presets"></div>
+    <label class="switch"><input type="checkbox" id="fast">10배속 (녹화용)</label>
+    <div class="clock" id="clock">00:30</div>
+    <div class="clock-sub" id="clockSub">끝까지 하면 영구 마디 +1</div>
+    <button class="primary" id="btnFocus" type="button">집중 시작</button>
+    <p class="msg">중간에 멈춰도 원래 허리는 그대로예요</p>
+  </section>
+
+  <footer class="foot">
+    <label class="switch"><input type="checkbox" id="unlimited" checked>데모 모드: 하루 제한 없음</label>
+    <div class="row"><span>상태는 이 브라우저에만 저장돼요</span><button class="ghost" id="btnReset" type="button">처음부터 다시</button></div>
+    <div class="reset-box" id="resetBox" hidden>
+      <span>어떻게 다시 시작할까요?</span>
+      <div class="btns">
+        <button class="chip" id="resetSample" type="button">예시 기록 포함</button>
+        <button class="chip" id="resetGift" type="button">선물 마디 2개만</button>
+        <button class="chip" id="resetCancel" type="button">취소</button>
+      </div>
+    </div>
+  </footer>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+/* =====================================================================
+ * DOMAIN: pure functions, no DOM. Port target: React Native + TypeScript.
+ * ===================================================================== */
+
+/** @typedef {1|2|3|4|5} Mood */
+/** @typedef {{ id:string, localDate:string, mood:Mood, note?:string, createdAt:string, isSample?:boolean }} Entry  isSample: prototype only */
+/** @typedef {'gift'|'daily_entry'|'focus_timer'} SegmentSource */
+/** @typedef {'common'|'rare'|'epic'} Rarity */
+/** @typedef {{ id:string, index:number, source:SegmentSource, patternId:string, rarity:Rarity, earnedAt:string, earnedLocalDate:string, refId?:string }} Segment */
+/** @typedef {{ id:string, plannedSec:number, startedAt:string, endedAt?:string, status:'running'|'completed'|'abandoned' }} TimerSession */
+/** @typedef {{ current:number, longest:number, lastActiveDate?:string }} Streak */
+/** @typedef {{ version:1, entries:Entry[], segments:Segment[], timers:TimerSession[], settings:{ unlimitedDaily:boolean, fast10x:boolean } }} AppState */
+
+const SEGMENT_CM = 5;
+const NOTE_MAX = 80;
+const GIFT_SEGMENTS = 2;
+const MILESTONES = [
+  { id: 'sausage', name: '소시지', cm: 15 },
+  { id: 'baguette', name: '바게트', cm: 65 },
+  { id: 'sofa', name: '소파', cm: 200 },
+  { id: 'car', name: '자동차', cm: 450 },
+  { id: 'bus', name: '버스', cm: 1200 },
+  { id: 'whale', name: '고래', cm: 2500 },
+];
+const MOODS = [
+  { value: 1, label: '힘들어' }, { value: 2, label: '별로야' }, { value: 3, label: '그럭저럭' },
+  { value: 4, label: '좋아' }, { value: 5, label: '최고야' },
+];
+const PATTERNS = {
+  common: ['knit', 'stripe', 'dots', 'zigzag', 'check'],
+  rare: ['hearts', 'stars', 'bone'],
+  epic: ['galaxy', 'rainbow', 'gold'],
+};
+const PATTERN_NAMES = { knit: '니트', stripe: '줄무늬', dots: '물방울', zigzag: '지그재그', check: '체크',
+  hearts: '하트', stars: '별', bone: '뼈다귀', galaxy: '은하수', rainbow: '무지개', gold: '황금' };
+const REWARD_ODDS = { epic: 0.05, rare: 0.17, friendVisit: 0.12 };
+const FOCUS_SEC_PER_TEMP_SEGMENT = 300;   // 25분 = 임시 5마디
+const FOCUS_MIN_TEMP_SEGMENTS = 2;        // 짧은 데모도 눈에 보이게
+const FOCUS_PRESETS = [{ sec: 30, label: '데모 30초' }, { sec: 300, label: '5분' }, { sec: 1500, label: '25분' }];
+
+/** @param {()=>number} rng */
+function makeId(prefix, nowMs, rng) { return prefix + '_' + nowMs.toString(36) + Math.floor(rng() * 1e8).toString(36); }
+
+/** 기기 로컬 날짜 'YYYY-MM-DD' */
+function toLocalDate(date) {
+  const p = n => String(n).padStart(2, '0');
+  return date.getFullYear() + '-' + p(date.getMonth() + 1) + '-' + p(date.getDate());
+}
+function parseLocalDate(s) { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); }
+function addDays(localDate, n) { const d = parseLocalDate(localDate); d.setDate(d.getDate() + n); return toLocalDate(d); }
+
+/** 길이는 저장하지 않고 마디 수에서 파생 */
+function lengthCm(segments) { return segments.length * SEGMENT_CM; }
+function formatLength(cm) {
+  if (cm < 100) return cm + 'cm';
+  const m = cm / 100;
+  return (Number.isInteger(m) ? m : m.toFixed(cm % 10 === 0 ? 1 : 2)) + 'm';
+}
+
+/** @returns {{ next: typeof MILESTONES[0] | null, prevCm:number, remainingCm:number, ratio:number }} */
+function milestoneProgress(cm) {
+  const next = MILESTONES.find(m => m.cm > cm) || null;
+  const prev = [...MILESTONES].reverse().find(m => m.cm <= cm);
+  const prevCm = prev ? prev.cm : 0;
+  if (!next) return { next: null, prevCm, remainingCm: 0, ratio: 1 };
+  return { next, prevCm, remainingCm: next.cm - cm, ratio: (cm - prevCm) / (next.cm - prevCm) };
+}
+function milestonesCrossed(beforeCm, afterCm) { return MILESTONES.filter(m => m.cm > beforeCm && m.cm <= afterCm); }
+
+/** 기록한 날짜(중복 제거) 기준 스트릭. 오늘 또는 어제까지 이어져 있으면 current 유지. @returns {Streak} */
+function computeStreak(entries, today) {
+  const set = new Set(entries.map(e => e.localDate));
+  const dates = [...set].sort();
+  if (!dates.length) return { current: 0, longest: 0 };
+  let longest = 1, run = 1;
+  for (let i = 1; i < dates.length; i++) {
+    run = addDays(dates[i - 1], 1) === dates[i] ? run + 1 : 1;
+    longest = Math.max(longest, run);
+  }
+  const last = dates[dates.length - 1];
+  let current = 0;
+  if (last === today || last === addDays(today, -1)) {
+    current = 1;
+    for (let d = last; set.has(addDays(d, -1)); d = addDays(d, -1)) current++;
+  }
+  return { current, longest, lastActiveDate: last };
+}
+
+/** 무늬 희귀도 추첨 */
+function rollPattern(rng) {
+  const r = rng();
+  const rarity = r < REWARD_ODDS.epic ? 'epic' : r < REWARD_ODDS.epic + REWARD_ODDS.rare ? 'rare' : 'common';
+  const list = PATTERNS[rarity];
+  return { rarity, patternId: list[Math.floor(rng() * list.length) % list.length] };
+}
+function rollFriendVisit(rng) { return rng() < REWARD_ODDS.friendVisit; }
+
+/** @returns {Segment} */
+function createSegment(existing, { source, now, rng, refId, pattern }) {
+  const { rarity, patternId } = pattern || rollPattern(rng);
+  const seg = { id: makeId('seg', now.getTime(), rng), index: existing.length, source, patternId, rarity,
+    earnedAt: now.toISOString(), earnedLocalDate: toLocalDate(now) };
+  if (refId) seg.refId = refId;
+  return seg;
+}
+/** @returns {Entry} */
+function createEntry({ mood, note, now, rng }) {
+  const e = { id: makeId('ent', now.getTime(), rng), localDate: toLocalDate(now), mood, createdAt: now.toISOString() };
+  const t = (note || '').trim().slice(0, NOTE_MAX);
+  if (t) e.note = t;
+  return e;
+}
+function canAddDailyEntry(entries, today, unlimited) {
+  if (unlimited) return { ok: true };
+  const done = entries.some(e => e.localDate === today && !e.isSample);
+  return done ? { ok: false, reason: 'already_today' } : { ok: true };
+}
+
+/** 타이머 임시 길이(마디 단위, 연속값) */
+function focusMaxTempSegments(plannedSec) { return Math.max(FOCUS_MIN_TEMP_SEGMENTS, plannedSec / FOCUS_SEC_PER_TEMP_SEGMENT); }
+function focusTempSegments(plannedSec, elapsedSec) {
+  const remain = Math.min(1, Math.max(0, 1 - elapsedSec / plannedSec));
+  return focusMaxTempSegments(plannedSec) * remain;
+}
+
+/** 월요일 시작 주 */
+function weekRange(today) {
+  const d = parseLocalDate(today);
+  const start = addDays(today, -((d.getDay() + 6) % 7));
+  return { start, end: addDays(start, 6) };
+}
+function weeklyReport(state, today) {
+  const { start, end } = weekRange(today);
+  const inWeek = s => s >= start && s <= end;
+  const entries = state.entries.filter(e => inWeek(e.localDate));
+  const segs = state.segments.filter(s => inWeek(s.earnedLocalDate));
+  const moodCounts = [1, 2, 3, 4, 5].map(m => entries.filter(e => e.mood === m).length);
+  return {
+    start, end,
+    grownCm: segs.length * SEGMENT_CM,
+    newSegments: segs,
+    entryCount: entries.length,
+    moodCounts,
+    longestStreakInWeek: computeStreak(entries, end).longest,
+    focusCompleted: state.timers.filter(t => t.status === 'completed' && t.endedAt && inWeek(toLocalDate(new Date(t.endedAt)))).length,
+    totalCm: lengthCm(state.segments),
+  };
+}
+
+/** @returns {AppState} */
+function createInitialState({ withSamples, now, rng }) {
+  const state = { version: 1, entries: [], segments: [], timers: [], settings: { unlimitedDaily: true, fast10x: false } };
+  const days = withSamples ? 5 : 0;
+  const giftDay = new Date(now); giftDay.setDate(giftDay.getDate() - days); giftDay.setHours(20, 0, 0, 0);
+  for (let i = 0; i < GIFT_SEGMENTS; i++)
+    state.segments.push(createSegment(state.segments, { source: 'gift', now: giftDay, rng, pattern: { rarity: 'common', patternId: i ? 'stripe' : 'knit' } }));
+  if (withSamples) {
+    const samples = [[4, '새 산책 코스를 찾았다', 'dots'], [2, '비 와서 하루종일 집콕', 'knit'], [5, '간식 몰래 하나 더 줌', 'hearts'], [3, '', 'zigzag']];
+    samples.forEach(([mood, note, patternId], i) => {
+      const d = new Date(now); d.setDate(d.getDate() - (4 - i)); d.setHours(21, 10, 0, 0);
+      const e = createEntry({ mood, note, now: d, rng }); e.isSample = true;
+      state.entries.push(e);
+      state.segments.push(createSegment(state.segments, { source: 'daily_entry', now: d, rng, refId: e.id,
+        pattern: { rarity: patternId === 'hearts' ? 'rare' : 'common', patternId } }));
+    });
+  }
+  return state;
+}
+
+/* =====================================================================
+ * STORAGE
+ * ===================================================================== */
+const STORE_KEY = 'nobinobi.v1';
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORE_KEY);
+    if (raw) { const s = JSON.parse(raw); if (s && s.version === 1 && Array.isArray(s.segments)) return s; }
+  } catch (e) {}
+  return null;
+}
+function saveState(s) { try { localStorage.setItem(STORE_KEY, JSON.stringify(s)); } catch (e) {} }
+
+/* =====================================================================
+ * UI
+ * ===================================================================== */
+const $ = id => document.getElementById(id);
+const reduceMotion = (() => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } })();
+const SEGW = 56;
+const today = () => toLocalDate(new Date());
+
+let state = loadState() || createInitialState({ withSamples: true, now: new Date(), rng: Math.random });
+state.timers.forEach(t => { if (t.status === 'running') { t.status = 'abandoned'; t.endedAt = new Date().toISOString(); } });
+saveState(state);
+
+let selectedMood = null;
+let selectedSegId = null;
+let plannedSec = 30;
+let run = null; // { session, elapsed, lastTs, t0 }
+
+const REAR_SVG = `<svg class="part-rear" viewBox="0 0 84 150" aria-hidden="true">
+  <ellipse class="shadow" cx="56" cy="145" rx="40" ry="4"/>
+  <g class="tail"><path d="M30 72 Q 12 64 7 42" stroke="var(--coat-d)" stroke-width="8" stroke-linecap="round" fill="none"/></g>
+  <rect class="cd" x="48" y="100" width="13" height="42" rx="6.5"/><ellipse class="cd" cx="57" cy="141.5" rx="8" ry="4"/>
+  <path class="c" d="M85 60 L48 60 C26 60 18 74 18 88 C18 104 30 114 50 114 L85 114 Z"/>
+  <path class="bl" d="M56 103 L85 103 L85 114 L50 114 C46 114 44 108 56 103 Z"/>
+  <ellipse class="cd" cx="44" cy="92" rx="17" ry="14" opacity=".28"/>
+  <rect class="c" x="28" y="96" width="15" height="45" rx="7.5"/><ellipse class="cd" cx="37" cy="141.5" rx="10" ry="4.5"/>
+  <rect class="rib" x="76" y="57" width="9" height="47" rx="2"/>
+</svg>`;
+const FRONT_SVG = `<svg class="part-front" viewBox="0 0 140 150" aria-hidden="true">
+  <ellipse class="shadow" cx="36" cy="145" rx="40" ry="4"/>
+  <rect class="cd" x="44" y="100" width="13" height="42" rx="6.5"/><ellipse class="cd" cx="52" cy="141.5" rx="9" ry="4"/>
+  <path class="c" d="M-1 60 L38 60 C60 60 72 72 72 88 C72 104 60 114 40 114 L-1 114 Z"/>
+  <path class="bl" d="M-1 103 L36 103 C44 106 46 114 38 114 L-1 114 Z"/>
+  <rect class="c" x="22" y="96" width="15" height="45" rx="7.5"/><ellipse class="cd" cx="33" cy="141.5" rx="10" ry="4.5"/>
+  <g class="head">
+    <ellipse class="c" cx="64" cy="64" rx="20" ry="15" transform="rotate(-38 64 64)"/>
+    <ellipse class="c" cx="88" cy="44" rx="25" ry="21"/>
+    <path class="c" d="M98 31 C116 31 134 38 134 49 C134 58 120 62 102 60 Z"/>
+    <ellipse class="ink" cx="132" cy="45" rx="6.2" ry="5"/>
+    <ellipse fill="#fff" opacity=".5" cx="130" cy="43" rx="2" ry="1.3"/>
+    <path d="M113 58 q6 3.5 13 -1" stroke="var(--dog-ink)" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <ellipse fill="var(--blush)" opacity=".55" cx="104" cy="52" rx="5.5" ry="3.2"/>
+    <g class="eye-open"><ellipse class="ink eye" cx="102" cy="39" rx="3.8" ry="4.4"/></g>
+    <path class="eye-happy" d="M97.5 41 q4.5 -6 9 0" stroke="var(--dog-ink)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path class="eye-sad" d="M97.5 39 q4.5 4.5 9 0" stroke="var(--dog-ink)" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <g class="ear"><path class="cd" d="M80 26 C66 28 61 46 63 64 C64 76 75 79 80 70 C85 58 88 40 86 30 Z"/></g>
+  </g>
+  <rect class="rib" x="-1" y="57" width="9" height="47" rx="2"/>
+</svg>`;
+const FRIEND_SVG = `<svg viewBox="0 0 96 52" width="96" height="52" aria-hidden="true">
+  <path d="M14 22 Q4 16 4 8" stroke="#3B2B25" stroke-width="5" stroke-linecap="round" fill="none"/>
+  <rect x="18" y="30" width="7" height="16" rx="3.5" fill="#2B1E19"/><rect x="62" y="30" width="7" height="16" rx="3.5" fill="#2B1E19"/>
+  <rect x="10" y="16" width="66" height="22" rx="11" fill="#3B2B25"/>
+  <rect x="26" y="30" width="7" height="17" rx="3.5" fill="#3B2B25"/><rect x="54" y="30" width="7" height="17" rx="3.5" fill="#3B2B25"/>
+  <rect x="20" y="31" width="52" height="7" rx="3.5" fill="#C98B55"/>
+  <circle cx="78" cy="14" r="11" fill="#3B2B25"/><path d="M82 8 C90 8 96 12 96 16 C96 20 90 22 84 21 Z" fill="#C98B55"/>
+  <circle cx="95" cy="15" r="2.6" fill="#1a1210"/><circle cx="83" cy="12" r="1.9" fill="#fff"/><circle cx="83.3" cy="12.3" r="1.1" fill="#1a1210"/>
+  <path d="M72 7 C66 8 64 16 66 24 C68 28 73 27 74 22 Z" fill="#2B1E19"/>
+  <circle cx="72" cy="2" r="0" fill="none"/>
+</svg>`;
+
+function moodVar(mood) { return `var(--mood${mood})`; }
+function entryMap() { const m = {}; state.entries.forEach(e => m[e.id] = e); return m; }
+function segColor(seg, map) {
+  if (seg.source === 'gift') return 'var(--gift)';
+  if (seg.source === 'focus_timer') return 'var(--focus)';
+  const e = map[seg.refId]; return e ? moodVar(e.mood) : 'var(--gift)';
+}
+function segHTML(seg, map, cls) {
+  const e = map[seg.refId];
+  return `<button type="button" class="seg ${cls || ''} r-${seg.rarity} p-${seg.patternId}" data-id="${seg.id}" style="--m:${segColor(seg, map)}" aria-label="${seg.index + 1}번째 마디"><span class="sw"></span>${e && e.isSample ? '<span class="sample-tag">예시</span>' : ''}</button>`;
+}
+
+/* ---- dog ---- */
+const dog = $('dog'), stage = $('stage');
+let tempEl = null;
+function buildDog() {
+  const map = entryMap();
+  dog.innerHTML = REAR_SVG + state.segments.map(s => segHTML(s, map, 'in')).join('') + '<div class="temp" id="temp"><span class="sw"></span><span class="temp-label" id="tempLabel" hidden></span></div>' + FRONT_SVG;
+  tempEl = $('temp');
+  requestAnimationFrame(() => { stage.scrollLeft = stage.scrollWidth; });
+}
+function appendSegment(seg) {
+  const map = entryMap();
+  tempEl.insertAdjacentHTML('beforebegin', segHTML(seg, map, ''));
+  const el = dog.querySelector(`[data-id="${seg.id}"]`);
+  el.getBoundingClientRect();
+  requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+  followHead(1100);
+  return el;
+}
+let followUntil = 0;
+function followHead(ms) {
+  const start = followUntil < performance.now();
+  followUntil = Math.max(followUntil, performance.now() + ms);
+  if (!start) return;
+  const step = () => {
+    const target = stage.scrollWidth - stage.clientWidth;
+    stage.scrollLeft += reduceMotion ? target - stage.scrollLeft : (target - stage.scrollLeft) * 0.22;
+    if (performance.now() < followUntil) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+let moodTimer = null;
+function setDogMood(cls, ms) {
+  dog.classList.remove('happy', 'sad'); void dog.offsetWidth;
+  dog.classList.add(cls);
+  clearTimeout(moodTimer);
+  moodTimer = setTimeout(() => dog.classList.remove(cls), ms);
+}
+function headPoint() {
+  const f = dog.querySelector('.part-front').getBoundingClientRect();
+  return { x: f.left + f.width * 0.72, y: f.top + f.height * 0.3 };
+}
+function burst(x, y, word) {
+  if (reduceMotion) return;
+  const colors = ['var(--mood4)', 'var(--mood5)', 'var(--mood3)', 'var(--mood2)', 'var(--accent)'];
+  for (let i = 0; i < 16; i++) {
+    const p = document.createElement('span'); p.className = 'pop';
+    const a = (Math.PI * 2 * i) / 16, r = 46 + Math.random() * 30;
+    p.style.cssText = `left:${x - 5}px;top:${y - 5}px;background:${colors[i % 5]};--dx:${Math.cos(a) * r}px;--dy:${Math.sin(a) * r}px`;
+    document.body.appendChild(p); setTimeout(() => p.remove(), 900);
+  }
+  if (word) { const w = document.createElement('span'); w.className = 'pop-word'; w.textContent = word; w.style.left = x + 'px'; w.style.top = (y - 20) + 'px'; document.body.appendChild(w); setTimeout(() => w.remove(), 1000); }
+}
+function friendVisit() {
+  const f = document.createElement('div'); f.className = 'friend'; f.innerHTML = FRIEND_SVG;
+  $('stageWrap').appendChild(f);
+  setTimeout(() => f.remove(), 5600);
+  toast('친구 닥스가 놀러 왔어요');
+}
+
+/* ---- detail ---- */
+const dateFmt = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}월 ${x.getDate()}일 ${'일월화수목금토'[x.getDay()]}요일`; };
+function renderDetail() {
+  const box = $('detail');
+  const seg = state.segments.find(s => s.id === selectedSegId);
+  dog.querySelectorAll('.seg.sel').forEach(el => el.classList.remove('sel'));
+  if (!seg) { box.innerHTML = `<span class="txt">마디를 톡 누르면 그날의 기록이 보여요</span>`; box.style.removeProperty('--m'); return; }
+  dog.querySelector(`[data-id="${seg.id}"]`)?.classList.add('sel');
+  const map = entryMap(), e = map[seg.refId];
+  const rar = seg.rarity === 'common' ? `<span class="badge">${PATTERN_NAMES[seg.patternId]}</span>` : `<span class="badge ${seg.rarity}">${seg.rarity === 'epic' ? '에픽' : '레어'} · ${PATTERN_NAMES[seg.patternId]}</span>`;
+  let title, body;
+  if (seg.source === 'gift') { title = '선물 마디'; body = '처음 만난 날 받은 마디예요'; }
+  else if (seg.source === 'focus_timer') { const t = state.timers.find(t => t.id === seg.refId); title = '집중 완료'; body = t ? `${Math.round(t.plannedSec / 60) || 0 ? Math.round(t.plannedSec / 60) + '분' : t.plannedSec + '초'} 동안 끝까지 집중했어요` : '집중을 끝까지 해냈어요'; }
+  else { const m = MOODS[(e?.mood || 3) - 1]; title = m.label; body = e?.note ? `“${escapeHTML(e.note)}”` : '한 줄은 남기지 않았어요'; if (e?.isSample) title += ' <span class="badge">예시</span>'; }
+  box.style.setProperty('--m', segColor(seg, map));
+  box.innerHTML = `<span class="dot" style="background:${segColor(seg, map)}"></span><span class="txt"><b>${seg.index + 1}번째 마디 · ${title}</b>${rar}<br>${dateFmt(seg.earnedLocalDate)} · ${body}</span>`;
+}
+function escapeHTML(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+dog.addEventListener('click', ev => {
+  const b = ev.target.closest('.seg'); if (!b) return;
+  selectedSegId = selectedSegId === b.dataset.id ? null : b.dataset.id; renderDetail();
+});
+
+/* ---- stats ---- */
+function renderStats(bump) {
+  const cm = lengthCm(state.segments);
+  $('len').textContent = formatLength(cm);
+  $('lenSub').textContent = `마디 ${state.segments.length}개 · 1마디 ${SEGMENT_CM}cm`;
+  if (bump && !reduceMotion) { const l = $('len'); l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); }
+  const st = computeStreak(state.entries, today());
+  $('streak').textContent = `${st.current}일`;
+  $('longest').textContent = `최장 ${st.longest}일`;
+  const mp = milestoneProgress(cm);
+  if (mp.next) { $('goalName').textContent = `다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})`; $('goalLeft').textContent = `${formatLength(mp.remainingCm)} 남음`; }
+  else { $('goalName').textContent = '모든 목표 달성 · 고래보다 길어요'; $('goalLeft').textContent = ''; }
+  $('goalBar').style.width = (mp.ratio * 100).toFixed(1) + '%';
+  $('hintScroll').hidden = state.segments.length < 4;
+}
+function renderDaily() {
+  const chk = canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
+  const btn = $('btnGrow'), msg = $('dailyMsg');
+  if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; return; }
+  btn.textContent = '허리 늘리기 +5cm';
+  btn.disabled = !selectedMood;
+  msg.textContent = selectedMood ? (state.settings.unlimitedDaily ? '데모 모드라 몇 번이고 늘릴 수 있어요' : '하루에 한 마디씩 자라요') : '기분을 고르면 마디가 하나 자라요';
+}
+
+/* ---- growth flow (shared) ---- */
+function grow(seg) {
+  const beforeCm = lengthCm(state.segments);
+  state.segments.push(seg);
+  saveState(state);
+  appendSegment(seg);
+  renderStats(true);
+  setDogMood('happy', 1300);
+  const crossed = milestonesCrossed(beforeCm, lengthCm(state.segments));
+  setTimeout(() => {
+    const h = headPoint(); burst(h.x, h.y, seg.source === 'focus_timer' ? '뿅!' : '+5cm');
+    if (seg.rarity === 'epic') toast(`에픽 무늬가 나왔어요 · ${PATTERN_NAMES[seg.patternId]}`, 'epic');
+    else if (seg.rarity === 'rare') toast(`레어 무늬가 나왔어요 · ${PATTERN_NAMES[seg.patternId]}`);
+  }, reduceMotion ? 0 : 650);
+  if (crossed.length) setTimeout(() => celebrate(crossed[crossed.length - 1]), reduceMotion ? 100 : 1100);
+  if (rollFriendVisit(Math.random)) setTimeout(friendVisit, crossed.length ? 3600 : 1300);
+}
+
+/* ---- daily panel ---- */
+$('moods').innerHTML = MOODS.map(m => `<button type="button" class="mood" data-mood="${m.value}" aria-pressed="false" style="--m:${moodVar(m.value)}"><i></i>${m.label}</button>`).join('');
+$('moods').addEventListener('click', ev => {
+  const b = ev.target.closest('.mood'); if (!b) return;
+  selectedMood = Number(b.dataset.mood);
+  document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderDaily();
+});
+$('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
+$('btnGrow').addEventListener('click', () => {
+  if (!selectedMood) return;
+  const chk = canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
+  if (!chk.ok) { renderDaily(); return; }
+  const now = new Date();
+  const entry = createEntry({ mood: selectedMood, note: $('note').value, now, rng: Math.random });
+  state.entries.push(entry);
+  const seg = createSegment(state.segments, { source: 'daily_entry', now, rng: Math.random, refId: entry.id });
+  grow(seg);
+  selectedSegId = seg.id; renderDetail();
+  selectedMood = null; $('note').value = ''; $('count').textContent = `0/${NOTE_MAX}`;
+  document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
+  renderDaily();
+});
+
+/* ---- focus timer ---- */
+$('presets').innerHTML = FOCUS_PRESETS.map(p => `<button type="button" class="chip" data-sec="${p.sec}" aria-pressed="${p.sec === plannedSec}">${p.label}</button>`).join('');
+$('presets').addEventListener('click', ev => {
+  const b = ev.target.closest('.chip'); if (!b || run) return;
+  plannedSec = Number(b.dataset.sec);
+  document.querySelectorAll('#presets .chip').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  renderClock(plannedSec);
+});
+const mmss = s => { s = Math.ceil(s); return String(Math.floor(s / 60)).padStart(2, '0') + ':' + String(s % 60).padStart(2, '0'); };
+function renderClock(remainSec) { $('clock').textContent = mmss(remainSec); }
+function setTemp(segs) {
+  tempEl.style.width = (segs * SEGW).toFixed(2) + 'px';
+  const lab = $('tempLabel'); lab.hidden = segs < 0.6;
+  lab.textContent = `+${Math.max(0, segs * SEGMENT_CM).toFixed(1)}cm`;
+}
+const easeOutBack = t => { const c1 = 1.5, c3 = c1 + 1; return 1 + c3 * Math.pow(t - 1, 3) + c1 * Math.pow(t - 1, 2); };
+function startFocus() {
+  const now = new Date();
+  const session = { id: makeId('tmr', now.getTime(), Math.random), plannedSec, startedAt: now.toISOString(), status: 'running' };
+  state.timers.push(session); saveState(state);
+  run = { session, elapsed: 0, lastTs: performance.now(), t0: performance.now() };
+  tempEl.classList.remove('collapse');
+  $('btnFocus').textContent = '그만하기'; $('btnFocus').classList.add('stop');
+  $('clockSub').textContent = `임시 허리 +${formatLength(Math.round(focusMaxTempSegments(plannedSec) * SEGMENT_CM))} · 시간이 지나면 줄어들어요`;
+  followHead(1400);
+  requestAnimationFrame(tick);
+}
+function tick(ts) {
+  if (!run) return;
+  const dt = Math.min(0.25, (ts - run.lastTs) / 1000); run.lastTs = ts;
+  run.elapsed += dt * (state.settings.fast10x ? 10 : 1);
+  const planned = run.session.plannedSec;
+  const g = reduceMotion ? 1 : Math.min(1, (ts - run.t0) / 900);
+  setTemp(focusTempSegments(planned, run.elapsed) * easeOutBack(g));
+  renderClock(Math.max(0, planned - run.elapsed));
+  if (run.elapsed >= planned) return completeFocus();
+  requestAnimationFrame(tick);
+}
+function endFocusUI() {
+  run = null;
+  $('btnFocus').textContent = '집중 시작'; $('btnFocus').classList.remove('stop');
+  $('clockSub').textContent = '끝까지 하면 영구 마디 +1';
+  renderClock(plannedSec);
+}
+function completeFocus() {
+  const s = run.session, now = new Date();
+  s.status = 'completed'; s.endedAt = now.toISOString();
+  setTemp(0); endFocusUI();
+  grow(createSegment(state.segments, { source: 'focus_timer', now, rng: Math.random, refId: s.id }));
+}
+function abandonFocus() {
+  const s = run.session; s.status = 'abandoned'; s.endedAt = new Date().toISOString(); saveState(state);
+  tempEl.classList.add('collapse'); setTemp(0);
+  endFocusUI();
+  setDogMood('sad', 2600);
+  toast('괜찮아요, 원래 허리는 그대로예요');
+}
+$('btnFocus').addEventListener('click', () => run ? abandonFocus() : startFocus());
+$('fast').addEventListener('change', e => { state.settings.fast10x = e.target.checked; saveState(state); });
+
+/* ---- tabs ---- */
+function selectTab(which) {
+  const daily = which === 'daily';
+  $('tabDaily').setAttribute('aria-selected', String(daily)); $('tabFocus').setAttribute('aria-selected', String(!daily));
+  $('panelDaily').hidden = !daily; $('panelFocus').hidden = daily;
+}
+$('tabDaily').addEventListener('click', () => selectTab('daily'));
+$('tabFocus').addEventListener('click', () => selectTab('focus'));
+
+/* ---- overlays ---- */
+let toastTimer;
+function toast(text, kind) {
+  const t = $('toast'); t.textContent = text; t.className = 'toast on' + (kind ? ' ' + kind : '');
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.className = 'toast', 2600);
+}
+function closeOnTap(scrim, extra) { const close = () => { scrim.remove(); extra && extra.remove(); }; scrim.addEventListener('click', e => { if (e.target === scrim || e.target.closest('[data-close]')) close(); }); return close; }
+function celebrate(m) {
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="celebrate" role="dialog" aria-label="${m.name} 달성"><p>허리가 ${formatLength(m.cm)}가 됐어요</p><div class="big">${m.name}만큼 길어졌어요</div><p>${nextLine(m)}</p><button class="primary" data-close type="button" style="margin-top:16px;width:100%">계속 늘리기</button></div>`;
+  document.body.appendChild(scrim);
+  const close = closeOnTap(scrim);
+  setTimeout(close, 4200);
+  if (reduceMotion) return;
+  const colors = ['#F1C04F', '#F29185', '#8FC29C', '#93B8CF', '#FFFFFF'];
+  for (let i = 0; i < 46; i++) {
+    const c = document.createElement('span'); c.className = 'confetti';
+    c.style.cssText = `left:${Math.random() * 100}vw;background:${colors[i % 5]};animation-duration:${1.8 + Math.random() * 1.6}s;animation-delay:${Math.random() * .4}s;--dx:${(Math.random() - .5) * 120}px;--r:${(Math.random() - .5) * 900}deg;border-radius:${i % 3 ? 2 : 6}px`;
+    document.body.appendChild(c); setTimeout(() => c.remove(), 4000);
+  }
+}
+function nextLine(m) { const i = MILESTONES.indexOf(m), n = MILESTONES[i + 1]; return n ? `다음은 ${n.name}(${formatLength(n.cm)})까지 가 봐요` : '이제 바다에서도 제일 길어요'; }
+
+$('btnReport').addEventListener('click', () => {
+  const r = weeklyReport(state, today());
+  const total = r.moodCounts.reduce((a, b) => a + b, 0);
+  const map = entryMap();
+  const segs = r.newSegments.slice(-8);
+  const fmt = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}.${x.getDate()}`; };
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="report" role="dialog" aria-label="주간 리포트">
+    <div class="eyebrow">WEEKLY NOBI · ${fmt(r.start)} ~ ${fmt(r.end)}</div>
+    <h3>이번 주 우리 닥스는</h3>
+    <div><div class="grow">+${formatLength(r.grownCm)}</div><div style="font-size:13px;opacity:.85">마디 ${r.newSegments.length}개가 새로 자랐어요</div></div>
+    <div class="mini"><div class="dog" id="miniDog">${REAR_SVG}${segs.map(s => segHTML(s, map, 'in')).join('')}${FRONT_SVG}</div></div>
+    <div style="display:flex;flex-direction:column;gap:6px"><div style="font-size:13px">이번 주 기분 · ${total}번 기록</div>
+      <div class="moodbar">${total ? r.moodCounts.map((c, i) => c ? `<span style="width:${c / total * 100}%;background:var(--mood${i + 1})"></span>` : '').join('') : ''}</div>
+      <div class="legend">${MOODS.map((m, i) => `<span><i style="background:var(--mood${i + 1})"></i>${m.label} ${r.moodCounts[i]}</span>`).join('')}</div></div>
+    <div class="facts"><div><b>${r.longestStreakInWeek}일</b>가장 긴 연속 기록</div><div><b>${formatLength(r.totalCm)}</b>지금 허리 길이</div><div><b>${r.focusCompleted}번</b>집중 완료</div><div><b>${milestoneProgress(r.totalCm).next ? milestoneProgress(r.totalCm).next.name : '고래'}</b>다음 목표</div></div>
+    <div class="wm"><span>노비노비</span><span>매일 한 마디씩</span></div>
+  </div>`;
+  const actions = document.createElement('div'); actions.className = 'report-actions';
+  actions.innerHTML = `<button type="button" id="shareFake">공유하기 (시연)</button><button type="button" id="closeReport">닫기</button>`;
+  document.body.append(scrim, actions);
+  const close = closeOnTap(scrim, actions);
+  $('closeReport').onclick = close;
+  $('shareFake').onclick = () => toast('시연용 화면이에요. 실제 공유는 앱에서 지원할 예정이에요');
+  const mini = $('miniDog'), box = mini.parentElement;
+  const w = mini.scrollWidth, sc = Math.min(0.62, (box.clientWidth - 16) / w);
+  mini.style.transform = `scale(${sc})`;
+  mini.querySelectorAll('.seg').forEach(s => s.style.transition = 'none');
+});
+
+/* ---- settings / reset ---- */
+$('unlimited').addEventListener('change', e => { state.settings.unlimitedDaily = e.target.checked; saveState(state); renderDaily(); });
+$('btnReset').addEventListener('click', () => { $('resetBox').hidden = !$('resetBox').hidden; });
+$('resetCancel').addEventListener('click', () => { $('resetBox').hidden = true; });
+function resetTo(withSamples) {
+  if (run) { run = null; endFocusUI(); }
+  state = createInitialState({ withSamples, now: new Date(), rng: Math.random });
+  saveState(state); selectedSegId = null; selectedMood = null;
+  $('resetBox').hidden = true;
+  mountAll(); toast(withSamples ? '예시 기록과 함께 다시 시작해요' : '선물 마디 2개로 다시 시작해요');
+}
+$('resetSample').addEventListener('click', () => resetTo(true));
+$('resetGift').addEventListener('click', () => resetTo(false));
+
+function mountAll() {
+  $('unlimited').checked = state.settings.unlimitedDaily;
+  $('fast').checked = state.settings.fast10x;
+  buildDog(); renderStats(false); renderDetail(); renderDaily(); renderClock(plannedSec);
+  document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
+}
+mountAll();
+</script>
+
+</body></html>
