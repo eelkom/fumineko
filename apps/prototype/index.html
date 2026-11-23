@@ -769,6 +769,7 @@ function patMarkup(seg, c, ground) {
   const Y = BODY_Y, cy = Y + 13, line = `stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const patch = ground && seg.rarity !== 'epic' ? `<rect x="3" y="${Y + 3}" width="34" height="20" rx="6" fill="${ground}"/>` : '';
   const edge = seg.rarity === 'rare' ? `<rect x="2" y="${Y + 2}" width="36" height="22" rx="7" fill="none" stroke="#F5C842" stroke-width="2"/>` : '';
+  if (seg.source === 'gift' && seg.index > 0) return edge; // one bow for the whole gift piece
   return patch + patBody(seg, c, Y, cy, line) + edge;
 }
 function patBody(seg, c, Y, cy, line) {
@@ -802,10 +803,10 @@ function dogMarkup(segs, map, interactive) {
   const hits = interactive ? segs.map((sg, i) => `<rect class="hit" data-id="${sg.id}" x="${REAR_W + i * SEGW}" y="40" width="${SEGW}" height="${DOG_H - 40}" fill="transparent" tabindex="0" role="button" aria-label="${i + 1}번째 마디"/>`).join('') : '';
   const fx = `transform="translate(${REAR_W + len} 0)"`, tube = `y="${BODY_Y}" height="${BODY_H}" rx="8" width="0"`;
   return `<svg width="${W}" height="${DOG_H}" viewBox="0 0 ${W} ${DOG_H}">
-  <g class="d-ol">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
+  <g class="d-ol">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><g class="d-bridge-ol">${giftBridges(segs, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
   <g class="d-fill">${rearG(false)}
-    <g class="d-segs">${segRects(segs.length, false)}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
-    <g class="d-seams">${segSeams(segs.length)}</g>
+    <g class="d-segs">${segRects(segs.length, false)}</g><g class="d-bridge">${giftBridges(segs, false)}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
+    <g class="d-seams">${segSeams(segs.length, segs)}</g>
     <g class="d-pats">${segs.map((sg, i) => `<g data-k="${i}" transform="translate(${REAR_W + i * SEGW} 0)">${patMarkup(sg, linkInk(sg, map), linkPatch(sg, map))}</g>`).join('')}</g>
     <g class="d-front-wrap" ${fx}>${frontG(false)}${SCARF}</g>
   </g>
@@ -820,9 +821,16 @@ function segRects(n, ol) {
   for (let i = 0; i < n; i++) h += `<rect data-k="${i}" y="${BODY_Y}" height="${BODY_H}" rx="8" x="${REAR_W + i * SEGW - 2}" width="${SEGW + 4}" ${ol ? S(true) : `fill="${C.base}"`}/>`;
   return h;
 }
-function segSeams(n) {
+const giftJoint = (segs, i) => segs && segs[i - 1] && segs[i] && segs[i - 1].source === 'gift' && segs[i].source === 'gift';
+/* The gift links read as one piece: no seam and no notch where two of them meet. */
+function giftBridges(segs, ol) {
   let h = '';
-  for (let i = 1; i < n; i++) h += `<line data-k="${i}" x1="${REAR_W + i * SEGW}" x2="${REAR_W + i * SEGW}" y1="${BODY_Y + 6}" y2="${BODY_Y + BODY_H - 5}" stroke="${OL}" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>`;
+  for (let i = 1; i < segs.length; i++) if (giftJoint(segs, i)) h += `<rect x="${REAR_W + i * SEGW - 8}" y="${BODY_Y}" width="16" height="${BODY_H}" ${ol ? S(true) : `fill="${C.base}"`}/>`;
+  return h;
+}
+function segSeams(n, segs) {
+  let h = '';
+  for (let i = 1; i < n; i++) if (!giftJoint(segs, i)) h += `<line data-k="${i}" x1="${REAR_W + i * SEGW}" x2="${REAR_W + i * SEGW}" y1="${BODY_Y + 6}" y2="${BODY_Y + BODY_H - 5}" stroke="${OL}" stroke-opacity=".28" stroke-width="1.6" stroke-linecap="round"/>`;
   return h;
 }
 function segWidths(n, total) {
@@ -847,11 +855,18 @@ function paintMarks() {
   const n = state.segments.length;
   svg.querySelector('.d-segs-ol').innerHTML = segRects(n, true);
   svg.querySelector('.d-segs').innerHTML = segRects(n, false);
-  svg.querySelector('.d-seams').innerHTML = segSeams(n);
+  svg.querySelector('.d-seams').innerHTML = segSeams(n, state.segments);
+  svg.querySelector('.d-bridge-ol').innerHTML = giftBridges(state.segments, true);
+  svg.querySelector('.d-bridge').innerHTML = giftBridges(state.segments, false);
   svg.querySelector('.d-pats').innerHTML = state.segments.map((sg, i) => `<g data-k="${i}">${patMarkup(sg, linkInk(sg, map), linkPatch(sg, map))}</g>`).join('');
   svg.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
   const i = state.segments.findIndex(sg => sg.id === selectedSegId), sel = svg.querySelector('.d-sel');
-  if (i >= 0) { sel.setAttribute('x', REAR_W + i * SEGW + 2); sel.setAttribute('opacity', '.28'); } else sel.setAttribute('opacity', '0');
+  if (i >= 0) {
+    // a gift link highlights the whole joined gift piece
+    let from = i, to = i;
+    if (state.segments[i].source === 'gift') { while (giftJoint(state.segments, from)) from--; while (giftJoint(state.segments, to + 1)) to++; }
+    sel.setAttribute('x', REAR_W + from * SEGW + 2); sel.setAttribute('width', (to - from + 1) * SEGW - 4); sel.setAttribute('opacity', '.28');
+  } else sel.setAttribute('opacity', '0');
   layoutDog();
 }
 function layoutDog() {
@@ -951,11 +966,13 @@ function renderDetail() {
   const map = entryMap(), e = map[seg.refId];
   const rar = seg.rarity === 'common' ? `<span class="badge">${PATTERN_NAMES[seg.patternId]}</span>` : `<span class="badge ${seg.rarity}">${seg.rarity === 'epic' ? '에픽' : '레어'} · ${PATTERN_NAMES[seg.patternId]}</span>`;
   let title, body;
-  if (seg.source === 'gift') { title = '선물 마디'; body = '처음 만난 날 받은 마디예요'; }
+  if (seg.source === 'gift') { title = '환영 선물'; body = '반가워요. 처음 만난 날 받은 허리예요. 기분을 남기면 매일 한 칸씩 자라요'; }
   else if (seg.source === 'focus_timer') { const t = state.timers.find(t => t.id === seg.refId); title = '집중 완료'; body = t ? `${Math.round(t.plannedSec / 60) || 0 ? Math.round(t.plannedSec / 60) + '분' : t.plannedSec + '초'} 동안 끝까지 집중했어요` : '집중을 끝까지 해냈어요'; }
   else { const m = MOODS[(e?.mood || 3) - 1]; title = m.label; body = e?.note ? `“${escapeHTML(e.note)}”` : '한 줄은 남기지 않았어요'; if (e?.isSample) title += ' <span class="badge">예시</span>'; }
   box.style.setProperty('--m', segColor(seg, map));
   renderDays();
+  if (seg.source === 'gift' && seg.id === selectedSegId) $('say').textContent = '반가워요! 오늘부터 매일 한 칸씩 같이 자라요';
+  else if (typeof renderSay === 'function' && $('say').textContent.startsWith('반가워요!')) renderSay();
   box.innerHTML = `<span class="dot" style="background:${segColor(seg, map)}"></span><span class="txt"><b>${seg.index + 1}번째 마디 · ${title}</b>${rar}<br>${dateFmt(seg.earnedLocalDate)} · ${body}</span>`;
 }
 function escapeHTML(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
