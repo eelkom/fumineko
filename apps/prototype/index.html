@@ -280,7 +280,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report.month{gap:12px}
 .mweek,.mrow{display:grid;grid-template-columns:repeat(7,1fr)}
 .mweek span{font-family:var(--f-latin);font-size:9px;letter-spacing:.14em;color:var(--ink-3);text-align:center}
-.mgrid{display:flex;flex-direction:column;gap:7px}
+.mgrid{display:flex;flex-direction:column;gap:10px}
 .mc{height:34px;margin:0;padding:0;border:0;border-top:2px solid #3A1D0E;border-bottom:2px solid #3A1D0E;border-left:1px solid rgba(58,29,14,.25);background:#F6EEE3;color:#3A1D0E;font-family:var(--f-latin);font-size:11px;font-weight:600;position:relative;display:flex;align-items:center;justify-content:center}
 .mc.l{border-left:2px solid #3A1D0E;border-radius:11px 0 0 11px}
 .mc.r{border-right:2px solid #3A1D0E;border-radius:0 11px 11px 0}
@@ -293,9 +293,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mc.rest .z{position:absolute;top:2px;right:5px;font-size:8px;color:#9C8470}
 .mc[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
 .mgrid,.mweek{padding:0 30px 0 14px}
-.m-head .hf{fill:#FBF7F1}
-.mc.rest .m-head .hf{fill:#F6EEE3}
-.mc.rec .m-head .hf{fill:var(--m)}
+.m-head,.m-tail{overflow:visible}
 .m-tail,.m-head{position:absolute;pointer-events:none;display:block}
 .m-tail{left:-19px;top:-2px}
 .m-head{right:-45px;top:-14px}
@@ -711,7 +709,7 @@ function dogMarkup(segs, map, interactive) {
   const fx = `transform="translate(${REAR_W + len} 0)"`, tube = `y="${BODY_Y}" height="${BODY_H}" rx="8" width="0"`;
   return `<svg width="${W}" height="${DOG_H}" viewBox="0 0 ${W} ${DOG_H}">
   <g class="d-beads">${segs.map((sg, i) => beadMarkup(sg, i, map)).join('')}</g>
-  <defs><filter id="rough" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".045" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="2.6"/></filter></defs>
+  <defs><filter id="rough" x="-2%" y="-10%" width="104%" height="120%"><feTurbulence type="fractalNoise" baseFrequency=".025" numOctaves="1" seed="4"/><feDisplacementMap in="SourceGraphic" scale="1.2"/></filter></defs>
   <g class="d-ol" filter="url(#rough)">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
   <g class="d-fill">${rearG(false)}
     <g class="d-segs">${segRects(segs.length, false)}</g><rect class="d-tube" ${tube} fill="${C.base}"/>
@@ -1153,12 +1151,41 @@ $('slipBox').addEventListener('click', ev => {
 /* ---- monthly wallpaper: this month's days are the dog's links ---- */
 const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 const SLEEP_EYES = `<svg width="16" height="7" viewBox="0 0 16 7" aria-hidden="true"><path d="M1.5 1.5q2.75 3.6 5.5 0M9 1.5q2.75 3.6 5.5 0" fill="none" stroke="#9C8470" stroke-width="1.5" stroke-linecap="round"/></svg>`;
-/* Day 1 carries the tail, the last day the head, so the month reads as one dog folded into weeks. */
-const M_TAIL = `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M19 15 C11 14 6 9 4 2" fill="none" stroke="#3A1D0E" stroke-width="2.4" stroke-linecap="round"/></svg>`;
-const M_HEAD = `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
-  <path d="M0 13 C6 13 10 4 20 3 C30 2 38 8 41 15 C44 21 44 27 38 29 L30 30 C24 31 20 36 17 45 L0 45" class="hf" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>
-  <path d="M16 6 C10 9 8 19 11 27 C13 31 18 30 19 25 C20 18 20 10 16 6Z" fill="#D07B43" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>
-  <circle cx="28" cy="13" r="1.9" fill="#3A1D0E"/><circle cx="41.5" cy="18" r="2.4" fill="#3A1D0E"/></svg>`;
+/* Day 1 carries the tail, the last day the head, so the month reads as one animal folded into weeks.
+   Heads are drawn at link height for the calendar; a sage collar hides the change from cream links to the coat. */
+const M_PARTS = {
+  dachs: {
+    tail: '<path d="M19 15 C11 14 6 9 4 2" fill="none" stroke="#3A1D0E" stroke-width="2.4" stroke-linecap="round"/>',
+    sil: 'M0 13 C6 13 10 4 20 3 C30 2 38 8 41 15 C44 21 44 27 38 29 L30 30 C24 31 20 36 17 45 L0 45',
+    back: '',
+    face: c => `<path d="M16 6 C10 9 8 19 11 27 C13 31 18 30 19 25 C20 18 20 10 16 6Z" fill="${c.dark}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><circle cx="28" cy="13" r="1.9" fill="#3A1D0E"/><circle cx="41.5" cy="18" r="2.4" fill="#3A1D0E"/>`,
+  },
+  corgi: {
+    tail: '<path d="M19 14 C16 13 14 11 14 8" fill="none" stroke="#3A1D0E" stroke-width="2.6" stroke-linecap="round"/>',
+    sil: 'M0 13 C6 13 10 4 20 3 C29 2 35 8 38 15 C41 21 40 26 35 28 L28 30 C23 32 20 37 17 45 L0 45',
+    back: c => `<path d="M22 5 L30 -3 L33 8 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>`,
+    face: c => `<path d="M20 3.5 C22 9 23 13 26 15 C30 16 35 16 38 17 C40 22 38 27 34 28 L28 30 C25 31 22 27 21 22 C20 15 19 9 20 3.5 Z" fill="${c.light}"/><path d="M11 7 L12 -4 L22 4 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M13.5 4.5 L14 -.5 L18.5 3.5 Z" fill="${EAR_IN}"/><circle cx="27" cy="12" r="1.9" fill="#3A1D0E"/><circle cx="38.5" cy="17.5" r="2.3" fill="#3A1D0E"/>`,
+  },
+  munchkin: {
+    tail: '<path d="M19 15 C11 15 6 9 5 -2" fill="none" stroke="#3A1D0E" stroke-width="2.6" stroke-linecap="round"/>',
+    sil: 'M0 13 C4 12 8 4 18 3 C28 2 35 9 35 18 C35 26 29 31 22 32 C19 36 18 40 17 45 L0 45',
+    back: c => `<path d="M22 5 L30 -3 L32 9 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>`,
+    face: c => `<path d="M8 8 L9 -4 L19 4 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 5.5 L11 -.5 L15.5 4 Z" fill="${EAR_IN}"/><path d="M15 7 l.8 3.6 M19 6 v4 M23 7 l-.8 3.6" stroke="${c.dark}" stroke-width="1.5" stroke-linecap="round"/><circle cx="25" cy="15" r="1.8" fill="#3A1D0E"/><path d="M30 18.5 h3 l-1.5 2 Z" fill="#E88C8C"/><path d="M33 20.5 L44 18 M33 23 L44.5 24" stroke="#3A1D0E" stroke-width="1" stroke-linecap="round"/>`,
+  },
+  oriental: {
+    tail: '<path d="M19 16 C9 17 3 12 3 4 C3 0 5 -2 7 -3" fill="none" stroke="#3A1D0E" stroke-width="1.9" stroke-linecap="round"/>',
+    sil: 'M0 13 C5 12 9 5 17 4 C24 3 31 9 41 17 C44 20 43 24 39 25 L26 30 C21 33 18 39 17 45 L0 45',
+    back: c => `<path d="M20 6 L30 -4 L30 11 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>`,
+    face: c => `<path d="M6 10 L3 -4 L17 5 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 7 L6 0 L13 5 Z" fill="${EAR_IN}"/><path d="M20 13.5 Q24.5 9.5 29 13 Q24.5 16 20 13.5 Z" fill="#A9CF82" stroke="#3A1D0E" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="24.6" cy="13" rx=".8" ry="1.8" fill="#3A1D0E"/><circle cx="40" cy="20" r="1.8" fill="#3A1D0E"/>`,
+  },
+};
+function mTail() { return `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true">${M_PARTS[charId].tail}</svg>`; }
+function mHead() {
+  const p = M_PARTS[charId], c = CHARS[charId].c;
+  return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">${p.back ? p.back(c) : ''}
+  <path d="${p.sil}" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>${p.face(c)}
+  <path d="M2.5 14.5 V43.5" stroke="#8FB59A" stroke-width="4"/></svg>`;
+}
 function moodByDate() {
   const m = {};
   [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(e => { m[e.localDate] = e.mood; });
@@ -1167,7 +1194,7 @@ function moodByDate() {
 $('btnMonth').addEventListener('click', () => {
   const t = today(), d = parseLocalDate(t), y = d.getFullYear(), mo = d.getMonth();
   const lead = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
-  const moods = moodByDate(), cells = [];
+  const moods = moodByDate(), cells = [], tailSvg = mTail(), headSvg = mHead();
   const since = state.segments.reduce((a, s) => s.earnedLocalDate < a ? s.earnedLocalDate : a, t); // days before the dog arrived are not rest days
   for (let i = 0; i < lead; i++) cells.push(null);
   for (let k = 1; k <= days; k++) cells.push(toLocalDate(new Date(y, mo, k)));
@@ -1179,7 +1206,7 @@ $('btnMonth').addEventListener('click', () => {
       if (!c) return '<span class="mc blank"></span>';
       const day = Number(c.slice(8)), mood = moods[c], label = dateFmt(c);
       const edge = (i > 0 && row[i - 1] ? '' : ' l') + (i < 6 && row[i + 1] || day === days ? '' : ' r');
-      const ends = (day === 1 ? M_TAIL : '') + (day === days ? M_HEAD : '');
+      const ends = (day === 1 ? tailSvg : '') + (day === days ? headSvg : '');
       if (mood) { collected++; return `<button type="button" class="mc rec${edge}" data-date="${c}" style="--m:var(--mood${mood})" aria-label="${label} · ${MOODS[mood - 1].label}">${day}${ends}</button>`; }
       if (c < t && c >= since) return `<button type="button" class="mc rest${edge}" data-date="${c}" aria-label="${label} · 쉬었던 날">${SLEEP_EYES}<span class="z">z</span>${ends}</button>`;
       return `<span class="mc future${edge}${c === t ? ' now' : ''}">${day}${ends}</span>`;
