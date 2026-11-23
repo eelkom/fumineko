@@ -284,7 +284,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-dog{position:relative;height:132px;overflow:hidden;background:linear-gradient(var(--canvas) 0 80%,var(--canvas-d) 80%);display:flex;align-items:center;justify-content:center}
 .pf-in{flex:none;transform-origin:center}
 .pf-in svg{display:block;overflow:visible}
-/* My page loop: a slow walk in place, a stretch (the "nobi"), a look around, then walk again. */
+/* My page: the dog walks in place by default. The buttons stop it gently (legs settle), play one move, then walk again. */
 .pf-dog .leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .4s ease}
 .walk .leg-a{animation:step 1.2s ease-in-out infinite}
 .walk .leg-b{animation:step 1.2s ease-in-out infinite;animation-delay:-.6s}
@@ -301,25 +301,24 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stretch .d-front{transform:rotate(8deg)}
 .stretch .d-front .leg{transform:rotate(-34deg)}
 .stretch .head{animation:none;transform:rotate(6deg)}
-.stretch .eye{animation:none;transform:scaleY(.15)}
-.stretch .eye.almond{transform:none}
-.stretch .eye-open{opacity:0}
-.stretch .eye-shut{opacity:1}
+.stretch .eye,.roll .eye{animation:none;transform:scaleY(.15)}
+.stretch .eye.almond,.roll .eye.almond{transform:none}
+.stretch .eye-open,.roll .eye-open{opacity:0}
+.stretch .eye-shut,.roll .eye-shut{opacity:1}
 .stretch .tail{animation:wagfast .16s ease-in-out infinite alternate}
-/* look around: head tilt and an ear flick */
-.look .head{animation:none;transform:rotate(-9deg)}
-/* Surf: the waist turns into one bending tube and a wave runs along it from tail to head (pfSurf draws it). */
+/* Surf and roll: the waist turns into one bending tube (pfBend draws it); the links and seams hide meanwhile. */
 .pf-dog .d-wave{display:none}
 .pf-dog svg{overflow:visible}
-.surf .d-wave{display:inline}
-.surf .d-segs,.surf .d-segs-ol,.surf .d-bridge,.surf .d-bridge-ol,.surf .d-seams{visibility:hidden}
-.surf .tail{animation:wagfast .2s ease-in-out infinite alternate}
-.surf .head{animation:none;transform:rotate(-6deg);transition:transform .5s ease}
-.look .ear{animation:flop .25s ease-in-out 2 alternate}
+.bend .d-wave{display:inline}
+.bend .d-segs,.bend .d-segs-ol,.bend .d-bridge,.bend .d-bridge-ol,.bend .d-seams{visibility:hidden}
+.bend .tail{animation:wagfast .2s ease-in-out infinite alternate}
+.bend .head{animation:none;transform:rotate(-6deg);transition:transform .5s ease}
+.roll .tongue{opacity:1}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
-.pf-surf{margin-left:auto;align-self:center;border:1px solid var(--ink);background:none;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
-.pf-surf:active{transform:scale(.96)}
-.pf-surf:disabled{opacity:.4;cursor:default}
+.pf-acts{display:flex;gap:8px}
+.pf-act{border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
+.pf-act:active{transform:scale(.96)}
+.pf-act:disabled{opacity:.4;cursor:default}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .pf-txt span{font-size:13px;color:var(--ink-3)}
 .streak-hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--ink);padding:18px}
@@ -498,7 +497,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span><button type="button" class="pf-surf" id="pfSurfBtn">파도 타기</button></div></div>
+    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div><div class="pf-acts" id="pfActs"><button type="button" class="pf-act" data-act="surf">파도 타기</button><button type="button" class="pf-act" data-act="stretch">기지개</button><button type="button" class="pf-act" data-act="roll">돌아!</button></div></div>
     <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
@@ -1651,62 +1650,91 @@ function renderProfile() {
     path.setAttribute('stroke-linejoin', 'round');
     svg.querySelector(layer).insertBefore(path, svg.querySelector(before));
   });
+  // the far half of a roll's loop, drawn again on top so it passes over the near half
+  [[OL, BODY_H + 4.6], [C.base, BODY_H]].forEach(([col, w]) => {
+    const path = document.createElementNS(ns, 'path');
+    path.setAttribute('class', 'd-wave d-wave-top');
+    path.setAttribute('fill', 'none');
+    path.setAttribute('stroke', col);
+    path.setAttribute('stroke-width', w);
+    path.setAttribute('stroke-linejoin', 'round');
+    svg.querySelector('.d-pats').appendChild(path);
+  });
+  if (box.classList.contains('bend')) pfWalk(); // a redraw mid-move drops the bent waist, so end the move
   const cm = lengthCm(state.segments);
   $('pfName').textContent = dogName();
   $('pfMeta').textContent = `${CHARS[charId].name} · ${formatLength(cm)} · 마디 ${state.segments.length}개`;
 }
-/* One wave crest travels the waist. The envelope sin^2 keeps both ends flat and level, so the waist meets
-   the rear and the chest without a kink and the legs stay planted. Amplitude eases in and out of the phase. */
+/* The waist as one curve over u in [0,1] (tail end to chest end). Both moves keep the ends where they are,
+   flat and level, so the waist meets the rear and the chest without a kink and the legs stay planted.
+   surf: one crest travels the waist; the sin^2 envelope pins the ends.
+   roll: a roller-coaster loop (a prolate cycloid) rides from tail to head; the turning angle eases 0 -> 2pi
+   across a window, so outside it the waist lies flat. Size eases in and out of the move. */
 let pfRaf = 0;
-function pfSurf(ms) {
+function pfBend(kind, ms) {
   cancelAnimationFrame(pfRaf);
   const pf = $('pfDog'), svg = pf.querySelector('svg');
   if (!svg) return;
-  const n = state.segments.length, len = n * SEGW, x0 = REAR_W - 2, x1 = REAR_W + len + 2, cy = BODY_Y + BODY_H / 2;
-  const waves = svg.querySelectorAll('.d-wave'), pats = [...svg.querySelectorAll('.d-pats g[data-k]')];
-  const lam = Math.max(len * .75, SEGW * 3), A = Math.max(26, len * .08), T = 1500, t0 = performance.now();
-  const y = (x, t, amp) => {
-    const u = Math.min(1, Math.max(0, (x - x0) / (x1 - x0))), env = Math.sin(Math.PI * u) ** 2;
-    return -amp * env * (.25 + .75 * Math.sin(2 * Math.PI * ((x - x0) / lam - t / T)));
+  const n = state.segments.length, len = n * SEGW, x0 = REAR_W - 2, x1 = REAR_W + len + 2, L = x1 - x0, cy = BODY_Y + BODY_H / 2;
+  const waves = svg.querySelectorAll('.d-wave:not(.d-wave-top)'), tops = [...svg.querySelectorAll('.d-wave-top')];
+  const pats = [...svg.querySelectorAll('.d-pats g[data-k]')], uOf = g => (REAR_W + (+g.dataset.k + .5) * SEGW - x0) / L;
+  const t0 = performance.now(), ease = v => v * v * (3 - 2 * v), clamp = v => Math.min(1, Math.max(0, v));
+  const lam = Math.max(len * .75, SEGW * 3), A = Math.max(26, len * .08);
+  const R = Math.max(30, len * .06), wu = Math.min(.9, R * 4 / L), u0 = wu / 2, u1 = 1 - wu / 2;
+  let amp = 0, mid = .5;
+  const pt = kind === 'surf'
+    ? (u, t) => { const x = x0 + u * L; return [x, cy - amp * Math.sin(Math.PI * u) ** 2 * (.25 + .75 * Math.sin(2 * Math.PI * ((x - x0) / lam - t / 1500)))]; }
+    : u => { const th = 2 * Math.PI * ease(clamp((u - mid) / wu + .5)); return [x0 + u * L + amp * Math.sin(th), cy - amp * (1 - Math.cos(th))]; };
+  const line = (a, b, t) => { let d = ''; for (let u = a; u <= b + 1e-9; u += 1.5 / L) { const [x, y] = pt(Math.min(u, b), t); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2); } return d; };
+  const done = () => {
+    pats.forEach(g => g.setAttribute('transform', `translate(${REAR_W + g.dataset.k * SEGW} 0)`));
+    tops.forEach(w => w.setAttribute('d', ''));
   };
   const frame = now => {
     const t = now - t0;
-    if (t > ms || !pf.classList.contains('surf')) {
-      pats.forEach(g => g.setAttribute('transform', `translate(${REAR_W + g.dataset.k * SEGW} 0)`));
-      return;
+    if (t > ms || !pf.classList.contains('bend')) return done();
+    const f = Math.min(1, t / 600, (ms - t) / 600);
+    amp = (kind === 'surf' ? A : R) * f;
+    mid = u0 + (u1 - u0) * ease(clamp(t / ms));
+    waves.forEach(w => w.setAttribute('d', line(0, 1, t)));
+    if (kind === 'roll') {
+      const top = line(mid, mid + wu / 2, t);
+      tops.forEach(w => w.setAttribute('d', top));
+      const first = pats.find(g => uOf(g) >= mid);
+      tops.forEach(w => first ? first.before(w) : w.parentNode.appendChild(w));
     }
-    const amp = A * Math.min(1, t / 600, (ms - t) / 600);
-    let d = '';
-    for (let x = x0; x <= x1 + .1; x += 4) d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + (cy + y(x, t, amp)).toFixed(2);
-    waves.forEach(w => w.setAttribute('d', d));
     pats.forEach(g => {
-      const xc = REAR_W + g.dataset.k * SEGW + SEGW / 2, dy = y(xc, t, amp), ang = Math.atan2(y(xc + 2, t, amp) - y(xc - 2, t, amp), 4) * 180 / Math.PI;
-      g.setAttribute('transform', `translate(${xc - SEGW / 2} ${dy.toFixed(2)}) rotate(${ang.toFixed(1)} ${SEGW / 2} ${cy})`);
+      const u = uOf(g), [x, y] = pt(u, t), [xa, ya] = pt(u - .5 / L, t), [xb, yb] = pt(u + .5 / L, t);
+      const ang = Math.atan2(yb - ya, xb - xa) * 180 / Math.PI;
+      g.setAttribute('transform', `translate(${(x - SEGW / 2).toFixed(2)} ${(y - cy).toFixed(2)}) rotate(${ang.toFixed(1)} ${SEGW / 2} ${cy})`);
     });
     pfRaf = requestAnimationFrame(frame);
   };
   pfRaf = requestAnimationFrame(frame);
 }
+/* Walk by default. A button stops the walk, lets the legs settle, plays its move, then walks again.
+   With reduced motion the dog stands still and only the asked move plays. */
+const PF_MOVES = { surf: 5000, stretch: 2400, roll: 3600 };
 let pfTimer = 0;
-/* Runs the loop from phase `start`. The surf button starts at the wave; with reduced motion only that one
-   user-asked phase plays and the dog then stands still. */
-function pfCycle(start = 0) {
+function pfWalk() {
   clearTimeout(pfTimer);
-  const pf = $('pfDog'), btn = $('pfSurfBtn');
-  if (reduceMotion && !start) return;
-  const phases = [['walk', 4800], ['surf', 5000], ['stretch', 2200], ['look', 1600]];
-  let i = start;
-  const next = () => {
-    pf.classList.remove('walk', 'surf', 'stretch', 'look');
-    btn.disabled = false;
-    if (reduceMotion && i > start) return;
-    if ($('panelLog').hidden || document.hidden) { pfTimer = setTimeout(next, 800); return; }
-    const [cls, ms] = phases[i++ % phases.length];
-    pf.classList.add(cls);
-    if (cls === 'surf') { pfSurf(ms); btn.disabled = true; }
-    pfTimer = setTimeout(next, ms);
-  };
-  next();
+  cancelAnimationFrame(pfRaf);
+  const pf = $('pfDog');
+  pf.classList.remove('surf', 'stretch', 'roll', 'bend');
+  $('pfActs').querySelectorAll('button').forEach(b => { b.disabled = false; });
+  if (!reduceMotion) pf.classList.add('walk');
+}
+function pfMove(kind) {
+  const pf = $('pfDog'), ms = PF_MOVES[kind];
+  clearTimeout(pfTimer);
+  $('pfActs').querySelectorAll('button').forEach(b => { b.disabled = true; });
+  const settle = pf.classList.contains('walk') ? 450 : 0;
+  pf.classList.remove('walk');
+  pfTimer = setTimeout(() => {
+    pf.classList.add(kind);
+    if (kind !== 'stretch') { pf.classList.add('bend'); pfBend(kind, ms); }
+    pfTimer = setTimeout(() => { pf.classList.remove(kind, 'bend'); pfTimer = setTimeout(pfWalk, 500); }, ms);
+  }, settle);
 }
 function renderLog() {
   renderProfile();
@@ -1806,8 +1834,8 @@ function mountAll() {
 mountAll();
 scheduleIdle();
 if (!profile) showOnboard(1);
-pfCycle();
-$('pfSurfBtn').onclick = () => pfCycle(1);
+pfWalk();
+$('pfActs').onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) pfMove(b.dataset.act); };
 </script>
 
 </body></html>
