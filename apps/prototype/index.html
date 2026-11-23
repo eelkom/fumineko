@@ -350,8 +350,9 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 .rswitch button{min-height:44px;border:1px solid var(--line);background:none;border-radius:0;font-family:var(--f-latin);font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-right:-1px}
 .rswitch button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
 .rview .report{margin:0 auto;max-height:none;animation:none;border:1px solid var(--line)}
-.rview .report.month{aspect-ratio:auto}
-.rview .report.month .mnote{margin-top:8px}
+.rview .report.month .mnote{min-height:0}
+.month .msum{font-size:13px;color:var(--ink-2);margin-top:-8px}
+.month .msum b{font-family:var(--f-latin);font-weight:600;color:var(--ink)}
 .r-share{align-self:center;margin-top:-6px}
 .log-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .log-i:first-child{padding-top:0}
@@ -1479,6 +1480,9 @@ function renderMonthly(host) {
   const t = today(), d = parseLocalDate(t), y = d.getFullYear(), mo = d.getMonth();
   const lead = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
   const moods = moodByDate(), cells = [], tailSvg = mTail(), headSvg = mHead();
+  const ym = t.slice(0, 7), monthKeys = Object.keys(moods).filter(k => k.startsWith(ym)), monthDays = monthKeys.length;
+  const monthCounts = [1, 2, 3, 4, 5].map(v => monthKeys.filter(k => moods[k] === v).length);
+  const grownMonth = state.segments.filter(sg => sg.earnedLocalDate.startsWith(ym)).length * SEGMENT_CM;
   const since = state.segments.reduce((a, s) => s.earnedLocalDate < a ? s.earnedLocalDate : a, t); // days before the dog arrived are not rest days
   for (let i = 0; i < lead; i++) cells.push(null);
   for (let k = 1; k <= days; k++) cells.push(toLocalDate(new Date(y, mo, k)));
@@ -1499,8 +1503,12 @@ function renderMonthly(host) {
   host.innerHTML = `<div class="report month" aria-label="이번 달 노비노비">
     <div class="eyebrow">${MONTH_EN[mo]} ${y} · MONTHLY NOBI</div>
     <h3>${mo + 1}월의 노비</h3>
+    <div class="msum"><b>+${formatLength(grownMonth)}</b> · ${monthDays}번 기록</div>
     <div class="mweek">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
     <div class="mgrid" id="mgrid">${rows}</div>
+    <div style="display:flex;flex-direction:column;gap:6px">
+      <div class="moodbar">${monthDays ? monthCounts.map((c, i) => c ? `<span style="width:${c / monthDays * 100}%;background:var(--mood${i + 1})"></span>` : '').join('') : ''}</div>
+      <div class="legend">${MOODS.map((m, i) => `<span><i style="background:var(--mood${i + 1})"></i>${m.label} ${monthCounts[i]}</span>`).join('')}</div></div>
     <div class="mnote" id="mnote"></div>
     <div class="wm"><span>이번 달 쪽지 ${collected}장</span><span>NOBINOBI</span></div>
   </div>`;
@@ -1516,6 +1524,9 @@ function renderMonthly(host) {
     note.innerHTML = `<span class="k">${head} · ${MOODS[mood - 1].label}</span><p>${slipForDay(date, mood).text}</p><small>닥스의 한마디</small>`;
   };
   $('mgrid').addEventListener('click', ev => { const b = ev.target.closest('button.mc'); if (b) show(b.dataset.date); });
+  // six-week months are taller: fold the mood counts so the card keeps the same size as the weekly one
+  const card = host.querySelector('.report');
+  if (card.scrollHeight > card.clientHeight + 1) card.querySelector('.legend').style.display = 'none';
   // the head sits on the last day, always in the last row: give that row just enough room so the head clears the row above
   const rowsEl = host.querySelectorAll('.mrow'), lastRow = rowsEl[rowsEl.length - 1], prevRow = rowsEl[rowsEl.length - 2], headEl = host.querySelector('.m-head');
   if (headEl && prevRow) {
