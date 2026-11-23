@@ -14,13 +14,13 @@
 | `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
-| `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
+| `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
 | `packages/dachs-geometry` | 닥스 그림 계산(마디 배치, 물결, 앞구르기, 걷기)과 모션 상수. 순수 함수. 웹 DOM SVG와 모바일이 함께 쓴다 | 앱에 포함 | 웹 앱 작업 때 |
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화·서버·결제 작업 때 |
 | `packages/i18n` | ko·en·ja 문구 | 앱에 포함 | 첫 화면 작업 때 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인 | 앱에 포함 | 첫 화면 작업 때 |
 | `packages/analytics` | 분석 이벤트 타입(`EventMap`). 웹 앱 활성화 퍼널 | 앱에 포함 | 웹 앱 공개 때 |
-| `packages/config` | 공용 tsconfig·ESLint | 개발용 | 앱 생성 때 |
+| `packages/config` | 공용 tsconfig(ESLint는 웹 뼈대 때) | 개발용 | 있음 |
 | `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |
 
 환경은 development·preview·production 셋이다. 앱 이름·번들 ID·결제·분석 키를 환경마다 나누는 방법과 비밀 값의 위치는 `docs/ops/accounts-and-secrets.md`에 있다.

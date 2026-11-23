@@ -1,0 +1,59 @@
+import fc from "fast-check";
+import { afterEach, describe, expect, it } from "vitest";
+import { addDays, addMonths, toLocalDate, weekdayMon0 } from "../src";
+
+const date = fc
+  .date({ min: new Date(Date.UTC(1970, 0, 1)), max: new Date(Date.UTC(2200, 0, 1)), noInvalidDate: true })
+  .map((d) => d.toISOString().slice(0, 10));
+/** 도메인은 Node 타입을 들이지 않으므로 테스트에서만 시간대를 바꾼다. */
+const env = (globalThis as unknown as { process: { env: Record<string, string | undefined> } }).process.env;
+const ORIGINAL_TZ = env.TZ;
+afterEach(() => {
+  env.TZ = ORIGINAL_TZ;
+});
+
+describe("localDate", () => {
+  it("월말·윤일·연말을 넘는다", () => {
+    expect(addDays("2026-02-28", 1)).toBe("2026-03-01");
+    expect(addDays("2024-02-28", 1)).toBe("2024-02-29");
+    expect(addDays("2024-03-01", -1)).toBe("2024-02-29");
+    expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("한 달 전·1년 전은 그 달의 말일을 넘지 않는다", () => {
+    expect(addMonths("2026-03-31", -1)).toBe("2026-02-28");
+    expect(addMonths("2024-03-31", -1)).toBe("2024-02-29");
+    expect(addMonths("2026-05-31", -1)).toBe("2026-04-30");
+    expect(addMonths("2024-02-29", -12)).toBe("2023-02-28");
+    expect(addMonths("2026-01-15", -1)).toBe("2025-12-15");
+  });
+
+  it("addDays는 되돌리면 제자리고, 한 달 전은 늘 앞선 달이다", () => {
+    fc.assert(fc.property(date, fc.integer({ min: -800, max: 800 }), (d, n) => addDays(addDays(d, n), -n) === d));
+    fc.assert(
+      fc.property(date, (d) => {
+        const prev = addMonths(d, -1);
+        return prev < d && prev.slice(0, 7) === addDays(`${d.slice(0, 7)}-01`, -1).slice(0, 7);
+      }),
+    );
+  });
+
+  it("서머타임이 바뀌는 날에도 자정 직전·직후가 다른 날이다", () => {
+    for (const tz of ["America/New_York", "Europe/London", "Asia/Seoul", "Pacific/Auckland"]) {
+      env.TZ = tz;
+      expect(toLocalDate(new Date(2026, 2, 8, 23, 59, 59))).toBe("2026-03-08");
+      expect(toLocalDate(new Date(2026, 2, 9, 0, 0, 0))).toBe("2026-03-09");
+      expect(toLocalDate(new Date(2026, 9, 25, 0, 30))).toBe("2026-10-25");
+      expect(addDays("2026-03-08", 1)).toBe("2026-03-09");
+    }
+  });
+
+  it("형식이 틀린 날짜는 거부한다", () => {
+    expect(() => addDays("2026/11/24", 1)).toThrow(RangeError);
+  });
+
+  it("주는 월요일에 시작한다", () => {
+    expect(weekdayMon0("2026-11-23")).toBe(0);
+    expect(weekdayMon0("2026-11-29")).toBe(6);
+  });
+});
