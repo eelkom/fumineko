@@ -11,17 +11,25 @@
 
 ## 모노레포 구조
 
-pnpm 워크스페이스 하나에 앱과 공용 패키지를 둔다. 아직 만들지 않은 폴더는 `(예정)`으로 표시한다.
+pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
+전체 구성, 단일 출처 표, 의존 방향, 안정성 장치는 `docs/tech/architecture.md`가 정본이다.
 
 | 경로 | 내용 |
 | --- | --- |
-| `apps/mobile` (예정) | Expo(React Native, TypeScript) 앱. iOS 위젯·Live Activity는 `apps/mobile/targets/` |
-| `apps/prototype` | 브라우저 인터랙션 프로토타입(정적 HTML) |
-| `apps/web` (예정) | 랜딩·약관 페이지 |
-| `packages/domain` (예정) | 순수 도메인: zod 스키마(타입 단일 출처), 성장·스트릭 규칙 함수와 테스트 |
-| `packages/config` (예정) | 공용 tsconfig·ESLint 설정 |
+| `apps/mobile` | Expo 앱 하나로 iOS·Android. 네이티브는 `targets/`(iOS 위젯), `modules/<기능>/{ios,android}` |
+| `apps/web` | 랜딩·약관 |
+| `apps/server` | 백업·친구 기능·결제 검증 API |
+| `apps/prototype` | 정적 HTML 프로토타입(단일 출처를 따르지 않는 스케치) |
+| `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 |
+| `packages/contracts` · `i18n` · `tokens` · `analytics` · `config` | API·결제 상품, 문구, 디자인 토큰, 분석 이벤트, 공용 설정 |
 | `docs/` | 기획·디자인·기술 문서와 ADR. 지도는 `docs/README.md` |
-| `scripts/` | 저장소 도구(커밋 메시지 검사 등) |
+| `scripts/` | 저장소 도구(커밋 메시지 검사, 코드 생성) |
+
+## 단일 출처 규칙
+
+- 같은 사실(타입, 상수, 상품 ID, 문구, 토큰, 이벤트)을 두 곳에 손으로 쓰지 않는다. 출처는 architecture.md의 표에 있다.
+- Swift·Kotlin처럼 TypeScript가 아닌 곳은 생성 파일로 받는다. 생성 파일을 손으로 고치지 않고 `pnpm gen`을 다시 돌린다.
+- 앱은 패키지만 가져온다. 패키지는 앱을 가져오지 않고, 앱끼리도 가져오지 않는다. `packages/domain`은 zod 외에 의존하지 않는다.
 
 ## 처음 클론했을 때
 
