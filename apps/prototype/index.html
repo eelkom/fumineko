@@ -284,6 +284,16 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-dog{position:relative;height:132px;overflow:hidden;background:linear-gradient(var(--canvas) 0 80%,var(--canvas-d) 80%);display:flex;align-items:center;justify-content:center}
 .pf-in{flex:none;transform-origin:center}
 .pf-in svg{display:block;overflow:visible}
+/* Walking in place: diagonal legs swing in turn, the body bobs, the flat ground slides back. */
+.walk .leg{transform-box:fill-box;transform-origin:50% 6%}
+.walk .leg-a{animation:step .6s ease-in-out infinite}
+.walk .leg-b{animation:step .6s ease-in-out infinite;animation-delay:-.3s}
+@keyframes step{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-15deg)}}
+.walk .pf-bob{animation:walkbob .3s ease-in-out infinite alternate}
+@keyframes walkbob{to{transform:translateY(-2.5px)}}
+.pf-dog.walk::after{content:"";position:absolute;left:0;right:0;top:calc(80% + 9px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.16) 0 12px,transparent 12px 36px);animation:floor 1.2s linear infinite}
+.pf-dog.walk::before{content:"";position:absolute;left:0;right:0;top:calc(80% + 20px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.1) 0 6px,transparent 6px 72px);animation:floor 2.4s linear infinite}
+@keyframes floor{to{background-position:-72px 0}}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .pf-txt span{font-size:13px;color:var(--ink-3)}
@@ -463,7 +473,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
+    <div class="profile"><div class="pf-dog walk" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
     <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
@@ -777,17 +787,17 @@ function rearG(ol) {
   return `<g class="d-rear">
   ${ol ? '' : '<ellipse cx="38" cy="109.5" rx="19" ry="2.6" fill="#2B3D2E" opacity=".18"/>'}
   <path class="tail" ${S(ol, C.base)} d="${CHARS[charId].tail}"/>
-  <path ${S(ol, C.far)} d="M40 78 L40 101 Q40 107 46 107 L51 107 Q55 107 53 103 L50 101 L50 78 Z"/>
+  <path class="leg leg-b" ${S(ol, C.far)} d="M40 78 L40 101 Q40 107 46 107 L51 107 Q55 107 53 103 L50 101 L50 78 Z"/>
   <path ${S(ol, C.base)} d="M61 58 L34 58 C22 58 16 64 16 71 C16 79 22 84 34 84 L61 84 Z"/>
-  <path ${S(ol, C.leg)} d="M24 83 L24 102 Q24 108 30 108 L36 108 Q40.5 108 38.5 104 L35 102 L35 83 Z"/>
+  <path class="leg leg-a" ${S(ol, C.leg)} d="M24 83 L24 102 Q24 108 30 108 L36 108 Q40.5 108 38.5 104 L35 102 L35 83 Z"/>
 </g>`;
 }
 function frontG(ol) {
   return `<g class="d-front">
   ${ol ? '' : '<ellipse cx="26" cy="109.5" rx="19" ry="2.6" fill="#2B3D2E" opacity=".18"/>'}
-  <path ${S(ol, C.far)} d="M10 79 L10 101 Q10 107 16 107 L21 107 Q25 107 23 103 L20 101 L20 79 Z"/>
+  <path class="leg leg-a" ${S(ol, C.far)} d="M10 79 L10 101 Q10 107 16 107 L21 107 Q25 107 23 103 L20 101 L20 79 Z"/>
   <path ${S(ol, C.base)} d="M-1 58 L22 58 C34 58 42 64 44 72 C46 80 40 86 30 86 L-1 84 Z"/>
-  <path ${S(ol, C.leg)} d="M26 84 L26 102 Q26 108 32 108 L38 108 Q42.5 108 40.5 104 L37 102 L37 84 Z"/>
+  <path class="leg leg-b" ${S(ol, C.leg)} d="M26 84 L26 102 Q26 108 32 108 L38 108 Q42.5 108 40.5 104 L37 102 L37 84 Z"/>
   <path ${S(ol, C.base)} d="M14 64 C18 54 28 47 40 46 C48 45.5 54 48 57 52 C52 62 44 70 34 72 C26 73.5 18 70 14 64 Z"/>
   ${!ol && CHARS[charId].chest ? `<path fill="${C.light}" d="M24 60 C34 58 42 63 44 71 C45.5 78 41 84.5 33 85.5 C35 77 32 67 24 60 Z"/>` : ''}
   <g class="head">${CHARS[charId].head(ol)}
@@ -1599,8 +1609,8 @@ $('streakHero').addEventListener('click', ev => { if (ev.target.closest('#shGuar
 /* My page profile: the whole waist so far, shrunk to fit, standing on the ground line. */
 function renderProfile() {
   const box = $('pfDog');
-  box.innerHTML = `<div class="pf-in">${dogMarkup(state.segments, entryMap(), false)}</div>`;
-  const inner = box.firstElementChild, svg = inner.firstElementChild;
+  box.innerHTML = `<div class="pf-in"><div class="pf-bob">${dogMarkup(state.segments, entryMap(), false)}</div></div>`;
+  const inner = box.firstElementChild, svg = inner.querySelector('svg');
   svg.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
   const sc = Math.min(.7, (box.clientWidth - 24) / svg.getBoundingClientRect().width);
   inner.style.transform = `scale(${sc.toFixed(3)})`;
@@ -1637,7 +1647,7 @@ document.addEventListener('click', ev => {
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
   if (!$('panelStreak').hidden) renderStreak(); // the report and wallpaper draw the character too
-  if (!$('panelLog').hidden) renderProfile();
+  if (!$('panelLog').hidden) { renderProfile(); const pf = $('pfDog'); pf.classList.remove('happy'); void pf.offsetWidth; pf.classList.add('happy'); setTimeout(() => pf.classList.remove('happy'), 1100); }
   if (!$('onboard').hidden) $('onboard').querySelectorAll('.ob-dog').forEach(d => { d.innerHTML = obDog(); d.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', 'var(--gift)')); });
 });
 
