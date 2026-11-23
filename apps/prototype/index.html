@@ -262,6 +262,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report-actions button{border-radius:0;font-weight:600}
 .report-actions button:first-child{background:var(--ink);color:#fff}
 .top-actions{display:flex;gap:6px}
+.tabs{grid-template-columns:repeat(3,1fr)}
+
+/* ---- diary-app patterns under trial: mood faces, prompts, recall, year pixels, log ---- */
+.mood i svg{display:block;width:100%;height:100%}
+.prompts{display:flex;flex-wrap:wrap;gap:6px;margin-top:-8px}
+.prompts:empty{display:none}
+.prompt{border:1px solid var(--line);background:none;border-radius:0;padding:6px 10px;font-size:12px;color:var(--ink-2)}
+.prompt.more{color:var(--ink-3);border-style:dashed}
+#recall:empty{display:none}
+.recall{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:0;border-left:4px solid var(--m);background:var(--fill);padding:10px 12px;border-radius:0}
+.recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
+.recall-t{font-size:14px;color:var(--ink)}
+.mtabs{display:flex;gap:0;margin-top:-4px}
+.mtabs button{border:1px solid var(--line);background:none;border-radius:0;padding:5px 10px;font-size:11px;color:var(--ink-3);margin-right:-1px}
+.mtabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
+.myear{display:flex;flex-direction:column;gap:2px}
+.myear .yr{display:grid;grid-template-columns:16px repeat(31,1fr);gap:1.5px;align-items:center}
+.myear .yr b{font-family:var(--f-latin);font-size:8px;font-weight:500;color:var(--ink-3)}
+.myear .yr i{display:block;aspect-ratio:1;background:#F4EFE8}
+.myear .yr i.x{background:none}
+.myear .yr i.rest{background:#E7DCCD}
+.myear .yr i.rec{background:var(--m)}
+.myear .yr i.now{box-shadow:inset 0 0 0 1px var(--ink)}
+.log{list-style:none;margin:0;padding:0}
+.log-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.log-i:first-child{padding-top:0}
+.log-i>i{flex:none;width:14px;height:14px;background:var(--m);margin-top:3px}
+.log-i b{font-size:13px;font-weight:600}
+.log-i span{font-size:12px;color:var(--ink-3)}
+.log-i p{margin:2px 0 0;font-size:14px;color:var(--ink-2)}
+.log-empty{color:var(--ink-3);font-size:13px}
 .breeds{display:grid;grid-template-columns:repeat(4,1fr);padding:10px 20px 0}
 .breeds .chip{padding:8px 0;font-size:12px;text-align:center}
 
@@ -337,18 +368,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <div class="tabs" role="tablist">
     <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button">오늘 기록</button>
     <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button">집중 타이머</button>
+    <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button">모아보기</button>
   </div>
 
   <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
+    <div id="recall"></div>
     <h2>오늘의 컬러</h2>
     <div class="moods" id="moods"></div>
     <div class="note-wrap">
       <input class="note" id="note" maxlength="80" placeholder="한 줄 남기기 (안 써도 돼요)" autocomplete="off">
       <span class="count" id="count">0/80</span>
     </div>
+    <div class="prompts" id="prompts"></div>
     <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 · +5cm</button>
     <p class="msg" id="dailyMsg"></p>
     <div id="slipBox"></div>
+  </section>
+
+  <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
+    <h2>지금까지의 기록</h2>
+    <ol class="log" id="log"></ol>
   </section>
 
   <section class="card" id="panelFocus" role="tabpanel" aria-labelledby="tabFocus" hidden>
@@ -888,7 +927,9 @@ function renderStats(bump) {
 function renderDaily() {
   const chk = canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
   const btn = $('btnGrow'), msg = $('dailyMsg');
-  if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; return; }
+  renderRecall();
+  if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; $('prompts').innerHTML = ''; return; }
+  if (!$('prompts').innerHTML) renderPrompts();
   btn.textContent = '허리 늘리기 · +5cm';
   btn.disabled = !selectedMood;
   $('moods').classList.toggle('picked', !!selectedMood);
@@ -914,7 +955,17 @@ function grow(seg) {
 }
 
 /* ---- daily panel ---- */
-$('moods').innerHTML = MOODS.map(m => `<button type="button" class="mood" data-mood="${m.value}" aria-pressed="false" style="--m:${moodVar(m.value)}"><i></i>${m.label}</button>`).join('');
+/* Each colour swatch is a little dachshund face (ears, eyes, nose, mouth) so the mood reads at a glance. */
+const FACE_INK = 'stroke="#3A1D0E" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+const MOOD_FACES = {
+  1: `<circle cx="15" cy="20.5" r="1.6" fill="#3A1D0E"/><circle cx="25" cy="20.5" r="1.6" fill="#3A1D0E"/><path ${FACE_INK} d="M12 17.6 l4.5 -1.8 M28 17.6 l-4.5 -1.8 M16.5 29 Q20 26 23.5 29"/>`,
+  2: `<circle cx="15" cy="19.5" r="1.6" fill="#3A1D0E"/><circle cx="25" cy="19.5" r="1.6" fill="#3A1D0E"/><path ${FACE_INK} d="M16.5 28 q1.75 -1.2 3.5 0 q1.75 1.2 3.5 0"/>`,
+  3: `<circle cx="15" cy="19.5" r="1.6" fill="#3A1D0E"/><circle cx="25" cy="19.5" r="1.6" fill="#3A1D0E"/><path ${FACE_INK} d="M17 27 h6"/>`,
+  4: `<circle cx="15" cy="19.5" r="1.6" fill="#3A1D0E"/><circle cx="25" cy="19.5" r="1.6" fill="#3A1D0E"/><path ${FACE_INK} d="M15.5 26 Q20 30.5 24.5 26"/><ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#F49E9E" opacity=".7"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#F49E9E" opacity=".7"/>`,
+  5: `<path ${FACE_INK} d="M12.5 20 Q15 17 17.5 20 M22.5 20 Q25 17 27.5 20"/><path fill="#3A1D0E" d="M15 25.5 Q20 32 25 25.5 Z"/><path fill="#E9716E" d="M18 28.4 Q20 31 22 28.4 Q20 27.6 18 28.4 Z"/><ellipse cx="10.5" cy="24" rx="2.4" ry="1.4" fill="#F49E9E" opacity=".7"/><ellipse cx="29.5" cy="24" rx="2.4" ry="1.4" fill="#F49E9E" opacity=".7"/>`,
+};
+const moodFace = v => `<svg viewBox="0 0 40 40" aria-hidden="true"><path fill="rgba(58,29,14,.2)" d="M6 7 C2 8 1 15 2 21 C3 25 7 25 8 21 C9 16 9 11 11 8 Z M34 7 C38 8 39 15 38 21 C37 25 33 25 32 21 C31 16 31 11 29 8 Z"/><ellipse cx="20" cy="23.5" rx="1.7" ry="1.3" fill="#3A1D0E"/>${MOOD_FACES[v]}</svg>`;
+$('moods').innerHTML = MOODS.map(m => `<button type="button" class="mood" data-mood="${m.value}" aria-pressed="false" style="--m:${moodVar(m.value)}"><i>${moodFace(m.value)}</i>${m.label}</button>`).join('');
 $('moods').addEventListener('click', ev => {
   const b = ev.target.closest('.mood'); if (!b) return;
   selectedMood = Number(b.dataset.mood);
@@ -1000,13 +1051,14 @@ $('btnFocus').addEventListener('click', () => run ? abandonFocus() : startFocus(
 $('fast').addEventListener('change', e => { state.settings.fast10x = e.target.checked; saveState(state); });
 
 /* ---- tabs ---- */
+const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabFocus', 'panelFocus'], log: ['tabLog', 'panelLog'] };
 function selectTab(which) {
-  const daily = which === 'daily';
-  $('tabDaily').setAttribute('aria-selected', String(daily)); $('tabFocus').setAttribute('aria-selected', String(!daily));
-  $('panelDaily').hidden = !daily; $('panelFocus').hidden = daily;
+  Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
+  if (which === 'log') renderLog();
 }
 $('tabDaily').addEventListener('click', () => selectTab('daily'));
 $('tabFocus').addEventListener('click', () => selectTab('focus'));
+$('tabLog').addEventListener('click', () => selectTab('log'));
 
 /* ---- overlays ---- */
 let toastTimer;
@@ -1176,6 +1228,21 @@ function mHead() {
   <path d="M2.5 16.5 V45.5" stroke="#8FB59A" stroke-width="4"/>
   <g transform="translate(-1 2) scale(1.15)">${p.face(c)}</g></svg>`;
 }
+/* Year in pixels: 12 rows of up to 31 days. */
+function yearPixels(y, t, moods, since) {
+  let h = '';
+  for (let m = 0; m < 12; m++) {
+    const n = new Date(y, m + 1, 0).getDate();
+    let row = `<div class="yr"><b>${m + 1}</b>`;
+    for (let d = 1; d <= 31; d++) {
+      if (d > n) { row += '<i class="x"></i>'; continue; }
+      const k = toLocalDate(new Date(y, m, d)), mood = moods[k];
+      row += mood ? `<i class="rec${k === t ? ' now' : ''}" style="--m:var(--mood${mood})"></i>` : `<i class="${k < t && k >= since ? 'rest' : ''}${k === t ? ' now' : ''}"></i>`;
+    }
+    h += row + '</div>';
+  }
+  return h;
+}
 function moodByDate() {
   const m = {};
   [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(e => { m[e.localDate] = e.mood; });
@@ -1205,9 +1272,11 @@ $('btnMonth').addEventListener('click', () => {
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   scrim.innerHTML = `<div class="report month" role="dialog" aria-label="이번 달 노비노비">
     <div class="eyebrow">${MONTH_EN[mo]} ${y} · MONTHLY NOBI</div>
-    <h3>${mo + 1}월의 노비</h3>
+    <h3 id="mtitle">${mo + 1}월의 노비</h3>
+    <div class="mtabs" role="tablist"><button type="button" role="tab" data-v="month" aria-selected="true">이번 달</button><button type="button" role="tab" data-v="year" aria-selected="false">올해</button></div>
     <div class="mweek">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
     <div class="mgrid" id="mgrid">${rows}</div>
+    <div class="myear" id="myear" hidden>${yearPixels(y, t, moods, since)}</div>
     <div class="mnote" id="mnote"></div>
     <div class="wm"><span>이번 달 쪽지 ${collected}장</span><span>NOBINOBI</span></div>
   </div>`;
@@ -1229,8 +1298,67 @@ $('btnMonth').addEventListener('click', () => {
     note.innerHTML = `<span class="k">${head} · ${MOODS[mood - 1].label}</span><p>${slipForDay(date, mood).text}</p><small>닥스의 한마디</small>`;
   };
   $('mgrid').addEventListener('click', ev => { const b = ev.target.closest('button.mc'); if (b) show(b.dataset.date); });
+  scrim.querySelector('.mtabs').addEventListener('click', ev => {
+    const b = ev.target.closest('button[data-v]'); if (!b) return;
+    const year = b.dataset.v === 'year';
+    scrim.querySelectorAll('.mtabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
+    $('mgrid').hidden = year; scrim.querySelector('.mweek').hidden = year; $('myear').hidden = !year;
+    $('mtitle').textContent = year ? `${y}년의 노비` : `${mo + 1}월의 노비`;
+    if (year) note.innerHTML = `<span class="k">${y} · Year in nobi</span><p>올해 기록한 날 ${Object.keys(moods).filter(k => k.startsWith(String(y))).length}일</p><small>칸 하나가 하루예요. 기록한 날은 기분 색으로 칠해져요</small>`;
+    else show(moods[t] ? t : null);
+  });
   show(moods[t] ? t : null);
 });
+
+/* ---- one-line prompts: tap a question to start the line ---- */
+const PROMPTS = ['오늘 웃었던 일', '고마웠던 사람', '오늘 먹은 것 중 최고', '오늘 본 하늘', '작게 해낸 일', '쉬었던 순간', '내일의 나에게', '오늘 들은 말'];
+function renderPrompts() {
+  const pick = [...PROMPTS].sort(() => Math.random() - .5).slice(0, 3);
+  $('prompts').innerHTML = pick.map(p => `<button type="button" class="prompt" data-p="${p}">${p}</button>`).join('') + '<button type="button" class="prompt more" data-more="1" aria-label="다른 질문 보기">↻</button>';
+}
+$('prompts').addEventListener('click', ev => {
+  const b = ev.target.closest('.prompt'); if (!b) return;
+  if (b.dataset.more) { renderPrompts(); return; }
+  const n = $('note'), head = b.dataset.p + ' · ';
+  n.value = (n.value.startsWith(head) ? n.value : head + n.value).slice(0, NOTE_MAX);
+  n.focus(); n.setSelectionRange(n.value.length, n.value.length);
+  $('count').textContent = `${n.value.length}/${NOTE_MAX}`;
+});
+
+/* ---- jump to a recorded day on the dog ---- */
+function focusDate(date) {
+  const segs = state.segments.filter(sg => sg.earnedLocalDate === date);
+  if (!segs.length) return;
+  const seg = segs[segs.length - 1], idx = state.segments.indexOf(seg);
+  selectedSegId = seg.id; renderDetail();
+  $('stageWrap').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  stage.scrollTo({ left: Math.max(0, REAR_W + idx * SEGW - stage.clientWidth / 2), behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+
+/* ---- on this day: a past line from the same day a while ago ---- */
+function latestEntryOn(date) { const es = state.entries.filter(e => e.localDate === date); return es[es.length - 1]; }
+function renderRecall() {
+  const t = today(), d = parseLocalDate(t);
+  const monthAgo = toLocalDate(new Date(d.getFullYear(), d.getMonth() - 1, d.getDate()));
+  const yearAgo = toLocalDate(new Date(d.getFullYear() - 1, d.getMonth(), d.getDate()));
+  const spots = [[yearAgo, '1년 전 오늘'], [monthAgo, '한 달 전 오늘'], [addDays(t, -7), '일주일 전 오늘'], [addDays(t, -3), '사흘 전 오늘']];
+  for (const [date, label] of spots) {
+    const e = latestEntryOn(date);
+    if (!e || !e.note) continue;
+    $('recall').innerHTML = `<button type="button" class="recall" data-date="${date}" style="--m:var(--mood${e.mood})"><span class="recall-k">${label} · ${MOODS[e.mood - 1].label}</span><span class="recall-t">“${escapeHTML(e.note)}”</span></button>`;
+    return;
+  }
+  $('recall').innerHTML = '';
+}
+$('recall').addEventListener('click', ev => { const b = ev.target.closest('.recall'); if (b) focusDate(b.dataset.date); });
+
+/* ---- log: every record, newest first ---- */
+function renderLog() {
+  const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
+  $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
+    : '<li class="log-empty">아직 기록이 없어요. 오늘의 컬러를 골라 첫 마디를 늘려 봐요</li>';
+}
+$('log').addEventListener('click', ev => { const li = ev.target.closest('.log-i'); if (li) focusDate(li.dataset.date); });
 
 /* ---- character picker (prototype only, kept outside AppState) ---- */
 function renderBreeds() {
@@ -1262,7 +1390,7 @@ function mountAll() {
   { const x = new Date(); $('todayLabel').textContent = `${x.getMonth() + 1}월 ${x.getDate()}일 ${'일월화수목금토'[x.getDay()]}요일`; }
   $('unlimited').checked = state.settings.unlimitedDaily;
   $('fast').checked = state.settings.fast10x;
-  buildDog(); renderStats(false); renderDetail(); renderDaily(); renderClock(plannedSec); renderSlip(false); renderBreeds();
+  buildDog(); renderStats(false); renderDetail(); renderDaily(); renderClock(plannedSec); renderSlip(false); renderBreeds(); renderLog();
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
 }
 mountAll();
