@@ -1249,7 +1249,8 @@ function renderWeekly(host) {
   const r = weeklyReport(state, today());
   const total = r.moodCounts.reduce((a, b) => a + b, 0);
   const map = entryMap();
-  const segs = r.newSegments.slice(-8);
+  // the whole waist so far (latest 8 links); this week's links stay bright, older ones fade
+  const segs = state.segments.slice(-8), fresh = new Set(r.newSegments.map(sg => sg.id));
   const fmt = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}.${x.getDate()}`; };
   host.innerHTML = `<div class="report" aria-label="주간 리포트">
     <div class="eyebrow">WEEKLY NOBI · ${fmt(r.start)} ~ ${fmt(r.end)}</div>
@@ -1269,6 +1270,7 @@ function renderWeekly(host) {
   const feet = mini.querySelector('.d-fill .d-front').getBoundingClientRect().bottom, ground = box.getBoundingClientRect().top + box.clientHeight * .82;
   mini.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${sc})`;
   mini.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
+  mini.querySelectorAll('.d-pats g[data-k]').forEach(g => { if (!fresh.has(segs[Number(g.dataset.k)].id)) g.style.opacity = '.4'; });
 }
 
 /* ---- today's note (prototype only, kept outside AppState) ----
