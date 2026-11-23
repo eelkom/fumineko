@@ -305,8 +305,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .ob-dots i.on{background:var(--ink)}
 .week-sum{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-height:44px;margin:0;padding:0;border:0;background:none;font-size:11px;color:var(--ink-3);text-align:right}
 .week-sum b{font-size:13px;font-weight:600;color:var(--ink)}
-.say{position:absolute;top:12px;right:112px;max-width:min(calc(100% - 180px),210px);z-index:3;border:1.5px solid #3A1D0E;background:#fff;color:#3A1D0E;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:12px;line-height:1.4;text-align:left;box-shadow:0 2px 0 rgba(58,29,14,.15)}
+.say{position:absolute;top:12px;left:0;visibility:hidden;max-width:210px;z-index:3;border:1.5px solid #3A1D0E;background:#fff;color:#3A1D0E;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:12px;line-height:1.4;text-align:left;box-shadow:0 2px 0 rgba(58,29,14,.15)}
 .say:empty{display:none}
+.say.flip{border-radius:14px 14px 14px 4px}
+.say.flip::after{left:-7px;right:auto;transform:rotate(135deg)}
 .say::after{content:"";position:absolute;right:-7px;bottom:6px;width:10px;height:10px;background:#fff;border-right:1.5px solid #3A1D0E;border-bottom:1.5px solid #3A1D0E;transform:rotate(-45deg)}
 .on-my .week-sum{display:none}
 .coach{position:relative;align-self:flex-start;margin:-8px 0 -6px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;padding:9px 12px;animation:coach 1.6s ease-in-out infinite}
@@ -889,6 +891,7 @@ function paintMarks() {
 }
 function layoutDog() {
   const svg = dog.firstElementChild; if (!svg) return;
+  placeSay();
   const body = Math.max(0, dispLen), len = body + tempSegs * SEGW, W = REAR_W + len + FRONT_W;
   svg.setAttribute('width', W.toFixed(1)); svg.setAttribute('viewBox', `0 0 ${W.toFixed(1)} ${DOG_H}`);
   const n = svg.querySelectorAll('.d-segs rect').length, ws = segWidths(n, body);
@@ -989,7 +992,7 @@ function renderDetail() {
   else { const m = MOODS[(e?.mood || 3) - 1]; title = m.label; body = e?.note ? `“${escapeHTML(e.note)}”` : '한 줄은 남기지 않았어요'; if (e?.isSample) title += ' <span class="badge">예시</span>'; }
   box.style.setProperty('--m', segColor(seg, map));
   renderDays();
-  if (seg.source === 'gift' && seg.id === selectedSegId) $('say').textContent = `반가워요! 나는 ${dogName()}${hasBatchim(dogName()) ? '이에요' : '예요'}. 매일 한 칸씩 같이 자라요`;
+  if (seg.source === 'gift' && seg.id === selectedSegId) { $('say').textContent = `반가워요! 나는 ${dogName()}${hasBatchim(dogName()) ? '이에요' : '예요'}. 매일 한 칸씩 같이 자라요`; placeSay(); }
   else if (typeof renderSay === 'function' && $('say').textContent.startsWith('반가워요!')) renderSay();
   box.innerHTML = `<span class="dot" style="background:${segColor(seg, map)}"></span><span class="txt"><b>${seg.index + 1}번째 마디 · ${title}</b>${rar}<br>${dateFmt(seg.earnedLocalDate)} · ${body}</span>`;
 }
@@ -1045,6 +1048,40 @@ const coachSeen = () => { if (coachDone) return true; try { return localStorage.
 function markCoachSeen() { coachDone = true; try { localStorage.setItem(COACH_KEY, '1'); } catch (e) {} }
 const todayEntry = () => latestEntryOn(today());
 /* The dog's word: a mood-safe line before today's record, today's slip after it. */
+/* Keep the bubble in the sky beside the head: left of it if there is room, else right, else hidden. */
+let sayRaf = 0;
+function placeSay() {
+  cancelAnimationFrame(sayRaf);
+  sayRaf = requestAnimationFrame(() => {
+    const el = $('say'), head = dog.querySelector('.d-fill .head');
+    if (!el.textContent || !head) { el.style.visibility = 'hidden'; return; }
+    const cv = $('canvas').getBoundingClientRect(), h = head.getBoundingClientRect();
+    const svgTop = dog.firstElementChild.getBoundingClientRect().top;
+    const bodyTop = svgTop + BODY_Y - 4 - cv.top;                        // outline of the back, in canvas px
+    const tail = dog.querySelector('.d-fill .tail').getBoundingClientRect();
+    const leftEdge = Math.max(cv.left + 64, tail.right > cv.left ? tail.right + 6 : cv.left);
+    const leftRoom = h.left - leftEdge - 8, rightRoom = cv.right - h.right - 10;
+    const side = leftRoom >= 130 ? 'left' : rightRoom >= 130 ? 'right' : '';
+    if (!side || h.right < cv.left || h.left > cv.right) { el.style.visibility = 'hidden'; return; }
+    el.classList.toggle('flip', side === 'right');
+    el.style.maxWidth = Math.min(210, (side === 'left' ? leftRoom : rightRoom) - 6) + 'px';
+    const w = el.offsetWidth, ht = el.offsetHeight;
+    const x = side === 'left' ? h.left - cv.left - 8 - w : h.right - cv.left + 8;
+    // sit above whatever part of the body is right under the bubble (back, neck, scarf, tail)
+    let floor = bodyTop;
+    dog.querySelectorAll('.d-fill .d-front > path, .d-fill .d-rear > path, .d-fill .d-scarf').forEach(p => {
+      const b = p.getBoundingClientRect();
+      if (b.width && b.right > cv.left + x && b.left < cv.left + x + w) floor = Math.min(floor, b.top - cv.top);
+    });
+    const y = floor - ht - 8;
+    if (y < 4) { el.style.visibility = 'hidden'; return; }
+    el.style.left = x.toFixed(0) + 'px';
+    el.style.top = y.toFixed(0) + 'px';
+    el.style.visibility = 'visible';
+  });
+}
+stage.addEventListener('scroll', placeSay, { passive: true });
+window.addEventListener('resize', placeSay);
 function renderSay() {
   const t = today(), got = slipRecord(t), te = todayEntry();
   let text;
@@ -1052,6 +1089,7 @@ function renderSay() {
   else if (te) text = slipForDay(t, te.mood).text;
   else { const calm = SLIPS.filter(x => x.tone === 'calm'); text = calm[Math.floor(dateSeed(t) * calm.length) % calm.length].text; }
   $('say').textContent = text;
+  placeSay();
 }
 $('say').addEventListener('click', () => { const sb = $('slipBox'); if (sb.innerHTML) sb.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); });
 function renderDone(te) {
@@ -1231,6 +1269,7 @@ function selectTab(which) {
   Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
   document.body.classList.toggle('on-my', which === 'log');
   if (which === 'log') { renderLog(); window.scrollTo(0, 0); return; }
+  placeSay();
   if (which === 'log') renderLog();
   const panel = $(TABS[which][1]);
   const top = panel.getBoundingClientRect().top, head = document.querySelector('.top').getBoundingClientRect().bottom;
