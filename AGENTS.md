@@ -32,7 +32,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 | 경로 | 내용 |
 | --- | --- |
 | `apps/mobile` | Expo 앱 하나로 iOS·Android. 네이티브는 `targets/`(iOS 위젯), `modules/<기능>/{ios,android}` |
-| `apps/web` | 랜딩·약관 |
+| `apps/web` | Next.js. 랜딩·약관(정적)과 웹 앱(`/app`, 앱과 같은 기능). 모바일보다 먼저 만든다 |
 | `apps/server` | 백업·친구 기능·결제 검증 API |
 | `apps/prototype` | 정적 HTML 프로토타입 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 |
@@ -134,6 +134,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 ## 코드 절대 규칙
 
 - 결제 SDK는 `apps/mobile/src/billing/` 밖에서 import하지 않는다. Pro 여부는 `BillingService`(isPro·purchase·restore)로만 묻는다.
+- Supabase SDK는 앱마다 `src/platform/supabase/` 밖에서 import하지 않는다. 로그인과 동기화는 `AuthService`·`SyncRepository`로만 묻는다.
 - 사용자에게 보이는 문자열은 번역 키로만 쓰고 ko·en·ja를 함께 추가한다.
 - 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·닥스 이름 같은 개인 정보는 보내지 않는다.
 - 날짜 판정은 기기 로컬 날짜(`localDate`, `YYYY-MM-DD`) 유틸로만 한다.

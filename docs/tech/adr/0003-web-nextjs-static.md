@@ -1,6 +1,6 @@
 # 0003. 웹은 Next.js로 모든 페이지를 빌드 때 정적 생성하고, 검색·AI 답변에 잡히게 만든다
 
-- 상태: Accepted (2026-11-23)
+- 상태: Superseded by [ADR 0004](0004-web-app-nextjs-first.md) (2026-11-24)
 - 관련: [ADR 0001](0001-monorepo-and-ssot.md), [ADR 0002](0002-mobile-expo-react-native.md), `docs/tech/architecture.md`
 
 ## 맥락

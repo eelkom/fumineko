@@ -1,7 +1,7 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 스택)에 있다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화)에 있다.
 
 ## 구성
 
@@ -10,8 +10,9 @@
 | `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
-| `apps/web` | 랜딩·약관·공유 카드 페이지. Next.js, 모든 페이지 정적 생성 | Vercel | 예정 |
-| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript) | 서버 호스팅 | 서버가 필요해질 때 |
+| `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·공유 카드)는 정적 생성, `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 다음 작업 |
+| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
+| `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
 | `packages/contracts` | 서버 API 스키마, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 서버·결제 작업 때 |
@@ -83,7 +84,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 도메인 단위·속성 | Vitest, fast-check | `packages/domain`, `packages/contracts` |
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
 | 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
-| 웹 E2E | Playwright | 랜딩·약관 |
+| 웹 E2E | Playwright | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름 |
 | 네이티브 | XCTest, JUnit | 위젯 타임라인, 닥스 가드 모듈 |
 
 ## 개발 자동화
@@ -102,6 +103,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
 | E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
+| React·Next.js 에이전트 스킬 | Vercel의 `vercel-react-best-practices`, `next-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣는다. 코드 나누는 원칙은 ADR 0004가 우선 | 웹 앱 생성 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
 
