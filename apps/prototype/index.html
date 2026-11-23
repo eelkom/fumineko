@@ -346,6 +346,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .sh-sub{font-size:13px;color:var(--ink-2)}
 .sh-guard{display:inline-flex;align-items:center;gap:6px;margin-top:8px;min-height:44px;padding:0 12px;border:1px solid var(--line);background:none;border-radius:0;font-size:12px;color:var(--ink-2)}
 .streak-goal{display:flex;flex-direction:column;gap:8px}
+/* Goal ladder: the goal row opens it in place. Reached goals are ticked with their date, the current one shows how
+   much of the object the dog already is, the next one is named, and the rest stay hidden until they come close. */
+.goal-btn{background:none;border:0;padding:0;font:inherit;width:100%;text-align:left;cursor:pointer;min-height:44px;align-items:center}
+.goal-btn strong{display:inline-flex;align-items:center;gap:6px}
+.goal-btn svg{transition:transform .2s}
+.goal-btn[aria-expanded="true"] svg{transform:rotate(90deg)}
+.goal-btn:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+.ladder{list-style:none;margin:6px 0 0;padding:0;border-top:1px solid var(--line)}
+.ladder li{display:grid;grid-template-columns:26px 1fr auto;gap:4px 10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);font-size:14px;color:var(--ink)}
+.ladder .mk{width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;border:1.5px solid var(--ink);box-sizing:border-box}
+.ladder .done .mk{background:var(--ink);color:#fff}
+.ladder .cm{font-family:var(--f-latin);font-size:13px;font-weight:600}
+.ladder .meta{grid-column:2/4;font-size:12px;color:var(--ink-3)}
+.ladder .now .bar{grid-column:2/4;height:4px}
+.ladder .now b{font-size:15px}
+.ladder .next,.ladder .lock{color:var(--ink-3)}
+.ladder .next .mk,.ladder .lock .mk{border-color:var(--ink-3)}
+.ladder .lock .mk{border-style:dashed}
+.goal-link{background:none;border:0;padding:0;font:inherit;color:inherit;cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px}
+.goal-link:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .cap .len{font-size:inherit;font-weight:600;letter-spacing:inherit;font-family:inherit}
 .cap #capGoal{color:var(--ink-2)}
 .cap-bar{margin:8px 20px 0;height:2px}
@@ -473,7 +493,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
     <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="say" id="say"></button></div></div>
-    <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span><button type="button" class="guard" id="btnGuard" aria-label="허리 보호대"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="guardN">2</span></button></span><span id="capGoal"></span></div>
+    <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span><button type="button" class="guard" id="btnGuard" aria-label="허리 보호대"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="guardN">2</span></button></span><button type="button" class="goal-link" id="capGoal"></button></div>
     <div class="bar cap-bar"><i id="goalBar"></i></div>
     <div class="detail" id="detail"></div>
   </section>
@@ -487,7 +507,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
     <div class="done" id="todayDone" hidden>
       <div class="done-card" id="doneCard"></div>
-      <div class="done-next"><span id="doneGoal"></span><button type="button" class="ghost" id="goFocus">집중 타이머로 더 늘리기</button></div>
+      <div class="done-next"><button type="button" class="goal-link" id="doneGoal"></button><button type="button" class="ghost" id="goFocus">집중 타이머로 더 늘리기</button></div>
       <button type="button" class="link" id="btnMore" hidden>한 마디 더 남기기 (데모)</button>
     </div>
     <div class="entry-form" id="entryForm">
@@ -1656,10 +1676,48 @@ function renderMyStreak() {
   $('streakHero').innerHTML = `<span class="sh-k">STREAK</span><b class="sh-n">${st.current}<small>일</small></b>
     <span class="sh-sub">${st.current ? `${st.current}일째 이어서 기록하고 있어요` : '오늘 기록하면 1일째가 돼요'} · 최장 ${st.longest}일</span>
     <button type="button" class="sh-guard" id="shGuard"><svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 이어져요</button>`;
-  $('streakGoal').innerHTML = mp.next
-    ? `<div class="goal-row"><span>다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})</span><strong>${formatLength(mp.remainingCm)} 남음</strong></div><div class="bar"><i style="width:${(mp.ratio * 100).toFixed(1)}%"></i></div>`
-    : '<div class="goal-row"><span>모든 목표를 이뤘어요</span></div>';
+  const chev = '<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="M4 2l4 4-4 4" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  const head = mp.next ? `<span>다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})</span><strong>${formatLength(mp.remainingCm)} 남음${chev}</strong>` : `<span>모든 목표를 이뤘어요</span><strong>${chev}</strong>`;
+  $('streakGoal').innerHTML = `<button type="button" class="goal-row goal-btn" id="goalToggle" aria-expanded="${ladderOpen}" aria-controls="ladder">${head}</button>`
+    + (mp.next ? `<div class="bar"><i style="width:${(mp.ratio * 100).toFixed(1)}%"></i></div>` : '')
+    + `<ol class="ladder" id="ladder" aria-label="길이 목표"${ladderOpen ? '' : ' hidden'}>${ladderItems(cm)}</ol>`;
 }
+/* Days at one link a day, said in weeks or months once the number gets big. */
+function etaText(cm) {
+  const d = Math.ceil(cm / SEGMENT_CM);
+  return d <= 30 ? `약 ${d}일` : d <= 100 ? `약 ${Math.round(d / 7)}주` : `약 ${Math.round(d / 30)}달`;
+}
+function ladderItems(cm) {
+  const ci = MILESTONES.findIndex(m => m.cm > cm), md = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}월 ${x.getDate()}일`; };
+  return MILESTONES.map((m, i) => {
+    if (ci === -1 || i < ci) {
+      const sg = state.segments[Math.ceil(m.cm / SEGMENT_CM) - 1], when = sg ? `${md(sg.earnedLocalDate)} 달성` : '달성';
+      return `<li class="done" aria-label="${m.name}, ${formatLength(m.cm)}, ${when}"><span class="mk" aria-hidden="true">✓</span><b>${m.name}</b><span class="cm">${formatLength(m.cm)}</span><span class="meta">${when}</span></li>`;
+    }
+    if (i === ci) {
+      const rem = m.cm - cm, pct = Math.round(cm / m.cm * 100);
+      return `<li class="now" aria-label="${m.name}, 진행 중, ${formatLength(m.cm)} 중 ${formatLength(cm)}, ${formatLength(rem)} 남음"><span class="mk" aria-hidden="true">${i + 1}</span><b>${m.name}</b><span class="cm">${formatLength(m.cm)}</span><div class="bar"><i style="width:${pct}%"></i></div><span class="meta">지금 닥스는 ${m.name}의 ${pct}% · ${formatLength(rem)} 남음 · 하루 한 마디면 ${etaText(rem)}</span></li>`;
+    }
+    if (i === ci + 1) return `<li class="next" aria-label="다음 목표 ${m.name}, ${formatLength(m.cm)}"><span class="mk" aria-hidden="true">${i + 1}</span><b>${m.name}</b><span class="cm">${formatLength(m.cm)}</span><span class="meta">그다음 목표</span></li>`;
+    return `<li class="lock" aria-label="아직 공개되지 않은 목표"><span class="mk" aria-hidden="true">?</span><b aria-hidden="true">???</b><span class="cm" aria-hidden="true">???cm</span></li>`;
+  }).join('');
+}
+var ladderOpen = false; // var: renderMyStreak may run before this line
+$('streakGoal').addEventListener('click', ev => {
+  if (!ev.target.closest('#goalToggle')) return;
+  ladderOpen = !ladderOpen;
+  $('goalToggle').setAttribute('aria-expanded', String(ladderOpen));
+  $('ladder').hidden = !ladderOpen;
+});
+/* The goal text on 오늘 opens my page with the ladder out. */
+function openLadder() {
+  ladderOpen = true;
+  selectTab('log');
+  const head = document.querySelector('.top').getBoundingClientRect().bottom, y = $('streakGoal').getBoundingClientRect().top + scrollY - head - 12;
+  window.scrollTo({ top: y, behavior: reduceMotion ? 'auto' : 'smooth' });
+}
+$('capGoal').addEventListener('click', openLadder);
+$('doneGoal').addEventListener('click', openLadder);
 $('streakHero').addEventListener('click', ev => { if (ev.target.closest('#shGuard')) toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`); });
 /* My page profile: the whole waist so far, shrunk to fit, standing on the ground line. */
 function renderProfile() {
