@@ -285,7 +285,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-in{flex:none;transform-origin:center}
 .pf-in svg{display:block;overflow:visible}
 /* My page: the dog walks in place by default. The buttons stop it gently (legs settle), play one move, then walk again. */
-.pf-dog .leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .4s ease}
+.pf-dog .leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .6s ease-in-out}
 .walk .leg-a{animation:step 1.2s ease-in-out infinite}
 .walk .leg-b{animation:step 1.2s ease-in-out infinite;animation-delay:-.6s}
 @keyframes step{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
@@ -297,10 +297,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-dog:not(.walk)::after,.pf-dog:not(.walk)::before{animation-play-state:paused}
 @keyframes floor{to{background-position:-72px 0}}
 /* stretch: chest down and front legs reaching forward, rump up, eyes shut, tail going */
-.pf-dog .d-front{transform-box:fill-box;transform-origin:0% 25%;transition:transform .6s ease}
+.pf-dog .d-front{transform-box:fill-box;transform-origin:0% 25%;transition:transform 1s cubic-bezier(.45,0,.25,1)}
+.stretch .leg{transition-duration:1s}
 .stretch .d-front{transform:rotate(8deg)}
 .stretch .d-front .leg{transform:rotate(-34deg)}
-.stretch .head{animation:none;transform:rotate(6deg)}
+.pf-dog.stretch .head{animation:none;transform:rotate(6deg);transition:transform 1s ease-in-out}
 .stretch .eye,.roll .eye{animation:none;transform:scaleY(.15)}
 .stretch .eye.almond,.roll .eye.almond{transform:none}
 .stretch .eye-open,.roll .eye-open{opacity:0}
@@ -314,7 +315,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .bend .tail{animation:wagfast .2s ease-in-out infinite alternate}
 .bend .head{animation:none;transform:rotate(-6deg);transition:transform .5s ease}
 .roll .tongue{opacity:1}
-.roll .head{transform:rotate(16deg)}
+.roll .head{transform-origin:50% 55%;animation:headroll 3.6s ease-in-out forwards}
+@keyframes headroll{0%{transform:rotate(0)}12%{transform:rotate(22deg)}48%{transform:rotate(360deg)}56%{transform:rotate(352deg)}64%,100%{transform:rotate(360deg)}}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
 .pf-acts{display:flex;gap:8px}
 .pf-act{border:1px solid var(--ink);background:none;border-radius:999px;padding:6px 14px;font-size:12px;font-weight:600;color:var(--ink);cursor:pointer}
@@ -1668,7 +1670,7 @@ function renderProfile() {
 }
 /* The waist as one curve over u in [0,1] (tail end to chest end). Both moves keep the ends where they are,
    flat and level, so the waist meets the rear and the chest without a kink and the legs stay planted.
-   surf: one crest travels the waist; the sin^2 envelope pins the ends.
+   surf: one crest travels the waist; the sin^2 envelope pins the ends. stretch is a low, slow surf.
    roll: a forward roll. A loop (a prolate cycloid) starts behind the chest and rolls back to the rump; the turning angle eases 0 -> 2pi
    across a window, so outside it the waist lies flat. Size eases in and out of the move. */
 let pfRaf = 0;
@@ -1683,8 +1685,9 @@ function pfBend(kind, ms) {
   const lam = Math.max(len * .75, SEGW * 3), A = Math.max(26, len * .08);
   const R = Math.max(30, len * .06), wu = Math.min(.9, R * 4 / L), u0 = wu / 2, u1 = 1 - wu / 2;
   let amp = 0, mid = .5;
-  const pt = kind === 'surf'
-    ? (u, t) => { const x = x0 + u * L; return [x, cy - amp * Math.sin(Math.PI * u) ** 2 * (.25 + .75 * Math.sin(2 * Math.PI * ((x - x0) / lam - t / 1500)))]; }
+  const sw = kind === 'stretch' ? { a: .35, T: 2600 } : { a: 1, T: 1500 };
+  const pt = kind !== 'roll'
+    ? (u, t) => { const x = x0 + u * L; return [x, cy - amp * Math.sin(Math.PI * u) ** 2 * (.25 + .75 * Math.sin(2 * Math.PI * ((x - x0) / lam - t / sw.T)))]; }
     : u => { const th = 2 * Math.PI * ease(clamp((u - mid) / wu + .5)); return [x0 + u * L + amp * Math.sin(th), cy - amp * (1 - Math.cos(th))]; };
   const line = (a, b, t) => { let d = ''; for (let u = a; u <= b + 1e-9; u += 1.5 / L) { const [x, y] = pt(Math.min(u, b), t); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2); } return d; };
   const done = () => {
@@ -1694,8 +1697,8 @@ function pfBend(kind, ms) {
   const frame = now => {
     const t = now - t0;
     if (t > ms || !pf.classList.contains('bend')) return done();
-    const f = Math.min(1, t / 600, (ms - t) / 600);
-    amp = (kind === 'surf' ? A : R) * f;
+    const ramp = kind === 'stretch' ? 1000 : 600, f = ease(clamp(Math.min(t / ramp, (ms - t) / ramp)));
+    amp = (kind === 'roll' ? R : A * sw.a) * f;
     mid = u1 - (u1 - u0) * ease(clamp(t / ms));
     waves.forEach(w => w.setAttribute('d', line(0, 1, t)));
     if (kind === 'roll') {
@@ -1715,7 +1718,7 @@ function pfBend(kind, ms) {
 }
 /* Walk by default. A button stops the walk, lets the legs settle, plays its move, then walks again.
    With reduced motion the dog stands still and only the asked move plays. */
-const PF_MOVES = { surf: 5000, stretch: 2400, roll: 3600 };
+const PF_MOVES = { surf: 5000, stretch: 3400, roll: 3600 };
 let pfTimer = 0;
 function pfWalk() {
   clearTimeout(pfTimer);
@@ -1729,11 +1732,12 @@ function pfMove(kind) {
   const pf = $('pfDog'), ms = PF_MOVES[kind];
   clearTimeout(pfTimer);
   $('pfActs').querySelectorAll('button').forEach(b => { b.disabled = true; });
-  const settle = pf.classList.contains('walk') ? 450 : 0;
+  const settle = pf.classList.contains('walk') ? 600 : 0;
   pf.classList.remove('walk');
   pfTimer = setTimeout(() => {
     pf.classList.add(kind);
-    if (kind !== 'stretch') { pf.classList.add('bend'); pfBend(kind, ms); }
+    pf.classList.add('bend');
+    pfBend(kind, ms);
     pfTimer = setTimeout(() => { pf.classList.remove(kind, 'bend'); pfTimer = setTimeout(pfWalk, 500); }, ms);
   }, settle);
 }
