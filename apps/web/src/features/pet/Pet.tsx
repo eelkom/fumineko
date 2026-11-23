@@ -1,10 +1,12 @@
 "use client";
 
-import { FRAME, frontX, giftJoint, linkLayout, seamIndices, selectionSpan, type LinkSource } from "@nobinobi/pet-geometry";
+import { FRAME, frontX, giftJoint, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@nobinobi/pet-geometry";
 import type { PatternId, Rarity } from "@nobinobi/domain";
-import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
+import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { COAT, Front, INK, LINK_BODY, LinkPattern, paint, Rear, Scarf } from "./art";
 import styles from "./Pet.module.css";
+import { applyLayout } from "./layout";
+import { useReducedMotion } from "./useReducedMotion";
 
 export interface PetLink {
   id: string;
@@ -35,6 +37,7 @@ const { linkW, linkOverlap, bodyY, bodyH } = FRAME;
 
 /**
  * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이·선택 범위는 `@nobinobi/pet-geometry`가 정한다.
+ * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
   const { links, scarfColor, mood = null, selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", className } = props;
@@ -42,7 +45,34 @@ export function Pet(props: PetProps) {
   const sources = links.map((l) => l.source);
   const bodyLen = n * linkW;
   const at = linkLayout(n);
+  const reduced = useReducedMotion();
   const svgRef = useRef<SVGSVGElement>(null);
+  const shown = useRef(n);
+  const [strut, setStrut] = useState(false);
+
+  useLayoutEffect(() => {
+    const svg = svgRef.current;
+    const from = shown.current;
+    shown.current = n;
+    if (!svg || n <= from || reduced) return;
+    let s = { pos: from * linkW, vel: 0 };
+    let last = performance.now();
+    let raf = requestAnimationFrame(function step(now) {
+      const next = springStep(s, n * linkW, (now - last) / 1000);
+      last = now;
+      s = next;
+      applyLayout(svg, n, next.pos, tempLinks);
+      if (!next.done) raf = requestAnimationFrame(step);
+    });
+    applyLayout(svg, n, s.pos, tempLinks);
+    setStrut(true);
+    const t = setTimeout(() => setStrut(false), STRUT.stepMs * STRUT.steps);
+    return () => {
+      cancelAnimationFrame(raf);
+      clearTimeout(t);
+      applyLayout(svg, n, n * linkW, tempLinks);
+    };
+  }, [n, reduced, tempLinks]);
 
   const W = frontX(bodyLen, tempLinks) + FRAME.frontW;
   const fx = `translate(${frontX(bodyLen, tempLinks)} 0)`;
@@ -80,7 +110,7 @@ export function Pet(props: PetProps) {
     }
   };
 
-  const rootClass = [styles.pet, mood && styles[mood], className].filter(Boolean).join(" ");
+  const rootClass = [styles.pet, mood && styles[mood], strut && styles.strut, className].filter(Boolean).join(" ");
 
   return (
     <svg ref={svgRef} className={rootClass} width={W} height={FRAME.height} viewBox={`0 0 ${W} ${FRAME.height}`} role="group">

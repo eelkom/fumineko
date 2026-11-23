@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Pet } from "./Pet";
+import { useState } from "react";
+import { Pet, type PetProps } from "./Pet";
 import { sampleLinks } from "./fixtures";
 
 const meta = {
@@ -24,3 +25,15 @@ export const Selected: Story = { args: { selectedId: "gift-1", onSelect: () => {
 export const FocusTimer: Story = { args: { tempLinks: 3.4, tempLabel: "+15cm" } };
 /** 웹 앱 성능 기준의 긴 허리: 마디 200개 */
 export const TwoHundredLinks: Story = { args: { links: sampleLinks(200, { rareEvery: 6, epicAt: 50 }) } };
+
+/** 누르면 마디가 하나씩 늘어 스프링으로 자란다 */
+function GrowDemo(args: PetProps) {
+  const [n, setN] = useState(4);
+  return (
+    <div>
+      <button type="button" onClick={() => setN((v) => v + 1)}>마디 늘리기</button>
+      <Pet {...args} links={sampleLinks(n)} />
+    </div>
+  );
+}
+export const Grow: Story = { render: (args) => <GrowDemo {...args} /> };

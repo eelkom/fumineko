@@ -44,3 +44,21 @@ describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
     expect(screen.getAllByRole("button").filter((b) => b.getAttribute("tabindex") === "0")).toHaveLength(1);
   });
 });
+
+describe("마디가 늘 때", () => {
+  const lastWidth = (container: HTMLElement) =>
+    [...container.querySelectorAll("[data-layer=fill] [data-part=link]")].at(-1)!.getAttribute("width");
+
+  it("이전 길이에서 스프링으로 자라기 시작한다", () => {
+    const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
+    rerender(<Pet links={sampleLinks(4)} scarfColor="red" />);
+    expect(lastWidth(container)).toBe("0");
+  });
+
+  it("동작 줄이기면 바로 다 자란다", () => {
+    mockReducedMotion(true);
+    const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
+    rerender(<Pet links={sampleLinks(4)} scarfColor="red" />);
+    expect(lastWidth(container)).toBe(String(FRAME.linkW + FRAME.linkOverlap * 2));
+  });
+});

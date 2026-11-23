@@ -99,6 +99,14 @@
   transform: rotate(12deg);
 }
 
+/* 마디가 늘면 두 걸음 */
+.strut .legA {
+  animation: strut 0.7s ease-in-out 2;
+}
+.strut .legB {
+  animation: strut 0.7s ease-in-out 2 reverse;
+}
+
 @keyframes wag {
   0%, 55%, 100% { transform: rotate(0); }
   64% { transform: rotate(-14deg); }
@@ -126,6 +134,11 @@
 }
 @keyframes hop {
   30% { transform: translateY(-5px); }
+}
+@keyframes strut {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(16deg); }
+  75% { transform: rotate(-16deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {
