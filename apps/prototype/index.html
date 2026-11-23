@@ -418,7 +418,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z M14 7l3 3"/></svg>오늘</button>
-    <button role="tab" id="tabStreak" aria-selected="false" aria-controls="panelStreak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16 M9 3v4 M15 3v4 M9 14.5l2 2 4-4"/></svg>스트릭</button>
+    <button role="tab" id="tabStreak" aria-selected="false" aria-controls="panelStreak" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h16 M7 16v-4 M12 16V7 M17 16v-7"/></svg>리포트</button>
     <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.9 4-5.8 7.5-5.8s6.3 1.9 7.5 5.8"/></svg>마이페이지</button>
   </div>
 
@@ -446,19 +446,18 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelStreak" role="tabpanel" aria-labelledby="tabStreak" hidden>
-    <h3 class="sub">리포트</h3>
     <div class="rswitch" id="rswitch" role="tablist" aria-label="리포트">
       <button type="button" role="tab" data-v="week" aria-selected="true">WEEKLY</button>
       <button type="button" role="tab" data-v="month" aria-selected="false">MONTHLY</button>
     </div>
     <div class="rview" id="rview"></div>
     <button type="button" class="ghost r-share" id="rShare">공유하기 (시연)</button>
-    <h3 class="sub">연속 기록</h3>
-    <div class="streak-hero" id="streakHero"></div>
-    <div class="streak-goal" id="streakGoal"></div>
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
+    <h3 class="sub">연속 기록</h3>
+    <div class="streak-hero" id="streakHero"></div>
+    <div class="streak-goal" id="streakGoal"></div>
     <div class="pick"><h3 class="sub">캐릭터</h3><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
     <h3 class="sub">기록</h3>
     <ol class="log" id="log"></ol>
@@ -1565,6 +1564,10 @@ $('recall').addEventListener('click', ev => { const b = ev.target.closest('.reca
 /* ---- log: every record, newest first ---- */
 let rView = 'week';
 function renderStreak() {
+  if (rView === 'week') renderWeekly($('rview')); else renderMonthly($('rview'));
+  $('rShare').textContent = rView === 'week' ? '리포트 공유하기 (시연)' : '월페이퍼로 저장 (시연)';
+}
+function renderMyStreak() {
   const st = computeStreak(state.entries, today()), cm = lengthCm(state.segments), mp = milestoneProgress(cm);
   $('streakHero').innerHTML = `<span class="sh-k">STREAK</span><b class="sh-n">${st.current}<small>일</small></b>
     <span class="sh-sub">${st.current ? `${st.current}일째 이어서 기록하고 있어요` : '오늘 기록하면 1일째가 돼요'} · 최장 ${st.longest}일</span>
@@ -1572,11 +1575,10 @@ function renderStreak() {
   $('streakGoal').innerHTML = mp.next
     ? `<div class="goal-row"><span>다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})</span><strong>${formatLength(mp.remainingCm)} 남음</strong></div><div class="bar"><i style="width:${(mp.ratio * 100).toFixed(1)}%"></i></div>`
     : '<div class="goal-row"><span>모든 목표를 이뤘어요</span></div>';
-  if (rView === 'week') renderWeekly($('rview')); else renderMonthly($('rview'));
-  $('rShare').textContent = rView === 'week' ? '리포트 공유하기 (시연)' : '월페이퍼로 저장 (시연)';
 }
 $('streakHero').addEventListener('click', ev => { if (ev.target.closest('#shGuard')) toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`); });
 function renderLog() {
+  renderMyStreak();
   const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
     : '<li class="log-empty">아직 기록이 없어요. 오늘의 컬러를 골라 첫 마디를 늘려 봐요</li>';
