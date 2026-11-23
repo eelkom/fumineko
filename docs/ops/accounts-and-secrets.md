@@ -23,7 +23,7 @@
 | RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 앱 설정, 비밀 키는 EAS Secrets | 예정 |
 | PostHog | 제품 분석 | 프로젝트 키(환경별)는 EAS Secrets | 예정 |
 | Sentry | 오류 수집 | DSN은 앱 설정, 업로드 토큰은 EAS Secrets | 예정 |
-| 웹 호스팅 | 랜딩·약관 | 호스팅 환경 변수 | 예정 |
+| 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel) | 호스팅 환경 변수 | 예정 |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
 

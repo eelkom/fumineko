@@ -32,7 +32,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 | 경로 | 내용 |
 | --- | --- |
 | `apps/mobile` | Expo 앱 하나로 iOS·Android. 네이티브는 `targets/`(iOS 위젯), `modules/<기능>/{ios,android}` |
-| `apps/web` | 랜딩·약관 |
+| `apps/web` | Next.js. 랜딩·약관(정적)과 웹 앱(`/app`, 앱과 같은 기능). 모바일보다 먼저 만든다 |
 | `apps/server` | 백업·친구 기능·결제 검증 API |
 | `apps/prototype` | 정적 HTML 프로토타입 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 |

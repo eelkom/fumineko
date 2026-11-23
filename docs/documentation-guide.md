@@ -89,7 +89,7 @@ nobinobi/
 │  │  ├─ src/design/tokens.json     P0  최소 세트
 │  │  └─ targets/ios-widget/            SwiftUI 위젯·Live Activity (+ 하위 AGENTS.md)
 │  ├─ prototype/                        브라우저 인터랙션 프로토타입
-│  └─ web/                              랜딩·약관 (출시 전)
+│  └─ web/                              랜딩·약관과 웹 앱 (출시 전)
 └─ scripts/                             커밋 메시지 검사 등 저장소 도구
 ```
 
