@@ -265,7 +265,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .toast{bottom:calc(80px + env(safe-area-inset-bottom,0px))}
 #panelDaily,#panelFocus,#panelLog{margin-top:8px}
 .detail:empty{display:none}
-.stats-below{margin-top:28px;border-top:1px solid var(--line)}
 .ghost,.breeds .chip,.prompt{min-height:44px}
 .prompt{padding:0 12px}
 .prompt.more{min-width:44px}
@@ -281,6 +280,26 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
 .recall-t{font-size:14px;color:var(--ink)}
 .log{list-style:none;margin:0;padding:0}
+.cap .len{font-size:inherit;font-weight:600;letter-spacing:inherit;font-family:inherit}
+.cap #capGoal{color:var(--ink-2)}
+.cap-bar{margin:8px 20px 0;height:2px}
+.entry-form{display:flex;flex-direction:column;gap:20px}
+.entry-form[hidden]{display:none}
+.done{display:flex;flex-direction:column;gap:14px}
+.done[hidden]{display:none}
+.done-card{display:flex;gap:14px;align-items:center;border:1px solid var(--ink);padding:14px}
+.done-face{flex:none;width:56px;height:56px;background:var(--m);display:block}
+.done-face svg{display:block;width:100%;height:100%}
+.done-txt{flex:1;min-width:0}
+.done-k{font-size:12px;color:var(--ink-3)}
+.done-txt p{margin:2px 0 0;font-size:15px;color:var(--ink)}
+.done-next{display:flex;justify-content:space-between;align-items:center;gap:10px;font-size:13px;color:var(--ink-2)}
+.link{border:0;background:none;padding:0 4px;min-height:44px;font-size:13px;color:var(--ink-2);text-decoration:underline;text-underline-offset:3px}
+#btnMore,#btnCancelEdit{align-self:center}
+h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;color:var(--ink-3)}
+.settings{border-top:0;margin:0;padding:0}
+.on-my #days,.on-my #stageWrap{display:none}
+.on-my .top{border-bottom-color:var(--ink)}
 .rswitch{display:grid;grid-template-columns:1fr 1fr}
 .rswitch button{min-height:44px;border:1px solid var(--line);background:none;border-radius:0;font-family:var(--f-latin);font-size:12px;letter-spacing:.16em;color:var(--ink-3);margin-right:-1px}
 .rswitch button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
@@ -350,18 +369,25 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
     <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div></div></div>
-    <div class="cap"><span id="capName">NOBI NO.02</span><span id="capLen">10CM</span></div>
+    <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span></span><span id="capGoal"></span></div>
+    <div class="bar cap-bar"><i id="goalBar"></i></div>
     <div class="detail" id="detail"></div>
   </section>
 
   <div class="tabs" role="tablist">
     <button role="tab" id="tabDaily" aria-selected="true" aria-controls="panelDaily" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16 5l3 3L9 18z M14 7l3 3"/></svg>오늘 기록</button>
     <button role="tab" id="tabFocus" aria-selected="false" aria-controls="panelFocus" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13.5" r="7"/><path d="M12 10v3.5l2.5 1.5 M10 3.5h4"/></svg>집중 타이머</button>
-    <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4.5" y="4.5" width="6" height="6" rx="1"/><rect x="13.5" y="4.5" width="6" height="6" rx="1"/><rect x="4.5" y="13.5" width="6" height="6" rx="1"/><rect x="13.5" y="13.5" width="6" height="6" rx="1"/></svg>모아보기</button>
+    <button role="tab" id="tabLog" aria-selected="false" aria-controls="panelLog" type="button"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.8"/><path d="M4.5 20c1.2-3.9 4-5.8 7.5-5.8s6.3 1.9 7.5 5.8"/></svg>마이페이지</button>
   </div>
 
   <section class="card" id="panelDaily" role="tabpanel" aria-labelledby="tabDaily">
-    <h2>오늘의 컬러</h2>
+    <div class="done" id="todayDone" hidden>
+      <div class="done-card" id="doneCard"></div>
+      <div class="done-next"><span id="doneGoal"></span><button type="button" class="ghost" id="goFocus">집중 타이머로 더 늘리기</button></div>
+      <button type="button" class="link" id="btnMore" hidden>한 마디 더 남기기 (데모)</button>
+    </div>
+    <div class="entry-form" id="entryForm">
+    <h2 id="formTitle">오늘의 컬러</h2>
     <div class="moods" id="moods"></div>
     <div class="note-wrap">
       <input class="note" id="note" maxlength="80" placeholder="한 줄 남기기 (안 써도 돼요)" autocomplete="off">
@@ -369,20 +395,37 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </div>
     <div class="prompts" id="prompts"></div>
     <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 · +5cm</button>
+    <button type="button" class="link" id="btnCancelEdit" hidden>고치지 않고 돌아가기</button>
     <p class="msg" id="dailyMsg"></p>
+    </div>
     <div id="slipBox"></div>
     <div id="recall"></div>
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <h2>지금까지의 기록</h2>
+    <div class="pick"><h3 class="sub">캐릭터</h3><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
+    <h3 class="sub">리포트</h3>
     <div class="rswitch" id="rswitch" role="tablist" aria-label="리포트">
       <button type="button" role="tab" data-v="week" aria-selected="true">WEEKLY</button>
       <button type="button" role="tab" data-v="month" aria-selected="false">MONTHLY</button>
     </div>
     <div class="rview" id="rview"></div>
     <button type="button" class="ghost r-share" id="rShare">공유하기 (시연)</button>
+    <h3 class="sub">기록</h3>
     <ol class="log" id="log"></ol>
+    <h3 class="sub">설정</h3>
+    <div class="foot settings">
+    <label class="switch"><input type="checkbox" id="unlimited" checked>데모 모드: 하루 제한 없음</label>
+    <div class="row"><span>상태는 이 브라우저에만 저장돼요</span><button class="ghost" id="btnReset" type="button">처음부터 다시</button></div>
+    <div class="reset-box" id="resetBox" hidden>
+      <span>어떻게 다시 시작할까요?</span>
+      <div class="btns">
+        <button class="chip" id="resetSample" type="button">예시 기록 포함</button>
+        <button class="chip" id="resetGift" type="button">선물 마디 2개만</button>
+        <button class="chip" id="resetCancel" type="button">취소</button>
+      </div>
+    </div>
+    </div>
   </section>
 
   <section class="card" id="panelFocus" role="tabpanel" aria-labelledby="tabFocus" hidden>
@@ -394,29 +437,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     <button class="primary" id="btnFocus" type="button">집중 시작</button>
   </section>
 
-  <section class="stats stats-below" aria-live="polite">
-    <div class="stat"><span class="len-label">허리 길이</span><b class="len" id="len">10cm</b><span class="len-sub" id="lenSub">마디 2개</span></div>
-    <div class="stat"><span class="len-label">연속 기록</span><b class="big" id="streak">0일</b><span class="len-sub" id="longest">최장 0일</span></div>
-  </section>
-
-  <section class="goal">
-    <div class="goal-row"><span id="goalName">다음 목표</span><strong id="goalLeft"></strong></div>
-    <div class="bar"><i id="goalBar"></i></div>
-  </section>
-
-  <footer class="foot">
-    <div class="pick"><span>캐릭터</span><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
-    <label class="switch"><input type="checkbox" id="unlimited" checked>데모 모드: 하루 제한 없음</label>
-    <div class="row"><span>상태는 이 브라우저에만 저장돼요</span><button class="ghost" id="btnReset" type="button">처음부터 다시</button></div>
-    <div class="reset-box" id="resetBox" hidden>
-      <span>어떻게 다시 시작할까요?</span>
-      <div class="btns">
-        <button class="chip" id="resetSample" type="button">예시 기록 포함</button>
-        <button class="chip" id="resetGift" type="button">선물 마디 2개만</button>
-        <button class="chip" id="resetCancel" type="button">취소</button>
-      </div>
-    </div>
-  </footer>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -928,28 +948,38 @@ $('days').addEventListener('click', ev => {
 function renderStats(bump) {
   renderDays();
   const cm = lengthCm(state.segments);
-  $('len').textContent = formatLength(cm);
-  $('lenSub').textContent = `마디 ${state.segments.length}개`;
-  $('capName').textContent = `NOBI  NO.${String(state.segments.length).padStart(2, '0')}`;
-  $('capLen').textContent = formatLength(cm).toUpperCase();
-  if (bump && !reduceMotion) { const l = $('len'); l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); }
+  $('capLen').textContent = formatLength(cm);
+  if (bump && !reduceMotion) { const l = $('capLen'); l.classList.remove('bump'); void l.offsetWidth; l.classList.add('bump'); }
   const st = computeStreak(state.entries, today());
-  $('streak').textContent = `${st.current}일`;
-  $('longest').textContent = `최장 ${st.longest}일`;
+  $('capStreak').textContent = st.current ? `연속 ${st.current}일` : '오늘부터 시작';
   const mp = milestoneProgress(cm);
-  if (mp.next) { $('goalName').textContent = `다음 목표 · ${mp.next.name}(${formatLength(mp.next.cm)})`; $('goalLeft').textContent = `${formatLength(mp.remainingCm)} 남음`; }
-  else { $('goalName').textContent = '모든 목표 달성 · 고래보다 길어요'; $('goalLeft').textContent = ''; }
+  $('capGoal').textContent = mp.next ? `${mp.next.name}까지 ${formatLength(mp.remainingCm)}` : '모든 목표 달성';
   $('goalBar').style.width = (mp.ratio * 100).toFixed(1) + '%';
   $('hintScroll').hidden = state.segments.length < 4;
 }
+let editing = false, moreMode = false;
+const todayEntry = () => latestEntryOn(today());
+function renderDone(te) {
+  const m = MOODS[te.mood - 1];
+  $('doneCard').innerHTML = `<i class="done-face" style="--m:${moodVar(te.mood)}">${moodFace(te.mood)}</i><div class="done-txt"><span class="done-k">오늘의 기록 · ${m.label}</span><p>${te.note ? escapeHTML(te.note) : '한 줄 없이 기분만 남겼어요'}</p></div><button type="button" class="link" id="btnEdit">고치기</button>`;
+  const mp = milestoneProgress(lengthCm(state.segments));
+  $('doneGoal').textContent = mp.next ? `${mp.next.name}까지 ${formatLength(mp.remainingCm)} 남았어요` : '모든 목표를 이뤘어요';
+  $('btnMore').hidden = !state.settings.unlimitedDaily || moreMode;
+}
 function renderDaily() {
-  const chk = canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
+  const te = todayEntry();
+  $('todayDone').hidden = !te || editing;
+  $('entryForm').hidden = !!te && !editing && !moreMode;
+  $('btnCancelEdit').hidden = !editing;
+  $('formTitle').textContent = editing ? '오늘 기록 고치기' : '오늘의 컬러';
+  if (te && !editing) renderDone(te);
+  const chk = editing ? { ok: true } : canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
   const btn = $('btnGrow'), msg = $('dailyMsg');
   renderRecall();
   if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; $('prompts').innerHTML = ''; return; }
   if (!selectedMood) $('prompts').innerHTML = '';
   else if (!$('prompts').innerHTML) renderPrompts();
-  btn.textContent = '허리 늘리기 · +5cm';
+  btn.textContent = editing ? '고친 기록 저장' : '허리 늘리기 · +5cm';
   btn.disabled = !selectedMood;
   $('moods').classList.toggle('picked', !!selectedMood);
   msg.textContent = '';
@@ -992,9 +1022,31 @@ $('moods').addEventListener('click', ev => {
   renderDaily();
   $('btnGrow').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
 });
+$('todayDone').addEventListener('click', ev => {
+  if (ev.target.closest('#btnEdit')) {
+    const te = todayEntry(); if (!te) return;
+    editing = true; selectedMood = te.mood; $('note').value = te.note || ''; $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`;
+    document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', String(Number(x.dataset.mood) === te.mood)));
+    renderDaily(); return;
+  }
+  if (ev.target.closest('#goFocus')) { selectTab('focus'); return; }
+  if (ev.target.closest('#btnMore')) { moreMode = true; resetForm(); renderDaily(); }
+});
+$('btnCancelEdit').addEventListener('click', () => { editing = false; resetForm(); renderDaily(); });
 $('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
+function resetForm() {
+  selectedMood = null; $('note').value = ''; $('count').textContent = `0/${NOTE_MAX}`;
+  document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
+}
 $('btnGrow').addEventListener('click', () => {
   if (!selectedMood) return;
+  if (editing) {
+    const te = todayEntry();
+    if (te) { te.mood = selectedMood; te.note = $('note').value.slice(0, NOTE_MAX); saveState(state); }
+    editing = false; resetForm(); renderDetail(); renderDaily(); toast('오늘 기록을 고쳤어요');
+    return;
+  }
+  moreMode = false;
   const chk = canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
   if (!chk.ok) { renderDaily(); return; }
   const now = new Date();
@@ -1074,6 +1126,8 @@ $('fast').addEventListener('change', e => { state.settings.fast10x = e.target.ch
 const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabFocus', 'panelFocus'], log: ['tabLog', 'panelLog'] };
 function selectTab(which) {
   Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
+  document.body.classList.toggle('on-my', which === 'log');
+  if (which === 'log') { renderLog(); window.scrollTo(0, 0); return; }
   if (which === 'log') renderLog();
   const panel = $(TABS[which][1]);
   const top = panel.getBoundingClientRect().top, head = document.querySelector('.top').getBoundingClientRect().bottom;
@@ -1310,6 +1364,7 @@ $('prompts').addEventListener('click', ev => {
 
 /* ---- jump to a recorded day on the dog ---- */
 function focusDate(date) {
+  if ($('panelDaily').hidden && $('panelFocus').hidden) selectTab('daily');
   const segs = state.segments.filter(sg => sg.earnedLocalDate === date);
   if (!segs.length) return;
   const seg = segs[segs.length - 1], idx = state.segments.indexOf(seg);
