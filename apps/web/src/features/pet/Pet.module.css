@@ -1,0 +1,288 @@
+/* 캐릭터의 몸짓. 각도와 시간은 프로토타입 값이다. 동작 줄이기에서는 모두 멈춘다. */
+.pet {
+  display: block;
+  overflow: visible;
+}
+
+.tail,
+.eye,
+.head,
+.ear,
+.leg,
+.front {
+  transform-box: fill-box;
+}
+
+.tail {
+  transform-origin: 100% 100%;
+  animation: wag 3.2s ease-in-out infinite;
+}
+
+.eye {
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
+.head {
+  transform-origin: 0% 100%;
+  animation: sniff 8s ease-in-out infinite;
+  transition: transform 0.4s;
+}
+
+.ear {
+  transform-origin: 50% 0%;
+  transition: transform 0.4s;
+}
+
+.leg {
+  transform-origin: 50% 6%;
+}
+
+.tongue {
+  opacity: 0;
+  transition: opacity var(--motion-duration-fast);
+}
+
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit:focus-visible {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.tempText {
+  font: 700 12px var(--font-family-body);
+  fill: #fff;
+}
+
+/* 기뻐요: 눈웃음, 혀, 고개 들기, 빠른 꼬리, 귀 펄럭, 작은 뜀 */
+.happy {
+  animation: hop 0.5s var(--motion-easing-spring);
+}
+.happy .tail {
+  animation: wagfast 0.16s ease-in-out infinite alternate;
+}
+.happy .eye {
+  animation: none;
+  transform: scaleY(0.3);
+}
+.happy .tongue {
+  opacity: 1;
+}
+.happy .head {
+  animation: none;
+  transform: rotate(-7deg);
+}
+.happy .ear {
+  animation: flop 0.3s ease-in-out infinite alternate;
+}
+
+/* 아쉬워요: 표정까지만. 꼬리가 내려가고 고개가 숙는다 */
+.sad .tail {
+  animation: none;
+  transform: rotate(-70deg);
+  transition: transform 0.4s;
+}
+.sad .eye {
+  animation: none;
+  transform: scaleY(0.5) translateY(1.5px);
+}
+.sad .head {
+  animation: none;
+  transform: rotate(10deg);
+}
+.sad .ear {
+  transform: rotate(12deg);
+}
+
+/* 마디가 늘면 두 걸음 */
+.strut .legA {
+  animation: strut 0.7s ease-in-out 2;
+}
+.strut .legB {
+  animation: strut 0.7s ease-in-out 2 reverse;
+}
+
+@keyframes wag {
+  0%, 55%, 100% { transform: rotate(0); }
+  64% { transform: rotate(-14deg); }
+  73% { transform: rotate(8deg); }
+  82% { transform: rotate(-12deg); }
+  91% { transform: rotate(3deg); }
+}
+@keyframes wagfast {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(14deg); }
+}
+@keyframes blink {
+  0%, 93%, 100% { transform: scaleY(1); }
+  96% { transform: scaleY(0.1); }
+}
+@keyframes sniff {
+  0%, 70%, 100% { transform: rotate(0); }
+  76% { transform: rotate(-4deg); }
+  82% { transform: rotate(1deg); }
+  88% { transform: rotate(-3deg); }
+}
+@keyframes flop {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes hop {
+  30% { transform: translateY(-5px); }
+}
+@keyframes strut {
+  0%, 100% { transform: rotate(0); }
+  25% { transform: rotate(16deg); }
+  75% { transform: rotate(-16deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pet,
+  .pet * {
+    animation: none !important;
+  }
+}
+
+/* ---- 마이페이지 놀이: 기본은 제자리 걷기, 명령이 오면 다리를 세우고 한 동작을 한 뒤 다시 걷는다 ---- */
+.stage {
+  position: relative;
+  height: 132px;
+  overflow: hidden;
+  background: linear-gradient(var(--color-canvas) 0 80%, var(--color-canvas-d) 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage::after,
+.stage::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  animation: floor var(--floor-ms-near) linear infinite;
+  animation-play-state: paused;
+}
+.stage::after {
+  top: calc(80% + 9px);
+  background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.16) 0 12px, transparent 12px 36px);
+}
+.stage::before {
+  top: calc(80% + 20px);
+  background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.1) 0 6px, transparent 6px 72px);
+  animation-duration: var(--floor-ms-far);
+}
+.walk::after,
+.walk::before {
+  animation-play-state: running;
+}
+
+.fit {
+  flex: none;
+  transform-origin: center;
+}
+.bob {
+  transition: transform 0.6s ease;
+}
+.walk .bob {
+  animation: walkbob var(--bob-ms) ease-in-out infinite alternate;
+}
+.stage .leg {
+  transition: transform 0.6s ease-in-out;
+}
+.walk .legA {
+  animation: step var(--step-ms) ease-in-out infinite;
+}
+.walk .legB {
+  animation: step var(--step-ms) ease-in-out infinite;
+  animation-delay: calc(var(--step-ms) / -2);
+}
+
+.stage .front {
+  transform-origin: 0% 25%;
+  transition: transform 1s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.stretch .leg {
+  transition-duration: 1s;
+}
+.stretch .front {
+  transform: rotate(8deg);
+}
+.stretch .front .leg {
+  transform: rotate(-34deg);
+}
+.stretch .head {
+  animation: none;
+  transform: rotate(6deg);
+  transition: transform 1s ease-in-out;
+}
+.stretch .eye,
+.roll .eye {
+  animation: none;
+  transform: scaleY(0.15);
+}
+.stretch .tail {
+  animation: wagfast 0.16s ease-in-out infinite alternate;
+}
+
+/* 파도와 앞구르기: 허리가 굽는 관 하나가 되고 마디 몸통과 이음선은 잠시 숨는다 */
+.stage [data-part="bend"],
+.stage [data-part="bend-top"] {
+  display: none;
+}
+.bend [data-part="bend"],
+.bend [data-part="bend-top"] {
+  display: inline;
+}
+.bend [data-part="link"],
+.bend [data-part="bridge"],
+.bend [data-part="seam"] {
+  visibility: hidden;
+}
+.bend .tail {
+  animation: wagfast 0.2s ease-in-out infinite alternate;
+}
+.bend .head {
+  animation: none;
+  transform: rotate(-6deg);
+  transition: transform 0.5s ease;
+}
+.roll .tongue {
+  opacity: 1;
+}
+.roll .head {
+  transform-origin: 50% 55%;
+  animation: headroll var(--move-ms) ease-in-out forwards;
+}
+
+@keyframes floor {
+  to { background-position: calc(var(--floor-shift) * -1) 0; }
+}
+@keyframes walkbob {
+  to { transform: translateY(calc(var(--bob-px) * -1)); }
+}
+@keyframes step {
+  0%, 100% { transform: rotate(var(--leg-deg)); }
+  50% { transform: rotate(calc(var(--leg-deg) * -1)); }
+}
+@keyframes headroll {
+  0% { transform: rotate(0); }
+  12% { transform: rotate(22deg); }
+  48% { transform: rotate(360deg); }
+  56% { transform: rotate(352deg); }
+  64%, 100% { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::after,
+  .stage::before,
+  .stage * {
+    animation: none !important;
+  }
+}

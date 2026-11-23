@@ -7,6 +7,7 @@
 ```bash
 pnpm --filter @nobinobi/web dev     # http://localhost:3000 → /ko
 pnpm --filter @nobinobi/web lint
+pnpm --filter @nobinobi/web storybook   # http://localhost:6006 컴포넌트 카탈로그
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
 
@@ -23,6 +24,7 @@ React·Next.js 성능 규칙은 `.claude/skills/vercel-react-best-practices`를 
 - `src/app/[lang]/`: 언어별 경로. 공개 페이지는 정적 생성, `app/` 아래는 웹 앱(응답 헤더로 noindex).
 - `src/i18n/`: 언어 라우팅. 링크와 이동은 `@/i18n/navigation`의 `Link`·`useRouter`를 쓴다(언어 경로가 붙는다).
 - `src/platform/`: 바깥 서비스의 입구(오류 보고, 저장소, Supabase). 화면은 이 입구만 부른다.
+- `src/features/<기능>/`: 기능별로 컴포넌트·훅·스타일·스토리·테스트를 함께 둔다. 캐릭터는 `features/pet`이고, 좌표 계산은 `@nobinobi/pet-geometry`를 부르기만 한다.
 - 스타일은 CSS Modules와 토큰 CSS 변수(`var(--color-ink)`)만 쓴다. 색·간격 값을 손으로 쓰지 않는다.
 
 ## 문제를 볼 때
