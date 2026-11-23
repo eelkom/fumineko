@@ -108,8 +108,13 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
 7. **코드가 바뀐 PR은 열기 전에 `/code-review`를 `REVIEW.md` 기준으로 돌리고**, 지적과 처리를 PR의 "코드 리뷰" 표에 적는다.
    `막음` 지적이 남아 있으면 병합하지 않는다. 문서만 바뀐 PR은 생략한다.
+8. **커밋은 혼자서 typecheck·test가 통과하는 단위로, 사람이 읽는 변경 400줄 안쪽으로 나눈다.** PR과 달리 넘기지 않는다(커밋은 언제든 더 나눌 수 있다). 세지 않는 것은 6번과 같고, 밖에서 받아 그대로 둔 원본(스킬 등)도 세지 않는다.
+   기능 코드와 그 테스트·스냅샷은 같은 커밋에, 잠금 파일·생성 파일은 그것을 만든 변경과 같은 커밋에 둔다.
+   새 도구·의존성 도입(`package.json`·설정 파일·잠금 파일이 함께 들어오는 것)과 파일 이동·이름 변경은 그것을 쓰거나 고치는 커밋과 따로 둔다.
+   PR을 열기 전에 찾은 결함은 `git commit --fixup=<대상>`으로 고치고 `git rebase --autosquash origin/main`으로 합친다. PR을 연 뒤의 리뷰 지적은 새 커밋으로 더하고 강제 푸시하지 않는다.
+   PR을 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main`으로 모든 커밋을 확인하고, `fixup!` 커밋이 남지 않게 한다.
 
-`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다.
+`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다.
 
 ## 글쓰기 규칙
 

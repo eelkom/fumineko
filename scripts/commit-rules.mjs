@@ -12,8 +12,13 @@ export function checkCommit(message) {
   const title = lines.find((line) => line.trim()) ?? "";
   const errors = [];
 
-  // git이 만드는 병합·되돌리기 커밋은 검사하지 않는다.
-  if (/^(Merge|Revert) /.test(title)) return errors;
+  // git이 만드는 병합·되돌리기 커밋과, autosquash로 대상 커밋에 합쳐질 fixup 커밋은 검사하지 않는다.
+  if (/^(Merge|Revert|fixup!) /.test(title)) return errors;
+  // amend! 커밋은 합쳐진 뒤 본문이 대상 커밋의 새 메시지가 되므로 그 본문을 검사한다(rebase 중에는 훅이 돌지 않는다).
+  if (/^amend! /.test(title)) {
+    const rest = lines.slice(lines.indexOf(title) + 1).join("\n").trim();
+    return rest ? checkCommit(rest) : ["amend! 커밋에는 빈 줄 뒤에 대상 커밋의 새 메시지를 적어 주세요."];
+  }
 
   if (!TITLE.test(title)) {
     errors.push(`제목 형식이 맞지 않습니다: "${title}"\n형식: type(scope): 한국어 요약 (type: ${TYPES.join(", ")})`);
