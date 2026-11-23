@@ -18,11 +18,20 @@ test("Refs·FR 트레일러는 본문 마지막 문단에 쓴다", () => {
   assert.equal(checkCommit("feat(note): 쪽지를 보여 준다\n\nFR: note-01").length, 1);
 });
 
+test("영역 이름에 숫자가 든 NFR-ID도 트레일러에 쓸 수 있다", () => {
+  assert.deepEqual(checkCommit("feat(web): 문구를 붙인다\n\nRefs: #33\nFR: NFR-I18N-01"), []);
+  assert.deepEqual(checkCommit("feat(web): 대비를 맞춘다\n\nFR: NFR-A11Y-01"), []);
+  assert.deepEqual(checkCommit("feat(web): 문구를 붙인다\n\nFR: FR-ENTRY-01, NFR-I18N-01, NFR-A11Y-01"), []);
+  assert.equal(checkCommit("feat(web): 문구를 붙인다\n\nFR: NFR-1I8N-01").length, 1);
+});
+
 test("제목의 이슈 번호·FR-ID와 긴 제목을 막는다", () => {
   assert.equal(checkCommit("feat(timer): 완료하면 영구 마디를 만든다 · #12").length, 1);
   assert.equal(checkCommit("feat(timer): 완료하면 영구 마디를 만든다 · FR-TIMER-02").length, 1);
   assert.deepEqual(checkCommit("style(ui): 색을 #3F5F7A로 바꾼다"), []);
   assert.equal(checkCommit("fix(time): 자정 판정을 고친다 · NFR-TIME-01").length, 1);
+  assert.equal(checkCommit("fix(web): 문구를 고친다 · NFR-I18N-01").length, 1);
+  assert.equal(checkCommit("fix(web): 대비를 고친다 · NFR-A11Y-01").length, 1);
   assert.equal(checkCommit(`feat(note): ${"가".repeat(70)}`).length, 1);
 });
 

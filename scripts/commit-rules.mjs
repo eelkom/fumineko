@@ -2,7 +2,7 @@
 const TYPES = ["feat", "fix", "docs", "refactor", "style", "test", "chore", "perf", "build", "ci"];
 const TITLE = new RegExp(`^(${TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: \\S.*$`);
 const MAX_TITLE = 72;
-const ID = "N?FR-[A-Z]+-\\d{2,}";
+const ID = "N?FR-[A-Z][A-Z0-9]*-\\d{2,}";
 const ID_IN_TITLE = new RegExp(`\\b${ID}\\b`);
 const FR_TRAILER = new RegExp(`^FR: ${ID}(, ${ID})*$`);
 const REFS_TRAILER = /^Refs: #\d+(, #\d+)*$/;
