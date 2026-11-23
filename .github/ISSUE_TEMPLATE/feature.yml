@@ -12,8 +12,15 @@ body:
     id: fr
     attributes:
       label: FR-ID
-      description: requirements.md의 기능 ID. 새 기능이면 new-feature 스킬로 번호를 먼저 받는다.
+      description: requirements.md의 기능 ID. 새 기능이면 issue-to-pr 스킬로 번호를 먼저 받는다.
       placeholder: FR-TIMER-02
+    validations:
+      required: true
+  - type: textarea
+    id: background
+    attributes:
+      label: 배경 · 의도
+      description: 왜 만드는가. 어떤 문제나 관찰에서 나왔는가. 1~3문장.
     validations:
       required: true
   - type: textarea
@@ -24,6 +31,9 @@ body:
       placeholder: 집중 타이머를 끝까지 채우면 임시 허리가 사라지면서 영구 마디가 하나 생긴다.
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: "---"
   - type: textarea
     id: acceptance
     attributes:
@@ -47,6 +57,9 @@ body:
     attributes:
       label: 범위 밖
       description: 이번에 하지 않는 것. 에이전트가 범위를 넓히지 않게 한다.
+  - type: markdown
+    attributes:
+      value: "---"
   - type: checkboxes
     id: area
     attributes:

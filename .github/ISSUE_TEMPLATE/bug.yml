@@ -25,6 +25,9 @@ body:
       label: 실제 동작
     validations:
       required: true
+  - type: markdown
+    attributes:
+      value: "---"
   - type: textarea
     id: steps
     attributes:
