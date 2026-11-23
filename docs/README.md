@@ -7,6 +7,6 @@
 | [product/strategy.md](product/strategy.md) | 종합 전략 보고서의 핵심 결정 |
 | [ops/accounts-and-secrets.md](ops/accounts-and-secrets.md) | 환경, 외부 서비스 계정, 비밀 값의 위치, 서버 인프라 규칙 |
 | [tech/architecture.md](tech/architecture.md) | 모노레포 구성, 단일 출처 표, 의존 방향, 안정성 장치 |
-| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처 |
+| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처, 0002 모바일 Expo(React Native) |
 
 새 문서를 만들면 이 표에 한 줄을 더한다.

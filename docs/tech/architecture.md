@@ -1,7 +1,7 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)에 있다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택)에 있다.
 
 ## 구성
 
