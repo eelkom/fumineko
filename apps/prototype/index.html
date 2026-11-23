@@ -286,6 +286,23 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .swap{position:absolute;left:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;padding:0}
 .swap[aria-expanded="true"]{background:var(--ink);color:#fff}
 .main-breeds{margin:12px 20px 0}
+.onboard{position:fixed;inset:0;z-index:60;background:var(--bg);display:flex;justify-content:center;overflow:auto}
+.onboard[hidden]{display:none}
+.ob{width:min(100%,420px);min-height:100%;display:flex;flex-direction:column;gap:18px;padding:calc(28px + env(safe-area-inset-top,0px)) 20px calc(24px + env(safe-area-inset-bottom,0px))}
+.ob-step{font-family:var(--f-latin);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
+.ob h2{margin:0;font-size:24px;line-height:1.35;font-weight:700;letter-spacing:-.02em}
+.ob p{margin:0;font-size:15px;line-height:1.6;color:var(--ink-2)}
+.ob-dog{background:linear-gradient(var(--canvas) 0 80%,var(--canvas-d) 80%);height:200px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-inline:-20px}
+.ob-dog svg{display:block;overflow:visible;transform:scale(1.25);transform-origin:center bottom;margin-bottom:18px}
+.ob-name{display:flex;flex-direction:column;gap:6px;font-size:13px;color:var(--ink-3)}
+.ob-name input{border:0;border-bottom:1px solid var(--ink);padding:10px 0;font-size:17px;background:none;border-radius:0}
+.ob-name input:focus{outline:none;box-shadow:inset 0 -1px 0 var(--ink)}
+.ob-gift{display:flex;align-items:center;gap:10px;border:1px solid var(--ink);padding:12px 14px;font-size:14px}
+.ob-gift b{font-family:var(--f-latin);font-size:20px;font-weight:600}
+.ob-foot{margin-top:auto;display:flex;flex-direction:column;gap:6px}
+.ob-dots{display:flex;gap:6px;justify-content:center}
+.ob-dots i{width:6px;height:6px;background:var(--line)}
+.ob-dots i.on{background:var(--ink)}
 .week-sum{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-height:44px;margin:0;padding:0;border:0;background:none;font-size:11px;color:var(--ink-3);text-align:right}
 .week-sum b{font-size:13px;font-weight:600;color:var(--ink)}
 .say{position:absolute;top:12px;right:112px;max-width:min(calc(100% - 180px),210px);z-index:3;border:1.5px solid #3A1D0E;background:#fff;color:#3A1D0E;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:12px;line-height:1.4;text-align:left;box-shadow:0 2px 0 rgba(58,29,14,.15)}
@@ -458,6 +475,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 
 </div>
 <div class="toast" id="toast" role="status"></div>
+<section class="onboard" id="onboard" role="dialog" aria-label="처음 만나기" hidden></section>
 
 <script>
 /* =====================================================================
@@ -654,7 +672,7 @@ const SEGW = 40; // px per segment on the painted print
 const dateFmt = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}월 ${x.getDate()}일 ${'일월화수목금토'[x.getDay()]}요일`; };
 const today = () => toLocalDate(new Date());
 
-let state = loadState() || createInitialState({ withSamples: true, now: new Date(), rng: Math.random });
+let state = loadState() || createInitialState({ withSamples: false, now: new Date(), rng: Math.random });
 state.timers.forEach(t => { if (t.status === 'running') { t.status = 'abandoned'; t.endedAt = new Date().toISOString(); } });
 saveState(state);
 
@@ -966,12 +984,12 @@ function renderDetail() {
   const map = entryMap(), e = map[seg.refId];
   const rar = seg.rarity === 'common' ? `<span class="badge">${PATTERN_NAMES[seg.patternId]}</span>` : `<span class="badge ${seg.rarity}">${seg.rarity === 'epic' ? '에픽' : '레어'} · ${PATTERN_NAMES[seg.patternId]}</span>`;
   let title, body;
-  if (seg.source === 'gift') { title = '환영 선물'; body = '반가워요. 처음 만난 날 받은 허리예요. 기분을 남기면 매일 한 칸씩 자라요'; }
+  if (seg.source === 'gift') { title = '환영 선물'; body = '처음 만난 날 받은 허리예요'; }
   else if (seg.source === 'focus_timer') { const t = state.timers.find(t => t.id === seg.refId); title = '집중 완료'; body = t ? `${Math.round(t.plannedSec / 60) || 0 ? Math.round(t.plannedSec / 60) + '분' : t.plannedSec + '초'} 동안 끝까지 집중했어요` : '집중을 끝까지 해냈어요'; }
   else { const m = MOODS[(e?.mood || 3) - 1]; title = m.label; body = e?.note ? `“${escapeHTML(e.note)}”` : '한 줄은 남기지 않았어요'; if (e?.isSample) title += ' <span class="badge">예시</span>'; }
   box.style.setProperty('--m', segColor(seg, map));
   renderDays();
-  if (seg.source === 'gift' && seg.id === selectedSegId) $('say').textContent = '반가워요! 오늘부터 매일 한 칸씩 같이 자라요';
+  if (seg.source === 'gift' && seg.id === selectedSegId) $('say').textContent = `반가워요! 나는 ${dogName()}${hasBatchim(dogName()) ? '이에요' : '예요'}. 매일 한 칸씩 같이 자라요`;
   else if (typeof renderSay === 'function' && $('say').textContent.startsWith('반가워요!')) renderSay();
   box.innerHTML = `<span class="dot" style="background:${segColor(seg, map)}"></span><span class="txt"><b>${seg.index + 1}번째 마디 · ${title}</b>${rar}<br>${dateFmt(seg.earnedLocalDate)} · ${body}</span>`;
 }
@@ -1509,6 +1527,49 @@ document.addEventListener('click', ev => {
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
   if (!$('panelLog').hidden) renderLog(); // the report and wallpaper draw the character too
+  if (!$('onboard').hidden) $('onboard').querySelectorAll('.ob-dog').forEach(d => { d.innerHTML = obDog(); d.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', 'var(--gift)')); });
+});
+
+/* ---- first visit: welcome, pick a friend and a name, receive the gift links ---- */
+const PROFILE_KEY = 'nobinobi.profile.v1';
+let profile = (() => { try { return JSON.parse(localStorage.getItem(PROFILE_KEY)); } catch (e) { return null; } })();
+const dogName = () => (profile && profile.name) || '노비';
+const hasBatchim = w => { const c = w.charCodeAt(w.length - 1); return c >= 0xAC00 && c <= 0xD7A3 && (c - 0xAC00) % 28 > 0; };
+function obDog() {
+  const gifts = state.segments.filter(sg => sg.source === 'gift');
+  return dogMarkup(gifts, entryMap(), false);
+}
+function showOnboard(step = 1) {
+  const ob = $('onboard'), name = dogName();
+  const dots = [1, 2, 3].map(i => `<i class="${i === step ? 'on' : ''}"></i>`).join('');
+  let body;
+  if (step === 1) body = `<span class="ob-step">WELCOME</span>
+    <h2>매일 한 칸씩<br>허리가 자라는 친구</h2>
+    <p>하루 한 번 오늘의 기분을 고르면 허리가 한 칸(5cm) 자라요. 가입 없이 바로 시작해요.</p>
+    <div class="ob-dog">${obDog()}</div>
+    <div class="ob-foot"><button class="primary" type="button" data-ob="2">시작하기</button><div class="ob-dots">${dots}</div></div>`;
+  else if (step === 2) body = `<span class="ob-step">STEP 2 · FRIEND</span>
+    <h2>함께할 친구를 골라 주세요</h2>
+    <div class="ob-dog">${obDog()}</div>
+    <div class="breeds" role="radiogroup" aria-label="캐릭터"></div>
+    <label class="ob-name">이름<input id="obName" maxlength="12" value="${escapeHTML(name)}" autocomplete="off"></label>
+    <div class="ob-foot"><button class="primary" type="button" data-ob="3">이 친구로 할게요</button><div class="ob-dots">${dots}</div></div>`;
+  else body = `<span class="ob-step">STEP 3 · GIFT</span>
+    <h2>${escapeHTML(name)}에게<br>환영 선물이 왔어요</h2>
+    <div class="ob-dog">${obDog()}</div>
+    <div class="ob-gift"><b>+10cm</b><span>허리 두 칸을 선물로 받았어요. 리본이 달린 칸이 처음 만난 날이에요.</span></div>
+    <p>이제 오늘의 기분을 남겨 첫 칸을 늘려 볼까요?</p>
+    <div class="ob-foot"><button class="primary" type="button" data-ob="done">오늘 기분 남기러 가기</button><div class="ob-dots">${dots}</div></div>`;
+  ob.innerHTML = `<div class="ob">${body}</div>`;
+  ob.hidden = false;
+  if (step === 2) renderBreeds();
+  ob.querySelectorAll('.ob-dog .d-scarf').forEach(p => p.setAttribute('fill', 'var(--gift)'));
+}
+$('onboard').addEventListener('click', ev => {
+  const b = ev.target.closest('[data-ob]'); if (!b) return;
+  if ($('obName')) { const v = $('obName').value.trim(); profile = { name: v || '노비' }; try { localStorage.setItem(PROFILE_KEY, JSON.stringify(profile)); } catch (e) {} }
+  if (b.dataset.ob === 'done') { $('onboard').hidden = true; window.scrollTo(0, 0); setDogMood('happy', 1200); renderDaily(); return; }
+  showOnboard(Number(b.dataset.ob));
 });
 
 /* ---- settings / reset ---- */
@@ -1535,6 +1596,7 @@ function mountAll() {
 }
 mountAll();
 scheduleIdle();
+if (!profile) showOnboard(1);
 </script>
 
 </body></html>
