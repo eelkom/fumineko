@@ -3,7 +3,7 @@
 - FR: FR-ENTRY-01~04, FR-DOG-01~03, FR-GROWTH-01~02, FR-REWARD-01~02, FR-STREAK-01~02, FR-TIMER-01~04, FR-NOTE-01~03, FR-ONBOARD-01~02, FR-SHARE-01, FR-PLAT-03, FR-BACKUP-01~02
 - NFR: NFR-DATA-01~03, NFR-TIME-01, NFR-PERF-03, NFR-A11Y-01, NFR-I18N-01, NFR-PRIVACY-01
 - 이슈: #30
-- 결정: ADR 0004, 0005, 0006
+- 결정: ADR 0004, 0005, 0006, 0007
 
 ## 배경
 
@@ -48,7 +48,6 @@
 
 ## 열린 질문
 
-- i18n 라이브러리(웹 뼈대 PR에서 정한다)
 - 로그인 안내의 정확한 횟수와 간격(분석 데이터로 조정)
 
 ## 작업

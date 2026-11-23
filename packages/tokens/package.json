@@ -1,0 +1,16 @@
+{
+  "name": "@nobinobi/tokens",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./generated/tokens.ts",
+    "./tokens.css": "./generated/tokens.css"
+  },
+  "scripts": {
+    "gen": "node build.mjs"
+  },
+  "devDependencies": {
+    "style-dictionary": "^5.8.0"
+  }
+}
