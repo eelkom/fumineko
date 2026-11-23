@@ -494,7 +494,7 @@ const PATTERNS = {
   common: ['wave', 'dots', 'stripe', 'knit', 'hearts'],
   epic: ['galaxy', 'rainbow', 'gold'],
 };
-const PATTERN_NAMES = { wave: '물결', knit: '니트', stripe: '줄무늬', dots: '물방울', zigzag: '지그재그', check: '체크',
+const PATTERN_NAMES = { ribbon: '리본', wave: '물결', knit: '니트', stripe: '줄무늬', dots: '물방울', zigzag: '지그재그', check: '체크',
   hearts: '하트', stars: '별', bone: '뼈다귀', galaxy: '은하수', rainbow: '무지개', gold: '황금' };
 const REWARD_ODDS = { epic: 0.05, rare: 0.17, friendVisit: 0.12 };
 const FOCUS_SEC_PER_TEMP_SEGMENT = 300;   // 25분 = 임시 5마디
@@ -617,7 +617,7 @@ function createInitialState({ withSamples, now, rng }) {
   const days = withSamples ? 5 : 0;
   const giftDay = new Date(now); giftDay.setDate(giftDay.getDate() - days); giftDay.setHours(20, 0, 0, 0);
   for (let i = 0; i < GIFT_SEGMENTS; i++)
-    state.segments.push(createSegment(state.segments, { source: 'gift', now: giftDay, rng, pattern: { rarity: 'common', patternId: i ? 'stripe' : 'knit' } }));
+    state.segments.push(createSegment(state.segments, { source: 'gift', now: giftDay, rng, pattern: { rarity: 'common', patternId: 'ribbon' } }));
   if (withSamples) {
     const samples = [[4, '새 산책 코스를 찾았다', 'knit'], [2, '비 와서 하루종일 집콕', 'dots'], [5, '간식 몰래 하나 더 줌', 'hearts'], [3, '', 'stripe']];
     samples.forEach(([mood, note, patternId], i) => {
@@ -761,9 +761,9 @@ function starPath(cx, cy, r) {
   return d + 'Z';
 }
 /* A recorded or focus link wears a patch of that day's fabric: the colour as a ground inset from the link edge,
-   the pattern in white inside it, so nothing crosses into the next link. Gift links keep the coat with a beige pattern. */
-const linkInk = (sg, map) => sg.source === 'gift' ? segColor(sg, map) : '#fff';
-const linkPatch = (sg, map) => sg.source === 'gift' ? null : segColor(sg, map);
+   the pattern in white inside it, so nothing crosses into the next link. Gift links wear a beige patch with a coral ribbon. */
+const linkInk = (sg, map) => sg.source === 'gift' ? '#E9716E' : '#fff';
+const linkPatch = (sg, map) => segColor(sg, map);
 function patMarkup(seg, c, ground) {
   const Y = BODY_Y, cy = Y + 13, line = `stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const patch = ground && seg.rarity !== 'epic' ? `<rect x="3" y="${Y + 3}" width="34" height="20" rx="6" fill="${ground}"/>` : '';
@@ -772,6 +772,7 @@ function patMarkup(seg, c, ground) {
 }
 function patBody(seg, c, Y, cy, line) {
   switch (seg.patternId) {
+    case 'ribbon': return `<rect x="18" y="${Y + 3}" width="4" height="20" fill="${c}"/><path fill="${c}" d="M20 ${Y + 10} C15.5 ${Y + 4.5} 11 ${Y + 6.5} 12.5 ${Y + 10} C13.5 ${Y + 12.5} 17 ${Y + 12} 20 ${Y + 10} Z M20 ${Y + 10} C24.5 ${Y + 4.5} 29 ${Y + 6.5} 27.5 ${Y + 10} C26.5 ${Y + 12.5} 23 ${Y + 12} 20 ${Y + 10} Z"/><circle cx="20" cy="${Y + 10}" r="2.2" fill="${c}"/>`;
     case 'wave': return `<path d="M6 ${cy - 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0 M6 ${cy + 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
     case 'knit': return `<path ${line} d="M8 ${cy - 4} l3 3 l3 -3 M17 ${cy - 4} l3 3 l3 -3 M26 ${cy - 4} l3 3 l3 -3 M8 ${cy + 3} l3 3 l3 -3 M17 ${cy + 3} l3 3 l3 -3 M26 ${cy + 3} l3 3 l3 -3"/>`;
     case 'stripe': return `<rect x="5" y="${Y + 8}" width="30" height="3.5" fill="${c}"/><rect x="5" y="${Y + 14.5}" width="30" height="3.5" fill="${c}"/>`;
