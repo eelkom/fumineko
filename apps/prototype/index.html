@@ -125,7 +125,7 @@ button{cursor:pointer}
 .msg{font-size:13px;color:var(--ink-3);text-align:center;margin:-6px 0 0}
 .presets{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:0;background:var(--fill);border-radius:12px;padding:10px 14px;font-size:14px;font-weight:500;color:var(--ink-2)}
-.chip[aria-pressed="true"]{background:var(--ink);color:#fff}
+.chip[aria-pressed="true"],.breeds .chip[aria-checked="true"]{background:var(--ink);color:#fff}
 .clock{font-size:60px;font-weight:800;text-align:center;line-height:1.1;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
 .clock-sub{text-align:center;font-size:13px;color:var(--ink-3);margin-top:-10px}
 .row{display:flex;align-items:center;justify-content:space-between;gap:10px}
@@ -238,7 +238,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .msg:empty{display:none}
 .presets{gap:0}
 .chip{border-radius:0;background:none;border:1px solid var(--line);margin-right:-1px;font-size:13px;color:var(--ink-2)}
-.chip[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
+.chip[aria-pressed="true"],.breeds .chip[aria-checked="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
 .clock{font-family:var(--f-latin);font-weight:600;font-size:64px;letter-spacing:-.03em}
 .switch input{border-radius:0;width:40px;height:22px}
 .switch input::after{border-radius:0;width:16px;height:16px;box-shadow:none}
@@ -330,8 +330,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-act{min-height:44px;border:0;border-radius:12px;background:rgba(255,255,255,.62);display:flex;align-items:center;justify-content:center;gap:6px;font-size:13px;font-weight:700;color:var(--ink);cursor:pointer;transition:background .2s,color .2s,opacity .2s,transform .1s}
 .pf-act svg{width:18px;height:18px;flex:none}
 .pf-act:active{transform:scale(.96)}
+.pf-act{position:relative;overflow:hidden}
 .pf-act[aria-pressed="true"]{background:var(--ink);color:#fff}
-.pf-act:disabled:not([aria-pressed="true"]){opacity:.45;cursor:default}
+.pf-act[aria-pressed="true"]::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:100%;background:rgba(255,255,255,.55);transform-origin:left;animation:pfprog var(--dur,3s) linear forwards}
+@keyframes pfprog{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.pf-dog{cursor:pointer}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .pf-act:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .pf-txt span{font-size:13px;color:var(--ink-3)}
@@ -411,7 +415,9 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 .log-empty{color:var(--ink-3);font-size:13px}
 .breeds{display:grid;grid-template-columns:repeat(4,1fr)}
 .pick{display:flex;flex-direction:column;gap:8px;color:var(--ink-2)}
-.breeds .chip{padding:8px 0;font-size:12px;text-align:center}
+.breeds .chip{padding:8px 0;font-size:12px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+.breeds .chip svg{width:30px;height:30px;display:block}
+.breeds .chip svg *{animation:none!important}
 
 /* ---- today's note: a folded slip the dog brings after a record ---- */
 #slipBox:empty{display:none}
@@ -511,7 +517,8 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="profile"><div class="pf-stage"><div class="pf-dog" id="pfDog"></div><div class="pf-acts" id="pfActs" role="group" aria-label="닥스와 놀기"><button type="button" class="pf-act" data-act="surf" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/><path d="M3 19c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3" opacity=".45"/></svg>파도 타!</button><button type="button" class="pf-act" data-act="stretch" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>기지개!</button><button type="button" class="pf-act" data-act="roll" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>돌아!</button></div></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
+    <div class="profile"><div class="pf-stage"><div class="pf-dog" id="pfDog"></div><div class="pf-acts" id="pfActs" role="group" aria-label="닥스와 놀기"><button type="button" class="pf-act" data-act="surf" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 14c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3"/><path d="M3 19c2.5 0 2.5-3 5-3s2.5 3 5 3 2.5-3 5-3 2.5 3 3 3" opacity=".45"/></svg>파도 타!</button><button type="button" class="pf-act" data-act="stretch" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12h16M7 8l-4 4 4 4M17 8l4 4-4 4"/></svg>기지개!</button><button type="button" class="pf-act" data-act="roll" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 1 1-2.3-5.6"/><path d="M20 4v4h-4"/></svg>돌아!</button></div></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div><span class="vh" id="pfLive" role="status"></span></div>
+    <h3 class="sub">캐릭터</h3>
     <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
@@ -886,9 +893,11 @@ function patBody(seg, c, Y, cy, line) {
     default: return '';
   }
 }
+/* Link buttons use a roving tab stop: Tab enters the waist once (at the newest link), arrows move inside it. */
+const hitRects = segs => segs.map((sg, i) => `<rect class="hit" data-id="${sg.id}" x="${REAR_W + i * SEGW}" y="40" width="${SEGW}" height="${DOG_H - 40}" fill="transparent" tabindex="${i === segs.length - 1 ? 0 : -1}" role="button" aria-label="${i + 1}번째 마디 · 전체 ${segs.length}개"/>`).join('');
 function dogMarkup(segs, map, interactive) {
   const len = segs.length * SEGW, W = REAR_W + len + FRONT_W;
-  const hits = interactive ? segs.map((sg, i) => `<rect class="hit" data-id="${sg.id}" x="${REAR_W + i * SEGW}" y="40" width="${SEGW}" height="${DOG_H - 40}" fill="transparent" tabindex="0" role="button" aria-label="${i + 1}번째 마디"/>`).join('') : '';
+  const hits = interactive ? hitRects(segs) : '';
   const fx = `transform="translate(${REAR_W + len} 0)"`, tube = `y="${BODY_Y}" height="${BODY_H}" rx="8" width="0"`;
   return `<svg width="${W}" height="${DOG_H}" viewBox="0 0 ${W} ${DOG_H}">
   <g class="d-ol">${rearG(true)}<g class="d-segs-ol">${segRects(segs.length, true)}</g><g class="d-bridge-ol">${giftBridges(segs, true)}</g><rect class="d-tube" ${tube} ${S(true)}/><g class="d-front-wrap" ${fx}>${frontG(true)}</g></g>
@@ -939,7 +948,7 @@ function buildDog() {
 }
 function paintMarks() {
   const svg = dog.firstElementChild, map = entryMap();
-  svg.querySelector('.d-hits').innerHTML = state.segments.map((sg, i) => `<rect class="hit" data-id="${sg.id}" x="${REAR_W + i * SEGW}" y="40" width="${SEGW}" height="${DOG_H - 40}" fill="transparent" tabindex="0" role="button" aria-label="${i + 1}번째 마디"/>`).join('');
+  svg.querySelector('.d-hits').innerHTML = hitRects(state.segments);
   const n = state.segments.length;
   svg.querySelector('.d-segs-ol').innerHTML = segRects(n, true);
   svg.querySelector('.d-segs').innerHTML = segRects(n, false);
@@ -1065,7 +1074,15 @@ function renderDetail() {
   box.innerHTML = `<span class="dot" style="background:${segColor(seg, map)}"></span><span class="txt"><b>${seg.index + 1}번째 마디 · ${title}</b>${rar}<br>${dateFmt(seg.earnedLocalDate)} · ${body}</span>`;
 }
 function escapeHTML(s) { return s.replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-dog.addEventListener('keydown', ev => { if ((ev.key === 'Enter' || ev.key === ' ') && ev.target.closest('.hit')) { ev.preventDefault(); ev.target.dispatchEvent(new MouseEvent('click', { bubbles: true })); } });
+dog.addEventListener('keydown', ev => {
+  const h = ev.target.closest('.hit'); if (!h) return;
+  if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); h.dispatchEvent(new MouseEvent('click', { bubbles: true })); return; }
+  const all = [...dog.querySelectorAll('.hit')], i = all.indexOf(h);
+  const j = { ArrowLeft: i - 1, ArrowRight: i + 1, Home: 0, End: all.length - 1 }[ev.key];
+  if (j === undefined || !all[j]) return;
+  ev.preventDefault();
+  h.setAttribute('tabindex', '-1'); all[j].setAttribute('tabindex', '0'); all[j].focus();
+});
 dog.addEventListener('click', ev => {
   const b = ev.target.closest('.hit'); if (!b) return;
   selectedSegId = selectedSegId === b.dataset.id ? null : b.dataset.id; renderDetail();
@@ -1381,8 +1398,8 @@ function renderWeekly(host) {
   const r = weeklyReport(state, today());
   const total = r.moodCounts.reduce((a, b) => a + b, 0);
   const map = entryMap();
-  // the whole waist so far (latest 8 links); this week's links stay bright, older ones fade
-  const segs = state.segments.slice(-8), fresh = new Set(r.newSegments.map(sg => sg.id));
+  // the whole waist so far (latest 8 links), every link in its own mood colour
+  const segs = state.segments.slice(-8);
   const fmt = d => { const x = parseLocalDate(d); return `${x.getMonth() + 1}.${x.getDate()}`; };
   host.innerHTML = `<div class="report" aria-label="주간 리포트">
     <div class="eyebrow">WEEKLY NOBI · ${fmt(r.start)} ~ ${fmt(r.end)}</div>
@@ -1402,7 +1419,6 @@ function renderWeekly(host) {
   const feet = mini.querySelector('.d-fill .d-front').getBoundingClientRect().bottom, ground = box.getBoundingClientRect().top + box.clientHeight * .82;
   mini.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${sc})`;
   mini.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
-  mini.querySelectorAll('.d-pats g[data-k]').forEach(g => { if (!fresh.has(segs[Number(g.dataset.k)].id)) g.style.opacity = '.4'; });
 }
 
 /* ---- today's note (prototype only, kept outside AppState) ----
@@ -1675,7 +1691,7 @@ function renderProfile() {
     path.setAttribute('stroke-linejoin', 'round');
     svg.querySelector('.d-pats').appendChild(path);
   });
-  if (box.classList.contains('bend')) pfWalk(); // a redraw mid-move drops the bent waist, so end the move
+  if (pfNow) pfWalk(); // a redraw mid-move drops the bent waist, so end the move
   const cm = lengthCm(state.segments);
   $('pfName').textContent = dogName();
   $('pfMeta').textContent = `${CHARS[charId].name} · ${formatLength(cm)} · 마디 ${state.segments.length}개`;
@@ -1685,7 +1701,7 @@ function renderProfile() {
    surf: one crest travels the waist; the sin^2 envelope pins the ends. stretch is a low, slow surf.
    roll: a forward roll. A loop (a prolate cycloid) starts behind the chest and rolls back to the rump; the turning angle eases 0 -> 2pi
    across a window, so outside it the waist lies flat. Size eases in and out of the move. */
-let pfRaf = 0;
+let pfRaf = 0, pfReset = null;
 function pfBend(kind, ms) {
   cancelAnimationFrame(pfRaf);
   const pf = $('pfDog'), svg = pf.querySelector('svg');
@@ -1702,14 +1718,11 @@ function pfBend(kind, ms) {
     ? (u, t) => { const x = x0 + u * L; return [x, cy - amp * Math.sin(Math.PI * u) ** 2 * (.25 + .75 * Math.sin(2 * Math.PI * ((x - x0) / lam - t / sw.T)))]; }
     : u => { const th = 2 * Math.PI * ease(clamp((u - mid) / wu + .5)); return [x0 + u * L + amp * Math.sin(th), cy - amp * (1 - Math.cos(th))]; };
   const line = (a, b, t) => { let d = ''; for (let u = a; u <= b + 1e-9; u += 1.5 / L) { const [x, y] = pt(Math.min(u, b), t); d += (d ? 'L' : 'M') + x.toFixed(1) + ' ' + y.toFixed(2); } return d; };
-  const done = () => {
+  const done = pfReset = () => {
     pats.forEach(g => g.setAttribute('transform', `translate(${REAR_W + g.dataset.k * SEGW} 0)`));
     tops.forEach(w => w.setAttribute('d', ''));
   };
-  const frame = now => {
-    const t = now - t0;
-    if (t > ms || !pf.classList.contains('bend')) return done();
-    const ramp = kind === 'stretch' ? 1000 : 600, f = ease(clamp(Math.min(t / ramp, (ms - t) / ramp)));
+  const draw = (t, f) => {
     amp = (kind === 'roll' ? R : A * sw.a) * f;
     mid = u1 - (u1 - u0) * ease(clamp(t / ms));
     waves.forEach(w => w.setAttribute('d', line(0, 1, t)));
@@ -1724,33 +1737,50 @@ function pfBend(kind, ms) {
       const ang = Math.atan2(yb - ya, xb - xa) * 180 / Math.PI;
       g.setAttribute('transform', `translate(${(x - SEGW / 2).toFixed(2)} ${(y - cy).toFixed(2)}) rotate(${ang.toFixed(1)} ${SEGW / 2} ${cy})`);
     });
+  };
+  // reduced motion: one still frame of the move, no travel
+  if (reduceMotion) { draw(ms * (kind === 'roll' ? .5 : .3), 1); return; }
+  const frame = now => {
+    const t = now - t0;
+    if (t > ms || !pf.classList.contains('bend')) return done();
+    const ramp = kind === 'stretch' ? 1000 : 600;
+    draw(t, ease(clamp(Math.min(t / ramp, (ms - t) / ramp))));
     pfRaf = requestAnimationFrame(frame);
   };
   pfRaf = requestAnimationFrame(frame);
 }
-/* Walk by default. A button stops the walk, lets the legs settle, plays its move, then walks again.
-   With reduced motion the dog stands still and only the asked move plays. */
+/* Walk by default. A command stops the walk, lets the legs settle, plays its move, then walks again.
+   Another command switches moves; the same one again stops it. Tapping the dog plays a random move.
+   With reduced motion the dog stands still and a command shows one still pose of its move. */
 const PF_MOVES = { surf: 5000, stretch: 3400, roll: 3600 };
-let pfTimer = 0;
-function pfWalk() {
+const PF_SAY = { surf: '파도 타는 중', stretch: '기지개 켜는 중', roll: '앞구르기 하는 중' };
+let pfTimer = 0, pfNow = null;
+function pfClear() {
   clearTimeout(pfTimer);
   cancelAnimationFrame(pfRaf);
-  const pf = $('pfDog');
-  pf.classList.remove('surf', 'stretch', 'roll', 'bend');
-  $('pfActs').querySelectorAll('button').forEach(b => { b.disabled = false; b.setAttribute('aria-pressed', 'false'); });
-  if (!reduceMotion) pf.classList.add('walk');
+  if (pfReset) { pfReset(); pfReset = null; }
+  $('pfDog').classList.remove('surf', 'stretch', 'roll', 'bend');
+}
+function pfWalk() {
+  pfClear();
+  pfNow = null;
+  $('pfActs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', 'false'));
+  $('pfLive').textContent = '';
+  if (!reduceMotion) $('pfDog').classList.add('walk');
 }
 function pfMove(kind) {
-  const pf = $('pfDog'), ms = PF_MOVES[kind];
-  clearTimeout(pfTimer);
-  $('pfActs').querySelectorAll('button').forEach(b => { b.disabled = true; b.setAttribute('aria-pressed', String(b.dataset.act === kind)); });
+  if (pfNow === kind) { pfWalk(); return; }
+  const pf = $('pfDog'), ms = reduceMotion ? 1600 : PF_MOVES[kind];
   const settle = pf.classList.contains('walk') ? 600 : 0;
+  pfClear();
+  pfNow = kind;
   pf.classList.remove('walk');
+  $('pfActs').querySelectorAll('button').forEach(b => { b.setAttribute('aria-pressed', String(b.dataset.act === kind)); b.style.setProperty('--dur', `${settle + ms}ms`); });
+  $('pfLive').textContent = PF_SAY[kind];
   pfTimer = setTimeout(() => {
-    pf.classList.add(kind);
-    pf.classList.add('bend');
+    pf.classList.add(kind, 'bend');
     pfBend(kind, ms);
-    pfTimer = setTimeout(() => { pf.classList.remove(kind, 'bend'); pfTimer = setTimeout(pfWalk, 500); }, ms);
+    pfTimer = setTimeout(() => { pfClear(); pfTimer = setTimeout(pfWalk, 500); }, ms);
   }, settle);
 }
 function renderLog() {
@@ -1770,8 +1800,16 @@ $('rswitch').addEventListener('click', ev => {
 $('rShare').addEventListener('click', () => toast(rView === 'week' ? '시연용 화면이에요. 실제 공유는 앱에서 지원할 예정이에요' : '시연용 화면이에요. 실제 저장은 앱에서 지원할 예정이에요'));
 
 /* ---- character picker (prototype only, kept outside AppState) ---- */
+/* A small face for each character, drawn from its own head with its own colours. */
+function charFace(id) {
+  const keep = C, keepId = charId;
+  C = CHARS[id].c; charId = id;
+  const svg = `<svg viewBox="24 -10 74 84" aria-hidden="true"><g>${CHARS[id].head(true)}</g><g>${CHARS[id].head(false)}</g></svg>`;
+  C = keep; charId = keepId;
+  return svg;
+}
 function renderBreeds() {
-  const html = Object.entries(CHARS).map(([id, ch]) => `<button type="button" class="chip" role="radio" data-char="${id}" aria-checked="${id === charId}" aria-pressed="${id === charId}">${ch.name}</button>`).join('');
+  const html = Object.entries(CHARS).map(([id, ch]) => `<button type="button" class="chip" role="radio" data-char="${id}" aria-checked="${id === charId}">${charFace(id)}${ch.name}</button>`).join('');
   document.querySelectorAll('.breeds').forEach(el => { el.innerHTML = html; });
 }
 document.addEventListener('click', ev => {
@@ -1852,7 +1890,8 @@ mountAll();
 scheduleIdle();
 if (!profile) showOnboard(1);
 pfWalk();
-$('pfActs').onclick = e => { const b = e.target.closest('[data-act]'); if (b && !b.disabled) pfMove(b.dataset.act); };
+$('pfActs').onclick = e => { const b = e.target.closest('[data-act]'); if (b) pfMove(b.dataset.act); };
+$('pfDog').onclick = () => { const ks = Object.keys(PF_MOVES).filter(k => k !== pfNow); pfMove(ks[Math.floor(Math.random() * ks.length)]); };
 </script>
 
 </body></html>
