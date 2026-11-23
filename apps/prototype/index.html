@@ -286,6 +286,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .swap{position:absolute;left:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;padding:0}
 .swap[aria-expanded="true"]{background:var(--ink);color:#fff}
 .main-breeds{margin:12px 20px 0}
+.week-sum{display:flex;flex-direction:column;align-items:flex-end;justify-content:center;gap:1px;min-height:44px;margin:0;padding:0;border:0;background:none;font-size:11px;color:var(--ink-3);text-align:right}
+.week-sum b{font-size:13px;font-weight:600;color:var(--ink)}
+.say{position:absolute;top:12px;right:112px;max-width:min(calc(100% - 180px),210px);z-index:3;border:1.5px solid #3A1D0E;background:#fff;color:#3A1D0E;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:12px;line-height:1.4;text-align:left;box-shadow:0 2px 0 rgba(58,29,14,.15)}
+.say:empty{display:none}
+.say::after{content:"";position:absolute;right:-7px;bottom:6px;width:10px;height:10px;background:#fff;border-right:1.5px solid #3A1D0E;border-bottom:1.5px solid #3A1D0E;transform:rotate(-45deg)}
+.on-my .week-sum{display:none}
 .coach{position:relative;align-self:flex-start;margin:-8px 0 -6px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;padding:9px 12px;animation:coach 1.6s ease-in-out infinite}
 .coach::after{content:"";position:absolute;left:22px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
 .coach[hidden]{display:none}
@@ -371,13 +377,14 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 <div class="app" id="app">
   <header class="top">
     <div><div class="brand">NOBINOBI</div><h1 class="today" id="todayLabel">오늘</h1></div>
+    <button type="button" class="week-sum" id="weekSum"></button>
   </header>
 
   <nav class="days" id="days" aria-label="최근 7일"></nav>
 
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
-    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="swap" id="btnSwap" aria-expanded="false" aria-controls="mainBreeds" aria-label="캐릭터 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3.5-3.5 M18 16H6l3.5 3.5"/></svg></button></div></div>
+    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="say" id="say"></button><button type="button" class="swap" id="btnSwap" aria-expanded="false" aria-controls="mainBreeds" aria-label="캐릭터 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3.5-3.5 M18 16H6l3.5 3.5"/></svg></button></div></div>
     <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span><button type="button" class="guard" id="btnGuard" aria-label="허리 보호대"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="guardN">2</span></button></span><span id="capGoal"></span></div>
     <div class="bar cap-bar"><i id="goalBar"></i></div>
     <div class="breeds main-breeds" id="mainBreeds" role="radiogroup" aria-label="캐릭터" hidden></div>
@@ -947,6 +954,10 @@ function renderDays() {
     h += `<button type="button" class="day${i === 0 ? ' today' : ''}${on}" data-date="${d}"${e ? ` style="--m:var(--mood${e.mood})"` : ''} aria-label="${dateFmt(d)}"><span>${'일월화수목금토'[x.getDay()]}</span><b>${x.getDate()}</b><i></i></button>`;
   }
   $('days').innerHTML = h;
+  const from = addDays(t, -6);
+  const grown = state.segments.filter(sg => sg.earnedLocalDate >= from).length * SEGMENT_CM;
+  const days = new Set(state.entries.filter(e => e.localDate >= from).map(e => e.localDate)).size;
+  $('weekSum').innerHTML = `<span>최근 7일</span><b>+${formatLength(grown)} · ${days}번 기록 ›</b>`;
 }
 $('days').addEventListener('click', ev => {
   const b = ev.target.closest('.day'); if (!b) return;
@@ -975,6 +986,16 @@ let coachDone = false;
 const coachSeen = () => { if (coachDone) return true; try { return localStorage.getItem(COACH_KEY) === '1'; } catch (e) { return false; } };
 function markCoachSeen() { coachDone = true; try { localStorage.setItem(COACH_KEY, '1'); } catch (e) {} }
 const todayEntry = () => latestEntryOn(today());
+/* The dog's word: a mood-safe line before today's record, today's slip after it. */
+function renderSay() {
+  const t = today(), got = slipRecord(t), te = todayEntry();
+  let text;
+  if (te && got) text = got.opened ? SLIPS.find(x => x.id === got.id).text : '쪽지를 물어 왔어요. 아래에서 펴 봐요';
+  else if (te) text = slipForDay(t, te.mood).text;
+  else { const calm = SLIPS.filter(x => x.tone === 'calm'); text = calm[Math.floor(dateSeed(t) * calm.length) % calm.length].text; }
+  $('say').textContent = text;
+}
+$('say').addEventListener('click', () => { const sb = $('slipBox'); if (sb.innerHTML) sb.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' }); });
 function renderDone(te) {
   const m = MOODS[te.mood - 1];
   $('doneCard').innerHTML = `<i class="done-face" style="--m:${moodVar(te.mood)}">${moodFace(te.mood)}</i><div class="done-txt"><span class="done-k">오늘의 기록 · ${m.label}</span><p>${te.note ? escapeHTML(te.note) : '한 줄 없이 기분만 남겼어요'}</p></div><button type="button" class="link" id="btnEdit">고치기</button>`;
@@ -991,7 +1012,7 @@ function renderDaily() {
   if (te && !editing) renderDone(te);
   const chk = editing ? { ok: true } : canAddDailyEntry(state.entries, today(), state.settings.unlimitedDaily);
   const btn = $('btnGrow'), msg = $('dailyMsg');
-  renderRecall();
+  renderRecall(); renderSay();
   if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; $('prompts').innerHTML = ''; return; }
   if (!selectedMood) $('prompts').innerHTML = '';
   else if (!$('prompts').innerHTML) renderPrompts();
@@ -1055,6 +1076,7 @@ const GUARD_DEMO = 2;
 $('guardN').textContent = GUARD_DEMO;
 $('btnGuard').setAttribute('aria-label', `허리 보호대 ${GUARD_DEMO}개`);
 $('btnGuard').addEventListener('click', () => toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`));
+$('weekSum').addEventListener('click', () => { if (rView !== 'week') $('rswitch').querySelector('[data-v="week"]').click(); selectTab('log'); });
 $('btnSwap').addEventListener('click', () => {
   const open = $('mainBreeds').hidden;
   $('mainBreeds').hidden = !open; $('btnSwap').setAttribute('aria-expanded', String(open));
@@ -1085,7 +1107,7 @@ $('btnGrow').addEventListener('click', () => {
   selectedMood = null; $('note').value = ''; $('count').textContent = `0/${NOTE_MAX}`;
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
   renderDaily();
-  if (receiveSlip(entry.mood)) setTimeout(() => renderSlip(true), reduceMotion ? 0 : 900);
+  if (receiveSlip(entry.mood)) setTimeout(() => { renderSlip(true); renderSay(); }, reduceMotion ? 0 : 900);
 });
 
 /* ---- focus timer ---- */
@@ -1283,7 +1305,7 @@ function renderSlip(anim) {
 }
 $('slipBox').addEventListener('click', ev => {
   if (!ev.target.closest('#slipBtn')) return;
-  slipRecord(today()).opened = true; saveSlips(); renderSlip(true);
+  slipRecord(today()).opened = true; saveSlips(); renderSlip(true); renderSay();
 });
 
 /* ---- monthly wallpaper: this month's days are the dog's links ---- */
