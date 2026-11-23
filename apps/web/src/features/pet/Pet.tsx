@@ -30,6 +30,8 @@ export interface PetProps {
   /** 집중 타이머의 임시 마디(연속값)와 그 위 글자 */
   tempLinks?: number;
   tempLabel?: string;
+  /** 놀이 동작용 곡선 자리(PetPlay가 쓴다) */
+  bendLayer?: boolean;
   className?: string;
 }
 
@@ -40,7 +42,7 @@ const { linkW, linkOverlap, bodyY, bodyH } = FRAME;
  * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
-  const { links, scarfColor, mood = null, selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", className } = props;
+  const { links, scarfColor, mood = null, selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, className } = props;
   const n = links.length;
   const sources = links.map((l) => l.source);
   const bodyLen = n * linkW;
@@ -117,6 +119,7 @@ export function Pet(props: PetProps) {
       <g data-layer="outline">
         <Rear ol />
         {bodies(true)}
+        {bendLayer && <path data-part="bend" fill="none" stroke={INK} strokeWidth={bodyH + 4.6} strokeLinejoin="round" />}
         <g data-part="front" transform={fx}>
           <Front ol />
         </g>
@@ -124,6 +127,7 @@ export function Pet(props: PetProps) {
       <g data-layer="fill">
         <Rear ol={false} />
         {bodies(false)}
+        {bendLayer && <path data-part="bend" fill="none" stroke={COAT.base} strokeWidth={bodyH} strokeLinejoin="round" />}
         <g>
           {seamIndices(sources).map((k) => {
             const x = at[k]?.x ?? 0;
@@ -136,6 +140,8 @@ export function Pet(props: PetProps) {
               <LinkPattern patternId={l.patternId} rarity={l.rarity} ground={l.source === "gift" ? null : (l.ground ?? null)} continuesGift={giftJoint(sources, k)} />
             </g>
           ))}
+          {bendLayer && <path data-part="bend-top" fill="none" stroke={INK} strokeWidth={bodyH + 4.6} strokeLinejoin="round" />}
+          {bendLayer && <path data-part="bend-top" fill="none" stroke={COAT.base} strokeWidth={bodyH} strokeLinejoin="round" />}
         </g>
         <g data-part="front" transform={fx}>
           <Front ol={false} />

@@ -1,6 +1,8 @@
+import type { Move } from "@nobinobi/pet-geometry";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Pet, type PetProps } from "./Pet";
+import { PetPlay } from "./PetPlay";
 import { sampleLinks } from "./fixtures";
 
 const meta = {
@@ -37,3 +39,21 @@ function GrowDemo(args: PetProps) {
   );
 }
 export const Grow: Story = { render: (args) => <GrowDemo {...args} /> };
+
+/** 마이페이지 놀이. 동작 줄이기 설정이면 걷지 않고 동작은 멈춘 한 장면만 보인다 */
+function PlayDemo({ links, scarfColor }: PetProps) {
+  const [move, setMove] = useState<Move | null>(null);
+  return (
+    <div style={{ width: 380 }}>
+      <PetPlay links={links} scarfColor={scarfColor} move={move} onMoveEnd={() => setMove(null)} />
+      <div role="group" aria-label="캐릭터와 놀기" style={{ display: "flex", gap: 8, marginTop: 8 }}>
+        {(["surf", "stretch", "roll"] as const).map((m) => (
+          <button key={m} type="button" aria-pressed={move === m} onClick={() => setMove(move === m ? null : m)}>
+            {m}
+          </button>
+        ))}
+      </div>
+    </div>
+  );
+}
+export const Play: Story = { render: (args) => <PlayDemo {...args} />, args: { links: sampleLinks(14, { rareEvery: 5 }) } };

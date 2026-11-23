@@ -1,8 +1,9 @@
-import { FRAME, frontX, linkLayout, seamIndices } from "@nobinobi/pet-geometry";
-import { cleanup, render, screen } from "@testing-library/react";
+import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } from "@nobinobi/pet-geometry";
+import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { Pet } from "./Pet";
+import { PetPlay } from "./PetPlay";
 import { sampleLinks } from "./fixtures";
 
 function mockReducedMotion(reduce: boolean) {
@@ -15,7 +16,10 @@ function mockReducedMotion(reduce: boolean) {
 }
 
 beforeEach(() => mockReducedMotion(false));
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
   it("AC-7 마디 몸통·이음선·앞몸 자리가 계산 결과와 같다", () => {
@@ -60,5 +64,43 @@ describe("마디가 늘 때", () => {
     const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
     rerender(<Pet links={sampleLinks(4)} scarfColor="red" />);
     expect(lastWidth(container)).toBe(String(FRAME.linkW + FRAME.linkOverlap * 2));
+  });
+});
+
+describe("AC-8 동작 줄이기", () => {
+  it("AC-8 걷지 않고, 동작은 멈춘 한 장면만 보인 뒤 끝난다", () => {
+    mockReducedMotion(true);
+    vi.useFakeTimers();
+    const onMoveEnd = vi.fn();
+    const links = sampleLinks(6);
+    const { container, rerender } = render(<PetPlay links={links} scarfColor="red" move={null} onMoveEnd={onMoveEnd} />);
+    const stage = container.firstElementChild!;
+    expect(stage.className).not.toMatch(/walk/);
+
+    rerender(<PetPlay links={links} scarfColor="red" move="roll" onMoveEnd={onMoveEnd} />);
+    act(() => vi.advanceTimersByTime(0));
+    const path = container.querySelector("[data-part=bend]")!.getAttribute("d") ?? "";
+    expect(path.startsWith("M")).toBe(true);
+    const before = path;
+    act(() => vi.advanceTimersByTime(REDUCED_MOVE_MS / 2));
+    expect(container.querySelector("[data-part=bend]")!.getAttribute("d")).toBe(before);
+    act(() => vi.advanceTimersByTime(REDUCED_MOVE_MS));
+    expect(onMoveEnd).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC-7 세 동작 모두 마디 몸통 대신 굽는 관으로 그려 무늬와 몸이 함께 움직인다", () => {
+    vi.useFakeTimers();
+    const links = sampleLinks(5);
+    for (const move of ["surf", "stretch", "roll"] as const) {
+      const { container, unmount } = render(<PetPlay links={links} scarfColor="red" move={move} />);
+      act(() => vi.advanceTimersByTime(SETTLE_MS + 1));
+      expect(container.firstElementChild!.className, move).toMatch(/bend/);
+      unmount();
+    }
+  });
+
+  it("AC-8 동작 줄이기가 아니면 걷는다", () => {
+    const { container } = render(<PetPlay links={sampleLinks(3)} scarfColor="red" move={null} />);
+    expect(container.firstElementChild!.className).toMatch(/walk/);
   });
 });

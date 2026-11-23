@@ -147,3 +147,142 @@
     animation: none !important;
   }
 }
+
+/* ---- 마이페이지 놀이: 기본은 제자리 걷기, 명령이 오면 다리를 세우고 한 동작을 한 뒤 다시 걷는다 ---- */
+.stage {
+  position: relative;
+  height: 132px;
+  overflow: hidden;
+  background: linear-gradient(var(--color-canvas) 0 80%, var(--color-canvas-d) 80%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.stage::after,
+.stage::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 3px;
+  animation: floor var(--floor-ms-near) linear infinite;
+  animation-play-state: paused;
+}
+.stage::after {
+  top: calc(80% + 9px);
+  background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.16) 0 12px, transparent 12px 36px);
+}
+.stage::before {
+  top: calc(80% + 20px);
+  background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.1) 0 6px, transparent 6px 72px);
+  animation-duration: var(--floor-ms-far);
+}
+.walk::after,
+.walk::before {
+  animation-play-state: running;
+}
+
+.fit {
+  flex: none;
+  transform-origin: center;
+}
+.bob {
+  transition: transform 0.6s ease;
+}
+.walk .bob {
+  animation: walkbob var(--bob-ms) ease-in-out infinite alternate;
+}
+.stage .leg {
+  transition: transform 0.6s ease-in-out;
+}
+.walk .legA {
+  animation: step var(--step-ms) ease-in-out infinite;
+}
+.walk .legB {
+  animation: step var(--step-ms) ease-in-out infinite;
+  animation-delay: calc(var(--step-ms) / -2);
+}
+
+.stage .front {
+  transform-origin: 0% 25%;
+  transition: transform 1s cubic-bezier(0.45, 0, 0.25, 1);
+}
+.stretch .leg {
+  transition-duration: 1s;
+}
+.stretch .front {
+  transform: rotate(8deg);
+}
+.stretch .front .leg {
+  transform: rotate(-34deg);
+}
+.stretch .head {
+  animation: none;
+  transform: rotate(6deg);
+  transition: transform 1s ease-in-out;
+}
+.stretch .eye,
+.roll .eye {
+  animation: none;
+  transform: scaleY(0.15);
+}
+.stretch .tail {
+  animation: wagfast 0.16s ease-in-out infinite alternate;
+}
+
+/* 파도와 앞구르기: 허리가 굽는 관 하나가 되고 마디 몸통과 이음선은 잠시 숨는다 */
+.stage [data-part="bend"],
+.stage [data-part="bend-top"] {
+  display: none;
+}
+.bend [data-part="bend"],
+.bend [data-part="bend-top"] {
+  display: inline;
+}
+.bend [data-part="link"],
+.bend [data-part="bridge"],
+.bend [data-part="seam"] {
+  visibility: hidden;
+}
+.bend .tail {
+  animation: wagfast 0.2s ease-in-out infinite alternate;
+}
+.bend .head {
+  animation: none;
+  transform: rotate(-6deg);
+  transition: transform 0.5s ease;
+}
+.roll .tongue {
+  opacity: 1;
+}
+.roll .head {
+  transform-origin: 50% 55%;
+  animation: headroll var(--move-ms) ease-in-out forwards;
+}
+
+@keyframes floor {
+  to { background-position: calc(var(--floor-shift) * -1) 0; }
+}
+@keyframes walkbob {
+  to { transform: translateY(calc(var(--bob-px) * -1)); }
+}
+@keyframes step {
+  0%, 100% { transform: rotate(var(--leg-deg)); }
+  50% { transform: rotate(calc(var(--leg-deg) * -1)); }
+}
+@keyframes headroll {
+  0% { transform: rotate(0); }
+  12% { transform: rotate(22deg); }
+  48% { transform: rotate(360deg); }
+  56% { transform: rotate(352deg); }
+  64%, 100% { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stage::after,
+  .stage::before,
+  .stage * {
+    animation: none !important;
+  }
+}
