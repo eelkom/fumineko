@@ -12,6 +12,12 @@ pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 
 토큰을 고치면 `pnpm gen`을 돌려 `packages/tokens/generated`를 다시 만든다.
 
+## Next.js를 쓰기 전에
+
+설치된 Next.js(16)는 학습 데이터와 API·관례가 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`(루트의 `node_modules`)에서 해당 안내를 읽고 사용 중단 안내를 따른다. 예: 미들웨어는 `src/proxy.ts`, 페이지 `params`는 Promise다.
+
+React·Next.js 성능 규칙은 `.claude/skills/vercel-react-best-practices`를 따르되, 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. 프론트엔드 PR은 `/code-review`에 더해 `/frontend-fundamentals:review`를 돌린다.
+
 ## 구조
 
 - `src/app/[lang]/`: 언어별 경로. 공개 페이지는 정적 생성, `app/` 아래는 웹 앱(응답 헤더로 noindex).
