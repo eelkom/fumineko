@@ -7,6 +7,7 @@
 ```bash
 pnpm --filter @nobinobi/web dev     # http://localhost:3000 → /ko
 pnpm --filter @nobinobi/web lint
+pnpm --filter @nobinobi/web storybook   # http://localhost:6006 컴포넌트 카탈로그
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
 
