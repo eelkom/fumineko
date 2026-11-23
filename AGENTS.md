@@ -53,7 +53,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 
 1. **이슈**: 사용자 관점으로 쓴다. 새 기능이면 `requirements.md`에 새 FR-ID를 주는 것이 첫 커밋이다. 영향받는 곳에 `area:mobile` `area:web` `area:server` `area:packages` 라벨, 한쪽 플랫폼만이면 `platform:ios`·`platform:android`를 단다. 절차: `.claude/skills/issue-to-pr`(기능·버그·문서·도구 등 저장소를 바꾸는 모든 작업)
 2. **스펙**: 큰 기능은 `docs/specs/_template.md`로 `docs/specs/NNN-기능/spec.md`를 1~2쪽 쓰고, 계획을 제시해 확인받은 뒤 구현한다. 수용 기준은 `AC-1`부터 번호를 붙이고 테스트 이름과 맞춘다.
-3. **구현**: 커밋 제목에 이슈 번호, 본문 끝 `FR:` 트레일러와 PR 본문 "연결" 칸에 FR-ID를 적고, 끝난 부분의 `[구현 필요]`를 지운다. 검토가 끝나면 묻지 않고 PR을 연다(본문 `Closes #N`). 병합은 사용자가 정한다.
+3. **구현**: 커밋 본문 끝 `Refs:`·`FR:` 트레일러와 PR 본문 "연결" 칸에 이슈 번호와 FR-ID를 적고, 끝난 부분의 `[구현 필요]`를 지운다. 검토가 끝나면 묻지 않고 PR을 연다(본문 `Closes #N`). 병합은 사용자가 정한다.
 4. **클로즈**: 완료 정의가 전부 참일 때 닫힌다. 여러 PR로 나뉜 작업은 `Refs #N`으로 걸고 마지막에 직접 닫는다. 절차: `.claude/skills/close-issue`
 
 **완료 정의**
@@ -61,7 +61,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 - [ ] 이슈의 수용 기준(AC)마다 테스트나 근거가 있다
 - [ ] 인터페이스가 바뀌었다면 `packages/contracts`와 구현이 일치한다
 - [ ] 영향받는 앱 전부에서 typecheck·test가 통과하고, 플랫폼 기능은 iOS·Android 둘 다 확인했다
-- [ ] 각 구현 커밋이 이슈(제목 ` · #N`)와 FR-ID(`FR:` 트레일러)를 참조한다
+- [ ] 각 구현 커밋이 이슈(`Refs:` 트레일러)와 FR-ID(`FR:` 트레일러)를 참조한다
 
 미해결 제약·보류 작업은 저장소 안에 목록 문서를 두지 않고 `보류` 라벨 이슈(배경·영향·해소 조건)로 추적한다.
 
@@ -71,7 +71,13 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 git config core.hooksPath .githooks
 ```
 
-커밋 메시지 검사 훅이 켜진다. 앱 패키지가 생기면 `pnpm install`의 `prepare` 스크립트가 같은 일을 한다.
+커밋 메시지 검사 훅이 켜진다. 커밋 제목과 이슈 번호를 한 줄로 보려면 별칭을 둔다.
+
+```bash
+git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separator=%x2C )'"
+```
+
+`git lg`는 `3489ffa docs(agents): 요약  #23`처럼 보인다. 앱 패키지가 생기면 `pnpm install`의 `prepare` 스크립트가 같은 일을 한다.
 
 ## Git 규칙
 
@@ -80,22 +86,23 @@ git config core.hooksPath .githooks
 2. **같은 클론에서 AI 세션을 둘 이상 돌리면 저장소를 고치는 세션은 각자 워크트리에서 일한다.**
    `git worktree add ../.worktrees/<이름> -b <브랜치> origin/main`. 한 폴더를 함께 쓰면 한쪽의 `git switch`가 다른 쪽 커밋을 엉뚱한 브랜치에 넣는다. 병합 뒤 `git worktree remove`.
 3. **브랜치 이름**은 `type/짧은-설명`이다. 예: `feat/daily-entry`, `docs/requirements`, `fix/timer-midnight`.
-4. **커밋 메시지**는 Conventional Commits를 따른다: `type(scope): 한국어 요약 · #N`
+4. **커밋 메시지**는 Conventional Commits를 따른다: 제목 `type(scope): 한국어 요약`, 본문 끝에 트레일러
    - 요약은 한국어 평서문("~한다"), 마침표 없이. 부연은 괄호가 아니라 `·`로 잇는다. 제목은 72자 안쪽, 넘치는 설명은 본문에.
    - type: `feat` `fix` `docs` `refactor` `style` `test` `chore` `perf` `build` `ci`
    - scope는 FR 도메인 소문자(`entry` `timer` `streak` `billing` `guard` …)나 영역(`proto` `repo` `deps` `ci` `agents` `adr` `readme`)이다.
-   - 이슈 번호는 제목 끝에 하나만 붙인다. FR·NFR-ID는 제목에 쓰지 않고 본문 마지막 문단에 `FR:` 트레일러로 적는다.
-     기능·계약을 건드리면 이슈와 `FR:` 트레일러 필수, 순수 잡무·메타 문서는 생략한다. 예:
+   - 제목에는 번호를 쓰지 않는다. 이슈 번호는 `Refs:`, FR·NFR-ID는 `FR:` 트레일러로 본문 마지막 문단에 적는다.
+     이슈가 있는 작업은 `Refs:` 필수, 기능·계약을 건드리면 `FR:`도 필수다. 예:
      ```
-     feat(timer): 완료하면 영구 마디를 만든다 · #12
+     feat(timer): 완료하면 영구 마디를 만든다
 
+     Refs: #12
      FR: FR-TIMER-02, NFR-TIME-01
      ```
-     찾을 때는 `git log --grep "^FR:.*FR-TIMER-02"`.
+     찾을 때는 `git log --grep "^Refs: .*#12\b"`, `git log --grep "^FR:.*FR-TIMER-02"`.
    - **Co-Authored-By 등 AI 도구 표기를 넣지 않는다.**
 5. **이슈·PR 제목은 `type(scope): 한국어 요약`만** 쓴다. 이슈 번호는 PR 본문 `Closes #N`이, FR-ID는 PR 본문 "연결" 칸이 담는다.
    병합 커밋 제목은 GitHub이 `PR 제목 (#PR)`로 만든다. 이슈 번호는 제목에 두 번 쓰지 않는다. 이슈와 PR이 같은 번호 공간이라 제목에 번호가 둘이면 어느 쪽이 PR인지 헷갈린다.
-   이슈로 가는 길은 PR 본문 `Closes #N`(병합하면 이슈가 닫히고 이슈 페이지에 PR이 걸린다)과 일반 커밋 제목 끝 ` · #N`(`git log --oneline`에서 바로 보인다) 둘이다.
+   이슈로 가는 길은 PR 본문 `Closes #N`(병합하면 이슈가 닫히고 이슈 페이지에 PR이 걸린다)과 일반 커밋의 `Refs:` 트레일러(`git lg`에서 제목 옆에 보인다) 둘이다.
 6. **PR은 한 가지 일만 담고, 사람이 읽어야 하는 변경은 400줄 안쪽**으로 둔다. 에셋·잠금 파일·생성 파일·삭제만 있는 변경은 세지 않는다.
    PR 본문은 `.github/pull_request_template.md`를 순서대로 모두 채운다(해당 없으면 "해당 없음").
    **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
