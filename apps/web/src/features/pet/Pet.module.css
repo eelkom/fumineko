@@ -43,12 +43,72 @@
   transition: opacity var(--motion-duration-fast);
 }
 
+.hit {
+  cursor: pointer;
+  outline: none;
+}
+
+.hit:focus-visible {
+  stroke: #fff;
+  stroke-width: 2;
+  stroke-dasharray: 3 3;
+}
+
+.tempText {
+  font: 700 12px var(--font-family-body);
+  fill: #fff;
+}
+
+/* 기뻐요: 눈웃음, 혀, 고개 들기, 빠른 꼬리, 귀 펄럭, 작은 뜀 */
+.happy {
+  animation: hop 0.5s var(--motion-easing-spring);
+}
+.happy .tail {
+  animation: wagfast 0.16s ease-in-out infinite alternate;
+}
+.happy .eye {
+  animation: none;
+  transform: scaleY(0.3);
+}
+.happy .tongue {
+  opacity: 1;
+}
+.happy .head {
+  animation: none;
+  transform: rotate(-7deg);
+}
+.happy .ear {
+  animation: flop 0.3s ease-in-out infinite alternate;
+}
+
+/* 아쉬워요: 표정까지만. 꼬리가 내려가고 고개가 숙는다 */
+.sad .tail {
+  animation: none;
+  transform: rotate(-70deg);
+  transition: transform 0.4s;
+}
+.sad .eye {
+  animation: none;
+  transform: scaleY(0.5) translateY(1.5px);
+}
+.sad .head {
+  animation: none;
+  transform: rotate(10deg);
+}
+.sad .ear {
+  transform: rotate(12deg);
+}
+
 @keyframes wag {
   0%, 55%, 100% { transform: rotate(0); }
   64% { transform: rotate(-14deg); }
   73% { transform: rotate(8deg); }
   82% { transform: rotate(-12deg); }
   91% { transform: rotate(3deg); }
+}
+@keyframes wagfast {
+  from { transform: rotate(-18deg); }
+  to { transform: rotate(14deg); }
 }
 @keyframes blink {
   0%, 93%, 100% { transform: scaleY(1); }
@@ -59,6 +119,13 @@
   76% { transform: rotate(-4deg); }
   82% { transform: rotate(1deg); }
   88% { transform: rotate(-3deg); }
+}
+@keyframes flop {
+  from { transform: rotate(-6deg); }
+  to { transform: rotate(6deg); }
+}
+@keyframes hop {
+  30% { transform: translateY(-5px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

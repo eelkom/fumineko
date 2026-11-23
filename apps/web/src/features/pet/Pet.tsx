@@ -1,6 +1,8 @@
-import { FRAME, frontX, giftJoint, linkLayout, seamIndices, type LinkSource } from "@nobinobi/pet-geometry";
+"use client";
+
+import { FRAME, frontX, giftJoint, linkLayout, seamIndices, selectionSpan, type LinkSource } from "@nobinobi/pet-geometry";
 import type { PatternId, Rarity } from "@nobinobi/domain";
-import type { ReactNode } from "react";
+import { useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { COAT, Front, INK, LINK_BODY, LinkPattern, paint, Rear, Scarf } from "./art";
 import styles from "./Pet.module.css";
 
@@ -17,21 +19,35 @@ export interface PetProps {
   links: readonly PetLink[];
   /** 목도리 색. 가장 최근 기록의 기분 색 */
   scarfColor: string;
+  mood?: "happy" | "sad" | null;
+  selectedId?: string | null;
+  /** 주면 마디를 누르고 화살표로 옮겨 다닐 수 있다 */
+  onSelect?: (id: string) => void;
+  /** 마디 버튼의 읽기 이름. 번역된 문구를 넘긴다 */
+  linkLabel?: (index: number, total: number) => string;
+  /** 집중 타이머의 임시 마디(연속값)와 그 위 글자 */
+  tempLinks?: number;
+  tempLabel?: string;
   className?: string;
 }
 
 const { linkW, linkOverlap, bodyY, bodyH } = FRAME;
 
 /**
- * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이는 `@nobinobi/pet-geometry`가 정한다.
+ * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이·선택 범위는 `@nobinobi/pet-geometry`가 정한다.
  */
-export function Pet({ links, scarfColor, className }: PetProps) {
+export function Pet(props: PetProps) {
+  const { links, scarfColor, mood = null, selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", className } = props;
   const n = links.length;
   const sources = links.map((l) => l.source);
   const bodyLen = n * linkW;
   const at = linkLayout(n);
-  const W = frontX(bodyLen) + FRAME.frontW;
-  const fx = `translate(${frontX(bodyLen)} 0)`;
+  const svgRef = useRef<SVGSVGElement>(null);
+
+  const W = frontX(bodyLen, tempLinks) + FRAME.frontW;
+  const fx = `translate(${frontX(bodyLen, tempLinks)} 0)`;
+  const tubeX = FRAME.rearW + bodyLen - linkOverlap;
+  const tubeW = tempLinks * linkW < 0.5 ? 0 : tempLinks * linkW + linkOverlap * 2;
 
   const bodies = (ol: boolean): ReactNode => (
     <>
@@ -41,11 +57,33 @@ export function Pet({ links, scarfColor, className }: PetProps) {
       {at.map(({ x }, k) =>
         giftJoint(sources, k) ? <rect key={`b${k}`} data-part="bridge" x={x - 8} y={bodyY} width="16" height={bodyH} {...paint(ol, COAT.base)} /> : null,
       )}
+      <rect y={bodyY} height={bodyH} rx={LINK_BODY.rx} x={tubeX} width={tubeW} {...paint(ol, COAT.base)} />
     </>
   );
 
+  const sel = selectedId ? links.findIndex((l) => l.id === selectedId) : -1;
+  const span = sel >= 0 ? selectionSpan(sources, sel) : null;
+  // 사용자가 옮기기 전에는 Tab이 가장 최근 마디로 들어간다
+  const [focusK, setFocusK] = useState<number | null>(null);
+  const roving = Math.min(Math.max(0, focusK ?? n - 1), n - 1);
+  const onKey = (e: KeyboardEvent<SVGRectElement>, k: number) => {
+    const to = e.key === "ArrowLeft" ? k - 1 : e.key === "ArrowRight" ? k + 1 : e.key === "Home" ? 0 : e.key === "End" ? n - 1 : null;
+    if (to !== null) {
+      e.preventDefault();
+      const next = Math.min(n - 1, Math.max(0, to));
+      setFocusK(next);
+      svgRef.current?.querySelector<SVGRectElement>(`[data-part=hit][data-k="${next}"]`)?.focus();
+    } else if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      const id = links[k]?.id;
+      if (id) onSelect?.(id);
+    }
+  };
+
+  const rootClass = [styles.pet, mood && styles[mood], className].filter(Boolean).join(" ");
+
   return (
-    <svg className={[styles.pet, className].filter(Boolean).join(" ")} width={W} height={FRAME.height} viewBox={`0 0 ${W} ${FRAME.height}`} role="img">
+    <svg ref={svgRef} className={rootClass} width={W} height={FRAME.height} viewBox={`0 0 ${W} ${FRAME.height}`} role="group">
       <g data-layer="outline">
         <Rear ol />
         {bodies(true)}
@@ -74,6 +112,52 @@ export function Pet({ links, scarfColor, className }: PetProps) {
           <Scarf color={scarfColor} />
         </g>
       </g>
+      {span && (
+        <rect
+          x={FRAME.rearW + span.from * linkW + 2}
+          y={bodyY + 2}
+          width={(span.to - span.from + 1) * linkW - 4}
+          height={bodyH - 4}
+          rx="7"
+          fill="#fff"
+          opacity=".28"
+          pointerEvents="none"
+        />
+      )}
+      {tubeW > 0 && (
+        <g pointerEvents="none">
+          <rect x={FRAME.rearW + bodyLen} y={bodyY - 3} width={tempLinks * linkW} height={bodyH + 6} rx="3" fill="var(--color-canvas)" fillOpacity=".55" stroke="#fff" strokeOpacity=".8" strokeDasharray="4 4" />
+          {tempLinks * linkW > 26 && (
+            <text className={styles.tempText} x={FRAME.rearW + bodyLen + Math.max((tempLinks * linkW) / 2, tempLinks * linkW - 44)} y={bodyY - 10} textAnchor="middle">
+              {tempLabel}
+            </text>
+          )}
+        </g>
+      )}
+      {onSelect && (
+        <g>
+          {links.map((l, k) => (
+            <rect
+              key={l.id}
+              data-part="hit"
+              data-k={k}
+              className={styles.hit}
+              x={FRAME.rearW + k * linkW}
+              y="40"
+              width={linkW}
+              height={FRAME.height - 40}
+              fill="transparent"
+              role="button"
+              tabIndex={k === roving ? 0 : -1}
+              aria-label={linkLabel?.(k, n)}
+              aria-pressed={l.id === selectedId}
+              onClick={() => onSelect(l.id)}
+              onFocus={() => setFocusK(k)}
+              onKeyDown={(e) => onKey(e, k)}
+            />
+          ))}
+        </g>
+      )}
     </svg>
   );
 }
