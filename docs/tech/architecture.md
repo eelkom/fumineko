@@ -1,7 +1,7 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택)에 있다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 스택)에 있다.
 
 ## 구성
 
@@ -10,7 +10,7 @@
 | `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
-| `apps/web` | 랜딩·약관·공유 카드 페이지 | 웹 호스팅 | 예정 |
+| `apps/web` | 랜딩·약관·공유 카드 페이지. Next.js, 모든 페이지 정적 생성 | Vercel | 예정 |
 | `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript) | 서버 호스팅 | 서버가 필요해질 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
