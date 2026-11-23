@@ -265,7 +265,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .tabs{grid-template-columns:repeat(3,1fr);margin-top:10px}
 .detail:empty{display:none}
 .stats-below{margin-top:28px;border-top:1px solid var(--line)}
-.ghost,.breeds .chip,.prompt,.mtabs button{min-height:44px}
+.ghost,.breeds .chip,.prompt{min-height:44px}
 .prompt{padding:0 12px}
 .prompt.more{min-width:44px}
 
@@ -279,9 +279,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .recall{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:0;border-left:4px solid var(--m);background:var(--fill);padding:10px 12px;border-radius:0}
 .recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
 .recall-t{font-size:14px;color:var(--ink)}
-.mtabs{display:flex;gap:0;margin-top:-4px}
-.mtabs button{border:1px solid var(--line);background:none;border-radius:0;padding:5px 10px;font-size:11px;color:var(--ink-3);margin-right:-1px}
-.mtabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:#fff;position:relative}
 .myear{display:flex;flex-direction:column;gap:2px}
 .myear .yr{display:grid;grid-template-columns:16px repeat(31,1fr);gap:1.5px;align-items:center}
 .myear .yr b{font-family:var(--f-latin);font-size:8px;font-weight:500;color:var(--ink-3)}
@@ -291,6 +288,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .myear .yr i.rec{background:var(--m)}
 .myear .yr i.now{box-shadow:inset 0 0 0 1px var(--ink)}
 .log{list-style:none;margin:0;padding:0}
+.ysum{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-2);margin-bottom:-8px}
+.ysum b{font-family:var(--f-latin);font-weight:600;color:var(--ink)}
+#logYear{padding-bottom:16px;border-bottom:1px solid var(--line)}
+#logYear i[data-date]{cursor:pointer}
+.log-i.flash{animation:flash 1.2s ease-out}
+@keyframes flash{0%{background:var(--fill)}100%{background:transparent}}
 .log-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .log-i:first-child{padding-top:0}
 .log-i>i{flex:none;width:14px;height:14px;background:var(--m);margin-top:3px}
@@ -382,6 +385,8 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
     <h2>지금까지의 기록</h2>
+    <div class="ysum" id="logYearHead"></div>
+    <div class="myear" id="logYear"></div>
     <ol class="log" id="log"></ol>
   </section>
 
@@ -1245,7 +1250,7 @@ function yearPixels(y, t, moods, since) {
     for (let d = 1; d <= 31; d++) {
       if (d > n) { row += '<i class="x"></i>'; continue; }
       const k = toLocalDate(new Date(y, m, d)), mood = moods[k];
-      row += mood ? `<i class="rec${k === t ? ' now' : ''}" style="--m:var(--mood${mood})"></i>` : `<i class="${k < t && k >= since ? 'rest' : ''}${k === t ? ' now' : ''}"></i>`;
+      row += mood ? `<i class="rec${k === t ? ' now' : ''}" data-date="${k}" style="--m:var(--mood${mood})"></i>` : `<i class="${k < t && k >= since ? 'rest' : ''}${k === t ? ' now' : ''}"></i>`;
     }
     h += row + '</div>';
   }
@@ -1280,11 +1285,9 @@ $('btnMonth').addEventListener('click', () => {
   const scrim = document.createElement('div'); scrim.className = 'scrim';
   scrim.innerHTML = `<div class="report month" role="dialog" aria-label="이번 달 노비노비">
     <div class="eyebrow">${MONTH_EN[mo]} ${y} · MONTHLY NOBI</div>
-    <h3 id="mtitle">${mo + 1}월의 노비</h3>
-    <div class="mtabs" role="tablist"><button type="button" role="tab" data-v="month" aria-selected="true">이번 달</button><button type="button" role="tab" data-v="year" aria-selected="false">올해</button></div>
+    <h3>${mo + 1}월의 노비</h3>
     <div class="mweek">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
     <div class="mgrid" id="mgrid">${rows}</div>
-    <div class="myear" id="myear" hidden>${yearPixels(y, t, moods, since)}</div>
     <div class="mnote" id="mnote"></div>
     <div class="wm"><span>이번 달 쪽지 ${collected}장</span><span>NOBINOBI</span></div>
   </div>`;
@@ -1306,15 +1309,6 @@ $('btnMonth').addEventListener('click', () => {
     note.innerHTML = `<span class="k">${head} · ${MOODS[mood - 1].label}</span><p>${slipForDay(date, mood).text}</p><small>닥스의 한마디</small>`;
   };
   $('mgrid').addEventListener('click', ev => { const b = ev.target.closest('button.mc'); if (b) show(b.dataset.date); });
-  scrim.querySelector('.mtabs').addEventListener('click', ev => {
-    const b = ev.target.closest('button[data-v]'); if (!b) return;
-    const year = b.dataset.v === 'year';
-    scrim.querySelectorAll('.mtabs button').forEach(x => x.setAttribute('aria-selected', String(x === b)));
-    $('mgrid').hidden = year; scrim.querySelector('.mweek').hidden = year; $('myear').hidden = !year;
-    $('mtitle').textContent = year ? `${y}년의 노비` : `${mo + 1}월의 노비`;
-    if (year) note.innerHTML = `<span class="k">${y} · Year in nobi</span><p>올해 기록한 날 ${Object.keys(moods).filter(k => k.startsWith(String(y))).length}일</p><small>칸 하나가 하루예요. 기록한 날은 기분 색으로 칠해져요</small>`;
-    else show(moods[t] ? t : null);
-  });
   show(moods[t] ? t : null);
 });
 
@@ -1349,7 +1343,7 @@ function renderRecall() {
   const t = today(), d = parseLocalDate(t);
   const monthAgo = toLocalDate(new Date(d.getFullYear(), d.getMonth() - 1, d.getDate()));
   const yearAgo = toLocalDate(new Date(d.getFullYear() - 1, d.getMonth(), d.getDate()));
-  const spots = [[yearAgo, '1년 전 오늘'], [monthAgo, '한 달 전 오늘'], [addDays(t, -7), '일주일 전 오늘'], [addDays(t, -3), '사흘 전 오늘']];
+  const spots = [[yearAgo, '1년 전 오늘'], [monthAgo, '한 달 전 오늘'], [addDays(t, -7), '일주일 전 오늘']];
   for (const [date, label] of spots) {
     const e = latestEntryOn(date);
     if (!e || !e.note) continue;
@@ -1362,11 +1356,21 @@ $('recall').addEventListener('click', ev => { const b = ev.target.closest('.reca
 
 /* ---- log: every record, newest first ---- */
 function renderLog() {
+  const t = today(), y = parseLocalDate(t).getFullYear(), moods = moodByDate();
+  const since = state.segments.reduce((a, s) => s.earnedLocalDate < a ? s.earnedLocalDate : a, t);
+  $('logYearHead').innerHTML = `<b>${y}년</b><span>올해 기록한 날 ${Object.keys(moods).filter(k => k.startsWith(String(y))).length}일</span>`;
+  $('logYear').innerHTML = yearPixels(y, t, moods, since);
   const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
     : '<li class="log-empty">아직 기록이 없어요. 오늘의 컬러를 골라 첫 마디를 늘려 봐요</li>';
 }
 $('log').addEventListener('click', ev => { const li = ev.target.closest('.log-i'); if (li) focusDate(li.dataset.date); });
+$('logYear').addEventListener('click', ev => {
+  const c = ev.target.closest('i[data-date]'); if (!c) return;
+  const li = $('log').querySelector(`.log-i[data-date="${c.dataset.date}"]`); if (!li) return;
+  li.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
+  li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
+});
 
 /* ---- character picker (prototype only, kept outside AppState) ---- */
 function renderBreeds() {
