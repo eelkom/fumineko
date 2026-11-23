@@ -35,10 +35,17 @@ git log -p --all -S "FR-$D-" -- docs/product/requirements.md | grep -oE "FR-$D-[
 
 ## 4. 이슈를 만든다
 
-`.github/ISSUE_TEMPLATE/feature.md`의 절을 채운다. 버그면 `bug.md`.
+이슈 양식은 `.github/ISSUE_TEMPLATE/feature.yml`이다(버그는 `bug.yml`). `gh issue create`는 양식을 쓰지 못하므로,
+본문을 양식이 만드는 모양 그대로 쓴다: 양식의 `label`마다 `### <label>` 제목과 그 아래 값을, 양식 순서대로.
 
+```bash
+gh issue create --title "feat(timer): <요약>" --label type:feature --label area:mobile --body-file /tmp/issue.md
+```
+
+- 빠뜨리면 안 되는 칸: FR-ID, 사용자가 경험하는 것, 수용 기준(AC-1부터 번호), 플랫폼, 배포 유형.
 - 제목: `feat(<도메인 소문자>): <사용자 관점 한 문장, "~한다">`. 이슈 제목에는 자기 번호를 붙이지 않는다.
 - 라벨: `type:feature`(버그면 `type:bug`) + `area:*`, 필요하면 `platform:*`.
+- 기능이 크면(화면 상태가 셋 이상이거나 데이터 변경이 있으면) `docs/specs/_template.md`로 스펙을 따로 쓴다.
 
 ## 5. 요구사항을 고친다: 이 작업의 첫 커밋
 
