@@ -1,0 +1,22 @@
+{
+  "meta": {
+    "name": "Nobinobi",
+    "description": "Log your mood and one line a day, and your dachshund grows one segment longer."
+  },
+  "app": {
+    "loading": "Loading your records",
+    "placeholder": "Today's screen will live here."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "body": "Your records are still safe on this device. Please try again.",
+    "retry": "Try again"
+  },
+  "notFound": {
+    "title": "We couldn't find that page",
+    "home": "Go home"
+  },
+  "home": {
+    "start": "Start on the web"
+  }
+}

@@ -1,0 +1,19 @@
+.column {
+  max-width: var(--space-column);
+  margin: 0 auto;
+  padding: var(--space-12) var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-family-brand);
+  font-size: var(--font-size-title);
+}
+
+.muted {
+  margin: 0;
+  color: var(--color-ink-2);
+}

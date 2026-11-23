@@ -3,7 +3,7 @@
 - FR: FR-ENTRY-01~04, FR-DOG-01~03, FR-GROWTH-01~02, FR-REWARD-01~02, FR-STREAK-01~02, FR-TIMER-01~04, FR-NOTE-01~03, FR-ONBOARD-01~02, FR-SHARE-01, FR-PLAT-03, FR-BACKUP-01~02
 - NFR: NFR-DATA-01~03, NFR-TIME-01, NFR-PERF-03, NFR-A11Y-01, NFR-I18N-01, NFR-PRIVACY-01
 - 이슈: #30
-- 결정: ADR 0004, 0005, 0006
+- 결정: ADR 0004, 0005, 0006, 0007
 
 ## 배경
 
@@ -48,7 +48,6 @@
 
 ## 열린 질문
 
-- i18n 라이브러리(웹 뼈대 PR에서 정한다)
 - 로그인 안내의 정확한 횟수와 간격(분석 데이터로 조정)
 
 ## 작업
@@ -57,7 +56,7 @@
 
 - [ ] 이 스펙, ADR 0006, FR-BACKUP-02, NFR-DATA-03·PERF-03
 - [x] `packages/domain`(동기화 대비 모델, 저장소 인터페이스), Turborepo, 공용 설정, `data-model.md`
-- [ ] `apps/web` 뼈대: 토큰, i18n, 린트, 에러 화면, PostHog·Sentry, PWA manifest, 에이전트 스킬, FF 플러그인(보류 이슈 #15 닫음)
+- [x] `apps/web` 뼈대: 토큰, i18n, 린트, 에러 화면, 오류 보고 입구(PostHog·Sentry는 웹 앱 공개 때), PWA manifest, 에이전트 스킬, FF 플러그인(보류 이슈 #15 닫음)
 - [ ] `packages/dachs-geometry`, 닥스 컴포넌트, Storybook
 - [ ] 오늘 화면(IndexedDB 저장소, 스토어, 기록)
 - [ ] 집중 타이머

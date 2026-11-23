@@ -1,0 +1,30 @@
+import { describe, expect, it } from "vitest";
+import { LOCALES, messages } from "../src";
+
+const keys = (obj: object, prefix = ""): string[] =>
+  Object.entries(obj).flatMap(([k, v]) =>
+    typeof v === "object" && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`],
+  );
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+const at = (obj: object, path: string) =>
+  path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], obj) as string;
+
+describe("문구", () => {
+  const base = keys(messages.ko).sort();
+
+  it.each(LOCALES)("%s는 한국어와 같은 키를 모두 가진다", (locale) => {
+    expect(keys(messages[locale]).sort()).toEqual(base);
+  });
+
+  it.each(LOCALES)("%s는 한국어와 같은 자리표시자를 쓰고 빈 문구가 없다", (locale) => {
+    for (const key of base) {
+      const text = at(messages[locale], key);
+      expect(text.trim(), key).not.toBe("");
+      expect(placeholders(text), key).toEqual(placeholders(at(messages.ko, key)));
+    }
+  });
+
+  it("문구에 em dash·en dash를 쓰지 않는다", () => {
+    expect(JSON.stringify(messages)).not.toMatch(/[–—]/);
+  });
+});

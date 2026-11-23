@@ -1,0 +1,10 @@
+{
+  "extraKnownMarketplaces": {
+    "toss": {
+      "source": { "source": "github", "repo": "toss/frontend-fundamentals", "sha": "161d3d6a0d6d372eacd75036de567511643f6265" }
+    }
+  },
+  "enabledPlugins": {
+    "frontend-fundamentals@toss": true
+  }
+}
