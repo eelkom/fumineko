@@ -286,6 +286,11 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .swap{position:absolute;left:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;padding:0}
 .swap[aria-expanded="true"]{background:var(--ink);color:#fff}
 .main-breeds{margin:12px 20px 0}
+.coach{position:relative;align-self:flex-start;margin:-8px 0 -6px;background:var(--ink);color:#fff;font-size:13px;line-height:1.4;padding:9px 12px;animation:coach 1.6s ease-in-out infinite}
+.coach::after{content:"";position:absolute;left:22px;bottom:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+.coach[hidden]{display:none}
+@keyframes coach{50%{transform:translateY(-3px)}}
+.guard{display:inline-flex;align-items:center;gap:3px;margin:-14px 0 -14px 8px;min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink-2);font:inherit;letter-spacing:inherit;vertical-align:middle}
 .main-breeds[hidden]{display:none}
 .entry-form{display:flex;flex-direction:column;gap:20px}
 .entry-form[hidden]{display:none}
@@ -373,7 +378,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
     <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="swap" id="btnSwap" aria-expanded="false" aria-controls="mainBreeds" aria-label="캐릭터 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3.5-3.5 M18 16H6l3.5 3.5"/></svg></button></div></div>
-    <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span></span><span id="capGoal"></span></div>
+    <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span><button type="button" class="guard" id="btnGuard" aria-label="허리 보호대"><svg viewBox="0 0 16 16" width="13" height="13" aria-hidden="true"><path d="M8 1.5 L13.5 3.5 V7.5 C13.5 11 11 13.5 8 14.5 C5 13.5 2.5 11 2.5 7.5 V3.5 Z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg><span id="guardN">2</span></button></span><span id="capGoal"></span></div>
     <div class="bar cap-bar"><i id="goalBar"></i></div>
     <div class="breeds main-breeds" id="mainBreeds" role="radiogroup" aria-label="캐릭터" hidden></div>
     <div class="detail" id="detail"></div>
@@ -393,6 +398,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
     </div>
     <div class="entry-form" id="entryForm">
     <h2 id="formTitle">오늘의 컬러</h2>
+    <div class="coach" id="coach" hidden>오늘 기분에 맞는 색을 하나 골라 보세요. 한 번 누르면 시작이에요</div>
     <div class="moods" id="moods"></div>
     <div class="note-wrap">
       <input class="note" id="note" maxlength="80" placeholder="한 줄 남기기 (안 써도 돼요)" autocomplete="off">
@@ -963,6 +969,11 @@ function renderStats(bump) {
   $('hintScroll').hidden = state.segments.length < 4;
 }
 let editing = false, moreMode = false;
+/* First-run hint: shown until the first mood is picked, then never again. */
+const COACH_KEY = 'nobinobi.coach.v1';
+let coachDone = false;
+const coachSeen = () => { if (coachDone) return true; try { return localStorage.getItem(COACH_KEY) === '1'; } catch (e) { return false; } };
+function markCoachSeen() { coachDone = true; try { localStorage.setItem(COACH_KEY, '1'); } catch (e) {} }
 const todayEntry = () => latestEntryOn(today());
 function renderDone(te) {
   const m = MOODS[te.mood - 1];
@@ -984,6 +995,7 @@ function renderDaily() {
   if (!chk.ok) { btn.disabled = true; btn.textContent = '오늘 마디는 이미 자랐어요'; msg.textContent = '내일 또 만나요'; $('prompts').innerHTML = ''; return; }
   if (!selectedMood) $('prompts').innerHTML = '';
   else if (!$('prompts').innerHTML) renderPrompts();
+  $('coach').hidden = !!te || editing || !!selectedMood || coachSeen();
   btn.textContent = editing ? '고친 기록 저장' : '허리 늘리기 · +5cm';
   btn.disabled = !selectedMood;
   $('moods').classList.toggle('picked', !!selectedMood);
@@ -1023,6 +1035,7 @@ $('moods').innerHTML = MOODS.map(m => `<button type="button" class="mood" data-m
 $('moods').addEventListener('click', ev => {
   const b = ev.target.closest('.mood'); if (!b) return;
   selectedMood = Number(b.dataset.mood);
+  markCoachSeen();
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
   renderDaily();
   $('btnGrow').scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'nearest' });
@@ -1037,6 +1050,11 @@ $('todayDone').addEventListener('click', ev => {
   if (ev.target.closest('#goFocus')) { selectTab('focus'); return; }
   if (ev.target.closest('#btnMore')) { moreMode = true; resetForm(); renderDaily(); }
 });
+/* Streak guard: display only in the prototype. The monthly amount is not decided yet. */
+const GUARD_DEMO = 2;
+$('guardN').textContent = GUARD_DEMO;
+$('btnGuard').setAttribute('aria-label', `허리 보호대 ${GUARD_DEMO}개`);
+$('btnGuard').addEventListener('click', () => toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`));
 $('btnSwap').addEventListener('click', () => {
   const open = $('mainBreeds').hidden;
   $('mainBreeds').hidden = !open; $('btnSwap').setAttribute('aria-expanded', String(open));
