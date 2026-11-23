@@ -1470,6 +1470,7 @@ document.addEventListener('click', ev => {
   charId = b.dataset.char; C = CHARS[charId].c;
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
+  if (!$('panelLog').hidden) renderLog(); // the report and wallpaper draw the character too
 });
 
 /* ---- settings / reset ---- */
