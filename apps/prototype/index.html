@@ -762,9 +762,9 @@ function starPath(cx, cy, r) {
   return d + 'Z';
 }
 /* A recorded or focus link wears a patch of that day's fabric: the colour as a ground inset from the link edge,
-   the pattern in white inside it, so nothing crosses into the next link. Gift links wear a beige patch with a coral ribbon. */
-const linkInk = (sg, map) => sg.source === 'gift' ? '#E9716E' : '#fff';
-const linkPatch = (sg, map) => segColor(sg, map);
+   the pattern in white inside it, so nothing crosses into the next link. Gift links carry a bow straight on the coat. */
+const linkInk = (sg, map) => sg.source === 'gift' ? '#F2918C' : '#fff';
+const linkPatch = (sg, map) => sg.source === 'gift' ? null : segColor(sg, map);
 function patMarkup(seg, c, ground) {
   const Y = BODY_Y, cy = Y + 13, line = `stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
   const patch = ground && seg.rarity !== 'epic' ? `<rect x="3" y="${Y + 3}" width="34" height="20" rx="6" fill="${ground}"/>` : '';
@@ -773,7 +773,14 @@ function patMarkup(seg, c, ground) {
 }
 function patBody(seg, c, Y, cy, line) {
   switch (seg.patternId) {
-    case 'ribbon': return `<path fill="${c}" stroke="${c}" stroke-width="1.6" stroke-linejoin="round" d="M20 ${Y + 13} L13 ${Y + 8.5} V${Y + 17.5} Z M20 ${Y + 13} L27 ${Y + 8.5} V${Y + 17.5} Z"/><circle cx="20" cy="${Y + 13}" r="2.4" fill="${c}"/>`;
+    case 'ribbon': {
+      const o = 'stroke="#3A1D0E" stroke-opacity=".55" stroke-width="1" stroke-linejoin="round"', y = Y + 12;
+      return `<path fill="${c}" ${o} d="M18.6 ${y + 1} L16 ${y + 8} L18.4 ${y + 7.2} L19.6 ${y + 8.8} L20.4 ${y + 1.6} Z M21.4 ${y + 1} L24 ${y + 8} L21.6 ${y + 7.2} L20.4 ${y + 8.8} L19.6 ${y + 1.6} Z"/>`
+        + `<path fill="${c}" ${o} d="M20 ${y} C17 ${y - 6} 10.5 ${y - 6.5} 10.5 ${y - 1} C10.5 ${y + 4} 16.5 ${y + 4.5} 20 ${y} Z M20 ${y} C23 ${y - 6} 29.5 ${y - 6.5} 29.5 ${y - 1} C29.5 ${y + 4} 23.5 ${y + 4.5} 20 ${y} Z"/>`
+        + `<path d="M18.4 ${y - .2} C16.2 ${y - 3} 13.6 ${y - 3} 13.4 ${y - 1} M21.6 ${y - .2} C23.8 ${y - 3} 26.4 ${y - 3} 26.6 ${y - 1}" stroke="#3A1D0E" stroke-opacity=".35" stroke-width="1" fill="none" stroke-linecap="round"/>`
+        + `<path d="M12.6 ${y - 2.6} q.8 -2 3 -2.2" stroke="#fff" stroke-opacity=".75" stroke-width="1.1" fill="none" stroke-linecap="round"/>`
+        + `<rect x="18" y="${y - 2.4}" width="4" height="4.8" rx="1.8" fill="${c}" ${o}/>`;
+    }
     case 'wave': return `<path d="M6 ${cy - 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0 M6 ${cy + 3.5} q3.5 -3 7 0 t7 0 t7 0 t7 0" stroke="${c}" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
     case 'knit': return `<path ${line} d="M8 ${cy - 4} l3 3 l3 -3 M17 ${cy - 4} l3 3 l3 -3 M26 ${cy - 4} l3 3 l3 -3 M8 ${cy + 3} l3 3 l3 -3 M17 ${cy + 3} l3 3 l3 -3 M26 ${cy + 3} l3 3 l3 -3"/>`;
     case 'stripe': return `<rect x="5" y="${Y + 8}" width="30" height="3.5" fill="${c}"/><rect x="5" y="${Y + 14.5}" width="30" height="3.5" fill="${c}"/>`;
