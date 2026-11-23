@@ -283,6 +283,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .cap .len{font-size:inherit;font-weight:600;letter-spacing:inherit;font-family:inherit}
 .cap #capGoal{color:var(--ink-2)}
 .cap-bar{margin:8px 20px 0;height:2px}
+.swap{position:absolute;left:10px;top:10px;z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid var(--ink);background:rgba(255,255,255,.88);color:var(--ink);display:grid;place-items:center;padding:0}
+.swap[aria-expanded="true"]{background:var(--ink);color:#fff}
+.main-breeds{margin:12px 20px 0}
+.main-breeds[hidden]{display:none}
 .entry-form{display:flex;flex-direction:column;gap:20px}
 .entry-form[hidden]{display:none}
 .done{display:flex;flex-direction:column;gap:14px}
@@ -368,9 +372,10 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 
   <section class="stage-wrap" id="stageWrap">
     <span class="hint-scroll" id="hintScroll">← 밀어서 지난 마디 보기</span>
-    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div></div></div>
+    <div class="print"><div class="canvas" id="canvas"><div class="stage" id="stage"><div class="dog" id="dog"></div></div><button type="button" class="swap" id="btnSwap" aria-expanded="false" aria-controls="mainBreeds" aria-label="캐릭터 바꾸기"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8h12l-3.5-3.5 M18 16H6l3.5 3.5"/></svg></button></div></div>
     <div class="cap"><span><b class="len" id="capLen">10cm</b> · <span id="capStreak">연속 0일</span></span><span id="capGoal"></span></div>
     <div class="bar cap-bar"><i id="goalBar"></i></div>
+    <div class="breeds main-breeds" id="mainBreeds" role="radiogroup" aria-label="캐릭터" hidden></div>
     <div class="detail" id="detail"></div>
   </section>
 
@@ -1032,6 +1037,10 @@ $('todayDone').addEventListener('click', ev => {
   if (ev.target.closest('#goFocus')) { selectTab('focus'); return; }
   if (ev.target.closest('#btnMore')) { moreMode = true; resetForm(); renderDaily(); }
 });
+$('btnSwap').addEventListener('click', () => {
+  const open = $('mainBreeds').hidden;
+  $('mainBreeds').hidden = !open; $('btnSwap').setAttribute('aria-expanded', String(open));
+});
 $('btnCancelEdit').addEventListener('click', () => { editing = false; resetForm(); renderDaily(); });
 $('note').addEventListener('input', () => { $('count').textContent = `${$('note').value.length}/${NOTE_MAX}`; });
 function resetForm() {
@@ -1410,10 +1419,11 @@ $('rShare').addEventListener('click', () => toast(rView === 'week' ? '시연용 
 
 /* ---- character picker (prototype only, kept outside AppState) ---- */
 function renderBreeds() {
-  $('breeds').innerHTML = Object.entries(CHARS).map(([id, ch]) => `<button type="button" class="chip" role="radio" data-char="${id}" aria-checked="${id === charId}" aria-pressed="${id === charId}">${ch.name}</button>`).join('');
+  const html = Object.entries(CHARS).map(([id, ch]) => `<button type="button" class="chip" role="radio" data-char="${id}" aria-checked="${id === charId}" aria-pressed="${id === charId}">${ch.name}</button>`).join('');
+  document.querySelectorAll('.breeds').forEach(el => { el.innerHTML = html; });
 }
-$('breeds').addEventListener('click', ev => {
-  const b = ev.target.closest('[data-char]'); if (!b || b.dataset.char === charId) return;
+document.addEventListener('click', ev => {
+  const b = ev.target.closest('.breeds [data-char]'); if (!b || b.dataset.char === charId) return;
   charId = b.dataset.char; C = CHARS[charId].c;
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
