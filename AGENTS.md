@@ -91,7 +91,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    - type: `feat` `fix` `docs` `refactor` `style` `test` `chore` `perf` `build` `ci`
    - scope는 FR 도메인 소문자(`entry` `timer` `streak` `billing` `guard` …)나 영역(`proto` `repo` `deps` `ci` `agents` `adr` `readme`)이다.
    - 제목에는 번호를 쓰지 않는다. 이슈 번호는 `Refs:`, FR·NFR-ID는 `FR:` 트레일러로 본문 마지막 문단에 적는다.
-     이슈가 있는 작업은 `Refs:` 필수, 기능·계약을 건드리면 `FR:`도 필수다. 예:
+     이슈가 있는 작업은 `Refs:` 필수(콜론을 붙인다. PR 본문의 `Refs #N`과 다르다), 기능·계약을 건드리면 `FR:`도 필수다. 예:
      ```
      feat(timer): 완료하면 영구 마디를 만든다
 

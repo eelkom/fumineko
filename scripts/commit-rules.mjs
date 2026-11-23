@@ -27,11 +27,11 @@ export function checkCommit(message) {
   if (ID_IN_TITLE.test(title)) {
     errors.push("FR·NFR-ID는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: FR: FR-TIMER-02, NFR-TIME-01");
   }
-  if (/#\d/.test(title)) {
+  if (/(^|\s)#\d+\b/.test(title)) {
     errors.push("이슈 번호는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: Refs: #12");
   }
   for (const line of lines) {
-    if (/^Refs:/.test(line) && !REFS_TRAILER.test(line)) {
+    if (/^Refs\b/.test(line) && !REFS_TRAILER.test(line)) {
       errors.push(`Refs 트레일러 형식이 맞지 않습니다: "${line}"\n형식: Refs: #12, #15`);
     }
     if (/^FR:/.test(line) && !FR_TRAILER.test(line)) {
