@@ -6,30 +6,61 @@
 ## 프로젝트
 
 매일 한 번 들러 닥스훈트의 허리를 키우는 앱(가칭 노비노비). 기분 1탭과 한 줄 기록을 하면 허리가 한 마디 자라고,
-집중 타이머·걸음·수면은 허리를 더 키우는 부스터다. 처벌 없음: 허리는 줄어들 수는 있어도 닥스가 죽거나 기록이 사라지지 않는다.
-출시 시장은 한국(iOS·Android), 북미·일본(iOS)이고 언어는 한·영·일이다.
+집중 타이머·걸음·수면은 허리를 더 키우는 부스터다. 출시 시장은 한국(iOS·Android), 북미·일본(iOS)이고 언어는 한·영·일이다.
+
+## 문서 지도
+
+| 문서 | 무엇 | 권위 |
+| --- | --- | --- |
+| `docs/product/requirements.md` | 기능 요구사항. 기능마다 `FR-<도메인>-NN` | **기능의 정본.** 무엇을 만드는가 |
+| `packages/domain` | 도메인 타입·규칙·상수 | **숫자와 규칙의 정본** |
+| `packages/contracts` | 서버 API·결제 상품 | **인터페이스의 정본** |
+| `docs/tech/architecture.md` | 모노레포 구성, 단일 출처 표, 의존 방향, 환경 | 구조의 정본 |
+| `docs/tech/adr/` | 아키텍처 결정 기록 | 결정 시점의 기록 |
+| `docs/ops/accounts-and-secrets.md` | 외부 서비스 계정, 비밀 값의 위치 | 운영 설정의 기준. 값은 담지 않는다 |
+| `docs/product/strategy.md` | 시장·포지셔닝·수익화 전략 | 배경 |
+| `apps/prototype` | 정적 HTML 스케치 | 비권위 |
+
+전체 지도는 `docs/README.md`.
 
 ## 모노레포 구조
 
 pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-전체 구성, 단일 출처 표, 의존 방향, 안정성 장치는 `docs/tech/architecture.md`가 정본이다.
 
 | 경로 | 내용 |
 | --- | --- |
 | `apps/mobile` | Expo 앱 하나로 iOS·Android. 네이티브는 `targets/`(iOS 위젯), `modules/<기능>/{ios,android}` |
 | `apps/web` | 랜딩·약관 |
 | `apps/server` | 백업·친구 기능·결제 검증 API |
-| `apps/prototype` | 정적 HTML 프로토타입(단일 출처를 따르지 않는 스케치) |
+| `apps/prototype` | 정적 HTML 프로토타입 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 |
 | `packages/contracts` · `i18n` · `tokens` · `analytics` · `config` | API·결제 상품, 문구, 디자인 토큰, 분석 이벤트, 공용 설정 |
-| `docs/` | 기획·디자인·기술 문서와 ADR. 지도는 `docs/README.md` |
-| `scripts/` | 저장소 도구(커밋 메시지 검사, 코드 생성) |
+| `infra/` | 서버 인프라(Terraform). 서버가 생길 때 만든다 |
+| `docs/` · `scripts/` · `.claude/skills/` | 문서, 저장소 도구, 공용 작업 절차 |
 
-## 단일 출처 규칙
+## 절대 규칙: 단일 출처
 
-- 같은 사실(타입, 상수, 상품 ID, 문구, 토큰, 이벤트)을 두 곳에 손으로 쓰지 않는다. 출처는 architecture.md의 표에 있다.
-- Swift·Kotlin처럼 TypeScript가 아닌 곳은 생성 파일로 받는다. 생성 파일을 손으로 고치지 않고 `pnpm gen`을 다시 돌린다.
-- 앱은 패키지만 가져온다. 패키지는 앱을 가져오지 않고, 앱끼리도 가져오지 않는다. `packages/domain`은 zod 외에 의존하지 않는다.
+1. **코드 변경은 곧 문서 변경이다.** 기능이 바뀌면 `requirements.md`가, 인터페이스가 바뀌면 `packages/contracts`가 같은 PR에서 함께 바뀐다.
+2. **문서가 먼저, 코드가 따라온다.** 구현하다 요구사항이나 계약이 틀렸음을 알면 코드를 비틀지 말고 문서를 고친 뒤 맞춘다.
+3. **같은 사실을 두 곳에 손으로 쓰지 않는다.** 출처는 `architecture.md`의 단일 출처 표에 있다. Swift·Kotlin은 생성 파일로 받고, 생성 파일은 손으로 고치지 않고 `pnpm gen`을 다시 돌린다.
+4. **`FR-ID`는 바뀌지 않는다.** 한 번 쓴 번호는 바꾸지도 재사용하지도 않는다.
+5. **의존 방향**: 앱은 패키지만 가져온다. 패키지는 앱을 가져오지 않고, 앱끼리도 가져오지 않는다. `packages/domain`은 zod 외에 의존하지 않는다.
+6. **의심스러우면 문서가 이긴다.** 코드와 요구사항·계약이 다르면 그 자체가 고칠 결함이다.
+
+## 이슈 → 구현 → 클로즈
+
+1. **이슈**: 사용자 관점으로 쓴다. 새 기능이면 `requirements.md`에 새 FR-ID를 주는 것이 첫 커밋이다. 영향받는 곳에 `area:mobile` `area:web` `area:server` `area:packages` 라벨, 한쪽 플랫폼만이면 `platform:ios`·`platform:android`를 단다. 절차: `.claude/skills/new-feature`
+2. **스펙**: 큰 기능은 `docs/specs/NNN-기능/spec.md`를 1~2쪽으로 쓰고, 계획을 제시해 확인받은 뒤 구현한다.
+3. **구현**: 커밋·PR에 FR-ID와 이슈 번호를 적고, 끝난 부분의 `[구현 필요]`를 지운다. PR 본문 `Closes #N`.
+4. **클로즈**: 완료 정의가 전부 참일 때 닫힌다. 여러 PR로 나뉜 작업은 `Refs #N`으로 걸고 마지막에 직접 닫는다. 절차: `.claude/skills/close-issue`
+
+**완료 정의**
+- [ ] `requirements.md`가 최종 동작과 일치한다(`[구현 필요]` 표시가 정확하다)
+- [ ] 인터페이스가 바뀌었다면 `packages/contracts`와 구현이 일치한다
+- [ ] 영향받는 앱 전부에서 typecheck·test가 통과하고, 플랫폼 기능은 iOS·Android 둘 다 확인했다
+- [ ] 각 구현 커밋이 FR-ID와 이슈를 참조한다
+
+미해결 제약·보류 작업은 저장소 안에 목록 문서를 두지 않고 `보류` 라벨 이슈(배경·영향·해소 조건)로 추적한다.
 
 ## 처음 클론했을 때
 
@@ -41,43 +72,56 @@ git config core.hooksPath .githooks
 
 ## Git 규칙
 
-1. **`main`에 직접 푸시하지 않는다.** 작업마다 `origin/main`에서 새 브랜치를 파고(`git fetch origin` 먼저), 푸시한 뒤 PR로 병합한다.
+1. **`main`에 직접 푸시하지 않는다.** `git fetch origin` 뒤 `origin/main`에서 브랜치를 파고(`git switch -c <브랜치> origin/main`), 푸시한 뒤 PR로 병합한다.
    병합은 머지 커밋으로 하고(squash·rebase 금지), 병합한 브랜치는 지운다. 로컬에 커밋을 쌓아두지 않는다.
-2. **브랜치 이름**은 `type/짧은-설명`이다. 예: `feat/daily-entry`, `docs/prd`, `fix/timer-midnight`.
-3. **커밋 메시지**는 Conventional Commits를 따른다: `type(scope): 한국어 요약`
+2. **같은 클론에서 AI 세션을 둘 이상 돌리면 저장소를 고치는 세션은 각자 워크트리에서 일한다.**
+   `git worktree add ../.worktrees/<이름> -b <브랜치> origin/main`. 한 폴더를 함께 쓰면 한쪽의 `git switch`가 다른 쪽 커밋을 엉뚱한 브랜치에 넣는다. 병합 뒤 `git worktree remove`.
+3. **브랜치 이름**은 `type/짧은-설명`이다. 예: `feat/daily-entry`, `docs/requirements`, `fix/timer-midnight`.
+4. **커밋 메시지**는 Conventional Commits를 따른다: `type(scope): 한국어 요약 · FR-ID · #N`
    - 요약은 한국어 평서문("~한다"), 마침표 없이. 부연은 괄호가 아니라 `·`로 잇는다.
    - type: `feat` `fix` `docs` `refactor` `style` `test` `chore` `perf` `build` `ci`
-   - scope는 바뀐 영역이다. 앱 기능: `entry` `dog` `timer` `streak` `growth` `billing` `widget` `guard` `i18n` `analytics` `ui`.
-     문서: `prd` `spec` `adr` `agents` `readme`. 그 밖: `proto` `repo` `deps` `ci`.
-   - 이슈가 있으면 제목 끝에 ` · #N`을 붙인다. 예: `feat(timer): 완료하면 영구 마디를 만든다 · #12`
+   - scope는 FR 도메인 소문자(`entry` `timer` `streak` `billing` `guard` …)나 영역(`proto` `repo` `deps` `ci` `agents` `adr` `readme`)이다.
+   - 기능·계약을 건드리면 FR-ID와 이슈 필수. 예: `feat(timer): 완료하면 영구 마디를 만든다 · FR-TIMER-02 · #12`. 순수 잡무·메타 문서는 생략한다.
    - **Co-Authored-By 등 AI 도구 표기를 넣지 않는다.**
-4. **이슈·PR 제목도 같은 형식**이다. 이슈 제목에는 번호를 붙이지 않는다.
-   PR 본문에 `Closes #N`을 적어 병합이 이슈를 닫게 한다. 여러 PR로 나뉘는 큰 작업은 우산 이슈에 `Refs #N`으로 걸고 마지막 PR 뒤에 직접 닫는다.
-5. **PR은 한 가지 일만 담고, 사람이 읽어야 하는 변경은 400줄 안쪽**으로 둔다. 에셋·잠금 파일·생성 파일·삭제만 있는 변경은 세지 않는다.
-6. PR 본문은 `.github/pull_request_template.md`의 `변경`·`검증` 두 칸을 채운다.
+5. **이슈·PR 제목도 같은 형식**이다. 이슈 제목에는 자기 번호를 붙이지 않는다.
+6. **PR은 한 가지 일만 담고, 사람이 읽어야 하는 변경은 400줄 안쪽**으로 둔다. 에셋·잠금 파일·생성 파일·삭제만 있는 변경은 세지 않는다.
+   PR 본문은 `.github/pull_request_template.md`의 `변경`·`검증`을 채운다.
 
-`.githooks/commit-msg`가 3번의 형식과 대시 금지를 검사한다.
+`.githooks/commit-msg`가 4번의 형식과 대시 금지를 검사한다.
 
 ## 글쓰기 규칙
 
 - **em dash(U+2014)·en dash(U+2013)를 쓰지 않는다.** 앱 문구, 문서, 주석, 커밋·이슈·PR 모두. 부연은 `·`·쉼표·문장 나누기로, 범위는 `~`로 쓴다.
-- **문서와 주석은 현재 상태만 서술한다.** 변경 이력은 커밋 메시지가 담당한다.
-  예외는 `docs/tech/adr/`다. ADR은 결정 시점의 맥락·대안·기각 사유를 남기고, 결정이 바뀌면 고치지 않고 새 ADR을 써서 이전 것을 `Superseded by`로 표시한다.
+- **문서와 주석은 현재 상태만 서술한다.** 변경 이력은 커밋 메시지가 담당한다. 주석에 FR-ID·이슈 번호를 적지 않는다.
+  예외는 `docs/tech/adr/`다. 결정이 바뀌면 고치지 않고 새 ADR을 써서 이전 것을 `Superseded by`로 표시한다.
 - 문서를 쓰는 방식은 `docs/documentation-guide.md`를 따른다: 의도는 마크다운, 계약(타입·이벤트·상품 ID·번역 키)은 코드.
 
-## 작업 방식
+## 작업별 문서 라우팅: 코드를 만지기 전에 이 문서부터
 
-- 기능 작업은 `docs/specs/NNN-기능/spec.md`를 먼저 읽는다. 없으면 `docs/specs/_template.md`로 1~2쪽 스펙을 먼저 쓴다.
-  계획을 제시해 확인받은 뒤 구현한다.
-- 도메인 규칙·타입·이벤트를 바꾸면 같은 PR에서 관련 문서를 갱신하고, 구조적 결정이면 ADR을 쓴다.
+| 작업이 닿는 영역 | 먼저 읽을 것 |
+| --- | --- |
+| 어떤 기능을 왜 만드는가 | `docs/product/requirements.md`의 해당 FR |
+| 길이·마디·스트릭·타이머 숫자와 규칙 | `packages/domain` |
+| 서버 API, 백업, 결제 상품 | `packages/contracts`, `docs/tech/architecture.md` |
+| 화면 문구 | `packages/i18n` |
+| 색·글꼴·간격 | `packages/tokens` |
+| 분석 이벤트 | `packages/analytics` |
+| 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |
+| 외부 서비스 계정·비밀 값 | `docs/ops/accounts-and-secrets.md` |
 
 ## 코드 절대 규칙
-
-앱 코드가 생기면 아래를 지킨다.
 
 - 결제 SDK는 `apps/mobile/src/billing/` 밖에서 import하지 않는다. Pro 여부는 `BillingService`(isPro·purchase·restore)로만 묻는다.
 - 사용자에게 보이는 문자열은 번역 키로만 쓰고 ko·en·ja를 함께 추가한다.
 - 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·닥스 이름 같은 개인 정보는 보내지 않는다.
 - 날짜 판정은 기기 로컬 날짜(`localDate`, `YYYY-MM-DD`) 유틸로만 한다.
 - 허리 길이는 저장하지 않고 마디(Segment) 개수로 파생한다.
+- 예시 데이터(`isSample`)는 백업·분석·스트릭 판정에서 뺀다.
 - 스키마를 바꾸면 마이그레이션·백업 버전·`docs/tech/data-model.md`를 함께 바꾼다.
+
+## 함정: 어기면 사고
+
+실제로 사고가 났거나 날 뻔한 일을 한 줄씩 더한다. 원인과 피하는 법을 함께 적는다.
+
+- 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
+- `.env`와 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다).

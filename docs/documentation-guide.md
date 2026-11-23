@@ -6,7 +6,7 @@
 
 | 성격 | 형태 | 예 |
 | --- | --- | --- |
-| 왜·무엇을 (의도, 결정) | `docs/**.md` | PRD, 기능 스펙, ADR, 도메인 규칙 |
+| 왜·무엇을 (의도, 결정) | `docs/**.md` | 기능 요구사항(requirements.md), 기능 스펙, ADR |
 | 정확히 무엇인가 (계약, 사실) | 타입·스키마·설정 파일. 컴파일러와 CI가 검증 | zod 스키마 → TS 타입, 이벤트 정의, 상품 ID 상수, i18n JSON, 디자인 토큰 JSON |
 | AI 행동 규칙 | `AGENTS.md` + 얇은 `CLAUDE.md` | 빌드·테스트 명령, 절대 규칙, "이 작업 전에 이 문서를 읽어라" 포인터 |
 
@@ -42,8 +42,7 @@ nobinobi/
 │  ├─ README.md                     P0  문서 지도
 │  ├─ product/
 │  │  ├─ strategy.md                    종합 전략 보고서 요약
-│  │  ├─ prd.md                     P0  앱 전체 PRD (3~5쪽)
-│  │  ├─ domain-rules.md            P0  성장·스트릭·타이머 규칙, 용어집
+│  │  ├─ requirements.md            P0  기능 요구사항(FR-ID). 기능의 정본
 │  │  ├─ pricing.md                 P0  가격 정책, 페이월 규칙
 │  │  ├─ metrics.md                 P1  North Star, 퍼널 정의
 │  │  └─ roadmap.md                 P1
@@ -62,6 +61,7 @@ nobinobi/
 │  │  ├─ data-model.md              P0  ERD + 마이그레이션 정책
 │  │  ├─ state-machines.md          P1
 │  │  └─ adr/                       P0부터 상시
+│  ├─ ops/accounts-and-secrets.md   P0  환경, 계정, 비밀 값의 위치
 │  ├─ analytics/tracking-plan.md    P0
 │  ├─ release/                      P1  QA 체크리스트, 스토어 리스팅(ko/en/ja), 릴리즈 노트
 │  └─ legal/                        P1  개인정보처리방침·약관(ko/en/ja), 데이터 공개 대응표
@@ -94,7 +94,7 @@ nobinobi/
 ## 줄여도 되는 것
 
 - OpenAPI 전체 명세: 서버가 생길 때까지 보류
-- 기능마다 긴 PRD: 앱 PRD 1개 + 기능별 1~2쪽 스펙
+- 기능마다 긴 기획서: requirements.md 하나 + 큰 기능만 1~2쪽 스펙
 - 티켓 시스템·간트·회의록: `tasks` 체크리스트나 GitHub Issues
 - 전 화면 상세 시안: 디자인 토큰 + 핵심 화면 몇 개
 - ERD 툴: TS 타입 + Mermaid `erDiagram`
