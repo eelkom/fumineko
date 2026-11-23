@@ -1,0 +1,70 @@
+name: 버그
+description: 요구사항이나 계약과 실제 동작이 다르다.
+title: "fix(도메인): "
+labels: ["type:bug"]
+body:
+  - type: markdown
+    attributes:
+      value: AI 에이전트가 이 이슈를 그대로 읽고 원인을 찾는다. 재현 조건(특히 기기 시간대)을 빠짐없이 적는다.
+  - type: input
+    id: ref
+    attributes:
+      label: 어긋난 FR-ID · NFR-ID · 계약
+      placeholder: FR-ENTRY-02, NFR-TIME-01
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: 기대 동작
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: 실제 동작
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: 재현 단계
+      value: |
+        1.
+        2.
+    validations:
+      required: true
+  - type: textarea
+    id: env
+    attributes:
+      label: 환경
+      value: |
+        - 앱 버전·빌드:
+        - 기기·OS:
+        - 언어:
+        - 시간대:
+        - 환경: development / preview / production
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: 로그 · 스크린샷
+      render: text
+  - type: dropdown
+    id: regression
+    attributes:
+      label: 예전에는 됐나
+      options:
+        - 예(회귀)
+        - 아니오
+        - 모름
+  - type: checkboxes
+    id: area
+    attributes:
+      label: 영향 범위
+      options:
+        - label: apps/mobile
+        - label: apps/web
+        - label: apps/server
+        - label: packages

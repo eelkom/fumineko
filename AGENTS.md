@@ -13,6 +13,8 @@
 | 문서 | 무엇 | 권위 |
 | --- | --- | --- |
 | `docs/product/requirements.md` | 기능 요구사항. 기능마다 `FR-<도메인>-NN` | **기능의 정본.** 무엇을 만드는가 |
+| `docs/product/non-functional.md` | 비기능 요구사항 `NFR-<영역>-NN`. 기준과 검증 방법 | **품질 기준의 정본.** 얼마나 잘 하는가 |
+| `REVIEW.md` | PR 리뷰 기준과 우선순위 | 리뷰의 기준 |
 | `packages/domain` | 도메인 타입·규칙·상수 | **숫자와 규칙의 정본** |
 | `packages/contracts` | 서버 API·결제 상품 | **인터페이스의 정본** |
 | `docs/tech/architecture.md` | 모노레포 구성, 단일 출처 표, 의존 방향, 환경 | 구조의 정본 |
@@ -50,12 +52,13 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 ## 이슈 → 구현 → 클로즈
 
 1. **이슈**: 사용자 관점으로 쓴다. 새 기능이면 `requirements.md`에 새 FR-ID를 주는 것이 첫 커밋이다. 영향받는 곳에 `area:mobile` `area:web` `area:server` `area:packages` 라벨, 한쪽 플랫폼만이면 `platform:ios`·`platform:android`를 단다. 절차: `.claude/skills/new-feature`
-2. **스펙**: 큰 기능은 `docs/specs/NNN-기능/spec.md`를 1~2쪽으로 쓰고, 계획을 제시해 확인받은 뒤 구현한다.
+2. **스펙**: 큰 기능은 `docs/specs/_template.md`로 `docs/specs/NNN-기능/spec.md`를 1~2쪽 쓰고, 계획을 제시해 확인받은 뒤 구현한다. 수용 기준은 `AC-1`부터 번호를 붙이고 테스트 이름과 맞춘다.
 3. **구현**: 커밋·PR에 FR-ID와 이슈 번호를 적고, 끝난 부분의 `[구현 필요]`를 지운다. PR 본문 `Closes #N`.
 4. **클로즈**: 완료 정의가 전부 참일 때 닫힌다. 여러 PR로 나뉜 작업은 `Refs #N`으로 걸고 마지막에 직접 닫는다. 절차: `.claude/skills/close-issue`
 
 **완료 정의**
 - [ ] `requirements.md`가 최종 동작과 일치한다(`[구현 필요]` 표시가 정확하다)
+- [ ] 이슈의 수용 기준(AC)마다 테스트나 근거가 있다
 - [ ] 인터페이스가 바뀌었다면 `packages/contracts`와 구현이 일치한다
 - [ ] 영향받는 앱 전부에서 typecheck·test가 통과하고, 플랫폼 기능은 iOS·Android 둘 다 확인했다
 - [ ] 각 구현 커밋이 FR-ID와 이슈를 참조한다
@@ -85,7 +88,10 @@ git config core.hooksPath .githooks
    - **Co-Authored-By 등 AI 도구 표기를 넣지 않는다.**
 5. **이슈·PR 제목도 같은 형식**이다. 이슈 제목에는 자기 번호를 붙이지 않는다.
 6. **PR은 한 가지 일만 담고, 사람이 읽어야 하는 변경은 400줄 안쪽**으로 둔다. 에셋·잠금 파일·생성 파일·삭제만 있는 변경은 세지 않는다.
-   PR 본문은 `.github/pull_request_template.md`의 `변경`·`검증`을 채운다.
+   PR 본문은 `.github/pull_request_template.md`를 순서대로 모두 채운다(해당 없으면 "해당 없음").
+   **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
+7. **코드가 바뀐 PR은 열기 전에 `/code-review`를 `REVIEW.md` 기준으로 돌리고**, 지적과 처리를 PR의 "코드 리뷰" 표에 적는다.
+   `막음` 지적이 남아 있으면 병합하지 않는다. 문서만 바뀐 PR은 생략한다.
 
 `.githooks/commit-msg`가 4번의 형식과 대시 금지를 검사한다.
 
@@ -123,5 +129,6 @@ git config core.hooksPath .githooks
 
 실제로 사고가 났거나 날 뻔한 일을 한 줄씩 더한다. 원인과 피하는 법을 함께 적는다.
 
+- **이슈 없이 PR을 열지 않는다.** 저장소 첫 작업이나 문서만 바꾸는 작업도 같다. 이슈의 수용 기준이 없으면 PR이 맞게 했는지 대조할 기준이 없다. 이슈를 먼저 만들고, PR 제목 끝에 ` · #N`, 본문에 `Closes #N`과 AC 대조 표를 둔다.
 - 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
 - `.env`와 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다).

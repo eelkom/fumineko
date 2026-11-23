@@ -86,6 +86,28 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 웹 E2E | Playwright | 랜딩·약관 |
 | 네이티브 | XCTest, JUnit | 위젯 타임라인, 닥스 가드 모듈 |
 
+## 개발 자동화
+
+문서 규칙은 강제력이 없으므로, 꼭 지켜야 하는 규칙은 아래 도구로 강제한다. 도입 시점이 "앱 생성"인 항목은 `apps/mobile`을 만드는 PR에서 함께 넣는다.
+
+| 무엇 | 하는 일 | 도입 시점 |
+| --- | --- | --- |
+| 커밋 메시지 훅 | `.githooks/commit-msg`로 형식·대시·AI 공동 작성자 표기 검사 | 있음 |
+| Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
+| GitHub Actions CI | `turbo run lint typecheck test --affected`. 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 앱 생성 |
+| 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
+| 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code` | 첫 생성 파일 |
+| 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
+| EAS Update | runtimeVersion은 `appVersion` 정책(Expo 권장, fingerprint 정책은 실험 단계). 채널은 `preview`·`production` | 모바일 첫 빌드 |
+| EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
+| E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
+| 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
+| GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
+| 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
+
+도입하지 않는 것: merge queue(혼자 개발이라 불필요), llms.txt(코딩 에이전트에는 `AGENTS.md`가 표준).
+TypeScript 7(네이티브 컴파일러)은 Expo 기본 템플릿이 TypeScript 6을 쓰는 동안 `packages/domain` 타입검사에만 시험한다.
+
 ## CI와 릴리즈
 
 - GitHub Actions 워크플로를 앱마다 둔다(`mobile.yml`, `web.yml`, `server.yml`, `packages.yml`). 경로 필터와 Turborepo 영향 범위로 필요한 것만 돈다.
