@@ -288,6 +288,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .mc.rest svg{display:block}
 .mc.rest .z{position:absolute;top:2px;right:5px;font-size:8px;color:#9C8470}
 .mc[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.mgrid,.mweek{padding:0 30px 0 14px}
+.m-head .hf{fill:#FBF7F1}
+.mc.rest .m-head .hf{fill:#F6EEE3}
+.mc.rec .m-head .hf{fill:var(--m)}
+.m-tail,.m-head{position:absolute;pointer-events:none;display:block}
+.m-tail{left:-19px;top:-2px}
+.m-head{right:-45px;top:-14px}
 .mnote{border-top:1px solid var(--line);padding-top:12px;min-height:96px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .mnote .k{font-family:var(--f-latin);font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
 .mnote p{margin:0;font-size:16px;font-weight:600;line-height:1.45;text-wrap:balance}
@@ -1082,6 +1089,12 @@ $('slipBox').addEventListener('click', ev => {
 /* ---- monthly wallpaper: this month's days are the dog's links ---- */
 const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
 const SLEEP_EYES = `<svg width="16" height="7" viewBox="0 0 16 7" aria-hidden="true"><path d="M1.5 1.5q2.75 3.6 5.5 0M9 1.5q2.75 3.6 5.5 0" fill="none" stroke="#9C8470" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+/* Day 1 carries the tail, the last day the head, so the month reads as one dog folded into weeks. */
+const M_TAIL = `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true"><path d="M19 15 C11 14 6 9 4 2" fill="none" stroke="#3A1D0E" stroke-width="2.4" stroke-linecap="round"/></svg>`;
+const M_HEAD = `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+  <path d="M0 13 C6 13 10 4 20 3 C30 2 38 8 41 15 C44 21 44 27 38 29 L30 30 C24 31 20 36 17 45 L0 45" class="hf" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>
+  <path d="M16 6 C10 9 8 19 11 27 C13 31 18 30 19 25 C20 18 20 10 16 6Z" fill="#D07B43" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>
+  <circle cx="28" cy="13" r="1.9" fill="#3A1D0E"/><circle cx="41.5" cy="18" r="2.4" fill="#3A1D0E"/></svg>`;
 function moodByDate() {
   const m = {};
   [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(e => { m[e.localDate] = e.mood; });
@@ -1100,11 +1113,12 @@ $('btnMonth').addEventListener('click', () => {
     const row = cells.slice(r, r + 7);
     rows += '<div class="mrow">' + row.map((c, i) => {
       if (!c) return '<span class="mc blank"></span>';
-      const edge = (i > 0 && row[i - 1] ? '' : ' l') + (i < 6 && row[i + 1] ? '' : ' r');
       const day = Number(c.slice(8)), mood = moods[c], label = dateFmt(c);
-      if (mood) { collected++; return `<button type="button" class="mc rec${edge}" data-date="${c}" style="--m:var(--mood${mood})" aria-label="${label} · ${MOODS[mood - 1].label}">${day}</button>`; }
-      if (c < t && c >= since) return `<button type="button" class="mc rest${edge}" data-date="${c}" aria-label="${label} · 쉬었던 날">${SLEEP_EYES}<span class="z">z</span></button>`;
-      return `<span class="mc future${edge}${c === t ? ' now' : ''}">${day}</span>`;
+      const edge = (i > 0 && row[i - 1] ? '' : ' l') + (i < 6 && row[i + 1] || day === days ? '' : ' r');
+      const ends = (day === 1 ? M_TAIL : '') + (day === days ? M_HEAD : '');
+      if (mood) { collected++; return `<button type="button" class="mc rec${edge}" data-date="${c}" style="--m:var(--mood${mood})" aria-label="${label} · ${MOODS[mood - 1].label}">${day}${ends}</button>`; }
+      if (c < t && c >= since) return `<button type="button" class="mc rest${edge}" data-date="${c}" aria-label="${label} · 쉬었던 날">${SLEEP_EYES}<span class="z">z</span>${ends}</button>`;
+      return `<span class="mc future${edge}${c === t ? ' now' : ''}">${day}${ends}</span>`;
     }).join('') + '</div>';
   }
   const scrim = document.createElement('div'); scrim.className = 'scrim';
