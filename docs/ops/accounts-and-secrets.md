@@ -24,6 +24,8 @@
 | PostHog | 제품 분석 | 프로젝트 키(환경별)는 EAS Secrets | 예정 |
 | Sentry | 오류 수집 | DSN은 앱 설정, 업로드 토큰은 EAS Secrets | 예정 |
 | 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel) | 호스팅 환경 변수 | 예정 |
+| Supabase | 선택형 로그인과 동기화(서울, 환경별 프로젝트) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
+| OAuth 제공자(Google·Apple·카카오) | 로그인 수단 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
 

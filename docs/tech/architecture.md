@@ -1,7 +1,7 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저)에 있다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화)에 있다.
 
 ## 구성
 
@@ -11,7 +11,8 @@
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
 | `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·공유 카드)는 정적 생성, `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 다음 작업 |
-| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript) | 서버 호스팅 | 서버가 필요해질 때 |
+| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
+| `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
 | `packages/contracts` | 서버 API 스키마, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 서버·결제 작업 때 |

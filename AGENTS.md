@@ -134,6 +134,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 ## 코드 절대 규칙
 
 - 결제 SDK는 `apps/mobile/src/billing/` 밖에서 import하지 않는다. Pro 여부는 `BillingService`(isPro·purchase·restore)로만 묻는다.
+- Supabase SDK는 앱마다 `src/platform/supabase/` 밖에서 import하지 않는다. 로그인과 동기화는 `AuthService`·`SyncRepository`로만 묻는다.
 - 사용자에게 보이는 문자열은 번역 키로만 쓰고 ko·en·ja를 함께 추가한다.
 - 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·닥스 이름 같은 개인 정보는 보내지 않는다.
 - 날짜 판정은 기기 로컬 날짜(`localDate`, `YYYY-MM-DD`) 유틸로만 한다.
