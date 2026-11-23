@@ -780,7 +780,7 @@ function dogMarkup(segs, map, interactive) {
     <g class="d-front-wrap" ${fx}>${frontG(false)}${SCARF}</g>
   </g>
   <rect class="d-sel" y="${BODY_Y + 2}" height="${BODY_H - 4}" width="${SEGW - 4}" rx="7" fill="#fff" opacity="0" style="pointer-events:none"/>
-  <g class="d-temp" opacity="0" style="pointer-events:none"><rect class="d-temp-r" y="${BODY_Y - 3}" height="${BODY_H + 6}" fill="var(--canvas)" fill-opacity=".55" stroke="#fff" stroke-opacity=".8" stroke-dasharray="4 4" rx="3"/><text class="temp-text" y="${BODY_Y - 10}" text-anchor="middle"></text></g>
+  <g class="d-temp" opacity="0" style="pointer-events:none"><defs><pattern id="tempSeg" patternUnits="userSpaceOnUse" x="${REAR_W}" y="0" width="${SEGW}" height="${DOG_H}"><rect width="${SEGW}" height="${DOG_H}" fill="var(--canvas)" fill-opacity=".55"/><line x1="0.75" x2="0.75" y1="${BODY_Y + 2}" y2="${BODY_Y + BODY_H - 2}" stroke="#fff" stroke-opacity=".85" stroke-width="1.5" stroke-dasharray="3 3"/></pattern></defs><rect class="d-temp-r" y="${BODY_Y - 3}" height="${BODY_H + 6}" fill="url(#tempSeg)" stroke="#fff" stroke-opacity=".8" stroke-dasharray="4 4" rx="3"/><text class="temp-text" y="${BODY_Y - 10}" text-anchor="middle"></text></g>
   <g class="d-hits">${hits}</g></svg>`;
 }
 /* Body = one rounded "link" per segment. Neighbours overlap 4px, so their rounded corners leave a small notch
@@ -840,8 +840,8 @@ function layoutDog() {
   const t = svg.querySelector('.d-temp'), tr = svg.querySelector('.d-temp-r'), tw = tempSegs * SEGW;
   t.setAttribute('opacity', tw > 0.5 ? '1' : '0');
   tr.setAttribute('x', (REAR_W + body).toFixed(1)); tr.setAttribute('width', Math.max(0, tw).toFixed(1));
-  const tx = t.querySelector('text'); tx.setAttribute('x', (REAR_W + body + tw / 2).toFixed(1));
-  tx.textContent = tw > 26 ? `+${(tempSegs * SEGMENT_CM).toFixed(1)}cm` : '';
+  const tx = t.querySelector('text'); tx.setAttribute('x', (REAR_W + body + Math.max(tw / 2, tw - 44)).toFixed(1));
+  tx.textContent = tw > 26 ? `+${formatLength(Math.round(tempSegs) * SEGMENT_CM)}` : '';
   svg.querySelectorAll('.d-pats g[data-k]').forEach(g => { const k = Number(g.dataset.k); g.setAttribute('transform', `translate(${xs[k].toFixed(1)} 0) scale(${(ws[k] / SEGW).toFixed(3)} 1)`); g.style.opacity = ws[k] > 8 ? 1 : 0; });
 }
 function springTo() {
@@ -1112,17 +1112,20 @@ function startFocus() {
   state.timers.push(session); saveState(state);
   run = { session, elapsed: 0, lastTs: performance.now(), t0: performance.now() };
   $('btnFocus').textContent = '그만하기'; $('btnFocus').classList.add('stop');
-  $('clockSub').textContent = `임시 허리 +${formatLength(Math.round(focusMaxTempSegments(plannedSec) * SEGMENT_CM))} · 시간이 지나면 줄어들어요`;
+  $('clockSub').textContent = `임시 허리 +${formatLength(plannedSec * SEGMENT_CM)} · 1초에 한 칸(5cm)씩 줄어들어요`;
   followHead(1400);
   requestAnimationFrame(tick);
 }
+/* Display only: one temporary link per second left, dropping one link (5cm) each second.
+   The permanent reward on completion still follows the DOMAIN rule. */
+const timerShownSegments = (planned, elapsed) => Math.max(0, Math.ceil(planned - elapsed));
 function tick(ts) {
   if (!run) return;
   const dt = Math.min(0.25, (ts - run.lastTs) / 1000); run.lastTs = ts;
   run.elapsed += dt * (state.settings.fast10x ? 10 : 1);
   const planned = run.session.plannedSec;
   const g = reduceMotion ? 1 : Math.min(1, (ts - run.t0) / 900);
-  setTemp(focusTempSegments(planned, run.elapsed) * easeOutBack(g));
+  setTemp(timerShownSegments(planned, run.elapsed) * easeOutBack(g));
   renderClock(Math.max(0, planned - run.elapsed));
   if (run.elapsed >= planned) return completeFocus();
   requestAnimationFrame(tick);
