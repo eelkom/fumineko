@@ -11,7 +11,8 @@ pnpm 워크스페이스 모노레포다. 규칙의 단일 출처는 [`AGENTS.md`
 | `apps/mobile` (예정) | Expo(React Native, TypeScript) 앱 |
 | `apps/prototype` | 브라우저 인터랙션 프로토타입 |
 | `apps/web` (예정) | 랜딩·약관 페이지 |
-| `packages/domain` (예정) | 공용 도메인 스키마와 규칙 |
+| `apps/server` (예정) | 백업·친구 기능·결제 검증 API |
+| `packages/*` (예정) | 앱들이 함께 쓰는 도메인·계약·문구·토큰·이벤트 ([구성](docs/tech/architecture.md)) |
 | `docs/` | 기획·디자인·기술 문서와 ADR ([문서 지도](docs/README.md)) |
 
 ## 시작하기
