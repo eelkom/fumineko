@@ -261,7 +261,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report .wm{font-family:var(--f-latin);letter-spacing:.24em;font-size:11px;color:var(--ink)}
 .report-actions button{border-radius:0;font-weight:600}
 .report-actions button:first-child{background:var(--ink);color:#fff}
-.top-actions{display:flex;gap:6px}
 /* Bottom navigation, as in the app: fixed to the screen, aligned with the 420px column. */
 .tabs{position:fixed;left:50%;bottom:0;transform:translateX(-50%);width:min(100%,420px);margin:0;z-index:20;background:var(--bg);border-top:1px solid var(--line);border-bottom:0;display:grid;grid-template-columns:repeat(3,1fr);padding-bottom:env(safe-area-inset-bottom,0px)}
 .tabs button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:8px 0 10px;font-size:11px;font-weight:600;letter-spacing:0;color:var(--ink-3);box-shadow:none}
@@ -286,21 +285,14 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .recall{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;border:0;border-left:4px solid var(--m);background:var(--fill);padding:10px 12px;border-radius:0}
 .recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
 .recall-t{font-size:14px;color:var(--ink)}
-.myear{display:flex;flex-direction:column;gap:2px}
-.myear .yr{display:grid;grid-template-columns:16px repeat(31,1fr);gap:1.5px;align-items:center}
-.myear .yr b{font-family:var(--f-latin);font-size:8px;font-weight:500;color:var(--ink-3)}
-.myear .yr i{display:block;aspect-ratio:1;background:#F4EFE8}
-.myear .yr i.x{background:none}
-.myear .yr i.rest{background:#E7DCCD}
-.myear .yr i.rec{background:var(--m)}
-.myear .yr i.now{box-shadow:inset 0 0 0 1px var(--ink)}
 .log{list-style:none;margin:0;padding:0}
-.ysum{display:flex;justify-content:space-between;align-items:baseline;font-size:13px;color:var(--ink-2);margin-bottom:-8px}
-.ysum b{font-family:var(--f-latin);font-weight:600;color:var(--ink)}
-#logYear{padding-bottom:16px;border-bottom:1px solid var(--line)}
-#logYear i[data-date]{cursor:pointer}
-.log-i.flash{animation:flash 1.2s ease-out}
-@keyframes flash{0%{background:var(--fill)}100%{background:transparent}}
+.rcards{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.rcard{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:1px solid var(--ink);background:none;border-radius:0;padding:12px;min-height:100px}
+.rc-k{font-family:var(--f-latin);font-size:10px;letter-spacing:.16em;color:var(--ink-3)}
+.rcard b{font-size:14px;font-weight:600}
+.rc-strip{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;width:100%;margin-top:auto}
+.rc-strip i{display:block;height:10px;background:var(--m,#F4EFE8)}
+.rc-sub{font-size:12px;color:var(--ink-2);margin-top:auto}
 .log-i{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);cursor:pointer}
 .log-i:first-child{padding-top:0}
 .log-i>i{flex:none;width:14px;height:14px;background:var(--m);margin-top:3px}
@@ -358,7 +350,6 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="app" id="app">
   <header class="top">
     <div><div class="brand">NOBINOBI</div><h1 class="today" id="todayLabel">오늘</h1></div>
-    <div class="top-actions"><button class="ghost" id="btnMonth" type="button">MONTHLY</button><button class="ghost" id="btnReport" type="button">WEEKLY</button></div>
   </header>
 
   <nav class="days" id="days" aria-label="최근 7일"></nav>
@@ -392,8 +383,10 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
     <h2>지금까지의 기록</h2>
-    <div class="ysum" id="logYearHead"></div>
-    <div class="myear" id="logYear"></div>
+    <div class="rcards">
+      <button type="button" class="rcard" id="btnReport"><span class="rc-k">WEEKLY</span><b>이번 주 리포트</b><span class="rc-strip" id="rcWeek"></span></button>
+      <button type="button" class="rcard" id="btnMonth"><span class="rc-k">MONTHLY</span><b id="rcMonthTitle">이번 달 월페이퍼</b><span class="rc-sub" id="rcMonth"></span></button>
+    </div>
     <ol class="log" id="log"></ol>
   </section>
 
@@ -1087,8 +1080,9 @@ const TABS = { daily: ['tabDaily', 'panelDaily'], focus: ['tabFocus', 'panelFocu
 function selectTab(which) {
   Object.entries(TABS).forEach(([k, [t, p]]) => { $(t).setAttribute('aria-selected', String(k === which)); $(p).hidden = k !== which; });
   if (which === 'log') renderLog();
-  const top = $(TABS[which][1]).getBoundingClientRect().top;
-  if (top > innerHeight * .6) window.scrollBy({ top: top - 90, behavior: reduceMotion ? 'auto' : 'smooth' });
+  const panel = $(TABS[which][1]);
+  const top = panel.getBoundingClientRect().top, head = document.querySelector('.top').getBoundingClientRect().bottom;
+  if (top > innerHeight * .6) window.scrollTo({ top: scrollY + top - head - 12, behavior: reduceMotion ? 'auto' : 'smooth' });
 }
 $('tabDaily').addEventListener('click', () => selectTab('daily'));
 $('tabFocus').addEventListener('click', () => selectTab('focus'));
@@ -1262,21 +1256,6 @@ function mHead() {
   <path d="M2.5 16.5 V45.5" stroke="#8FB59A" stroke-width="4"/>
   <g transform="translate(-1 2) scale(1.15)">${p.face(c)}</g></svg>`;
 }
-/* Year in pixels: 12 rows of up to 31 days. */
-function yearPixels(y, t, moods, since) {
-  let h = '';
-  for (let m = 0; m < 12; m++) {
-    const n = new Date(y, m + 1, 0).getDate();
-    let row = `<div class="yr"><b>${m + 1}</b>`;
-    for (let d = 1; d <= 31; d++) {
-      if (d > n) { row += '<i class="x"></i>'; continue; }
-      const k = toLocalDate(new Date(y, m, d)), mood = moods[k];
-      row += mood ? `<i class="rec${k === t ? ' now' : ''}" data-date="${k}" style="--m:var(--mood${mood})"></i>` : `<i class="${k < t && k >= since ? 'rest' : ''}${k === t ? ' now' : ''}"></i>`;
-    }
-    h += row + '</div>';
-  }
-  return h;
-}
 function moodByDate() {
   const m = {};
   [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(e => { m[e.localDate] = e.mood; });
@@ -1377,21 +1356,18 @@ $('recall').addEventListener('click', ev => { const b = ev.target.closest('.reca
 
 /* ---- log: every record, newest first ---- */
 function renderLog() {
-  const t = today(), y = parseLocalDate(t).getFullYear(), moods = moodByDate();
-  const since = state.segments.reduce((a, s) => s.earnedLocalDate < a ? s.earnedLocalDate : a, t);
-  $('logYearHead').innerHTML = `<b>${y}년</b><span>올해 기록한 날 ${Object.keys(moods).filter(k => k.startsWith(String(y))).length}일</span>`;
-  $('logYear').innerHTML = yearPixels(y, t, moods, since);
+  const t = today(), moods = moodByDate();
+  let wk = '';
+  for (let i = 6; i >= 0; i--) { const d = addDays(t, -i); wk += `<i${moods[d] ? ` style="--m:var(--mood${moods[d]})"` : ''}></i>`; }
+  $('rcWeek').innerHTML = wk;
+  const ym = t.slice(0, 7), mo = parseLocalDate(t).getMonth() + 1;
+  $('rcMonthTitle').textContent = `${mo}월 월페이퍼`;
+  $('rcMonth').textContent = `이번 달 기록한 날 ${Object.keys(moods).filter(k => k.startsWith(ym)).length}일`;
   const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
     : '<li class="log-empty">아직 기록이 없어요. 오늘의 컬러를 골라 첫 마디를 늘려 봐요</li>';
 }
 $('log').addEventListener('click', ev => { const li = ev.target.closest('.log-i'); if (li) focusDate(li.dataset.date); });
-$('logYear').addEventListener('click', ev => {
-  const c = ev.target.closest('i[data-date]'); if (!c) return;
-  const li = $('log').querySelector(`.log-i[data-date="${c.dataset.date}"]`); if (!li) return;
-  li.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
-  li.classList.remove('flash'); void li.offsetWidth; li.classList.add('flash');
-});
 
 /* ---- character picker (prototype only, kept outside AppState) ---- */
 function renderBreeds() {
