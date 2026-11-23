@@ -284,16 +284,31 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .pf-dog{position:relative;height:132px;overflow:hidden;background:linear-gradient(var(--canvas) 0 80%,var(--canvas-d) 80%);display:flex;align-items:center;justify-content:center}
 .pf-in{flex:none;transform-origin:center}
 .pf-in svg{display:block;overflow:visible}
-/* Walking in place: diagonal legs swing in turn, the body bobs, the flat ground slides back. */
-.walk .leg{transform-box:fill-box;transform-origin:50% 6%}
-.walk .leg-a{animation:step .6s ease-in-out infinite}
-.walk .leg-b{animation:step .6s ease-in-out infinite;animation-delay:-.3s}
-@keyframes step{0%,100%{transform:rotate(15deg)}50%{transform:rotate(-15deg)}}
-.walk .pf-bob{animation:walkbob .3s ease-in-out infinite alternate}
-@keyframes walkbob{to{transform:translateY(-2.5px)}}
-.pf-dog.walk::after{content:"";position:absolute;left:0;right:0;top:calc(80% + 9px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.16) 0 12px,transparent 12px 36px);animation:floor 1.2s linear infinite}
-.pf-dog.walk::before{content:"";position:absolute;left:0;right:0;top:calc(80% + 20px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.1) 0 6px,transparent 6px 72px);animation:floor 2.4s linear infinite}
+/* My page loop: a slow walk in place, a stretch (the "nobi"), a look around, then walk again. */
+.pf-dog .leg{transform-box:fill-box;transform-origin:50% 6%;transition:transform .4s ease}
+.walk .leg-a{animation:step 1.2s ease-in-out infinite}
+.walk .leg-b{animation:step 1.2s ease-in-out infinite;animation-delay:-.6s}
+@keyframes step{0%,100%{transform:rotate(14deg)}50%{transform:rotate(-14deg)}}
+.pf-bob{transition:transform .6s ease}
+.walk .pf-bob{animation:walkbob .6s ease-in-out infinite alternate}
+@keyframes walkbob{to{transform:translateY(-2px)}}
+.pf-dog::after{content:"";position:absolute;left:0;right:0;top:calc(80% + 9px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.16) 0 12px,transparent 12px 36px);animation:floor 2.4s linear infinite}
+.pf-dog::before{content:"";position:absolute;left:0;right:0;top:calc(80% + 20px);height:3px;background:repeating-linear-gradient(90deg,rgba(58,29,14,.1) 0 6px,transparent 6px 72px);animation:floor 4.8s linear infinite}
+.pf-dog:not(.walk)::after,.pf-dog:not(.walk)::before{animation-play-state:paused}
 @keyframes floor{to{background-position:-72px 0}}
+/* stretch: chest down and front legs reaching forward, rump up, eyes shut, tail going */
+.pf-dog .d-front{transform-box:fill-box;transform-origin:0% 25%;transition:transform .6s ease}
+.stretch .d-front{transform:rotate(8deg)}
+.stretch .d-front .leg{transform:rotate(-34deg)}
+.stretch .head{animation:none;transform:rotate(6deg)}
+.stretch .eye{animation:none;transform:scaleY(.15)}
+.stretch .eye.almond{transform:none}
+.stretch .eye-open{opacity:0}
+.stretch .eye-shut{opacity:1}
+.stretch .tail{animation:wagfast .16s ease-in-out infinite alternate}
+/* look around: head tilt and an ear flick */
+.look .head{animation:none;transform:rotate(-9deg)}
+.look .ear{animation:flop .25s ease-in-out 2 alternate}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
 .pf-txt span{font-size:13px;color:var(--ink-3)}
@@ -473,7 +488,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
-    <div class="profile"><div class="pf-dog walk" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
+    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
     <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
@@ -1620,6 +1635,22 @@ function renderProfile() {
   $('pfName').textContent = dogName();
   $('pfMeta').textContent = `${CHARS[charId].name} · ${formatLength(cm)} · 마디 ${state.segments.length}개`;
 }
+let pfTimer = 0;
+function pfCycle() {
+  clearTimeout(pfTimer);
+  const pf = $('pfDog');
+  if (reduceMotion) return;
+  const phases = [['walk', 4800], ['stretch', 2200], ['look', 1600]];
+  let i = 0;
+  const next = () => {
+    if ($('panelLog').hidden || document.hidden) { pfTimer = setTimeout(next, 800); return; }
+    pf.classList.remove('walk', 'stretch', 'look');
+    const [cls, ms] = phases[i++ % phases.length];
+    pf.classList.add(cls);
+    pfTimer = setTimeout(next, ms);
+  };
+  next();
+}
 function renderLog() {
   renderProfile();
   renderMyStreak();
@@ -1718,6 +1749,7 @@ function mountAll() {
 mountAll();
 scheduleIdle();
 if (!profile) showOnboard(1);
+pfCycle();
 </script>
 
 </body></html>
