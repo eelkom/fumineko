@@ -280,6 +280,13 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .recall-k{font-size:11px;color:var(--ink-3);letter-spacing:.02em}
 .recall-t{font-size:14px;color:var(--ink)}
 .log{list-style:none;margin:0;padding:0}
+.profile{display:flex;flex-direction:column;gap:10px;margin-top:4px}
+.pf-dog{position:relative;height:132px;overflow:hidden;background:linear-gradient(var(--canvas) 0 80%,var(--canvas-d) 80%);display:flex;align-items:center;justify-content:center}
+.pf-in{flex:none;transform-origin:center}
+.pf-in svg{display:block;overflow:visible}
+.pf-txt{display:flex;align-items:baseline;gap:10px}
+.pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
+.pf-txt span{font-size:13px;color:var(--ink-3)}
 .streak-hero{display:flex;flex-direction:column;align-items:flex-start;gap:4px;border:1px solid var(--ink);padding:18px}
 .sh-k{font-family:var(--f-latin);font-size:10px;letter-spacing:.2em;color:var(--ink-3)}
 .sh-n{font-family:var(--f-latin);font-size:56px;font-weight:600;line-height:1;letter-spacing:-.03em}
@@ -455,10 +462,11 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
   </section>
 
   <section class="card" id="panelLog" role="tabpanel" aria-labelledby="tabLog" hidden>
+    <div class="profile"><div class="pf-dog" id="pfDog"></div><div class="pf-txt"><b id="pfName"></b><span id="pfMeta"></span></div></div>
+    <div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div>
     <h3 class="sub">연속 기록</h3>
     <div class="streak-hero" id="streakHero"></div>
     <div class="streak-goal" id="streakGoal"></div>
-    <div class="pick"><h3 class="sub">캐릭터</h3><div class="breeds" id="breeds" role="radiogroup" aria-label="캐릭터"></div></div>
     <h3 class="sub">기록</h3>
     <ol class="log" id="log"></ol>
     <h3 class="sub">설정</h3>
@@ -1577,7 +1585,22 @@ function renderMyStreak() {
     : '<div class="goal-row"><span>모든 목표를 이뤘어요</span></div>';
 }
 $('streakHero').addEventListener('click', ev => { if (ev.target.closest('#shGuard')) toast(`허리 보호대 ${GUARD_DEMO}개 · 하루 쉬어도 연속 기록을 지켜 줘요. 매달 새로 받아요`); });
+/* My page profile: the whole waist so far, shrunk to fit, standing on the ground line. */
+function renderProfile() {
+  const box = $('pfDog');
+  box.innerHTML = `<div class="pf-in">${dogMarkup(state.segments, entryMap(), false)}</div>`;
+  const inner = box.firstElementChild, svg = inner.firstElementChild;
+  svg.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', latestMoodColor()));
+  const sc = Math.min(.7, (box.clientWidth - 24) / svg.getBoundingClientRect().width);
+  inner.style.transform = `scale(${sc.toFixed(3)})`;
+  const feet = svg.querySelector('.d-fill .d-front').getBoundingClientRect().bottom, ground = box.getBoundingClientRect().top + box.clientHeight * .8;
+  inner.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+  const cm = lengthCm(state.segments);
+  $('pfName').textContent = dogName();
+  $('pfMeta').textContent = `${CHARS[charId].name} · ${formatLength(cm)} · 마디 ${state.segments.length}개`;
+}
 function renderLog() {
+  renderProfile();
   renderMyStreak();
   const es = [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? 1 : -1);
   $('log').innerHTML = es.length ? es.map(e => `<li class="log-i" data-date="${e.localDate}" style="--m:var(--mood${e.mood})"><i></i><div><b>${dateFmt(e.localDate)}</b> <span>· ${MOODS[e.mood - 1].label}${e.isSample ? ' · 예시' : ''}</span><p>${e.note ? escapeHTML(e.note) : '한 줄 없이 기분만 남겼어요'}</p></div></li>`).join('')
@@ -1603,6 +1626,7 @@ document.addEventListener('click', ev => {
   try { localStorage.setItem(CHAR_KEY, charId); } catch (e) {}
   renderBreeds(); buildDog(); setDogMood('happy', 900);
   if (!$('panelStreak').hidden) renderStreak(); // the report and wallpaper draw the character too
+  if (!$('panelLog').hidden) renderProfile();
   if (!$('onboard').hidden) $('onboard').querySelectorAll('.ob-dog').forEach(d => { d.innerHTML = obDog(); d.querySelectorAll('.d-scarf').forEach(p => p.setAttribute('fill', 'var(--gift)')); });
 });
 
