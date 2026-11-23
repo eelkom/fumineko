@@ -257,6 +257,41 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .report .wm{font-family:var(--f-latin);letter-spacing:.24em;font-size:11px;color:var(--ink)}
 .report-actions button{border-radius:0;font-weight:600}
 .report-actions button:first-child{background:var(--ink);color:#fff}
+.top-actions{display:flex;gap:6px}
+
+/* ---- today's note: a folded slip the dog brings after a record ---- */
+#slipBox:empty{display:none}
+.slip{display:flex;flex-direction:column;align-items:flex-start;gap:4px;width:100%;text-align:left;border:1px solid var(--ink);background:#FBFAF7;padding:16px 18px;border-radius:0;position:relative}
+.slip::after{content:"";position:absolute;top:-1px;right:-1px;width:18px;height:18px;background:linear-gradient(225deg,var(--bg) 50%,var(--line) 50%)}
+.slip-eye{font-family:var(--f-latin);font-size:10px;letter-spacing:.16em;color:var(--ink-3)}
+.slip-fold{font-size:15px;font-weight:600}
+.slip-hint{font-size:12px;color:var(--ink-3)}
+.slip-text{margin:4px 0 2px;font-size:18px;font-weight:600;line-height:1.45;text-wrap:balance}
+.slip-sign{font-size:12px;color:var(--ink-3)}
+.slip.arrive{animation:rise .45s cubic-bezier(.3,1.5,.5,1)}
+.slip.open{animation:unfold .5s cubic-bezier(.3,1.4,.5,1);transform-origin:top}
+@keyframes unfold{from{transform:rotateX(75deg);opacity:0}}
+
+/* ---- monthly wallpaper: this month's days as sausage links ---- */
+.report.month{gap:12px}
+.mweek,.mrow{display:grid;grid-template-columns:repeat(7,1fr)}
+.mweek span{font-family:var(--f-latin);font-size:9px;letter-spacing:.14em;color:var(--ink-3);text-align:center}
+.mgrid{display:flex;flex-direction:column;gap:7px}
+.mc{height:34px;margin:0;padding:0;border:0;border-top:2px solid #3A1D0E;border-bottom:2px solid #3A1D0E;border-left:1px solid rgba(58,29,14,.25);background:#F6EEE3;color:#3A1D0E;font-family:var(--f-latin);font-size:11px;font-weight:600;position:relative;display:flex;align-items:center;justify-content:center}
+.mc.l{border-left:2px solid #3A1D0E;border-radius:11px 0 0 11px}
+.mc.r{border-right:2px solid #3A1D0E;border-radius:0 11px 11px 0}
+.mc.l.r{border-radius:11px}
+.mc.blank{background:none;border:0}
+.mc.rec{background:var(--m)}
+.mc.future{background:#FBF7F1;color:#C9B8A6}
+.mc.now{color:#3A1D0E;text-decoration:underline;text-underline-offset:3px}
+.mc.rest svg{display:block}
+.mc.rest .z{position:absolute;top:2px;right:5px;font-size:8px;color:#9C8470}
+.mc[aria-pressed="true"]{outline:2px solid var(--ink);outline-offset:1px;z-index:1}
+.mnote{border-top:1px solid var(--line);padding-top:12px;min-height:96px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
+.mnote .k{font-family:var(--f-latin);font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
+.mnote p{margin:0;font-size:16px;font-weight:600;line-height:1.45;text-wrap:balance}
+.mnote small{font-size:12px;color:var(--ink-3)}
 @media (prefers-reduced-motion: reduce){
   *,*::before,*::after{animation:none!important;transition-duration:.01ms!important}
 }
@@ -265,7 +300,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 <div class="app" id="app">
   <header class="top">
     <div><div class="brand">NOBINOBI</div><h1 class="today" id="todayLabel">오늘</h1></div>
-    <button class="ghost" id="btnReport" type="button">WEEKLY</button>
+    <div class="top-actions"><button class="ghost" id="btnMonth" type="button">MONTHLY</button><button class="ghost" id="btnReport" type="button">WEEKLY</button></div>
   </header>
 
   <nav class="days" id="days" aria-label="최근 7일"></nav>
@@ -301,6 +336,7 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
     </div>
     <button class="primary" id="btnGrow" type="button" disabled>허리 늘리기 · +5cm</button>
     <p class="msg" id="dailyMsg"></p>
+    <div id="slipBox"></div>
   </section>
 
   <section class="card" id="panelFocus" role="tabpanel" aria-labelledby="tabFocus" hidden>
@@ -843,6 +879,7 @@ $('btnGrow').addEventListener('click', () => {
   selectedMood = null; $('note').value = ''; $('count').textContent = `0/${NOTE_MAX}`;
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
   renderDaily();
+  if (receiveSlip(entry.mood)) setTimeout(() => renderSlip(true), reduceMotion ? 0 : 900);
 });
 
 /* ---- focus timer ---- */
@@ -969,6 +1006,137 @@ $('btnReport').addEventListener('click', () => {
   mini.querySelectorAll('.bead').forEach(b => b.style.opacity = 1);
 });
 
+/* ---- today's note (prototype only, kept outside AppState) ----
+   One free slip per day after a record. No odds, no rarity. Low moods get comfort lines only;
+   recently received slips are skipped. Lines are written in-house, no quotes of real people. */
+const SLIPS = [
+  ['c01', 'comfort', '오늘은 여기까지 온 것만으로 충분해요'],
+  ['c02', 'comfort', '무거운 날엔 걸음이 짧아도 괜찮아요'],
+  ['c03', 'comfort', '잘 안 풀린 날에도 한 마디는 남았어요'],
+  ['c04', 'comfort', '쉬어 가는 날도 길의 일부예요'],
+  ['c05', 'comfort', '어깨에 들어간 힘을 조금만 내려놔요'],
+  ['c06', 'comfort', '누구에게나 느린 계절이 있어요'],
+  ['c07', 'comfort', '마음이 시끄러운 날엔 따뜻한 걸 하나 챙겨 먹어요'],
+  ['c08', 'comfort', '오늘 하루를 버틴 건 작은 일이 아니에요'],
+  ['c09', 'comfort', '울고 싶은 날은 울어도 돼요. 닥스가 옆에 있을게요'],
+  ['c10', 'comfort', '내일 일은 내일의 닥스가 맡을게요'],
+  ['c11', 'comfort', '별로인 날을 별로라고 적은 것도 용기예요'],
+  ['c12', 'comfort', '숨을 한 번 길게 쉬어 봐요. 그거면 돼요'],
+  ['c13', 'comfort', '이불 속에 있어도 허리는 자라요'],
+  ['c14', 'comfort', '오늘은 잘하지 않아도 되는 날이에요'],
+  ['m01', 'calm', '오늘 하늘은 무슨 색이었어요?'],
+  ['m02', 'calm', '물 한 잔 마실 틈은 있었나요'],
+  ['m03', 'calm', '오늘 들은 소리 중에 좋았던 게 있었나요'],
+  ['m04', 'calm', '창밖의 빛이 어제와 조금 달라요'],
+  ['m05', 'calm', '천천히 먹은 밥 한 끼가 하루를 붙잡아 줘요'],
+  ['m06', 'calm', '닥스는 오늘도 당신 발소리를 기다렸대요'],
+  ['m07', 'calm', '평범한 하루도 다시 보면 무늬가 있어요'],
+  ['m08', 'calm', '오늘 가장 오래 본 풍경은 뭐였어요?'],
+  ['m09', 'calm', '잠들기 전에 좋아하는 노래 한 곡 어때요'],
+  ['m10', 'calm', '매일 조금씩. 그게 노비노비의 속도예요'],
+  ['b01', 'bright', '좋은 기분은 나눠도 줄지 않아요'],
+  ['b02', 'bright', '오늘의 좋은 장면, 닥스가 기억해 둘게요'],
+  ['b03', 'bright', '이런 날은 산책을 한 바퀴 더 돌고 싶어져요'],
+  ['b04', 'bright', '웃음이 났던 순간을 하나 적어 둬도 좋아요'],
+  ['b05', 'bright', '오늘 같은 날이 있어서 허리가 신났어요'],
+  ['b06', 'bright', '좋은 날의 공기를 깊게 들이마셔요'],
+].map(([id, tone, text]) => ({ id, tone, text }));
+const SLIP_KEY = 'nobinobi.slips.v1', SLIP_RECENT = 12;
+let slips = (() => { try { return JSON.parse(localStorage.getItem(SLIP_KEY)) || { received: [] }; } catch (e) { return { received: [] }; } })();
+function saveSlips() { try { localStorage.setItem(SLIP_KEY, JSON.stringify(slips)); } catch (e) {} }
+const slipTones = mood => mood <= 2 ? ['comfort'] : mood === 3 ? ['comfort', 'calm'] : ['calm', 'bright'];
+function pickSlip(mood, recentIds, r) {
+  const pool = SLIPS.filter(s => slipTones(mood).includes(s.tone));
+  const fresh = pool.filter(s => !recentIds.includes(s.id));
+  const list = fresh.length ? fresh : pool;
+  return list[Math.min(list.length - 1, Math.floor(r * list.length))];
+}
+const slipRecord = date => slips.received.find(x => x.date === date);
+const dateSeed = d => { let h = 7; for (const c of d) h = (h * 31 + c.charCodeAt(0)) >>> 0; return (h % 997) / 997; };
+/** Slip for a recorded day. Days recorded before slips existed (samples) get a stable pick from the date. */
+function slipForDay(date, mood) {
+  const got = slipRecord(date);
+  return got ? SLIPS.find(s => s.id === got.id) : pickSlip(mood, [], dateSeed(date));
+}
+function receiveSlip(mood) {
+  const t = today();
+  if (slipRecord(t)) return false;
+  const recent = slips.received.slice(-SLIP_RECENT).map(x => x.id);
+  slips.received.push({ date: t, id: pickSlip(mood, recent, Math.random()).id, opened: false });
+  saveSlips();
+  return true;
+}
+function renderSlip(anim) {
+  const box = $('slipBox'), got = slipRecord(today());
+  if (!got) { box.innerHTML = ''; return; }
+  const s = SLIPS.find(x => x.id === got.id);
+  box.innerHTML = got.opened
+    ? `<div class="slip${anim ? ' open' : ''}"><span class="slip-eye">TODAY'S NOTE</span><p class="slip-text">${s.text}</p><span class="slip-sign">닥스의 한마디 · ${dateFmt(got.date)}</span></div>`
+    : `<button class="slip${anim ? ' arrive' : ''}" id="slipBtn" type="button"><span class="slip-eye">TODAY'S NOTE</span><span class="slip-fold">닥스가 쪽지를 물어 왔어요</span><span class="slip-hint">눌러서 펴 보기</span></button>`;
+}
+$('slipBox').addEventListener('click', ev => {
+  if (!ev.target.closest('#slipBtn')) return;
+  slipRecord(today()).opened = true; saveSlips(); renderSlip(true);
+});
+
+/* ---- monthly wallpaper: this month's days are the dog's links ---- */
+const MONTH_EN = ['JANUARY', 'FEBRUARY', 'MARCH', 'APRIL', 'MAY', 'JUNE', 'JULY', 'AUGUST', 'SEPTEMBER', 'OCTOBER', 'NOVEMBER', 'DECEMBER'];
+const SLEEP_EYES = `<svg width="16" height="7" viewBox="0 0 16 7" aria-hidden="true"><path d="M1.5 1.5q2.75 3.6 5.5 0M9 1.5q2.75 3.6 5.5 0" fill="none" stroke="#9C8470" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+function moodByDate() {
+  const m = {};
+  [...state.entries].sort((a, b) => a.createdAt < b.createdAt ? -1 : 1).forEach(e => { m[e.localDate] = e.mood; });
+  return m;
+}
+$('btnMonth').addEventListener('click', () => {
+  const t = today(), d = parseLocalDate(t), y = d.getFullYear(), mo = d.getMonth();
+  const lead = new Date(y, mo, 1).getDay(), days = new Date(y, mo + 1, 0).getDate();
+  const moods = moodByDate(), cells = [];
+  const since = state.segments.reduce((a, s) => s.earnedLocalDate < a ? s.earnedLocalDate : a, t); // days before the dog arrived are not rest days
+  for (let i = 0; i < lead; i++) cells.push(null);
+  for (let k = 1; k <= days; k++) cells.push(toLocalDate(new Date(y, mo, k)));
+  while (cells.length % 7) cells.push(null);
+  let rows = '', collected = 0;
+  for (let r = 0; r < cells.length; r += 7) {
+    const row = cells.slice(r, r + 7);
+    rows += '<div class="mrow">' + row.map((c, i) => {
+      if (!c) return '<span class="mc blank"></span>';
+      const edge = (i > 0 && row[i - 1] ? '' : ' l') + (i < 6 && row[i + 1] ? '' : ' r');
+      const day = Number(c.slice(8)), mood = moods[c], label = dateFmt(c);
+      if (mood) { collected++; return `<button type="button" class="mc rec${edge}" data-date="${c}" style="--m:var(--mood${mood})" aria-label="${label} · ${MOODS[mood - 1].label}">${day}</button>`; }
+      if (c < t && c >= since) return `<button type="button" class="mc rest${edge}" data-date="${c}" aria-label="${label} · 쉬었던 날">${SLEEP_EYES}<span class="z">z</span></button>`;
+      return `<span class="mc future${edge}${c === t ? ' now' : ''}">${day}</span>`;
+    }).join('') + '</div>';
+  }
+  const scrim = document.createElement('div'); scrim.className = 'scrim';
+  scrim.innerHTML = `<div class="report month" role="dialog" aria-label="이번 달 노비노비">
+    <div class="eyebrow">${MONTH_EN[mo]} ${y} · MONTHLY NOBI</div>
+    <h3>${mo + 1}월의 노비</h3>
+    <div class="mweek">${'SMTWTFS'.split('').map(x => `<span>${x}</span>`).join('')}</div>
+    <div class="mgrid" id="mgrid">${rows}</div>
+    <div class="mnote" id="mnote"></div>
+    <div class="wm"><span>이번 달 쪽지 ${collected}장</span><span>NOBINOBI</span></div>
+  </div>`;
+  const actions = document.createElement('div'); actions.className = 'report-actions';
+  actions.innerHTML = `<button type="button" id="saveWall">월페이퍼로 저장 (시연)</button><button type="button" id="closeMonth">닫기</button>`;
+  document.body.append(scrim, actions);
+  const close = closeOnTap(scrim, actions);
+  $('closeMonth').onclick = close;
+  $('saveWall').onclick = () => toast('시연용 화면이에요. 실제 저장은 앱에서 지원할 예정이에요');
+  const note = $('mnote');
+  const show = date => {
+    document.querySelectorAll('#mgrid .mc').forEach(b => b.removeAttribute('aria-pressed'));
+    if (!date) { note.innerHTML = `<span class="k">Today's note</span><small>칸을 누르면 그날 받은 쪽지가 보여요</small>`; return; }
+    document.querySelector(`#mgrid [data-date="${date}"]`)?.setAttribute('aria-pressed', 'true');
+    const x = parseLocalDate(date), head = `${x.getMonth() + 1}월 ${x.getDate()}일`, mood = moods[date];
+    if (!mood) { note.innerHTML = `<span class="k">${head} · Rest</span><p>쉬었던 날이에요</p><small>닥스도 이날은 푹 잤어요</small>`; return; }
+    const got = slipRecord(date);
+    if (got && !got.opened) { got.opened = true; saveSlips(); renderSlip(false); }
+    note.innerHTML = `<span class="k">${head} · ${MOODS[mood - 1].label}</span><p>${slipForDay(date, mood).text}</p><small>닥스의 한마디</small>`;
+  };
+  $('mgrid').addEventListener('click', ev => { const b = ev.target.closest('button.mc'); if (b) show(b.dataset.date); });
+  show(moods[t] ? t : null);
+});
+
 /* ---- settings / reset ---- */
 $('unlimited').addEventListener('change', e => { state.settings.unlimitedDaily = e.target.checked; saveState(state); renderDaily(); });
 $('btnReset').addEventListener('click', () => { $('resetBox').hidden = !$('resetBox').hidden; });
@@ -977,6 +1145,7 @@ function resetTo(withSamples) {
   if (run) { run = null; endFocusUI(); }
   state = createInitialState({ withSamples, now: new Date(), rng: Math.random });
   saveState(state); selectedSegId = null; selectedMood = null;
+  slips = { received: [] }; saveSlips();
   $('resetBox').hidden = true;
   mountAll(); toast(withSamples ? '예시 기록과 함께 다시 시작해요' : '선물 마디 2개로 다시 시작해요');
 }
@@ -987,7 +1156,7 @@ function mountAll() {
   { const x = new Date(); $('todayLabel').textContent = `${x.getMonth() + 1}월 ${x.getDate()}일 ${'일월화수목금토'[x.getDay()]}요일`; }
   $('unlimited').checked = state.settings.unlimitedDaily;
   $('fast').checked = state.settings.fast10x;
-  buildDog(); renderStats(false); renderDetail(); renderDaily(); renderClock(plannedSec);
+  buildDog(); renderStats(false); renderDetail(); renderDaily(); renderClock(plannedSec); renderSlip(false);
   document.querySelectorAll('.mood').forEach(x => x.setAttribute('aria-pressed', 'false'));
 }
 mountAll();
