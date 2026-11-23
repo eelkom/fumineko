@@ -390,7 +390,7 @@ h3.sub{margin:8px 0 -8px;font-size:12px;font-weight:600;letter-spacing:.06em;col
 .m-head,.m-tail{overflow:visible}
 .m-tail,.m-head{position:absolute;pointer-events:none;display:block}
 .m-tail{left:-19px;top:-2px}
-.m-head{right:-45px;top:-14px}
+.m-head{right:-45px;top:-16px}
 .mnote{border-top:1px solid var(--line);padding-top:12px;min-height:96px;display:flex;flex-direction:column;gap:6px;margin-top:auto}
 .mnote .k{font-family:var(--f-latin);font-size:10px;letter-spacing:.16em;color:var(--ink-3);text-transform:uppercase}
 .mnote p{margin:0;font-size:16px;font-weight:600;line-height:1.45;text-wrap:balance}
@@ -1455,9 +1455,9 @@ const MF = {
 function mTail() { return `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true">${M_PARTS[charId].tail}</svg>`; }
 function mHead() {
   const c = CHARS[charId].c, p = M_PARTS[charId];
-  if (p.sil) return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
+  if (p.sil) return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true"><g transform="translate(0 2)">
   <path d="${p.sil}" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>${p.face(c)}
-  <path d="M2.5 14.5 V43.5" stroke="#8FB59A" stroke-width="4"/></svg>`;
+  <path d="M2.5 14.5 V43.5" stroke="#8FB59A" stroke-width="4"/></g></svg>`;
   return `<svg class="m-head" width="46" height="46" viewBox="0 0 46 46" aria-hidden="true">
   <path d="M0 15 L5 15 C11 15 14 22 14 31 C14 40 11 47 5 47 L0 47" fill="${c.base}" stroke="#3A1D0E" stroke-width="2" stroke-linejoin="round"/>
   <path d="M2.5 16.5 V45.5" stroke="#8FB59A" stroke-width="4"/>
