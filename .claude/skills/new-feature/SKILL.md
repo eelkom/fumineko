@@ -54,7 +54,7 @@ gh issue create --title "feat(timer): <요약>" --label type:feature --label are
 - 새 FR은 그 도메인 절의 **끝**에 `### FR-<도메인>-NN  <제목>`으로 넣는다. 아직 없는 부분은 문장 끝에 `[구현 필요]`.
 - 숫자 규칙이 새로 생기면 값은 `packages/domain`에 두고 requirements.md에는 의미만 적는다.
 - 인터페이스가 바뀌면 `packages/contracts`도 같은 PR에서 고친다.
-- 커밋·PR 제목: `feat(<도메인>): <요약> · FR-<도메인>-NN · #N`. 구현이 남았으므로 PR 본문은 `Refs #N`.
+- 커밋 제목은 `feat(<도메인>): <요약> · #N`, 본문 끝에 `FR: FR-<도메인>-NN`. PR 제목은 `feat(<도메인>): <요약>`, 본문 "연결" 칸에 FR-ID. 구현이 남았으므로 PR 본문은 `Refs #N`.
 
 ## 6. 넘겨준다
 
