@@ -1,4 +1,4 @@
-import type { DomainDeps, Entry, Mood } from "../src";
+import type { DomainDeps, Entry, Mood, Segment } from "../src";
 
 /** 시계·난수·id를 고정한 deps. 시계는 setNow로 옮긴다. */
 export function fixedDeps(start: Date, randoms: number[] = [0.5]) {
@@ -23,5 +23,14 @@ export const entry = (localDate: string, mood: Mood = 3, extra: Partial<Entry> =
   ...meta(),
   localDate,
   mood,
+  ...extra,
+});
+
+export const segment = (earnedLocalDate: string, extra: Partial<Segment> = {}): Segment => ({
+  ...meta(),
+  source: "daily_entry",
+  patternId: "stripe",
+  rarity: "common",
+  earnedLocalDate,
   ...extra,
 });
