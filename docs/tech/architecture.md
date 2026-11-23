@@ -1,0 +1,91 @@
+# 아키텍처
+
+한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)에 있다.
+
+## 구성
+
+| 경로 | 무엇 | 배포 | 상태 |
+| --- | --- | --- | --- |
+| `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
+| `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
+| `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
+| `apps/web` | 랜딩·약관·공유 카드 페이지 | 웹 호스팅 | 예정 |
+| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript) | 서버 호스팅 | 서버가 필요해질 때 |
+| `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
+| `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 | 앱에 포함 | 다음 작업 |
+| `packages/contracts` | 서버 API 스키마, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 서버·결제 작업 때 |
+| `packages/i18n` | ko·en·ja 문구 | 앱에 포함 | 첫 화면 작업 때 |
+| `packages/tokens` | 디자인 토큰(W3C DTCG JSON) | 앱에 포함 | 첫 화면 작업 때 |
+| `packages/analytics` | 분석 이벤트 타입(`EventMap`) | 앱에 포함 | 분석 작업 때 |
+| `packages/config` | 공용 tsconfig·ESLint | 개발용 | 앱 생성 때 |
+
+iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다른 부분만 `targets/`와 `modules/<기능>/{ios,android}`에 둔다.
+
+## 단일 출처(SSOT) 표
+
+같은 사실을 두 곳에 손으로 쓰지 않는다. 출처가 TypeScript가 아닌 소비자(Swift, Kotlin, 서버 문서)는 생성 파일로 받는다.
+
+| 사실 | 출처 | 쓰는 곳 | 동기화 방법 |
+| --- | --- | --- | --- |
+| 저장소 규칙 | `AGENTS.md` | 사람, AI 도구 | `CLAUDE.md`가 불러옴. 하위 `AGENTS.md`는 덧붙이기만 |
+| 도메인 타입·규칙(마디, 길이, 스트릭, 타이머, 마일스톤) | `packages/domain` | mobile, web, server | 워크스페이스 import |
+| 네이티브가 쓰는 도메인 상수 | `packages/domain` | iOS 위젯(Swift), Android 모듈(Kotlin) | 생성 스크립트가 `Generated*.swift`·`Generated*.kt`를 만들고 커밋 |
+| API 계약 | `packages/contracts` (zod) | server, mobile, web | import. OpenAPI 문서는 생성물 |
+| 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | mobile, server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
+| 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일은 생성물 |
+| 디자인 토큰 | `packages/tokens` | mobile, web, iOS 위젯 | Style Dictionary로 TS·CSS·Swift 생성 |
+| 분석 이벤트 | `packages/analytics` | mobile, web, server | import |
+| 결정 기록 | `docs/tech/adr/` | 사람, AI 도구 | 문서 |
+
+`apps/prototype`은 단일 출처를 따르지 않는 스케치다. 프로토타입의 상수는 `packages/domain`을 만들 때 그쪽으로 옮기고, 이후의 정답은 `packages/domain`이다.
+
+## 의존 방향
+
+```mermaid
+flowchart LR
+  mobile[apps/mobile] --> contracts
+  web[apps/web] --> contracts
+  server[apps/server] --> contracts
+  mobile --> i18n & tokens & analytics
+  web --> i18n & tokens & analytics
+  contracts[packages/contracts] --> domain[packages/domain]
+  analytics[packages/analytics] --> domain
+```
+
+- 앱은 패키지를 가져다 쓴다. 패키지는 앱을 가져오지 않는다. 앱끼리도 서로 가져오지 않는다.
+- `packages/domain`은 `zod` 말고는 의존하지 않는다. React Native·DOM·Node API를 쓰지 않는다.
+- 결제 SDK는 `apps/mobile/src/billing/` 안에서만 import한다.
+- 이 규칙은 ESLint `no-restricted-imports`와 의존성 검사(dependency-cruiser)로 CI에서 막는다.
+
+## 안정성 장치
+
+| 위험 | 장치 |
+| --- | --- |
+| 같은 규칙이 앱마다 다르게 구현됨 | 규칙은 `packages/domain` 순수 함수 하나. 앱은 호출만 한다 |
+| 네이티브 상수가 TS와 어긋남 | 생성 파일을 커밋하고 CI에서 `pnpm gen` 뒤 `git diff --exit-code` |
+| 자정·시간대·서머타임에서 스트릭이 깨짐 | `localDate` 유틸 하나. 도메인 테스트에 시간대별 속성 기반 테스트(fast-check) |
+| 오래된 앱 버전이 새 서버와 맞지 않음 | API는 `/v1`처럼 버전을 붙이고 하위 호환을 지킨다. 서버가 최소 지원 앱 버전을 내려주고 앱이 업데이트를 안내한다 |
+| OTA 업데이트가 맞지 않는 네이티브 빌드에 들어감 | EAS Update `runtimeVersion`을 fingerprint 정책으로 둔다 |
+| 백업 복원 실패 | 백업 DTO에 `schemaVersion`. 버전별 파서와 마이그레이션 테스트 |
+| 한 앱 변경이 다른 앱을 깨뜨림 | Turborepo로 바뀐 패키지에 의존하는 앱의 typecheck·test를 모두 돌린다 |
+| 위험한 기능(닥스 가드) 장애 | 원격 설정 플래그로 끌 수 있게 한다 |
+
+TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
+
+## 테스트
+
+| 층 | 도구 | 대상 |
+| --- | --- | --- |
+| 도메인 단위·속성 | Vitest, fast-check | `packages/domain`, `packages/contracts` |
+| 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
+| 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
+| 웹 E2E | Playwright | 랜딩·약관 |
+| 네이티브 | XCTest, JUnit | 위젯 타임라인, 닥스 가드 모듈 |
+
+## CI와 릴리즈
+
+- GitHub Actions 워크플로를 앱마다 둔다(`mobile.yml`, `web.yml`, `server.yml`, `packages.yml`). 경로 필터와 Turborepo 영향 범위로 필요한 것만 돈다.
+- 릴리즈는 앱마다 따로 태그한다: `mobile@1.2.0`, `web@2026.12.01`, `server@0.3.0`.
+- 비밀 값은 앱별 환경(EAS Secrets, 호스팅 환경 변수, GitHub Environments)에 두고 저장소에 커밋하지 않는다.
+- 비공개 저장소의 무료 플랜은 브랜치 보호를 강제하지 못한다. PR 규칙은 `AGENTS.md`로 지키고, 플랜이 바뀌면 필수 검사를 건다.
