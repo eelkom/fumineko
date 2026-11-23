@@ -308,6 +308,12 @@ body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset
 .stretch .tail{animation:wagfast .16s ease-in-out infinite alternate}
 /* look around: head tilt and an ear flick */
 .look .head{animation:none;transform:rotate(-9deg)}
+/* Surf: a hump runs along the waist from tail to head. Each link rises by --a (largest mid-body, zero at the ends,
+   so the legs stay planted), one beat after the link behind it. */
+.pf-dog [data-k]{translate:0 0;transition:translate .4s ease}
+.surf [data-k]{animation:surf 1.4s ease-in-out infinite;animation-delay:calc(var(--k) * .12s - 3s)}
+@keyframes surf{0%,100%{translate:0 0}50%{translate:0 calc(var(--a) * -1px)}}
+.surf .tail{animation:wagfast .2s ease-in-out infinite alternate}
 .look .ear{animation:flop .25s ease-in-out 2 alternate}
 .pf-txt{display:flex;align-items:baseline;gap:10px}
 .pf-txt b{font-size:20px;font-weight:700;letter-spacing:-.02em}
@@ -890,7 +896,7 @@ const giftJoint = (segs, i) => segs && segs[i - 1] && segs[i] && segs[i - 1].sou
 /* The gift links read as one piece: no seam and no notch where two of them meet. */
 function giftBridges(segs, ol) {
   let h = '';
-  for (let i = 1; i < segs.length; i++) if (giftJoint(segs, i)) h += `<rect x="${REAR_W + i * SEGW - 8}" y="${BODY_Y}" width="16" height="${BODY_H}" ${ol ? S(true) : `fill="${C.base}"`}/>`;
+  for (let i = 1; i < segs.length; i++) if (giftJoint(segs, i)) h += `<rect data-k="${i}" x="${REAR_W + i * SEGW - 8}" y="${BODY_Y}" width="16" height="${BODY_H}" ${ol ? S(true) : `fill="${C.base}"`}/>`;
   return h;
 }
 function segSeams(n, segs) {
@@ -1631,6 +1637,12 @@ function renderProfile() {
   inner.style.transform = `scale(${sc.toFixed(3)})`;
   const feet = svg.querySelector('.d-fill .d-front').getBoundingClientRect().bottom, ground = box.getBoundingClientRect().top + box.clientHeight * .8;
   inner.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${sc.toFixed(3)})`;
+  const n = state.segments.length;
+  svg.querySelectorAll('[data-k]').forEach(el => {
+    const k = +el.dataset.k;
+    el.style.setProperty('--k', k);
+    el.style.setProperty('--a', (14 * Math.sin(Math.PI * (k + .5) / n)).toFixed(2));
+  });
   const cm = lengthCm(state.segments);
   $('pfName').textContent = dogName();
   $('pfMeta').textContent = `${CHARS[charId].name} · ${formatLength(cm)} · 마디 ${state.segments.length}개`;
@@ -1640,11 +1652,11 @@ function pfCycle() {
   clearTimeout(pfTimer);
   const pf = $('pfDog');
   if (reduceMotion) return;
-  const phases = [['walk', 4800], ['stretch', 2200], ['look', 1600]];
+  const phases = [['walk', 4800], ['surf', 4200], ['stretch', 2200], ['look', 1600]];
   let i = 0;
   const next = () => {
     if ($('panelLog').hidden || document.hidden) { pfTimer = setTimeout(next, 800); return; }
-    pf.classList.remove('walk', 'stretch', 'look');
+    pf.classList.remove('walk', 'surf', 'stretch', 'look');
     const [cls, ms] = phases[i++ % phases.length];
     pf.classList.add(cls);
     pfTimer = setTimeout(next, ms);
