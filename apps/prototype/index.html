@@ -649,7 +649,7 @@ const CHARS = {
     <path class="tongue" fill="#E9716E" stroke="${OL}" stroke-width="1.1" d="M71 50.5 Q71.4 54.5 73.4 54.2 Q75.4 54 75 50.5 Z"/>
     <path d="M69.4 49.6 q1.8 2.2 3.6 0 q1.8 2.2 3.6 0" stroke="${OL}" stroke-width="1.5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <path fill="#E88C8C" stroke="${OL}" stroke-width="1" stroke-linejoin="round" d="M71 44.5 h4.4 l-2.2 2.8 Z"/>
-    <path d="M76 46.5 L90 42.5 M76.5 49.5 L91 50.5" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M75 46 Q83 42.5 91 41.5 M75.5 48 Q84 47.5 92 48.5 M75 50 Q82.5 52.5 89.5 55" stroke="${OL}" stroke-width="1" fill="none" stroke-linecap="round"/>
     <g class="eye"><circle fill="${OL}" cx="66.5" cy="38.5" r="2.9"/></g>`}
     <g class="ear up"><path ${OUT(ol, C.base)} d="M41 33 L43 9 L58 24 Z"/>${ol ? '' : `<path fill="${EAR_IN}" d="M45 28 L46 15 L53.5 24 Z"/>`}</g>`,
   },
@@ -665,7 +665,7 @@ const CHARS = {
     <path class="tongue" fill="#E9716E" stroke="${OL}" stroke-width="1.1" d="M77.5 51 Q78 55 80 54.6 Q82 54.3 81.4 50.4 Z"/>
     <path d="M76 50.4 q2.2 2.2 4.4 0 q1.6 1.6 3.2 -.6" stroke="${OL}" stroke-width="1.4" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
     <ellipse fill="${OL}" cx="85.4" cy="43.2" rx="2.6" ry="2.2"/>
-    <path d="M84 46.5 L96 43.5 M84 49 L96.5 50" stroke="${OL}" stroke-width="1.2" stroke-linecap="round"/>
+    <path d="M83.5 46 Q90 43 97 42 M84 48 Q91 47.5 98 48.5 M83.5 50 Q89.5 52.5 95.5 55" stroke="${OL}" stroke-width="1" fill="none" stroke-linecap="round"/>
     <g class="eye"><path fill="#A9CF82" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round" d="M59.5 37.5 Q66 31.5 72.5 37 Q66 41.5 59.5 37.5 Z"/><ellipse fill="${OL}" cx="66.2" cy="36.8" rx="1.1" ry="2.6"/></g>`}
     <g class="ear up"><path ${OUT(ol, C.base)} d="M42 30 L36 -5 L59 22 Z"/>${ol ? '' : `<path fill="${EAR_IN}" d="M44.5 25 L41 4 L54 21 Z"/>`}</g>`,
   },
@@ -1183,13 +1183,13 @@ const M_PARTS = {
     tail: '<path d="M19 15 C11 15 6 9 5 -2" fill="none" stroke="#3A1D0E" stroke-width="2.6" stroke-linecap="round"/>',
     sil: 'M0 13 C4 12 8 4 18 3 C28 2 35 9 35 18 C35 26 29 31 22 32 C19 36 18 40 17 45 L0 45',
     back: c => `<path d="M22 5 L30 -3 L32 9 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>`,
-    face: c => `<path d="M8 8 L9 -4 L19 4 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 5.5 L11 -.5 L15.5 4 Z" fill="${EAR_IN}"/><path d="M15 7 l.8 3.6 M19 6 v4 M23 7 l-.8 3.6" stroke="${c.dark}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="25.5" cy="21" rx="2.6" ry="1.6" fill="#F49E9E" opacity=".6"/><path d="M29.5 21.5 q1 1.3 2 0 q1 1.3 2 0" stroke="#3A1D0E" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="15" r="1.8" fill="#3A1D0E"/><path d="M30 18.5 h3 l-1.5 2 Z" fill="#E88C8C"/><path d="M33 20.5 L44 18 M33 23 L44.5 24" stroke="#3A1D0E" stroke-width="1" stroke-linecap="round"/>`,
+    face: c => `<path d="M8 8 L9 -4 L19 4 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M10.5 5.5 L11 -.5 L15.5 4 Z" fill="${EAR_IN}"/><path d="M15 7 l.8 3.6 M19 6 v4 M23 7 l-.8 3.6" stroke="${c.dark}" stroke-width="1.5" stroke-linecap="round"/><ellipse cx="25.5" cy="21" rx="2.6" ry="1.6" fill="#F49E9E" opacity=".6"/><path d="M29.5 21.5 q1 1.3 2 0 q1 1.3 2 0" stroke="#3A1D0E" stroke-width="1.1" fill="none" stroke-linecap="round" stroke-linejoin="round"/><circle cx="25" cy="15" r="1.8" fill="#3A1D0E"/><path d="M30 18.5 h3 l-1.5 2 Z" fill="#E88C8C"/><path d="M32.5 20.5 Q38 18.5 44 18 M33 22 Q38.5 22 44.5 22.8 M32.5 23.5 Q37.5 25.5 42.5 27.5" stroke="#3A1D0E" stroke-width=".9" fill="none" stroke-linecap="round"/>`,
   },
   oriental: {
     tail: '<path d="M19 16 C9 17 3 12 3 4 C3 0 5 -2 7 -3" fill="none" stroke="#3A1D0E" stroke-width="1.9" stroke-linecap="round"/>',
     sil: 'M0 13 C5 12 9 5 17 4 C24 3 31 9 41 17 C44 20 43 24 39 25 L26 30 C21 33 18 39 17 45 L0 45',
     back: c => `<path d="M20 6 L30 -4 L30 11 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/>`,
-    face: c => `<path d="M6 10 L3 -4 L17 5 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 7 L6 0 L13 5 Z" fill="${EAR_IN}"/><path d="M20 13.5 Q24.5 9.5 29 13 Q24.5 16 20 13.5 Z" fill="#A9CF82" stroke="#3A1D0E" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="24.6" cy="13" rx=".8" ry="1.8" fill="#3A1D0E"/><circle cx="40" cy="20" r="1.8" fill="#3A1D0E"/><ellipse cx="28" cy="19.5" rx="2.6" ry="1.6" fill="#F49E9E" opacity=".6"/><path d="M35.5 23.5 q1.4 1.5 2.8 0" stroke="#3A1D0E" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M39.5 22 L47 20 M39.5 23.8 L47.5 24.5" stroke="#3A1D0E" stroke-width="1" stroke-linecap="round"/>`,
+    face: c => `<path d="M6 10 L3 -4 L17 5 Z" fill="${c.base}" stroke="#3A1D0E" stroke-width="1.8" stroke-linejoin="round"/><path d="M7.5 7 L6 0 L13 5 Z" fill="${EAR_IN}"/><path d="M20 13.5 Q24.5 9.5 29 13 Q24.5 16 20 13.5 Z" fill="#A9CF82" stroke="#3A1D0E" stroke-width="1.1" stroke-linejoin="round"/><ellipse cx="24.6" cy="13" rx=".8" ry="1.8" fill="#3A1D0E"/><circle cx="40" cy="20" r="1.8" fill="#3A1D0E"/><ellipse cx="28" cy="19.5" rx="2.6" ry="1.6" fill="#F49E9E" opacity=".6"/><path d="M35.5 23.5 q1.4 1.5 2.8 0" stroke="#3A1D0E" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M39 21.8 Q43 20.2 47.5 19.6 M39.3 23.2 Q43.5 23.2 48 24 M39 24.6 Q42.5 26.4 46 28" stroke="#3A1D0E" stroke-width=".9" fill="none" stroke-linecap="round"/>`,
   },
 };
 function mTail() { return `<svg class="m-tail" width="20" height="34" viewBox="0 0 20 34" aria-hidden="true">${M_PARTS[charId].tail}</svg>`; }
