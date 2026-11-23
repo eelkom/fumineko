@@ -16,7 +16,7 @@ export function checkCommit(message) {
   if (/[.。]$/.test(title.trim())) {
     errors.push("제목 끝의 마침표를 지워 주세요.");
   }
-  if (lines.some((line) => /[–—]/u.test(line))) {
+  if (lines.some((line) => /[\u2013\u2014]/u.test(line))) {
     errors.push("em dash 또는 en dash가 있습니다. 가운데점(·), 쉼표, 물결표(~)로 바꿔 주세요.");
   }
   if (lines.some((line) => /^co-authored-by:.*(claude|anthropic|copilot|openai|cursor|gemini)/i.test(line))) {

@@ -19,6 +19,9 @@
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON) | 앱에 포함 | 첫 화면 작업 때 |
 | `packages/analytics` | 분석 이벤트 타입(`EventMap`) | 앱에 포함 | 분석 작업 때 |
 | `packages/config` | 공용 tsconfig·ESLint | 개발용 | 앱 생성 때 |
+| `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |
+
+환경은 development·preview·production 셋이다. 앱 이름·번들 ID·결제·분석 키를 환경마다 나누는 방법과 비밀 값의 위치는 `docs/ops/accounts-and-secrets.md`에 있다.
 
 iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다른 부분만 `targets/`와 `modules/<기능>/{ios,android}`에 둔다.
 
