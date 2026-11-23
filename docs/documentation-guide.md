@@ -95,12 +95,13 @@ nobinobi/
 
 도메인 규칙은 앱과 웹이 함께 쓰도록 `packages/domain`에 둔다. 플랫폼에 묶인 코드(결제, 분석, 위젯)는 `apps/mobile` 안에 둔다.
 
-## 첫 ADR 후보
+## 남은 ADR 후보
 
-- 0001 Expo(managed + config plugins) 채택
-- 0002 결제는 RevenueCat으로 시작하되 BillingService 인터페이스 뒤에 숨긴다
-- 0003 사용자 식별·익명 계정 전략
-- 0004 local-first SQLite + 백업 포맷 버전 관리
+번호는 미리 잡지 않고 쓸 때 다음 번호를 쓴다. 쓴 것은 `docs/tech/adr/`에 있다.
+
+- 결제는 RevenueCat으로 시작하되 BillingService 인터페이스 뒤에 숨긴다
+- 사용자 식별·익명 계정 전략
+- local-first SQLite + 백업 포맷 버전 관리
 
 ## 줄여도 되는 것
 
