@@ -1,0 +1,9 @@
+{
+  "name": "nobinobi",
+  "private": true,
+  "packageManager": "pnpm@9.15.0",
+  "scripts": {
+    "prepare": "git config core.hooksPath .githooks",
+    "check:commit-rules": "node --test scripts/commit-rules.test.mjs"
+  }
+}

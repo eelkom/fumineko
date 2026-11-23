@@ -1,0 +1,39 @@
+# dependencies
+node_modules
+
+# Expo · React Native
+.expo
+dist
+web-build
+expo-env.d.ts
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+# prebuild로 생성하는 네이티브 폴더(Continuous Native Generation)
+apps/mobile/ios
+apps/mobile/android
+
+# build · test
+*.tsbuildinfo
+coverage
+
+# logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# editor · os
+.vscode/*
+!.vscode/extensions.json
+.idea
+.DS_Store
+*.local
+
+# env
+.env
+.env.*
+!.env.example
