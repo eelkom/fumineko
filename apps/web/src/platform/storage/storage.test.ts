@@ -1,7 +1,7 @@
 import "fake-indexeddb/auto";
 import { createEntry, createSegment, type DomainDeps } from "@nobinobi/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { openIndexedDbRepository } from "./indexedDb";
+import { DB_VERSION, openIndexedDbRepository, UPGRADES } from "./indexedDb";
 import type { WebRepository } from "./types";
 
 let n = 0;
@@ -81,5 +81,14 @@ describe("IndexedDB 저장소", () => {
     };
     await Promise.all([repo.exclusive(job("a")), repo.exclusive(job("b"))]);
     expect(order).toEqual(["a:start", "a:end", "b:start", "b:end"]);
+  });
+
+  it("이미 있는 DB를 다시 열면 지난 업그레이드 단계를 다시 돌지 않는다", async () => {
+    const first = await openRepo("db-upgrade");
+    first.close();
+    const step = vi.spyOn(UPGRADES, 0 as never);
+    await openRepo("db-upgrade");
+    expect(step).not.toHaveBeenCalled();
+    expect(UPGRADES).toHaveLength(DB_VERSION);
   });
 });
