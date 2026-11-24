@@ -1,6 +1,7 @@
 # apps/web
 
 루트 `AGENTS.md`에 더하는 웹 전용 규칙이다. 상태 배치와 코드 나누는 원칙은 ADR 0006, 문구는 ADR 0007.
+Claude Code는 하위 폴더의 `AGENTS.md`를 스스로 읽지 않아서, 같은 폴더의 `CLAUDE.md`가 이 파일을 불러온다.
 
 ## 명령
 
@@ -18,7 +19,7 @@ pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 
 설치된 Next.js(16)는 학습 데이터와 API·관례가 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`(루트의 `node_modules`)에서 해당 안내를 읽고 사용 중단 안내를 따른다. 예: 미들웨어는 `src/proxy.ts`, 페이지 `params`는 Promise다.
 
-React·Next.js 성능 규칙은 `.claude/skills/vercel-react-best-practices`를 따르되, 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. 프론트엔드 PR은 `/code-review`에 더해 `/frontend-fundamentals:review`를 돌린다.
+React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` 스킬을 불러와 따른다. 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. PR 리뷰 절차는 루트 `AGENTS.md` Git 규칙 7번이다.
 
 ## 구조
 

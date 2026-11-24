@@ -10,7 +10,7 @@
 | `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
-| `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·공유 카드)는 정적 생성, `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 뼈대 있음 |
+| `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·공유 카드)는 정적 생성, `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 오늘 화면까지 있음 |
 | `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
@@ -107,7 +107,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
 | E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
-| 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)을 `/code-review`와 함께 프론트엔드 PR에서 실행. 프로젝트 설정(`.claude/settings.json`)이 커밋 고정으로 켠다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
+| 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
 | 분석·오류 수집 | PostHog, Sentry. 에러에 앱 버전, 커밋, 기기, 시간대를 남긴다 | 웹 앱 공개 |
 | React·Next.js 에이전트 스킬 | Vercel `vercel-react-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣었다(출처와 이 저장소에서 읽는 법은 그 폴더의 `SOURCE.md`). `next-best-practices`는 스킬에서 빠지고 Next.js 내장 문서(`next/dist/docs`)로 옮겨 가서 `apps/web/AGENTS.md`가 그 문서를 가리킨다. 코드 나누는 원칙은 ADR 0004·0006이 우선 | 있음 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
