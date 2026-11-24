@@ -1,0 +1,46 @@
+import { useEffect, useState } from "react";
+import { reportError } from "@/platform/reportError";
+import { DB_NAME, openIndexedDbRepository } from "@/platform/storage";
+import { createAppStore, type AppStore } from "./appStore";
+import { startDayWatch } from "./dayWatch";
+import { browserDeps } from "./deps";
+
+export type StorePhase = "opening" | "open" | "blocked" | "failed";
+
+/**
+ * 브라우저의 IndexedDB 저장소를 열고 스토어를 만든다. 자정 감시를 켜고, 화면이 사라지면 모두 닫는다.
+ * React StrictMode가 효과를 두 번 돌려도 먼저 연 저장소는 닫힌다.
+ */
+export function useIndexedDbStore(): { store: AppStore | null; phase: StorePhase } {
+  const [store, setStore] = useState<AppStore | null>(null);
+  const [phase, setPhase] = useState<StorePhase>("opening");
+
+  useEffect(() => {
+    let cancelled = false;
+    let cleanup = () => {};
+    openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") })
+      .then((repo) => {
+        if (cancelled) return repo.close();
+        const next = createAppStore(repo, browserDeps);
+        const stopDay = startDayWatch(next);
+        cleanup = () => {
+          stopDay();
+          next.getState().dispose();
+          repo.close();
+        };
+        setStore(next);
+        setPhase("open");
+        void next.getState().init();
+      })
+      .catch((error: unknown) => {
+        reportError(error instanceof Error ? error : new Error(String(error)));
+        if (!cancelled) setPhase("failed");
+      });
+    return () => {
+      cancelled = true;
+      cleanup();
+    };
+  }, []);
+
+  return { store, phase };
+}
