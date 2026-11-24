@@ -7,8 +7,14 @@ const ID_IN_TITLE = new RegExp(`\\b${ID}\\b`);
 const FR_TRAILER = new RegExp(`^FR: ${ID}(, ${ID})*$`);
 const REFS_TRAILER = /^Refs: #\d+(, #\d+)*$/;
 
+// git commit -v가 편집기 아래에 붙이는 diff의 시작. 이 줄 아래는 메시지가 아니다(주석 문자는 core.commentChar에 따라 다르다).
+const SCISSORS = /^\S -+ >8 -+$/;
+const AI_TOOLS = /claude|anthropic|copilot|openai|chatgpt|codex|cursor|gemini/i;
+
 export function checkCommit(message) {
-  const lines = message.split(/\r?\n/).filter((line) => !line.startsWith("#"));
+  const all = message.split(/\r?\n/);
+  const cut = all.findIndex((line) => SCISSORS.test(line));
+  const lines = (cut === -1 ? all : all.slice(0, cut)).filter((line) => !line.startsWith("#"));
   const title = lines.find((line) => line.trim()) ?? "";
   const errors = [];
 
@@ -32,7 +38,8 @@ export function checkCommit(message) {
   if (ID_IN_TITLE.test(title)) {
     errors.push("FR·NFR-ID는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: FR: FR-TIMER-02, NFR-TIME-01");
   }
-  if (/(^|\s)#\d+\b/.test(title)) {
+  // 공백·괄호 뒤의 #12와 저장소를 붙인 owner/repo#12. 색상 값(#3F5F7A)은 숫자 뒤에 글자가 붙어 걸리지 않는다
+  if (/(^|[\s([{])#\d+\b/.test(title) || /[\w.-]+\/[\w.-]+#\d+\b/.test(title)) {
     errors.push("이슈 번호는 제목이 아니라 본문 마지막 문단의 트레일러에 적어 주세요. 예: Refs: #12");
   }
   for (const line of lines) {
@@ -46,8 +53,11 @@ export function checkCommit(message) {
   if (lines.some((line) => /[\u2013\u2014]/u.test(line))) {
     errors.push("em dash 또는 en dash가 있습니다. 가운데점(·), 쉼표, 물결표(~)로 바꿔 주세요.");
   }
-  if (lines.some((line) => /^co-authored-by:.*(claude|anthropic|copilot|openai|cursor|gemini)/i.test(line))) {
+  if (lines.some((line) => /^co-authored-by:/i.test(line) && AI_TOOLS.test(line))) {
     errors.push("AI 도구 Co-Authored-By 줄을 지워 주세요.");
+  }
+  if (lines.some((line) => /generated (with|by)/i.test(line) && AI_TOOLS.test(line))) {
+    errors.push("AI 도구로 만들었다는 줄(Generated with ...)을 지워 주세요.");
   }
   return errors;
 }
