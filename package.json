@@ -10,7 +10,8 @@
     "test": "turbo run test",
     "build": "turbo run build",
     "check:commit-rules": "node --test scripts/commit-rules.test.mjs",
-    "check:agent-docs": "node --test scripts/agent-docs.test.mjs"
+    "check:agent-docs": "node --test scripts/agent-docs.test.mjs",
+    "check:pr-body": "node --test scripts/pr-body.test.mjs"
   },
   "devDependencies": {
     "turbo": "^2.11.13"
