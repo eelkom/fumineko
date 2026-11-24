@@ -1,0 +1,140 @@
+import {
+  canAddDailyEntry,
+  createEntry,
+  createGiftSegments,
+  createSegment,
+  editEntry,
+  isActive,
+  mergeRecords,
+  toLocalDate,
+  type DomainDeps,
+  type Entry,
+  type LocalDate,
+  type Mood,
+  type Segment,
+  type TimerSession,
+} from "@nobinobi/domain";
+import { createStore } from "zustand/vanilla";
+import { reportError } from "@/platform/reportError";
+import { requestPersistence, type Durability, type WebRepository } from "@/platform/storage";
+
+export type AddEntryResult = { ok: true; entry: Entry; segment: Segment } | { ok: false; reason: "already_today" };
+
+export interface AppState {
+  /** 저장소를 다 읽기 전에는 loading. 화면은 이때 스켈레톤을 그리고 날짜를 계산하지 않는다 */
+  status: "loading" | "ready" | "failed";
+  today: LocalDate;
+  entries: Entry[];
+  segments: Segment[];
+  timers: TimerSession[];
+  durability: Durability;
+  /** 한 번만 실제로 읽는다. 여러 번 불러도 같은 약속을 돌려준다 */
+  init(): Promise<void>;
+  /** 다른 탭 구독을 끊는다 */
+  dispose(): void;
+  /** 저장소에서 다시 읽는다. 다른 탭이 쓴 뒤에 부른다 */
+  reload(): Promise<void>;
+  addEntry(input: { mood: Mood; note?: string }): Promise<AddEntryResult>;
+  editEntry(id: string, input: { mood: Mood; note?: string }): Promise<void>;
+  /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
+  refreshToday(): void;
+}
+
+/**
+ * 저장되는 앱 데이터의 메모리 뷰(ADR 0006). 액션은 도메인 함수로 다음 레코드를 만들고,
+ * 저장소에 다 쓴 뒤에만 상태를 바꾼다. 쓰기가 실패하면 상태는 그대로이고 오류를 던진다.
+ */
+export function createAppStore(repo: WebRepository, deps: DomainDeps) {
+  const now = () => toLocalDate(deps.now());
+
+  return createStore<AppState>()((set, get) => {
+    let started: Promise<void> | null = null;
+    let unsubscribe = () => {};
+    const readAll = async () => {
+      const [entries, segments, timers] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll()]);
+      return { entries, segments, timers };
+    };
+
+    const start = async () => {
+      try {
+        const data = await readAll();
+        // 선물 마디가 아직 없으면(처음 방문) 저장한다. 같은 때 처음 연 두 탭이 함께 쓰지 않게 잠근다
+        if (!data.segments.some(isActive)) {
+          await repo.exclusive(async () => {
+            const segments = await repo.segments.getAll();
+            const gifts = segments.some(isActive) ? [] : createGiftSegments(deps);
+            if (gifts.length) await repo.write({ segments: gifts });
+            data.segments = [...segments, ...gifts];
+          });
+        }
+        set({ ...data, today: now(), status: "ready" });
+        unsubscribe = repo.subscribe(() => void get().reload());
+        void requestPersistence().then((durability) => set({ durability }));
+      } catch (error) {
+        reportError(error instanceof Error ? error : new Error(String(error)));
+        set({ status: "failed" });
+      }
+    };
+
+    return {
+      status: "loading",
+      today: "",
+      entries: [],
+      segments: [],
+      timers: [],
+      durability: "unknown",
+
+      init() {
+        started ??= start();
+        return started;
+      },
+
+      dispose() {
+        unsubscribe();
+      },
+
+      async reload() {
+        try {
+          set({ ...(await readAll()), today: now() });
+        } catch (error) {
+          // 다시 읽기에 실패해도 지금 보이는 기록은 그대로 둔다
+          reportError(error instanceof Error ? error : new Error(String(error)));
+        }
+      },
+
+      addEntry(input) {
+        // 판정과 쓰기 사이에 다른 탭이나 두 번째 누름이 끼어들지 못하게 한 번에 하나씩 한다.
+        // 다른 탭이 방금 기록했을 수 있으니 저장소에서 다시 읽고 판정한다
+        return repo.exclusive(async (): Promise<AddEntryResult> => {
+          const entries = await repo.entries.getAll();
+          const today = now();
+          const check = canAddDailyEntry(entries, today);
+          if (!check.ok) {
+            set((s) => ({ entries: mergeRecords(s.entries, entries), today }));
+            return check;
+          }
+          const entry = createEntry(deps, input);
+          const segment = createSegment(deps, { source: "daily_entry", refId: entry.id, mood: input.mood });
+          await repo.write({ entries: [entry], segments: [segment] });
+          set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today }));
+          return { ok: true, entry, segment };
+        });
+      },
+
+      async editEntry(id, input) {
+        const current = get().entries.find((e) => e.id === id);
+        if (!current) throw new Error("entry not found");
+        const next = editEntry(current, input, deps.now());
+        await repo.write({ entries: [next] });
+        set((s) => ({ entries: s.entries.map((e) => (e.id === id ? next : e)) }));
+      },
+
+      refreshToday() {
+        const today = now();
+        if (today !== get().today) set({ today });
+      },
+    };
+  });
+}
+
+export type AppStore = ReturnType<typeof createAppStore>;

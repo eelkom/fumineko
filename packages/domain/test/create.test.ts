@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { createEntry, createGiftSegments, createSegment, endTimer, entrySchema, segmentSchema, startTimer, timerSessionSchema } from "../src";
+import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, segmentSchema, startTimer, timerSessionSchema } from "../src";
 import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
@@ -14,6 +14,7 @@ describe("AC-2 레코드 만들기", () => {
     const s = createSegment(deps, { source: "daily_entry", refId: e.id, mood: 4 });
     expect(segmentSchema.parse(s)).toMatchObject({ patternId: "knit", rarity: "common", earnedLocalDate: "2026-11-24" });
     expect(createGiftSegments(deps).map((g) => g.patternId)).toEqual(["ribbon", "ribbon"]);
+    expect(createGiftSegments(deps).map((g) => g.id)).toEqual([...GIFT_SEGMENT_IDS]);
   });
 
   it("AC-2 자정 직전 기록은 그날, 자정 뒤 기록은 다음 날이다", () => {
@@ -35,5 +36,14 @@ describe("AC-2 레코드 만들기", () => {
     const { deps } = fixedDeps(new Date(2026, 10, 24, 23, 50));
     const done = endTimer(startTimer(deps, 1500), "completed", new Date(2026, 10, 25, 0, 15));
     expect(timerSessionSchema.parse(done)).toMatchObject({ status: "completed", endedLocalDate: "2026-11-25" });
+  });
+
+  it("AC-2 고치면 기분과 한 줄만 바뀌고 날짜는 그대로이며, 한 줄을 비우면 지운다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 24, 21, 0));
+    const e = createEntry(deps, { mood: 2, note: "비 옴" });
+    const later = new Date(2026, 10, 25, 9, 0);
+    const edited = editEntry(e, { mood: 4, note: "  개었다  " }, later);
+    expect(entrySchema.parse(edited)).toMatchObject({ id: e.id, localDate: "2026-11-24", mood: 4, note: "개었다", createdAt: e.createdAt, updatedAt: later.toISOString() });
+    expect(editEntry(e, { mood: 4, note: " " }, later)).not.toHaveProperty("note");
   });
 });

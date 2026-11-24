@@ -1,0 +1,133 @@
+import "fake-indexeddb/auto";
+import { GIFT_SEGMENT_IDS, type DomainDeps } from "@nobinobi/domain";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
+import { createAppStore } from "./appStore";
+import { startDayWatch } from "./dayWatch";
+
+function clock(start: Date) {
+  let t = start;
+  let n = 0;
+  const deps: DomainDeps = {
+    now: () => t,
+    random: () => 0.9,
+    uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
+  };
+  return { deps, set: (d: Date) => (t = d) };
+}
+const opened: WebRepository[] = [];
+afterEach(() => {
+  opened.splice(0).forEach((r) => r.close());
+  vi.useRealTimers();
+});
+
+describe("앱 스토어", () => {
+  it("처음 열면 선물 두 마디를 저장하고, 두 번 열어도 두 마디다", async () => {
+    const repo = createMemoryRepository();
+    const { deps } = clock(new Date(2026, 10, 24, 9));
+    for (let i = 0; i < 2; i++) {
+      const store = createAppStore(repo, deps);
+      expect(store.getState().status).toBe("loading");
+      await store.getState().init();
+      expect(store.getState()).toMatchObject({ status: "ready", today: "2026-11-24" });
+    }
+    expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([...GIFT_SEGMENT_IDS]);
+  });
+
+  it("AC-3 기분을 고르고 기록하면 마디가 하나 늘고 저장소에 남는다. 같은 날 두 번째는 늘지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const first = await store.getState().addEntry({ mood: 4, note: "산책" });
+    expect(first.ok).toBe(true);
+    expect(store.getState().segments).toHaveLength(3);
+    expect(await repo.entries.getAll()).toHaveLength(1);
+    expect(await repo.segments.getAll()).toHaveLength(3);
+    expect(await store.getState().addEntry({ mood: 1 })).toEqual({ ok: false, reason: "already_today" });
+    expect(await repo.segments.getAll()).toHaveLength(3);
+  });
+
+  it("오늘 기록을 고치면 기분과 한 줄만 바뀌고 마디는 그대로다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const added = await store.getState().addEntry({ mood: 2, note: "비" });
+    if (!added.ok) throw new Error("not added");
+    await store.getState().editEntry(added.entry.id, { mood: 5, note: "개었다" });
+    expect(store.getState().entries[0]).toMatchObject({ mood: 5, note: "개었다" });
+    expect((await repo.entries.getAll())[0]).toMatchObject({ mood: 5, note: "개었다" });
+    expect(store.getState().segments).toHaveLength(3);
+  });
+
+  it("저장에 실패하면 화면 상태를 바꾸지 않고 오류를 알린다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    repo.write = () => Promise.reject(new Error("quota"));
+    await expect(store.getState().addEntry({ mood: 3 })).rejects.toThrow("quota");
+    expect(store.getState().entries).toEqual([]);
+    expect(store.getState().segments).toHaveLength(2);
+  });
+
+  it("AC-5 자정이 지나면 오늘이 바뀌고 다음 날 다시 기록할 수 있다", async () => {
+    vi.useFakeTimers();
+    const c = clock(new Date(2026, 11, 31, 23, 59, 30));
+    vi.setSystemTime(new Date(2026, 11, 31, 23, 59, 30));
+    const store = createAppStore(createMemoryRepository(), c.deps);
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 3 });
+    const stop = startDayWatch(store, c.deps.now);
+    c.set(new Date(2027, 0, 1, 0, 0, 2));
+    vi.advanceTimersByTime(31_000);
+    expect(store.getState().today).toBe("2027-01-01");
+    expect((await store.getState().addEntry({ mood: 4 })).ok).toBe(true);
+    stop();
+  });
+
+  it("AC-5 탭이 다시 보이면 오늘을 다시 계산한다", async () => {
+    const c = clock(new Date(2026, 10, 24, 23));
+    const store = createAppStore(createMemoryRepository(), c.deps);
+    await store.getState().init();
+    const stop = startDayWatch(store, c.deps.now);
+    c.set(new Date(2026, 10, 26, 8));
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(store.getState().today).toBe("2026-11-26");
+    stop();
+  });
+
+  it("AC-4 두 탭에서 기록하면 서로의 기록이 보이고 어느 쪽도 사라지지 않는다", async () => {
+    const tabA = await openIndexedDbRepository("store-tabs");
+    const tabB = await openIndexedDbRepository("store-tabs");
+    opened.push(tabA, tabB);
+    const day1 = clock(new Date(2026, 10, 24, 9));
+    const storeA = createAppStore(tabA, day1.deps);
+    const storeB = createAppStore(tabB, clock(new Date(2026, 10, 24, 9)).deps);
+    await storeA.getState().init();
+    await storeB.getState().init();
+    await storeA.getState().addEntry({ mood: 5 });
+    await vi.waitFor(() => expect(storeB.getState().entries).toHaveLength(1));
+    // B는 A의 기록을 보고 같은 날 마디를 또 만들지 않는다
+    expect(await storeB.getState().addEntry({ mood: 1 })).toEqual({ ok: false, reason: "already_today" });
+    expect(storeB.getState().segments).toHaveLength(3);
+    expect(storeA.getState().segments).toHaveLength(3);
+  });
+
+  it("AC-3 두 번 빠르게 눌러도 같은 날 마디는 하나만 생긴다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const [a, b] = await Promise.all([store.getState().addEntry({ mood: 4 }), store.getState().addEntry({ mood: 4 })]);
+    expect([a.ok, b.ok].sort()).toEqual([false, true]);
+    expect(await repo.segments.getAll()).toHaveLength(3);
+  });
+
+  it("init을 여러 번 불러도 한 번만 읽고 다른 탭 구독도 하나다", async () => {
+    const repo = createMemoryRepository();
+    const subscribe = vi.spyOn(repo, "subscribe");
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 9)).deps);
+    await Promise.all([store.getState().init(), store.getState().init()]);
+    await store.getState().init();
+    expect(subscribe).toHaveBeenCalledTimes(1);
+    store.getState().dispose();
+  });
+});
