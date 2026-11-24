@@ -98,7 +98,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 무엇 | 하는 일 | 도입 시점 |
 | --- | --- | --- |
 | 커밋 메시지 훅 | `.githooks/commit-msg`로 형식·대시·AI 공동 작성자 표기 검사 | 있음 |
-| 규칙 파일 짝 훅 | `.githooks/pre-commit`으로 `AGENTS.md`마다 `@AGENTS.md`로 불러오는 `CLAUDE.md`가 있는지 검사(Claude Code는 `AGENTS.md`를 직접 읽지 않는다) | 있음 |
+| 규칙 파일 짝 훅 | `.githooks/pre-commit`으로 `AGENTS.md`마다 `@AGENTS.md`로 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 루트 라우팅 표에 있는지 검사(Claude Code는 `AGENTS.md`를 직접 읽지 않고, 하위 규칙은 그 폴더 파일을 읽을 때에야 불러온다) | 있음 |
 | Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
 | GitHub Actions CI | `turbo run lint typecheck test --affected`. 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 앱 생성 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |

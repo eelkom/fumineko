@@ -2,7 +2,8 @@
 
 이 파일이 저장소 규칙의 단일 출처(SSOT)다. 사람과 모든 AI 도구가 같은 규칙을 따른다.
 `CLAUDE.md`는 이 파일을 불러오기만 한다. 하위 폴더의 `AGENTS.md`는 그 폴더에만 해당하는 규칙을 더할 뿐, 여기 규칙을 바꾸지 않는다.
-Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 폴더마다 `@AGENTS.md` 줄로 불러오는 `CLAUDE.md`를 함께 둔다(커밋 훅이 검사한다).
+Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 폴더마다 `@AGENTS.md` 줄로 불러오는 `CLAUDE.md`를 함께 두고, 아래 "작업별 문서 라우팅" 표에 그 경로를 더한다(커밋 훅이 검사한다).
+하위 `AGENTS.md`에는 그 폴더에만 해당하는 것만 쓰고, 루트에 있는 규칙은 옮겨 쓰지 않고 "루트 Git 규칙 7번"처럼 가리킨다.
 이 저장소에서 지킬 규칙과 절차는 이 저장소 안에만 둔다. 상위 폴더나 개인 설정(`~/.claude`, `~/.codex`)에 둔 규칙은 다른 저장소·기기·도구에서 읽히지 않는다.
 
 ## 프로젝트
@@ -117,7 +118,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    PR을 열기 전에 찾은 결함은 `git commit --fixup=<대상>`으로 고치고 `git rebase --autosquash origin/main`으로 합친다. PR을 연 뒤의 리뷰 지적은 새 커밋으로 더하고 강제 푸시하지 않는다.
    PR을 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main`으로 모든 커밋을 확인하고, `fixup!` 커밋이 남지 않게 한다.
 
-`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다.
+`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 라우팅 표에 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다.
 
 ## 글쓰기 규칙
 
@@ -138,7 +139,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 분석 이벤트 | `packages/analytics` |
 | 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |
 | 외부 서비스 계정·비밀 값 | `docs/ops/accounts-and-secrets.md` |
-| 웹 앱 코드(`apps/web`) | `apps/web/AGENTS.md`(그 폴더의 `CLAUDE.md`가 불러온다) |
+| 웹 앱 코드(`apps/web`) | `apps/web/AGENTS.md` |
 
 ## 코드 절대 규칙
 

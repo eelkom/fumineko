@@ -5,8 +5,18 @@ import { posix } from "node:path";
 const SKILLS = /^\.claude\/skills\//;
 const RULE_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
 const IMPORT = /^@AGENTS\.md\s*$/m;
+// 하위 규칙은 그 폴더 파일을 처음 읽을 때에야 불러오므로, 세션 시작 때 읽히는 루트 표가 길을 알려 준다.
+const ROUTING_HEADING = "## 작업별 문서 라우팅";
 // Claude Code는 코드 블록 안의 @ 줄을 불러오지 않는다.
 const CODE_FENCE = /^```[^\n]*\n[\s\S]*?^```/gm;
+
+/** 루트 AGENTS.md에서 라우팅 절만 잘라 낸다. 없으면 null. */
+function routingSection(text) {
+  const start = text.indexOf(`\n${ROUTING_HEADING}`);
+  if (start < 0) return null;
+  const end = text.indexOf("\n## ", start + 1);
+  return text.slice(start, end < 0 ? undefined : end);
+}
 
 const importsAgents = (text) => IMPORT.test(text.replace(/^﻿/, "").replace(CODE_FENCE, ""));
 
@@ -28,6 +38,14 @@ export function checkAgentDocs(files, read) {
         errors.push(`${file}: Claude Code는 AGENTS.md를 직접 읽지 않는다. 같은 폴더에 "@AGENTS.md" 줄이 든 ${claude}를 만든다`);
       } else if (!importsAgents(read(claude))) {
         errors.push(`${claude}: 같은 폴더의 AGENTS.md를 "@AGENTS.md" 줄로 불러온다`);
+      }
+      if (dir !== ".") {
+        const routing = present.has("AGENTS.md") ? routingSection(read("AGENTS.md")) : null;
+        if (routing === null) {
+          errors.push(`${file}: 루트 AGENTS.md에 "${ROUTING_HEADING}" 절이 없어 이 파일로 가는 길이 없다`);
+        } else if (!routing.includes(`\`${file}\``)) {
+          errors.push(`${file}: 루트 AGENTS.md "${ROUTING_HEADING}" 표에 \`${file}\` 줄을 더한다`);
+        }
       }
     } else if (!present.has(sibling("AGENTS.md"))) {
       errors.push(`${file}: CLAUDE.md만 있으면 다른 도구가 규칙을 읽지 못한다. 규칙은 ${sibling("AGENTS.md")}에 쓰고 CLAUDE.md는 "@AGENTS.md"로 불러온다`);
