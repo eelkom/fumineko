@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
-import { addDays, addMonths, toLocalDate, weekdayMon0 } from "../src";
+import { addDays, addMonths, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
 
 const date = fc
   .date({ min: new Date(Date.UTC(1970, 0, 1)), max: new Date(Date.UTC(2200, 0, 1)), noInvalidDate: true })
@@ -50,6 +50,13 @@ describe("localDate", () => {
 
   it("형식이 틀린 날짜는 거부한다", () => {
     expect(() => addDays("2026/11/24", 1)).toThrow(RangeError);
+  });
+
+  it("화면용 Date로 바꿔도 같은 날짜로 돌아온다", () => {
+    for (const tz of ["America/Sao_Paulo", "Asia/Seoul", "Pacific/Auckland"]) {
+      env.TZ = tz;
+      fc.assert(fc.property(date, (d) => toLocalDate(localDateToDate(d)) === d), { numRuns: 200 });
+    }
   });
 
   it("주는 월요일에 시작한다", () => {
