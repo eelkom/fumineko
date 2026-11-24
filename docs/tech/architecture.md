@@ -100,10 +100,10 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 커밋 메시지 훅 | `.githooks/commit-msg`로 형식·대시·AI 공동 작성자 표기 검사 | 있음 |
 | 규칙 파일 짝 훅 | `.githooks/pre-commit`으로 `AGENTS.md`마다 `@AGENTS.md`로 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 루트 라우팅 표에 있는지 검사(Claude Code는 `AGENTS.md`를 직접 읽지 않고, 하위 규칙은 그 폴더 파일을 읽을 때에야 불러온다) | 있음 |
 | Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
-| GitHub Actions CI | `turbo run lint typecheck test --affected`. 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 앱 생성 |
+| GitHub Actions CI | `ci.yml`(PR·main 푸시): 생성 파일 검사, `turbo run lint typecheck test --affected`, 웹이 영향받으면 빌드 뒤 번들 크기 검사, 저장소 스크립트 테스트와 규칙 파일 짝 검사. `pr.yml`(PR, 본문을 고쳐도 다시 돈다): 모든 커밋 메시지와 "수용 기준" 표의 "독립 리뷰" 칸(문서만 바뀐 PR은 건너뜀). 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 있음 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
-| 웹 번들 크기 검사 | `pnpm --filter @nobinobi/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. 아직 CI에서는 돌지 않는다 | 있음 |
-| 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code` | 첫 생성 파일 |
+| 웹 번들 크기 검사 | `pnpm --filter @nobinobi/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR에서 돌린다 | 있음 |
+| 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code`와 새 파일이 없는지 | 있음 |
 | 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
 | EAS Update | runtimeVersion은 `appVersion` 정책(Expo 권장, fingerprint 정책은 실험 단계). 채널은 `preview`·`production` | 모바일 첫 빌드 |
 | EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
@@ -120,7 +120,7 @@ TypeScript 7(네이티브 컴파일러)은 Expo 기본 템플릿이 TypeScript 6
 
 ## CI와 릴리즈
 
-- GitHub Actions 워크플로를 앱마다 둔다(`mobile.yml`, `web.yml`, `server.yml`, `packages.yml`). 경로 필터와 Turborepo 영향 범위로 필요한 것만 돈다.
+- GitHub Actions 워크플로는 저장소 전체 검사(`ci.yml`)와 PR 검사(`pr.yml`) 둘이다. 앱별로 나누지 않고 Turborepo 영향 범위(`--affected`)로 필요한 패키지만 돈다. 앱마다 다른 단계(모바일 빌드, 서버 배포)가 생기면 그때 앱별 워크플로를 더한다.
 - 릴리즈는 앱마다 따로 태그한다: `mobile@1.2.0`, `web@2026.12.01`, `server@0.3.0`.
 - 비밀 값은 앱별 환경(EAS Secrets, 호스팅 환경 변수, GitHub Environments)에 두고 저장소에 커밋하지 않는다.
 - 비공개 저장소의 무료 플랜은 브랜치 보호를 강제하지 못한다. PR 규칙은 `AGENTS.md`로 지키고, 플랜이 바뀌면 필수 검사를 건다.
