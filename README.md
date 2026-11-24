@@ -21,7 +21,7 @@ pnpm 워크스페이스 모노레포다. 규칙의 단일 출처는 [`AGENTS.md`
 git config core.hooksPath .githooks
 ```
 
-커밋 메시지 형식 검사 훅을 켠다. 형식은 `AGENTS.md`의 Git 규칙을 따른다.
+커밋 메시지 형식과 규칙 파일 짝(`AGENTS.md`·`CLAUDE.md`)을 검사하는 훅을 켠다. 형식은 `AGENTS.md`의 Git 규칙을 따른다.
 
 ## 기술 스택
 

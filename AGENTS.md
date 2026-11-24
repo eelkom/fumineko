@@ -2,6 +2,8 @@
 
 이 파일이 저장소 규칙의 단일 출처(SSOT)다. 사람과 모든 AI 도구가 같은 규칙을 따른다.
 `CLAUDE.md`는 이 파일을 불러오기만 한다. 하위 폴더의 `AGENTS.md`는 그 폴더에만 해당하는 규칙을 더할 뿐, 여기 규칙을 바꾸지 않는다.
+Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 폴더마다 `@AGENTS.md` 줄로 불러오는 `CLAUDE.md`를 함께 둔다(커밋 훅이 검사한다).
+이 저장소에서 지킬 규칙과 절차는 이 저장소 안에만 둔다. 상위 폴더나 개인 설정(`~/.claude`, `~/.codex`)에 둔 규칙은 다른 저장소·기기·도구에서 읽히지 않는다.
 
 ## 프로젝트
 
@@ -71,7 +73,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 git config core.hooksPath .githooks
 ```
 
-커밋 메시지 검사 훅이 켜진다. Claude Code가 이 저장소를 처음 열 때 묻는 `frontend-fundamentals@toss` 플러그인 설치를 승인한다(`.claude/settings.json`이 커밋으로 고정한다). 프론트엔드 PR 리뷰에 쓴다. 커밋 제목과 이슈 번호를 한 줄로 보려면 별칭을 둔다.
+커밋 메시지와 규칙 파일 짝을 검사하는 훅이 켜진다. Claude Code가 이 저장소를 처음 열 때 묻는 `frontend-fundamentals@toss` 플러그인 설치를 승인한다(`.claude/settings.json`이 커밋으로 고정한다). 프론트엔드 PR 리뷰에 쓴다. 커밋 제목과 이슈 번호를 한 줄로 보려면 별칭을 둔다.
 
 ```bash
 git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separator=%x2C )'"
@@ -115,7 +117,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    PR을 열기 전에 찾은 결함은 `git commit --fixup=<대상>`으로 고치고 `git rebase --autosquash origin/main`으로 합친다. PR을 연 뒤의 리뷰 지적은 새 커밋으로 더하고 강제 푸시하지 않는다.
    PR을 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main`으로 모든 커밋을 확인하고, `fixup!` 커밋이 남지 않게 한다.
 
-`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다.
+`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다.
 
 ## 글쓰기 규칙
 
@@ -153,6 +155,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 
 실제로 사고가 났거나 날 뻔한 일을 한 줄씩 더한다. 원인과 피하는 법을 함께 적는다.
 
+- **규칙을 저장소 밖에 두지 않는다.** 다른 프로젝트에서 이슈·PR 대조 규칙을 상위 폴더의 `AGENTS.md`에만 두었더니, 그 폴더 밖에 있는 이 저장소에서는 읽히지 않아 대조 없이 병합됐다. 지킬 절차는 이 저장소의 `AGENTS.md`·스킬에 두고, 하위 폴더 `AGENTS.md`는 `CLAUDE.md` 짝을 함께 만든다.
 - **이슈 없이 PR을 열지 않는다.** 저장소 첫 작업이나 문서만 바꾸는 작업도 같다. 이슈의 수용 기준이 없으면 PR이 맞게 했는지 대조할 기준이 없다. 이슈를 먼저 만들고, PR 본문에 `Closes #N`과 AC 대조 표를 둔다.
 - 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
 - `.env`와 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다).
