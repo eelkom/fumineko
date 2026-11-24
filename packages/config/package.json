@@ -4,10 +4,12 @@
   "version": "0.0.0",
   "files": [
     "tsconfig.base.json",
+    "tsconfig.package.json",
     "eslint.mjs"
   ],
   "exports": {
     "./tsconfig.base.json": "./tsconfig.base.json",
+    "./tsconfig.package.json": "./tsconfig.package.json",
     "./eslint": "./eslint.mjs"
   },
   "type": "module",

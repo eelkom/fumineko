@@ -1,4 +1,4 @@
 {
-  "extends": "@nobinobi/config/tsconfig.base.json",
+  "extends": "@nobinobi/config/tsconfig.package.json",
   "include": ["src", "test"]
 }
