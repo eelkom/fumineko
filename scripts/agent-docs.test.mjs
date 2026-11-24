@@ -46,10 +46,14 @@ test("AC-4 하위 AGENTS.md가 루트 라우팅 표에 없으면 막는다", () 
   assert.match(missing[0], /^apps\/web\/AGENTS\.md: .*라우팅/);
 });
 
-test("AC-4 표 밖에 적힌 경로나 라우팅 절이 없는 루트는 세지 않는다", () => {
+test("AC-4 라우팅 표 밖에 적힌 경로나 코드 블록 속 표는 세지 않는다", () => {
   const pair = { "CLAUDE.md": "@AGENTS.md", "apps/web/AGENTS.md": "", "apps/web/CLAUDE.md": "@AGENTS.md" };
-  const outside = `${root()}\n웹은 \`apps/web/AGENTS.md\`를 본다\n`;
-  assert.equal(check({ ...pair, "AGENTS.md": outside }).length, 1);
+  const afterSection = `${root()}\n웹은 \`apps/web/AGENTS.md\`를 본다\n`;
+  assert.equal(check({ ...pair, "AGENTS.md": afterSection }).length, 1);
+  const paragraphInSection = root().replace("| --- | --- |", "| --- | --- |\n\n웹은 `apps/web/AGENTS.md`를 본다\n");
+  assert.equal(check({ ...pair, "AGENTS.md": paragraphInSection }).length, 1);
+  const fencedTable = "```md\n## 작업별 문서 라우팅\n| 앱 | `apps/web/AGENTS.md` |\n```\n";
+  assert.equal(check({ ...pair, "AGENTS.md": fencedTable }).length, 1);
   assert.equal(check({ ...pair, "AGENTS.md": "# 규칙\n\`apps/web/AGENTS.md\`\n" }).length, 1);
 });
 

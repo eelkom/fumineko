@@ -7,18 +7,25 @@ const RULE_FILE = /(^|\/)(AGENTS|CLAUDE)\.md$/;
 const IMPORT = /^@AGENTS\.md\s*$/m;
 // 하위 규칙은 그 폴더 파일을 처음 읽을 때에야 불러오므로, 세션 시작 때 읽히는 루트 표가 길을 알려 준다.
 const ROUTING_HEADING = "## 작업별 문서 라우팅";
+const ROUTING_START = /^## 작업별 문서 라우팅(:|[ \t]*\r?$)/m;
 // Claude Code는 코드 블록 안의 @ 줄을 불러오지 않는다.
 const CODE_FENCE = /^```[^\n]*\n[\s\S]*?^```/gm;
 
-/** 루트 AGENTS.md에서 라우팅 절만 잘라 낸다. 없으면 null. */
-function routingSection(text) {
-  const start = text.indexOf(`\n${ROUTING_HEADING}`);
-  if (start < 0) return null;
-  const end = text.indexOf("\n## ", start + 1);
-  return text.slice(start, end < 0 ? undefined : end);
-}
+const plain = (text) => text.replace(/^\uFEFF/, "").replace(CODE_FENCE, "");
+const importsAgents = (text) => IMPORT.test(plain(text));
 
-const importsAgents = (text) => IMPORT.test(text.replace(/^﻿/, "").replace(CODE_FENCE, ""));
+/** 루트 AGENTS.md 라우팅 절의 표 줄만 모은다. 절이 없으면 null. */
+function routingTable(text) {
+  const body = plain(text);
+  const start = body.search(ROUTING_START);
+  if (start < 0) return null;
+  const rest = body.slice(start).replace(/^.*\n?/, "");
+  const end = rest.search(/^## /m);
+  return (end < 0 ? rest : rest.slice(0, end))
+    .split(/\r?\n/)
+    .filter((line) => line.trimStart().startsWith("|"))
+    .join("\n");
+}
 
 /**
  * 규칙 파일 짝을 검사한다. Claude Code는 AGENTS.md를 직접 읽지 않고
@@ -40,8 +47,10 @@ export function checkAgentDocs(files, read) {
         errors.push(`${claude}: 같은 폴더의 AGENTS.md를 "@AGENTS.md" 줄로 불러온다`);
       }
       if (dir !== ".") {
-        const routing = present.has("AGENTS.md") ? routingSection(read("AGENTS.md")) : null;
-        if (routing === null) {
+        const routing = present.has("AGENTS.md") ? routingTable(read("AGENTS.md")) : null;
+        if (!present.has("AGENTS.md")) {
+          errors.push(`${file}: 루트 AGENTS.md가 없어 이 파일로 가는 길이 없다`);
+        } else if (routing === null) {
           errors.push(`${file}: 루트 AGENTS.md에 "${ROUTING_HEADING}" 절이 없어 이 파일로 가는 길이 없다`);
         } else if (!routing.includes(`\`${file}\``)) {
           errors.push(`${file}: 루트 AGENTS.md "${ROUTING_HEADING}" 표에 \`${file}\` 줄을 더한다`);
