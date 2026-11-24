@@ -1,8 +1,8 @@
 import "fake-indexeddb/auto";
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEntry, createSegment } from "@nobinobi/domain";
+import { createEntry, createSegment, softDelete } from "@nobinobi/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { clockAt, renderToday } from "./testUtils";
 
@@ -149,5 +149,21 @@ describe("오늘 기록", () => {
     await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("고치는 중에 다른 탭이 그 기록을 지우면 폼과 입력이 남고, 저장하면 찾지 못했다고 알린다", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(await screen.findByRole("button", { name: "고치기" }));
+    await user.click(screen.getByRole("radio", { name: "최고야" }));
+    const [entry] = await repo.entries.getAll();
+    await repo.write({ entries: [softDelete(entry!, new Date(2026, 10, 24, 22))] });
+    await act(() => store.getState().reload());
+    expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
   });
 });
