@@ -9,7 +9,8 @@ import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import type { GrowthEvent } from "./growthEvent";
-import { linkDetail, moodColor, petLinks, scarfColor, segmentOnDate } from "./selectors";
+import { linkColor } from "@/shared/colors";
+import { linkDetail, petLinks, scarfColor, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import styles from "./Today.module.css";
 
@@ -98,7 +99,7 @@ function LinkDetailText({ detail }: { detail: ReturnType<typeof linkDetail> }) {
   const t = useTranslations();
   const format = useFormatter();
   const date = format.dateTime(localDateToDate(detail.date), { month: "long", day: "numeric" });
-  const color = detail.kind === "entry" ? moodColor(detail.mood) : detail.kind === "focus" ? "var(--color-focus)" : "var(--color-gift)";
+  const color = linkColor(detail.kind === "entry" ? detail.mood : detail.kind);
   const title = detail.kind === "entry" ? t(`mood.${detail.mood}`) : detail.kind === "focus" ? t("today.focusLink") : t("today.giftLink");
   return (
     <>

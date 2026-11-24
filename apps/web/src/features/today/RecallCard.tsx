@@ -2,7 +2,7 @@
 
 import type { LocalDate, pickRecall } from "@nobinobi/domain";
 import { useTranslations } from "next-intl";
-import { moodColor } from "./selectors";
+import { linkColor } from "@/shared/colors";
 import styles from "./RecallCard.module.css";
 
 /**
@@ -13,7 +13,7 @@ export function RecallCard({ recall, onFocusDate }: { recall: NonNullable<Return
   const t = useTranslations();
   const { kind, date, entry } = recall;
   return (
-    <button type="button" className={styles.recall} style={{ borderLeftColor: moodColor(entry.mood) }} onClick={() => onFocusDate(date)}>
+    <button type="button" className={styles.recall} style={{ borderLeftColor: linkColor(entry.mood) }} onClick={() => onFocusDate(date)}>
       <span className={styles.when}>{t("recall.label", { when: t(`recall.${kind}`), mood: t(`mood.${entry.mood}`) })}</span>
       <span className={styles.note}>“{entry.note}”</span>
     </button>
