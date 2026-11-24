@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { FRAME } from "@nobinobi/pet-geometry";
+import { linkCenterX } from "@nobinobi/pet-geometry";
 import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -59,7 +59,7 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
     if (!el || index < 0) return;
-    const x = FRAME.rearW + (index + 0.5) * FRAME.linkW;
+    const x = linkCenterX(index);
     el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
   });
   useEffect(() => {

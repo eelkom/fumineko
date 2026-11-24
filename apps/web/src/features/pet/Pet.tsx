@@ -1,6 +1,6 @@
 "use client";
 
-import { FRAME, frontX, giftJoint, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@nobinobi/pet-geometry";
+import { FRAME, frontX, giftJoint, linkX, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@nobinobi/pet-geometry";
 import type { PatternId, Rarity } from "@nobinobi/domain";
 import { useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { COAT, Front, INK, LINK_BODY, LinkPattern, paint, Rear, Scarf } from "./art";
@@ -78,7 +78,7 @@ export function Pet(props: PetProps) {
 
   const W = frontX(bodyLen, tempLinks) + FRAME.frontW;
   const fx = `translate(${frontX(bodyLen, tempLinks)} 0)`;
-  const tubeX = FRAME.rearW + bodyLen - linkOverlap;
+  const tubeX = frontX(bodyLen) - linkOverlap;
   const tubeW = tempLinks * linkW < 0.5 ? 0 : tempLinks * linkW + linkOverlap * 2;
 
   const bodies = (ol: boolean): ReactNode => (
@@ -150,7 +150,7 @@ export function Pet(props: PetProps) {
       </g>
       {span && (
         <rect
-          x={FRAME.rearW + span.from * linkW + 2}
+          x={linkX(span.from) + 2}
           y={bodyY + 2}
           width={(span.to - span.from + 1) * linkW - 4}
           height={bodyH - 4}
@@ -162,9 +162,9 @@ export function Pet(props: PetProps) {
       )}
       {tubeW > 0 && (
         <g pointerEvents="none">
-          <rect x={FRAME.rearW + bodyLen} y={bodyY - 3} width={tempLinks * linkW} height={bodyH + 6} rx="3" fill="var(--color-canvas)" fillOpacity=".55" stroke="#fff" strokeOpacity=".8" strokeDasharray="4 4" />
+          <rect x={frontX(bodyLen)} y={bodyY - 3} width={tempLinks * linkW} height={bodyH + 6} rx="3" fill="var(--color-canvas)" fillOpacity=".55" stroke="#fff" strokeOpacity=".8" strokeDasharray="4 4" />
           {tempLinks * linkW > 26 && (
-            <text className={styles.tempText} x={FRAME.rearW + bodyLen + Math.max((tempLinks * linkW) / 2, tempLinks * linkW - 44)} y={bodyY - 10} textAnchor="middle">
+            <text className={styles.tempText} x={frontX(bodyLen) + Math.max((tempLinks * linkW) / 2, tempLinks * linkW - 44)} y={bodyY - 10} textAnchor="middle">
               {tempLabel}
             </text>
           )}
@@ -178,10 +178,10 @@ export function Pet(props: PetProps) {
               data-part="hit"
               data-k={k}
               className={styles.hit}
-              x={FRAME.rearW + k * linkW}
-              y="40"
+              x={linkX(k)}
+              y={FRAME.hitTop}
               width={linkW}
-              height={FRAME.height - 40}
+              height={FRAME.height - FRAME.hitTop}
               fill="transparent"
               role="button"
               tabIndex={k === roving ? 0 : -1}

@@ -1,13 +1,10 @@
 "use client";
 
-import { bendFrame, BODY_CY, FRAME, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@nobinobi/pet-geometry";
+import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@nobinobi/pet-geometry";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Pet, type PetLink } from "./Pet";
 import styles from "./Pet.module.css";
 import { useReducedMotion } from "./useReducedMotion";
-
-/** 발바닥의 y(앞다리 아래 끝) */
-const FEET_Y = 108;
 
 export interface PetPlayProps {
   links: readonly PetLink[];
@@ -28,7 +25,7 @@ function paintFrame(svg: SVGSVGElement, f: BendFrame | null) {
   const anchor = f?.topBeforeLink != null ? pats[f.topBeforeLink] : null;
   tops.forEach((p) => (anchor ? anchor.before(p) : group?.appendChild(p)));
   pats.forEach((g, k) => {
-    const base = FRAME.rearW + k * FRAME.linkW;
+    const base = linkX(k);
     const pose = f?.links[k];
     g.setAttribute(
       "transform",
@@ -68,7 +65,7 @@ export function PetPlay({ links, scarfColor, move, onMoveEnd }: PetPlayProps) {
       const scale = Math.max(0.1, Math.min(0.7, (stage.clientWidth - 24) / Number(svg.getAttribute("width"))));
       el.style.transform = `scale(${scale.toFixed(3)})`;
       const r = svg.getBoundingClientRect();
-      const feet = r.top + (FEET_Y / FRAME.height) * r.height;
+      const feet = r.top + (FRAME.feetY / FRAME.height) * r.height;
       const ground = stage.getBoundingClientRect().top + stage.clientHeight * 0.8;
       el.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${scale.toFixed(3)})`;
     };
