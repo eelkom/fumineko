@@ -26,3 +26,4 @@ git config core.hooksPath .githooks
 ## 기술 스택
 
 React Native + Expo (TypeScript), Rive, Reanimated·Skia, SQLite(기기 우선 저장), RevenueCat(BillingService 인터페이스 뒤에 둠), SwiftUI 위젯·Live Activity.
+
