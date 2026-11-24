@@ -119,7 +119,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    PR을 열기 전에 찾은 결함은 `git commit --fixup=<대상>`으로 고치고 `git rebase --autosquash origin/main`으로 합친다. PR을 연 뒤의 리뷰 지적은 새 커밋으로 더하고 강제 푸시하지 않는다.
    PR을 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main`으로 모든 커밋을 확인하고, `fixup!` 커밋이 남지 않게 한다.
 
-`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 라우팅 표에 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다.
+`.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 라우팅 표에 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다. CI(`pr.yml`)는 PR의 모든 커밋에 같은 메시지 검사를 하고, 코드가 바뀐 PR의 "수용 기준" 표에 "독립 리뷰" 칸이 비어 있으면 실패한다.
 
 ## 글쓰기 규칙
 

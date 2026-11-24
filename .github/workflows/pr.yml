@@ -1,0 +1,50 @@
+name: PR
+
+on:
+  pull_request:
+    # 본문을 고치면(edited) 다시 돈다
+    types: [opened, edited, synchronize, reopened]
+
+concurrency:
+  group: pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  commits:
+    name: 커밋 메시지
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # 설치 없이 node만 쓰므로 packageManager를 보고 켜지는 pnpm 캐시를 끈다
+          package-manager-cache: false
+      - run: node scripts/check-pr-commits.mjs "$BASE" "$HEAD"
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+
+  body:
+    name: 수용 기준 독립 리뷰 칸
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # 설치 없이 node만 쓰므로 packageManager를 보고 켜지는 pnpm 캐시를 끈다
+          package-manager-cache: false
+      # 본문은 이벤트 파일에서 읽는다(셸에 넣지 않는다)
+      - run: node scripts/check-pr-body.mjs

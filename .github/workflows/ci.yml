@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+concurrency:
+  group: ci-${{ github.ref }}
+  # main 푸시는 취소하지 않는다. 다음 실행은 직전 커밋부터만 보므로 취소된 변경이 검사에서 빠진다
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: 생성 파일 · lint · typecheck · test · 웹 예산
+    runs-on: ubuntu-latest
+    env:
+      # 영향 범위의 기준. PR은 base, main 푸시는 이전 커밋
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # 얕은 클론이면 turbo가 모든 패키지를 바뀐 것으로 본다
+          fetch-depth: 0
+          filter: blob:none
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - id: install
+        run: pnpm install --frozen-lockfile
+      - uses: actions/cache@v6
+        with:
+          path: .turbo/cache
+          key: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-${{ github.sha }}
+          restore-keys: turbo-${{ runner.os }}-${{ hashFiles('pnpm-lock.yaml') }}-
+
+      # 검사 단계는 앞 단계가 실패해도 모두 돌아 결과를 한 번에 보여 준다
+      - name: 생성 파일이 원본과 맞는지
+        id: gen
+        run: |
+          pnpm gen
+          git diff --exit-code
+          changed="$(git status --porcelain)"
+          if [ -n "$changed" ]; then echo "$changed"; echo "::error title=생성 파일::pnpm gen을 돌려 커밋한다"; exit 1; fi
+
+      - name: lint · typecheck · test (영향받는 패키지)
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: pnpm turbo run lint typecheck test --affected --continue
+
+      - name: 웹이 영향받는지
+        id: web
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: |
+          affected=$(pnpm -s turbo ls --affected --output=json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).packages.items.some((p) => p.name === "@nobinobi/web")))')
+          echo "affected=$affected" >> "$GITHUB_OUTPUT"
+
+      - name: 웹 앱 첫 진입 JS 예산
+        if: ${{ !cancelled() && steps.web.outputs.affected == 'true' }}
+        run: |
+          pnpm turbo run build --filter=@nobinobi/web
+          pnpm --filter @nobinobi/web size
+
+      # 캐시는 실행마다 다시 저장되므로 오래 안 쓴 항목을 지워 크기를 묶는다
+      - name: 일주일 넘은 turbo 캐시 지우기
+        if: ${{ !cancelled() }}
+        run: find .turbo/cache -type f -mtime +7 -delete 2>/dev/null || true
+
+  repo-scripts:
+    name: 저장소 스크립트 · 규칙 파일 짝
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          # 설치 없이 node만 쓰므로 packageManager를 보고 켜지는 pnpm 캐시를 끈다
+          package-manager-cache: false
+      - run: node --test scripts/*.test.mjs
+      # 훅을 건너뛴 커밋(--no-verify)도 잡는다
+      - if: ${{ !cancelled() }}
+        run: node scripts/check-agent-docs.mjs
