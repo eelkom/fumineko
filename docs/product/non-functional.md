@@ -22,7 +22,7 @@
 
 ### NFR-DATA-03  웹 기록 내구성
 - 기준: 웹은 기록을 레코드 단위로 IndexedDB에 저장한다. 두 탭에서 번갈아 기록해도 잃는 기록이 0이다. 영구 저장(`navigator.storage.persist()`)을 요청하고, 거부되면 화면이 위험과 로그인·내보내기 길을 알린다.
-- 검증: 두 탭 동시 기록 E2E, 저장소 어댑터 테스트. [검증 필요]
+- 검증: 두 탭 동시 기록 E2E(`apps/web/e2e/today.spec.ts` AC-4), 저장소 테스트(`apps/web/src/platform/storage/storage.test.ts`), 스토어 테스트(`apps/web/src/store/appStore.test.ts`). 영구 저장 거부 때의 화면 안내는 로그인 안내 작업에서 한다. [검증 필요]
 
 ## 시간 (TIME)
 
