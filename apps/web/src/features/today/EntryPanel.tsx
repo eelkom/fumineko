@@ -69,9 +69,15 @@ function EntryForm({ editing, coach, onDone }: { editing: Entry | null; coach: b
 
   function startWith(prompt: string) {
     const next = applyPrompt(note, prompt, NOTE_MAX, PROMPT_IDS.map((id) => t(`prompts.${id}`)));
+    const input = noteInput.current;
+    input?.focus();
+    if (next === note) {
+      // 값이 같으면 다시 그리지 않으니 바로 옮긴다. 표시를 남기면 나중 렌더에서 커서가 튄다
+      input?.setSelectionRange(next.length, next.length);
+      return;
+    }
     caretAt.current = next.length;
     setNote(next);
-    noteInput.current?.focus();
   }
 
   async function submit(e: FormEvent) {
