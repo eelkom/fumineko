@@ -2,6 +2,7 @@ import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } fr
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
 import { PetPlay } from "./PetPlay";
 import { sampleLinks } from "./fixtures";
@@ -26,13 +27,13 @@ describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
     const links = sampleLinks(9);
     const { container } = render(<Pet links={links} scarfColor="red" />);
     const fill = container.querySelector("[data-layer=fill]")!;
-    const rects = [...fill.querySelectorAll("[data-part=link]")];
+    const rects = [...fill.querySelectorAll(partSelector(PART.link))];
     expect(rects.map((r) => [Number(r.getAttribute("x")), Number(r.getAttribute("width"))])).toEqual(
       linkLayout(9).map(({ x, w }) => [x - FRAME.linkOverlap, w + FRAME.linkOverlap * 2]),
     );
-    const seams = [...fill.querySelectorAll("[data-part=seam]")].map((l) => Number((l as SVGElement).dataset.k));
+    const seams = [...fill.querySelectorAll(partSelector(PART.seam))].map((l) => Number((l as SVGElement).dataset.k));
     expect(seams).toEqual(seamIndices(links.map((l) => l.source)));
-    expect(fill.querySelector("[data-part=front]")!.getAttribute("transform")).toBe(`translate(${frontX(9 * FRAME.linkW)} 0)`);
+    expect(fill.querySelector(partSelector(PART.front))!.getAttribute("transform")).toBe(`translate(${frontX(9 * FRAME.linkW)} 0)`);
   });
 
   it("AC-11 마디는 한 번의 Tab으로 들어가 화살표로 옮기고 Enter로 고른다", async () => {
@@ -51,7 +52,7 @@ describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
 
 describe("마디가 늘 때", () => {
   const lastWidth = (container: HTMLElement) =>
-    [...container.querySelectorAll("[data-layer=fill] [data-part=link]")].at(-1)!.getAttribute("width");
+    [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)].at(-1)!.getAttribute("width");
 
   it("이전 길이에서 스프링으로 자라기 시작한다", () => {
     const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
@@ -79,11 +80,11 @@ describe("AC-8 동작 줄이기", () => {
 
     rerender(<PetPlay links={links} scarfColor="red" move="roll" onMoveEnd={onMoveEnd} />);
     act(() => vi.advanceTimersByTime(0));
-    const path = container.querySelector("[data-part=bend]")!.getAttribute("d") ?? "";
+    const path = container.querySelector(partSelector(PART.bend))!.getAttribute("d") ?? "";
     expect(path.startsWith("M")).toBe(true);
     const before = path;
     act(() => vi.advanceTimersByTime(REDUCED_MOVE_MS / 2));
-    expect(container.querySelector("[data-part=bend]")!.getAttribute("d")).toBe(before);
+    expect(container.querySelector(partSelector(PART.bend))!.getAttribute("d")).toBe(before);
     act(() => vi.advanceTimersByTime(REDUCED_MOVE_MS));
     expect(onMoveEnd).toHaveBeenCalledTimes(1);
   });

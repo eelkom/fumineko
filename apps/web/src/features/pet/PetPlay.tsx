@@ -3,6 +3,7 @@
 import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@nobinobi/pet-geometry";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Pet, type PetLink } from "./Pet";
+import { PART, partSelector } from "./parts";
 import styles from "./Pet.module.css";
 import { useReducedMotion } from "./useReducedMotion";
 
@@ -17,11 +18,11 @@ export interface PetPlayProps {
 
 /** 프레임 하나를 SVG에 옮겨 적는다. 계산은 모두 pet-geometry가 한다 */
 function paintFrame(svg: SVGSVGElement, f: BendFrame | null) {
-  svg.querySelectorAll<SVGPathElement>("[data-part=bend]").forEach((p) => p.setAttribute("d", f?.path ?? ""));
-  const tops = [...svg.querySelectorAll<SVGPathElement>("[data-part=bend-top]")];
+  svg.querySelectorAll<SVGPathElement>(partSelector(PART.bend)).forEach((p) => p.setAttribute("d", f?.path ?? ""));
+  const tops = [...svg.querySelectorAll<SVGPathElement>(partSelector(PART.bendTop))];
   tops.forEach((p) => p.setAttribute("d", f?.topPath ?? ""));
-  const group = svg.querySelector("[data-part=patterns]");
-  const pats = [...svg.querySelectorAll<SVGGElement>("[data-part=pattern]")];
+  const group = svg.querySelector(partSelector(PART.patterns));
+  const pats = [...svg.querySelectorAll<SVGGElement>(partSelector(PART.pattern))];
   const anchor = f?.topBeforeLink != null ? pats[f.topBeforeLink] : null;
   tops.forEach((p) => (anchor ? anchor.before(p) : group?.appendChild(p)));
   pats.forEach((g, k) => {
