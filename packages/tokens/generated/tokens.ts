@@ -22,6 +22,7 @@ export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
+export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const FontFamilyBrand = [
   "Jua",
   "Noto Sans KR",
@@ -57,3 +58,4 @@ export const MotionDurationBump = { value: 500, unit: "ms" };
 export const MotionDurationProgress = { value: 800, unit: "ms" };
 export const MotionEasingSpring = [0.3, 1.7, 0.5, 1]; // 튀어 오르는 강조
 export const MotionEasingSoftSpring = [0.3, 1.3, 0.5, 1]; // 진행 막대처럼 살짝 넘쳤다 돌아오는 움직임
+export const SizeTap = "44px"; // 누르는 곳의 최소 크기
