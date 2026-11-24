@@ -63,7 +63,7 @@ git switch -c <type>/<짧은-영문-이름> origin/main
 
 다른 세션과 클론을 함께 쓰면 워크트리에서 한다(AGENTS.md Git 규칙 2).
 
-- 기능이면 첫 커밋은 requirements.md다. 새 FR은 그 도메인 절의 **끝**에 `### FR-<도메인>-NN  <제목>`, 아직 없는 부분은 문장 끝에 `[구현 필요]`. 숫자는 `packages/domain`, 인터페이스는 `packages/contracts`를 같은 PR에서 고친다.
+- 기능이면 첫 커밋은 requirements.md다. 새 FR은 그 도메인 절의 **끝**에 `### FR-<도메인>-NN  <제목>`, 아직 없는 부분은 문장 끝에 `[구현 필요]`(일부 앱에만 있으면 남은 플랫폼을 `[구현 필요: 모바일]`처럼). 숫자는 `packages/domain`, 인터페이스는 `packages/contracts`를 같은 PR에서 고친다.
 - 커밋 제목은 `type(scope): 요약`만. 본문 끝에 `Refs: #N`, FR이 있으면 같은 문단에 `FR: FR-<도메인>-NN`.
 
 ## 6. 검토한다
