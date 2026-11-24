@@ -46,7 +46,10 @@
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
     "rare": "レア",
-    "epic": "エピック"
+    "epic": "エピック",
+    "burst": "+{length}",
+    "rareFound": "レア柄が出ました · {pattern}",
+    "epicFound": "エピック柄が出ました · {pattern}"
   },
   "mood": {
     "1": "しんどい",
@@ -62,5 +65,24 @@
     "car": "車",
     "bus": "バス",
     "whale": "クジラ"
+  },
+  "celebrate": {
+    "reached": "胴が{length}になりました",
+    "title": "{name}くらい長くなりました",
+    "next": "次は{name}({length})を目指そう",
+    "last": "もう海でいちばん長い",
+    "continue": "のばし続ける"
+  },
+  "pattern": {
+    "ribbon": "リボン",
+    "wave": "なみ",
+    "dots": "みずたま",
+    "stripe": "しま",
+    "knit": "ニット",
+    "hearts": "ハート",
+    "zigzag": "ジグザグ",
+    "galaxy": "銀河",
+    "rainbow": "にじ",
+    "gold": "ゴールド"
   }
 }

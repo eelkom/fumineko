@@ -46,7 +46,10 @@
     "giftLink": "처음 만난 날 받은 환영 선물",
     "focusLink": "집중으로 자란 마디",
     "rare": "레어",
-    "epic": "에픽"
+    "epic": "에픽",
+    "burst": "+{length}",
+    "rareFound": "레어 무늬가 나왔어요 · {pattern}",
+    "epicFound": "에픽 무늬가 나왔어요 · {pattern}"
   },
   "mood": {
     "1": "힘들어",
@@ -62,5 +65,24 @@
     "car": "자동차",
     "bus": "버스",
     "whale": "고래"
+  },
+  "celebrate": {
+    "reached": "허리가 {length}가 됐어요",
+    "title": "{name}만큼 길어졌어요",
+    "next": "다음은 {name}({length})까지 가 봐요",
+    "last": "이제 바다에서도 제일 길어요",
+    "continue": "계속 늘리기"
+  },
+  "pattern": {
+    "ribbon": "리본",
+    "wave": "물결",
+    "dots": "물방울",
+    "stripe": "줄무늬",
+    "knit": "니트",
+    "hearts": "하트",
+    "zigzag": "지그재그",
+    "galaxy": "은하수",
+    "rainbow": "무지개",
+    "gold": "황금"
   }
 }
