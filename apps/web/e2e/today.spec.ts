@@ -55,6 +55,11 @@ test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ pa
   await ready(page);
   const before = await new AxeBuilder({ page }).analyze();
   expect(before.violations).toEqual([]);
+  // 기분을 고르면 질문 칩이 나온다
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await expect(page.getByRole("group", { name: "한 줄 질문" })).toBeVisible();
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await record(page, "그럭저럭");
   await expect(page.getByRole("dialog")).toBeVisible();
   await settle(page);

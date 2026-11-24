@@ -163,3 +163,52 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 처음 온 사람에게만: 기분부터 고르라는 말풍선 */
+.coach {
+  grid-column: 1 / -1;
+  position: relative;
+  justify-self: start;
+  margin: 0 0 var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  font-size: var(--font-size-label);
+  line-height: 1.4;
+  color: var(--color-bg);
+  background: var(--color-ink);
+  animation: coach 1.6s ease-in-out infinite;
+}
+.coach::after {
+  content: "";
+  position: absolute;
+  left: var(--space-5);
+  bottom: calc(var(--space-2) * -1);
+  border: var(--space-2) solid transparent;
+  border-bottom: 0;
+  border-top-color: var(--color-ink);
+}
+
+/* 기분을 고른 뒤의 한 줄 질문 */
+.prompts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: calc(var(--space-2) * -1);
+}
+.prompt,
+.promptMore {
+  min-height: var(--size-tap);
+  padding: 0 var(--space-3);
+  border: var(--hairline-width) solid var(--color-line);
+  background: none;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.promptMore {
+  min-width: var(--size-tap);
+  border-style: dashed;
+}
+
+@keyframes coach {
+  50% { transform: translateY(calc(var(--space-1) * -1)); }
+}
