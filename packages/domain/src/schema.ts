@@ -1,4 +1,4 @@
-import { z } from "zod";
+import * as z from "zod/mini";
 import { EPIC_PATTERNS, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
 
 export const localDateSchema = z.iso.date();
@@ -9,17 +9,17 @@ export const recordMetaSchema = z.object({
   id: z.uuid(),
   createdAt: timestamp,
   updatedAt: timestamp,
-  deletedAt: timestamp.optional(),
+  deletedAt: z.optional(timestamp),
 });
 export type RecordMeta = z.infer<typeof recordMetaSchema>;
 
 export const moodSchema = z.union(MOODS.map((m) => z.literal(m)));
 
-export const entrySchema = recordMetaSchema.extend({
+export const entrySchema = z.extend(recordMetaSchema, {
   localDate: localDateSchema,
   mood: moodSchema,
-  note: z.string().max(NOTE_MAX).optional(),
-  isSample: z.boolean().optional(),
+  note: z.optional(z.string().check(z.maxLength(NOTE_MAX))),
+  isSample: z.optional(z.boolean()),
 });
 export type Entry = z.infer<typeof entrySchema>;
 
@@ -33,23 +33,23 @@ export type PatternId = z.infer<typeof patternIdSchema>;
 export const raritySchema = z.enum(["common", "rare", "epic"]);
 export type Rarity = z.infer<typeof raritySchema>;
 
-export const segmentSchema = recordMetaSchema.extend({
+export const segmentSchema = z.extend(recordMetaSchema, {
   source: z.enum(["gift", "daily_entry", "focus_timer"]),
   patternId: patternIdSchema,
   rarity: raritySchema,
   earnedLocalDate: localDateSchema,
   /** 마디를 만든 기록이나 타이머의 id */
-  refId: z.uuid().optional(),
-  isSample: z.boolean().optional(),
+  refId: z.optional(z.uuid()),
+  isSample: z.optional(z.boolean()),
 });
 export type Segment = z.infer<typeof segmentSchema>;
 export type SegmentSource = Segment["source"];
 
-export const timerSessionSchema = recordMetaSchema.extend({
-  plannedSec: z.number().int().positive(),
+export const timerSessionSchema = z.extend(recordMetaSchema, {
+  plannedSec: z.number().check(z.int(), z.positive()),
   startedAt: timestamp,
-  endedAt: timestamp.optional(),
-  endedLocalDate: localDateSchema.optional(),
+  endedAt: z.optional(timestamp),
+  endedLocalDate: z.optional(localDateSchema),
   status: z.enum(["running", "completed", "abandoned"]),
 });
 export type TimerSession = z.infer<typeof timerSessionSchema>;
