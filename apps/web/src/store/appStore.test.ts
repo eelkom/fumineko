@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { GIFT_SEGMENT_IDS, type DomainDeps } from "@nobinobi/domain";
+import { GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@nobinobi/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "./appStore";
@@ -130,5 +130,24 @@ describe("앱 스토어", () => {
     await store.getState().init();
     expect(subscribe).toHaveBeenCalledTimes(1);
     store.getState().dispose();
+  });
+
+  it("찾지 못한 기록을 고치면 not_found를 돌려주고 상태와 저장소를 바꾸지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    expect(await store.getState().editEntry("00000000-0000-4000-8000-00000000ffff", { mood: 5 })).toEqual({ ok: false, reason: "not_found" });
+    expect(await repo.entries.getAll()).toEqual([]);
+  });
+
+  it("다른 탭이 지운 기록은 고치지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const added = await store.getState().addEntry({ mood: 2 });
+    if (!added.ok) throw new Error("not added");
+    await repo.write({ entries: [softDelete(added.entry, new Date(2026, 10, 24, 22))] });
+    await store.getState().reload();
+    expect(await store.getState().editEntry(added.entry.id, { mood: 5 })).toEqual({ ok: false, reason: "not_found" });
   });
 });

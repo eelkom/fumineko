@@ -86,8 +86,13 @@ function EntryForm({ editing, coach, onDone }: { editing: Entry | null; coach: b
     setPending(true);
     setFailed(false);
     try {
-      if (editing) await editEntry(editing.id, { mood, note });
-      else await addEntry({ mood, note });
+      const result = editing ? await editEntry(editing.id, { mood, note }) : await addEntry({ mood, note });
+      // 고칠 기록이 없으면 저장하지 못한 것과 같다: 입력을 그대로 두고 알린다
+      if (!result.ok && result.reason === "not_found") {
+        setFailed(true);
+        return;
+      }
+      // already_today: 다른 탭이 먼저 기록했다. 스토어가 그 기록을 합쳐 완료 카드가 보이므로 폼을 닫기만 한다
       onDone();
     } catch (error) {
       // 저장하지 못하면 고른 기분과 한 줄을 그대로 두고 다시 누르게 한다
