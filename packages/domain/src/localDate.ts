@@ -34,6 +34,12 @@ export function addMonths(d: LocalDate, n: number): LocalDate {
   return fromUtc(Date.UTC(y, m - 1 + n, Math.min(day, lastDay)));
 }
 
+/** 화면에 날짜를 쓸 때만 쓴다. 그 날짜의 기기 시간대 정오(자정 근처 서머타임 경계를 피한다) */
+export function localDateToDate(d: LocalDate): Date {
+  const [y, m, day] = parts(d);
+  return new Date(y, m - 1, day, 12);
+}
+
 /** 월요일 0 ~ 일요일 6 */
 export function weekdayMon0(d: LocalDate): number {
   const [y, m, day] = parts(d);

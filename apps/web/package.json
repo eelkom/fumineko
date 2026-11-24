@@ -11,7 +11,8 @@
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run",
     "storybook": "storybook dev -p 6006",
-    "build-storybook": "storybook build -o storybook-static"
+    "build-storybook": "storybook build -o storybook-static",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "@nobinobi/domain": "workspace:^",
@@ -26,7 +27,9 @@
     "zustand": "^5.1.0"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.0",
     "@nobinobi/config": "workspace:^",
+    "@playwright/test": "^1.65.1",
     "@storybook/addon-a11y": "^10.6.8",
     "@storybook/nextjs-vite": "^10.6.8",
     "@testing-library/react": "^16.3.3",

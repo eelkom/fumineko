@@ -9,7 +9,7 @@
   --color-line: #e8eaed; /** 헤어라인 */
   --color-ink: #191f28;
   --color-ink-2: #4e5968;
-  --color-ink-3: #8b95a1;
+  --color-ink-3: #69717a; /** 흰 바탕과 fill 위에서 대비 4.5:1 이상 */
   --color-mood-1: #a3abb8; /** 힘들어 */
   --color-mood-2: #9cc3dc; /** 별로야 */
   --color-mood-3: #9acfae; /** 그럭저럭 */
@@ -21,6 +21,7 @@
   --color-canvas-d: #94b89a;
   --color-ground: #eceef1;
   --color-shadow: rgba(25, 31, 40, 0.08);
+  --color-paper: #fbfaf7; /** 캐릭터 무대를 감싼 인화지 */
   --font-family-brand: Jua, 'Noto Sans KR', system-ui, sans-serif;
   --font-family-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-size-caption: 12px;
@@ -37,6 +38,7 @@
   --space-8: 32px;
   --space-12: 48px;
   --space-column: 420px; /** 한 단 화면의 최대 폭 */
+  --size-tap: 44px; /** 누르는 곳의 최소 크기 */
   --radius-control: 10px;
   --radius-pill: 99px;
   --hairline-width: 1px;

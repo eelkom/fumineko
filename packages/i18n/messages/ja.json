@@ -5,7 +5,9 @@
   },
   "app": {
     "loading": "記録を読み込んでいます",
-    "placeholder": "ここに今日の画面が入ります。"
+    "failed": "記録を開けませんでした。再読み込みしてください。この端末の記録は消していません。",
+    "browserOnly": "記録はこのブラウザにだけ保存されます。サイトデータを消すと一緒に消えます。",
+    "updateReady": "新しいバージョンがあります。再読み込みすると続けられます。"
   },
   "error": {
     "title": "問題が発生しました",
@@ -18,5 +20,47 @@
   },
   "home": {
     "start": "ウェブではじめる"
+  },
+  "today": {
+    "week": "最近の7日",
+    "length": "胴 {length}",
+    "streak": "{days}日連続",
+    "goal": "{name}まであと{remaining}",
+    "allGoals": "すべての目標を達成しました",
+    "formTitle": "今日のカラー",
+    "editTitle": "今日の記録を直す",
+    "moodGroup": "今日の気分",
+    "notePlaceholder": "ひとこと残す(なくても大丈夫)",
+    "noteLabel": "ひとこと",
+    "grow": "胴をのばす +{length}",
+    "save": "直した記録を保存",
+    "cancelEdit": "直さずに戻る",
+    "saving": "保存しています",
+    "saveFailed": "保存できませんでした。記録はそのままです。もう一度押してください。",
+    "doneTitle": "今日の記録 · {mood}",
+    "noNote": "ひとことなしで気分だけ残しました",
+    "edit": "直す",
+    "grew": "胴が{length}のびました",
+    "linkLabel": "{total}節のうち{index}番目",
+    "stage": "ここまでのびた胴",
+    "giftLink": "出会った日にもらったウェルカムギフト",
+    "focusLink": "集中でのびた節",
+    "rare": "レア",
+    "epic": "エピック"
+  },
+  "mood": {
+    "1": "しんどい",
+    "2": "いまいち",
+    "3": "まあまあ",
+    "4": "いいね",
+    "5": "さいこう"
+  },
+  "milestone": {
+    "sausage": "ソーセージ",
+    "baguette": "バゲット",
+    "sofa": "ソファ",
+    "car": "車",
+    "bus": "バス",
+    "whale": "クジラ"
   }
 }

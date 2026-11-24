@@ -5,7 +5,9 @@
   },
   "app": {
     "loading": "기록을 불러오고 있어요",
-    "placeholder": "여기에 오늘 화면이 들어와요."
+    "failed": "기록을 열지 못했어요. 새로고침해 주세요. 이 기기에 저장된 기록은 지우지 않았어요.",
+    "browserOnly": "기록은 이 브라우저에만 저장돼요. 사이트 데이터를 지우면 함께 지워져요.",
+    "updateReady": "새 버전이 준비됐어요. 새로고침하면 이어서 쓸 수 있어요."
   },
   "error": {
     "title": "잠깐 문제가 생겼어요",
@@ -18,5 +20,47 @@
   },
   "home": {
     "start": "웹에서 시작하기"
+  },
+  "today": {
+    "week": "최근 7일",
+    "length": "허리 {length}",
+    "streak": "연속 {days}일",
+    "goal": "{name}까지 {remaining} 남았어요",
+    "allGoals": "모든 목표를 이뤘어요",
+    "formTitle": "오늘의 컬러",
+    "editTitle": "오늘 기록 고치기",
+    "moodGroup": "오늘 기분",
+    "notePlaceholder": "한 줄 남기기 (안 써도 돼요)",
+    "noteLabel": "한 줄 기록",
+    "grow": "허리 늘리기 +{length}",
+    "save": "고친 기록 저장",
+    "cancelEdit": "고치지 않고 돌아가기",
+    "saving": "저장하고 있어요",
+    "saveFailed": "저장하지 못했어요. 지금 기록은 그대로예요. 다시 눌러 주세요.",
+    "doneTitle": "오늘의 기록 · {mood}",
+    "noNote": "한 줄 없이 기분만 남겼어요",
+    "edit": "고치기",
+    "grew": "허리가 {length} 자랐어요",
+    "linkLabel": "{index}번째 마디, 전체 {total}개",
+    "stage": "지금까지 자란 허리",
+    "giftLink": "처음 만난 날 받은 환영 선물",
+    "focusLink": "집중으로 자란 마디",
+    "rare": "레어",
+    "epic": "에픽"
+  },
+  "mood": {
+    "1": "힘들어",
+    "2": "별로야",
+    "3": "그럭저럭",
+    "4": "좋아",
+    "5": "최고야"
+  },
+  "milestone": {
+    "sausage": "소시지",
+    "baguette": "바게트",
+    "sofa": "소파",
+    "car": "자동차",
+    "bus": "버스",
+    "whale": "고래"
   }
 }

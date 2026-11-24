@@ -8,7 +8,7 @@ export const ColorFill2 = "#ebedf0";
 export const ColorLine = "#e8eaed"; // 헤어라인
 export const ColorInk = "#191f28";
 export const ColorInk2 = "#4e5968";
-export const ColorInk3 = "#8b95a1";
+export const ColorInk3 = "#69717a"; // 흰 바탕과 fill 위에서 대비 4.5:1 이상
 export const ColorPrimary = "#191f28";
 export const ColorPrimaryInk = "#ffffff";
 export const ColorMood1 = "#a3abb8"; // 힘들어
@@ -22,6 +22,7 @@ export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
+export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const FontFamilyBrand = [
   "Jua",
   "Noto Sans KR",
@@ -49,6 +50,7 @@ export const Space6 = "24px";
 export const Space8 = "32px";
 export const Space12 = "48px";
 export const SpaceColumn = "420px"; // 한 단 화면의 최대 폭
+export const SizeTap = "44px"; // 누르는 곳의 최소 크기
 export const RadiusControl = "10px";
 export const RadiusPill = "99px";
 export const HairlineWidth = "1px";
