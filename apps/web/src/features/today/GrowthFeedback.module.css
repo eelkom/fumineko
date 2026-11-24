@@ -1,0 +1,74 @@
+.toast,
+.toastEpic {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom, 0px));
+  z-index: 2;
+  max-width: calc(100% - var(--space-8));
+  margin: 0;
+  padding: var(--space-3) var(--space-4);
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  text-align: center;
+  color: var(--color-bg);
+  background: var(--color-ink);
+  pointer-events: none;
+  animation: toast 3s ease forwards;
+}
+.toastEpic {
+  color: var(--color-epic-ink);
+  background: var(--color-epic);
+}
+
+.dialog {
+  width: min(320px, calc(100% - var(--space-8)));
+  padding: var(--space-8) var(--space-6) var(--space-5);
+  border: 0;
+  text-align: center;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  animation: rise var(--motion-duration-bump) var(--motion-easing-spring);
+}
+.dialog::backdrop {
+  background: rgb(25 31 40 / 0.45);
+}
+.dialog p {
+  margin: 0;
+  color: var(--color-ink-2);
+}
+.dialog h2 {
+  margin: var(--space-2) 0 var(--space-1);
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  text-wrap: balance;
+}
+.primary {
+  width: 100%;
+  margin-top: var(--space-4);
+  min-height: var(--size-tap);
+  border: 0;
+  padding: var(--space-4);
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  cursor: pointer;
+}
+
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@keyframes toast {
+  0% { opacity: 0; transform: translate(-50%, var(--space-6)); }
+  10%, 85% { opacity: 1; transform: translate(-50%, 0); }
+  100% { opacity: 0; transform: translate(-50%, 0); }
+}
+@keyframes rise {
+  from { transform: scale(0.6); opacity: 0; }
+}

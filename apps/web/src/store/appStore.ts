@@ -28,6 +28,8 @@ export interface AppState {
   segments: Segment[];
   timers: TimerSession[];
   durability: Durability;
+  /** 이 탭에서 마지막으로 기록해 생긴 마디. 다른 탭의 기록과 구별해 축하를 한 번만 한다(저장하지 않는다) */
+  lastAddedSegmentId: string | null;
   /** 한 번만 실제로 읽는다. 여러 번 불러도 같은 약속을 돌려준다 */
   init(): Promise<void>;
   /** 다른 탭 구독을 끊는다 */
@@ -83,6 +85,7 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
       segments: [],
       timers: [],
       durability: "unknown",
+      lastAddedSegmentId: null,
 
       init() {
         started ??= start();
@@ -116,7 +119,7 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
           const entry = createEntry(deps, input);
           const segment = createSegment(deps, { source: "daily_entry", refId: entry.id, mood: input.mood });
           await repo.write({ entries: [entry], segments: [segment] });
-          set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today }));
+          set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today, lastAddedSegmentId: segment.id }));
           return { ok: true, entry, segment };
         });
       },

@@ -2,6 +2,9 @@ import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
 
 const ready = (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+/** 나타나는 애니메이션 도중에는 색이 섞여 보이므로, 접근성 검사 전에 끝나기를 기다린다(무한 반복 동작은 빼고) */
+const settle = (page: Page) =>
+  page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
 const record = async (page: Page, mood: string) => {
   await page.getByRole("radio", { name: mood }).check();
   await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
@@ -53,6 +56,20 @@ test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ pa
   const before = await new AxeBuilder({ page }).analyze();
   expect(before.violations).toEqual([]);
   await record(page, "그럭저럭");
+  await expect(page.getByRole("dialog")).toBeVisible();
+  await settle(page);
   const after = await new AxeBuilder({ page }).analyze();
   expect(after.violations).toEqual([]);
+});
+
+test("첫 목표를 넘으면 축하 창이 열리고, 닫으면 오늘 화면으로 돌아온다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  const dialog = page.getByRole("dialog", { name: "소시지만큼 길어졌어요" });
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole("button", { name: "계속 늘리기" })).toBeFocused();
+  await page.keyboard.press("Escape");
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole("button", { name: "고치기" })).toBeVisible();
 });

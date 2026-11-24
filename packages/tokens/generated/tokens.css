@@ -22,6 +22,8 @@
   --color-ground: #eceef1;
   --color-shadow: rgba(25, 31, 40, 0.08);
   --color-paper: #fbfaf7; /** 캐릭터 무대를 감싼 인화지 */
+  --color-epic: #2e3a6e; /** 에픽 무늬 알림 바탕 */
+  --color-epic-ink: #ffe58a; /** 에픽 무늬 알림 글자 */
   --font-family-brand: Jua, 'Noto Sans KR', system-ui, sans-serif;
   --font-family-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-size-caption: 12px;

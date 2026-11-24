@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
+import { GrowthFeedback } from "./GrowthFeedback";
 import { useGrowthEvent } from "./growthEvent";
 import { GrowthLine } from "./GrowthLine";
 import { PetStage } from "./PetStage";
@@ -21,6 +22,7 @@ export function TodayScreen() {
       <GrowthLine />
       <EntryPanel />
       <p className={styles.storageNote}>{t("browserOnly")}</p>
+      <GrowthFeedback growth={growth} />
     </div>
   );
 }
