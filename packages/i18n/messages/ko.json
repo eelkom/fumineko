@@ -97,5 +97,11 @@
     "rest": "쉬었던 순간",
     "toTomorrow": "내일의 나에게",
     "heard": "오늘 들은 말"
+  },
+  "recall": {
+    "year": "1년 전 오늘",
+    "month": "한 달 전 오늘",
+    "week": "일주일 전 오늘",
+    "label": "{when} · {mood}"
   }
 }
