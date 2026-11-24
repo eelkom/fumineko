@@ -1,9 +1,8 @@
 "use client";
 
-import { localDateToDate } from "@nobinobi/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import type { LocalDate } from "@nobinobi/domain";
+import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { lastSevenDays, moodColor } from "./selectors";
 import styles from "./Today.module.css";
@@ -24,14 +23,15 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
         {days.map(({ date, mood }) => {
           const d = localDateToDate(date);
           const label = [format.dateTime(d, { month: "long", day: "numeric", weekday: "short" }), mood ? t(`mood.${mood}`) : null].filter(Boolean).join(", ");
+          const weekday = format.dateTime(d, { weekday: "narrow" });
           return (
             <li key={date} className={date === today ? styles.dayToday : styles.day} aria-current={date === today ? "date" : undefined}>
               {mood ? (
                 <button type="button" className={styles.dayButton} onClick={() => onFocusDate(date)}>
-                  <DayFace label={label} weekday={format.dateTime(d, { weekday: "narrow" })} day={d.getDate()} color={moodColor(mood)} />
+                  <DayFace label={label} weekday={weekday} day={d.getDate()} color={moodColor(mood)} />
                 </button>
               ) : (
-                <DayFace label={label} weekday={format.dateTime(d, { weekday: "narrow" })} day={d.getDate()} />
+                <DayFace label={label} weekday={weekday} day={d.getDate()} />
               )}
             </li>
           );

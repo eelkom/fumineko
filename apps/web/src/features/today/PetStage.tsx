@@ -1,16 +1,16 @@
 "use client";
 
-import { localDateToDate } from "@nobinobi/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
 import { FRAME } from "@nobinobi/pet-geometry";
-import type { LocalDate } from "@nobinobi/domain";
+import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkDetail, moodColor, petLinks, scarfColor, segmentOnDate } from "./selectors";
+import { useSelectedSegment } from "./useSelectedSegment";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
@@ -25,7 +25,7 @@ export interface DateFocus {
   seq: number;
 }
 
-export function PetStage({ growth, focus }: { growth: GrowthEvent | null; focus: DateFocus | null }) {
+export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; focus: DateFocus | null; ref?: Ref<HTMLElement> }) {
   const t = useTranslations();
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
@@ -35,21 +35,8 @@ export function PetStage({ growth, focus }: { growth: GrowthEvent | null; focus:
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
-  // 마지막으로 바뀐 것이 자람인지 날짜 요청인지 렌더 중에 기억한다(React 권장: props가 바뀔 때 state 맞추기)
-  const [latest, setLatest] = useState<{ growthSeq: number; focusSeq: number; source: "growth" | "focus" | null }>({ growthSeq, focusSeq, source: null });
-  if (latest.growthSeq !== growthSeq || latest.focusSeq !== focusSeq) {
-    setLatest({ growthSeq, focusSeq, source: latest.focusSeq !== focusSeq ? "focus" : "growth" });
-  }
-  // 사용자가 고른 마디는 그때의 사건 번호와 함께 둔다. 그 뒤 새 마디가 자라거나 날짜로 가면 그쪽이 골라진다
-  const [picked, setPicked] = useState<{ id: string; growthSeq: number; focusSeq: number } | null>(null);
-  const selectedId =
-    picked && picked.growthSeq === growthSeq && picked.focusSeq === focusSeq
-      ? picked.id
-      : latest.source === "focus"
-        ? focusId
-        : (growth?.segment.id ?? null);
+  const { selectedId, pick } = useSelectedSegment(growth, focusSeq, focusId);
   const reduced = useReducedMotion();
-  const section = useRef<HTMLElement>(null);
   const [calmSeq, setCalmSeq] = useState(0);
   const happy = growthSeq !== calmSeq;
   const scroller = useRef<HTMLDivElement>(null);
@@ -66,25 +53,23 @@ export function PetStage({ growth, focus }: { growth: GrowthEvent | null; focus:
     return () => clearTimeout(timer);
   }, [growthSeq]);
 
-  // 날짜로 가면 그날 마디를 무대 가운데로, 무대를 화면 가운데로 데려온다
-  useEffect(() => {
-    if (!focusSeq || !focusId) return;
+  // 날짜로 가면 그날 마디를 무대 가운데로 데려온다. 페이지 스크롤은 요청한 쪽(TodayScreen)이 한다.
+  // 요청이 올 때만 움직이고, 그때의 마디 목록·동작 줄이기 설정을 읽는다
+  const centerFocused = useEffectEvent(() => {
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
-    const behavior = reduced ? "auto" : "smooth";
-    if (el && index >= 0) {
-      const x = FRAME.rearW + (index + 0.5) * FRAME.linkW;
-      el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior });
-    }
-    section.current?.scrollIntoView({ block: "center", behavior });
-    // 요청이 올 때만 움직인다. 마디 목록이 바뀌어도 다시 움직이지 않는다
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    if (!el || index < 0) return;
+    const x = FRAME.rearW + (index + 0.5) * FRAME.linkW;
+    el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
+  });
+  useEffect(() => {
+    if (focusSeq) centerFocused();
   }, [focusSeq]);
 
   const selected = segments.find((s) => s.id === selectedId);
 
   return (
-    <section ref={section} className={styles.stageWrap} aria-label={t("today.stage")}>
+    <section ref={ref} className={styles.stageWrap} aria-label={t("today.stage")}>
       <div className={styles.print}>
         {growth && (
           <span key={growth.seq} className={styles.burst} aria-hidden="true">
@@ -97,7 +82,7 @@ export function PetStage({ growth, focus }: { growth: GrowthEvent | null; focus:
             scarfColor={scarf}
             mood={happy ? "happy" : null}
             selectedId={selectedId}
-            onSelect={(id) => setPicked({ id, growthSeq, focusSeq })}
+            onSelect={pick}
             linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
           />
         </div>
