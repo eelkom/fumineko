@@ -95,7 +95,7 @@ function starPath(cx: number, cy: number, r: number) {
   return `${d}Z`;
 }
 
-function Motif({ patternId, ink }: { patternId: PatternId; ink: string }) {
+export function Motif({ patternId, ink }: { patternId: PatternId; ink: string }) {
   const cy = Y + 13;
   const line = { stroke: ink, strokeWidth: 1.8, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const };
   switch (patternId) {

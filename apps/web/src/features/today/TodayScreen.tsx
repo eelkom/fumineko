@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { EntryPanel } from "./EntryPanel";
 import { GrowthLine } from "./GrowthLine";
 import { PetStage } from "./PetStage";
 import { TodayHeader } from "./TodayHeader";
@@ -14,6 +15,7 @@ export function TodayScreen() {
       <TodayHeader />
       <PetStage />
       <GrowthLine />
+      <EntryPanel />
       <p className={styles.storageNote}>{t("browserOnly")}</p>
     </div>
   );
