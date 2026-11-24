@@ -49,7 +49,10 @@
     "epic": "에픽",
     "burst": "+{length}",
     "rareFound": "레어 무늬가 나왔어요 · {pattern}",
-    "epicFound": "에픽 무늬가 나왔어요 · {pattern}"
+    "epicFound": "에픽 무늬가 나왔어요 · {pattern}",
+    "coach": "오늘 기분에 맞는 색을 하나 골라 보세요",
+    "promptGroup": "한 줄 질문",
+    "morePrompts": "다른 질문 보기"
   },
   "mood": {
     "1": "힘들어",
@@ -84,5 +87,15 @@
     "galaxy": "은하수",
     "rainbow": "무지개",
     "gold": "황금"
+  },
+  "prompts": {
+    "laughed": "오늘 웃었던 일",
+    "thankful": "고마웠던 사람",
+    "bestFood": "오늘 먹은 것 중 최고",
+    "sky": "오늘 본 하늘",
+    "smallWin": "작게 해낸 일",
+    "rest": "쉬었던 순간",
+    "toTomorrow": "내일의 나에게",
+    "heard": "오늘 들은 말"
   }
 }

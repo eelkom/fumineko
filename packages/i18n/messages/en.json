@@ -49,7 +49,10 @@
     "epic": "Epic",
     "burst": "+{length}",
     "rareFound": "A rare pattern · {pattern}",
-    "epicFound": "An epic pattern · {pattern}"
+    "epicFound": "An epic pattern · {pattern}",
+    "coach": "Pick the color that matches today's mood",
+    "promptGroup": "Line prompts",
+    "morePrompts": "Show other prompts"
   },
   "mood": {
     "1": "Rough",
@@ -84,5 +87,15 @@
     "galaxy": "Galaxy",
     "rainbow": "Rainbow",
     "gold": "Gold"
+  },
+  "prompts": {
+    "laughed": "Something that made me laugh",
+    "thankful": "Someone I was thankful for",
+    "bestFood": "Best thing I ate",
+    "sky": "The sky today",
+    "smallWin": "A small win",
+    "rest": "A moment of rest",
+    "toTomorrow": "To tomorrow me",
+    "heard": "Something I heard"
   }
 }

@@ -1,12 +1,14 @@
 "use client";
 
-import { MOODS, NOTE_MAX, SEGMENT_CM, type Entry, type Mood } from "@nobinobi/domain";
+import { isActive, MOODS, NOTE_MAX, SEGMENT_CM, type Entry, type Mood } from "@nobinobi/domain";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo, useState, type FormEvent } from "react";
+import { useId, useMemo, useRef, useState, type FormEvent } from "react";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import { MoodTile } from "./MoodTile";
+import { NotePrompts } from "./NotePrompts";
+import { applyPrompt, PROMPT_IDS } from "./prompts";
 import { entryOn } from "./selectors";
 import styles from "./EntryPanel.module.css";
 
@@ -18,10 +20,12 @@ export function EntryPanel() {
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const todays = useMemo(() => entryOn(entries, today), [entries, today]);
+  // 기록이 하나도 없으면 처음 온 사람이다. 따로 저장하지 않고 기록에서 파생한다
+  const firstTime = useMemo(() => !entries.some((e) => isActive(e) && !e.isSample), [entries]);
   const [editing, setEditing] = useState(false);
 
   if (todays && !editing) return <DoneCard entry={todays} onEdit={() => setEditing(true)} />;
-  return <EntryForm key={editing ? "edit" : "new"} editing={editing && todays ? todays : null} onDone={() => setEditing(false)} />;
+  return <EntryForm key={editing ? "edit" : "new"} editing={editing && todays ? todays : null} coach={firstTime} onDone={() => setEditing(false)} />;
 }
 
 function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
@@ -41,7 +45,7 @@ function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
   );
 }
 
-function EntryForm({ editing, onDone }: { editing: Entry | null; onDone: () => void }) {
+function EntryForm({ editing, coach, onDone }: { editing: Entry | null; coach: boolean; onDone: () => void }) {
   const t = useTranslations();
   const locale = useLocale();
   const addEntry = useAppStore((s) => s.addEntry);
@@ -51,6 +55,19 @@ function EntryForm({ editing, onDone }: { editing: Entry | null; onDone: () => v
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const noteId = useId();
+  const coachId = useId();
+  const noteInput = useRef<HTMLInputElement>(null);
+  const showCoach = coach && !editing && mood === null;
+
+  function startWith(prompt: string) {
+    const next = applyPrompt(note, prompt, NOTE_MAX, PROMPT_IDS.map((id) => t(`prompts.${id}`)));
+    setNote(next);
+    const input = noteInput.current;
+    if (!input) return;
+    input.focus();
+    // 값이 바뀐 뒤 커서를 끝으로 옮긴다
+    requestAnimationFrame(() => input.setSelectionRange(next.length, next.length));
+  }
 
   async function submit(e: FormEvent) {
     e.preventDefault();
@@ -72,10 +89,15 @@ function EntryForm({ editing, onDone }: { editing: Entry | null; onDone: () => v
 
   return (
     <form className={styles.form} onSubmit={submit}>
-      <fieldset className={styles.moods} data-picked={mood !== null}>
+      <fieldset className={styles.moods} data-picked={mood !== null} aria-describedby={showCoach ? coachId : undefined}>
         <legend>
           <h2>{editing ? t("today.editTitle") : t("today.formTitle")}</h2>
         </legend>
+        {showCoach && (
+          <p id={coachId} className={styles.coach}>
+            {t("today.coach")}
+          </p>
+        )}
         {MOODS.map((m) => (
           <label key={m} className={styles.mood}>
             <input type="radio" name="mood" value={m} checked={mood === m} onChange={() => setMood(m)} />
@@ -89,6 +111,7 @@ function EntryForm({ editing, onDone }: { editing: Entry | null; onDone: () => v
           {t("today.noteLabel")}
         </label>
         <input
+          ref={noteInput}
           id={noteId}
           className={styles.note}
           value={note}
@@ -101,6 +124,7 @@ function EntryForm({ editing, onDone }: { editing: Entry | null; onDone: () => v
           {note.length}/{NOTE_MAX}
         </span>
       </div>
+      {mood !== null && <NotePrompts onPick={startWith} />}
       <button type="submit" className={styles.primary} disabled={!mood || pending}>
         {pending ? t("today.saving") : editing ? t("today.save") : t("today.grow", { length: formatLength(SEGMENT_CM, locale) })}
       </button>
