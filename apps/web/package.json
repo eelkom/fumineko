@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "size": "node scripts/check-bundle-size.mjs",
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc -p tsconfig.json",

@@ -9,6 +9,7 @@ pnpm --filter @nobinobi/web dev     # http://localhost:3000 → /ko
 pnpm --filter @nobinobi/web lint
 pnpm --filter @nobinobi/web storybook   # http://localhost:6006 컴포넌트 카탈로그
 pnpm --filter @nobinobi/web e2e         # 빌드를 띄워 Playwright·axe. 처음엔 npx playwright install chromium
+pnpm --filter @nobinobi/web size        # 빌드 뒤 웹 앱 첫 진입 JS를 예산과 비교
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
 

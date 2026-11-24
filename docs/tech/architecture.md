@@ -102,6 +102,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
 | GitHub Actions CI | `turbo run lint typecheck test --affected`. 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 앱 생성 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
+| 웹 번들 크기 검사 | `pnpm --filter @nobinobi/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. 아직 CI에서는 돌지 않는다 | 있음 |
 | 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code` | 첫 생성 파일 |
 | 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
 | EAS Update | runtimeVersion은 `appVersion` 정책(Expo 권장, fingerprint 정책은 실험 단계). 채널은 `preview`·`production` | 모바일 첫 빌드 |

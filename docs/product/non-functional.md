@@ -48,7 +48,7 @@
 
 ### NFR-PERF-03  웹 앱 예산
 - 기준: 웹 앱 첫 진입의 JavaScript는 gzip 200KB 이하. 실사용 75퍼센타일에서 LCP 2.5초 이하, INP 200ms 이하. 마디 200개 닥스의 걷기·물결·앞구르기가 중급 모바일 브라우저에서 프레임 끊김 없이 돈다(목표 60fps).
-- 검증: 빌드 크기 검사, Vercel Speed Insights 또는 web-vitals 수집, 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
+- 검증: JS 크기는 `pnpm --filter @nobinobi/web build` 뒤 `pnpm --filter @nobinobi/web size`가 웹 앱 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 Vercel Speed Insights 또는 web-vitals 수집, 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
 
 ## 안정성 (RELIABILITY)
 
