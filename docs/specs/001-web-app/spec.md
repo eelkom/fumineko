@@ -54,7 +54,7 @@
 
 각 PR은 `Refs #30`으로 걸고 마지막 PR에서 이슈를 닫는다.
 
-- [ ] 이 스펙, ADR 0006, FR-BACKUP-02, NFR-DATA-03·PERF-03
+- [x] 이 스펙, ADR 0006, FR-BACKUP-02, NFR-DATA-03·PERF-03
 - [x] `packages/domain`(동기화 대비 모델, 저장소 인터페이스), Turborepo, 공용 설정, `data-model.md`
 - [x] `apps/web` 뼈대: 토큰, i18n, 린트, 에러 화면, 오류 보고 입구(PostHog·Sentry는 웹 앱 공개 때), PWA manifest, 에이전트 스킬, FF 플러그인(보류 이슈 #15 닫음)
 - [x] `packages/pet-geometry`, 캐릭터 컴포넌트, Storybook

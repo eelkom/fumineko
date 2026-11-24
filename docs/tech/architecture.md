@@ -88,7 +88,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | --- | --- | --- |
 | 도메인 단위·속성 | Vitest, fast-check | `packages/domain`, `packages/pet-geometry`, `packages/contracts` |
 | 웹 스토어·통합 | Vitest, Testing Library, user-event | 스토어 액션, 기록·타이머·놀이 같은 화면 흐름 |
-| 웹 컴포넌트 카탈로그 | Storybook(Vitest 애드온, a11y 애드온) | 캐릭터 컴포넌트부터. 시각 회귀는 화면이 안정된 뒤 |
+| 웹 컴포넌트 카탈로그 | Storybook(a11y 애드온) | 캐릭터 컴포넌트부터. 시각 회귀는 화면이 안정된 뒤 |
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
 | 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
 | 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름, 두 탭 동시 기록 |
@@ -120,7 +120,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
 
 도입하지 않는 것: merge queue(혼자 개발이라 불필요), llms.txt(코딩 에이전트에는 `AGENTS.md`가 표준).
-TypeScript 7(네이티브 컴파일러)은 Expo 기본 템플릿이 TypeScript 6을 쓰는 동안 `packages/domain` 타입검사에만 시험한다.
+TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@nobinobi/config`)도 TypeScript 6에 묶는다.
 
 ## CI와 릴리즈
 
