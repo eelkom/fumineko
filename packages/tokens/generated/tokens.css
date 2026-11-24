@@ -9,7 +9,7 @@
   --color-line: #e8eaed; /** 헤어라인 */
   --color-ink: #191f28;
   --color-ink-2: #4e5968;
-  --color-ink-3: #8b95a1;
+  --color-ink-3: #69717a; /** 흰 바탕과 fill 위에서 대비 4.5:1 이상 */
   --color-mood-1: #a3abb8; /** 힘들어 */
   --color-mood-2: #9cc3dc; /** 별로야 */
   --color-mood-3: #9acfae; /** 그럭저럭 */
@@ -38,6 +38,7 @@
   --space-8: 32px;
   --space-12: 48px;
   --space-column: 420px; /** 한 단 화면의 최대 폭 */
+  --size-tap: 44px; /** 누르는 곳의 최소 크기 */
   --radius-control: 10px;
   --radius-pill: 99px;
   --hairline-width: 1px;
@@ -46,7 +47,6 @@
   --motion-duration-progress: 0.8s;
   --motion-easing-spring: cubic-bezier(0.3, 1.7, 0.5, 1); /** 튀어 오르는 강조 */
   --motion-easing-soft-spring: cubic-bezier(0.3, 1.3, 0.5, 1); /** 진행 막대처럼 살짝 넘쳤다 돌아오는 움직임 */
-  --size-tap: 44px; /** 누르는 곳의 최소 크기 */
   --color-primary: var(--color-ink);
   --color-primary-ink: var(--color-bg);
 }
