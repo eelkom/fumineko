@@ -1,3 +1,6 @@
+import tsPlugin from "@typescript-eslint/eslint-plugin";
+import parser from "@typescript-eslint/parser";
+
 // 깨지면 큰 사고가 나는 경계만 막는다. 취향이나 스타일 규칙은 더하지 않는다.
 const restricted = (extra = []) => ({
   patterns: [
@@ -26,3 +29,42 @@ export const boundaries = [
   { files: ["src/platform/supabase/**"], rules: { "no-restricted-imports": ["error", restricted([billing])] } },
   { files: ["src/billing/**"], rules: { "no-restricted-imports": ["error", restricted([supabase])] } },
 ];
+
+const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** 상대 경로와 선언한 의존성(그 하위 진입점 포함, 예: zod/mini)만 통과시키는 패턴. 하위 경로에서 ..로 빠져나가는 것도 막는다 */
+const onlyDeclared = (names) => ({
+  regex: `^(?!\\.{1,2}/${names.map((name) => `|${escapeRegex(name)}(/(?![\\s\\S]*\\.\\.)|$)`).join("")})`,
+  caseSensitive: true,
+  message: `package.json에 선언한 의존성(${names.join(", ") || "없음"})과 상대 경로만 가져온다.`,
+});
+
+const noDynamicImport = { selector: "ImportExpression", message: "패키지 src에서는 동적 import를 쓰지 않는다." };
+
+/**
+ * 패키지용 경계. src는 dependencies만, test는 devDependencies까지 가져올 수 있다.
+ * 패키지 밖으로 나가는 상대 경로는 tsconfig의 rootDir이 막는다.
+ * @param {{ dependencies?: Record<string, string>, devDependencies?: Record<string, string> }} pkg
+ * @returns {import("eslint").Linter.Config[]}
+ */
+export function packageBoundaries(pkg) {
+  const deps = Object.keys(pkg.dependencies ?? {});
+  const devDeps = Object.keys(pkg.devDependencies ?? {});
+  return [
+    {
+      files: ["**/*.ts"],
+      languageOptions: { parser },
+      plugins: { "@typescript-eslint": tsPlugin },
+      // /// <reference types="node" /> 한 줄이 tsconfig의 types: []를 무력하게 만든다
+      rules: { "@typescript-eslint/triple-slash-reference": ["error", { lib: "never", path: "never", types: "never" }] },
+    },
+    {
+      files: ["src/**"],
+      rules: {
+        "no-restricted-imports": ["error", restricted([onlyDeclared(deps)])],
+        "no-restricted-syntax": ["error", dateKeyFromIso, noDynamicImport],
+      },
+    },
+    { files: ["test/**"], rules: { "no-restricted-imports": ["error", restricted([onlyDeclared([...deps, ...devDeps])])] } },
+  ];
+}

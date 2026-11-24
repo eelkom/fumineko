@@ -11,7 +11,9 @@
         "^typecheck"
       ]
     },
-    "lint": {},
+    "lint": {
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/packages/config/eslint.mjs"]
+    },
     "test": {
       "dependsOn": [
         "^typecheck"
