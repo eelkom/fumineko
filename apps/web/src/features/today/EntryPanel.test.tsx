@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createEntry, createSegment } from "@nobinobi/domain";
@@ -116,7 +116,7 @@ describe("오늘 기록", () => {
     const note = screen.getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement;
     expect(note.value).toBe(`${first!.textContent} · `);
     expect(document.activeElement).toBe(note);
-    await waitFor(() => expect(note.selectionStart).toBe(note.value.length));
+    expect(note.selectionStart).toBe(note.value.length);
     await user.keyboard("공원 산책");
     await user.click(within(prompts).getByRole("button", { name: "다른 질문 보기" }));
     expect(within(prompts).queryByRole("button", { name: first!.textContent! })).toBeNull();

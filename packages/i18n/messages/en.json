@@ -97,5 +97,11 @@
     "rest": "A moment of rest",
     "toTomorrow": "To tomorrow me",
     "heard": "Something I heard"
+  },
+  "recall": {
+    "year": "A year ago today",
+    "month": "A month ago today",
+    "week": "A week ago today",
+    "label": "{when} · {mood}"
   }
 }

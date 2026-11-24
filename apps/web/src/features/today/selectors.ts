@@ -75,3 +75,10 @@ export function linkDetail(segment: Segment, entries: readonly Entry[]): LinkDet
   if (!entry) return { kind: "gift", ...base };
   return { kind: "entry", ...base, mood: entry.mood, ...(entry.note ? { note: entry.note } : {}) };
 }
+
+/** 그날 받은 마디 중 허리 끝에 가장 가까운 것. 그날로 갈 때 이 마디를 고른다 */
+export function segmentOnDate(segments: readonly Segment[], date: LocalDate): Segment | undefined {
+  return orderSegments(segments)
+    .filter((s) => s.earnedLocalDate === date)
+    .at(-1);
+}

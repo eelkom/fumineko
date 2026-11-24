@@ -54,6 +54,24 @@
   color: var(--color-ink);
   border-bottom-color: var(--color-ink);
 }
+.dayButton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  min-width: var(--size-tap);
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+}
+.dayButton:focus-visible b {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
 .day i,
 .dayToday i {
   width: 6px;

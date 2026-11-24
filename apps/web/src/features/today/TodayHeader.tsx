@@ -1,14 +1,14 @@
 "use client";
 
-import { localDateToDate } from "@nobinobi/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
+import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { lastSevenDays, moodColor } from "./selectors";
 import styles from "./Today.module.css";
 
-/** 날짜가 맨 위에 오는 사진 일기형 머리말과 최근 7일 줄 */
-export function TodayHeader() {
+/** 날짜가 맨 위에 오는 사진 일기형 머리말과 최근 7일 줄. 기록한 날을 누르면 그날 마디로 간다 */
+export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) => void }) {
   const t = useTranslations();
   const format = useFormatter();
   const today = useAppStore((s) => s.today);
@@ -23,16 +23,31 @@ export function TodayHeader() {
         {days.map(({ date, mood }) => {
           const d = localDateToDate(date);
           const label = [format.dateTime(d, { month: "long", day: "numeric", weekday: "short" }), mood ? t(`mood.${mood}`) : null].filter(Boolean).join(", ");
+          const weekday = format.dateTime(d, { weekday: "narrow" });
           return (
             <li key={date} className={date === today ? styles.dayToday : styles.day} aria-current={date === today ? "date" : undefined}>
-              <span className={styles.srOnly}>{label}</span>
-              <span aria-hidden="true">{format.dateTime(d, { weekday: "narrow" })}</span>
-              <b aria-hidden="true">{d.getDate()}</b>
-              <i aria-hidden="true" style={mood ? { background: moodColor(mood) } : undefined} />
+              {mood ? (
+                <button type="button" className={styles.dayButton} onClick={() => onFocusDate(date)}>
+                  <DayFace label={label} weekday={weekday} day={d.getDate()} color={moodColor(mood)} />
+                </button>
+              ) : (
+                <DayFace label={label} weekday={weekday} day={d.getDate()} />
+              )}
             </li>
           );
         })}
       </ol>
     </header>
+  );
+}
+
+function DayFace({ label, weekday, day, color }: { label: string; weekday: string; day: number; color?: string }) {
+  return (
+    <>
+      <span className={styles.srOnly}>{label}</span>
+      <span aria-hidden="true">{weekday}</span>
+      <b aria-hidden="true">{day}</b>
+      <i aria-hidden="true" style={color ? { background: color } : undefined} />
+    </>
   );
 }

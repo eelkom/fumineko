@@ -2,7 +2,7 @@
 
 import { isActive, MOODS, NOTE_MAX, SEGMENT_CM, type Entry, type Mood } from "@nobinobi/domain";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo, useRef, useState, type FormEvent } from "react";
+import { useId, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
@@ -59,14 +59,25 @@ function EntryForm({ editing, coach, onDone }: { editing: Entry | null; coach: b
   const noteInput = useRef<HTMLInputElement>(null);
   const showCoach = coach && !editing && mood === null;
 
+  // 질문을 붙인 값이 화면에 반영된 직후, 사용자가 치기 전에 커서를 끝으로 옮긴다
+  const caretAt = useRef<number | null>(null);
+  useLayoutEffect(() => {
+    if (caretAt.current === null) return;
+    noteInput.current?.setSelectionRange(caretAt.current, caretAt.current);
+    caretAt.current = null;
+  });
+
   function startWith(prompt: string) {
     const next = applyPrompt(note, prompt, NOTE_MAX, PROMPT_IDS.map((id) => t(`prompts.${id}`)));
-    setNote(next);
     const input = noteInput.current;
-    if (!input) return;
-    input.focus();
-    // 값이 바뀐 뒤 커서를 끝으로 옮긴다
-    requestAnimationFrame(() => input.setSelectionRange(next.length, next.length));
+    input?.focus();
+    if (next === note) {
+      // 값이 같으면 다시 그리지 않으니 바로 옮긴다. 표시를 남기면 나중 렌더에서 커서가 튄다
+      input?.setSelectionRange(next.length, next.length);
+      return;
+    }
+    caretAt.current = next.length;
+    setNote(next);
   }
 
   async function submit(e: FormEvent) {

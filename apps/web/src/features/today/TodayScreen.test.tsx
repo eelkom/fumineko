@@ -26,3 +26,53 @@ describe("오늘 화면 위쪽", () => {
     expect(screen.getByText("비가 왔다").closest("p")?.textContent).toContain("별로야");
   });
 });
+
+describe("최근 7일에서 그날로 가기", () => {
+  it("기록한 날을 누르면 그날 마디를 고르고, 기록 없는 날은 누를 수 없다", async () => {
+    const mon = clockAt(new Date(2026, 10, 23, 21));
+    const sun = clockAt(new Date(2026, 10, 22, 21));
+    const e1 = createEntry(sun, { mood: 5, note: "일요일 산책" });
+    const e2 = createEntry(mon, { mood: 2, note: "월요일 비" });
+    renderToday(
+      createMemoryRepository({
+        entries: [e1, e2],
+        segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 5 }), createSegment(mon, { source: "daily_entry", refId: e2.id, mood: 2 })],
+      }),
+      new Date(2026, 10, 24, 9),
+    );
+    const week = await screen.findByRole("list", { name: "최근 7일" });
+    expect(within(week).getAllByRole("button")).toHaveLength(2);
+    await userEvent.click(within(week).getByRole("button", { name: /11월 22일.*최고야/ }));
+    expect(screen.getByText("일요일 산책").closest("p")?.textContent).toContain("최고야");
+    await userEvent.click(within(week).getByRole("button", { name: /11월 23일.*별로야/ }));
+    expect(screen.getByText("월요일 비")).toBeTruthy();
+    expect(screen.queryByText("일요일 산책")).toBeNull();
+  });
+});
+
+describe("지난 오늘 회상", () => {
+  const record = (d: Date, mood: 1 | 2 | 3 | 4 | 5, note?: string) => {
+    const deps = clockAt(d);
+    const entry = createEntry(deps, { mood, ...(note ? { note } : {}) });
+    return { entry, segment: createSegment(deps, { source: "daily_entry", refId: entry.id, mood }) };
+  };
+
+  it("한 달 전 오늘의 한 줄을 보이고, 누르면 그날 마디로 간다. 3월 31일의 한 달 전은 2월 말일이다", async () => {
+    const feb = record(new Date(2026, 1, 28, 21), 4, "2월의 끝");
+    const week = record(new Date(2026, 2, 24, 21), 3);
+    renderToday(createMemoryRepository({ entries: [feb.entry, week.entry], segments: [feb.segment, week.segment] }), new Date(2026, 2, 31, 9));
+    const card = await screen.findByRole("button", { name: /한 달 전 오늘 · 좋아/ });
+    expect(card.textContent).toContain("2월의 끝");
+    await userEvent.click(card);
+    // 회상 카드와 마디 설명 두 곳에 보인다. 마디 설명은 그날 날짜와 함께 나온다
+    const detail = screen.getAllByText(/2월의 끝/).map((el) => el.closest("p")?.textContent ?? "");
+    expect(detail.some((text) => text.includes("2월 28일") && text.includes("좋아"))).toBe(true);
+  });
+
+  it("보여 줄 한 줄이 없으면 회상 카드가 없다", async () => {
+    const week = record(new Date(2026, 10, 17, 21), 3);
+    renderToday(createMemoryRepository({ entries: [week.entry], segments: [week.segment] }), new Date(2026, 10, 24, 9));
+    await screen.findByRole("list", { name: "최근 7일" });
+    expect(screen.queryByRole("button", { name: /전 오늘/ })).toBeNull();
+  });
+});

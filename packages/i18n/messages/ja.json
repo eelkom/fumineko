@@ -97,5 +97,11 @@
     "rest": "ほっとした時間",
     "toTomorrow": "明日の自分へ",
     "heard": "今日聞いた言葉"
+  },
+  "recall": {
+    "year": "1年前の今日",
+    "month": "1か月前の今日",
+    "week": "1週間前の今日",
+    "label": "{when} · {mood}"
   }
 }
