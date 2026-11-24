@@ -58,8 +58,8 @@
 - [x] `packages/domain`(동기화 대비 모델, 저장소 인터페이스), Turborepo, 공용 설정, `data-model.md`
 - [x] `apps/web` 뼈대: 토큰, i18n, 린트, 에러 화면, 오류 보고 입구(PostHog·Sentry는 웹 앱 공개 때), PWA manifest, 에이전트 스킬, FF 플러그인(보류 이슈 #15 닫음)
 - [x] `packages/pet-geometry`, 캐릭터 컴포넌트, Storybook
-- [ ] 오늘 화면(IndexedDB 저장소, 스토어, 기록)
-- [ ] 집중 타이머
+- [x] 오늘 화면(IndexedDB 저장소, 스토어, 기록)
+- [ ] 집중 타이머: 보류(#42). 오늘의 기록을 먼저 다듬는다
 - [ ] 리포트
 - [ ] 마이페이지
 - [ ] 온보딩, 쪽지, 회상, 친구 방문, 축하, `/[lang]/try`

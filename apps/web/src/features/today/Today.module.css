@@ -66,6 +66,7 @@
   gap: var(--space-2);
 }
 .print {
+  position: relative;
   background: var(--color-paper);
   padding: var(--space-3);
   box-shadow: 0 var(--space-3) var(--space-8) var(--color-shadow);
@@ -161,4 +162,30 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
+}
+
+/* 마디가 늘면 머리 위로 자란 길이가 튀어 올랐다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
+.burst {
+  position: absolute;
+  right: var(--space-8);
+  top: var(--space-3);
+  z-index: 1;
+  font-size: var(--font-size-stat);
+  font-weight: 800;
+  color: var(--color-ink);
+  pointer-events: none;
+  opacity: 0;
+  animation: burst 0.9s var(--motion-easing-spring) forwards;
+}
+
+@keyframes burst {
+  0% { transform: translateY(0) scale(0.3); opacity: 0; }
+  30% { transform: translateY(calc(var(--space-6) * -1)) scale(1.15); opacity: 1; }
+  100% { transform: translateY(calc(var(--space-12) * -1)) scale(1); opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .burst {
+    display: none;
+  }
 }

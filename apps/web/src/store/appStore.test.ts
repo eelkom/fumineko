@@ -40,6 +40,7 @@ describe("앱 스토어", () => {
     await store.getState().init();
     const first = await store.getState().addEntry({ mood: 4, note: "산책" });
     expect(first.ok).toBe(true);
+    expect(store.getState().lastAddedSegmentId).toBe(first.ok ? first.segment.id : null);
     expect(store.getState().segments).toHaveLength(3);
     expect(await repo.entries.getAll()).toHaveLength(1);
     expect(await repo.segments.getAll()).toHaveLength(3);

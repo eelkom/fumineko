@@ -12,4 +12,13 @@ if (typeof window !== "undefined") {
     removeEventListener: vi.fn(),
   }));
   Element.prototype.scrollTo ??= vi.fn();
+
+  // jsdom에는 <dialog>의 모달 열기·닫기가 없다. 열림 상태와 close 이벤트만 흉내 낸다
+  HTMLDialogElement.prototype.showModal ??= function (this: HTMLDialogElement) {
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close ??= function (this: HTMLDialogElement) {
+    this.open = false;
+    this.dispatchEvent(new Event("close"));
+  };
 }

@@ -46,7 +46,10 @@
     "giftLink": "A welcome gift from the day you met",
     "focusLink": "A segment grown by focusing",
     "rare": "Rare",
-    "epic": "Epic"
+    "epic": "Epic",
+    "burst": "+{length}",
+    "rareFound": "A rare pattern · {pattern}",
+    "epicFound": "An epic pattern · {pattern}"
   },
   "mood": {
     "1": "Rough",
@@ -62,5 +65,24 @@
     "car": "a car",
     "bus": "a bus",
     "whale": "a whale"
+  },
+  "celebrate": {
+    "reached": "The body is now {length}",
+    "title": "As long as {name}!",
+    "next": "Next up: {name} ({length})",
+    "last": "Now the longest in the whole sea",
+    "continue": "Keep growing"
+  },
+  "pattern": {
+    "ribbon": "Ribbon",
+    "wave": "Waves",
+    "dots": "Dots",
+    "stripe": "Stripes",
+    "knit": "Knit",
+    "hearts": "Hearts",
+    "zigzag": "Zigzag",
+    "galaxy": "Galaxy",
+    "rainbow": "Rainbow",
+    "gold": "Gold"
   }
 }
