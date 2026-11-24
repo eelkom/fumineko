@@ -78,7 +78,11 @@ git switch -c <type>/<짧은-영문-이름> origin/main
 - 코드가 바뀌었으면 PR을 열기 전에 `/code-review`를 돌린다. 문서만 바뀌었으면 생략한다.
   - 수준: 보통은 `medium`. 기록 저장·마이그레이션·날짜·결제·개인 정보(`REVIEW.md` 1~5번)를 건드리면 `high`.
   - 리뷰어에게는 대화 맥락을 주지 않는다. 이슈 번호, `REVIEW.md`, diff만 준다. 작성자의 가정을 공유하지 않아야 같은 실수를 놓치지 않고, 이슈만으로 판단이 안 되면 이슈가 부실하다는 신호다.
-  - `막음` 지적은 고치고, 지적과 처리를 PR "코드 리뷰" 표에 적는다.
+  - 프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌었으면 두 리뷰를 더 돌린다(`AGENTS.md` Git 규칙 7).
+    - 토스 FF: `/frontend-fundamentals:review`(또는 `frontend-fundamentals:reviewer` 에이전트). Critical은 `막음`, Warning은 `권장`, Suggestion은 `참고`로 옮긴다.
+    - Vercel: `vercel-react-best-practices` 스킬을 불러와 바뀐 컴포넌트를 규칙과 대조한다. 이 저장소 결정과 다른 규칙은 `SOURCE.md`를 따른다.
+    - 플러그인이 없으면(`claude plugin list`) 설치를 승인받고 돌린다. 돌리지 못한 채 "다음에"로 넘기지 않는다.
+  - `막음` 지적은 고치고, 지적과 처리를 PR "코드 리뷰" 표에 출처(`/code-review`·FF·Vercel)와 함께 적는다.
 
 ## 7. 묻지 않고 PR을 연다
 

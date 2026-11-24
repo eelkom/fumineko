@@ -71,7 +71,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 git config core.hooksPath .githooks
 ```
 
-커밋 메시지 검사 훅이 켜진다. 커밋 제목과 이슈 번호를 한 줄로 보려면 별칭을 둔다.
+커밋 메시지 검사 훅이 켜진다. Claude Code가 이 저장소를 처음 열 때 묻는 `frontend-fundamentals@toss` 플러그인 설치를 승인한다(`.claude/settings.json`이 커밋으로 고정한다). 프론트엔드 PR 리뷰에 쓴다. 커밋 제목과 이슈 번호를 한 줄로 보려면 별칭을 둔다.
 
 ```bash
 git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separator=%x2C )'"
@@ -107,6 +107,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    PR 본문은 `.github/pull_request_template.md`를 순서대로 모두 채운다(해당 없으면 "해당 없음").
    **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
 7. **코드가 바뀐 PR은 열기 전에 `/code-review`를 `REVIEW.md` 기준으로 돌리고**, 지적과 처리를 PR의 "코드 리뷰" 표에 적는다.
+   프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌면 `/frontend-fundamentals:review`(토스 FF)와 `vercel-react-best-practices` 스킬 대조도 돌려 같은 표에 출처와 함께 적는다. 못 돌렸으면 "다음에"로 넘기지 말고 PR을 열지 않는다.
    `막음` 지적이 남아 있으면 병합하지 않는다. 문서만 바뀐 PR은 생략한다.
 8. **커밋은 혼자서 typecheck·test가 통과하는 단위로, 사람이 읽는 변경 400줄 안쪽으로 나눈다.** PR과 달리 넘기지 않는다(커밋은 언제든 더 나눌 수 있다). 세지 않는 것은 6번과 같고, 밖에서 받아 그대로 둔 원본(스킬 등)도 세지 않는다.
    기능 코드와 그 테스트·스냅샷은 같은 커밋에, 잠금 파일·생성 파일은 그것을 만든 변경과 같은 커밋에 둔다.
