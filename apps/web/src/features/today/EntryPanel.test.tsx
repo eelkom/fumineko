@@ -1,8 +1,8 @@
 import "fake-indexeddb/auto";
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEntry, createSegment } from "@nobinobi/domain";
+import { createEntry, createSegment, softDelete } from "@nobinobi/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { clockAt, renderToday } from "./testUtils";
 
@@ -122,5 +122,48 @@ describe("오늘 기록", () => {
     expect(within(prompts).queryByRole("button", { name: first!.textContent! })).toBeNull();
     await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
     expect(await screen.findByText(`${first!.textContent} · 공원 산책`, { selector: "p" })).toBeTruthy();
+  });
+
+  it("다른 탭이 먼저 기록했으면 그 기록이 완료 카드로 보이고 이 탭은 마디를 늘리지 않는다", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    // 이 탭이 다시 읽기 전에 다른 탭이 오늘 기록을 남겼다
+    const other = clockAt(evening);
+    const entry = createEntry(other, { mood: 2, note: "다른 탭" });
+    await repo.write({ entries: [entry], segments: [createSegment(other, { source: "daily_entry", refId: entry.id, mood: 2 })] });
+    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 별로야" })).toBeTruthy();
+    expect((await repo.entries.getAll()).length).toBe(1);
+  });
+
+  it("고칠 기록을 찾지 못하면 고르던 값을 그대로 두고 알린다", async () => {
+    const user = userEvent.setup();
+    const store = renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(await screen.findByRole("button", { name: "고치기" }));
+    store.setState({ editEntry: async () => ({ ok: false, reason: "not_found" }) });
+    await user.click(screen.getByRole("radio", { name: "최고야" }));
+    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it("고치는 중에 다른 탭이 그 기록을 지우면 폼과 입력이 남고, 저장하면 찾지 못했다고 알린다", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(await screen.findByRole("button", { name: "고치기" }));
+    await user.click(screen.getByRole("radio", { name: "최고야" }));
+    const [entry] = await repo.entries.getAll();
+    await repo.write({ entries: [softDelete(entry!, new Date(2026, 10, 24, 22))] });
+    await act(() => store.getState().reload());
+    expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
+    expect(await screen.findByRole("alert")).toBeTruthy();
   });
 });

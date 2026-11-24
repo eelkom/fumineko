@@ -13,6 +13,10 @@ export const FRAME = {
   /** 이웃 마디와 겹치는 폭. 둥근 모서리가 만나 마디 사이에 작은 홈이 생긴다 */
   linkOverlap: 2,
   linkRadius: 8,
+  /** 앞다리 발바닥의 y. 무대 바닥 줄에 세울 때 쓴다 */
+  feetY: 108,
+  /** 마디를 누르는 영역의 위쪽 y. 머리 높이까지 넓혀 누르기 쉽게 한다 */
+  hitTop: 40,
 } as const;
 
 export const BODY_CY = FRAME.bodyY + FRAME.bodyH / 2;

@@ -1,4 +1,5 @@
 import { BODY_CY, FRAME } from "./frame";
+import { linkCenterX, linkX } from "./layout";
 
 /**
  * 놀이 동작에서 허리는 하나의 곡선이 된다. u는 꼬리 쪽 끝(0)에서 가슴 쪽 끝(1)까지다.
@@ -84,14 +85,14 @@ export function bendFrame(move: Move, n: number, t: number, ms: number, envelope
     return d;
   };
 
-  const uOf = (k: number) => (FRAME.rearW + (k + 0.5) * FRAME.linkW - x0) / L;
+  const uOf = (k: number) => (linkCenterX(k) - x0) / L;
   const links = Array.from({ length: n }, (_, k): LinkPose => {
     const u = uOf(k);
     const [x, y] = point(u);
     const [xa, ya] = point(u - 0.5 / L);
     const [xb, yb] = point(u + 0.5 / L);
     return {
-      dx: x - FRAME.linkW / 2 - (FRAME.rearW + k * FRAME.linkW),
+      dx: x - FRAME.linkW / 2 - linkX(k),
       dy: y - BODY_CY,
       angle: (Math.atan2(yb - ya, xb - xa) * 180) / Math.PI,
     };

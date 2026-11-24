@@ -232,17 +232,15 @@
 }
 
 /* 파도와 앞구르기: 허리가 굽는 관 하나가 되고 마디 몸통과 이음선은 잠시 숨는다 */
-.stage [data-part="bend"],
-.stage [data-part="bend-top"] {
+.stage .bendPath {
   display: none;
 }
-.bend [data-part="bend"],
-.bend [data-part="bend-top"] {
+.bend .bendPath {
   display: inline;
 }
-.bend [data-part="link"],
-.bend [data-part="bridge"],
-.bend [data-part="seam"] {
+.bend .linkBody,
+.bend .bridge,
+.bend .seam {
   visibility: hidden;
 }
 .bend .tail {

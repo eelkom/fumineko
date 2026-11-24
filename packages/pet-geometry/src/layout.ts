@@ -17,6 +17,12 @@ export function linkWidths(n: number, bodyLen: number): number[] {
   return widths;
 }
 
+/** 다 자란 허리에서 k번째 마디의 왼쪽 x. k는 실수도 받는다(0.5면 첫 마디 가운데) */
+export const linkX = (k: number): number => FRAME.rearW + k * FRAME.linkW;
+
+/** 다 자란 허리에서 k번째 마디의 가운데 x */
+export const linkCenterX = (k: number): number => linkX(k + 0.5);
+
 /** 마디마다 왼쪽 x와 폭 */
 export function linkLayout(n: number, bodyLen: number = n * FRAME.linkW): { x: number; w: number }[] {
   let x = FRAME.rearW;

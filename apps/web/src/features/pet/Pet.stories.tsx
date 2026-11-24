@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Pet, type PetProps } from "./Pet";
 import { PetPlay } from "./PetPlay";
+import { linkColor } from "@/shared/colors";
 import { sampleLinks } from "./fixtures";
 
 const meta = {
@@ -10,7 +11,7 @@ const meta = {
   component: Pet,
   args: {
     links: sampleLinks(8, { rareEvery: 4, epicAt: 4 }),
-    scarfColor: "var(--color-mood-4)",
+    scarfColor: linkColor(4),
     linkLabel: (i: number, n: number) => `${i + 1}번째 마디, 전체 ${n}개`,
   },
   decorators: [(Story) => <div style={{ background: "var(--color-canvas)", padding: 24, overflowX: "auto", maxWidth: "100vw" }}><Story /></div>],
@@ -19,7 +20,7 @@ export default meta;
 type Story = StoryObj<typeof meta>;
 
 /** 처음 열었을 때: 선물 두 마디 */
-export const Gift: Story = { args: { links: sampleLinks(2), scarfColor: "var(--color-gift)" } };
+export const Gift: Story = { args: { links: sampleLinks(2), scarfColor: linkColor("gift") } };
 export const Week: Story = {};
 export const Happy: Story = { args: { mood: "happy" } };
 export const Sad: Story = { args: { mood: "sad" } };

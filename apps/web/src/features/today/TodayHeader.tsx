@@ -4,7 +4,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { lastSevenDays, moodColor } from "./selectors";
+import { linkColor } from "@/shared/colors";
+import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
 /** 날짜가 맨 위에 오는 사진 일기형 머리말과 최근 7일 줄. 기록한 날을 누르면 그날 마디로 간다 */
@@ -28,7 +29,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
             <li key={date} className={date === today ? styles.dayToday : styles.day} aria-current={date === today ? "date" : undefined}>
               {mood ? (
                 <button type="button" className={styles.dayButton} onClick={() => onFocusDate(date)}>
-                  <DayFace label={label} weekday={weekday} day={d.getDate()} color={moodColor(mood)} />
+                  <DayFace label={label} weekday={weekday} day={d.getDate()} color={linkColor(mood)} />
                 </button>
               ) : (
                 <DayFace label={label} weekday={weekday} day={d.getDate()} />

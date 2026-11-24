@@ -19,6 +19,7 @@ import { reportError } from "@/platform/reportError";
 import { requestPersistence, type Durability, type WebRepository } from "@/platform/storage";
 
 export type AddEntryResult = { ok: true; entry: Entry; segment: Segment } | { ok: false; reason: "already_today" };
+export type EditEntryResult = { ok: true; entry: Entry } | { ok: false; reason: "not_found" };
 
 export interface AppState {
   /** 저장소를 다 읽기 전에는 loading. 화면은 이때 스켈레톤을 그리고 날짜를 계산하지 않는다 */
@@ -37,7 +38,8 @@ export interface AppState {
   /** 저장소에서 다시 읽는다. 다른 탭이 쓴 뒤에 부른다 */
   reload(): Promise<void>;
   addEntry(input: { mood: Mood; note?: string }): Promise<AddEntryResult>;
-  editEntry(id: string, input: { mood: Mood; note?: string }): Promise<void>;
+  /** 판정으로 안 되는 경우는 결과로 돌려주고, 예외는 저장 실패에만 쓴다(addEntry와 같은 모양) */
+  editEntry(id: string, input: { mood: Mood; note?: string }): Promise<EditEntryResult>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
 }
@@ -113,7 +115,9 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
           const today = now();
           const check = canAddDailyEntry(entries, today);
           if (!check.ok) {
-            set((s) => ({ entries: mergeRecords(s.entries, entries), today }));
+            // 다른 탭이 먼저 기록했다. 그 기록과 마디를 함께 합쳐 바로 보이게 한다
+            const segments = await repo.segments.getAll();
+            set((s) => ({ entries: mergeRecords(s.entries, entries), segments: mergeRecords(s.segments, segments), today }));
             return check;
           }
           const entry = createEntry(deps, input);
@@ -125,11 +129,13 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
       },
 
       async editEntry(id, input) {
-        const current = get().entries.find((e) => e.id === id);
-        if (!current) throw new Error("entry not found");
+        // 다른 탭이 지운 기록은 고치지 않는다
+        const current = get().entries.find((e) => e.id === id && isActive(e));
+        if (!current) return { ok: false, reason: "not_found" };
         const next = editEntry(current, input, deps.now());
         await repo.write({ entries: [next] });
         set((s) => ({ entries: s.entries.map((e) => (e.id === id ? next : e)) }));
+        return { ok: true, entry: next };
       },
 
       refreshToday() {

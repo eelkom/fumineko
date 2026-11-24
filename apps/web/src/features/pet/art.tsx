@@ -1,5 +1,6 @@
 import type { PatternId, Rarity } from "@nobinobi/domain";
 import { FRAME } from "@nobinobi/pet-geometry";
+import { linkColor } from "@/shared/colors";
 import styles from "./Pet.module.css";
 
 /**
@@ -154,8 +155,8 @@ export function Motif({ patternId, ink }: { patternId: PatternId; ink: string })
     case "rainbow":
       return (
         <>
-          {[5, 4, 3, 2].map((m, i) => (
-            <rect key={m} x="3" y={Y + 4 + i * 4.6} width="34" height="4" fill={`var(--color-mood-${m})`} />
+          {([5, 4, 3, 2] as const).map((m, i) => (
+            <rect key={m} x="3" y={Y + 4 + i * 4.6} width="34" height="4" fill={linkColor(m)} />
           ))}
         </>
       );

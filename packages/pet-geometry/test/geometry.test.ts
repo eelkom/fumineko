@@ -6,7 +6,9 @@ import {
   petWidth,
   FRAME,
   frontX,
+  linkCenterX,
   linkLayout,
+  linkX,
   linkWidths,
   MOVE_MS,
   moveEnvelope,
@@ -31,6 +33,11 @@ describe("AC-7 마디 배치", () => {
     ]);
     expect(frontX(120)).toBe(180);
     expect(petWidth(120, 2)).toBe(60 + 120 + 80 + 96);
+  });
+
+  it("AC-7 linkX는 다 자란 마디의 왼쪽 끝, linkCenterX는 가운데다", () => {
+    expect(linkLayout(4).map(({ x }) => x)).toEqual([0, 1, 2, 3].map(linkX));
+    expect(linkCenterX(2)).toBe(linkX(2) + FRAME.linkW / 2);
   });
 
   it("AC-7 자라는 중이면 앞에서부터 채우고 폭의 합은 몸길이다", () => {

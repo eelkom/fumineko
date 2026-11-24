@@ -2,14 +2,15 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { FRAME } from "@nobinobi/pet-geometry";
+import { linkCenterX } from "@nobinobi/pet-geometry";
 import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import type { GrowthEvent } from "./growthEvent";
-import { linkDetail, moodColor, petLinks, scarfColor, segmentOnDate } from "./selectors";
+import { linkColor } from "@/shared/colors";
+import { linkDetail, petLinks, scarfColor, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import styles from "./Today.module.css";
 
@@ -59,7 +60,7 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
     if (!el || index < 0) return;
-    const x = FRAME.rearW + (index + 0.5) * FRAME.linkW;
+    const x = linkCenterX(index);
     el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
   });
   useEffect(() => {
@@ -98,7 +99,7 @@ function LinkDetailText({ detail }: { detail: ReturnType<typeof linkDetail> }) {
   const t = useTranslations();
   const format = useFormatter();
   const date = format.dateTime(localDateToDate(detail.date), { month: "long", day: "numeric" });
-  const color = detail.kind === "entry" ? moodColor(detail.mood) : detail.kind === "focus" ? "var(--color-focus)" : "var(--color-gift)";
+  const color = linkColor(detail.kind === "entry" ? detail.mood : detail.kind);
   const title = detail.kind === "entry" ? t(`mood.${detail.mood}`) : detail.kind === "focus" ? t("today.focusLink") : t("today.giftLink");
   return (
     <>

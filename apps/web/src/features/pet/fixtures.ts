@@ -1,5 +1,6 @@
 import type { Mood } from "@nobinobi/domain";
 import { EPIC_PATTERNS, MOOD_PATTERNS } from "@nobinobi/domain";
+import { linkColor } from "@/shared/colors";
 import type { PetLink } from "./Pet";
 
 /** 스토리·테스트용 허리. 선물 두 마디 뒤에 기분이 돌아가며 이어진다 */
@@ -7,10 +8,10 @@ export function sampleLinks(count: number, options: { rareEvery?: number; epicAt
   const gifts: PetLink[] = [0, 1].map((i) => ({ id: `gift-${i}`, source: "gift", patternId: "ribbon", rarity: "common" }));
   const rest = Array.from({ length: Math.max(0, count - 2) }, (_, i): PetLink => {
     const mood = ((i % 5) + 1) as Mood;
-    if (i === options.epicAt) return { id: `l-${i}`, source: "daily_entry", patternId: EPIC_PATTERNS[i % 3] ?? "gold", rarity: "epic", ground: `var(--color-mood-${mood})` };
-    if (i % 7 === 6) return { id: `l-${i}`, source: "focus_timer", patternId: "zigzag", rarity: "common", ground: "var(--color-focus)" };
+    if (i === options.epicAt) return { id: `l-${i}`, source: "daily_entry", patternId: EPIC_PATTERNS[i % 3] ?? "gold", rarity: "epic", ground: linkColor(mood) };
+    if (i % 7 === 6) return { id: `l-${i}`, source: "focus_timer", patternId: "zigzag", rarity: "common", ground: linkColor("focus") };
     const rare = options.rareEvery ? i % options.rareEvery === options.rareEvery - 1 : false;
-    return { id: `l-${i}`, source: "daily_entry", patternId: MOOD_PATTERNS[mood], rarity: rare ? "rare" : "common", ground: `var(--color-mood-${mood})` };
+    return { id: `l-${i}`, source: "daily_entry", patternId: MOOD_PATTERNS[mood], rarity: rare ? "rare" : "common", ground: linkColor(mood) };
   });
   return [...gifts, ...rest].slice(0, count);
 }
