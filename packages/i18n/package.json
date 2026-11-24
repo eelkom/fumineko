@@ -3,13 +3,16 @@
   "private": true,
   "version": "0.0.0",
   "type": "module",
-  "exports": { ".": "./src/index.ts" },
+  "exports": {
+    ".": "./src/index.ts"
+  },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },
   "devDependencies": {
     "@nobinobi/config": "workspace:*",
+    "eslint": "^9",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"
   }
