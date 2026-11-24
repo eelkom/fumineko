@@ -135,6 +135,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 분석 이벤트 | `packages/analytics` |
 | 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |
 | 외부 서비스 계정·비밀 값 | `docs/ops/accounts-and-secrets.md` |
+| 웹 앱 코드(`apps/web`) | `apps/web/AGENTS.md`(그 폴더의 `CLAUDE.md`가 불러온다) |
 
 ## 코드 절대 규칙
 

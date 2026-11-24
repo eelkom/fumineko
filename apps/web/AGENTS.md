@@ -1,6 +1,7 @@
 # apps/web
 
 루트 `AGENTS.md`에 더하는 웹 전용 규칙이다. 상태 배치와 코드 나누는 원칙은 ADR 0006, 문구는 ADR 0007.
+Claude Code는 하위 폴더의 `AGENTS.md`를 스스로 읽지 않아서, 같은 폴더의 `CLAUDE.md`가 이 파일을 불러온다.
 
 ## 명령
 
