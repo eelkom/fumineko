@@ -9,6 +9,7 @@ import { GrowthFeedback } from "./GrowthFeedback";
 import { useGrowthEvent } from "./growthEvent";
 import { GrowthLine } from "./GrowthLine";
 import { PetStage, type DateFocus } from "./PetStage";
+import { RecallCard } from "./RecallCard";
 import { TodayHeader } from "./TodayHeader";
 import styles from "./Today.module.css";
 
@@ -26,6 +27,7 @@ export function TodayScreen() {
       <PetStage growth={growth} focus={focus} />
       <GrowthLine />
       <EntryPanel />
+      <RecallCard onFocusDate={focusDate} />
       <p className={styles.storageNote}>{t("browserOnly")}</p>
       <GrowthFeedback growth={growth} />
     </div>
