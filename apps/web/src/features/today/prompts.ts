@@ -16,7 +16,12 @@ export function usePromptIds(): PromptId[] {
 /** 화면에 한 번에 보이는 질문 수 */
 export const PROMPT_COUNT = 3;
 /** 질문과 한 줄 사이 */
-export const PROMPT_SEPARATOR = " · ";
+export const PROMPT_SEPARATOR = ": ";
+/** 예전에 저장된 한 줄의 질문 구분자(가운뎃점). 고칠 때 이것으로 시작한 질문도 바꾼다 */
+const LEGACY_SEPARATORS = [" \u00b7 "];
+
+/** 질문 하나가 한 줄 맨 앞에 붙었을 때의 모양들. 지금 구분자가 먼저다 */
+const headsOf = (prompt: string) => [PROMPT_SEPARATOR, ...LEGACY_SEPARATORS].map((sep) => prompt + sep);
 
 /** 질문 count개를 무작위로 고른다. 직전에 보인 것은 되도록 빼서 "다른 질문 보기"가 새 질문을 보이게 한다 */
 export function pickPrompts(
@@ -40,7 +45,7 @@ export function pickPrompts(
  * 길이 제한을 지킨다.
  */
 export function applyPrompt(note: string, prompt: string, max: number, known: readonly string[] = []): string {
-  const old = [prompt, ...known].find((p) => note.startsWith(p + PROMPT_SEPARATOR));
-  const body = old === undefined ? note : note.slice((old + PROMPT_SEPARATOR).length);
+  const head = [prompt, ...known].flatMap(headsOf).find((h) => note.startsWith(h));
+  const body = head === undefined ? note : note.slice(head.length);
   return (prompt + PROMPT_SEPARATOR + body).slice(0, max);
 }

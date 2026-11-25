@@ -23,7 +23,7 @@ export function StreakSection() {
         <dl className={styles.stats}>
           <div className={styles.stat}>
             <dt>{t("current")}</dt>
-            <dd>{t("days", { days: current })}</dd>
+            <dd className={current === 0 ? styles.restart : undefined}>{t("days", { days: current })}</dd>
           </div>
           <div className={styles.stat}>
             <dt>{t("longest")}</dt>

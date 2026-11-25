@@ -48,6 +48,12 @@
   font-size: var(--font-size-title);
   font-weight: 600;
 }
+/* 끊겨 숫자 대신 문구가 올 때는 본문 크기로 한 칸 안에 두 줄 이내로 둔다 */
+.stat dd.restart {
+  font-family: var(--font-family-body);
+  font-size: var(--font-size-body);
+  line-height: 1.4;
+}
 
 .entries {
   display: flex;

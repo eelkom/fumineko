@@ -8,7 +8,7 @@ const settle = (page: Page) =>
 const record = async (page: Page, mood: string) => {
   await page.getByRole("radio", { name: mood }).check();
   await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
-  await expect(page.getByRole("heading", { name: `오늘의 기록 · ${mood}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
 };
 
 test("AC-3 기분을 고르고 허리 늘리기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
@@ -22,7 +22,7 @@ test("AC-3 기분을 고르고 허리 늘리기를 누르면 마디가 하나 �
   await page.reload();
   await ready(page);
   await expect(page.getByText("허리 15cm")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "오늘의 기록 · 좋아" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });
 
@@ -35,7 +35,7 @@ test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에�
   await ready(tabB);
 
   await record(tabA, "최고야");
-  await expect(tabB.getByRole("heading", { name: "오늘의 기록 · 최고야" })).toBeVisible();
+  await expect(tabB.getByRole("heading", { name: "오늘의 기록 최고야" })).toBeVisible();
   await expect(tabB.getByText("허리 15cm")).toBeVisible();
 
   // 같은 날 두 번째 마디는 어느 탭에서도 생기지 않는다

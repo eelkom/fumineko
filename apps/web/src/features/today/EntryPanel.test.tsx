@@ -28,7 +28,7 @@ describe("오늘 기록", () => {
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "새 산책 코스");
     await user.click(grow);
 
-    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 좋아" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 좋아" })).toBeTruthy();
     expect(screen.getByText("새 산책 코스", { selector: "p" })).toBeTruthy();
     expect(links()).toBe(3);
     expect(screen.getByText("허리 15cm")).toBeTruthy();
@@ -38,7 +38,7 @@ describe("오늘 기록", () => {
     const reopened = await openIndexedDbRepository("today-ac3");
     opened.push(reopened);
     renderToday(reopened, evening);
-    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 좋아" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 좋아" })).toBeTruthy();
     expect(links()).toBe(3);
   });
 
@@ -53,7 +53,7 @@ describe("오늘 기록", () => {
     await user.click(screen.getByRole("radio", { name: "최고야" }));
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "해가 났다");
     await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
-    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 최고야" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 최고야" })).toBeTruthy();
     expect(links()).toBe(3);
   });
 
@@ -84,7 +84,7 @@ describe("오늘 기록", () => {
     for (let i = 0; i < 10 && document.activeElement !== grow; i++) await user.tab();
     expect(document.activeElement).toBe(grow);
     await user.keyboard("{Enter}");
-    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 좋아" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 좋아" })).toBeTruthy();
   });
 
   it("처음 온 사람에게 기분부터 고르라는 안내를 보이고, 기분을 고르면 감춘다", async () => {
@@ -114,14 +114,14 @@ describe("오늘 기록", () => {
     const [first] = within(prompts).getAllByRole("button").filter((b) => b.textContent !== "↻");
     await user.click(first!);
     const note = screen.getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement;
-    expect(note.value).toBe(`${first!.textContent} · `);
+    expect(note.value).toBe(`${first!.textContent}: `);
     expect(document.activeElement).toBe(note);
     expect(note.selectionStart).toBe(note.value.length);
     await user.keyboard("공원 산책");
     await user.click(within(prompts).getByRole("button", { name: "다른 질문 보기" }));
     expect(within(prompts).queryByRole("button", { name: first!.textContent! })).toBeNull();
     await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
-    expect(await screen.findByText(`${first!.textContent} · 공원 산책`, { selector: "p" })).toBeTruthy();
+    expect(await screen.findByText(`${first!.textContent}: 공원 산책`, { selector: "p" })).toBeTruthy();
   });
 
   it("다른 탭이 먼저 기록했으면 그 기록이 완료 카드로 보이고 이 탭은 마디를 늘리지 않는다", async () => {
@@ -134,7 +134,7 @@ describe("오늘 기록", () => {
     const entry = createEntry(other, { mood: 2, note: "다른 탭" });
     await repo.write({ entries: [entry], segments: [createSegment(other, { source: "daily_entry", refId: entry.id, mood: 2 })] });
     await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
-    expect(await screen.findByRole("heading", { name: "오늘의 기록 · 별로야" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 별로야" })).toBeTruthy();
     expect((await repo.entries.getAll()).length).toBe(1);
   });
 

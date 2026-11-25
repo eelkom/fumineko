@@ -40,7 +40,7 @@ describe("기록한 순간의 반응", () => {
   it("레어 무늬가 나오면 무늬 이름과 함께 알린다", async () => {
     renderToday(createMemoryRepository(), evening, 0.1);
     await recordMood("최고야");
-    expect(await screen.findByText("허리가 5cm 자랐어요. 레어 무늬가 나왔어요 · 하트")).toBeTruthy();
+    expect(await screen.findByText("허리가 5cm 자랐어요. 레어 무늬가 나왔어요. 이번엔 하트")).toBeTruthy();
   });
 
   it("다른 탭의 기록으로 늘어난 마디에는 축하 창을 열지 않는다", async () => {

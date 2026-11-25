@@ -6,7 +6,11 @@ const keys = (obj: object, prefix = ""): string[] =>
   Object.entries(obj).flatMap(([k, v]) =>
     typeof v === "object" && v !== null ? keys(v, `${prefix}${k}.`) : [`${prefix}${k}`],
   );
-const placeholders = (s: string) => [...s.matchAll(/\{(\w+)/g)].map((m) => m[1]).sort();
+// 자리표시자는 {이름} 또는 {이름, 형식 ...}이다. 복수형 갈래 안의 글({Starting today})은 세지 않는다.
+// 갈래 글이 영문 한 단어({Today})면 자리표시자로 세어 언어 사이가 달라 보이므로, 갈래 글은 두 단어 이상으로 쓴다
+const placeholders = (s: string) => [...s.matchAll(/\{(\w+)\s*[,}]/g)].map((m) => m[1]).sort();
+// t.rich가 그리는 태그(<aside>{mood}</aside>). 언어마다 같은 태그를 써야 화면이 같은 모양으로 그린다
+const tags = (s: string) => [...s.matchAll(/<(\w+)>/g)].map((m) => m[1]).sort();
 const at = (obj: object, path: string) =>
   path.split(".").reduce<unknown>((o, k) => (o as Record<string, unknown>)[k], obj) as string;
 
@@ -17,16 +21,25 @@ describe("문구", () => {
     expect(keys(messages[locale]).sort()).toEqual(base);
   });
 
-  it.each(LOCALES)("%s는 한국어와 같은 자리표시자를 쓰고 빈 문구가 없다", (locale) => {
+  it.each(LOCALES)("%s는 한국어와 같은 자리표시자와 태그를 쓰고 빈 문구가 없다", (locale) => {
     for (const key of base) {
       const text = at(messages[locale], key);
       expect(text.trim(), key).not.toBe("");
       expect(placeholders(text), key).toEqual(placeholders(at(messages.ko, key)));
+      expect(tags(text), key).toEqual(tags(at(messages.ko, key)));
     }
   });
 
   it("문구에 em dash·en dash를 쓰지 않는다", () => {
     expect(JSON.stringify(messages)).not.toMatch(/[–—]/);
+  });
+
+  it("AC-1 문구에 가운뎃점을 쓰지 않는다", () => {
+    expect(JSON.stringify(messages)).not.toContain("\u00b7");
+  });
+
+  it.each(LOCALES)("AC-4 %s는 연속 기록이 0일이면 숫자 대신 다시 시작 문구를 둔다", (locale) => {
+    for (const key of ["today.streak", "me.days"]) expect(at(messages[locale], key), key).toMatch(/=0 \{[^}#]+\}/);
   });
 
   it.each(LOCALES)("%s의 한 줄 질문 순서가 한국어와 같다", (locale) => {

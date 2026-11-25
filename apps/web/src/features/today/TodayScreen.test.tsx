@@ -17,6 +17,12 @@ describe("오늘 화면 위쪽", () => {
     expect(screen.getByText("소시지까지 5cm 남았어요")).toBeTruthy();
   });
 
+  it("AC-4 이어진 기록이 없으면 연속 0일 대신 오늘부터 시작을 보인다", async () => {
+    renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
+    expect(await screen.findByText("오늘부터 시작")).toBeTruthy();
+    expect(screen.queryByText(/연속 0일/)).toBeNull();
+  });
+
   it("마디를 고르면 그날의 기분과 한 줄을 보인다", async () => {
     const deps = clockAt(new Date(2026, 10, 23, 21));
     const entry = createEntry(deps, { mood: 2, note: "비가 왔다" });
@@ -75,7 +81,7 @@ describe("지난 오늘 회상", () => {
     const feb = record(new Date(2026, 1, 28, 21), 4, "2월의 끝");
     const week = record(new Date(2026, 2, 24, 21), 3);
     renderToday(createMemoryRepository({ entries: [feb.entry, week.entry], segments: [feb.segment, week.segment] }), new Date(2026, 2, 31, 9));
-    const card = await screen.findByRole("button", { name: /한 달 전 오늘 · 좋아/ });
+    const card = await screen.findByRole("button", { name: /한 달 전 오늘 좋아/ });
     expect(card.textContent).toContain("2월의 끝");
     await userEvent.click(card);
     // 회상 카드와 마디 설명 두 곳에 보인다. 마디 설명은 그날 날짜와 함께 나온다

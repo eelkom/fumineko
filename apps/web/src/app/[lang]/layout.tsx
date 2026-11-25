@@ -14,7 +14,7 @@ export const generateStaticParams = () => routing.locales.map((lang) => ({ lang 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { lang } = await params;
   const t = await getTranslations({ locale: lang, namespace: "meta" });
-  return { title: { default: t("name"), template: `%s · ${t("name")}` }, description: t("description") };
+  return { title: { default: t("name"), template: `%s | ${t("name")}` }, description: t("description") };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
