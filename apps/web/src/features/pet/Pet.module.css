@@ -254,10 +254,6 @@
 .roll .tongue {
   opacity: 1;
 }
-.roll .head {
-  transform-origin: 50% 55%;
-  animation: headroll var(--move-ms) ease-in-out forwards;
-}
 
 @keyframes floor {
   to { background-position: calc(var(--floor-shift) * -1) 0; }
@@ -268,13 +264,6 @@
 @keyframes step {
   0%, 100% { transform: rotate(var(--leg-deg)); }
   50% { transform: rotate(calc(var(--leg-deg) * -1)); }
-}
-@keyframes headroll {
-  0% { transform: rotate(0); }
-  12% { transform: rotate(22deg); }
-  48% { transform: rotate(360deg); }
-  56% { transform: rotate(352deg); }
-  64%, 100% { transform: rotate(360deg); }
 }
 
 @media (prefers-reduced-motion: reduce) {

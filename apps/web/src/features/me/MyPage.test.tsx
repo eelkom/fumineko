@@ -1,0 +1,63 @@
+import { createEntry, type DomainDeps } from "@nobinobi/domain";
+import { cleanup, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRepository } from "@/platform/storage";
+import { renderMe } from "./testUtils";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
+
+afterEach(cleanup);
+
+let n = 0;
+const on = (y: number, m: number, d: number, extra: { isSample?: boolean } = {}) => {
+  const deps: DomainDeps = { now: () => new Date(y, m - 1, d, 21), random: () => 0.9, uuid: () => `30000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+  return { ...createEntry(deps, { mood: 3 }), ...extra };
+};
+const TODAY = new Date(2026, 10, 24, 9);
+
+describe("AC-4 마이페이지 연속 기록", () => {
+  it("AC-4 지금 이어진 일수와 가장 길었던 일수를 보인다", async () => {
+    const entries = [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20), on(2026, 11, 23), on(2026, 11, 24), on(2026, 11, 15, { isSample: true })];
+    renderMe(createMemoryRepository({ entries }), TODAY);
+    const streak = await screen.findByRole("region", { name: "연속 기록" });
+    const stats = within(streak).getAllByRole("definition").map((d) => d.textContent);
+    expect(within(streak).getAllByRole("term").map((d) => d.textContent)).toEqual(["지금", "가장 길게"]);
+    expect(stats).toEqual(["2일", "3일"]);
+  });
+
+  it("AC-4 기록이 없으면 일수 대신 안내를 보인다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const streak = await screen.findByRole("region", { name: "연속 기록" });
+    expect(within(streak).queryAllByRole("definition")).toEqual([]);
+    expect(within(streak).getByText(/아직 기록이 없어요/)).toBeTruthy();
+  });
+});
+
+describe("AC-5 마이페이지 기록 목록", () => {
+  it("AC-5 기록을 최근 것부터 날짜·기분·한 줄로 보이고, 오늘 화면의 그날로 가는 링크다", async () => {
+    const entries = [on(2026, 11, 22), { ...on(2026, 11, 24), note: "산책" }];
+    renderMe(createMemoryRepository({ entries }), TODAY);
+    const list = await screen.findByRole("region", { name: "기록" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/ko/app?date=2026-11-24", "/ko/app?date=2026-11-22"]);
+    expect(links[0]?.textContent).toMatch(/11월 24일.*그럭저럭.*산책/);
+    expect(links[1]?.textContent).toContain("한 줄 없이 기분만 남겼어요");
+  });
+
+  it("AC-5 기록이 없으면 안내를 보인다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const list = await screen.findByRole("region", { name: "기록" });
+    expect(within(list).queryAllByRole("link")).toEqual([]);
+    expect(within(list).getByText(/최근 것부터 쌓여요/)).toBeTruthy();
+  });
+});
+
+describe("AC-6 마이페이지 설정", () => {
+  it("AC-6 설정에 언어 메뉴와 기록이 저장되는 곳 안내가 있다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const settings = await screen.findByRole("region", { name: "설정" });
+    expect(within(settings).getByRole("navigation", { name: "언어" })).toBeTruthy();
+    expect(within(settings).getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/app/me?remember");
+    expect(within(settings).getByText(/이 브라우저에만/)).toBeTruthy();
+  });
+});

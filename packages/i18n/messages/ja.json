@@ -106,5 +106,28 @@
   },
   "languageMenu": {
     "label": "言語"
+  },
+  "nav": {
+    "label": "メイン",
+    "today": "今日",
+    "me": "マイページ"
+  },
+  "me": {
+    "title": "マイページ",
+    "settings": "設定",
+    "streak": "連続記録",
+    "current": "いま",
+    "longest": "最長",
+    "days": "{days}日",
+    "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
+    "entries": "記録",
+    "entriesEmpty": "残した記録がここに新しい順に並びます。",
+    "play": "ダックスとあそぶ",
+    "movesLabel": "あそびの動き",
+    "moves": {
+      "surf": "波のり",
+      "stretch": "のび",
+      "roll": "でんぐり返し"
+    }
   }
 }

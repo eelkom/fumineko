@@ -26,4 +26,9 @@ describe("무대에서 고른 마디", () => {
     rerender({ growth: grew(2), focusSeq: 1, focusId: "day-link" });
     expect(result.current.selectedId).toBe(seg.id);
   });
+
+  it("처음부터 날짜 요청이 있으면(다른 화면에서 왔으면) 그날 마디를 고른다", () => {
+    const { result } = renderHook(() => useSelectedSegment(null, 1, "seg-date"));
+    expect(result.current.selectedId).toBe("seg-date");
+  });
 });

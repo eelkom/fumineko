@@ -24,7 +24,7 @@ React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` �
 ## 구조
 
 - `src/app/[lang]/`: 언어별 경로. 공개 페이지는 정적 생성, `app/` 아래는 웹 앱(응답 헤더로 noindex).
-- `src/i18n/`: 언어 라우팅. 링크와 이동은 `@/i18n/navigation`의 `Link`·`useRouter`를 쓴다(언어 경로가 붙는다).
+- `src/i18n/`: 언어 라우팅. 링크와 이동은 `@/i18n/navigation`의 `Link`·`useRouter`를 쓴다(언어 경로가 붙는다). 웹 앱 탭 사이(`/app` 아래)는 next-intl 내비게이션이 첫 진입 번들을 키워 `next/link`와 `@/shared/appPaths`의 주소 함수를 쓴다.
 - `src/platform/`: 바깥 서비스의 입구(오류 보고, 저장소, Supabase). 화면은 이 입구만 부른다.
 - `src/shared/`: 여러 기능이 함께 쓰는 작은 도우미(마디 색 등). 기능끼리 서로 가져오지 않도록 여기에 둔다.
 - `src/features/<기능>/`: 기능별로 컴포넌트·훅·스타일·스토리·테스트를 함께 둔다. 캐릭터는 `features/pet`이고, 좌표 계산은 `@nobinobi/pet-geometry`를 부르기만 한다.

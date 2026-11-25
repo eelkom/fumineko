@@ -106,5 +106,28 @@
   },
   "languageMenu": {
     "label": "Language"
+  },
+  "nav": {
+    "label": "Main",
+    "today": "Today",
+    "me": "My page"
+  },
+  "me": {
+    "title": "My page",
+    "settings": "Settings",
+    "streak": "Streak",
+    "current": "Now",
+    "longest": "Longest",
+    "days": "{days, plural, one {# day} other {# days}}",
+    "streakEmpty": "No records yet. Your streak starts with today's first record.",
+    "entries": "Records",
+    "entriesEmpty": "Your records will appear here, newest first.",
+    "play": "Play with your dachshund",
+    "movesLabel": "Moves",
+    "moves": {
+      "surf": "Surf",
+      "stretch": "Stretch",
+      "roll": "Roll"
+    }
   }
 }

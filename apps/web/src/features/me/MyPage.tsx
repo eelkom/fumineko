@@ -1,0 +1,22 @@
+"use client";
+
+import { useTranslations } from "next-intl";
+import { EntryListSection } from "./EntryListSection";
+import { PlaySection } from "./PlaySection";
+import { SettingsSection } from "./SettingsSection";
+import { StreakSection } from "./StreakSection";
+import styles from "./Me.module.css";
+
+/** 마이페이지. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다 */
+export function MyPage() {
+  const t = useTranslations("me");
+  return (
+    <div className={styles.page}>
+      <h1 className={styles.title}>{t("title")}</h1>
+      <PlaySection />
+      <StreakSection />
+      <EntryListSection />
+      <SettingsSection />
+    </div>
+  );
+}

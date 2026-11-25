@@ -10,7 +10,8 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
-import { linkDetail, petLinks, scarfColor, segmentOnDate } from "./selectors";
+import { petLinks, scarfColor } from "@/features/pet/links";
+import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import styles from "./Today.module.css";
 

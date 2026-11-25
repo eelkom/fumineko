@@ -106,5 +106,28 @@
   },
   "languageMenu": {
     "label": "언어"
+  },
+  "nav": {
+    "label": "주요 화면",
+    "today": "오늘",
+    "me": "마이페이지"
+  },
+  "me": {
+    "title": "마이페이지",
+    "settings": "설정",
+    "streak": "연속 기록",
+    "current": "지금",
+    "longest": "가장 길게",
+    "days": "{days}일",
+    "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요.",
+    "entries": "기록",
+    "entriesEmpty": "남긴 기록이 여기에 최근 것부터 쌓여요.",
+    "play": "닥스와 놀기",
+    "movesLabel": "놀이 동작",
+    "moves": {
+      "surf": "파도 타기",
+      "stretch": "기지개",
+      "roll": "앞구르기"
+    }
   }
 }

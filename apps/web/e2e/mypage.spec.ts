@@ -1,0 +1,114 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const ready = (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
+const record = async (page: Page, mood: string, note?: string) => {
+  if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
+  await page.getByRole("radio", { name: mood }).check();
+  await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
+  await page.getByRole("button", { name: "계속 늘리기" }).click();
+};
+
+test("AC-1 두 화면 아래에 내비가 있고, 키보드로 옮기며 누르는 곳은 44px 이상이다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await expect(nav(page).getByRole("link", { name: "오늘" })).toHaveAttribute("aria-current", "page");
+  for (const link of await nav(page).getByRole("link").all()) {
+    expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  }
+  await nav(page).getByRole("link", { name: "마이페이지" }).focus();
+  await page.keyboard.press("Enter");
+  await expect(page).toHaveURL(/\/ko\/app\/me$/);
+  await expect(nav(page).getByRole("link", { name: "마이페이지" })).toHaveAttribute("aria-current", "page");
+});
+
+test("AC-1 본문이 내비 뒤로 지나가도 내비를 누르면 내비가 받는다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  // 투명한 기분 선택 칸이 내비 바로 뒤에 오도록 스크롤한다
+  await page.evaluate(() => {
+    const mood = document.querySelector('input[type="radio"]')!.getBoundingClientRect();
+    const bar = document.querySelector('nav[aria-label="주요 화면"]')!.getBoundingClientRect();
+    window.scrollBy(0, mood.top + mood.height / 2 - (bar.top + bar.height / 2));
+  });
+  // 다른 요소가 가로채면 Playwright의 click이 실패한다
+  await nav(page).getByRole("link", { name: "마이페이지" }).click({ timeout: 3000 });
+  await expect(page).toHaveURL(/\/ko\/app\/me$/);
+});
+
+test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대로 보인다", async ({ page }) => {
+  // 저장소를 여는 횟수와 로딩 화면이 다시 뜨는지 센다
+  await page.addInitScript(() => {
+    const w = window as unknown as { __opens: number; __busy: number };
+    w.__opens = 0;
+    w.__busy = 0;
+    const open = indexedDB.open.bind(indexedDB);
+    indexedDB.open = (...args: Parameters<IDBFactory["open"]>) => {
+      w.__opens += 1;
+      return open(...args);
+    };
+    new MutationObserver(() => {
+      if (document.querySelector('[aria-busy="true"]')) w.__busy += 1;
+    }).observe(document, { subtree: true, childList: true });
+  });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아", "새 산책 코스");
+  const busyAfterLoad = await page.evaluate(() => (window as unknown as { __busy: number }).__busy);
+
+  for (let i = 0; i < 2; i++) {
+    await nav(page).getByRole("link", { name: "마이페이지" }).click();
+    await expect(page.getByRole("region", { name: "기록" }).getByText("새 산책 코스")).toBeVisible();
+    await nav(page).getByRole("link", { name: "오늘" }).click();
+    await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
+  }
+  const counts = await page.evaluate(() => {
+    const w = window as unknown as { __opens: number; __busy: number };
+    return { opens: w.__opens, busy: w.__busy };
+  });
+  expect(counts.opens).toBe(1);
+  expect(counts.busy).toBe(busyAfterLoad);
+});
+
+test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있다", async ({ page }) => {
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const surf = page.getByRole("group", { name: "놀이 동작" }).getByRole("button", { name: "파도 타기" });
+  await surf.click();
+  await expect(surf).toHaveAttribute("aria-pressed", "true");
+  await expect(surf).toHaveAttribute("aria-pressed", "false", { timeout: 10_000 });
+  await expect(surf).not.toHaveAttribute("aria-disabled", "true");
+});
+
+test("AC-5 기록 목록을 누르면 오늘 화면에서 그날 마디가 골라진다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "최고야", "첫 기록");
+  await nav(page).getByRole("link", { name: "마이페이지" }).click();
+  const entry = page.getByRole("region", { name: "기록" }).getByRole("link", { name: /최고야.*첫 기록/ });
+  await entry.click();
+  await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
+  await expect(page.getByText("첫 기록", { exact: true }).first()).toBeVisible();
+  // 그날 마디가 골라져 있다(고른 마디만 눌린 상태)
+  await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
+});
+
+test("AC-6 설정에 언어 메뉴와 저장 안내가 있고, 오늘 화면에는 언어 메뉴가 없다", async ({ page }) => {
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const settings = page.getByRole("region", { name: "설정" });
+  await expect(settings.getByRole("navigation", { name: "언어" })).toBeVisible();
+  await expect(settings.getByText(/이 브라우저에만/)).toBeVisible();
+  await page.goto("/ko/app");
+  await ready(page);
+  await expect(page.getByRole("navigation", { name: "언어" })).toHaveCount(0);
+});
+
+test("AC-7 오늘·마이페이지에 axe 위반이 없다", async ({ page }) => {
+  for (const path of ["/ko/app", "/ko/app/me"]) {
+    await page.goto(path);
+    await ready(page);
+    expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
+  }
+});

@@ -1,12 +1,3 @@
-/* 본문 열과 같은 폭에서 오른쪽에 붙는 한 줄 */
-.menu {
-  max-width: var(--space-column);
-  margin: 0 auto;
-  padding: var(--space-2) var(--space-5);
-  display: flex;
-  justify-content: flex-end;
-}
-
 .list {
   display: flex;
   gap: var(--space-1);
@@ -35,7 +26,7 @@
   outline-offset: 2px;
 }
 
-.link[aria-current="true"] {
+.link[aria-current="page"] {
   color: var(--color-ink);
   font-weight: 700;
   background: var(--color-fill);

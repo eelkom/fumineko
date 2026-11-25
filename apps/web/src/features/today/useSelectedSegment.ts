@@ -29,7 +29,8 @@ export function useSelectedSegment(growth: GrowthEvent | null, focusSeq: number,
 
 /** 두 사건 번호 중 마지막으로 바뀐 쪽. 렌더 중에 이전 번호와 비교해 맞춘다(React 권장: props가 바뀔 때 state 맞추기) */
 function useLatestSource(growthSeq: number, focusSeq: number): Source {
-  const [seen, setSeen] = useState<Seqs & { source: Source }>({ growthSeq, focusSeq, source: null });
+  // 처음부터 날짜 요청이 있으면(다른 화면에서 그날로 가라고 왔으면) 그것이 가장 최근 일이다
+  const [seen, setSeen] = useState<Seqs & { source: Source }>({ growthSeq, focusSeq, source: focusSeq > 0 ? "focus" : null });
   const focusChanged = seen.focusSeq !== focusSeq;
   const growthChanged = seen.growthSeq !== growthSeq;
   if (focusChanged || growthChanged) {
