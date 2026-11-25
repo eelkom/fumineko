@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   const t = await getTranslations({ locale: lang, namespace: "meta" });
   return {
     metadataBase: new URL(siteUrl()),
+    manifest: `/${lang}/manifest.webmanifest`,
     title: { default: t("name"), template: `%s | ${t("name")}` },
     description: t("description"),
   };

@@ -30,3 +30,15 @@ test("AC-2 sitemap.xml은 공개 페이지의 세 언어 주소와 x-default를 
   expect(body).toContain('hreflang="x-default"');
   expect(body).not.toContain("/app");
 });
+
+test("페이지는 자기 언어 매니페스트 하나를 걸고, 매니페스트는 그 언어 이름과 웹 앱 주소를 낸다", async ({ page, request }) => {
+  await page.goto("/ja");
+  const link = page.locator('link[rel="manifest"]');
+  await expect(link).toHaveCount(1);
+  await expect(link).toHaveAttribute("href", "/ja/manifest.webmanifest");
+  const res = await request.get("/ja/manifest.webmanifest");
+  expect(res.headers()["content-type"]).toContain("application/manifest+json");
+  expect(await res.json()).toMatchObject({ lang: "ja", start_url: "/ja/app", id: "/app", scope: "/" });
+  expect((await request.get("/manifest.webmanifest")).status()).toBe(404);
+  expect((await request.get("/fr/manifest.webmanifest")).status()).toBe(404);
+});
