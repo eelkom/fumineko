@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { EntryListSection } from "./EntryListSection";
 import { SettingsSection } from "./SettingsSection";
 import { StreakSection } from "./StreakSection";
 import styles from "./Me.module.css";
@@ -12,6 +13,7 @@ export function MyPage() {
     <div className={styles.page}>
       <h1 className={styles.title}>{t("title")}</h1>
       <StreakSection />
+      <EntryListSection />
       <SettingsSection />
     </div>
   );

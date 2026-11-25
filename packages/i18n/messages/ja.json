@@ -119,6 +119,9 @@
     "current": "いま",
     "longest": "最長",
     "days": "{days}日",
-    "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。"
+    "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
+    "entries": "記録",
+    "entriesEmpty": "残した記録がここに新しい順に並びます。",
+    "entryTitle": "{date} · {mood}"
   }
 }

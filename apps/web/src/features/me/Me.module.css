@@ -51,3 +51,49 @@
   font-size: var(--font-size-title);
   font-weight: 700;
 }
+
+.entries {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* 기록이 수백 개여도 화면 밖 줄은 그리지 않는다 */
+.entry {
+  content-visibility: auto;
+  /* 날짜·기분 줄과 한 줄 기록 줄을 합친 높이에 가깝게 잡아 스크롤 막대가 튀지 않게 한다 */
+  contain-intrinsic-size: auto 64px;
+  border-bottom: 1px solid var(--color-line);
+}
+
+.entryLink {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-tap);
+  padding: var(--space-3) 0;
+  color: var(--color-ink);
+  text-decoration: none;
+}
+
+.entryLink:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.dot {
+  flex: none;
+  width: 12px;
+  height: 12px;
+  border-radius: var(--radius-pill);
+}
+
+.entryText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: var(--font-size-label);
+}

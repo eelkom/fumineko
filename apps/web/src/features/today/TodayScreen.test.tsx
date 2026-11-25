@@ -50,6 +50,20 @@ describe("최근 7일에서 그날로 가기", () => {
   });
 });
 
+describe("AC-5 다른 화면에서 그날로 오기", () => {
+  it("AC-5 처음 고를 날짜를 받으면 처음부터 그날 마디를 고른다", async () => {
+    const sun = clockAt(new Date(2026, 10, 22, 21));
+    const e1 = createEntry(sun, { mood: 5, note: "일요일 산책" });
+    renderToday(
+      createMemoryRepository({ entries: [e1], segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 5 })] }),
+      new Date(2026, 10, 24, 9),
+      0.9,
+      "2026-11-22",
+    );
+    expect((await screen.findByText("일요일 산책")).closest("p")?.textContent).toContain("최고야");
+  });
+});
+
 describe("지난 오늘 회상", () => {
   const record = (d: Date, mood: 1 | 2 | 3 | 4 | 5, note?: string) => {
     const deps = clockAt(d);

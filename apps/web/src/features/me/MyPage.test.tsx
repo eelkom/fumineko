@@ -33,6 +33,25 @@ describe("AC-4 마이페이지 연속 기록", () => {
   });
 });
 
+describe("AC-5 마이페이지 기록 목록", () => {
+  it("AC-5 기록을 최근 것부터 날짜·기분·한 줄로 보이고, 오늘 화면의 그날로 가는 링크다", async () => {
+    const entries = [on(2026, 11, 22), { ...on(2026, 11, 24), note: "산책" }];
+    renderMe(createMemoryRepository({ entries }), TODAY);
+    const list = await screen.findByRole("region", { name: "기록" });
+    const links = within(list).getAllByRole("link");
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/ko/app?date=2026-11-24", "/ko/app?date=2026-11-22"]);
+    expect(links[0]?.textContent).toMatch(/11월 24일.*그럭저럭.*산책/);
+    expect(links[1]?.textContent).toContain("한 줄 없이 기분만 남겼어요");
+  });
+
+  it("AC-5 기록이 없으면 안내를 보인다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const list = await screen.findByRole("region", { name: "기록" });
+    expect(within(list).queryAllByRole("link")).toEqual([]);
+    expect(within(list).getByText(/최근 것부터 쌓여요/)).toBeTruthy();
+  });
+});
+
 describe("AC-6 마이페이지 설정", () => {
   it("AC-6 설정에 언어 메뉴와 기록이 저장되는 곳 안내가 있다", async () => {
     renderMe(createMemoryRepository(), TODAY);

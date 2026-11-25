@@ -119,6 +119,9 @@
     "current": "지금",
     "longest": "가장 길게",
     "days": "{days}일",
-    "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요."
+    "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요.",
+    "entries": "기록",
+    "entriesEmpty": "남긴 기록이 여기에 최근 것부터 쌓여요.",
+    "entryTitle": "{date} · {mood}"
   }
 }

@@ -119,6 +119,9 @@
     "current": "Now",
     "longest": "Longest",
     "days": "{days, plural, one {# day} other {# days}}",
-    "streakEmpty": "No records yet. Your streak starts with today's first record."
+    "streakEmpty": "No records yet. Your streak starts with today's first record.",
+    "entries": "Records",
+    "entriesEmpty": "Your records will appear here, newest first.",
+    "entryTitle": "{date} · {mood}"
   }
 }
