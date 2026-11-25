@@ -2,6 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { TopBar } from "@/shared/TopBar";
+import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
 import { PlaySection } from "./PlaySection";
 import { SettingsSection } from "./SettingsSection";
@@ -15,6 +16,7 @@ export function MyPage() {
     <div className={styles.page}>
       <TopBar title={t("title")} />
       <PlaySection />
+      <CharacterSection />
       <StreakSection />
       <EntryListSection />
       <SettingsSection />

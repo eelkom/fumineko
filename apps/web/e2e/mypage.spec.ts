@@ -112,3 +112,22 @@ test("AC-7 오늘·마이페이지에 axe 위반이 없다", async ({ page }) =>
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }
 });
+
+test("AC-3 함께 지낼 친구를 고르면 오늘 화면에 그 친구가 서고 새로 고침 뒤에도 남는다", async ({ page }) => {
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const group = page.getByRole("group", { name: "함께 지낼 친구" });
+  await expect(group.getByRole("radio", { name: "후미" })).toBeChecked();
+  await group.getByRole("radio", { name: "한코" }).check();
+  await expect(group.getByRole("radio", { name: "한코" })).toBeChecked();
+  await expect(page.locator("body")).not.toContainText(/닥스|코기|먼치킨|오리엔탈/);
+  // 무대는 저장이 끝나 스토어가 바뀐 뒤에만 한코로 바뀐다. 그 뒤에 새로 고친다
+  await nav(page).getByRole("link", { name: "오늘" }).click();
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" }).locator("svg[data-character]");
+  await expect(stage).toHaveAttribute("data-character", "hanko");
+  await page.reload();
+  await ready(page);
+  await expect(stage).toHaveAttribute("data-character", "hanko");
+  await nav(page).getByRole("link", { name: "마이페이지" }).click();
+  await expect(page.getByRole("group", { name: "함께 지낼 친구" }).getByRole("radio", { name: "한코" })).toBeChecked();
+});
