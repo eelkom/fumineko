@@ -1,6 +1,6 @@
 "use client";
 
-import { CHARACTERS, type CharacterId } from "@nobinobi/domain";
+import { CHARACTERS, petName, type CharacterId } from "@nobinobi/domain";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CharacterFace } from "@/features/pet/CharacterFace";
@@ -17,6 +17,7 @@ export function CharacterSection() {
   const t = useTranslations();
   const saved = useCharacter();
   const choose = useAppStore((s) => s.chooseCharacter);
+  const profiles = useAppStore((s) => s.profiles);
   // 저장하는 동안 누른 칸. 저장이 끝나면 비우고 저장된 값을 따른다
   const [pending, setPending] = useState<CharacterId | null>(null);
   const chosen = pending ?? saved;
@@ -36,7 +37,7 @@ export function CharacterSection() {
           <label key={id} className={styles.character}>
             <input type="radio" name="character" value={id} checked={id === chosen} onChange={() => pick(id)} className={styles.characterInput} />
             <CharacterFace character={id} size={48} />
-            <span>{t(`character.${id}`)}</span>
+            <span>{petName(profiles, id) ?? t(`character.${id}`)}</span>
           </label>
         ))}
       </fieldset>

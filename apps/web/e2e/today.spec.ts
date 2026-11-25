@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { ready } from "./welcome";
 
-const ready = (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 /** 나타나는 애니메이션 도중에는 색이 섞여 보이므로, 접근성 검사 전에 끝나기를 기다린다(무한 반복 동작은 빼고) */
 const settle = (page: Page) =>
   page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
@@ -83,6 +83,9 @@ test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC
 });
 
 test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ page }) => {
+  // 오늘 화면을 먼저 열어 첫 방문 환영 한 장을 넘겨 둔다
+  await page.goto("/ko/app");
+  await ready(page);
   await page.goto("/ko/app/me");
   await ready(page);
   await page.getByRole("checkbox", { name: "오늘의 쪽지 받기" }).uncheck();

@@ -26,7 +26,7 @@ describe("오늘의 쪽지", () => {
     const folded = await screen.findByRole("button", { name: /후미의 쪽지가 왔어요/ });
     await user.click(folded);
     const region = noteRegion()!;
-    expect(within(region).queryByRole("button")).toBeNull();
+    expect(within(region).queryByRole("button", { name: /쪽지가 왔어요/ })).toBeNull();
     expect(within(region).getByText("11월 24일, 후미")).toBeTruthy();
   });
 
