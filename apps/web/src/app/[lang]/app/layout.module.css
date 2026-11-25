@@ -1,15 +1,32 @@
 /*
  * 본문 열. 아래 내비에 가리지 않도록 그 높이만큼 더 띄운다.
  * isolation으로 본문 안의 겹침 순서(z-index)를 본문 안에 가둬, 본문이 무엇을 올려도 내비 아래에 그려진다.
+ * --app-gutter는 단 좌우 여백이고, 단 폭을 꽉 채우는 것(머리말, 닥스 무대)이 이 값만큼 밖으로 나간다.
  * --app-bottom-inset은 본문 안에서 화면 아래에 붙는 것(토스트)이 내비를 피하는 데 쓴다.
  */
 .main {
+  --app-gutter: var(--space-5);
   --app-bottom-inset: calc(var(--size-tap) + var(--space-3) + env(safe-area-inset-bottom));
   isolation: isolate;
   max-width: var(--space-column);
   margin: 0 auto;
-  padding: var(--space-12) var(--space-5) calc(var(--space-12) + var(--app-bottom-inset));
+  padding: 0 var(--app-gutter) calc(var(--space-12) + var(--app-bottom-inset));
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+/* 넓은 화면에서는 한 단 화면 바깥을 칠하고 단은 흰 바탕과 헤어라인으로 띄운다(에디토리얼 시안) */
+.shell {
+  min-height: 100dvh;
+}
+@media (min-width: 520px) {
+  .shell {
+    background: var(--color-surround);
+  }
+  .main {
+    min-height: 100dvh;
+    background: var(--color-bg);
+    box-shadow: 0 0 0 var(--hairline-width) var(--color-line);
+  }
 }

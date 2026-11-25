@@ -11,11 +11,11 @@ import styles from "./layout.module.css";
 export default function AppLayout({ children, params }: { children: ReactNode; params: Promise<{ lang: string }> }) {
   setRequestLocale(use(params).lang);
   return (
-    <>
+    <div className={styles.shell}>
       <main className={styles.main}>
         <AppStoreProvider>{children}</AppStoreProvider>
       </main>
       <BottomNav />
-    </>
+    </div>
   );
 }

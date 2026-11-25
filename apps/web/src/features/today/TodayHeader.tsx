@@ -5,6 +5,7 @@ import { useMemo } from "react";
 import { localDateToDate, type LocalDate } from "@nobinobi/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { linkColor } from "@/shared/colors";
+import { TopBar } from "@/shared/TopBar";
 import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
@@ -17,9 +18,8 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
   const days = useMemo(() => lastSevenDays(entries, today), [entries, today]);
 
   return (
-    <header className={styles.header}>
-      <p className={styles.brand}>{t("meta.name")}</p>
-      <h1 className={styles.date}>{format.dateTime(localDateToDate(today), { month: "long", day: "numeric", weekday: "long" })}</h1>
+    <>
+      <TopBar title={format.dateTime(localDateToDate(today), { month: "long", day: "numeric", weekday: "long" })} />
       <ol className={styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood }) => {
           const d = localDateToDate(date);
@@ -38,7 +38,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
           );
         })}
       </ol>
-    </header>
+    </>
   );
 }
 
