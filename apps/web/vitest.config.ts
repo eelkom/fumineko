@@ -10,5 +10,7 @@ export default defineConfig({
     setupFiles: ["./src/test/setup.ts"],
     exclude: ["e2e/**", "node_modules/**"],
     css: { modules: { classNameStrategy: "non-scoped" } },
+    // next-intl은 확장자 없이 next/server를 가져와 Node ESM이 풀지 못한다. Vite가 묶어 풀게 한다
+    server: { deps: { inline: ["next-intl"] } },
   },
 });
