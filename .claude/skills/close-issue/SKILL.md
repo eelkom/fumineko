@@ -24,7 +24,7 @@ gh pr list --state all --search "#N" --json number,title,state --limit 20
 
 | 항목 | 확인 |
 | --- | --- |
-| requirements.md가 최종 동작과 일치 | 이슈의 FR 절을 읽고 동작과 맞는지, 끝난 부분에 `[구현 필요]`가 남지 않았는지 |
+| requirements.md가 최종 동작과 일치 | 이슈의 FR 절을 읽고 동작과 맞는지, 끝난 부분에 `[구현 필요]`가 남지 않았는지, 일부 앱만 끝났으면 남은 플랫폼(`[구현 필요: 모바일]`)이 맞는지 |
 | 인터페이스가 바뀌었다면 contracts 일치 | 서버·앱 PR이 API·상품을 바꿨으면 `packages/contracts`에 같은 변경이 있는지 |
 | 영향받는 앱 전부 통과 | CI 결과. 플랫폼 기능은 iOS·Android 둘 다 확인 기록이 있는지 |
 | 커밋이 이슈와 FR-ID를 참조 | 이슈: `git log origin/main --grep "^Refs: .*#N\b"`(일반 커밋), `git log --first-parent origin/main --grep "Closes #N"`(병합 커밋). FR: `git log origin/main --grep "^FR:.*FR-<도메인>-NN"` |
