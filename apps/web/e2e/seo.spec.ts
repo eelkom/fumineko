@@ -16,3 +16,17 @@ test("AC-2 웹 앱 화면은 언어별 주소와 canonical을 내지 않는다",
   await expect(page.locator('link[rel="alternate"][hreflang]')).toHaveCount(0);
   await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
 });
+
+test("AC-2 robots.txt는 웹 앱을 막지 않고 sitemap을 알린다", async ({ request }) => {
+  const body = await (await request.get("/robots.txt")).text();
+  expect(body).toContain("Allow: /");
+  expect(body).toContain(`Sitemap: ${SITE}/sitemap.xml`);
+  expect(body).not.toContain("Disallow");
+});
+
+test("AC-2 sitemap.xml은 공개 페이지의 세 언어 주소와 x-default를 낸다", async ({ request }) => {
+  const body = await (await request.get("/sitemap.xml")).text();
+  for (const lang of ["ko", "en", "ja"]) expect(body).toContain(`<loc>${SITE}/${lang}</loc>`);
+  expect(body).toContain('hreflang="x-default"');
+  expect(body).not.toContain("/app");
+});
