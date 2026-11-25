@@ -106,5 +106,14 @@
   },
   "languageMenu": {
     "label": "Language"
+  },
+  "nav": {
+    "label": "Main",
+    "today": "Today",
+    "me": "My page"
+  },
+  "me": {
+    "title": "My page",
+    "settings": "Settings"
   }
 }

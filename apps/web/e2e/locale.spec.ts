@@ -47,12 +47,12 @@ test("AC-2 언어가 붙은 주소는 그대로 열고 고른 언어를 바꾸�
 });
 
 test("AC-3 키보드로 언어를 고르면 그 언어로 옮기고 다음에도 그 언어로 연다", async ({ page, context }) => {
-  await page.goto("/ko/app");
+  await page.goto("/ko/app/me");
   await ready(page);
   const menu = page.getByRole("navigation", { name: "언어" });
   await menu.getByRole("link", { name: "日本語" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/ja\/app$/);
+  await expect(page).toHaveURL(/\/ja\/app\/me$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
   await expect(page.getByRole("navigation", { name: "言語" }).getByRole("link", { name: "日本語" })).toHaveAttribute("aria-current", "page");
   const cookie = await localeCookie(context);
@@ -77,27 +77,28 @@ test("AC-3 화면이 준비되기 전(자바스크립트 없이) 눌러도 고�
 });
 
 test("AC-3 언어 메뉴가 있는 두 화면에 axe 위반이 없다", async ({ page }) => {
-  for (const path of ["/ko", "/ko/app"]) {
+  for (const path of ["/ko", "/ko/app/me"]) {
     await page.goto(path);
     await ready(page);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }
 });
 
-test("AC-4 메뉴는 공개 페이지 머리말과 웹 앱 바닥글에 있고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
+test("AC-4 메뉴는 공개 페이지 머리말과 마이페이지 설정에 있고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
   await page.goto("/ko");
   await expect(page.getByRole("banner").getByRole("navigation", { name: "언어" })).toBeVisible();
 
   await page.goto("/ko/app");
   await ready(page);
-  await expect(page.getByRole("contentinfo").getByRole("navigation", { name: "언어" })).toBeVisible();
   await page.getByRole("textbox", { name: "한 줄 기록" }).fill("새 산책 코스");
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
   await page.getByRole("button", { name: "계속 늘리기" }).click();
 
-  await page.getByRole("contentinfo").getByRole("link", { name: "English" }).click();
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "마이페이지" }).click();
+  await page.getByRole("region", { name: "설정" }).getByRole("link", { name: "English" }).click();
+  await expect(page).toHaveURL(/\/en\/app\/me$/);
+  await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();
   await expect(page).toHaveURL(/\/en\/app$/);
-  await ready(page);
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });

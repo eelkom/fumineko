@@ -11,7 +11,7 @@ export default function Home({ params }: { params: Promise<{ lang: string }> }) 
   const t = useTranslations();
   return (
     <>
-      <header>
+      <header className={styles.header}>
         <LanguageMenu />
       </header>
       <main className={styles.column}>

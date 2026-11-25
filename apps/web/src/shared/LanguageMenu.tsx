@@ -17,7 +17,7 @@ export function LanguageMenu() {
   // [lang] 아래에서만 쓰이므로 첫 조각이 언어다
   const rest = usePathname().replace(/^\/[^/]+/, "");
   return (
-    <nav aria-label={t("label")} className={styles.menu}>
+    <nav aria-label={t("label")}>
       <ul className={styles.list}>
         {LOCALES.map((locale) => (
           <li key={locale}>

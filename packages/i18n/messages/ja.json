@@ -106,5 +106,14 @@
   },
   "languageMenu": {
     "label": "言語"
+  },
+  "nav": {
+    "label": "メイン",
+    "today": "今日",
+    "me": "マイページ"
+  },
+  "me": {
+    "title": "マイページ",
+    "settings": "設定"
   }
 }

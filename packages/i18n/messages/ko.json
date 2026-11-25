@@ -106,5 +106,14 @@
   },
   "languageMenu": {
     "label": "언어"
+  },
+  "nav": {
+    "label": "주요 화면",
+    "today": "오늘",
+    "me": "마이페이지"
+  },
+  "me": {
+    "title": "마이페이지",
+    "settings": "설정"
   }
 }
