@@ -122,6 +122,13 @@
     "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
     "entries": "記録",
     "entriesEmpty": "残した記録がここに新しい順に並びます。",
-    "entryTitle": "{date} · {mood}"
+    "entryTitle": "{date} · {mood}",
+    "play": "ダックスとあそぶ",
+    "movesLabel": "あそびの動き",
+    "moves": {
+      "surf": "波のり",
+      "stretch": "のび",
+      "roll": "でんぐり返し"
+    }
   }
 }
