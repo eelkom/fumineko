@@ -1,5 +1,8 @@
+import { messages } from "@nobinobi/i18n";
 import { describe, expect, it } from "vitest";
-import { applyPrompt, pickPrompts, PROMPT_IDS } from "./prompts";
+import { applyPrompt, pickPrompts, type PromptId } from "./prompts";
+
+const PROMPT_IDS = Object.keys(messages.ko.prompts) as PromptId[];
 
 const seq = (values: number[]) => {
   let i = 0;
@@ -8,16 +11,16 @@ const seq = (values: number[]) => {
 
 describe("한 줄 질문", () => {
   it("질문 세 개를 겹치지 않게 고르고, 다른 질문 보기는 방금 본 것을 빼고 고른다", () => {
-    const first = pickPrompts(seq([0.1, 0.7, 0.3, 0.9, 0.5]));
+    const first = pickPrompts(PROMPT_IDS, seq([0.1, 0.7, 0.3, 0.9, 0.5]));
     expect(new Set(first).size).toBe(3);
-    const next = pickPrompts(seq([0.2, 0.8, 0.4]), 3, first);
+    const next = pickPrompts(PROMPT_IDS, seq([0.2, 0.8, 0.4]), 3, first);
     expect(next.some((id) => first.includes(id))).toBe(false);
     expect(PROMPT_IDS).toHaveLength(8);
   });
 
   it("남은 질문이 모자라면 전체에서 다시 고른다", () => {
     const shown = PROMPT_IDS.slice(0, 7);
-    expect(pickPrompts(Math.random, 3, shown)).toHaveLength(3);
+    expect(pickPrompts(PROMPT_IDS, Math.random, 3, shown)).toHaveLength(3);
   });
 
   it("질문으로 한 줄을 시작하고, 같은 질문을 두 번 눌러도 한 번만 붙고, 80자를 넘지 않는다", () => {

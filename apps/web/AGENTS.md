@@ -13,7 +13,7 @@ pnpm --filter @nobinobi/web size        # 빌드 뒤 웹 앱 첫 진입 JS를 �
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
 
-토큰을 고치면 `pnpm gen`을 돌려 `packages/tokens/generated`를 다시 만든다.
+토큰이나 오류 문구(`packages/i18n/messages/*.json`의 `error`)를 고치면 `pnpm gen`을 돌려 생성 파일(`packages/tokens/generated`, `packages/i18n/generated`)을 다시 만든다.
 
 ## Next.js를 쓰기 전에
 

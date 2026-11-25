@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useRef } from "react";
 import { MoodTile } from "./MoodTile";
 import { NotePrompts } from "./NotePrompts";
-import { applyPrompt, PROMPT_IDS } from "./prompts";
+import { applyPrompt, usePromptIds } from "./prompts";
 import styles from "./EntryPanel.module.css";
 
 interface EntryFieldsProps {
@@ -21,6 +21,7 @@ interface EntryFieldsProps {
 /** 새 기록과 고치기가 함께 쓰는 입력: 기분 다섯 칸, 한 줄, 기분을 고른 뒤의 질문 */
 export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
   const t = useTranslations();
+  const promptIds = usePromptIds();
   const noteId = useId();
   const coachId = useId();
   const noteInput = useRef<HTMLInputElement>(null);
@@ -35,7 +36,7 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
   });
 
   function startWith(prompt: string) {
-    const next = applyPrompt(note, prompt, NOTE_MAX, PROMPT_IDS.map((id) => t(`prompts.${id}`)));
+    const next = applyPrompt(note, prompt, NOTE_MAX, promptIds.map((id) => t(`prompts.${id}`)));
     const input = noteInput.current;
     input?.focus();
     if (next === note) {

@@ -1,8 +1,17 @@
-import { messages } from "@nobinobi/i18n";
+import type { Messages } from "@nobinobi/i18n";
+import { useMessages } from "next-intl";
+import { useMemo } from "react";
 
-export type PromptId = keyof (typeof messages)["ko"]["prompts"];
-/** 질문 목록은 문구 패키지가 정본이다. 한국어 키 순서를 따른다 */
-export const PROMPT_IDS = Object.keys(messages.ko.prompts) as PromptId[];
+export type PromptId = keyof Messages["prompts"];
+
+/**
+ * 질문 목록. 문구 패키지가 정본이고 키 순서는 언어마다 같다(문구 패키지 테스트).
+ * 세 언어 문구 전체를 브라우저에 싣지 않도록, 서버가 넘긴 지금 언어의 문구에서 키를 읽는다.
+ */
+export function usePromptIds(): PromptId[] {
+  const prompts = (useMessages() as unknown as Messages).prompts;
+  return useMemo(() => Object.keys(prompts) as PromptId[], [prompts]);
+}
 
 /** 화면에 한 번에 보이는 질문 수 */
 export const PROMPT_COUNT = 3;
@@ -10,9 +19,14 @@ export const PROMPT_COUNT = 3;
 export const PROMPT_SEPARATOR = " · ";
 
 /** 질문 count개를 무작위로 고른다. 직전에 보인 것은 되도록 빼서 "다른 질문 보기"가 새 질문을 보이게 한다 */
-export function pickPrompts(random: () => number, count = PROMPT_COUNT, shown: readonly PromptId[] = []): PromptId[] {
-  const fresh = PROMPT_IDS.filter((id) => !shown.includes(id));
-  const pool = fresh.length >= count ? fresh : [...PROMPT_IDS];
+export function pickPrompts(
+  ids: readonly PromptId[],
+  random: () => number,
+  count = PROMPT_COUNT,
+  shown: readonly PromptId[] = [],
+): PromptId[] {
+  const fresh = ids.filter((id) => !shown.includes(id));
+  const pool = fresh.length >= count ? fresh : [...ids];
   const shuffled = [...pool];
   for (let i = shuffled.length - 1; i > 0; i--) {
     const j = Math.floor(random() * (i + 1));

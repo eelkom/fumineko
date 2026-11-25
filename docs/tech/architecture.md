@@ -38,7 +38,7 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 | 네이티브가 쓰는 도메인 상수 | `packages/domain` | iOS 위젯(Swift), Android 모듈(Kotlin) | 생성 스크립트가 `Generated*.swift`·`Generated*.kt`를 만들고 커밋 |
 | API 계약 | `packages/contracts` (zod) | server, mobile, web | import. OpenAPI 문서는 생성물 |
 | 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | mobile, server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
-| 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일은 생성물 |
+| 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일과 웹 오류 화면용 오류 문구(`generated/errorMessages.ts`)는 생성물. 웹 브라우저 코드는 진입점 대신 `/locales`·`/error-messages`만 가져온다 |
 | 디자인 토큰 | `packages/tokens` | mobile, web, iOS 위젯 | Style Dictionary로 TS·CSS·Swift 생성 |
 | 분석 이벤트 | `packages/analytics` | mobile, web, server | import |
 | 결정 기록 | `docs/tech/adr/` | 사람, AI 도구 | 문서 |
