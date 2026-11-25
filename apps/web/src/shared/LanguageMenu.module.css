@@ -1,0 +1,42 @@
+/* 본문 열과 같은 폭에서 오른쪽에 붙는 한 줄 */
+.menu {
+  max-width: var(--space-column);
+  margin: 0 auto;
+  padding: var(--space-2) var(--space-5);
+  display: flex;
+  justify-content: flex-end;
+}
+
+.list {
+  display: flex;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  padding: 0 var(--space-3);
+  border-radius: var(--radius-pill);
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  text-decoration: none;
+}
+
+.link:hover {
+  background: var(--color-fill);
+}
+
+.link:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.link[aria-current="true"] {
+  color: var(--color-ink);
+  font-weight: 700;
+  background: var(--color-fill);
+}
