@@ -10,7 +10,7 @@
 | `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
-| `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·공유 카드)는 정적 생성, `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 오늘 화면까지 있음 |
+| `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009), `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 오늘 화면까지 있음 |
 | `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
