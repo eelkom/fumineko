@@ -8,8 +8,8 @@ Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 �
 
 ## 프로젝트
 
-매일 한 번 들러 닥스훈트의 허리를 키우는 앱(가칭 노비노비). 기분 1탭과 한 줄 기록을 하면 허리가 한 마디 자라고,
-집중 타이머·걸음·수면은 허리를 더 키우는 부스터다. 출시 시장은 한국(iOS·Android), 북미·일본(iOS)이고 언어는 한·영·일이다.
+기분 한 번 누르면 곁의 고양이 후미가 위로 쪽지를 건네는 쉬어 가는 일기(앱 이름은 가칭 후미냥이, 저장소는 가칭 노비노비). 기분 1탭과 한 줄 기록을 하면
+후미의 허리가 한 마디 자라고, 쉬어 가기·걸음·수면은 허리를 더 키우는 부스터다. 웹 앱으로 먼저 내고 iOS·Android가 뒤따르며 언어는 한·영·일이다.
 
 ## 문서 지도
 
@@ -148,7 +148,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 - 결제 SDK는 `apps/mobile/src/billing/` 밖에서 import하지 않는다. Pro 여부는 `BillingService`(isPro·purchase·restore)로만 묻는다.
 - Supabase SDK는 앱마다 `src/platform/supabase/` 밖에서 import하지 않는다. 로그인과 동기화는 `AuthService`·`SyncRepository`로만 묻는다.
 - 사용자에게 보이는 문자열은 번역 키로만 쓰고 ko·en·ja를 함께 추가한다.
-- 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·닥스 이름 같은 개인 정보는 보내지 않는다.
+- 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·캐릭터 이름 같은 개인 정보는 보내지 않는다.
 - 날짜 판정은 기기 로컬 날짜(`localDate`, `YYYY-MM-DD`) 유틸로만 한다.
 - 허리 길이는 저장하지 않고 마디(Segment) 개수로 파생한다.
 - 예시 데이터(`isSample`)는 백업·분석·스트릭 판정에서 뺀다.
