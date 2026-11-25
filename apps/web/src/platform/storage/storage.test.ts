@@ -1,5 +1,6 @@
 import "fake-indexeddb/auto";
-import { createEntry, createSegment, type DomainDeps } from "@nobinobi/domain";
+import { chooseCharacter, createEntry, createSegment, type DomainDeps } from "@nobinobi/domain";
+import { openDB } from "idb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DB_VERSION, openIndexedDbRepository, UPGRADES } from "./indexedDb";
 import type { WebRepository } from "./types";
@@ -90,5 +91,18 @@ describe("IndexedDB 저장소", () => {
     await openRepo("db-upgrade");
     expect(step).not.toHaveBeenCalled();
     expect(UPGRADES).toHaveLength(DB_VERSION);
+  });
+
+  it("AC-3 버전 1 DB를 올려도 기록이 남고, 고른 캐릭터를 다시 열어도 읽는다", async () => {
+    const entry = createEntry(deps, { mood: 4 });
+    const v1 = await openDB("db-v1", 1, { upgrade: (db) => UPGRADES[0]?.(db as never) });
+    await v1.put("entries", entry);
+    v1.close();
+    const repo = await openRepo("db-v1");
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    const profile = chooseCharacter(undefined, "hanko", deps);
+    await repo.write({ profiles: [profile] });
+    repo.close();
+    expect(await (await openRepo("db-v1")).profiles.getAll()).toEqual([profile]);
   });
 });

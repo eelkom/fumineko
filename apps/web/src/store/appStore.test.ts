@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@nobinobi/domain";
+import { currentCharacter, GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@nobinobi/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "./appStore";
@@ -149,5 +149,24 @@ describe("앱 스토어", () => {
     await repo.write({ entries: [softDelete(added.entry, new Date(2026, 10, 24, 22))] });
     await store.getState().reload();
     expect(await store.getState().editEntry(added.entry.id, { mood: 5 })).toEqual({ ok: false, reason: "not_found" });
+  });
+
+  it("AC-2 캐릭터를 바꿔도 마디와 기록은 그대로이고, AC-3 다시 열면 고른 캐릭터가 남는다", async () => {
+    const repo = createMemoryRepository();
+    const { deps } = clock(new Date(2026, 10, 26, 9));
+    const store = createAppStore(repo, deps);
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4, note: "산책" });
+    expect(currentCharacter(store.getState().profiles)).toBe("fumi");
+    const before = { entries: store.getState().entries, segments: store.getState().segments };
+
+    await store.getState().chooseCharacter("shiori");
+    expect(currentCharacter(store.getState().profiles)).toBe("shiori");
+    expect({ entries: store.getState().entries, segments: store.getState().segments }).toEqual(before);
+    expect({ entries: await repo.entries.getAll(), segments: await repo.segments.getAll() }).toEqual(before);
+
+    const reopened = createAppStore(repo, deps);
+    await reopened.getState().init();
+    expect(currentCharacter(reopened.getState().profiles)).toBe("shiori");
   });
 });

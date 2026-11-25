@@ -3,6 +3,7 @@ export * from "./create";
 export type * from "./deps";
 export * from "./growth";
 export * from "./localDate";
+export * from "./profile";
 export * from "./recall";
 export * from "./records";
 export * from "./report";

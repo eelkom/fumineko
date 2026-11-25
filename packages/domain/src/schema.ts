@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { EPIC_PATTERNS, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
+import { CHARACTERS, EPIC_PATTERNS, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
 
 export const localDateSchema = z.iso.date();
 const timestamp = z.iso.datetime();
@@ -53,3 +53,9 @@ export const timerSessionSchema = z.extend(recordMetaSchema, {
   status: z.enum(["running", "completed", "abandoned"]),
 });
 export type TimerSession = z.infer<typeof timerSessionSchema>;
+
+/** 기기마다 하나인 프로필(고정 id). 함께 지내는 캐릭터를 담는다 */
+export const profileSchema = z.extend(recordMetaSchema, {
+  character: z.enum(CHARACTERS),
+});
+export type Profile = z.infer<typeof profileSchema>;

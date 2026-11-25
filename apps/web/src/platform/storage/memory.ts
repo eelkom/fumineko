@@ -1,4 +1,4 @@
-import { entrySchema, segmentSchema, timerSessionSchema, type RecordBatch, type RecordMeta, type RecordStore } from "@nobinobi/domain";
+import { entrySchema, profileSchema, segmentSchema, timerSessionSchema, type RecordBatch, type RecordMeta, type RecordStore } from "@nobinobi/domain";
 import { createMutex } from "./mutex";
 import type { WebRepository } from "./types";
 
@@ -8,6 +8,7 @@ export function createMemoryRepository(seed: RecordBatch = {}): WebRepository {
     entries: new Map((seed.entries ?? []).map((r) => [r.id, r])),
     segments: new Map((seed.segments ?? []).map((r) => [r.id, r])),
     timers: new Map((seed.timers ?? []).map((r) => [r.id, r])),
+    profiles: new Map((seed.profiles ?? []).map((r) => [r.id, r])),
   };
   const store = <T extends RecordMeta>(table: Map<string, T>): RecordStore<T> => ({
     getAll: async () => [...table.values()],
@@ -17,13 +18,16 @@ export function createMemoryRepository(seed: RecordBatch = {}): WebRepository {
     entries: store(tables.entries),
     segments: store(tables.segments),
     timers: store(tables.timers),
+    profiles: store(tables.profiles),
     async write(batch) {
       const entries = (batch.entries ?? []).map((r) => entrySchema.parse(r));
       const segments = (batch.segments ?? []).map((r) => segmentSchema.parse(r));
       const timers = (batch.timers ?? []).map((r) => timerSessionSchema.parse(r));
+      const profiles = (batch.profiles ?? []).map((r) => profileSchema.parse(r));
       entries.forEach((r) => tables.entries.set(r.id, r));
       segments.forEach((r) => tables.segments.set(r.id, r));
       timers.forEach((r) => tables.timers.set(r.id, r));
+      profiles.forEach((r) => tables.profiles.set(r.id, r));
     },
     subscribe: () => () => {},
     exclusive: createMutex(),

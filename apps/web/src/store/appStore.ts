@@ -1,5 +1,7 @@
 import {
   canAddDailyEntry,
+  chooseCharacter as withCharacter,
+  currentProfile,
   createEntry,
   createGiftSegments,
   createSegment,
@@ -7,10 +9,12 @@ import {
   isActive,
   mergeRecords,
   toLocalDate,
+  type CharacterId,
   type DomainDeps,
   type Entry,
   type LocalDate,
   type Mood,
+  type Profile,
   type Segment,
   type TimerSession,
 } from "@nobinobi/domain";
@@ -28,6 +32,8 @@ export interface AppState {
   entries: Entry[];
   segments: Segment[];
   timers: TimerSession[];
+  /** 기기마다 하나인 프로필. 고른 캐릭터는 `currentCharacter(profiles)`로 읽는다 */
+  profiles: Profile[];
   durability: Durability;
   /** 이 탭에서 마지막으로 기록해 생긴 마디. 다른 탭의 기록과 구별해 축하를 한 번만 한다(저장하지 않는다) */
   lastAddedSegmentId: string | null;
@@ -40,6 +46,8 @@ export interface AppState {
   addEntry(input: { mood: Mood; note?: string }): Promise<AddEntryResult>;
   /** 판정으로 안 되는 경우는 결과로 돌려주고, 예외는 저장 실패에만 쓴다(addEntry와 같은 모양) */
   editEntry(id: string, input: { mood: Mood; note?: string }): Promise<EditEntryResult>;
+  /** 함께 지낼 캐릭터를 바꾼다. 프로필 레코드만 쓰고 마디와 기록은 그대로다 */
+  chooseCharacter(character: CharacterId): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
 }
@@ -55,8 +63,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
     let started: Promise<void> | null = null;
     let unsubscribe = () => {};
     const readAll = async () => {
-      const [entries, segments, timers] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll()]);
-      return { entries, segments, timers };
+      const [entries, segments, timers, profiles] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll(), repo.profiles.getAll()]);
+      return { entries, segments, timers, profiles };
     };
 
     const start = async () => {
@@ -86,6 +94,7 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
       entries: [],
       segments: [],
       timers: [],
+      profiles: [],
       durability: "unknown",
       lastAddedSegmentId: null,
 
@@ -136,6 +145,16 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
         await repo.write({ entries: [next] });
         set((s) => ({ entries: s.entries.map((e) => (e.id === id ? next : e)) }));
         return { ok: true, entry: next };
+      },
+
+      chooseCharacter(character) {
+        // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다
+        return repo.exclusive(async () => {
+          const profiles = await repo.profiles.getAll();
+          const next = withCharacter(currentProfile(profiles), character, deps);
+          await repo.write({ profiles: [next] });
+          set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, next]) }));
+        });
       },
 
       refreshToday() {

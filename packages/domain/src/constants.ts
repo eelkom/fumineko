@@ -28,3 +28,8 @@ export const REWARD_ODDS = { epic: 0.05, rare: 0.17, friendVisit: 0.12 } as cons
 /** 25분 집중이면 임시 마디 5개. 짧은 집중도 눈에 보이도록 최소 2개. */
 export const FOCUS_SEC_PER_TEMP_SEGMENT = 300;
 export const FOCUS_MIN_TEMP_SEGMENTS = 2;
+
+/** 함께 지내는 캐릭터. 기본은 후미이고 친구 셋을 고를 수 있다. 이름은 화면 문구라 `packages/i18n`이 id로 찾는다. */
+export const CHARACTERS = ["fumi", "maki", "hanko", "shiori"] as const;
+export type CharacterId = (typeof CHARACTERS)[number];
+export const DEFAULT_CHARACTER: CharacterId = "fumi";
