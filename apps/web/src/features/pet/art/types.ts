@@ -1,0 +1,28 @@
+import type { ReactNode } from "react";
+import type { Coat } from "./common";
+
+export interface ArtProps {
+  /** 외곽선 층이면 true */
+  ol: boolean;
+  /** 가장 최근 기록의 기분 색. 후미의 봉인과 마키의 목도리가 받는다 */
+  moodColor: string;
+  /** 이 그림 안에서만 쓰는 clipPath id. 한 화면에 캐릭터가 여럿이어도 겹치지 않게 그리는 쪽이 준다 */
+  clipId: string;
+}
+
+/**
+ * 캐릭터 한 마리의 그림. 좌표계는 `@nobinobi/pet-geometry`의 FRAME과 같아 마디 배치를 그대로 쓴다.
+ * 다리 길이가 캐릭터마다 달라 땅 높이(ground)가 다르고, 그리는 쪽이 FRAME.feetY에 맞춰 세운다.
+ */
+export interface CharacterArt {
+  coat: Coat;
+  ground: number;
+  /** 뒷몸(꼬리, 뒷다리, 엉덩이) */
+  Rear(props: ArtProps): ReactNode;
+  /** 앞몸(가슴, 앞다리, 머리, 소품) */
+  Front(props: ArtProps): ReactNode;
+  /** 고르기 칸에 쓰는 얼굴. 두 층을 함께 그린다 */
+  Face(): ReactNode;
+  /** Face를 담는 viewBox */
+  faceBox: string;
+}
