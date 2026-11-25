@@ -1,0 +1,51 @@
+"use client";
+
+import { localDateToDate, type LocalDate, type NoteId } from "@nobinobi/domain";
+import { useFormatter, useTranslations } from "next-intl";
+import { useEffect, useId, useRef } from "react";
+import { useCharacterName } from "@/features/pet/useCharacterName";
+import styles from "./NoteCard.module.css";
+
+/**
+ * 오늘의 쪽지. 하루 기록을 마치면 접힌 쪽지가 오고, 누르면 펴진다. 쪽지는 기록에서 파생하고 저장하지 않는다(오늘 화면이 고른다).
+ * 펼친 상태는 오늘 화면이 들고 있어 새로 고치면 다시 접힌다. 이 탭에서 기록해 막 도착했으면 화면 안으로 데려온다.
+ */
+export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: boolean; onOpen: () => void; arrivedSeq: number }) {
+  const { noteId, today, opened, onOpen, arrivedSeq } = props;
+  const t = useTranslations("note");
+  const format = useFormatter();
+  const name = useCharacterName();
+  const box = useRef<HTMLDivElement>(null);
+  const text = useRef<HTMLParagraphElement>(null);
+  const labelId = useId();
+
+  useEffect(() => {
+    if (arrivedSeq) box.current?.scrollIntoView?.({ block: "nearest" });
+  }, [arrivedSeq]);
+
+  const open = () => {
+    onOpen();
+    // 펼친 뒤 읽기 도구가 쪽지 글을 바로 읽도록 초점을 옮긴다
+    requestAnimationFrame(() => text.current?.focus());
+  };
+  return (
+    <div ref={box} className={styles.wrap} role="region" aria-labelledby={labelId}>
+      <span id={labelId} className={styles.eyebrow}>
+        {t("label")}
+      </span>
+      {opened ? (
+        <div className={styles.opened}>
+          <p ref={text} tabIndex={-1} className={styles.text}>
+            {t(`items.${noteId}`)}
+          </p>
+          <p className={styles.sign}>{t("sign", { name, date: format.dateTime(localDateToDate(today), { month: "long", day: "numeric" }) })}</p>
+        </div>
+      ) : (
+        <button type="button" className={styles.folded} onClick={open}>
+          <span className={styles.foldedText}>{t("folded", { name })}</span>
+          <span className={styles.hint}>{t("open")}</span>
+        </button>
+      )}
+    </div>
+  );
+}

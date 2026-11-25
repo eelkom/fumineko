@@ -7,7 +7,7 @@ const record = async (page: Page, mood: string, note?: string) => {
   if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
   await page.getByRole("radio", { name: mood }).check();
   await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
-  await page.getByRole("button", { name: "계속 늘리기" }).click();
+  await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
 };
 
 test("AC-1 두 화면 아래에 내비가 있고, 키보드로 옮기며 누르는 곳은 44px 이상이다", async ({ page }) => {

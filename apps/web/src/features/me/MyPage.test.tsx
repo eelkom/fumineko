@@ -1,4 +1,4 @@
-import { createEntry, currentCharacter, type DomainDeps } from "@nobinobi/domain";
+import { createEntry, currentCharacter, notesEnabled, type DomainDeps } from "@nobinobi/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -103,5 +103,19 @@ describe("함께 지낼 친구", () => {
     renderMe(createMemoryRepository(), TODAY);
     await screen.findByRole("group", { name: "함께 지낼 친구" });
     expect(document.body.textContent).not.toMatch(/닥스|코기|먼치킨|오리엔탈/);
+  });
+});
+
+describe("오늘의 쪽지 설정", () => {
+  it("AC-6 설정에서 쪽지를 끄고 켤 수 있고, 다시 열어도 그대로다", async () => {
+    const repo = createMemoryRepository();
+    const store = renderMe(repo, TODAY);
+    const toggle = await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" });
+    expect(toggle).toHaveProperty("checked", true);
+    await userEvent.setup().click(toggle);
+    await waitFor(() => expect(notesEnabled(store.getState().profiles)).toBe(false));
+    cleanup();
+    renderMe(repo, TODAY);
+    expect(await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" })).toHaveProperty("checked", false);
   });
 });

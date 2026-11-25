@@ -1,4 +1,4 @@
-import { createEntry, createSegment } from "@nobinobi/domain";
+import { createEntry, createSegment, setNotesEnabled } from "@nobinobi/domain";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
@@ -7,6 +7,11 @@ import { clockAt, renderToday } from "./testUtils";
 
 afterEach(cleanup);
 const evening = new Date(2026, 10, 24, 21);
+/** 버스(12m) 바로 앞. 집중 마디 239개면 1195cm이고 한 번 기록하면 버스를 넘는다 */
+const nearBus = () => {
+  const deps = clockAt(new Date(2026, 10, 1, 9));
+  return { segments: Array.from({ length: 239 }, () => createSegment(deps, { source: "focus_timer" })) };
+};
 
 async function recordMood(mood: string) {
   const user = userEvent.setup();
@@ -16,15 +21,33 @@ async function recordMood(mood: string) {
 }
 
 describe("기록한 순간의 반응", () => {
-  it("자란 길이를 화면 읽기로 알리고, 첫 목표를 넘으면 축하 창을 연다", async () => {
+  it("AC-5 작은 목표(소시지)는 쪽지 아래 한 줄로만 알리고 창을 열지 않는다", async () => {
     renderToday(createMemoryRepository(), evening);
-    const user = await recordMood("좋아");
+    await recordMood("좋아");
     expect(await screen.findByText("허리가 5cm 자랐어요")).toBeTruthy();
-    const dialog = await screen.findByRole("dialog", { name: "소시지만큼 길어졌어요" });
-    expect(within(dialog).getByText("허리가 15cm가 됐어요")).toBeTruthy();
-    expect(within(dialog).getByText("다음은 바게트(65cm)까지 가 봐요")).toBeTruthy();
+    expect(await screen.findByText("허리가 소시지만큼 길어졌어요")).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-5 큰 목표(버스)는 쪽지를 편 뒤에 축하 창 하나만 연다", async () => {
+    renderToday(createMemoryRepository(nearBus()), evening);
+    const user = await recordMood("좋아");
+    const note = await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(note);
+    const dialog = await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" });
+    expect(within(dialog).getByText("허리가 12m가 됐어요")).toBeTruthy();
+    expect(screen.getAllByRole("dialog")).toHaveLength(1);
     await user.click(within(dialog).getByRole("button", { name: "계속 늘리기" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-6 쪽지를 껐으면 큰 목표 축하 창이 바로 열린다", async () => {
+    const seed = nearBus();
+    renderToday(createMemoryRepository({ ...seed, profiles: [setNotesEnabled(undefined, false, clockAt(evening))] }), evening);
+    await recordMood("좋아");
+    expect(await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: /쪽지가 왔어요/ })).toBeNull();
   });
 
   it("목표를 넘지 않으면 축하 창이 없다", async () => {

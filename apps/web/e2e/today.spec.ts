@@ -61,20 +61,41 @@ test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ pa
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await record(page, "그럭저럭");
-  await expect(page.getByRole("dialog")).toBeVisible();
+  await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText(/후미$/)).toBeVisible();
   await settle(page);
   const after = await new AxeBuilder({ page }).analyze();
   expect(after.violations).toEqual([]);
 });
 
-test("첫 목표를 넘으면 축하 창이 열리고, 닫으면 오늘 화면으로 돌아온다", async ({ page }) => {
+test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC-5 작은 목표는 창 없이 한 줄로만 알린다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "좋아");
-  const dialog = page.getByRole("dialog", { name: "소시지만큼 길어졌어요" });
-  await expect(dialog).toBeVisible();
-  await expect(dialog.getByRole("button", { name: "계속 늘리기" })).toBeFocused();
-  await page.keyboard.press("Escape");
-  await expect(dialog).toBeHidden();
-  await expect(page.getByRole("button", { name: "고치기" })).toBeVisible();
+  const note = page.getByRole("button", { name: /후미의 쪽지가 왔어요/ });
+  await expect(note).toBeInViewport({ ratio: 1 });
+  await expect(page.getByText("허리가 소시지만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await note.click();
+  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText(/11월|12월|1월|2월|3월|4월|5월|6월|7월|8월|9월|10월/)).toBeVisible();
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ page }) => {
+  await page.goto("/ko/app/me");
+  await ready(page);
+  await page.getByRole("checkbox", { name: "오늘의 쪽지 받기" }).uncheck();
+  // 저장이 끝나면 다른 화면으로 옮겨도 꺼진 채다. 그 뒤에 새로 고친다
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "마이페이지" }).click();
+  await expect(page.getByRole("checkbox", { name: "오늘의 쪽지 받기" })).not.toBeChecked();
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("checkbox", { name: "오늘의 쪽지 받기" })).not.toBeChecked();
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
+  await ready(page);
+  await record(page, "좋아");
+  await expect(page.getByText("허리가 소시지만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByRole("region", { name: "오늘의 쪽지" })).toHaveCount(0);
 });
