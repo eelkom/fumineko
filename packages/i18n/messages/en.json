@@ -103,5 +103,8 @@
     "month": "A month ago today",
     "week": "A week ago today",
     "label": "{when} · {mood}"
+  },
+  "languageMenu": {
+    "label": "Language"
   }
 }

@@ -103,5 +103,8 @@
     "month": "1か月前の今日",
     "week": "1週間前の今日",
     "label": "{when} · {mood}"
+  },
+  "languageMenu": {
+    "label": "言語"
   }
 }
