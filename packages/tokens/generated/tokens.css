@@ -4,12 +4,13 @@
 
 :root {
   --color-bg: #ffffff;
-  --color-fill: #f4f5f7;
-  --color-fill-2: #ebedf0;
-  --color-line: #e8eaed; /** 헤어라인 */
-  --color-ink: #191f28;
-  --color-ink-2: #4e5968;
-  --color-ink-3: #69717a; /** 흰 바탕과 fill 위에서 대비 4.5:1 이상 */
+  --color-surround: #efeeea; /** 넓은 화면에서 한 단 화면 바깥 */
+  --color-fill: #f5f5f5;
+  --color-fill-2: #e9e9e9;
+  --color-line: #e6e6e6; /** 헤어라인 */
+  --color-ink: #111111;
+  --color-ink-2: #555555;
+  --color-ink-3: #6e6e6e; /** 흰 바탕 5.1:1, fill 위 4.7:1. 시안의 #767676은 fill 위에서 4.5:1에 못 미친다 */
   --color-mood-1: #a3abb8; /** 힘들어 */
   --color-mood-2: #9cc3dc; /** 별로야 */
   --color-mood-3: #9acfae; /** 그럭저럭 */
@@ -21,16 +22,22 @@
   --color-canvas-d: #94b89a;
   --color-ground: #eceef1;
   --color-shadow: rgba(25, 31, 40, 0.08);
+  --color-scrim: rgba(17, 17, 17, 0.45); /** 축하 창 같은 대화상자 뒤를 가리는 막 */
   --color-paper: #fbfaf7; /** 캐릭터 무대를 감싼 인화지 */
   --color-epic: #2e3a6e; /** 에픽 무늬 알림 바탕 */
   --color-epic-ink: #ffe58a; /** 에픽 무늬 알림 글자 */
-  --font-family-brand: Jua, 'Noto Sans KR', system-ui, sans-serif;
-  --font-family-body: 'Noto Sans KR', 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-family-body: var(--font-noto-sans-kr, 'Noto Sans KR'), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
+  --font-family-latin: var(--font-inter-tight, 'Inter Tight'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; /** 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다 */
+  --font-size-micro: 10px;
+  --font-size-eyebrow: 11px;
   --font-size-caption: 12px;
   --font-size-label: 13px;
   --font-size-body: 15px;
   --font-size-title: 26px;
   --font-size-stat: 28px;
+  --font-tracking-label: 0.16em;
+  --font-tracking-day: 0.14em;
+  --font-tracking-wordmark: 0.28em;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -41,7 +48,7 @@
   --space-12: 48px;
   --space-column: 420px; /** 한 단 화면의 최대 폭 */
   --size-tap: 44px; /** 누르는 곳의 최소 크기 */
-  --radius-control: 10px;
+  --radius-control: 0px; /** 각진 모서리(에디토리얼 시안) */
   --radius-pill: 99px;
   --hairline-width: 1px;
   --motion-duration-fast: 0.2s;
@@ -51,4 +58,5 @@
   --motion-easing-soft-spring: cubic-bezier(0.3, 1.3, 0.5, 1); /** 진행 막대처럼 살짝 넘쳤다 돌아오는 움직임 */
   --color-primary: var(--color-ink);
   --color-primary-ink: var(--color-bg);
+  --font-family-brand: var(--font-family-latin); /** 워드마크 */
 }

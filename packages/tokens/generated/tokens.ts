@@ -3,13 +3,14 @@
  */
 
 export const ColorBg = "#ffffff";
-export const ColorFill = "#f4f5f7";
-export const ColorFill2 = "#ebedf0";
-export const ColorLine = "#e8eaed"; // 헤어라인
-export const ColorInk = "#191f28";
-export const ColorInk2 = "#4e5968";
-export const ColorInk3 = "#69717a"; // 흰 바탕과 fill 위에서 대비 4.5:1 이상
-export const ColorPrimary = "#191f28";
+export const ColorSurround = "#efeeea"; // 넓은 화면에서 한 단 화면 바깥
+export const ColorFill = "#f5f5f5";
+export const ColorFill2 = "#e9e9e9";
+export const ColorLine = "#e6e6e6"; // 헤어라인
+export const ColorInk = "#111111";
+export const ColorInk2 = "#555555";
+export const ColorInk3 = "#6e6e6e"; // 흰 바탕 5.1:1, fill 위 4.7:1. 시안의 #767676은 fill 위에서 4.5:1에 못 미친다
+export const ColorPrimary = "#111111";
 export const ColorPrimaryInk = "#ffffff";
 export const ColorMood1 = "#a3abb8"; // 힘들어
 export const ColorMood2 = "#9cc3dc"; // 별로야
@@ -22,15 +23,16 @@ export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
+export const ColorScrim = "#11111173"; // 축하 창 같은 대화상자 뒤를 가리는 막
 export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const ColorEpic = "#2e3a6e"; // 에픽 무늬 알림 바탕
 export const ColorEpicInk = "#ffe58a"; // 에픽 무늬 알림 글자
 export const FontFamilyBrand = [
-  "Jua",
+  "Inter Tight",
   "Noto Sans KR",
   "system-ui",
   "sans-serif",
-];
+]; // 워드마크
 export const FontFamilyBody = [
   "Noto Sans KR",
   "Apple SD Gothic Neo",
@@ -38,11 +40,22 @@ export const FontFamilyBody = [
   "system-ui",
   "sans-serif",
 ];
+export const FontFamilyLatin = [
+  "Inter Tight",
+  "Noto Sans KR",
+  "system-ui",
+  "sans-serif",
+]; // 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다
+export const FontSizeMicro = "10px";
+export const FontSizeEyebrow = "11px";
 export const FontSizeCaption = "12px";
 export const FontSizeLabel = "13px";
 export const FontSizeBody = "15px";
 export const FontSizeTitle = "26px";
 export const FontSizeStat = "28px";
+export const FontTrackingLabel = "0.16em";
+export const FontTrackingDay = "0.14em";
+export const FontTrackingWordmark = "0.28em";
 export const Space1 = "4px";
 export const Space2 = "8px";
 export const Space3 = "12px";
@@ -53,7 +66,7 @@ export const Space8 = "32px";
 export const Space12 = "48px";
 export const SpaceColumn = "420px"; // 한 단 화면의 최대 폭
 export const SizeTap = "44px"; // 누르는 곳의 최소 크기
-export const RadiusControl = "10px";
+export const RadiusControl = "0px"; // 각진 모서리(에디토리얼 시안)
 export const RadiusPill = "99px";
 export const HairlineWidth = "1px";
 export const MotionDurationFast = { value: 200, unit: "ms" };

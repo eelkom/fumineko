@@ -31,7 +31,7 @@
   animation: rise var(--motion-duration-bump) var(--motion-easing-spring);
 }
 .dialog::backdrop {
-  background: rgb(25 31 40 / 0.45);
+  background: var(--color-scrim);
 }
 .dialog p {
   margin: 0;

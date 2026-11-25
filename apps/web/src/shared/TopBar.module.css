@@ -1,0 +1,37 @@
+/* 단 폭을 꽉 채운 잉크 선으로 본문과 나눈다(에디토리얼 시안) */
+.top {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(var(--app-gutter) * -1);
+  padding: var(--space-3) var(--app-gutter);
+  background: var(--color-bg);
+  border-bottom: var(--hairline-width) solid var(--color-ink);
+}
+
+.brand {
+  margin: 0;
+  font-family: var(--font-family-brand);
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  letter-spacing: var(--font-tracking-wordmark);
+  color: var(--color-ink);
+}
+
+.title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  line-height: 1.3;
+  color: var(--color-ink-2);
+}
+
+/* 워드마크는 대문자 낱자로 읽히지 않게 화면 읽기에는 서비스 이름을 준다 */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

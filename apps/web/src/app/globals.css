@@ -8,6 +8,8 @@
 
 html {
   color-scheme: light;
+  /* 키보드로 옮긴 초점이 위에 붙은 머리말이나 아래 내비 뒤로 숨지 않게 그 높이만큼 비켜 스크롤한다 */
+  scroll-padding-block: calc(var(--size-tap) * 2);
 }
 
 body {
@@ -31,7 +33,7 @@ input {
 :focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-  border-radius: var(--space-2);
+  border-radius: var(--radius-control);
 }
 
 @media (prefers-reduced-motion: reduce) {
