@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
+import { TopBar } from "@/shared/TopBar";
 import { EntryListSection } from "./EntryListSection";
 import { PlaySection } from "./PlaySection";
 import { SettingsSection } from "./SettingsSection";
@@ -12,7 +13,7 @@ export function MyPage() {
   const t = useTranslations("me");
   return (
     <div className={styles.page}>
-      <h1 className={styles.title}>{t("title")}</h1>
+      <TopBar title={t("title")} />
       <PlaySection />
       <StreakSection />
       <EntryListSection />

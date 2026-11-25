@@ -22,6 +22,7 @@
   --color-canvas-d: #94b89a;
   --color-ground: #eceef1;
   --color-shadow: rgba(25, 31, 40, 0.08);
+  --color-scrim: rgba(17, 17, 17, 0.45); /** 축하 창 같은 대화상자 뒤를 가리는 막 */
   --color-paper: #fbfaf7; /** 캐릭터 무대를 감싼 인화지 */
   --color-epic: #2e3a6e; /** 에픽 무늬 알림 바탕 */
   --color-epic-ink: #ffe58a; /** 에픽 무늬 알림 글자 */

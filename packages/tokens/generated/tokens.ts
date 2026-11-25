@@ -23,6 +23,7 @@ export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
+export const ColorScrim = "#11111173"; // 축하 창 같은 대화상자 뒤를 가리는 막
 export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const ColorEpic = "#2e3a6e"; // 에픽 무늬 알림 바탕
 export const ColorEpicInk = "#ffe58a"; // 에픽 무늬 알림 글자
