@@ -38,7 +38,7 @@
     "cancelEdit": "고치지 않고 돌아가기",
     "saving": "저장하고 있어요",
     "saveFailed": "저장하지 못했어요. 지금 기록은 그대로예요. 다시 눌러 주세요.",
-    "doneTitle": "오늘의 기록 · {mood}",
+    "doneTitle": "오늘의 기록 <aside>{mood}</aside>",
     "noNote": "한 줄 없이 기분만 남겼어요",
     "edit": "고치기",
     "grew": "허리가 {length} 자랐어요",
@@ -49,8 +49,8 @@
     "rare": "레어",
     "epic": "에픽",
     "burst": "+{length}",
-    "rareFound": "레어 무늬가 나왔어요 · {pattern}",
-    "epicFound": "에픽 무늬가 나왔어요 · {pattern}",
+    "rareFound": "레어 무늬가 나왔어요. 이번엔 {pattern}",
+    "epicFound": "에픽 무늬가 나왔어요. 이번엔 {pattern}",
     "coach": "오늘 기분에 맞는 색을 하나 골라 보세요",
     "promptGroup": "한 줄 질문",
     "morePrompts": "다른 질문 보기"
@@ -103,7 +103,7 @@
     "year": "1년 전 오늘",
     "month": "한 달 전 오늘",
     "week": "일주일 전 오늘",
-    "label": "{when} · {mood}"
+    "label": "{when} <aside>{mood}</aside>"
   },
   "languageMenu": {
     "label": "언어"

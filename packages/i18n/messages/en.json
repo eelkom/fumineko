@@ -38,7 +38,7 @@
     "cancelEdit": "Go back without changes",
     "saving": "Saving",
     "saveFailed": "Couldn't save. Your records are unchanged. Please try again.",
-    "doneTitle": "Today's record · {mood}",
+    "doneTitle": "Today's record <aside>{mood}</aside>",
     "noNote": "Just the mood today, no line",
     "edit": "Edit",
     "grew": "The body grew {length}",
@@ -49,8 +49,8 @@
     "rare": "Rare",
     "epic": "Epic",
     "burst": "+{length}",
-    "rareFound": "A rare pattern · {pattern}",
-    "epicFound": "An epic pattern · {pattern}",
+    "rareFound": "You found a rare pattern: {pattern}",
+    "epicFound": "You found an epic pattern: {pattern}",
     "coach": "Pick the color that matches today's mood",
     "promptGroup": "Line prompts",
     "morePrompts": "Show other prompts"
@@ -103,7 +103,7 @@
     "year": "A year ago today",
     "month": "A month ago today",
     "week": "A week ago today",
-    "label": "{when} · {mood}"
+    "label": "{when} <aside>{mood}</aside>"
   },
   "languageMenu": {
     "label": "Language"

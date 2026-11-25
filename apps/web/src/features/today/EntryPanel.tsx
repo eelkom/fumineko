@@ -35,7 +35,9 @@ function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
     <section className={styles.done} aria-labelledby={titleId}>
       <MoodTile mood={entry.mood} />
       <div className={styles.doneText}>
-        <h2 id={titleId}>{t("today.doneTitle", { mood: t(`mood.${entry.mood}`) })}</h2>
+        <h2 id={titleId}>
+          {t.rich("today.doneTitle", { mood: t(`mood.${entry.mood}`), aside: (chunks) => <span className={styles.moodName}>{chunks}</span> })}
+        </h2>
         <p>{entry.note ?? t("today.noNote")}</p>
       </div>
       <button type="button" className={styles.ghost} onClick={onEdit}>

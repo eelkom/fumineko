@@ -75,7 +75,7 @@ describe("지난 오늘 회상", () => {
     const feb = record(new Date(2026, 1, 28, 21), 4, "2월의 끝");
     const week = record(new Date(2026, 2, 24, 21), 3);
     renderToday(createMemoryRepository({ entries: [feb.entry, week.entry], segments: [feb.segment, week.segment] }), new Date(2026, 2, 31, 9));
-    const card = await screen.findByRole("button", { name: /한 달 전 오늘 · 좋아/ });
+    const card = await screen.findByRole("button", { name: /한 달 전 오늘 좋아/ });
     expect(card.textContent).toContain("2월의 끝");
     await userEvent.click(card);
     // 회상 카드와 마디 설명 두 곳에 보인다. 마디 설명은 그날 날짜와 함께 나온다

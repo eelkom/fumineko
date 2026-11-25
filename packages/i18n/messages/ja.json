@@ -38,7 +38,7 @@
     "cancelEdit": "直さずに戻る",
     "saving": "保存しています",
     "saveFailed": "保存できませんでした。記録はそのままです。もう一度押してください。",
-    "doneTitle": "今日の記録 · {mood}",
+    "doneTitle": "今日の記録 <aside>{mood}</aside>",
     "noNote": "ひとことなしで気分だけ残しました",
     "edit": "直す",
     "grew": "胴が{length}のびました",
@@ -49,8 +49,8 @@
     "rare": "レア",
     "epic": "エピック",
     "burst": "+{length}",
-    "rareFound": "レア柄が出ました · {pattern}",
-    "epicFound": "エピック柄が出ました · {pattern}",
+    "rareFound": "レア柄「{pattern}」が出ました",
+    "epicFound": "エピック柄「{pattern}」が出ました",
     "coach": "今日の気分に合う色をひとつ選んでみて",
     "promptGroup": "ひとことの質問",
     "morePrompts": "ほかの質問を見る"
@@ -103,7 +103,7 @@
     "year": "1年前の今日",
     "month": "1か月前の今日",
     "week": "1週間前の今日",
-    "label": "{when} · {mood}"
+    "label": "{when} <aside>{mood}</aside>"
   },
   "languageMenu": {
     "label": "言語"

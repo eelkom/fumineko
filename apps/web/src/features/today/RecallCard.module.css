@@ -17,6 +17,11 @@
   font-size: var(--font-size-caption);
   color: var(--color-ink-2);
 }
+/* 언제 옆 기분 이름. 간격과 진한 색으로 언제와 나눈다 */
+.moodName {
+  margin-left: var(--space-1);
+  color: var(--color-ink);
+}
 .note {
   color: var(--color-ink);
   overflow-wrap: anywhere;

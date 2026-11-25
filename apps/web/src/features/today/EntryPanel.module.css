@@ -25,6 +25,12 @@
   font-size: var(--font-size-body);
   font-weight: 600;
 }
+/* 제목 옆 기분 이름. 간격과 옅은 색으로 제목과 나눈다 */
+.moodName {
+  margin-left: var(--space-1);
+  font-weight: 500;
+  color: var(--color-ink-2);
+}
 
 .mood {
   position: relative;

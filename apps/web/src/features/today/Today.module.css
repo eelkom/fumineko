@@ -111,6 +111,10 @@
 .detail b {
   color: var(--color-ink);
 }
+/* 날짜와 마디 이름 사이 간격 */
+.detailDate {
+  margin-right: var(--space-1);
+}
 .dot {
   flex: none;
   width: 18px;
