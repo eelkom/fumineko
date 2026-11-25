@@ -9,6 +9,6 @@
 | [tech/architecture.md](tech/architecture.md) | 모노레포 구성, 단일 출처 표, 의존 방향, 안정성 장치 |
 | [tech/data-model.md](tech/data-model.md) | 저장 데이터 모델의 의도(필드는 `packages/domain` 스키마가 정본) |
 | [specs/](specs/) | 큰 기능의 스펙. 001 웹 앱 |
-| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처, 0002 모바일 Expo(React Native), 0003 웹 Next.js 정적 생성(0004가 대체), 0004 웹 앱을 Next.js로 웹 먼저, 0005 로그인·동기화는 Supabase로 시작, 0006 웹 앱 상태와 웹·앱을 같게 하는 기준, 0007 문구는 ICU 메시지와 next-intl |
+| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처, 0002 모바일 Expo(React Native), 0003 웹 Next.js 정적 생성(0004가 대체), 0004 웹 앱을 Next.js로 웹 먼저, 0005 로그인·동기화는 Supabase로 시작, 0006 웹 앱 상태와 웹·앱을 같게 하는 기준, 0007 문구는 ICU 메시지와 next-intl, 0008 웹은 언어 없는 주소에서만 언어를 판별 |
 
 새 문서를 만들면 이 표에 한 줄을 더한다.
