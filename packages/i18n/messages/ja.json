@@ -25,7 +25,7 @@
   "today": {
     "week": "最近の7日",
     "length": "胴 {length}",
-    "streak": "{days}日連続",
+    "streak": "{days, plural, =0 {今日からスタート} other {#日連続}}",
     "goal": "{name}まであと{remaining}",
     "allGoals": "すべての目標を達成しました",
     "formTitle": "今日のカラー",
@@ -119,7 +119,7 @@
     "streak": "連続記録",
     "current": "いま",
     "longest": "最長",
-    "days": "{days}日",
+    "days": "{days, plural, =0 {今日から再スタート} other {#日}}",
     "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
     "entries": "記録",
     "entriesEmpty": "残した記録がここに新しい順に並びます。",

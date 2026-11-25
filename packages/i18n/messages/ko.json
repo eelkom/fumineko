@@ -25,7 +25,7 @@
   "today": {
     "week": "최근 7일",
     "length": "허리 {length}",
-    "streak": "연속 {days}일",
+    "streak": "{days, plural, =0 {오늘부터 시작} other {연속 #일}}",
     "goal": "{name}까지 {remaining} 남았어요",
     "allGoals": "모든 목표를 이뤘어요",
     "formTitle": "오늘의 컬러",
@@ -119,7 +119,7 @@
     "streak": "연속 기록",
     "current": "지금",
     "longest": "가장 길게",
-    "days": "{days}일",
+    "days": "{days, plural, =0 {오늘 다시 시작} other {#일}}",
     "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요.",
     "entries": "기록",
     "entriesEmpty": "남긴 기록이 여기에 최근 것부터 쌓여요.",

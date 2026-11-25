@@ -17,6 +17,12 @@ describe("오늘 화면 위쪽", () => {
     expect(screen.getByText("소시지까지 5cm 남았어요")).toBeTruthy();
   });
 
+  it("AC-4 이어진 기록이 없으면 연속 0일 대신 오늘부터 시작을 보인다", async () => {
+    renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
+    expect(await screen.findByText("오늘부터 시작")).toBeTruthy();
+    expect(screen.queryByText(/연속 0일/)).toBeNull();
+  });
+
   it("마디를 고르면 그날의 기분과 한 줄을 보인다", async () => {
     const deps = clockAt(new Date(2026, 10, 23, 21));
     const entry = createEntry(deps, { mood: 2, note: "비가 왔다" });

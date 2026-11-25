@@ -25,6 +25,12 @@ describe("AC-4 마이페이지 연속 기록", () => {
     expect(stats).toEqual(["2일", "3일"]);
   });
 
+  it("AC-4 연속 기록이 끊겼으면 지금 칸은 0일 대신 다시 시작을 보인다", async () => {
+    renderMe(createMemoryRepository({ entries: [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20)] }), TODAY);
+    const streak = await screen.findByRole("region", { name: "연속 기록" });
+    expect(within(streak).getAllByRole("definition").map((d) => d.textContent)).toEqual(["오늘 다시 시작", "3일"]);
+  });
+
   it("AC-4 기록이 없으면 일수 대신 안내를 보인다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const streak = await screen.findByRole("region", { name: "연속 기록" });

@@ -25,7 +25,7 @@
   "today": {
     "week": "Last 7 days",
     "length": "Body {length}",
-    "streak": "{days, plural, one {# day} other {# days}} in a row",
+    "streak": "{days, plural, =0 {Starting today} one {# day in a row} other {# days in a row}}",
     "goal": "{remaining} to go until {name}",
     "allGoals": "Every goal reached",
     "formTitle": "Today's color",
@@ -119,7 +119,7 @@
     "streak": "Streak",
     "current": "Now",
     "longest": "Longest",
-    "days": "{days, plural, one {# day} other {# days}}",
+    "days": "{days, plural, =0 {Start again today} one {# day} other {# days}}",
     "streakEmpty": "No records yet. Your streak starts with today's first record.",
     "entries": "Records",
     "entriesEmpty": "Your records will appear here, newest first.",
