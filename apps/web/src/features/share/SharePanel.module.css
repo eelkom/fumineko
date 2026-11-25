@@ -1,0 +1,75 @@
+/* 쪽지 아래에 펼치는 공유 칸: 비율 고르기, 넣을 것 켜기, 미리보기, 보내기 */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--hairline-width) solid var(--color-line);
+}
+
+.row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.caption {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+.choice {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: var(--size-tap);
+  font-size: var(--font-size-label);
+  cursor: pointer;
+}
+
+.choice input {
+  accent-color: var(--color-ink);
+}
+
+.preview {
+  display: block;
+  width: 60%;
+  height: auto;
+  margin: 0 auto;
+  border: var(--hairline-width) solid var(--color-line);
+}
+
+.primary,
+.secondary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-tap);
+  padding: 0 var(--space-4);
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.primary {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+
+.secondary {
+  border: var(--hairline-width) solid var(--color-ink);
+  background: none;
+  color: var(--color-ink);
+}
+
+/* 캔버스에 넣을 얼굴을 그려 두는 자리. 보이지 않고 읽히지 않는다 */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
