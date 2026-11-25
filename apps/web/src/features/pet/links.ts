@@ -1,4 +1,5 @@
-import { isActive, orderSegments, type Entry, type Segment } from "@nobinobi/domain";
+import { orderSegments, type Entry, type Segment } from "@nobinobi/domain";
+import { activeEntriesById } from "@/shared/entries";
 import { linkColor } from "@/shared/colors";
 import type { PetLink } from "./Pet";
 
@@ -6,9 +7,6 @@ import type { PetLink } from "./Pet";
  * 저장된 기록·마디에서 캐릭터 무대가 그릴 값을 만든다. 오늘 화면과 마이페이지가 함께 쓴다.
  * 모두 순수 함수라 컴포넌트는 useMemo로 감싸 부른다.
  */
-
-/** 지운 기록을 뺀 기록을 id로 찾는다 */
-export const activeEntriesById = (entries: readonly Entry[]) => new Map(entries.filter(isActive).map((e) => [e.id, e]));
 
 /** 허리에 놓일 마디. 기록 마디는 그날 기분 색, 집중 마디는 집중 색 천 조각을 단다 */
 export function petLinks(segments: readonly Segment[], entries: readonly Entry[]): PetLink[] {

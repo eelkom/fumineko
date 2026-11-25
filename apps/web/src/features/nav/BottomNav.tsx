@@ -3,13 +3,14 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { appPath, type AppScreen } from "@/shared/appPaths";
 import styles from "./BottomNav.module.css";
 
-// 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다. next-intl 내비게이션은 번들을 키워 Next 링크를 쓴다
-const TABS = [
+// 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
+const TABS: { key: "today" | "me"; path: AppScreen; icon: string }[] = [
   { key: "today", path: "/app", icon: "M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
   { key: "me", path: "/app/me", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0" },
-] as const;
+]
 
 /** 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다 */
 export function BottomNav() {
@@ -22,7 +23,7 @@ export function BottomNav() {
       <ul className={styles.list}>
         {TABS.map((tab) => (
           <li key={tab.key}>
-            <Link href={`/${locale}${tab.path}`} aria-current={path === tab.path ? "page" : undefined} className={styles.tab}>
+            <Link href={appPath(locale, tab.path)} aria-current={path === tab.path ? "page" : undefined} className={styles.tab}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
                 <path d={tab.icon} />
               </svg>

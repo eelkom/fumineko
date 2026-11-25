@@ -4,6 +4,7 @@ import { localDateToDate } from "@nobinobi/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
+import { todayOnDatePath } from "@/shared/appPaths";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { entriesNewestFirst } from "./selectors";
@@ -27,7 +28,7 @@ export function EntryListSection() {
         <ol className={styles.entries}>
           {entries.map((e) => (
             <li key={e.id} className={styles.entry}>
-              <Link href={`/${locale}/app?date=${e.localDate}`} className={styles.entryLink}>
+              <Link href={todayOnDatePath(locale, e.localDate)} className={styles.entryLink}>
                 <i className={styles.dot} style={{ background: linkColor(e.mood) }} aria-hidden="true" />
                 <span className={styles.entryText}>
                   <b>

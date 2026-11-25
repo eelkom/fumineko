@@ -1,7 +1,6 @@
 import {
   addDays,
   computeStreak,
-  isActive,
   lengthCm,
   milestoneProgress,
   orderSegments,
@@ -11,7 +10,7 @@ import {
   type Rarity,
   type Segment,
 } from "@nobinobi/domain";
-import { activeEntriesById } from "@/features/pet/links";
+import { activeEntriesById, countedEntries } from "@/shared/entries";
 
 /**
  * 저장된 레코드에서 오늘 화면이 그릴 값을 만든다. 모두 순수 함수라 컴포넌트는 useMemo로 감싸 부른다.
@@ -19,8 +18,8 @@ import { activeEntriesById } from "@/features/pet/links";
  */
 /** 그날의 마지막 기록. 예시 기록과 지운 기록은 뺀다 */
 export function entryOn(entries: readonly Entry[], date: LocalDate): Entry | undefined {
-  return entries
-    .filter((e) => isActive(e) && !e.isSample && e.localDate === date)
+  return countedEntries(entries)
+    .filter((e) => e.localDate === date)
     .reduce<Entry | undefined>((late, e) => (!late || e.createdAt >= late.createdAt ? e : late), undefined);
 }
 
