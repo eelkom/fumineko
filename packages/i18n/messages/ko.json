@@ -114,6 +114,11 @@
   },
   "me": {
     "title": "마이페이지",
-    "settings": "설정"
+    "settings": "설정",
+    "streak": "연속 기록",
+    "current": "지금",
+    "longest": "가장 길게",
+    "days": "{days}일",
+    "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요."
   }
 }

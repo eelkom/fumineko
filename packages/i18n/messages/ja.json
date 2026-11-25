@@ -114,6 +114,11 @@
   },
   "me": {
     "title": "マイページ",
-    "settings": "設定"
+    "settings": "設定",
+    "streak": "連続記録",
+    "current": "いま",
+    "longest": "最長",
+    "days": "{days}日",
+    "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。"
   }
 }
