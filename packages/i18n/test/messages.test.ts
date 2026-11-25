@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { ERROR_MESSAGES } from "../generated/errorMessages";
 import { LOCALES, messages } from "../src";
 
 const keys = (obj: object, prefix = ""): string[] =>
@@ -26,5 +27,13 @@ describe("문구", () => {
 
   it("문구에 em dash·en dash를 쓰지 않는다", () => {
     expect(JSON.stringify(messages)).not.toMatch(/[–—]/);
+  });
+
+  it.each(LOCALES)("%s의 한 줄 질문 순서가 한국어와 같다", (locale) => {
+    expect(Object.keys(messages[locale].prompts)).toEqual(Object.keys(messages.ko.prompts));
+  });
+
+  it("오류 화면 묶음이 각 언어의 error 문구와 같다(pnpm gen을 돌렸는지)", () => {
+    expect(ERROR_MESSAGES).toEqual(Object.fromEntries(LOCALES.map((locale) => [locale, messages[locale].error])));
   });
 });
