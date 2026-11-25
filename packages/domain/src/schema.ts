@@ -1,5 +1,5 @@
 import * as z from "zod/mini";
-import { CHARACTERS, EPIC_PATTERNS, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
+import { CHARACTERS, EPIC_PATTERNS, PET_NAME_MAX, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
 
 export const localDateSchema = z.iso.date();
 const timestamp = z.iso.datetime();
@@ -59,5 +59,11 @@ export const profileSchema = z.extend(recordMetaSchema, {
   character: z.enum(CHARACTERS),
   /** 오늘의 쪽지를 끈 경우만 true. 없으면 받는다 */
   notesOff: z.optional(z.boolean()),
+  /** 사용자가 지어 준 캐릭터 이름. 캐릭터마다 하나이고, 없으면 언어별 기본 이름을 쓴다. 개인 정보라 밖으로 보내지 않는다 */
+  names: z.optional(z.partialRecord(z.enum(CHARACTERS), z.string().check(z.minLength(1), z.maxLength(PET_NAME_MAX * 2)))),
+  /** 환영 한 장을 넘긴 시각 */
+  welcomedAt: z.optional(timestamp),
+  /** 첫 쪽지 아래 이름 칸에서 이름을 정하거나 건너뛰었으면 true. 이름 칸은 다시 보이지 않는다 */
+  namePromptDone: z.optional(z.boolean()),
 });
 export type Profile = z.infer<typeof profileSchema>;
