@@ -1,0 +1,42 @@
+// @vitest-environment node
+import { ESLint } from "eslint";
+import { describe, expect, it } from "vitest";
+
+// 웹의 실제 eslint.config.mjs로 검사한다(vitest는 apps/web에서 돈다)
+const eslint = new ESLint();
+const messages = async (code: string, filePath: string) => {
+  const [result] = await eslint.lintText(code, { filePath });
+  return (result?.messages ?? []).filter((m) => m.ruleId === "@typescript-eslint/no-restricted-imports").map((m) => m.message);
+};
+const ROOT = 'import { messages } from "@nobinobi/i18n";\nexport const m = messages;\n';
+
+describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입점을 가져오지 않는다", () => {
+  it("AC-1 화면 코드의 진입점 import는 막는다", async () => {
+    expect(await messages(ROOT, "src/features/today/probe.tsx")).toHaveLength(1);
+    expect(await messages(ROOT, "src/app/[lang]/app/probe.tsx")).toHaveLength(1);
+    expect(await messages(ROOT, "src/shared/probe.ts")).toHaveLength(1);
+  });
+
+  it("AC-1 진입점을 가져오도록 허용한 파일을 거쳐 들어오는 길도 막는다", async () => {
+    expect(await messages('import config from "@/i18n/request";\nexport { config };\n', "src/features/today/probe.tsx")).toHaveLength(1);
+    expect(await messages('import manifest from "@/app/manifest";\nexport { manifest };\n', "src/shared/probe.ts")).toHaveLength(1);
+    expect(await messages('import { renderWithIntl } from "@/test/renderWithIntl";\nexport { renderWithIntl };\n', "src/shared/probe.ts")).toHaveLength(1);
+  });
+
+  it("AC-1 type import와 /locales·/error-messages는 통과한다", async () => {
+    const code = [
+      'import type { Messages } from "@nobinobi/i18n";',
+      'import { LOCALES } from "@nobinobi/i18n/locales";',
+      'import { ERROR_MESSAGES } from "@nobinobi/i18n/error-messages";',
+      "export type M = Messages;",
+      "export const all = [LOCALES, ERROR_MESSAGES];",
+    ].join("\n");
+    expect(await messages(code, "src/features/today/probe.tsx")).toEqual([]);
+  });
+
+  it("AC-1 서버에서만 도는 파일과 테스트는 진입점을 가져온다", async () => {
+    expect(await messages(ROOT, "src/i18n/request.ts")).toEqual([]);
+    expect(await messages(ROOT, "src/app/manifest.ts")).toEqual([]);
+    expect(await messages(ROOT, "src/features/today/probe.test.ts")).toEqual([]);
+  });
+});
