@@ -122,7 +122,6 @@
     "streakEmpty": "No records yet. Your streak starts with today's first record.",
     "entries": "Records",
     "entriesEmpty": "Your records will appear here, newest first.",
-    "entryTitle": "{date} · {mood}",
     "play": "Play with your dachshund",
     "movesLabel": "Moves",
     "moves": {

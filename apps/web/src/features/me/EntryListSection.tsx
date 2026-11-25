@@ -31,12 +31,10 @@ export function EntryListSection() {
               <Link href={todayOnDatePath(locale, e.localDate)} className={styles.entryLink}>
                 <i className={styles.dot} style={{ background: linkColor(e.mood) }} aria-hidden="true" />
                 <span className={styles.entryText}>
-                  <b>
-                    {t("me.entryTitle", {
-                      date: format.dateTime(localDateToDate(e.localDate), { month: "long", day: "numeric", weekday: "short" }),
-                      mood: t(`mood.${e.mood}`),
-                    })}
-                  </b>
+                  <span className={styles.entryTitle}>
+                    <b>{format.dateTime(localDateToDate(e.localDate), { month: "long", day: "numeric", weekday: "short" })}</b>
+                    <span>{t(`mood.${e.mood}`)}</span>
+                  </span>
                   <span className={styles.muted}>{e.note ?? t("today.noNote")}</span>
                 </span>
               </Link>

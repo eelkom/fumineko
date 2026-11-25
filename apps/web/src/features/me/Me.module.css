@@ -128,3 +128,9 @@
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* 날짜와 기분을 구분 기호 없이 간격으로 나눈다 */
+.entryTitle {
+  display: flex;
+  gap: var(--space-2);
+}
