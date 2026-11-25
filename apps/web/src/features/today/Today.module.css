@@ -66,7 +66,7 @@
   height: 6px;
 }
 
-/* 닥스는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
+/* 캐릭터는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
 .stageWrap {
   display: flex;
   flex-direction: column;

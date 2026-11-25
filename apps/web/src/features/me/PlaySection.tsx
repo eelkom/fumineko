@@ -3,7 +3,8 @@
 import type { Move } from "@nobinobi/pet-geometry";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { petLinks, scarfColor } from "@/features/pet/links";
+import { latestMoodColor, petLinks } from "@/features/pet/links";
+import { useCharacter } from "@/features/pet/useCharacter";
 import { PetPlay } from "@/features/pet/PetPlay";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
@@ -11,7 +12,7 @@ import styles from "./Me.module.css";
 const MOVES = ["surf", "stretch", "roll"] as const satisfies readonly Move[];
 
 /**
- * 닥스와 놀기. 동작 하나가 끝날 때까지 다른 동작은 받지 않는다.
+ * 함께 지내는 캐릭터와 놀기. 동작 하나가 끝날 때까지 다른 동작은 받지 않는다.
  * 버튼은 disabled 대신 aria-disabled로 막아 키보드 초점을 잃지 않는다.
  */
 export function PlaySection() {
@@ -19,7 +20,8 @@ export function PlaySection() {
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
   const links = useMemo(() => petLinks(segments, entries), [segments, entries]);
-  const scarf = useMemo(() => scarfColor(segments, entries), [segments, entries]);
+  const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
+  const character = useCharacter();
   const [move, setMove] = useState<Move | null>(null);
   const busy = move !== null;
   return (
@@ -27,7 +29,7 @@ export function PlaySection() {
       <h2 id="me-play" className={styles.heading}>
         {t("play")}
       </h2>
-      <PetPlay links={links} scarfColor={scarf} move={move} onMoveEnd={() => setMove(null)} />
+      <PetPlay links={links} character={character} moodColor={moodColor} move={move} onMoveEnd={() => setMove(null)} />
       <div role="group" aria-label={t("movesLabel")} className={styles.moves}>
         {MOVES.map((m) => (
           <button

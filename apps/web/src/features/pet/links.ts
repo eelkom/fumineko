@@ -19,8 +19,8 @@ export function petLinks(segments: readonly Segment[], entries: readonly Entry[]
   });
 }
 
-/** 목도리는 가장 최근 기록의 기분 색. 기록이 없으면 선물 색 */
-export function scarfColor(segments: readonly Segment[], entries: readonly Entry[]): string {
+/** 소품(후미의 봉인, 마키의 목도리)이 받는 색. 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 색 */
+export function latestMoodColor(segments: readonly Segment[], entries: readonly Entry[]): string {
   const byId = activeEntriesById(entries);
   const last = orderSegments(segments)
     .reverse()

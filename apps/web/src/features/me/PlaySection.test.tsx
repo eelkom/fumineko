@@ -30,7 +30,7 @@ async function openPlay() {
   return { button, buttons: () => within(group).getAllByRole("button") };
 }
 
-describe("AC-3 닥스와 놀기", () => {
+describe("AC-3 캐릭터와 놀기", () => {
   it("AC-3 누르면 그 동작을 하고, 끝날 때까지 다른 동작은 받지 않으며, 끝나면 다시 누를 수 있다", async () => {
     const { button, buttons } = await openPlay();
     expect(buttons().map((b) => b.textContent)).toEqual(["파도 타기", "기지개", "앞구르기"]);
