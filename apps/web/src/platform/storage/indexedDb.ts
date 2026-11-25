@@ -39,6 +39,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>) => void)[] = [
   (db) => {
     db.createObjectStore("profiles", { keyPath: "id" });
   },
+  // 프로필 레코드 모양(쪽지 끄기)에 맞춘 버전. store는 그대로이고, 옛 모양으로 쓰는 탭을 닫기 위해 버전만 올린다
+  () => {},
 ];
 export const DB_VERSION = UPGRADES.length;
 

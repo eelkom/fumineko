@@ -54,8 +54,10 @@ export const timerSessionSchema = z.extend(recordMetaSchema, {
 });
 export type TimerSession = z.infer<typeof timerSessionSchema>;
 
-/** 기기마다 하나인 프로필(고정 id). 함께 지내는 캐릭터를 담는다 */
+/** 기기마다 하나인 프로필(고정 id). 함께 지내는 캐릭터와 설정을 담는다 */
 export const profileSchema = z.extend(recordMetaSchema, {
   character: z.enum(CHARACTERS),
+  /** 오늘의 쪽지를 끈 경우만 true. 없으면 받는다 */
+  notesOff: z.optional(z.boolean()),
 });
 export type Profile = z.infer<typeof profileSchema>;
