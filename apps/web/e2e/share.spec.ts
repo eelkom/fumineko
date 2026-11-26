@@ -10,6 +10,21 @@ async function recordAndShare(page: Page, lang: string, moodName: string, record
   await page.getByRole("button", { name: shareName }).click();
 }
 
+/**
+ * next/font의 대체 글꼴은 local(Arial)을 가리킨다. 없는 글꼴로 바꿔 Arial이 없는 기기(Linux, Android)를 흉내 낸다.
+ * 바꾼 횟수를 돌려준다. 0이면 CSS 형식이 바뀌어 흉내가 빠진 것이라, Arial이 있는 기기에서는 버그가 돌아와도 통과한다
+ */
+async function hideArialFromCss(page: Page): Promise<() => number> {
+  let replaced = 0;
+  await page.route("**/*.css", async (route) => {
+    const response = await route.fetch();
+    const css = await response.text();
+    replaced += css.split("local(Arial)").length - 1;
+    await route.fulfill({ response, body: css.replaceAll("local(Arial)", 'local("No Such Font")') });
+  });
+  return () => replaced;
+}
+
 test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
   await recordAndShare(page, "ko", "좋아", "허리 늘리기 +5cm", /쪽지가 왔어요/, "공유하기");
   const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
@@ -38,6 +53,16 @@ test("AC-3 영어 카드는 영어 글꼴로 그린다", async ({ page }) => {
   await recordAndShare(page, "en", "Good", "Grow the body +5 cm", /A note from .* is here/, "Share");
   const preview = page.getByRole("img", { name: /Preview of the note card/ });
   await expect(preview).toHaveAttribute("data-font", "--font-inter-tight");
+  await expect(preview).toHaveAttribute("data-font-ready", "true");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+});
+
+test("AC-3 Arial이 없는 기기에서도 카드를 언어 글꼴로 만든다", async ({ page }) => {
+  const replaced = await hideArialFromCss(page);
+  await recordAndShare(page, "ko", "좋아", "허리 늘리기 +5cm", /쪽지가 왔어요/, "공유하기");
+  expect(replaced()).toBeGreaterThan(0);
+  const preview = page.getByRole("img", { name: /쪽지 카드 미리보기/ });
+  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-kr");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });

@@ -7,7 +7,7 @@ import { CharacterFace } from "@/features/pet/CharacterFace";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { linkColor } from "@/shared/colors";
-import { cardSize, drawNoteCard, type NoteCardContent } from "./drawNoteCard";
+import { cardSize, drawNoteCard, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 import styles from "./SharePanel.module.css";
 
 /** 언어마다 카드를 그리는 글꼴. 값은 fonts.ts가 정한 CSS 변수에서 읽는다 */
@@ -162,19 +162,22 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
 
 /**
  * 카드 한 장을 그려 PNG로 만든다. 언어 글꼴이 다 내려온 뒤에 그려야 글자 폭과 모양이 맞는다.
+ * 그리기는 대체 글꼴까지 든 목록 전체로, 불러오기와 확인은 언어 글꼴(목록의 첫 글꼴)로만 한다.
  */
 async function renderCard(fontVar: string, faceBox: HTMLDivElement | null, content: Omit<NoteCardContent, "fontFamily" | "face">) {
-  const family = getComputedStyle(document.documentElement).getPropertyValue(fontVar).trim() || "sans-serif";
-  await Promise.all([document.fonts.load(`700 64px ${family}`, content.note), document.fonts.load(`400 36px ${family}`, `${content.date}${content.from}${content.line ?? ""}`)]);
+  const fontList = getComputedStyle(document.documentElement).getPropertyValue(fontVar).trim() || "sans-serif";
+  const langFont = primaryFontFamily(fontList);
+  const noteFont = `700 64px ${langFont}`;
+  await Promise.all([document.fonts.load(noteFont, content.note), document.fonts.load(`400 36px ${langFont}`, `${content.date}${content.from}${content.line ?? ""}`)]);
   const face = await faceImage(faceBox);
   const canvas = document.createElement("canvas");
   Object.assign(canvas, cardSize(content.ratio));
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: family, face });
+  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: fontList, face });
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   // 언어 글꼴이 실제로 그 글자를 그릴 수 있게 내려왔는지(대체 글꼴로 그리지 않았는지) 함께 알린다
-  return blob ? { blob, fits, fontReady: document.fonts.check(`700 64px ${family}`, content.note) } : null;
+  return blob ? { blob, fits, fontReady: document.fonts.check(noteFont, content.note) } : null;
 }
 
 /** CSS 변수로 적은 색을 캔버스가 쓰는 실제 색으로 */

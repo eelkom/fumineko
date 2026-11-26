@@ -26,6 +26,15 @@ const INK_2 = ColorInk2;
 export const LINE_TEXT = { fontSize: 32, widthRatio: 0.84, maxLines: 3 } as const;
 
 /**
+ * 글꼴 목록(CSS font-family 값)에서 첫 글꼴만 꺼낸다. 따옴표까지 CSS 값 그대로 돌려주고, 비어 있으면 sans-serif.
+ * next/font의 목록 뒤쪽 대체 글꼴은 기기의 Arial(local)을 가리켜, Arial이 없는 기기에서는 불러오지 못한다.
+ * 목록 전체로 document.fonts.load를 부르면 그 하나 때문에 거부되므로, 불러오기와 확인은 첫 글꼴로만 한다.
+ */
+export function primaryFontFamily(families: string): string {
+  return families.trim().match(/^("[^"]*"|'[^']*'|[^,]+)/)?.[1]?.trim() || "sans-serif";
+}
+
+/**
  * 카드 비율의 캔버스 크기. 그리기 전에 부르는 쪽이 캔버스에 맞춘다
  */
 export const cardSize = (ratio: NoteCardContent["ratio"]) => SHARE_SIZES[ratio];
