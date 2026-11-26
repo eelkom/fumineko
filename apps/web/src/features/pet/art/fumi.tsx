@@ -27,7 +27,7 @@ function Head({ ol }: { ol: boolean }) {
           </>
         )}
       </g>
-      <ellipse {...paint(ol, C.base)} cx="62" cy="38" rx="23" ry="20" />
+      <ellipse data-mark={MARK.head} {...paint(ol, C.base)} cx="62" cy="38" rx="23" ry="20" />
       {!ol && (
         <g transform={FACE}>
           <path data-mark={MARK.stripes} d="M56 20.5 l1 5 M62 19.5 v5.5 M68 20.5 l-1 5" stroke={C.dark} strokeWidth="2" strokeLinecap="round" />
@@ -79,6 +79,7 @@ export const fumi: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "22 -2 70 66",
+  headCenter: [54, 40],
   Face: () => (
     <>
       <Head ol />

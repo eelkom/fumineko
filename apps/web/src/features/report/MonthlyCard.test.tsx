@@ -56,13 +56,23 @@ describe("AC-2 담장 달력", () => {
     expect(wall.style.getPropertyValue("--col")).toBe("4");
     expect(within(wall).getByText("목").className).toContain("capToday");
     expect(within(wall).getByText("수").className).toBe("");
-    expect(wall.querySelector(`svg[viewBox="-6 -5 12 9"] circle`)?.getAttribute("fill")).toBe("var(--color-rest)");
+    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-rest)");
+  });
+
+  it("AC-1 머리와 두 다리는 오늘 요일 열 가운데에 함께 서고, 꼬리를 돌려도 다리는 그 자리다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const wall = blocks(await month()).parentElement!;
+    // 머리 상자(92px)와 다리 상자(120px)의 왼쪽은 모두 열 가운데에서 46px 앞, 뒤집기 기준도 46px
+    const css = (cls: string) => [...wall.querySelectorAll("svg")].find((el) => el.getAttribute("class")?.includes(cls))!;
+    expect(css("peekBack").getAttribute("viewBox")).toBe("171.5 0 92 72");
+    expect(css("legs").getAttribute("viewBox")).toBe("171.5 300 120 46");
+    expect(wall.getAttribute("data-tail")).toBe("left");
   });
 
   it("AC-3 오늘 기록하면 봉인이 그날 기분 색이 된다", async () => {
     renderReport(createMemoryRepository({ ...seed(), entries: [...seed().entries, on(26, 3)] }));
     const wall = blocks(await month()).parentElement!;
-    expect(wall.querySelector(`svg[viewBox="-6 -5 12 9"] circle`)?.getAttribute("fill")).toBe("var(--color-mood-3)");
+    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-mood-3)");
   });
 
   it("AC-4 요약은 맡긴 편지 한 줄뿐이고, 범례는 그달 나온 기분 이름만 숫자 없이 보인다", async () => {

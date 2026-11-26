@@ -1,3 +1,4 @@
+import { MARK } from "../parts";
 import styles from "../Pet.module.css";
 import { BIG, Blush, EAR_IN, FACE, GOLD, HEAD_SHIFT, HeadAt, INK, Mouth, outlined, paint, paw, Shadow, Whiskers, type Coat } from "./common";
 import type { CharacterArt } from "./types";
@@ -34,7 +35,7 @@ function Head({ ol }: { ol: boolean }) {
           </>
         )}
       </g>
-      <path {...paint(ol, C.base)} d="M41 33 C41 20 51 15 62 15 C73 15 83 20 83 33 C83 46 73 56 62 56 C51 56 41 46 41 33 Z" />
+      <path data-mark={MARK.head} {...paint(ol, C.base)} d="M41 33 C41 20 51 15 62 15 C73 15 83 20 83 33 C83 46 73 56 62 56 C51 56 41 46 41 33 Z" />
       {!ol && (
         <g transform={FACE}>
           <Blush a={48} b={76} y={43.5} />
@@ -67,6 +68,7 @@ export const yuzu: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "22 -9 70 70",
+  headCenter: [54, 37.5],
   Face: () => (
     <>
       <Head ol />

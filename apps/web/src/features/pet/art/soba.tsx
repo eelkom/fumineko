@@ -1,3 +1,4 @@
+import { MARK } from "../parts";
 import styles from "../Pet.module.css";
 import { BIG, BLUSH, HeadAt, INK, outlined, paint, paw, Shadow, Shine, TONGUE, type Coat } from "./common";
 import type { CharacterArt } from "./types";
@@ -13,8 +14,8 @@ const AT = `translate(1 3) ${BIG}`;
 function Head({ ol }: { ol: boolean }) {
   return (
     <>
-      <circle {...paint(ol, C.base)} cx="56" cy="39" r="22" />
-      <ellipse {...paint(ol, C.base)} cx="76" cy="48" rx="12.5" ry="9" />
+      <circle data-mark={MARK.head} {...paint(ol, C.base)} cx="56" cy="39" r="22" />
+      <ellipse data-mark={MARK.head} {...paint(ol, C.base)} cx="76" cy="48" rx="12.5" ry="9" />
       {!ol && (
         <>
           <ellipse fill={C.light} cx="78" cy="51" rx="9" ry="5" />
@@ -56,6 +57,7 @@ export const soba: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "30 14 64 60",
+  headCenter: [61.25, 39],
   Face: () => (
     <>
       <Head ol />

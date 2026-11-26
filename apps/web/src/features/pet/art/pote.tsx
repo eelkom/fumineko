@@ -1,3 +1,4 @@
+import { MARK } from "../parts";
 import styles from "../Pet.module.css";
 import { BIG, Blush, DotEyes, EAR_IN, FACE, HEAD_SHIFT, HeadAt, INK, Mouth, outlined, paint, paw, Shadow, type Coat } from "./common";
 import type { CharacterArt } from "./types";
@@ -33,7 +34,7 @@ function Head({ ol }: { ol: boolean }) {
           </>
         )}
       </g>
-      <circle {...paint(ol, C.base)} cx="62" cy="36" r="20" />
+      <circle data-mark={MARK.head} {...paint(ol, C.base)} cx="62" cy="36" r="20" />
       {!ol && (
         <g transform={FACE}>
           <path fill={C.light} d="M59 16.5 C61 16 63 16 65 16.5 L65.5 30 C72 33 74.5 40 72.5 47 C70.5 53.5 53.5 53.5 51.5 47 C49.5 40 52 33 58.5 30 Z" />
@@ -65,6 +66,7 @@ export const pote: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "24 -4 66 66",
+  headCenter: [54, 38],
   Face: () => (
     <>
       <Head ol />
