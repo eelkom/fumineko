@@ -271,5 +271,13 @@
     "start": "Log my day too",
     "pageIntro": "Tap your mood once, and a few kind words come your way",
     "failed": "Couldn't share. Try saving the image or copying the link."
+  },
+  "road": {
+    "title": "The road so far",
+    "now": "Your body is {length} long now.",
+    "next": "Next up is {id, select, pencil {a pencil} baguette {a baguette} sofa {a sofa} car {a car} bus {a bus} other {a whale}}. It is {remaining} ahead.",
+    "done": "Longer than a whale. The longest in the sea.",
+    "label": "Things passed and where you are now",
+    "here": "You are here"
   }
 }

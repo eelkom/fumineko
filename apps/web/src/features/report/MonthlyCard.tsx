@@ -8,6 +8,7 @@ import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayDetail } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
+import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
 import styles from "./Report.module.css";
 
@@ -80,6 +81,7 @@ export function MonthlyCard() {
         </ul>
       )}
       <DayDetail cell={shown} notesOn={notesOn} />
+      <Road />
     </article>
   );
 }
