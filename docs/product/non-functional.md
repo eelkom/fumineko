@@ -48,13 +48,13 @@
 
 ### NFR-PERF-03  웹 앱 예산
 - 기준: 웹 앱 첫 진입의 JavaScript는 gzip 200KB 이하. 실사용 75퍼센타일에서 LCP 2.5초 이하, INP 200ms 이하. 마디 200개 캐릭터의 걷기·물결·앞구르기가 중급 모바일 브라우저에서 프레임 끊김 없이 돈다(목표 60fps).
-- 검증: JS 크기는 `pnpm --filter @nobinobi/web build` 뒤 `pnpm --filter @nobinobi/web size`가 웹 앱 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 분석 서비스를 붙인 뒤 대시보드에서 본다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
+- 검증: JS 크기는 `pnpm --filter @nobinobi/web build` 뒤 `pnpm --filter @nobinobi/web size`가 웹 앱 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 PostHog 대시보드에서 본다. PostHog·Sentry SDK는 첫 진입 뒤에 따로 받아 이 예산에 들지 않는다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
 
 ## 안정성 (RELIABILITY)
 
 ### NFR-REL-01  크래시 없는 세션
 - 기준: 출시 빌드의 크래시 없는 세션 비율 99.5% 이상.
-- 검증: 오류 수집 도구 대시보드. [검증 필요]
+- 검증: 오류 수집 도구 대시보드(웹은 Sentry 릴리스 상태). 웹은 Sentry SDK를 페이지를 다 받은 뒤 불러와, 그 전에 난 오류는 처리된 오류로 들어가고 크래시 세션으로 세지 않는다. [검증 필요]
 
 ### NFR-REL-02  OTA 호환
 - 기준: JS 업데이트는 같은 네이티브 런타임 빌드에만 배포된다.
@@ -64,7 +64,7 @@
 
 ### NFR-PRIVACY-01  기록 본문은 밖으로 나가지 않는다
 - 기준: 한 줄 기록과 캐릭터 이름은 분석·오류 수집·로그로 보내지 않는다. 백업은 사용자가 켰을 때만 한다.
-- 검증: `packages/analytics`의 `privacy.test.ts`가 이벤트 속성에 자유 문자열 종류와 본문·이름 같은 속성 이름이 없고, 타입을 우회해 끼운 문자열도 나가지 않음을 본다. 오류 수집 전처리에서 본문 제거는 아직 없다. [검증 필요]
+- 검증: `packages/analytics`의 `privacy.test.ts`가 이벤트 속성에 자유 문자열 종류와 본문·이름 같은 속성 이름이 없고, 타입을 우회해 끼운 문자열도 나가지 않음을 본다. 웹의 `apps/web/src/platform/analytics` 테스트가 표에 없는 속성이 PostHog로 가지 않고 SDK의 자동 수집이 꺼져 있음을, `apps/web/src/platform/sentry/options.test.ts`가 Sentry로 보내기 전에 사용자, 요청 본문·쿠키·헤더, 주소의 검색어, 누른 요소와 콘솔 기록을 빼는 것을 본다. 오류 메시지 자체에 본문을 넣지 않는 것은 `reportError`를 부르는 곳의 약속이라 테스트가 막지 못한다. [검증 필요]
 
 ### NFR-PRIVACY-02  최소 수집
 - 기준: 가입 없이 쓸 수 있고, 걸음·수면·스크린타임 권한은 해당 기능을 켤 때만 요청한다.

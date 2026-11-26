@@ -21,13 +21,34 @@
 | Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON은 EAS 자격 증명 | 예정 |
 | Expo · EAS | 빌드, 스토어 제출, OTA 업데이트 | EAS Secrets(환경별) | 예정 |
 | RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 앱 설정, 비밀 키는 EAS Secrets | 예정 |
-| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키(환경별)는 EAS Secrets와 호스팅 환경 변수 | 예정 |
-| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN은 앱·웹 설정, 업로드 토큰은 EAS Secrets와 호스팅 환경 변수 | 예정 |
+| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
+| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 예정 |
 | Supabase | 로그인과 동기화(서울, dev·prod 프로젝트를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없어 출시 전 Pro로 올린다) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
 | OAuth 제공자(Google·Apple·카카오) | 로그인 수단 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
+
+## 분석과 오류 수집
+
+둘 다 무료 플랜이고 데이터 지역은 US다. 웹 코드의 입구는 `apps/web/src/platform/analytics`(PostHog)와 `apps/web/src/platform/sentry`(Sentry)이고, 변수 이름과 설명은 `apps/web/.env.example`에 있다.
+
+| 서비스 | 조직 · 프로젝트 | 대시보드에서 끈 것 |
+| --- | --- | --- |
+| PostHog US Cloud | `nobinobi` · `nobinobi-web` | autocapture, 세션 녹화, 히트맵, 웹 바이탈, 데드 클릭 |
+| Sentry US | `nobinobi` · `nobinobi-web`(Next.js) | 해당 없음(코드에서 세션 녹화와 트레이싱을 쓰지 않는다) |
+
+| 변수 | 종류 | Vercel 환경 | 쓰임 |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_POSTHOG_KEY` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | PostHog 프로젝트 키. 없으면 아무 데도 보내지 않는다. 개발 서버(`next dev`)는 값이 있어도 보내지 않는다 |
+| `NEXT_PUBLIC_POSTHOG_HOST` | 공개 | Production, Preview, Development | `https://us.i.posthog.com`. 없으면 같은 주소를 쓴다 |
+| `NEXT_PUBLIC_SENTRY_DSN` | 공개 | Production, Preview, Development | 오류를 보낼 곳. 없거나 개발 서버면 보내지 않는다 |
+| `SENTRY_AUTH_TOKEN` | 비밀(Sensitive), 빌드 전용 | Production, Preview | 소스맵 업로드. 없으면 업로드를 건너뛰고 빌드는 된다. Turborepo가 빌드에 넘긴다(`turbo.json`의 `passThroughEnv`) |
+
+- preview와 production은 같은 PostHog·Sentry 프로젝트를 쓴다. Sentry는 이벤트의 environment(`vercel-preview`·`vercel-production`)로, PostHog는 모든 이벤트에 붙는 `deploy_env`(Vercel이 넣는 `NEXT_PUBLIC_VERCEL_ENV`)로 나눠 본다
+- E2E(`pnpm --filter @nobinobi/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
+- 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끄고 기기에 아무것도 저장하지 않는다. 대시보드 설정이 바뀌어도 코드가 막는다
+- IP는 코드로 막을 수 없어 대시보드에서 끈다: PostHog 프로젝트 설정의 "Discard client IP data", Sentry 프로젝트 설정의 "Prevent Storing of IP Addresses"
 
 ## 규칙
 
