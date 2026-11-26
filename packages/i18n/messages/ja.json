@@ -140,7 +140,13 @@
     "grown": "伸びた長さ",
     "grownValue": "+{length}",
     "monthTitle": "今月のふりかえり",
-    "calendar": "今月のカレンダー"
+    "calendar": "今月のカレンダー",
+    "pickHint": "日付を押すと、その日の手紙が見られます",
+    "pickHintNoNotes": "日付を押すと、その日の気分が見られます",
+    "restedTitle": "休んだ日です",
+    "restedLine": "この日はわたしもぐっすり寝たよ。",
+    "openDay": "その日の記録を見る",
+    "dayNote": "その日の手紙"
   },
   "me": {
     "title": "マイページ",

@@ -140,7 +140,13 @@
     "grown": "Grew by",
     "grownValue": "+{length}",
     "monthTitle": "Your month",
-    "calendar": "This month's calendar"
+    "calendar": "This month's calendar",
+    "pickHint": "Tap a day to see that day's note",
+    "pickHintNoNotes": "Tap a day to see that day's mood",
+    "restedTitle": "A rest day",
+    "restedLine": "I had a long, cozy nap that day too.",
+    "openDay": "See that day's record",
+    "dayNote": "That day's note"
   },
   "me": {
     "title": "My page",

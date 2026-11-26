@@ -242,6 +242,8 @@
 
 /* 달력. 한 달이 한 마리로 이어지도록 칸을 붙이고, 1일 왼쪽에 꼬리, 말일 오른쪽에 얼굴이 나온다 */
 .calendar {
+  /* 보이는 칸 높이. 누르는 자리(--size-tap)와의 차이가 줄 사이가 되고, 꼬리와 얼굴도 이 높이에 맞춘다 */
+  --cal-cell: 34px;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -262,7 +264,6 @@
   text-align: center;
 }
 
-/* 누르는 칸은 44px이고 보이는 칸은 34px라 줄 사이는 그 차이로 벌어진다 */
 .calGrid {
   row-gap: 0;
   margin: 0;
@@ -274,6 +275,7 @@
   position: relative;
 }
 
+.calButton,
 .calStatic {
   display: block;
   width: 100%;
@@ -284,6 +286,22 @@
   color: inherit;
 }
 
+.calButton {
+  min-height: var(--size-tap);
+}
+
+.calButton[aria-pressed="true"] > span {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 1px;
+  position: relative;
+  z-index: 1;
+}
+
+.calButton:focus-visible > span {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
 .calRecorded,
 .calRested,
 .calToday,
@@ -291,7 +309,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  height: 34px;
+  height: var(--cal-cell);
   border-block: 2px solid var(--color-ink);
   border-left: var(--hairline-width) solid var(--color-line);
   background: var(--color-paper);
@@ -305,6 +323,11 @@
 .calToday::before,
 .calEmpty::before {
   content: attr(data-day);
+}
+
+.calButton .calRecorded,
+.calButton .calRested {
+  margin-block: calc((var(--size-tap) - var(--cal-cell)) / 2);
 }
 
 .calEmpty {
@@ -326,15 +349,15 @@
 }
 
 .calStatic > span {
-  margin-block: calc((var(--size-tap) - 34px) / 2);
+  margin-block: calc((var(--size-tap) - var(--cal-cell)) / 2);
 }
 
 .tail {
   position: absolute;
   left: -18px;
-  top: calc((var(--size-tap) - 34px) / 2 - 2px);
+  top: calc((var(--size-tap) - var(--cal-cell)) / 2 - 2px);
   width: 20px;
-  height: 34px;
+  height: var(--cal-cell);
   fill: none;
   stroke: var(--color-ink);
   stroke-width: 2.4;
@@ -347,6 +370,61 @@
   right: -38px;
   top: calc((var(--size-tap) - 40px) / 2);
   pointer-events: none;
+}
+
+.detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-height: 96px;
+  padding-top: var(--space-3);
+  border-top: var(--hairline-width) solid var(--color-line);
+}
+
+.detailHint,
+.detailHead,
+.detailText {
+  margin: 0;
+}
+
+.detailHint {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+.detailHead {
+  display: flex;
+  gap: var(--space-2);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+.detailHead span:last-child {
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.detailNote {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.detailText {
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  line-height: 1.45;
+  text-wrap: balance;
+}
+
+.detailLink {
+  align-self: flex-start;
+  min-height: var(--size-tap);
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
 }
 
 .rowStart {

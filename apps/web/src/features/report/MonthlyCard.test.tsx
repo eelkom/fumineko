@@ -1,5 +1,7 @@
-import { createEntry, createSegment, type DomainDeps, type Mood } from "@fumineko/domain";
+import { createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
+import { messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
 import { clockAt } from "@/features/today/testUtils";
@@ -57,5 +59,57 @@ describe("AC-3 월간 달력", () => {
     expect(card.textContent).toContain("받은 쪽지 3장");
     expect(within(card).getByText("좋아 1")).toBeTruthy();
     expect(within(card).getByText("힘들어 1")).toBeTruthy();
+  });
+});
+
+describe("AC-4 달력에서 그날 다시 보기", () => {
+  it("AC-4 기록한 날과 쉬었던 날만 누를 수 있다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const grid = within(await month()).getByRole("list", { name: "이번 달 달력" });
+    const buttons = within(grid).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
+    // 3일부터 25일까지(기록 셋, 쉬었던 날 스물): 오기 전, 오늘(기록 전), 앞으로 올 날은 누르는 곳이 아니다
+    expect(buttons).toHaveLength(23);
+    expect(buttons.at(0)).toBe("11월 3일 화요일, 좋아");
+    expect(buttons.at(-1)).toBe("11월 25일 수요일, 쉬었던 날");
+  });
+
+  it("AC-4 처음엔 안내가 보이고, 기록한 날을 누르면 그날 기분과 쪽지, 그날 기록 링크가 보인다", async () => {
+    const data = seed();
+    renderReport(createMemoryRepository(data));
+    const card = await month();
+    expect(within(card).getByText("칸을 누르면 그날 쪽지가 보여요")).toBeTruthy();
+    await userEvent.click(within(card).getByRole("button", { name: "11월 24일 화요일, 최고야" }));
+    expect(within(card).getByRole("button", { name: "11월 24일 화요일, 최고야" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(card).getByText(messages.ko.note.items[noteFor(data.entries, "2026-11-24")!])).toBeTruthy();
+    expect(within(card).getByRole("link", { name: "그날 기록 보기" }).getAttribute("href")).toBe("/ko/app?date=2026-11-24");
+  });
+
+  it("AC-4 쉬었던 날을 누르면 쉬었던 날 한 줄이 보이고 링크는 없다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const card = await month();
+    await userEvent.click(within(card).getByRole("button", { name: "11월 4일 수요일, 쉬었던 날" }));
+    expect(within(card).getByText("쉬었던 날이에요")).toBeTruthy();
+    expect(within(card).getByText("나도 이날은 푹 잤어.")).toBeTruthy();
+    expect(within(card).queryByRole("link", { name: "그날 기록 보기" })).toBeNull();
+  });
+
+  it("AC-4 오늘 기록이 있으면 처음부터 오늘이 골라져 있다", async () => {
+    renderReport(createMemoryRepository(seed([on(3, 4), on(26, 3)])));
+    const card = await month();
+    expect(within(card).getByRole("button", { name: "11월 26일 목요일, 그럭저럭" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(card).getByRole("link", { name: "그날 기록 보기" })).toBeTruthy();
+  });
+});
+
+describe("AC-5 쪽지를 끄면", () => {
+  it("AC-5 월간 달력에 쪽지 수와 그날 쪽지가 없다", async () => {
+    const data = seed();
+    renderReport(createMemoryRepository({ ...data, profiles: [setNotesEnabled(undefined, false, clockAt(TODAY))] }));
+    const card = await month();
+    expect(card.textContent).not.toContain("받은 쪽지");
+    expect(within(card).getByText("칸을 누르면 그날 기분이 보여요")).toBeTruthy();
+    await userEvent.click(within(card).getByRole("button", { name: "11월 24일 화요일, 최고야" }));
+    expect(within(card).queryByText(messages.ko.note.items[noteFor(data.entries, "2026-11-24")!])).toBeNull();
+    expect(within(card).getByRole("link", { name: "그날 기록 보기" })).toBeTruthy();
   });
 });

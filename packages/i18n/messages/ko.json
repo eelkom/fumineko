@@ -140,7 +140,13 @@
     "grown": "늘어난 길이",
     "grownValue": "+{length}",
     "monthTitle": "이번 달 돌아보기",
-    "calendar": "이번 달 달력"
+    "calendar": "이번 달 달력",
+    "pickHint": "칸을 누르면 그날 쪽지가 보여요",
+    "pickHintNoNotes": "칸을 누르면 그날 기분이 보여요",
+    "restedTitle": "쉬었던 날이에요",
+    "restedLine": "나도 이날은 푹 잤어.",
+    "openDay": "그날 기록 보기",
+    "dayNote": "그날의 쪽지"
   },
   "me": {
     "title": "마이페이지",
