@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
+import { ready } from "./welcome";
 
-const ready = (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
 const record = async (page: Page, mood: string, note?: string) => {
   if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
@@ -114,6 +114,9 @@ test("AC-7 오늘·마이페이지에 axe 위반이 없다", async ({ page }) =>
 });
 
 test("AC-3 함께 지낼 친구를 고르면 오늘 화면에 그 친구가 서고 새로 고침 뒤에도 남는다", async ({ page }) => {
+  // 오늘 화면을 먼저 열어 첫 방문 환영 한 장을 넘겨 둔다
+  await page.goto("/ko/app");
+  await ready(page);
   await page.goto("/ko/app/me");
   await ready(page);
   const group = page.getByRole("group", { name: "함께 지낼 친구" });

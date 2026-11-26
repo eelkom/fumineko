@@ -48,3 +48,6 @@ export const NOTE_POOLS = {
 export type NoteId = (typeof NOTE_POOLS)[keyof typeof NOTE_POOLS][number];
 /** 최근에 받은 이만큼의 쪽지는 다시 나오지 않는다. 위로 풀보다 작아야 기분 1~3인 날에도 고를 쪽지가 남는다 */
 export const NOTE_RECENT_EXCLUDE = 7;
+
+/** 사용자가 지어 주는 캐릭터 이름의 최대 글자 수. 코드 포인트 단위로 센다(🐱 같은 이모지는 한 글자, 여러 사람을 이은 이모지는 여러 글자) */
+export const PET_NAME_MAX = 10;

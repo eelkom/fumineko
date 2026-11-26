@@ -1,8 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
-import { expect, test, type BrowserContext, type Page } from "@playwright/test";
+import { expect, test, type BrowserContext } from "@playwright/test";
+import { ready } from "./welcome";
 
 const BASE = "http://localhost:3100";
-const ready = (page: Page) => expect(page.getByRole("heading", { level: 1 })).toBeVisible();
 const localeCookie = async (context: BrowserContext) => (await context.cookies()).find((c) => c.name === "NEXT_LOCALE");
 const remembered = async (context: BrowserContext) => (await localeCookie(context))?.value;
 const remember = (context: BrowserContext, locale: string) => context.addCookies([{ name: "NEXT_LOCALE", value: locale, url: BASE }]);

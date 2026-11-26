@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, chooseCharacter, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, mergeRecords, PROFILE_ID, profileSchema, softDelete } from "../src";
+import { entry } from "./fixtures";
+import { CHARACTERS, chooseCharacter, completeWelcome, namePet, normalizePetName, petName, shouldAskName, shouldShowWelcome, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, mergeRecords, PROFILE_ID, profileSchema, softDelete } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 
@@ -53,5 +54,38 @@ describe("AC-6 쪽지 끄기", () => {
   it("AC-6 쪽지를 꺼도 고른 캐릭터는 그대로다", () => {
     const maki = chooseCharacter(undefined, "maki", at("2026-11-26T09:00:00.000Z"));
     expect(setNotesEnabled(maki, false, at("2026-11-26T09:01:00.000Z")).character).toBe("maki");
+  });
+});
+
+describe("환영 한 장과 이름", () => {
+  it("AC-1 환영은 기록이 없고 넘긴 적이 없는 첫 방문에만 보인다", () => {
+    expect(shouldShowWelcome([], [])).toBe(true);
+    expect(shouldShowWelcome([], [entry("2026-11-20", 3)])).toBe(false);
+    expect(shouldShowWelcome([], [entry("2026-11-20", 3, { isSample: true })])).toBe(true);
+    const welcomed = completeWelcome(undefined, at("2026-11-26T09:00:00.000Z"));
+    expect(profileSchema.parse(welcomed)).toEqual(welcomed);
+    expect(shouldShowWelcome([welcomed], [])).toBe(false);
+  });
+
+  it("AC-2 이름은 앞뒤 공백을 지우고 10글자로 자르며, 비면 건너뛰기와 같다", () => {
+    expect(normalizePetName("  콩이  ")).toBe("콩이");
+    expect(normalizePetName("   ")).toBeNull();
+    expect(normalizePetName("가나다라마바사아자차카")).toBe("가나다라마바사아자차");
+    expect(normalizePetName("🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱")).toBe("🐱".repeat(10));
+  });
+
+  it("AC-2 건너뛰면 이름 칸이 끝나고 기본 이름이 남는다", () => {
+    expect(shouldAskName([])).toBe(true);
+    const skipped = namePet(undefined, "fumi", null, at("2026-11-26T09:00:00.000Z"));
+    expect(shouldAskName([skipped])).toBe(false);
+    expect(petName([skipped], "fumi")).toBeNull();
+    expect(namePet(undefined, "fumi", "   ", at("2026-11-26T09:00:00.000Z")).names).toBeUndefined();
+  });
+
+  it("AC-3 정한 이름은 그 캐릭터에만 붙는다", () => {
+    const named = namePet(undefined, "fumi", "콩이", at("2026-11-26T09:00:00.000Z"));
+    expect(profileSchema.parse(named)).toEqual(named);
+    expect(petName([named], "fumi")).toBe("콩이");
+    expect(petName([named], "maki")).toBeNull();
   });
 });

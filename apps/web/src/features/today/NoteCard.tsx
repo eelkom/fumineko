@@ -1,9 +1,11 @@
 "use client";
 
-import { localDateToDate, type LocalDate, type NoteId } from "@nobinobi/domain";
+import { localDateToDate, shouldAskName, type LocalDate, type NoteId } from "@nobinobi/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useEffect, useId, useRef } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useAppStore } from "@/store/AppStoreProvider";
+import { NamePrompt } from "./NamePrompt";
 import styles from "./NoteCard.module.css";
 
 /**
@@ -15,6 +17,7 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
   const t = useTranslations("note");
   const format = useFormatter();
   const name = useCharacterName();
+  const askName = useAppStore((s) => shouldAskName(s.profiles));
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
   const labelId = useId();
@@ -25,8 +28,12 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
 
   const open = () => {
     onOpen();
-    // 펼친 뒤 읽기 도구가 쪽지 글을 바로 읽도록 초점을 옮긴다
-    requestAnimationFrame(() => text.current?.focus());
+    // 펼친 뒤 읽기 도구가 쪽지 글을 바로 읽도록 초점을 옮긴다. 누른 단추가 사라져 초점이 갈 곳을 잃었을 때만 옮기고,
+    // 그 사이 사용자가 이름 칸 같은 다른 곳을 눌렀으면 빼앗지 않는다
+    requestAnimationFrame(() => {
+      const focusLost = document.activeElement === null || document.activeElement === document.body;
+      if (focusLost) text.current?.focus();
+    });
   };
   return (
     <div ref={box} className={styles.wrap} role="region" aria-labelledby={labelId}>
@@ -39,6 +46,7 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
             {t(`items.${noteId}`)}
           </p>
           <p className={styles.sign}>{t("sign", { name, date: format.dateTime(localDateToDate(today), { month: "long", day: "numeric" }) })}</p>
+          {askName && <NamePrompt />}
         </div>
       ) : (
         <button type="button" className={styles.folded} onClick={open}>

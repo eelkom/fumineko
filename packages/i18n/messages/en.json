@@ -171,5 +171,15 @@
       "j07": "What a sparkly day.",
       "j08": "Thanks for telling me the happy part."
     }
+  },
+  "onboard": {
+    "title": "Tap your mood once, and a few kind words come your way",
+    "gift": "You got two welcome segments ({length})",
+    "start": "Get started",
+    "nameTitle": "You can give your companion a name",
+    "nameHint": "Up to {max} characters. Leave it blank to keep the name {name}.",
+    "nameLabel": "New name",
+    "nameSave": "Save name",
+    "nameSkip": "Skip"
   }
 }
