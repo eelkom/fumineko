@@ -19,7 +19,7 @@ describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입�
 
   it("AC-1 진입점을 가져오도록 허용한 파일을 거쳐 들어오는 길도 막는다", async () => {
     expect(await messages('import config from "@/i18n/request";\nexport { config };\n', "src/features/today/probe.tsx")).toHaveLength(1);
-    expect(await messages('import manifest from "@/app/manifest";\nexport { manifest };\n', "src/shared/probe.ts")).toHaveLength(1);
+    expect(await messages('import { manifestFor } from "@/seo/manifest";\nexport { manifestFor };\n', "src/shared/probe.ts")).toHaveLength(1);
     expect(await messages('import { renderWithIntl } from "@/test/renderWithIntl";\nexport { renderWithIntl };\n', "src/shared/probe.ts")).toHaveLength(1);
   });
 
@@ -36,7 +36,8 @@ describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입�
 
   it("AC-1 서버에서만 도는 파일과 테스트는 진입점을 가져온다", async () => {
     expect(await messages(ROOT, "src/i18n/request.ts")).toEqual([]);
-    expect(await messages(ROOT, "src/app/manifest.ts")).toEqual([]);
+    expect(await messages(ROOT, "src/seo/manifest.ts")).toEqual([]);
+    expect(await messages(ROOT, "src/app/[lang]/manifest.webmanifest/route.ts")).toEqual([]);
     expect(await messages(ROOT, "src/features/today/probe.test.ts")).toEqual([]);
   });
 });

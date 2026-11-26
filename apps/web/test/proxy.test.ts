@@ -74,6 +74,8 @@ describe("AC-2 언어가 붙은 주소는 그대로 연다", () => {
     expect(matches("/ko/app")).toBe(true);
     expect(matches("/_next/static/chunks/a.js")).toBe(false);
     expect(matches("/favicon.ico")).toBe(false);
-    expect(matches("/manifest.webmanifest")).toBe(false);
+    expect(matches("/ko/manifest.webmanifest")).toBe(false);
+    expect(matches("/robots.txt")).toBe(false);
+    expect(matches("/sitemap.xml")).toBe(false);
   });
 });

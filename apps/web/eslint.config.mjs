@@ -11,7 +11,9 @@ import { boundaries } from "@nobinobi/config/eslint";
 // 진입점을 가져와도 되는 곳: 서버에서만 도는 파일과 테스트 도구. 파일 경로와 import 경로를 한 곳에 둔다
 const SERVER_ONLY = [
   { file: "src/i18n/request.ts", specifier: "@/i18n/request" },
-  { file: "src/app/manifest.ts", specifier: "@/app/manifest" },
+  { file: "src/seo/manifest.ts", specifier: "@/seo/manifest" },
+  // 언어 폴더 이름([lang])은 glob에서 문자 묶음으로 읽혀 *로 쓴다
+  { file: "src/app/*/manifest.webmanifest/route.ts", specifier: "@/app/*/manifest.webmanifest/route" },
   { file: "src/test/**", specifier: "@/test/*" },
 ];
 

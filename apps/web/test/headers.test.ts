@@ -18,5 +18,7 @@ describe("AC-9 검색 노출", () => {
   it("AC-9 공개 페이지에는 noindex를 붙이지 않는다", async () => {
     expect(await headerFor("/ko")).toEqual([]);
     expect(await headerFor("/en/try")).toEqual([]);
+    expect(await headerFor("/robots.txt")).toEqual([]);
+    expect(await headerFor("/sitemap.xml")).toEqual([]);
   });
 });

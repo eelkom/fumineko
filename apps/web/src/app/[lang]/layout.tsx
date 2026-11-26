@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
+import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
 import "../globals.css";
 
@@ -14,7 +15,12 @@ export const generateStaticParams = () => routing.locales.map((lang) => ({ lang 
 export async function generateMetadata({ params }: Omit<Props, "children">): Promise<Metadata> {
   const { lang } = await params;
   const t = await getTranslations({ locale: lang, namespace: "meta" });
-  return { title: { default: t("name"), template: `%s | ${t("name")}` }, description: t("description") };
+  return {
+    metadataBase: new URL(siteUrl()),
+    manifest: `/${lang}/manifest.webmanifest`,
+    title: { default: t("name"), template: `%s | ${t("name")}` },
+    description: t("description"),
+  };
 }
 
 export default async function LocaleLayout({ children, params }: Props) {
