@@ -56,7 +56,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 
 1. **이슈**: 사용자 관점으로 쓴다. 새 기능이면 `requirements.md`에 새 FR-ID를 주는 것이 첫 커밋이다. 영향받는 곳에 `area:mobile` `area:web` `area:server` `area:packages` 라벨, 한쪽 플랫폼만이면 `platform:ios`·`platform:android`를 단다. 절차: `.claude/skills/issue-to-pr`(기능·버그·문서·도구 등 저장소를 바꾸는 모든 작업)
 2. **스펙**: 큰 기능은 `docs/specs/_template.md`로 `docs/specs/NNN-기능/spec.md`를 1~2쪽 쓰고, 계획을 제시해 확인받은 뒤 구현한다. 수용 기준은 `AC-1`부터 번호를 붙이고 테스트 이름과 맞춘다.
-3. **구현**: `packages/domain` 규칙, `apps/server` 로직, 버그 수정은 실패하는 테스트부터 쓰고 구현과 같은 커밋에 둔다(절차: `issue-to-pr` 5단계). 커밋 본문 끝 `Refs:`·`FR:` 트레일러와 PR 본문 "연결" 칸에 이슈 번호와 FR-ID를 적고, 끝난 부분의 `[구현 필요]`를 지우거나, 일부 앱만 끝났으면 남은 플랫폼만 남긴다(`[구현 필요: 모바일]`). 검토가 끝나면 묻지 않고 PR을 연다(본문 `Closes #N`). 병합은 사용자가 정한다.
+3. **구현**: `packages/domain` 규칙, `apps/server` 로직, 버그 수정은 실패하는 테스트부터 쓰고 구현과 같은 커밋에 둔다(절차: `issue-to-pr` 5단계). 커밋 본문 끝 `Refs:`·`FR:` 트레일러와 PR 본문 "연결" 칸에 이슈 번호와 FR-ID를 적고, 끝난 부분의 `[구현 필요]`를 지우거나, 일부 앱만 끝났으면 남은 플랫폼만 남긴다(`[구현 필요: 모바일]`). 검토가 끝나면 묻지 않고 PR을 연다(본문 `Closes #N`). 병합은 사용자가 정한다. 사용자가 세션에 병합을 맡긴다고 말한 PR만 그 세션이 CI 초록을 확인하고 머지 커밋으로 병합한다. 병합 전에 `gh pr view --json mergeStateStatus`가 `BEHIND`면 `gh pr update-branch`로 최신화하고 CI를 다시 확인한다.
 4. **클로즈**: 완료 정의가 전부 참일 때 닫힌다. 여러 PR로 나뉜 작업은 `Refs #N`으로 걸고 마지막에 직접 닫는다. 절차: `.claude/skills/close-issue`
 
 **완료 정의**
@@ -112,7 +112,12 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
 7. **코드가 바뀐 PR은 열기 전에 `/code-review`를 `REVIEW.md` 기준으로 돌리고**, 지적과 처리를 PR의 "코드 리뷰" 표에 적는다.
    리뷰는 작성 세션이 아니라 대화 맥락 없는 리뷰어(서브에이전트)가 이슈와 diff만 보고 하며, 이슈 AC마다 충족 여부도 판정한다. 방법은 `issue-to-pr` 6단계.
-   프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌면 `/frontend-fundamentals:review`(토스 FF)와 `vercel-react-best-practices` 스킬 대조도 돌려 같은 표에 출처와 함께 적는다. 못 돌렸으면 "다음에"로 넘기지 말고 PR을 열지 않는다.
+   프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌면 `/frontend-fundamentals:review`(토스 FF)와 `vercel-react-best-practices` 스킬 대조도 돌려 같은 표에 출처와 함께 적는다. 돌릴지는 줄 수보다 파일 종류로 정한다.
+   - 변경이 `*.md`, `docs/`, `.github/`, `scripts/`, e2e, 설정 파일, 테스트 파일뿐이거나, `.tsx`·`.css` 없이 `packages/domain`·`packages/contracts` 로직만 바뀌면 FF·Vercel 칸은 "해당 없음" 한 줄로 적는다.
+   - `.tsx`·`.css` 변경이 30줄 미만이고 새 컴포넌트·훅·상태가 없으면 FF만 돌리고 Vercel은 생략한다.
+   - `app/` 라우트나 웹 번들 예산에 영향을 주면 위 두 경우여도 둘 다 돌린다.
+   - `/code-review`는 코드가 바뀌면 크기와 상관없이 돌린다.
+   돌려야 하는 리뷰를 못 돌렸으면 "다음에"로 넘기지 말고 PR을 열지 않는다.
    `막음` 지적이 남아 있으면 병합하지 않는다. 문서만 바뀐 PR은 생략한다.
 8. **커밋은 혼자서 typecheck·test가 통과하는 단위로, 사람이 읽는 변경 400줄 안쪽으로 나눈다.** PR과 달리 넘기지 않는다(커밋은 언제든 더 나눌 수 있다). 세지 않는 것은 6번과 같고, 밖에서 받아 그대로 둔 원본(스킬 등)도 세지 않는다.
    기능 코드와 그 테스트·스냅샷은 같은 커밋에, 잠금 파일·생성 파일은 그것을 만든 변경과 같은 커밋에 둔다.
@@ -163,4 +168,5 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 - **이슈 없이 PR을 열지 않는다.** 저장소 첫 작업이나 문서만 바꾸는 작업도 같다. 이슈의 수용 기준이 없으면 PR이 맞게 했는지 대조할 기준이 없다. 이슈를 먼저 만들고, PR 본문에 `Closes #N`과 AC 대조 표를 둔다.
 - 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
 - `.env`와 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다).
+- **워크트리 세션의 리뷰 서브에이전트는 주 폴더의 diff를 볼 수 있다.** `../.worktrees/`에서 일하던 세션이 `/code-review`를 서브에이전트로 돌렸더니 스킬이 주 폴더에서 `git diff`를 돌려 "diff 없음"을 냈고, 리뷰어가 알아채지 못했으면 빈 리뷰가 "코드 리뷰" 칸을 채울 뻔했다. 서브에이전트에게 작업 폴더 절대 경로를 주고 `git -C <경로> diff origin/main...HEAD`로 읽게 하며, 본 diff의 파일 수를 먼저 말하게 한다(`issue-to-pr` 6단계).
 - **테스트가 실패하거나 흔들리면 원인을 추측하기 전에 실패 로그부터 본다.** E2E axe 검사가 가끔 실패했을 때 코드만 보고 원인을 두 번 잘못 짚었고, 실패 원문을 보니 다른 요소(사라지는 길이 숫자 `.burst`)였다. 다시 돌려 통과했다고 넘기지 않는다. 실패 출력, `test-results`, trace를 먼저 읽고, 그 내용(요소, 값, 줄)을 근거로 PR과 이슈에 적는다. 재실행하면 로그가 지워지니 그 전에 저장한다.
