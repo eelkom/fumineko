@@ -23,6 +23,17 @@ export interface SharePanelProps {
   mood: Mood;
 }
 
+/** 지금 보이는 카드와 그 카드를 그린 조건. 미리보기 속성은 고른 값이 아니라 이것으로 쓴다 */
+interface ShownCard {
+  url: string;
+  blob: Blob;
+  /** 이 카드를 그린 비율. 고른 비율은 새 카드가 나오기 전에 먼저 바뀐다 */
+  ratio: ShareRatio;
+  fits: boolean;
+  font: string;
+  fontReady: boolean;
+}
+
 /**
  * 받은 쪽지를 카드로 만들어 공유하는 칸. 카드는 이 기기에서 그리고, 한 줄과 기분은 켤 때만 넣는다.
  * 공유 링크에는 언어와 쪽지 id만 담는다(ADR 0009). 파일 공유가 되면 공유 시트로, 안 되면 이미지 저장과 링크 복사로 보낸다.
@@ -35,7 +46,7 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
   const [ratio, setRatio] = useState<ShareRatio>("story");
   const [withLine, setWithLine] = useState(false);
   const [withMood, setWithMood] = useState(false);
-  const [card, setCard] = useState<{ url: string; blob: Blob; fits: boolean; font: string; fontReady: boolean } | null>(null);
+  const [card, setCard] = useState<ShownCard | null>(null);
   const shown = useRef<string>("");
   const [status, setStatus] = useState<"" | "copied" | "failed">("");
   const face = useRef<HTMLDivElement>(null);
@@ -65,7 +76,7 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
         const url = URL.createObjectURL(made.blob);
         URL.revokeObjectURL(shown.current);
         shown.current = url;
-        setCard({ url, blob: made.blob, fits: made.fits, font: fontVar, fontReady: made.fontReady });
+        setCard({ url, blob: made.blob, ratio, fits: made.fits, font: fontVar, fontReady: made.fontReady });
       })
       .catch(() => {
         if (!cancelled) setStatus("failed");
@@ -131,7 +142,7 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
           className={styles.preview}
           src={card.url}
           alt={t("share.preview", { name })}
-          data-ratio={ratio}
+          data-ratio={card.ratio}
           data-fits={card.fits}
           data-font={card.font}
           data-font-ready={card.fontReady}
