@@ -1,6 +1,10 @@
 import { defineConfig, devices } from "@playwright/test";
 
-const PORT = 3100;
+/**
+ * 세션마다 다른 포트를 쓰려면 `E2E_PORT`를 준다. 여러 세션이 한 기기에서 E2E를 돌리면 서로의 서버에 붙지 않게 나눈다
+ */
+const PORT = Number(process.env.E2E_PORT || 3100);
+if (!Number.isInteger(PORT) || PORT < 1024 || PORT > 65535) throw new Error(`E2E_PORT는 1024~65535 정수여야 한다: ${process.env.E2E_PORT}`);
 /** 검색 파일과 head가 절대 주소를 내는지 보려고 E2E 빌드에 공개 주소를 준다 */
 export const SITE_URL = `http://localhost:${PORT}`;
 
@@ -26,7 +30,9 @@ export default defineConfig({
     url: `http://localhost:${PORT}/ko`,
     // E2E 빌드는 프로덕션 빌드라, 키가 있으면 실제 분석과 오류 수집으로 보낸다. 비워서 막는다
     env: { NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
-    reuseExistingServer: !process.env.CI,
+    // 포트에 이미 서버가 있으면 붙지 않고 실패한다. 다른 작업 폴더나 낡은 빌드의 서버를 시험하지 않게 하려는 것이다.
+    // 직접 띄운 서버를 다시 쓰려면 `E2E_REUSE=1`을 준다(CI에서는 쓰지 않는다)
+    reuseExistingServer: !process.env.CI && process.env.E2E_REUSE === "1",
     timeout: 180_000,
   },
 });
