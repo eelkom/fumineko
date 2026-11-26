@@ -1,6 +1,6 @@
 "use client";
 
-import { noteSharePath, type Mood, type NoteId, type ShareRatio } from "@nobinobi/domain";
+import { noteSharePath, type Mood, type NoteId, type ShareRatio } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { CharacterFace } from "@/features/pet/CharacterFace";

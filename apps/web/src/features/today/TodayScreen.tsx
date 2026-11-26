@@ -1,6 +1,6 @@
 "use client";
 
-import { hardMoodRunStart, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@nobinobi/domain";
+import { hardMoodRunStart, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";

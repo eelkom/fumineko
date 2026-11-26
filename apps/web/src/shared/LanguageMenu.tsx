@@ -1,6 +1,6 @@
 "use client";
 
-import { LOCALE_NAMES, LOCALES } from "@nobinobi/i18n/locales";
+import { LOCALE_NAMES, LOCALES } from "@fumineko/i18n/locales";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { REMEMBER_PARAM } from "@/i18n/cookie";

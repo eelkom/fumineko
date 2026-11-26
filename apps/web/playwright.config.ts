@@ -6,7 +6,7 @@ export const SITE_URL = `http://localhost:${PORT}`;
 
 /**
  * 웹 E2E. 개발 서버가 아니라 프로덕션 빌드를 띄워 실제 응답 헤더와 번들로 확인한다.
- * 브라우저 바이너리가 필요해서 기본 test에는 넣지 않고 `pnpm --filter @nobinobi/web e2e`로 돌린다.
+ * 브라우저 바이너리가 필요해서 기본 test에는 넣지 않고 `pnpm --filter @fumineko/web e2e`로 돌린다.
  */
 export default defineConfig({
   testDir: "./e2e",

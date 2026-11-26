@@ -1,4 +1,4 @@
-import type { CharacterId } from "@nobinobi/domain";
+import type { CharacterId } from "@fumineko/domain";
 import { CHARACTER_ART } from "./art/index";
 import styles from "./Pet.module.css";
 

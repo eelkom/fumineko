@@ -48,7 +48,7 @@
 
 ### NFR-PERF-03  웹 앱 예산
 - 기준: 웹 앱 첫 진입의 JavaScript는 gzip 200KB 이하. 실사용 75퍼센타일에서 LCP 2.5초 이하, INP 200ms 이하. 마디 200개 캐릭터의 걷기·물결·앞구르기가 중급 모바일 브라우저에서 프레임 끊김 없이 돈다(목표 60fps).
-- 검증: JS 크기는 `pnpm --filter @nobinobi/web build` 뒤 `pnpm --filter @nobinobi/web size`가 웹 앱 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 PostHog 대시보드에서 본다. PostHog·Sentry SDK는 첫 진입 뒤에 따로 받아 이 예산에 들지 않는다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
+- 검증: JS 크기는 `pnpm --filter @fumineko/web build` 뒤 `pnpm --filter @fumineko/web size`가 웹 앱 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 PostHog 대시보드에서 본다. PostHog·Sentry SDK는 첫 진입 뒤에 따로 받아 이 예산에 들지 않는다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
 
 ## 안정성 (RELIABILITY)
 
@@ -78,7 +78,7 @@
 
 ### NFR-A11Y-01  읽기와 누르기
 - 기준: 본문 글자 명도 대비 4.5:1 이상, 터치 영역 44×44pt 이상, 주요 조작에 스크린 리더 레이블이 있다. 동작 줄이기 설정이면 큰 애니메이션을 끈다.
-- 검증: 웹 접근성 검사 `apps/web/e2e/today.spec.ts`(axe, 로컬 `pnpm --filter @nobinobi/web e2e`)와 Storybook a11y 애드온. CI에서는 아직 돌지 않고, 모바일 검사는 앱이 생기면 더한다. [검증 필요]
+- 검증: 웹 접근성 검사 `apps/web/e2e/today.spec.ts`(axe, 로컬 `pnpm --filter @fumineko/web e2e`)와 Storybook a11y 애드온. CI에서는 아직 돌지 않고, 모바일 검사는 앱이 생기면 더한다. [검증 필요]
 
 ## 현지화 (I18N)
 

@@ -1,4 +1,4 @@
-import type { DomainDeps, LocalDate } from "@nobinobi/domain";
+import type { DomainDeps, LocalDate } from "@fumineko/domain";
 import type { WebRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";

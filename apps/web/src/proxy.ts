@@ -1,4 +1,4 @@
-import { isLocale } from "@nobinobi/i18n/locales";
+import { isLocale } from "@fumineko/i18n/locales";
 import createMiddleware from "next-intl/middleware";
 import { NextResponse, type NextRequest } from "next/server";
 import { pickLocale } from "./i18n/detectLocale";

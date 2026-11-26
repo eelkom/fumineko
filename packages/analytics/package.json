@@ -1,5 +1,5 @@
 {
-  "name": "@nobinobi/analytics",
+  "name": "@fumineko/analytics",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,10 +12,10 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@nobinobi/domain": "workspace:*"
+    "@fumineko/domain": "workspace:*"
   },
   "devDependencies": {
-    "@nobinobi/config": "workspace:*",
+    "@fumineko/config": "workspace:*",
     "eslint": "^9",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",

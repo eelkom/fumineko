@@ -1,6 +1,6 @@
 "use client";
 
-import { localDateToDate } from "@nobinobi/domain";
+import { localDateToDate } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";

@@ -1,4 +1,4 @@
-import { createEntry, createGiftSegments, createSegment, type DomainDeps, type Entry } from "@nobinobi/domain";
+import { createEntry, createGiftSegments, createSegment, type DomainDeps, type Entry } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
 import { petLinks, latestMoodColor } from "./links";
 

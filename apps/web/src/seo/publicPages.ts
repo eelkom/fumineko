@@ -1,4 +1,4 @@
-import { LOCALES, type Locale } from "@nobinobi/i18n/locales";
+import { LOCALES, type Locale } from "@fumineko/i18n/locales";
 
 /**
  * 검색에 내는 공개 페이지(언어를 뺀 경로). `[lang]` 아래 page를 더하면 여기나 `UNLISTED_PAGES`에 더한다(테스트가 페이지 파일과 대조한다).

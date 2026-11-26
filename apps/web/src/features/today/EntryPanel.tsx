@@ -1,6 +1,6 @@
 "use client";
 
-import { isActive, type Entry } from "@nobinobi/domain";
+import { isActive, type Entry } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";

@@ -11,7 +11,7 @@ export interface ArtProps {
 }
 
 /**
- * 캐릭터 한 마리의 그림. 좌표계는 `@nobinobi/pet-geometry`의 FRAME과 같아 마디 배치를 그대로 쓴다.
+ * 캐릭터 한 마리의 그림. 좌표계는 `@fumineko/pet-geometry`의 FRAME과 같아 마디 배치를 그대로 쓴다.
  * 다리 길이가 캐릭터마다 달라 땅 높이(ground)가 다르고, 그리는 쪽이 FRAME.feetY에 맞춰 세운다.
  */
 export interface CharacterArt {

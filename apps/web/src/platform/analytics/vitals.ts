@@ -1,4 +1,4 @@
-import { EVENTS, NAVIGATION_TYPES, type EventMap } from "@nobinobi/analytics";
+import { EVENTS, NAVIGATION_TYPES, type EventMap } from "@fumineko/analytics";
 import type { AppScreen } from "@/shared/appPaths";
 
 /** web-vitals가 넘기는 값 가운데 쓰는 것만. id, 주소, 성능 항목은 보내지 않는다 */

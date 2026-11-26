@@ -8,7 +8,7 @@ const messages = async (code: string, filePath: string) => {
   const [result] = await eslint.lintText(code, { filePath });
   return (result?.messages ?? []).filter((m) => m.ruleId === "@typescript-eslint/no-restricted-imports").map((m) => m.message);
 };
-const ROOT = 'import { messages } from "@nobinobi/i18n";\nexport const m = messages;\n';
+const ROOT = 'import { messages } from "@fumineko/i18n";\nexport const m = messages;\n';
 
 describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입점을 가져오지 않는다", () => {
   it("AC-1 화면 코드의 진입점 import는 막는다", async () => {
@@ -25,9 +25,9 @@ describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입�
 
   it("AC-1 type import와 /locales·/error-messages는 통과한다", async () => {
     const code = [
-      'import type { Messages } from "@nobinobi/i18n";',
-      'import { LOCALES } from "@nobinobi/i18n/locales";',
-      'import { ERROR_MESSAGES } from "@nobinobi/i18n/error-messages";',
+      'import type { Messages } from "@fumineko/i18n";',
+      'import { LOCALES } from "@fumineko/i18n/locales";',
+      'import { ERROR_MESSAGES } from "@fumineko/i18n/error-messages";',
       "export type M = Messages;",
       "export const all = [LOCALES, ERROR_MESSAGES];",
     ].join("\n");

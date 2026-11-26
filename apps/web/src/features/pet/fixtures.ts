@@ -1,5 +1,5 @@
-import type { Mood } from "@nobinobi/domain";
-import { EPIC_PATTERNS, MOOD_PATTERNS } from "@nobinobi/domain";
+import type { Mood } from "@fumineko/domain";
+import { EPIC_PATTERNS, MOOD_PATTERNS } from "@fumineko/domain";
 import { linkColor } from "@/shared/colors";
 import type { PetLink } from "./Pet";
 

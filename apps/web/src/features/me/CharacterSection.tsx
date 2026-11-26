@@ -1,6 +1,6 @@
 "use client";
 
-import { CHARACTERS, petName, type CharacterId } from "@nobinobi/domain";
+import { CHARACTERS, petName, type CharacterId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { CharacterFace } from "@/features/pet/CharacterFace";

@@ -1,5 +1,5 @@
-import { FRAME } from "@nobinobi/pet-geometry";
-import { MOOD_PATTERNS, type Mood } from "@nobinobi/domain";
+import { FRAME } from "@fumineko/pet-geometry";
+import { MOOD_PATTERNS, type Mood } from "@fumineko/domain";
 import { Motif } from "@/features/pet/art";
 import { linkColor } from "@/shared/colors";
 import styles from "./EntryPanel.module.css";

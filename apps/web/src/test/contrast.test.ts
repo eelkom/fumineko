@@ -1,4 +1,4 @@
-import { ColorBg, ColorEpic, ColorEpicInk, ColorFill, ColorInk, ColorInk2, ColorInk3 } from "@nobinobi/tokens";
+import { ColorBg, ColorEpic, ColorEpicInk, ColorFill, ColorInk, ColorInk2, ColorInk3 } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 
 /** WCAG 2 상대 휘도와 대비 비율 */

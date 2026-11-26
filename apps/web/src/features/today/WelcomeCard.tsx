@@ -1,6 +1,6 @@
 "use client";
 
-import { lengthCm } from "@nobinobi/domain";
+import { lengthCm } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { latestMoodColor, petLinks } from "@/features/pet/links";

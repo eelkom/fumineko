@@ -6,7 +6,7 @@ import { BUDGET_BYTES, measure } from "./bundle-size.mjs";
 const { values } = parseArgs({ options: { dir: { type: "string", default: ".next" } } });
 const nextDir = resolve(values.dir);
 if (!existsSync(join(nextDir, "prerender-manifest.json"))) {
-  console.error(`${nextDir}에 프로덕션 빌드가 없다. 먼저 pnpm --filter @nobinobi/web build를 돌린다`);
+  console.error(`${nextDir}에 프로덕션 빌드가 없다. 먼저 pnpm --filter @fumineko/web build를 돌린다`);
   process.exit(1);
 }
 

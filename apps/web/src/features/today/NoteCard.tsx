@@ -1,6 +1,6 @@
 "use client";
 
-import { localDateToDate, shouldAskName, type LocalDate, type NoteId } from "@nobinobi/domain";
+import { localDateToDate, shouldAskName, type LocalDate, type NoteId } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState } from "react";

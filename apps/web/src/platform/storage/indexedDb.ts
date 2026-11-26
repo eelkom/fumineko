@@ -1,4 +1,4 @@
-import { entrySchema, migrateLegacyCharacters, profileSchema, segmentSchema, timerSessionSchema, type Entry, type Profile, type RecordBatch, type Segment, type TimerSession } from "@nobinobi/domain";
+import { entrySchema, migrateLegacyCharacters, profileSchema, segmentSchema, timerSessionSchema, type Entry, type Profile, type RecordBatch, type Segment, type TimerSession } from "@fumineko/domain";
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "./mutex";

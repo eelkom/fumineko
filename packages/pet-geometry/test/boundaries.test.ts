@@ -13,7 +13,7 @@ describe("AC-2 pet-geometry src는 상대 경로만 가져온다", () => {
     'import { z } from "zod";',
     'import type { FC } from "react";',
     'import { join } from "node:path";',
-    'import { FRAME } from "@nobinobi/domain";',
+    'import { FRAME } from "@fumineko/domain";',
     'export const load = () => import("./index");',
   ])("AC-2 %s 는 막는다", async (code) => {
     expect(await errors(code)).not.toEqual([]);

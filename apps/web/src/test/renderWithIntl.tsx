@@ -1,4 +1,4 @@
-import { messages } from "@nobinobi/i18n";
+import { messages } from "@fumineko/i18n";
 import { render } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import type { ReactNode } from "react";

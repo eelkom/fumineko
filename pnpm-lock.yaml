@@ -14,19 +14,19 @@ importers:
 
   apps/web:
     dependencies:
-      '@nobinobi/analytics':
+      '@fumineko/analytics':
         specifier: workspace:^
         version: link:../../packages/analytics
-      '@nobinobi/domain':
+      '@fumineko/domain':
         specifier: workspace:^
         version: link:../../packages/domain
-      '@nobinobi/i18n':
+      '@fumineko/i18n':
         specifier: workspace:^
         version: link:../../packages/i18n
-      '@nobinobi/pet-geometry':
+      '@fumineko/pet-geometry':
         specifier: workspace:^
         version: link:../../packages/pet-geometry
-      '@nobinobi/tokens':
+      '@fumineko/tokens':
         specifier: workspace:^
         version: link:../../packages/tokens
       '@sentry/nextjs':
@@ -57,7 +57,7 @@ importers:
       '@axe-core/playwright':
         specifier: ^4.14.0
         version: 4.14.0(playwright-core@1.65.1)
-      '@nobinobi/config':
+      '@fumineko/config':
         specifier: workspace:^
         version: link:../../packages/config
       '@playwright/test':
@@ -114,11 +114,11 @@ importers:
 
   packages/analytics:
     dependencies:
-      '@nobinobi/domain':
+      '@fumineko/domain':
         specifier: workspace:*
         version: link:../domain
     devDependencies:
-      '@nobinobi/config':
+      '@fumineko/config':
         specifier: workspace:*
         version: link:../config
       eslint:
@@ -152,7 +152,7 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
-      '@nobinobi/config':
+      '@fumineko/config':
         specifier: workspace:*
         version: link:../config
       eslint:
@@ -170,7 +170,7 @@ importers:
 
   packages/i18n:
     devDependencies:
-      '@nobinobi/config':
+      '@fumineko/config':
         specifier: workspace:*
         version: link:../config
       eslint:
@@ -185,7 +185,7 @@ importers:
 
   packages/pet-geometry:
     devDependencies:
-      '@nobinobi/config':
+      '@fumineko/config':
         specifier: workspace:*
         version: link:../config
       eslint:

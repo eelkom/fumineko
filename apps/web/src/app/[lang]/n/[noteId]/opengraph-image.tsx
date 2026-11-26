@@ -1,6 +1,6 @@
-import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId, SHARE_PREVIEW_SIZE } from "@nobinobi/domain";
+import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId, SHARE_PREVIEW_SIZE } from "@fumineko/domain";
 import { getTranslations } from "next-intl/server";
-import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorPaper } from "@nobinobi/tokens";
+import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorPaper } from "@fumineko/tokens";
 import { ImageResponse } from "next/og";
 
 /** 링크 미리보기. 빌드 때 쪽지마다 한 장씩 굽는다. 쪽지와 기본 이름만 그리고 개인 기록은 없다(ADR 0009) */

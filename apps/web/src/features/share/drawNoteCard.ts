@@ -1,5 +1,5 @@
-import { fitNoteText, NOTE_MAX, SHARE_SIZES, wrapText, type ShareRatio } from "@nobinobi/domain";
-import { ColorCanvas, ColorInk, ColorInk2, ColorPaper } from "@nobinobi/tokens";
+import { fitNoteText, NOTE_MAX, SHARE_SIZES, wrapText, type ShareRatio } from "@fumineko/domain";
+import { ColorCanvas, ColorInk, ColorInk2, ColorPaper } from "@fumineko/tokens";
 
 export interface NoteCardContent {
   ratio: ShareRatio;

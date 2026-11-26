@@ -9,7 +9,7 @@ const config: NextConfig = {
   reactStrictMode: true,
   /** `next dev`가 AGENTS.md에 영어 관리 블록을 써 넣지 않게 한다. 같은 안내는 apps/web/AGENTS.md에 있다. */
   agentRules: false,
-  transpilePackages: ["@nobinobi/analytics", "@nobinobi/domain", "@nobinobi/i18n", "@nobinobi/tokens"],
+  transpilePackages: ["@fumineko/analytics", "@fumineko/domain", "@fumineko/i18n", "@fumineko/tokens"],
   async headers() {
     return [{ source: APP_PATH, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },
@@ -19,6 +19,7 @@ const config: NextConfig = {
  * Sentry 빌드 설정(조직 nobinobi, 프로젝트 nobinobi-web, US). 소스맵은 SENTRY_AUTH_TOKEN이 있는 빌드에서만 올리고,
  * 올린 뒤(올리지 않았어도) 브라우저용 소스맵은 빌드 결과에서 지워 공개하지 않는다. 토큰이 없으면 올리기를 건너뛰고 빌드는 그대로 된다.
  * 트레이싱과 세션 녹화 코드는 번들에서 뺀다.
+ * 조직과 프로젝트 이름은 Sentry에 만든 실제 이름이라 앱 이름과 따로 두고, Sentry에서 이름을 바꿀 때 함께 바꾼다.
  */
 export default withSentryConfig(createNextIntlPlugin("./src/i18n/request.ts")(config), {
   org: "nobinobi",

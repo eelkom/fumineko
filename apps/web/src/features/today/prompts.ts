@@ -1,4 +1,4 @@
-import type { Messages } from "@nobinobi/i18n";
+import type { Messages } from "@fumineko/i18n";
 import { useMessages } from "next-intl";
 import { useMemo } from "react";
 

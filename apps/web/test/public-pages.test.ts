@@ -4,7 +4,7 @@ import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import type { Metadata } from "next";
-import { LOCALES } from "@nobinobi/i18n/locales";
+import { LOCALES } from "@fumineko/i18n/locales";
 import { alternatesFor, PUBLIC_PAGES, UNLISTED_PAGES } from "@/seo/publicPages";
 
 const LANG_DIR = fileURLToPath(new URL("../src/app/[lang]", import.meta.url));

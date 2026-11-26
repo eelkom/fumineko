@@ -1,5 +1,5 @@
 {
-  "extends": "@nobinobi/config/tsconfig.package.json",
+  "extends": "@fumineko/config/tsconfig.package.json",
   "compilerOptions": { "resolveJsonModule": true },
   "include": ["src", "test"]
 }

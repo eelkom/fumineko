@@ -31,7 +31,7 @@
 
 ## 웹 호스팅
 
-Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 연결되어 있다.
+Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 연결되어 있다. Vercel, PostHog, Sentry의 프로젝트 이름은 각 서비스에 만든 실제 이름이라 앱 이름(fumineko)과 따로 두고, 서비스에서 바꿀 때 이 문서와 `apps/web/next.config.ts`를 함께 고친다.
 
 - 빌드: 루트 디렉터리 `apps/web`, 프레임워크 Next.js, Node 24(CI와 같다). pnpm 워크스페이스를 저장소 루트에서 설치하고 Turborepo로 빌드한다
 - 배포: `main`에 병합하면 production, PR마다 preview 주소가 생긴다
@@ -56,7 +56,7 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 
 | `SENTRY_AUTH_TOKEN` | 비밀(Sensitive), 빌드 전용 | Production, Preview | 소스맵 업로드. 없으면 업로드를 건너뛰고 빌드는 된다. Turborepo가 빌드에 넘긴다(`turbo.json`의 `passThroughEnv`) |
 
 - preview와 production은 같은 PostHog·Sentry 프로젝트를 쓴다. Sentry는 이벤트의 environment(`vercel-preview`·`vercel-production`)로, PostHog는 모든 이벤트에 붙는 `deploy_env`(Vercel이 넣는 `NEXT_PUBLIC_VERCEL_ENV`)로 나눠 본다
-- E2E(`pnpm --filter @nobinobi/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
+- E2E(`pnpm --filter @fumineko/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
 - 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끄고 기기에 아무것도 저장하지 않는다. 대시보드 설정이 바뀌어도 코드가 막는다
 - IP는 코드로 막을 수 없어 대시보드에서 끈다: PostHog 프로젝트 설정의 "Discard client IP data", Sentry 프로젝트 설정의 "Prevent Storing of IP Addresses"
 

@@ -1,7 +1,7 @@
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
-import { boundaries } from "@nobinobi/config/eslint";
+import { boundaries } from "@fumineko/config/eslint";
 
 /**
  * 문구 패키지 진입점은 세 언어 문구를 모두 불러온다. 화면 코드가 이것을 가져오면 브라우저 번들에 다 실리므로,
@@ -26,9 +26,9 @@ const noAllMessagesInBrowser = {
       {
         paths: [
           {
-            name: "@nobinobi/i18n",
+            name: "@fumineko/i18n",
             allowTypeImports: true,
-            message: "세 언어 문구가 브라우저 번들에 실린다. 화면 문구는 useTranslations, 언어 목록은 @nobinobi/i18n/locales를 쓴다.",
+            message: "세 언어 문구가 브라우저 번들에 실린다. 화면 문구는 useTranslations, 언어 목록은 @fumineko/i18n/locales를 쓴다.",
           },
         ],
         // 진입점을 가져오도록 허용한 서버 전용 파일을 거쳐 들어오는 길도 막는다

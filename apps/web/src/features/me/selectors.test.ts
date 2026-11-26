@@ -1,4 +1,4 @@
-import { createEntry, softDelete, type DomainDeps } from "@nobinobi/domain";
+import { createEntry, softDelete, type DomainDeps } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
 import { entriesNewestFirst } from "./selectors";
 

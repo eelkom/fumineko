@@ -1,4 +1,4 @@
-import { petName } from "@nobinobi/domain";
+import { petName } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { useCharacter } from "./useCharacter";

@@ -1,8 +1,8 @@
-import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } from "@nobinobi/pet-geometry";
+import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } from "@fumineko/pet-geometry";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { CHARACTERS } from "@nobinobi/domain";
+import { CHARACTERS } from "@fumineko/domain";
 import { readFileSync } from "node:fs";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";

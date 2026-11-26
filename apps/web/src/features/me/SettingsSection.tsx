@@ -1,6 +1,6 @@
 "use client";
 
-import { notesEnabled } from "@nobinobi/domain";
+import { notesEnabled } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { reportError } from "@/platform/reportError";

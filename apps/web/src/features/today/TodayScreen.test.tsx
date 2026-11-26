@@ -1,4 +1,4 @@
-import { createEntry, createSegment } from "@nobinobi/domain";
+import { createEntry, createSegment } from "@fumineko/domain";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";

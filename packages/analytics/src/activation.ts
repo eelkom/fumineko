@@ -1,4 +1,4 @@
-import { computeStreak, isActive, milestonesCrossed, SEGMENT_CM, type Entry, type LocalDate, type RecordMeta, type Segment } from "@nobinobi/domain";
+import { computeStreak, isActive, milestonesCrossed, SEGMENT_CM, type Entry, type LocalDate, type RecordMeta, type Segment } from "@fumineko/domain";
 import type { EventMap } from "./events";
 
 /** 분석에서 세는 기록과 마디: 지운 것과 예시는 뺀다 */

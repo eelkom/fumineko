@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createEntry, createSegment, softDelete } from "@nobinobi/domain";
+import { createEntry, createSegment, softDelete } from "@fumineko/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { clockAt, renderToday } from "./testUtils";
 

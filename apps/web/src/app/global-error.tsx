@@ -1,7 +1,7 @@
 "use client";
 
-import { ERROR_MESSAGES } from "@nobinobi/i18n/error-messages";
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@nobinobi/i18n/locales";
+import { ERROR_MESSAGES } from "@fumineko/i18n/error-messages";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@fumineko/i18n/locales";
 import { useEffect, useSyncExternalStore } from "react";
 import { reportError } from "@/platform/reportError";
 

@@ -1,5 +1,5 @@
-import { CHARACTERS } from "@nobinobi/domain";
-import type { Move } from "@nobinobi/pet-geometry";
+import { CHARACTERS } from "@fumineko/domain";
+import type { Move } from "@fumineko/pet-geometry";
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Pet, type PetProps } from "./Pet";
