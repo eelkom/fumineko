@@ -13,7 +13,7 @@ afterEach(cleanup);
 
 let n = 0;
 const on = (d: number, mood: Mood, extra: { isSample?: boolean } = {}) => {
-  const deps: DomainDeps = { now: () => new Date(2026, 10, d, 21), random: () => 0.9, uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+  const deps: DomainDeps = { now: () => new Date(2026, 10, d, 21), uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
   return { ...createEntry(deps, { mood }), ...extra };
 };
 // 2026-11-26 목요일. 이번 주는 11월 23일 월요일부터
@@ -32,7 +32,7 @@ const card = () => screen.findByRole("article", { name: "이번 주 돌아보기
 describe("AC-2 주간 카드", () => {
   const entries = [on(20, 1), on(23, 4), on(24, 5), on(26, 2), on(25, 3, { isSample: true })];
 
-  it("AC-2 요일 일곱 칸이 날짜와 상태를 읽히고, 예시만 있는 날은 쉬었던 날이다", async () => {
+  it("AC-2 요일 일곱 칸이 날짜와 상태를 읽히고, 예시만 있는 날은 쉬는 날이다", async () => {
     renderReport(createMemoryRepository({ entries }));
     const [dayList] = within(within(await card()).getByRole("region", { name: "이번 주 기분" })).getAllByRole("list");
     const days = within(dayList!).getAllByRole("listitem");
@@ -40,7 +40,7 @@ describe("AC-2 주간 카드", () => {
     expect(days.map((li) => li.querySelector("span:last-child")?.textContent)).toEqual([
       "11월 23일 월요일, 좋아",
       "11월 24일 화요일, 최고야",
-      "11월 25일 수요일, 쉬었던 날",
+      "11월 25일 수요일, 쉬는 날",
       "11월 26일 목요일, 별로야",
       "11월 27일 금요일, 앞으로 올 날",
       "11월 28일 토요일, 앞으로 올 날",
@@ -50,7 +50,7 @@ describe("AC-2 주간 카드", () => {
   });
 
   it("AC-2 기분별 개수와 이번 주 숫자를 날 단위로 보인다", async () => {
-    const seg = (d: number, extra = {}) => ({ ...createSegment({ now: () => new Date(2026, 10, d, 21), random: () => 0.9, uuid: () => `50000000-0000-4000-8000-${String(++n).padStart(12, "0")}` }, { source: "daily_entry" }), ...extra });
+    const seg = (d: number, extra = {}) => ({ ...createSegment({ now: () => new Date(2026, 10, d, 21), uuid: () => `50000000-0000-4000-8000-${String(++n).padStart(12, "0")}` }, { source: "daily_entry" }), ...extra });
     const segments = [seg(23), seg(24), seg(25, { isSample: true }), seg(20)];
     renderReport(createMemoryRepository({ entries, segments }));
     const c = await card();

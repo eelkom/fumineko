@@ -1,4 +1,4 @@
-import { ColorBg, ColorEpic, ColorEpicInk, ColorFill, ColorInk, ColorInk2, ColorInk3 } from "@fumineko/tokens";
+import { ColorBg, ColorCream, ColorFill, ColorInk, ColorInk2, ColorInk3, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 
 /** WCAG 2 상대 휘도와 대비 비율 */
@@ -19,8 +19,11 @@ describe("AC-4 토큰 글자색 대비", () => {
     ["ink / fill", ColorInk, ColorFill],
     ["ink-2 / fill", ColorInk2, ColorFill],
     ["ink-3 / fill", ColorInk3, ColorFill],
-    ["bg / ink (토스트·선택한 버튼)", ColorBg, ColorInk],
-    ["epic-ink / epic (에픽 알림)", ColorEpicInk, ColorEpic],
+    ["ink / cream (쪽지·담장)", ColorInk, ColorCream],
+    ["ink-2 / cream", ColorInk2, ColorCream],
+    ["ink-3 / cream (눈썹 라벨)", ColorInk3, ColorCream],
+    ["ink / rest (쉬는 날 날짜)", ColorInk, ColorRest],
+    ["bg / ink (주 버튼·선택한 버튼)", ColorBg, ColorInk],
   ])("AC-4 %s 는 본문 대비 4.5:1 이상이다", (_, text, background) => {
     expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
   });

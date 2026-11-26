@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import type { GrowthEvent } from "./growthEvent";
 import { useSelectedSegment } from "./useSelectedSegment";
 
-const seg = createSegment({ now: () => new Date(2026, 10, 24, 21), random: () => 0.9, uuid: () => "00000000-0000-4000-8000-0000000000aa" }, { source: "daily_entry", mood: 3 });
+const seg = createSegment({ now: () => new Date(2026, 10, 24, 21), uuid: () => "00000000-0000-4000-8000-0000000000aa" }, { source: "daily_entry", mood: 3 });
 const grew = (seq: number): GrowthEvent => ({ seq, segment: seg, grewCm: 5, lengthCm: 15, crossed: [] });
 
 describe("무대에서 고른 마디", () => {

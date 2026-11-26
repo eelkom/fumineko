@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { entriesNewestFirst } from "./selectors";
 
 let n = 0;
-const at = (d: Date): DomainDeps => ({ now: () => d, random: () => 0.9, uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
+const at = (d: Date): DomainDeps => ({ now: () => d, uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 
 describe("AC-5 기록 목록", () => {
   it("AC-5 최근 날짜부터, 같은 날이면 나중에 남긴 것부터 놓고 예시·지운 기록은 뺀다", () => {

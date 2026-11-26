@@ -10,9 +10,9 @@ import styles from "./Report.module.css";
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 
 /**
- * 달력에서 고른 날. 기록한 날이면 그날 기분과 쪽지, 그날 기록으로 가는 링크를, 쉬었던 날이면 다정한 한 줄을 보인다.
+ * 달력에서 고른 날. 기록한 날이면 그날 기분과 쪽지, 그날 기록으로 가는 링크를, 쉬는 날이면 다정한 한 줄을 보인다.
  * 고른 날이 없으면 칸을 누르라는 안내만 둔다. 고를 때마다 읽기 도구가 바뀐 내용을 읽는다.
- * cell은 기록한 날이나 쉬었던 날만 온다(달력이 그 칸만 누를 수 있게 한다).
+ * cell은 기록한 날이나 쉬는 날만 온다(달력이 그 칸만 누를 수 있게 한다).
  */
 export function DayDetail({ cell, notesOn }: { cell: DayCell | null; notesOn: boolean }) {
   const t = useTranslations("report");

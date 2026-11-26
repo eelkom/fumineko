@@ -46,11 +46,7 @@
     "stage": "The body so far",
     "giftLink": "A welcome gift from the day you met",
     "focusLink": "A segment grown by focusing",
-    "rare": "Rare",
-    "epic": "Epic",
     "burst": "+{length}",
-    "rareFound": "You found a rare pattern: {pattern}",
-    "epicFound": "You found an epic pattern: {pattern}",
     "coach": "Pick the color that matches today's mood",
     "promptGroup": "Line prompts",
     "morePrompts": "Show other prompts"
@@ -63,7 +59,7 @@
     "5": "Great"
   },
   "milestone": {
-    "sausage": "a sausage",
+    "pencil": "a pencil",
     "baguette": "a baguette",
     "sofa": "a sofa",
     "car": "a car",

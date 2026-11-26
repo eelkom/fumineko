@@ -13,7 +13,7 @@ import { MonthlyCard } from "./MonthlyCard";
 afterEach(cleanup);
 
 let n = 0;
-const at = (d: number): DomainDeps => ({ now: () => new Date(2026, 10, d, 21), random: () => 0.9, uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
+const at = (d: number): DomainDeps => ({ now: () => new Date(2026, 10, d, 21), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const on = (d: number, mood: Mood, extra: { isSample?: boolean } = {}) => ({ ...createEntry(at(d), { mood }), ...extra });
 // 2026-11-26 목요일. 11월 1일은 일요일이라 월요일 시작 달력에서 앞에 빈칸 여섯
 const TODAY = new Date(2026, 10, 26, 9);
@@ -31,7 +31,7 @@ const month = () => screen.findByRole("article", { name: "이번 달 돌아보�
 const seed = (entries = [on(3, 4), on(5, 1), on(24, 5)]) => ({ entries, segments: [createSegment(at(3), { source: "gift" })] });
 
 describe("AC-3 월간 달력", () => {
-  it("AC-3 칸마다 날짜와 상태를 읽히고, 후미가 오기 전 날과 기록 전 오늘은 쉬었던 날이 아니다", async () => {
+  it("AC-3 칸마다 날짜와 상태를 읽히고, 후미가 오기 전 날과 기록 전 오늘은 쉬는 날이 아니다", async () => {
     renderReport(createMemoryRepository(seed()));
     const grid = within(await month()).getByRole("list", { name: "이번 달 달력" });
     const names = within(grid)
@@ -43,7 +43,7 @@ describe("AC-3 월간 달력", () => {
       "11월 1일 일요일, 만나기 전",
       "11월 2일 월요일, 만나기 전",
       "11월 3일 화요일, 좋아",
-      "11월 4일 수요일, 쉬었던 날",
+      "11월 4일 수요일, 쉬는 날",
       "11월 5일 목요일, 힘들어",
     ]);
     expect(names[25]).toBe("11월 26일 목요일, 오늘, 아직 기록 전");
@@ -63,14 +63,14 @@ describe("AC-3 월간 달력", () => {
 });
 
 describe("AC-4 달력에서 그날 다시 보기", () => {
-  it("AC-4 기록한 날과 쉬었던 날만 누를 수 있다", async () => {
+  it("AC-4 기록한 날과 쉬는 날만 누를 수 있다", async () => {
     renderReport(createMemoryRepository(seed()));
     const grid = within(await month()).getByRole("list", { name: "이번 달 달력" });
     const buttons = within(grid).getAllByRole("button").map((b) => b.getAttribute("aria-label"));
-    // 3일부터 25일까지(기록 셋, 쉬었던 날 스물): 오기 전, 오늘(기록 전), 앞으로 올 날은 누르는 곳이 아니다
+    // 3일부터 25일까지(기록 셋, 쉬는 날 스물): 오기 전, 오늘(기록 전), 앞으로 올 날은 누르는 곳이 아니다
     expect(buttons).toHaveLength(23);
     expect(buttons.at(0)).toBe("11월 3일 화요일, 좋아");
-    expect(buttons.at(-1)).toBe("11월 25일 수요일, 쉬었던 날");
+    expect(buttons.at(-1)).toBe("11월 25일 수요일, 쉬는 날");
   });
 
   it("AC-4 처음엔 안내가 보이고, 기록한 날을 누르면 그날 기분과 쪽지, 그날 기록 링크가 보인다", async () => {
@@ -84,11 +84,11 @@ describe("AC-4 달력에서 그날 다시 보기", () => {
     expect(within(card).getByRole("link", { name: "그날 기록 보기" }).getAttribute("href")).toBe("/ko/app?date=2026-11-24");
   });
 
-  it("AC-4 쉬었던 날을 누르면 쉬었던 날 한 줄이 보이고 링크는 없다", async () => {
+  it("AC-4 쉬는 날을 누르면 쉬는 날 한 줄이 보이고 링크는 없다", async () => {
     renderReport(createMemoryRepository(seed()));
     const card = await month();
-    await userEvent.click(within(card).getByRole("button", { name: "11월 4일 수요일, 쉬었던 날" }));
-    expect(within(card).getByText("쉬었던 날이에요")).toBeTruthy();
+    await userEvent.click(within(card).getByRole("button", { name: "11월 4일 수요일, 쉬는 날" }));
+    expect(within(card).getByText("쉬는 날이에요")).toBeTruthy();
     expect(within(card).getByText("나도 이날은 푹 잤어.")).toBeTruthy();
     expect(within(card).queryByRole("link", { name: "그날 기록 보기" })).toBeNull();
   });

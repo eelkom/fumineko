@@ -46,11 +46,7 @@
     "stage": "지금까지 자란 허리",
     "giftLink": "처음 만난 날 받은 환영 선물",
     "focusLink": "집중으로 자란 마디",
-    "rare": "레어",
-    "epic": "에픽",
     "burst": "+{length}",
-    "rareFound": "레어 무늬가 나왔어요. 이번엔 {pattern}",
-    "epicFound": "에픽 무늬가 나왔어요. 이번엔 {pattern}",
     "coach": "오늘 기분에 맞는 색을 하나 골라 보세요",
     "promptGroup": "한 줄 질문",
     "morePrompts": "다른 질문 보기"
@@ -63,7 +59,7 @@
     "5": "최고야"
   },
   "milestone": {
-    "sausage": "소시지",
+    "pencil": "연필",
     "baguette": "바게트",
     "sofa": "소파",
     "car": "자동차",
@@ -125,7 +121,7 @@
     "moodFlow": "이번 주 기분",
     "moodCount": "{mood} {count}",
     "state": {
-      "rested": "쉬었던 날",
+      "rested": "쉬는 날",
       "before": "만나기 전",
       "today": "오늘, 아직 기록 전",
       "future": "앞으로 올 날"
@@ -143,7 +139,7 @@
     "calendar": "이번 달 달력",
     "pickHint": "칸을 누르면 그날 쪽지가 보여요",
     "pickHintNoNotes": "칸을 누르면 그날 기분이 보여요",
-    "restedTitle": "쉬었던 날이에요",
+    "restedTitle": "쉬는 날이에요",
     "restedLine": "나도 이날은 푹 잤어.",
     "openDay": "그날 기록 보기",
     "dayNote": "그날의 쪽지"

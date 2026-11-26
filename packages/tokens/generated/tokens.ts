@@ -12,21 +12,24 @@ export const ColorInk2 = "#555555";
 export const ColorInk3 = "#6e6e6e"; // 흰 바탕 5.1:1, fill 위 4.7:1. 시안의 #767676은 fill 위에서 4.5:1에 못 미친다
 export const ColorPrimary = "#111111";
 export const ColorPrimaryInk = "#ffffff";
-export const ColorMood1 = "#a3abb8"; // 힘들어
+export const ColorMood1 = "#a9a5c2"; // 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다
 export const ColorMood2 = "#9cc3dc"; // 별로야
 export const ColorMood3 = "#9acfae"; // 그럭저럭
 export const ColorMood4 = "#f3cd6a"; // 좋아
 export const ColorMood5 = "#f1a19a"; // 최고야
 export const ColorGift = "#e9dfcb";
 export const ColorFocus = "#4a6c8c";
+export const ColorCream = "#f7f4ef"; // 쪽지와 회상 카드, 달력 담장 바탕
+export const ColorRest = "#eae3d9"; // 쉬는 날 우표 바탕
+export const ColorRestMark = "#7d7266"; // 쉬는 날 달 선
+export const ColorFold = "#d9d3c8"; // 크림 위 접힘선
+export const ColorBrown = "#3a1d0e"; // 후미 선, 담장 외곽선, 지나온 길 사물 선
 export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
 export const ColorScrim = "#11111173"; // 축하 창 같은 대화상자 뒤를 가리는 막
 export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
-export const ColorEpic = "#2e3a6e"; // 에픽 무늬 알림 바탕
-export const ColorEpicInk = "#ffe58a"; // 에픽 무늬 알림 글자
 export const FontFamilyBrand = [
   "Inter Tight",
   "Noto Sans KR",

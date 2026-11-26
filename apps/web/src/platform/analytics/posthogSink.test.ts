@@ -37,9 +37,9 @@ describe("PostHog로 보내는 곳", () => {
     });
     const sink = createPostHogSink({ key: "phc_test", host: HOST, load: async () => ({ capture }), onError });
     sink(opened);
-    sink({ name: "milestone_reached", props: { milestone: "sausage" } });
+    sink({ name: "milestone_reached", props: { milestone: "pencil" } });
     await settle();
-    sink({ name: "milestone_reached", props: { milestone: "sausage" } });
+    sink({ name: "milestone_reached", props: { milestone: "pencil" } });
     expect(onError).toHaveBeenCalledOnce();
     expect(capture.mock.calls.map(([name]) => name)).toEqual(["app_first_opened", "milestone_reached", "milestone_reached"]);
   });

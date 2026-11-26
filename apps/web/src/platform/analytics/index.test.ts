@@ -54,13 +54,13 @@ describe("분석 입구", () => {
     track("app_first_opened", {});
     track("entry_created", { recorded_days: 2, streak: 2, has_note: true });
     await settle();
-    track("milestone_reached", { milestone: "sausage" });
+    track("milestone_reached", { milestone: "pencil" });
     expect(load).toHaveBeenCalledOnce();
     expect(load).toHaveBeenCalledWith("phc_test", "https://us.i.posthog.com");
     expect(posthog.capture.mock.calls).toEqual([
       ["app_first_opened", {}],
       ["entry_created", { recorded_days: 2, streak: 2, has_note: true }],
-      ["milestone_reached", { milestone: "sausage" }],
+      ["milestone_reached", { milestone: "pencil" }],
     ]);
   });
 

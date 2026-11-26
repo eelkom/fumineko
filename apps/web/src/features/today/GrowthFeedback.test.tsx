@@ -21,11 +21,11 @@ async function recordMood(mood: string) {
 }
 
 describe("기록한 순간의 반응", () => {
-  it("AC-5 작은 목표(소시지)는 쪽지 아래 한 줄로만 알리고 창을 열지 않는다", async () => {
+  it("AC-5 작은 목표(연필)는 쪽지 아래 한 줄로만 알리고 창을 열지 않는다", async () => {
     renderToday(createMemoryRepository(), evening);
     await recordMood("좋아");
     expect(await screen.findByText("허리가 5cm 자랐어요")).toBeTruthy();
-    expect(await screen.findByText("허리가 소시지만큼 길어졌어요")).toBeTruthy();
+    expect(await screen.findByText("허리가 연필만큼 길어졌어요")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -60,10 +60,11 @@ describe("기록한 순간의 반응", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("레어 무늬가 나오면 무늬 이름과 함께 알린다", async () => {
-    renderToday(createMemoryRepository(), evening, 0.1);
+  it("AC-3 무늬는 뽑지 않아 길이만 알리고 레어 알림이 없다", async () => {
+    renderToday(createMemoryRepository(), evening);
     await recordMood("최고야");
-    expect(await screen.findByText("허리가 5cm 자랐어요. 레어 무늬가 나왔어요. 이번엔 하트")).toBeTruthy();
+    expect(await screen.findByText("허리가 5cm 자랐어요")).toBeTruthy();
+    expect(screen.queryByText(/레어|에픽/)).toBeNull();
   });
 
   it("다른 탭의 기록으로 늘어난 마디에는 축하 창을 열지 않는다", async () => {

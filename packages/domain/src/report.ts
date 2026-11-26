@@ -43,7 +43,7 @@ export function arrivalDate(data: Pick<ReportData, "entries" | "segments">, toda
   return first;
 }
 
-/** 기록한 날, 쉬었던 날, 후미가 오기 전, 아직 기록하지 않은 오늘, 앞으로 올 날 */
+/** 기록한 날, 쉬는 날, 후미가 오기 전, 아직 기록하지 않은 오늘, 앞으로 올 날 */
 export type DayState = "recorded" | "rested" | "before" | "today" | "future";
 
 /** 기록한 날은 늘 그날 기분이 있고, 쪽지는 위기 신호가 보인 날이면 없다(쪽지 대신 도움받을 곳 카드를 받는다) */
@@ -52,8 +52,8 @@ export type DayCell =
   | { date: LocalDate; state: Exclude<DayState, "recorded"> };
 
 /**
- * 날짜마다 칸 상태. 기록하지 않은 지난 날은 실패가 아니라 쉬었던 날이고,
- * 후미가 오기 전 날과 아직 기록하지 않은 오늘은 쉬었던 날로 보지 않는다.
+ * 날짜마다 칸 상태. 기록하지 않은 지난 날은 실패가 아니라 쉬는 날이고,
+ * 후미가 오기 전 날과 아직 기록하지 않은 오늘은 쉬는 날로 보지 않는다.
  */
 export function dayCells(dates: readonly LocalDate[], data: ReportData, today: LocalDate): DayCell[] {
   const byDate = latestEntryByDate(data.entries);

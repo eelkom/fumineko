@@ -30,6 +30,7 @@ export const patternIdSchema = z.enum([
   ...EPIC_PATTERNS,
 ]);
 export type PatternId = z.infer<typeof patternIdSchema>;
+/** 새 마디는 늘 common이다. rare와 epic은 확률 무늬를 쓰던 때 받은 마디에만 남는다. */
 export const raritySchema = z.enum(["common", "rare", "epic"]);
 export type Rarity = z.infer<typeof raritySchema>;
 

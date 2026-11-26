@@ -45,7 +45,7 @@ describe("오늘의 쪽지", () => {
   it("AC-6 쪽지를 껐으면 기록해도 쪽지가 오지 않고, 작은 목표 한 줄은 남는다", async () => {
     renderToday(createMemoryRepository({ profiles: [setNotesEnabled(undefined, false, clockAt(evening))] }), evening);
     await record("좋아");
-    expect(await screen.findByText("허리가 소시지만큼 길어졌어요")).toBeTruthy();
+    expect(await screen.findByText("허리가 연필만큼 길어졌어요")).toBeTruthy();
     expect(noteRegion()).toBeNull();
   });
 

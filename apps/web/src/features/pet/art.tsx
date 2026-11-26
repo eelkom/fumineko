@@ -97,14 +97,13 @@ export function Motif({ patternId, ink }: { patternId: PatternId; ink: string })
  */
 export function LinkPattern(props: { patternId: PatternId; rarity: Rarity; ground: string | null; continuesGift: boolean }) {
   const { patternId, rarity, ground, continuesGift } = props;
-  const edge = rarity === "rare" && <rect x="2" y={Y + 2} width="36" height="22" rx="7" fill="none" stroke={GOLD} strokeWidth="2" />;
-  if (continuesGift) return edge || null;
+  // 등급 표시(금빛 테두리)는 그리지 않는다. 예전에 받은 특별 무늬(epic)만 받은 무늬 그대로 그린다
+  if (continuesGift) return null;
   const gift = ground === null;
   return (
     <>
       {!gift && rarity !== "epic" && <rect x="3" y={Y + 3} width="34" height="20" rx="6" fill={ground} />}
       <Motif patternId={patternId} ink={gift ? GIFT_BOW : "#fff"} />
-      {edge}
     </>
   );
 }
