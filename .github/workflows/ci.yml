@@ -17,6 +17,8 @@ jobs:
   verify:
     name: 생성 파일 · lint · typecheck · test · 웹 예산
     runs-on: ubuntu-latest
+    outputs:
+      web-affected: ${{ steps.web.outputs.affected }}
     env:
       # PR의 영향 범위 기준. main 푸시는 영향 범위를 쓰지 않고 전체를 돈다
       TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
@@ -92,6 +94,65 @@ jobs:
       # 훅을 건너뛴 커밋(--no-verify)도 잡는다
       - if: ${{ !cancelled() }}
         run: node scripts/check-agent-docs.mjs
+
+  # 웹 E2E는 아직 비필수다. 실패하거나 재시도로 겨우 통과해도 job은 초록으로 끝나고 경고와 trace만 남긴다.
+  # 그래서 main 실패 알림의 needs에 넣지 않는다. 필수로 올리는 조건은 docs/tech/architecture.md "개발 자동화"
+  e2e:
+    name: 웹 E2E (비필수)
+    needs: verify
+    if: ${{ !cancelled() && needs.verify.outputs.web-affected == 'true' }}
+    runs-on: ubuntu-latest
+    # job 시간 초과는 continue-on-error로 흡수되지 않아 워크플로를 붉힌다. 아래 단계별 제한이 먼저 걸려 경고로 끝나게 여유를 둔다
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - name: Playwright 버전
+        id: playwright
+        run: echo "version=$(pnpm --filter @fumineko/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+      - uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ steps.playwright.outputs.version }}
+      # 브라우저는 캐시에서 오지만 시스템 라이브러리는 캐시하지 않아 매번 설치한다. 두 프로젝트(Desktop Chrome, Pixel 7) 모두 chromium이다.
+      # 설치가 실패해도 비필수다. 다음 E2E 단계가 브라우저 없이 실패하고 그 실패가 경고로 남는다
+      - name: 브라우저 설치
+        continue-on-error: true
+        timeout-minutes: 5
+        run: pnpm --filter @fumineko/web exec playwright install --with-deps chromium
+      - name: E2E
+        id: e2e
+        continue-on-error: true
+        timeout-minutes: 15
+        run: pnpm --filter @fumineko/web e2e
+      # trace는 실패한 시도에만 남는다(retain-on-failure). E2E가 통과했는데 trace가 있으면 재시도로 통과한 흔들림이다
+      - name: 실패나 흔들림 알리기
+        id: report
+        if: ${{ !cancelled() }}
+        env:
+          OUTCOME: ${{ steps.e2e.outcome }}
+        run: |
+          traces=$(find apps/web/test-results -name trace.zip 2>/dev/null | wc -l | tr -d ' ')
+          echo "traces=$traces" >> "$GITHUB_OUTPUT"
+          if [ "$OUTCOME" = failure ]; then
+            echo "::warning title=웹 E2E 실패::비필수라 병합을 막지 않는다. 로그와 e2e-trace 아티팩트를 보고 고친다"
+          elif [ "$traces" != 0 ]; then
+            echo "::warning title=웹 E2E 흔들림::실패한 시도 ${traces}개가 재시도로 통과했다. 다시 돌려 통과했다고 넘기지 말고 e2e-trace 아티팩트를 본다"
+          fi
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() && (steps.e2e.outcome == 'failure' || steps.report.outputs.traces != '0') }}
+        with:
+          name: e2e-trace
+          path: apps/web/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
 
   # main 푸시가 붉으면 이슈를 열어(이미 열려 있으면 댓글) 다음 세션이 보게 하고, 초록이 되면 닫는다
   notify-main:

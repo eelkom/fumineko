@@ -11,10 +11,15 @@ export const SITE_URL = `http://localhost:${PORT}`;
 /**
  * 웹 E2E. 개발 서버가 아니라 프로덕션 빌드를 띄워 실제 응답 헤더와 번들로 확인한다.
  * 브라우저 바이너리가 필요해서 기본 test에는 넣지 않고 `pnpm --filter @fumineko/web e2e`로 돌린다.
+ * CI에서는 비필수 job(ci.yml의 e2e)이 돌린다.
  */
 export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
+  // CI에서만 한 번 다시 돌린다. 재시도로 통과해도 실패한 시도의 trace가 남아 CI가 흔들림으로 알린다
+  retries: process.env.CI ? 1 : 0,
+  // test.only가 커밋되면 CI가 그 하나만 돌고 초록으로 끝나므로 막는다
+  forbidOnly: !!process.env.CI,
   reporter: [["list"]],
   use: {
     baseURL: `http://localhost:${PORT}`,
