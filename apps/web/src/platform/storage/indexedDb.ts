@@ -1,5 +1,5 @@
-import { entrySchema, profileSchema, segmentSchema, timerSessionSchema, type Entry, type Profile, type RecordBatch, type Segment, type TimerSession } from "@nobinobi/domain";
-import { openDB, type DBSchema, type IDBPDatabase } from "idb";
+import { entrySchema, migrateLegacyCharacters, profileSchema, segmentSchema, timerSessionSchema, type Entry, type Profile, type RecordBatch, type Segment, type TimerSession } from "@nobinobi/domain";
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "./mutex";
 import type { WebRepository } from "./types";
@@ -32,7 +32,8 @@ export const DB_NAME = "app-data";
  * store 구조뿐 아니라 레코드 모양이 바뀌어도(필드 하나 추가도) 버전을 올린다. 그래야 옛 코드를 띄운 탭이
  * blocking으로 닫혀, 모르는 필드를 지운 채 레코드를 다시 쓰는 일을 막는다.
  */
-export const UPGRADES: ((db: IDBPDatabase<Schema>) => void)[] = [
+type UpgradeTx = IDBPTransaction<Schema, StoreName[], "versionchange">;
+export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Promise<void>)[] = [
   (db) => {
     for (const store of ["entries", "segments", "timers"] as const) db.createObjectStore(store, { keyPath: "id" });
   },
@@ -43,8 +44,39 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>) => void)[] = [
   () => {},
   // 프로필 레코드 모양(지어 준 이름, 환영, 이름 칸)에 맞춘 버전. 마찬가지로 버전만 올린다
   () => {},
+  // 친구 캐릭터 id를 새 이름으로 바꾼 버전. 옛 id로 저장된 프로필을 같은 업그레이드 트랜잭션 안에서 새 id로 옮긴다
+  async (_db, tx) => {
+    const store = tx.objectStore("profiles");
+    for (const row of await store.getAll()) {
+      const moved = migrateLegacyCharacters(row);
+      if (moved !== row) await store.put(moved);
+    }
+  },
 ];
 export const DB_VERSION = UPGRADES.length;
+
+/**
+ * from 버전에서 DB_VERSION까지 단계를 차례로 돈다. 동기 단계는 바로 돌고, 단계가 Promise를 내면 다음 단계는 그 뒤에 돈다.
+ * 단계가 실패하면 업그레이드 트랜잭션을 되돌려 DB를 옛 버전 그대로 두고, 여는 쪽은 실패를 받는다.
+ */
+export function runUpgrades(db: IDBPDatabase<Schema>, tx: UpgradeTx, from: number, to = DB_VERSION): void {
+  let pending: Promise<void> | undefined;
+  for (let v = from; v < to; v++) {
+    const step = UPGRADES[v];
+    if (!step) continue;
+    pending = pending ? pending.then(() => step(db, tx)) : (step(db, tx) ?? undefined);
+  }
+  pending?.catch((error: unknown) => {
+    reportError(error instanceof Error ? error : new Error(String(error)));
+    // 되돌리면 tx.done도 실패한다. 여는 쪽은 openDB의 실패로 받으므로 여기서는 삼킨다
+    tx.done.catch(() => {});
+    try {
+      tx.abort();
+    } catch {
+      // 요청 실패로 이미 되돌려진 트랜잭션이다
+    }
+  });
+}
 
 /**
  * 브라우저 IndexedDB 저장소. 레코드 하나가 행 하나라 여러 탭이 서로의 쓰기를 덮지 않는다.
@@ -52,8 +84,9 @@ export const DB_VERSION = UPGRADES.length;
  */
 export async function openIndexedDbRepository(name = DB_NAME, options: { onBlocking?: () => void } = {}): Promise<WebRepository> {
   const db = await openDB<Schema>(name, DB_VERSION, {
-    upgrade(database, oldVersion) {
-      for (let v = oldVersion; v < DB_VERSION; v++) UPGRADES[v]?.(database);
+    // 단계의 요청은 모두 업그레이드 트랜잭션에 묶여, 트랜잭션이 끝나야 DB가 열린다
+    upgrade(database, oldVersion, _newVersion, transaction) {
+      runUpgrades(database, transaction, oldVersion);
     },
     // 다른 탭이 새 버전으로 올리려 하면 이 연결을 닫아 막지 않는다. 화면은 새로고침을 안내한다
     blocking() {

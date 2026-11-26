@@ -33,7 +33,7 @@ export const FOCUS_SEC_PER_TEMP_SEGMENT = 300;
 export const FOCUS_MIN_TEMP_SEGMENTS = 2;
 
 /** 함께 지내는 캐릭터. 기본은 후미이고 친구 셋을 고를 수 있다. 이름은 화면 문구라 `packages/i18n`이 id로 찾는다. */
-export const CHARACTERS = ["fumi", "maki", "hanko", "shiori"] as const;
+export const CHARACTERS = ["fumi", "soba", "pote", "yuzu"] as const;
 export type CharacterId = (typeof CHARACTERS)[number];
 export const DEFAULT_CHARACTER: CharacterId = "fumi";
 

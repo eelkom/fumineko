@@ -25,12 +25,12 @@ export const Gift: Story = { args: { links: sampleLinks(2), moodColor: linkColor
 export const Week: Story = {};
 export const Happy: Story = { args: { mood: "happy" } };
 /** 친구 셋. 몸과 소품만 다르고 마디 배치는 같다 */
-export const Maki: Story = { args: { character: "maki" } };
-export const MakiHappy: Story = { args: { character: "maki", mood: "happy" } };
-export const Hanko: Story = { args: { character: "hanko" } };
-export const HankoHappy: Story = { args: { character: "hanko", mood: "happy" } };
-export const Shiori: Story = { args: { character: "shiori" } };
-export const ShioriHappy: Story = { args: { character: "shiori", mood: "happy" } };
+export const Soba: Story = { args: { character: "soba" } };
+export const SobaHappy: Story = { args: { character: "soba", mood: "happy" } };
+export const Pote: Story = { args: { character: "pote" } };
+export const PoteHappy: Story = { args: { character: "pote", mood: "happy" } };
+export const Yuzu: Story = { args: { character: "yuzu" } };
+export const YuzuHappy: Story = { args: { character: "yuzu", mood: "happy" } };
 /** 넷이 선물 마디만 가진 모습. 발이 같은 바닥에 닿는지 본다 */
 function Lineup(args: PetProps) {
   return (

@@ -160,14 +160,14 @@ describe("앱 스토어", () => {
     expect(currentCharacter(store.getState().profiles)).toBe("fumi");
     const before = { entries: store.getState().entries, segments: store.getState().segments };
 
-    await store.getState().chooseCharacter("shiori");
-    expect(currentCharacter(store.getState().profiles)).toBe("shiori");
+    await store.getState().chooseCharacter("yuzu");
+    expect(currentCharacter(store.getState().profiles)).toBe("yuzu");
     expect({ entries: store.getState().entries, segments: store.getState().segments }).toEqual(before);
     expect({ entries: await repo.entries.getAll(), segments: await repo.segments.getAll() }).toEqual(before);
 
     const reopened = createAppStore(repo, deps);
     await reopened.getState().init();
-    expect(currentCharacter(reopened.getState().profiles)).toBe("shiori");
+    expect(currentCharacter(reopened.getState().profiles)).toBe("yuzu");
   });
 });
 

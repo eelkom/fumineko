@@ -7,9 +7,9 @@
 
 | 환경 | 쓰임 | 앱 이름·ID | 결제 | 분석·오류 키 |
 | --- | --- | --- | --- | --- |
-| development | 로컬 개발, 시뮬레이터 | `노비노비 Dev`, 번들 ID 끝에 `.dev` | 스토어 샌드박스 | 개발 프로젝트 |
-| preview | 내부 테스트(TestFlight 내부, Play 내부 테스트) | `노비노비 Preview`, `.preview` | 스토어 샌드박스 | 개발 프로젝트 |
-| production | 스토어 출시 | `노비노비`, 접미사 없음 | 실결제 | 운영 프로젝트 |
+| development | 로컬 개발, 시뮬레이터 | `후미냥이 Dev`, 번들 ID 끝에 `.dev` | 스토어 샌드박스 | 개발 프로젝트 |
+| preview | 내부 테스트(TestFlight 내부, Play 내부 테스트) | `후미냥이 Preview`, `.preview` | 스토어 샌드박스 | 개발 프로젝트 |
+| production | 스토어 출시 | `후미냥이`, 접미사 없음 | 실결제 | 운영 프로젝트 |
 
 세 환경은 Expo `app.config.ts`와 EAS 빌드 프로필 `development`·`preview`·`production`으로 나눈다. 접미사가 달라서 한 기기에 함께 설치된다.
 

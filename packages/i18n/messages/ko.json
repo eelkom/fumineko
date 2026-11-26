@@ -1,7 +1,7 @@
 {
   "meta": {
-    "name": "노비노비",
-    "wordmark": "NOBINOBI",
+    "name": "후미냥이",
+    "wordmark": "FUMINEKO",
     "description": "하루 한 번 기분과 한 줄을 남기면 고양이 후미의 허리가 한 마디씩 자라요."
   },
   "app": {
@@ -137,9 +137,9 @@
   },
   "character": {
     "fumi": "후미",
-    "maki": "마키",
-    "hanko": "한코",
-    "shiori": "시오리"
+    "soba": "소바",
+    "pote": "포테",
+    "yuzu": "유즈"
   },
   "note": {
     "label": "오늘의 쪽지",

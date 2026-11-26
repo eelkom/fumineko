@@ -18,6 +18,40 @@ export const currentCharacter = (profiles: readonly Profile[]): CharacterId => c
 
 export const isCharacterId = (value: unknown): value is CharacterId => (CHARACTERS as readonly unknown[]).includes(value);
 
+/** 친구 캐릭터의 옛 id와 새 id. 옛 id로 저장된 프로필을 새 id로 옮길 때만 쓴다 */
+export const LEGACY_CHARACTER_IDS: Readonly<Record<string, CharacterId>> = { maki: "soba", hanko: "pote", shiori: "yuzu" };
+
+const isLegacyId = (id: unknown): id is string => typeof id === "string" && Object.hasOwn(LEGACY_CHARACTER_IDS, id);
+const renameId = (id: string): string => (isLegacyId(id) ? (LEGACY_CHARACTER_IDS[id] as string) : id);
+
+/** 지어 준 이름의 옛 키를 새 키로. 옛 키와 새 키가 함께 있으면 새 키의 이름을 남긴다 */
+function renameNameKeys(names: object): Record<string, unknown> {
+  const renamed: Record<string, unknown> = {};
+  for (const [key, value] of Object.entries(names)) {
+    const target = renameId(key);
+    const newKeyAlreadyNamed = target !== key && Object.hasOwn(names, target);
+    if (!newKeyAlreadyNamed) renamed[target] = value;
+  }
+  return renamed;
+}
+
+/**
+ * 옛 친구 id로 저장된 프로필 레코드를 새 id로 옮긴다. 저장소에서 읽은 그대로(검사 전)를 받는다.
+ * 함께 지내는 캐릭터 값과 지어 준 이름의 키만 바꾸고 이름 값, 고친 시각, 다른 필드는 그대로 둔다.
+ * 바꿀 것이 없으면 받은 값을 그대로 돌려준다.
+ */
+export function migrateLegacyCharacters<T>(record: T): T {
+  if (typeof record !== "object" || record === null) return record;
+  const { character, names } = record as { character?: unknown; names?: unknown };
+  const hasLegacyCharacter = isLegacyId(character);
+  const hasLegacyNameKey = typeof names === "object" && names !== null && Object.keys(names).some(isLegacyId);
+  if (!hasLegacyCharacter && !hasLegacyNameKey) return record;
+  const next: Record<string, unknown> = { ...(record as Record<string, unknown>) };
+  if (hasLegacyCharacter) next.character = renameId(character);
+  if (hasLegacyNameKey) next.names = renameNameKeys(names);
+  return next as T;
+}
+
 /** 오늘의 쪽지를 받는가. 끈 적이 없으면 받는다 */
 export const notesEnabled = (profiles: readonly Profile[]): boolean => !currentProfile(profiles)?.notesOff;
 

@@ -24,7 +24,7 @@ export interface PetProps {
   links: readonly PetLink[];
   /** 함께 지내는 캐릭터. 주지 않으면 후미 */
   character?: CharacterId | undefined;
-  /** 가장 최근 기록의 기분 색. 후미의 봉투 봉인과 마키의 목도리가 받는다 */
+  /** 가장 최근 기록의 기분 색. 후미의 봉투 봉인과 소바의 목도리가 받는다 */
   moodColor: string;
   /** 표정은 평소와 기쁨뿐이다. 슬퍼하거나 시무룩한 표정은 없다 */
   mood?: "happy" | null;
