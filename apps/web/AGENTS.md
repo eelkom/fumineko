@@ -9,9 +9,12 @@ pnpm --filter @fumineko/web dev     # http://localhost:3000 → /ko
 pnpm --filter @fumineko/web lint
 pnpm --filter @fumineko/web storybook   # http://localhost:6006 컴포넌트 카탈로그
 pnpm --filter @fumineko/web e2e         # 빌드를 띄워 Playwright·axe. 처음엔 npx playwright install chromium
+E2E_PORT=3101 pnpm --filter @fumineko/web e2e   # 포트를 바꾼다(기본 3100). 다른 세션과 동시에 돌릴 때 세션마다 다른 포트
 pnpm --filter @fumineko/web size        # 빌드 뒤 웹 앱 첫 진입 JS를 예산과 비교
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
+
+E2E는 포트에 이미 서버가 떠 있으면 그 서버에 붙지 않고 실패한다. 웹 서버면 `is already used`, `/ko`에 답하지 않는 다른 프로그램이면 서버 시작 실패로 나온다. 다른 세션의 서버일 수 있으니 `lsof -nP -iTCP:<포트> -sTCP:LISTEN`으로 누구 것인지 보고 다른 `E2E_PORT`를 쓴다. 직접 띄운 서버를 다시 쓰려면 `E2E_REUSE=1`을 준다. 한 작업 폴더에서는 빌드 폴더(`.next`)를 함께 쓰므로 E2E를 동시에 둘 돌리지 않는다.
 
 토큰이나 오류 문구(`packages/i18n/messages/*.json`의 `error`)를 고치면 `pnpm gen`을 돌려 생성 파일(`packages/tokens/generated`, `packages/i18n/generated`)을 다시 만든다.
 
