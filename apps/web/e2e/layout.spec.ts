@@ -1,0 +1,87 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ready } from "./welcome";
+
+/**
+ * 확정 시안의 배치 규칙을 실제 브라우저에서 잰다. 눈으로 봐야 알던 어긋남(머리와 목, 다리와 요일 열, 무대 밖으로 잘린 귀)을 수치로 막는다.
+ * 요일마다 머리와 다리가 서는 열이 달라지므로 시계를 한 주 동안 하루씩 옮겨 본다.
+ */
+const CHARACTERS = ["fumi", "soba", "pote", "yuzu"] as const;
+const WIDTHS = [320, 375, 430];
+/** 2026-11-22(일)부터 하루씩. 낮 12시라 시간대 경계에 걸리지 않는다 */
+const WEEK = Array.from({ length: 7 }, (_, i) => ({ label: `11-${22 + i}`, at: new Date(`2026-11-${22 + i}T12:00:00+09:00`) }));
+const TOLERANCE = 1;
+
+const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
+const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
+
+async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
+  await page.goto("/ko/app/me");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+  await page.locator(`input[value="${character}"]`).check({ force: true });
+}
+
+/** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
+async function wallCenters(page: Page) {
+  return page.evaluate(
+    ({ headBox, legsBox }) => {
+      const mid = (r: DOMRect) => r.left + r.width / 2;
+      const union = (els: Element[]) => {
+        const rs = els.map((e) => e.getBoundingClientRect());
+        const left = Math.min(...rs.map((r) => r.left));
+        const right = Math.max(...rs.map((r) => r.right));
+        return (left + right) / 2;
+      };
+      const head = document.querySelector(headBox)!;
+      const legs = document.querySelector(legsBox)!;
+      // CSS 모듈 이름은 원래 클래스 이름을 품는다
+      const cap = document.querySelector("[class*='capToday']")!;
+      return {
+        column: mid(cap.getBoundingClientRect()),
+        neck: mid(head.querySelector("path")!.getBoundingClientRect()),
+        head: union([...head.querySelectorAll('[data-mark="head"]')]),
+        legs: union([...legs.querySelectorAll("g > path:first-child")]),
+      };
+    },
+    { headBox: HEAD_BOX, legsBox: LEGS_BOX },
+  );
+}
+
+for (const character of CHARACTERS) {
+  test(`AC-1 ${character}: 월간 담장의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
+    await page.clock.setFixedTime(WEEK[0]!.at);
+    await page.goto("/ko/app");
+    await ready(page);
+    await pick(page, character);
+    for (const width of WIDTHS) {
+      await page.setViewportSize({ width, height: 900 });
+      for (const day of WEEK) {
+        await page.clock.setFixedTime(day.at);
+        await page.goto("/ko/app/report");
+        await expect(page.locator(HEAD_BOX).first()).toBeVisible();
+        const c = await wallCenters(page);
+        const where = `${character} ${width}px ${day.label}`;
+        expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);
+        expect(Math.abs(c.head - c.neck), `${where} 머리`).toBeLessThanOrEqual(TOLERANCE);
+        expect(Math.abs(c.legs - c.column), `${where} 다리`).toBeLessThanOrEqual(TOLERANCE);
+      }
+    }
+  });
+}
+
+test("AC-1 주간 작은 무대에서 캐릭터가 위아래로 잘리지 않는다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.goto("/ko/app/report?view=week");
+    const stage = page.locator("[class*='mini']");
+    await expect(stage).toBeVisible();
+    const fit = await stage.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const pet = el.querySelector("svg")!.getBoundingClientRect();
+      return { top: pet.top - box.top, bottom: box.bottom - pet.bottom };
+    });
+    expect(fit.top, `${width}px 위`).toBeGreaterThanOrEqual(0);
+    expect(fit.bottom, `${width}px 아래`).toBeGreaterThanOrEqual(0);
+  }
+});
