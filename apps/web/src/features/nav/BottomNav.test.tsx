@@ -12,12 +12,12 @@ afterEach(() => {
 });
 
 describe("AC-1 웹 앱 하단 내비", () => {
-  it("AC-1 오늘, 리포트, 마이페이지가 이 순서로 있고, 지금 화면에 aria-current를 단다", () => {
+  it("AC-1 오늘, 돌아보기, 마이페이지가 이 순서로 있고, 지금 화면에 aria-current를 단다", () => {
     renderWithIntl(<BottomNav />);
     const links = within(screen.getByRole("navigation", { name: "주요 화면" })).getAllByRole("link");
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual([
       ["오늘", "/ko/app", "page"],
-      ["리포트", "/ko/app/report", null],
+      ["돌아보기", "/ko/app/report", null],
       ["마이페이지", "/ko/app/me", null],
     ]);
   });
@@ -29,9 +29,9 @@ describe("AC-1 웹 앱 하단 내비", () => {
     expect(screen.getByRole("link", { name: "오늘" }).getAttribute("aria-current")).toBeNull();
   });
 
-  it("AC-1 리포트에서는 리포트에 aria-current를 단다", () => {
+  it("AC-1 돌아보기에서는 돌아보기에 aria-current를 단다", () => {
     pathname.current = "/ko/app/report";
     renderWithIntl(<BottomNav />);
-    expect(screen.getByRole("link", { name: "리포트" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "돌아보기" }).getAttribute("aria-current")).toBe("page");
   });
 });

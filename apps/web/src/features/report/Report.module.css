@@ -199,242 +199,108 @@
   white-space: nowrap;
 }
 
-/* 주간·월간 바꾸기. 시안처럼 두 칸을 잇대고 고른 칸을 잉크로 채운다 */
+/* 페이지 제목 아래 밑줄 탭(월간 / 주간). 고른 탭은 굵고 2px 밑줄, 아닌 탭은 옅다 */
 .tabs {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+  display: flex;
+  border-bottom: var(--hairline-width) solid var(--color-line);
 }
-
 .tab {
   min-height: var(--size-tap);
-  border: var(--hairline-width) solid var(--color-line);
+  margin-right: var(--space-5);
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
   background: none;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-caption);
-  letter-spacing: var(--font-tracking-label);
-  color: var(--color-ink-2);
+  font-size: var(--font-size-body);
+  color: var(--color-ink-3);
+  cursor: pointer;
 }
-
 .tab[aria-selected="true"] {
-  background: var(--color-ink);
-  border-color: var(--color-ink);
-  color: var(--color-bg);
+  font-weight: 700;
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
 }
-
 .tab:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
 
-.monthSum {
-  display: flex;
-  gap: var(--space-4);
-  margin: 0;
-  font-size: var(--font-size-label);
-  color: var(--color-ink-2);
-}
-
-.monthSum b {
-  font-family: var(--font-family-latin);
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-/* 달력. 한 달이 한 마리로 이어지도록 칸을 붙이고, 1일 왼쪽에 꼬리, 말일 오른쪽에 얼굴이 나온다 */
-.calendar {
-  /* 보이는 칸 높이. 누르는 자리(--size-tap)와의 차이가 줄 사이가 되고, 꼬리와 얼굴도 이 높이에 맞춘다 */
-  --cal-cell: 34px;
+/* 월간: 바깥 카드 테두리 없이 눈썹, 제목, 요약, 담장, 범례, 고른 날 상자 */
+.month {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  padding-inline: var(--space-4) var(--space-8);
+  gap: var(--space-3);
+  /* 담장 아래 꼬리가 화면 밖으로 나가 가로 스크롤을 만들지 않게 자른다 */
+  overflow-x: clip;
 }
-
-.calWeek,
-.calGrid {
-  display: grid;
-  grid-template-columns: repeat(7, 1fr);
-}
-
-.calWeek span {
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-day);
-  color: var(--color-ink-2);
-  text-align: center;
-}
-
-.calGrid {
-  row-gap: 0;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.calCell {
-  position: relative;
-}
-
-.calButton,
-.calStatic {
-  display: block;
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: inherit;
-}
-
-.calButton {
-  min-height: var(--size-tap);
-}
-
-.calButton[aria-pressed="true"] > span {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 1px;
-  position: relative;
-  z-index: 1;
-}
-
-.calButton:focus-visible > span {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 3px;
-}
-
-.calRecorded,
-.calRested,
-.calToday,
-.calEmpty {
+.monthHead {
   display: flex;
   align-items: center;
-  justify-content: center;
-  height: var(--cal-cell);
-  border-block: 2px solid var(--color-ink);
-  border-left: var(--hairline-width) solid var(--color-line);
-  background: var(--color-cream);
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-caption);
-  font-weight: 600;
+  justify-content: space-between;
+}
+.arrows {
+  display: flex;
+}
+.arrow {
+  min-width: var(--size-tap);
+  min-height: var(--size-tap);
+  border: 0;
+  background: none;
+  font-size: var(--font-size-question);
   color: var(--color-ink);
+  cursor: pointer;
+}
+.arrow:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.monthSum {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-ink-2);
 }
 
-.calRecorded::before,
-.calToday::before,
-.calEmpty::before {
-  content: attr(data-day);
+/* 고른 날 상자 */
+.dayBox {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: var(--hairline-width) solid var(--color-line);
+  background: var(--color-cream);
 }
-
-.calButton .calRecorded,
-.calButton .calRested {
-  margin-block: calc((var(--size-tap) - var(--cal-cell)) / 2);
+.dayBox:empty {
+  display: none;
 }
-
-.calEmpty {
+.dayEyebrow {
+  margin: 0;
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: var(--font-tracking-label);
   color: var(--color-ink-3);
 }
-
-.calToday {
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.calRested svg {
-  width: 16px;
-  height: 7px;
-  fill: none;
-  stroke: var(--color-ink-2);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-}
-
-.calStatic > span {
-  margin-block: calc((var(--size-tap) - var(--cal-cell)) / 2);
-}
-
-.tail {
-  position: absolute;
-  left: -18px;
-  top: calc((var(--size-tap) - var(--cal-cell)) / 2 - 2px);
-  width: 20px;
-  height: var(--cal-cell);
-  fill: none;
-  stroke: var(--color-ink);
-  stroke-width: 2.4;
-  stroke-linecap: round;
-  pointer-events: none;
-}
-
-.face {
-  position: absolute;
-  right: -38px;
-  top: calc((var(--size-tap) - 40px) / 2);
-  pointer-events: none;
-}
-
-.detail {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  min-height: 96px;
-  padding-top: var(--space-3);
-  border-top: var(--hairline-width) solid var(--color-line);
-}
-
-.detailHint,
-.detailHead,
-.detailText {
+.dayNote {
   margin: 0;
 }
-
-.detailHint {
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-2);
-}
-
-.detailHead {
-  display: flex;
-  gap: var(--space-2);
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-2);
-}
-
-.detailHead span:last-child {
-  font-weight: 600;
-  color: var(--color-ink);
-}
-
-.detailNote {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
+.dayText {
   margin: 0;
-}
-
-.detailText {
   font-size: var(--font-size-body);
-  font-weight: 600;
-  line-height: 1.45;
-  text-wrap: balance;
+  font-weight: 700;
+  line-height: 1.5;
 }
-
-.detailLink {
+.daySign {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+  text-align: right;
+}
+.dayLink {
   align-self: flex-start;
   min-height: var(--size-tap);
   display: inline-flex;
   align-items: center;
   font-size: var(--font-size-label);
   color: var(--color-ink);
-}
-
-.rowStart {
-  border-left: 2px solid var(--color-ink);
-  border-start-start-radius: var(--radius-pill);
-  border-end-start-radius: var(--radius-pill);
-}
-
-.rowEnd {
-  border-right: 2px solid var(--color-ink);
-  border-start-end-radius: var(--radius-pill);
-  border-end-end-radius: var(--radius-pill);
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }

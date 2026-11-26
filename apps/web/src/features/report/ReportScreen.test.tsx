@@ -39,37 +39,30 @@ function renderReport() {
   return { rerender: () => view.rerender(withIntl()) };
 }
 
-describe("주간과 월간 탭", () => {
-  it("보기 쿼리가 month면 월간으로 연다", async () => {
-    search.current = "view=month";
-    renderReport();
-    expect((await screen.findByRole("tab", { name: "MONTHLY" })).getAttribute("aria-selected")).toBe("true");
-    expect(await screen.findByRole("article", { name: "이번 달 돌아보기" })).toBeTruthy();
-  });
-
-  it("보기 쿼리가 없으면 주간이고, 화살표로 옮기면 바로 바뀌며 주소만 고친다", async () => {
+describe("월간과 주간 탭", () => {
+  it("AC-1 보기 쿼리가 없으면 월간으로 열고, 화살표로 옮기면 바로 바뀌며 주소만 고친다", async () => {
     const replace = vi.spyOn(window.history, "replaceState");
     renderReport();
-    const weekly = await screen.findByRole("tab", { name: "WEEKLY" });
-    expect(weekly.getAttribute("aria-selected")).toBe("true");
+    const monthly = await screen.findByRole("tab", { name: "월간" });
+    expect(monthly.getAttribute("aria-selected")).toBe("true");
+    expect(await screen.findByRole("article", { name: "11월의 후미" })).toBeTruthy();
+    fireEvent.keyDown(monthly, { key: "ArrowRight" });
+    expect(screen.getByRole("tab", { name: "주간" }).getAttribute("aria-selected")).toBe("true");
+    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "주간" }));
     expect(screen.getByRole("tabpanel").textContent).toContain("이번 주 돌아보기");
-    fireEvent.keyDown(weekly, { key: "ArrowRight" });
-    expect(screen.getByRole("tab", { name: "MONTHLY" }).getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(screen.getByRole("tab", { name: "MONTHLY" }));
-    expect(await screen.findByRole("article", { name: "이번 달 돌아보기" })).toBeTruthy();
-    expect(String(replace.mock.calls.at(-1)?.[2])).toMatch(/\?view=month$/);
-    fireEvent.keyDown(screen.getByRole("tab", { name: "MONTHLY" }), { key: "Home" });
+    expect(String(replace.mock.calls.at(-1)?.[2])).toMatch(/\?view=week$/);
+    fireEvent.keyDown(screen.getByRole("tab", { name: "주간" }), { key: "Home" });
     expect(String(replace.mock.calls.at(-1)?.[2])).not.toContain("view=");
     replace.mockRestore();
   });
 
-  it("밖에서 주소의 보기가 바뀌면(내비의 리포트 링크 등) 화면도 따라간다", async () => {
-    search.current = "view=month";
+  it("밖에서 주소의 보기가 바뀌면 화면도 따라간다", async () => {
+    search.current = "view=week";
     const { rerender } = renderReport();
-    expect(await screen.findByRole("article", { name: "이번 달 돌아보기" })).toBeTruthy();
+    expect(await screen.findByRole("article", { name: "이번 주 돌아보기" })).toBeTruthy();
     search.current = "";
     rerender();
-    expect(await screen.findByRole("article", { name: "이번 주 돌아보기" })).toBeTruthy();
-    expect(screen.getByRole("tab", { name: "WEEKLY" }).getAttribute("aria-selected")).toBe("true");
+    expect(await screen.findByRole("article", { name: "11월의 후미" })).toBeTruthy();
+    expect(screen.getByRole("tab", { name: "월간" }).getAttribute("aria-selected")).toBe("true");
   });
 });

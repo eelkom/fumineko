@@ -111,8 +111,8 @@ describe("AC-2 주간 리포트", () => {
   });
 });
 
-describe("AC-3 월간 리포트", () => {
-  it("AC-3 월요일 시작 앞 빈칸, 말일까지의 칸, 이번 달 수", () => {
+describe("월간 리포트", () => {
+  it("AC-2 일요일 시작 앞 빈칸, 말일까지의 칸, 이번 달 수", () => {
     const data = {
       entries: [entry("2026-11-02", 4), entry("2026-11-20", 1), entry("2026-10-31", 5)],
       segments: [segment("2026-10-31")],
@@ -120,7 +120,7 @@ describe("AC-3 월간 리포트", () => {
     };
     const r = monthlyReport(data, "2026-11-26");
     // 2026-11-01은 일요일
-    expect(r.leadingBlanks).toBe(6);
+    expect(r.leadingBlanks).toBe(0);
     expect(r.days).toHaveLength(30);
     expect(r).toMatchObject({ start: "2026-11-01", end: "2026-11-30", recordedDays: 2, noteCount: 2, moodCounts: [1, 0, 0, 1, 0] });
     expect(r.days[0]?.state).toBe("rested");
@@ -129,8 +129,18 @@ describe("AC-3 월간 리포트", () => {
 
   it("AC-3 달 중간에 온 후미는 그 앞 날을 쉬는 날로 보지 않는다", () => {
     const r = monthlyReport({ entries: [entry("2026-02-15", 3)], segments: [], timers: [] }, "2026-02-20");
-    expect(r.leadingBlanks).toBe(6);
+    // 2026-02-01은 일요일
+    expect(r.leadingBlanks).toBe(0);
     expect(r.days).toHaveLength(28);
     expect(r.days.slice(13, 20).map((d) => d.state)).toEqual(["before", "recorded", "rested", "rested", "rested", "rested", "today"]);
+  });
+
+  it("AC-6 지난달을 보면 그 달 1일부터 말일까지이고 앞으로 올 날이 없다", () => {
+    const data = { entries: [entry("2026-10-03", 2), entry("2026-11-02", 4)], segments: [], timers: [] };
+    const r = monthlyReport(data, "2026-11-26", "2026-10-17");
+    // 2026-10-01은 목요일
+    expect(r).toMatchObject({ start: "2026-10-01", end: "2026-10-31", leadingBlanks: 4, recordedDays: 1 });
+    expect(r.days.map((d) => d.state).filter((s) => s === "future" || s === "today")).toEqual([]);
+    expect(r.days.slice(0, 4).map((d) => d.state)).toEqual(["before", "before", "recorded", "rested"]);
   });
 });

@@ -110,11 +110,11 @@
   "nav": {
     "label": "주요 화면",
     "today": "오늘",
-    "report": "리포트",
+    "report": "돌아보기",
     "me": "마이페이지"
   },
   "report": {
-    "title": "리포트",
+    "title": "돌아보기",
     "weekly": "WEEKLY",
     "monthly": "MONTHLY",
     "range": "{start} ~ {end}",
@@ -127,7 +127,7 @@
       "rested": "쉬는 날",
       "before": "만나기 전",
       "today": "오늘, 아직 기록 전",
-      "future": "앞으로 올 날"
+      "future": "아직 오지 않은 날"
     },
     "facts": "이번 주 숫자",
     "recordedDays": "기록한 날",
@@ -138,14 +138,19 @@
     "longestValue": "{n}일",
     "grown": "늘어난 길이",
     "grownValue": "+{length}",
-    "monthTitle": "이번 달 돌아보기",
-    "calendar": "이번 달 달력",
-    "pickHint": "칸을 누르면 그날 쪽지가 보여요",
-    "pickHintNoNotes": "칸을 누르면 그날 기분이 보여요",
-    "restedTitle": "쉬는 날이에요",
-    "restedLine": "나도 이날은 푹 잤어.",
+    "calendar": "{month} 달력",
+    "restedLine": "그날은 우체국도 쉬었어.",
     "openDay": "그날 기록 보기",
-    "dayNote": "그날의 쪽지"
+    "dayNote": "그날의 쪽지",
+    "tabMonth": "월간",
+    "tabWeek": "주간",
+    "monthEyebrow": "MONTHLY FUMI",
+    "monthName": "{month}의 {name}",
+    "letters": "{n, plural, =0 {아직 맡긴 편지가 없어요.} other {편지 #통을 맡겼어요.}}",
+    "prevMonth": "지난달 보기",
+    "nextMonth": "다음 달 보기",
+    "noteEyebrow": "NOTE {date}",
+    "legend": "{month}에 나온 기분"
   },
   "me": {
     "title": "마이페이지",
