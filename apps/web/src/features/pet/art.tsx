@@ -92,17 +92,28 @@ export function Motif({ patternId, ink }: { patternId: PatternId; ink: string })
 }
 
 /**
- * 마디 하나의 무늬(마디 안쪽 좌표 x 0..linkW). 기록·집중 마디는 그날 색 천 조각 위에 흰 무늬를 얹어
- * 이웃 마디로 넘어가지 않는다. 선물 마디는 털 위에 리본 하나만 달고, 이어진 선물 덩이의 첫 마디에만 단다.
+ * 마디 하나의 무늬(마디 안쪽 좌표 x 0..linkW). 기록·집중 마디는 그날 색 바탕에 흰 무늬를 얹은 직사각형 우표이고,
+ * 가장자리는 털색 점선 톱니(edge)다. 선물 마디는 털 위에 리본 하나만 달고, 이어진 선물 덩이의 첫 마디에만 단다.
  */
-export function LinkPattern(props: { patternId: PatternId; rarity: Rarity; ground: string | null; continuesGift: boolean }) {
-  const { patternId, rarity, ground, continuesGift } = props;
+interface LinkPatternProps {
+  patternId: PatternId;
+  rarity: Rarity;
+  /** 우표 바탕(기분 색). null이면 선물 마디 */
+  ground: string | null;
+  /** 이어진 선물 덩이의 두 번째 마디부터는 리본을 달지 않는다 */
+  continuesGift: boolean;
+  /** 우표 톱니 색(털색) */
+  edge: string;
+}
+
+export function LinkPattern(props: LinkPatternProps) {
+  const { patternId, rarity, ground, continuesGift, edge } = props;
   // 등급 표시(금빛 테두리)는 그리지 않는다. 예전에 받은 특별 무늬(epic)만 받은 무늬 그대로 그린다
   if (continuesGift) return null;
   const gift = ground === null;
   return (
     <>
-      {!gift && rarity !== "epic" && <rect x="3" y={Y + 3} width="34" height="20" rx="6" fill={ground} />}
+      {!gift && rarity !== "epic" && <rect x="3" y={Y + 3} width="34" height="20" fill={ground} stroke={edge} strokeWidth="2" strokeDasharray="0 3.4" strokeLinecap="round" />}
       <Motif patternId={patternId} ink={gift ? GIFT_BOW : "#fff"} />
     </>
   );

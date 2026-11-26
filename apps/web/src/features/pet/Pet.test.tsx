@@ -145,3 +145,20 @@ describe("후미와 친구 캐릭터", () => {
     expect(container.firstElementChild!.getAttribute("class")).toMatch(/happy/);
   });
 });
+
+describe("FR-REWARD-01 무대의 기록 마디는 우표다", () => {
+  const stamps = (container: HTMLElement) => [...container.querySelectorAll(`${partSelector(PART.pattern)} rect[stroke-dasharray]`)];
+
+  it("각진 모서리에 그 캐릭터 털색 점선 톱니를 두르고, 선물 마디에는 우표가 없다", () => {
+    const links = sampleLinks(4);
+    const { container } = render(<Pet links={links} moodColor="red" character="fumi" />);
+    const found = stamps(container);
+    expect(found).toHaveLength(links.filter((l) => l.source !== "gift").length);
+    for (const r of found) {
+      expect([r.getAttribute("rx"), r.getAttribute("stroke"), r.getAttribute("stroke-width"), r.getAttribute("stroke-dasharray"), r.getAttribute("stroke-linecap")]).toEqual([null, "#DAD5CD", "2", "0 3.4", "round"]);
+    }
+    cleanup();
+    const pote = render(<Pet links={links} moodColor="red" character="pote" />);
+    expect(stamps(pote.container).map((r) => r.getAttribute("stroke"))).toEqual(found.map(() => "#E7A15E"));
+  });
+});
