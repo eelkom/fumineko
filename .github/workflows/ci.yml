@@ -18,8 +18,8 @@ jobs:
     name: 생성 파일 · lint · typecheck · test · 웹 예산
     runs-on: ubuntu-latest
     env:
-      # 영향 범위의 기준. PR은 base, main 푸시는 이전 커밋
-      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # PR의 영향 범위 기준. main 푸시는 영향 범위를 쓰지 않고 전체를 돈다
+      TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -49,14 +49,19 @@ jobs:
           changed="$(git status --porcelain)"
           if [ -n "$changed" ]; then echo "$changed"; echo "::error title=생성 파일::pnpm gen을 돌려 커밋한다"; exit 1; fi
 
-      - name: lint · typecheck · test (영향받는 패키지)
+      # PR은 영향받는 패키지만, main 푸시는 전체를 돈다. 낡은 base로 병합된 PR이나 취소된 실행이 남긴 실패를
+      # 다음 main 실행이 반드시 잡게 한다. 바뀌지 않은 패키지는 turbo 캐시가 건너뛴다
+      - name: lint · typecheck · test (PR은 영향받는 패키지, main은 전체)
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
-        run: pnpm turbo run lint typecheck test --affected --continue
+        run: pnpm turbo run lint typecheck test --continue ${{ github.event_name == 'pull_request' && '--affected' || '' }}
 
       - name: 웹이 영향받는지
         id: web
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          EVENT: ${{ github.event_name }}
         run: |
+          if [ "$EVENT" != pull_request ]; then echo "affected=true" >> "$GITHUB_OUTPUT"; exit 0; fi
           affected=$(pnpm -s turbo ls --affected --output=json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).packages.items.some((p) => p.name === "@fumineko/web")))')
           echo "affected=$affected" >> "$GITHUB_OUTPUT"
 
@@ -87,3 +92,36 @@ jobs:
       # 훅을 건너뛴 커밋(--no-verify)도 잡는다
       - if: ${{ !cancelled() }}
         run: node scripts/check-agent-docs.mjs
+
+  # main 푸시가 붉으면 이슈를 열어(이미 열려 있으면 댓글) 다음 세션이 보게 하고, 초록이 되면 닫는다
+  notify-main:
+    name: main 실패 알림
+    needs: [verify, repo-scripts]
+    if: ${{ !cancelled() && github.event_name == 'push' }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ contains(needs.*.result, 'failure') && 'failure' || 'success' }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      SHA: ${{ github.sha }}
+      REF: ${{ github.ref_name }}
+    steps:
+      - run: |
+          label=main-red
+          open=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = failure ]; then
+            gh label create "$label" --color B60205 --description "main 푸시 CI 실패" 2>/dev/null || true
+            msg="$REF \`$SHA\` CI가 실패했다: $RUN_URL"
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "$msg"
+            else
+              gh issue create --title "ci(repo): main CI가 실패했다" --label "$label" --body "$msg
+
+          다음 PR을 병합하기 전에 이 실패부터 고친다. main 푸시 CI가 초록이 되면 이 이슈는 저절로 닫힌다."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "$REF \`$SHA\` CI가 다시 초록이다: $RUN_URL"
+          fi
