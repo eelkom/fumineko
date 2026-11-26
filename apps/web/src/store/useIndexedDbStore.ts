@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { analytics } from "@/platform/analytics";
 import { reportError } from "@/platform/reportError";
 import { DB_NAME, openIndexedDbRepository } from "@/platform/storage";
 import { createAppStore, type AppStore } from "./appStore";
@@ -21,7 +22,7 @@ export function useIndexedDbStore(): { store: AppStore | null; phase: StorePhase
     openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") })
       .then((repo) => {
         if (cancelled) return repo.close();
-        const next = createAppStore(repo, browserDeps);
+        const next = createAppStore(repo, browserDeps, analytics);
         const stopDay = startDayWatch(next);
         cleanup = () => {
           stopDay();
