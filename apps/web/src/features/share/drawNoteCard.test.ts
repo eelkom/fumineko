@@ -1,7 +1,24 @@
 import { fitNoteText, NOTE_MAX, NOTE_POOLS, SHARE_SIZES, wrapText } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
-import { cardSize, drawNoteCard, LINE_TEXT, type NoteCardContent } from "./drawNoteCard";
+import { cardSize, drawNoteCard, LINE_TEXT, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
+
+describe("AC-3 글꼴 목록에서 언어 글꼴만 꺼낸다", () => {
+  it.each([
+    ["'Noto Sans KR', 'Noto Sans KR Fallback'", "'Noto Sans KR'"],
+    ['"Noto Sans JP", "Noto Sans JP Fallback"', '"Noto Sans JP"'],
+    ["Inter Tight, Inter Tight Fallback", "Inter Tight"],
+    ["  'Noto Sans KR'  ", "'Noto Sans KR'"],
+    ["'Weird, Name', sans-serif", "'Weird, Name'"],
+  ])("AC-3 %s에서 %s를 꺼낸다", (families, primary) => {
+    expect(primaryFontFamily(families)).toBe(primary);
+  });
+
+  it("AC-3 값이 비면 sans-serif", () => {
+    expect(primaryFontFamily("")).toBe("sans-serif");
+    expect(primaryFontFamily("   ")).toBe("sans-serif");
+  });
+});
 
 /** 그린 글만 기록하는 가짜 캔버스. 글자 폭은 넉넉하게(한글과 가나, 한자는 글자 크기만큼, 라틴 문자는 0.62배) 잰다 */
 function fakeContext() {
