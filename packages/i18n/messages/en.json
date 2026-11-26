@@ -117,6 +117,7 @@
   "report": {
     "title": "Report",
     "weekly": "WEEKLY",
+    "monthly": "MONTHLY",
     "range": "{start} to {end}",
     "weekTitle": "Your week",
     "latestNote": "This week's note",
@@ -137,7 +138,9 @@
     "longest": "Longest run",
     "longestValue": "{n, plural, one {# day} other {# days}}",
     "grown": "Grew by",
-    "grownValue": "+{length}"
+    "grownValue": "+{length}",
+    "monthTitle": "Your month",
+    "calendar": "This month's calendar"
   },
   "me": {
     "title": "My page",

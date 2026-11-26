@@ -198,3 +198,138 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+.monthSum {
+  display: flex;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.monthSum b {
+  font-family: var(--font-family-latin);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+/* 달력. 한 달이 한 마리로 이어지도록 칸을 붙이고, 1일 왼쪽에 꼬리, 말일 오른쪽에 얼굴이 나온다 */
+.calendar {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding-inline: var(--space-4) var(--space-8);
+}
+
+.calWeek,
+.calGrid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+}
+
+.calWeek span {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-micro);
+  letter-spacing: var(--font-tracking-day);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+/* 누르는 칸은 44px이고 보이는 칸은 34px라 줄 사이는 그 차이로 벌어진다 */
+.calGrid {
+  row-gap: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.calCell {
+  position: relative;
+}
+
+.calStatic {
+  display: block;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+}
+
+.calRecorded,
+.calRested,
+.calToday,
+.calEmpty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 34px;
+  border-block: 2px solid var(--color-ink);
+  border-left: var(--hairline-width) solid var(--color-line);
+  background: var(--color-paper);
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-caption);
+  font-weight: 600;
+  color: var(--color-ink);
+}
+
+.calRecorded::before,
+.calToday::before,
+.calEmpty::before {
+  content: attr(data-day);
+}
+
+.calEmpty {
+  color: var(--color-ink-3);
+}
+
+.calToday {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.calRested svg {
+  width: 16px;
+  height: 7px;
+  fill: none;
+  stroke: var(--color-ink-2);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+}
+
+.calStatic > span {
+  margin-block: calc((var(--size-tap) - 34px) / 2);
+}
+
+.tail {
+  position: absolute;
+  left: -18px;
+  top: calc((var(--size-tap) - 34px) / 2 - 2px);
+  width: 20px;
+  height: 34px;
+  fill: none;
+  stroke: var(--color-ink);
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  pointer-events: none;
+}
+
+.face {
+  position: absolute;
+  right: -38px;
+  top: calc((var(--size-tap) - 40px) / 2);
+  pointer-events: none;
+}
+
+.rowStart {
+  border-left: 2px solid var(--color-ink);
+  border-start-start-radius: var(--radius-pill);
+  border-end-start-radius: var(--radius-pill);
+}
+
+.rowEnd {
+  border-right: 2px solid var(--color-ink);
+  border-start-end-radius: var(--radius-pill);
+  border-end-end-radius: var(--radius-pill);
+}

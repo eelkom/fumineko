@@ -1,6 +1,6 @@
 "use client";
 
-import { localDateToDate, notesEnabled, weeklyReport, MOODS, type WeeklyReport } from "@fumineko/domain";
+import { localDateToDate, notesEnabled, weeklyReport, type WeeklyReport } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { Pet } from "@/features/pet/Pet";
@@ -8,9 +8,9 @@ import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { formatLength } from "@/shared/formatLength";
-import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayMark } from "./DayMark";
+import { MoodLegend } from "./MoodLegend";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
 
@@ -112,14 +112,7 @@ function WeeklyMoodFlow({ days, moodCounts, today }: Pick<WeeklyReport, "days" |
           </li>
         ))}
       </ol>
-      <ul className={styles.legend}>
-        {MOODS.map((m, i) => (
-          <li key={m}>
-            <i style={{ background: linkColor(m) }} aria-hidden="true" />
-            {t("report.moodCount", { mood: t(`mood.${m}`), count: moodCounts[i] ?? 0 })}
-          </li>
-        ))}
-      </ul>
+      <MoodLegend counts={moodCounts} />
     </section>
   );
 }

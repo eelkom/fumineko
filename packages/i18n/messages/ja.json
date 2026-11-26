@@ -117,6 +117,7 @@
   "report": {
     "title": "レポート",
     "weekly": "WEEKLY",
+    "monthly": "MONTHLY",
     "range": "{start} ~ {end}",
     "weekTitle": "今週のふりかえり",
     "latestNote": "今週の手紙",
@@ -137,7 +138,9 @@
     "longest": "いちばん長い連続",
     "longestValue": "{n}日",
     "grown": "伸びた長さ",
-    "grownValue": "+{length}"
+    "grownValue": "+{length}",
+    "monthTitle": "今月のふりかえり",
+    "calendar": "今月のカレンダー"
   },
   "me": {
     "title": "マイページ",
