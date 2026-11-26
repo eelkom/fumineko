@@ -115,7 +115,29 @@
     "me": "마이페이지"
   },
   "report": {
-    "title": "리포트"
+    "title": "리포트",
+    "weekly": "WEEKLY",
+    "range": "{start} ~ {end}",
+    "weekTitle": "이번 주 돌아보기",
+    "latestNote": "이번 주 쪽지",
+    "noNote": "이번 주도 곁에 있을게.",
+    "moodFlow": "이번 주 기분",
+    "moodCount": "{mood} {count}",
+    "state": {
+      "rested": "쉬었던 날",
+      "before": "만나기 전",
+      "today": "오늘, 아직 기록 전",
+      "future": "앞으로 올 날"
+    },
+    "facts": "이번 주 숫자",
+    "recordedDays": "기록한 날",
+    "recordedDaysValue": "{n}일",
+    "notes": "받은 쪽지",
+    "notesValue": "{n}장",
+    "longest": "가장 긴 연속",
+    "longestValue": "{n}일",
+    "grown": "늘어난 길이",
+    "grownValue": "+{length}"
   },
   "me": {
     "title": "마이페이지",
