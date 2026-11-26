@@ -4,7 +4,7 @@ import type { Coat } from "./common";
 export interface ArtProps {
   /** 외곽선 층이면 true */
   ol: boolean;
-  /** 가장 최근 기록의 기분 색. 후미의 봉인과 마키의 목도리가 받는다 */
+  /** 가장 최근 기록의 기분 색. 후미의 봉인과 소바의 목도리가 받는다 */
   moodColor: string;
   /** 이 그림 안에서만 쓰는 clipPath id. 한 화면에 캐릭터가 여럿이어도 겹치지 않게 그리는 쪽이 준다 */
   clipId: string;

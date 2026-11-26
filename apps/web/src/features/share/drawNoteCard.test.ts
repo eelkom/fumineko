@@ -28,7 +28,7 @@ function fakeContext() {
 }
 const wide = (text: string, size: number) => Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0);
 
-const base: NoteCardContent = { ratio: "story", date: "11월 26일", note: "오늘도 수고했어.", from: "후미의 쪽지", appName: "노비노비", fontFamily: "sans-serif" };
+const base: NoteCardContent = { ratio: "story", date: "11월 26일", note: "오늘도 수고했어.", from: "후미의 쪽지", appName: "후미냥이", fontFamily: "sans-serif" };
 
 describe("AC-1 쪽지 카드", () => {
   it.each(["story", "feed"] as const)("AC-1 %s 비율 크기로 그린다", (ratio) => {
@@ -41,7 +41,7 @@ describe("AC-1 쪽지 카드", () => {
   it("AC-1 날짜, 쪽지, 캐릭터와 앱 이름 줄을 그리고, 한 줄과 기분은 켤 때만 넣는다", () => {
     const off = fakeContext();
     drawNoteCard(off.ctx, base);
-    expect(off.texts).toEqual(["11월 26일", "오늘도 수고했어.", "후미의 쪽지", "노비노비"]);
+    expect(off.texts).toEqual(["11월 26일", "오늘도 수고했어.", "후미의 쪽지", "후미냥이"]);
     const on = fakeContext();
     drawNoteCard(on.ctx, { ...base, line: "산책했다", mood: { label: "좋아", color: "#f3cd6a" } });
     expect(on.texts).toContain("산책했다");

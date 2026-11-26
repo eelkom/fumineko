@@ -1,7 +1,7 @@
 {
   "meta": {
-    "name": "Nobinobi",
-    "wordmark": "NOBINOBI",
+    "name": "Fumineko",
+    "wordmark": "FUMINEKO",
     "description": "Log your mood and one line a day, and Fumi the cat grows one segment longer."
   },
   "app": {
@@ -137,9 +137,9 @@
   },
   "character": {
     "fumi": "Fumi",
-    "maki": "Maki",
-    "hanko": "Hanko",
-    "shiori": "Shiori"
+    "soba": "Soba",
+    "pote": "Pote",
+    "yuzu": "Yuzu"
   },
   "note": {
     "label": "Today's note",

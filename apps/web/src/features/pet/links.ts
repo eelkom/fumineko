@@ -19,7 +19,7 @@ export function petLinks(segments: readonly Segment[], entries: readonly Entry[]
   });
 }
 
-/** 소품(후미의 봉인, 마키의 목도리)이 받는 색. 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 색 */
+/** 소품(후미의 봉인, 소바의 목도리)이 받는 색. 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 색 */
 export function latestMoodColor(segments: readonly Segment[], entries: readonly Entry[]): string {
   const byId = activeEntriesById(entries);
   const last = orderSegments(segments)

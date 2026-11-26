@@ -124,7 +124,7 @@ describe("후미와 친구 캐릭터", () => {
     expect(mark(container, MARK.seal)[0]!.getAttribute("fill")).toBe("var(--color-mood-4)");
   });
 
-  it.each(["maki", "hanko", "shiori"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
+  it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
     for (const m of Object.values(MARK)) expect(mark(container, m), m).toHaveLength(0);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);

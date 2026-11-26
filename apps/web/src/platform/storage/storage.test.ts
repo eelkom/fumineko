@@ -1,8 +1,8 @@
 import "fake-indexeddb/auto";
-import { chooseCharacter, createEntry, createSegment, type DomainDeps } from "@nobinobi/domain";
+import { chooseCharacter, createEntry, createSegment, currentCharacter, PROFILE_ID, type DomainDeps } from "@nobinobi/domain";
 import { openDB } from "idb";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { DB_VERSION, openIndexedDbRepository, UPGRADES } from "./indexedDb";
+import { DB_VERSION, openIndexedDbRepository, runUpgrades, UPGRADES } from "./indexedDb";
 import type { WebRepository } from "./types";
 
 let n = 0;
@@ -95,14 +95,40 @@ describe("IndexedDB 저장소", () => {
 
   it("AC-3 버전 1 DB를 올려도 기록이 남고, 고른 캐릭터를 다시 열어도 읽는다", async () => {
     const entry = createEntry(deps, { mood: 4 });
-    const v1 = await openDB("db-v1", 1, { upgrade: (db) => UPGRADES[0]?.(db as never) });
+    const v1 = await openDB("db-v1", 1, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 1) });
     await v1.put("entries", entry);
     v1.close();
     const repo = await openRepo("db-v1");
     expect(await repo.entries.getAll()).toEqual([entry]);
-    const profile = chooseCharacter(undefined, "hanko", deps);
+    const profile = chooseCharacter(undefined, "pote", deps);
     await repo.write({ profiles: [profile] });
     repo.close();
     expect(await (await openRepo("db-v1")).profiles.getAll()).toEqual([profile]);
+  });
+
+  it("AC-5 옛 친구 id로 저장된 프로필은 버전을 올리면 새 id로 옮겨지고, 이름 값과 고친 시각은 그대로다", async () => {
+    const legacy = { id: PROFILE_ID, createdAt: "2026-11-25T09:00:00.000Z", updatedAt: "2026-11-25T10:00:00.000Z", character: "hanko", names: { hanko: "콩이", fumi: "후" }, namePromptDone: true };
+    const before = DB_VERSION - 1;
+    const old = await openDB("db-legacy", before, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, before) });
+    await old.put("profiles", legacy);
+    old.close();
+    const repo = await openRepo("db-legacy");
+    expect(await repo.profiles.getAll()).toEqual([{ ...legacy, character: "pote", names: { pote: "콩이", fumi: "후" } }]);
+    expect(currentCharacter(await repo.profiles.getAll())).toBe("pote");
+  });
+
+  it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
+    const before = DB_VERSION - 1;
+    (await openDB("db-fail", before, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, before) })).close();
+    const error = vi.spyOn(console, "error").mockImplementation(() => {});
+    const step = vi.spyOn(UPGRADES, before as never).mockImplementation((async () => {
+      throw new Error("boom");
+    }) as never);
+    await expect(openIndexedDbRepository("db-fail")).rejects.toBeTruthy();
+    step.mockRestore();
+    error.mockRestore();
+    const reopened = await openDB("db-fail");
+    expect(reopened.version).toBe(before);
+    reopened.close();
   });
 });

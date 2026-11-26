@@ -3,7 +3,7 @@ import { BIG, Blush, DotEyes, EAR_IN, FACE, HEAD_SHIFT, HeadAt, INK, Mouth, outl
 import type { CharacterArt } from "./types";
 
 /**
- * 한코. 크게 선 귀와 이마에서 코로 내려오는 흰 줄을 가진 개 얼굴에 굵고 짧은 다리,
+ * 포테. 크게 선 귀와 이마에서 코로 내려오는 흰 줄을 가진 개 얼굴에 굵고 짧은 다리,
  * 둥근 엉덩이와 흰 엉덩이털, 작은 꼬리 뭉치. 소품은 파란 반다나다.
  */
 const C: Coat = { base: "#E7A15E", far: "#E3D4C2", leg: "#FFF8EE", dark: "#B9733A", light: "#FFF8EE" };
@@ -61,7 +61,7 @@ function Bandana() {
   );
 }
 
-export const hanko: CharacterArt = {
+export const pote: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "24 -4 66 66",

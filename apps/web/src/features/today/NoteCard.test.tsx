@@ -50,9 +50,9 @@ describe("오늘의 쪽지", () => {
   });
 
   it("AC-7 쪽지 문구는 고른 캐릭터 이름을 쓴다", async () => {
-    renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, "maki", clockAt(evening))] }), evening);
+    renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, "soba", clockAt(evening))] }), evening);
     await record("좋아");
-    expect(await screen.findByRole("button", { name: /마키의 쪽지가 왔어요/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /소바의 쪽지가 왔어요/ })).toBeTruthy();
   });
 });
 
@@ -63,9 +63,16 @@ describe("쪽지 문구", () => {
     expect(Object.keys(messages[locale].note.items).sort()).toEqual([...ids].sort());
   });
 
+  // 이름과 소리가 같은 일반어. 일본어 そば(소바)는 "곁"이라는 뜻으로 쪽지에 쓰므로 이름으로 세지 않는다
+  const COMMON_WORDS: Partial<Record<(typeof LOCALES)[number], RegExp>> = { ja: /そば(?=[にで])/g };
+
   it.each(LOCALES)("AC-7 %s 쪽지 문구에 캐릭터 이름을 박지 않는다", (locale) => {
     const names = Object.values(messages[locale].character);
-    for (const text of Object.values(messages[locale].note.items)) for (const name of names) expect(text).not.toContain(name);
+    const common = COMMON_WORDS[locale];
+    for (const raw of Object.values(messages[locale].note.items)) {
+      const text = common ? raw.replace(common, "") : raw;
+      for (const name of names) expect(text).not.toContain(name);
+    }
     for (const key of ["folded", "sign"] as const) expect(messages[locale].note[key]).toContain("{name}");
   });
 

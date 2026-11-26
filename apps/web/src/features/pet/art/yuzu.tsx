@@ -3,7 +3,7 @@ import { BIG, Blush, EAR_IN, FACE, GOLD, HEAD_SHIFT, HeadAt, INK, Mouth, outline
 import type { CharacterArt } from "./types";
 
 /**
- * 시오리. 프로토타입 귀 큰 고양이 얼굴(크게 솟은 귀, 초록 아몬드 눈)에 넷 중 가장 길고 가는 다리,
+ * 유즈. 프로토타입 귀 큰 고양이 얼굴(크게 솟은 귀, 초록 아몬드 눈)에 넷 중 가장 길고 가는 다리,
  * 뒤로 뻗은 채찍 꼬리. 소품은 꼬리 끝 리본과 방울이다. 눈은 세로 동공을 넓혀 날카로움을 덜었다.
  */
 const C: Coat = { base: "#A47B63", far: "#8E6A55", leg: "#A47B63", dark: "#6E4E3D", light: "#C9A58F" };
@@ -63,7 +63,7 @@ function Bell() {
   );
 }
 
-export const shiori: CharacterArt = {
+export const yuzu: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "22 -9 70 70",

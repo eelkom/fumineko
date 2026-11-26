@@ -38,6 +38,19 @@ describe("문구", () => {
     expect(JSON.stringify(messages)).not.toContain("\u00b7");
   });
 
+  it("AC-2 AC-3 앱 이름과 친구 이름이 언어마다 정한 표기이고, 워드마크는 세 언어 모두 FUMINEKO다", () => {
+    const expected = {
+      ko: { name: "후미냥이", character: { fumi: "후미", soba: "소바", pote: "포테", yuzu: "유즈" } },
+      ja: { name: "ふみねこ", character: { fumi: "ふみ", soba: "そば", pote: "ぽて", yuzu: "ゆず" } },
+      en: { name: "Fumineko", character: { fumi: "Fumi", soba: "Soba", pote: "Pote", yuzu: "Yuzu" } },
+    } as const;
+    for (const locale of LOCALES) {
+      expect(messages[locale].meta.name, locale).toBe(expected[locale].name);
+      expect(messages[locale].meta.wordmark, locale).toBe("FUMINEKO");
+      expect(messages[locale].character, locale).toEqual(expected[locale].character);
+    }
+  });
+
   it("AC-4 화면 문구에 품종명을 쓰지 않는다", () => {
     const breeds = /닥스|코기|먼치킨|오리엔탈|dachs|corgi|munchkin|oriental|ダックス|コーギー|マンチカン|オリエンタル/i;
     for (const locale of LOCALES) for (const key of base) expect(at(messages[locale], key), `${locale} ${key}`).not.toMatch(breeds);

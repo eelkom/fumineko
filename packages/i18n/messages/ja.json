@@ -1,7 +1,7 @@
 {
   "meta": {
-    "name": "のびのび",
-    "wordmark": "NOBINOBI",
+    "name": "ふみねこ",
+    "wordmark": "FUMINEKO",
     "description": "1日1回、気分とひとことを残すと、ねこのふみの胴がひと節ずつのびます。"
   },
   "app": {
@@ -137,9 +137,9 @@
   },
   "character": {
     "fumi": "ふみ",
-    "maki": "まき",
-    "hanko": "はんこ",
-    "shiori": "しおり"
+    "soba": "そば",
+    "pote": "ぽて",
+    "yuzu": "ゆず"
   },
   "note": {
     "label": "きょうの手紙",

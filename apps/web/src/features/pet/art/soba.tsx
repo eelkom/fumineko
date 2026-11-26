@@ -3,7 +3,7 @@ import { BIG, BLUSH, HeadAt, INK, outlined, paint, paw, Shadow, Shine, TONGUE, t
 import type { CharacterArt } from "./types";
 
 /**
- * 마키. 옆얼굴에 늘어진 귀, 앞으로 나온 주둥이를 가진 개 얼굴에 넷 중 가장 짧은 다리, 앞다리 사이로 내려온 가슴.
+ * 소바. 옆얼굴에 늘어진 귀, 앞으로 나온 주둥이를 가진 개 얼굴에 넷 중 가장 짧은 다리, 앞다리 사이로 내려온 가슴.
  * 소품은 그날 기분 색 목도리다.
  */
 const C: Coat = { base: "#C97A45", far: "#A9622F", leg: "#C97A45", dark: "#7E3F1E", light: "#E6AA78" };
@@ -52,7 +52,7 @@ function Scarf({ moodColor }: { moodColor: string }) {
   );
 }
 
-export const maki: CharacterArt = {
+export const soba: CharacterArt = {
   coat: C,
   ground: G,
   faceBox: "30 14 64 60",

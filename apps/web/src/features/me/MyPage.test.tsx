@@ -70,21 +70,21 @@ describe("AC-6 마이페이지 설정", () => {
 });
 
 describe("함께 지낼 친구", () => {
-  it("AC-2 처음에는 후미가 골라져 있고, 한코를 고르면 놀기 무대가 바뀌어도 마디와 기록은 그대로다", async () => {
+  it("AC-2 처음에는 후미가 골라져 있고, 포테를 고르면 놀기 무대가 바뀌어도 마디와 기록은 그대로다", async () => {
     const repo = createMemoryRepository({ entries: [on(2026, 11, 24)] });
     const store = renderMe(repo, TODAY);
     const group = await screen.findByRole("group", { name: "함께 지낼 친구" });
     const radios = within(group).getAllByRole("radio");
-    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미", "마키", "한코", "시오리"]);
+    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미", "소바", "포테", "유즈"]);
     expect(within(group).getByRole("radio", { name: "후미" })).toHaveProperty("checked", true);
     const before = { entries: store.getState().entries, segments: store.getState().segments };
 
     const stage = () => screen.getByRole("region", { name: "같이 놀기" }).querySelector("svg[data-character]");
     expect(stage()?.getAttribute("data-character")).toBe("fumi");
-    await userEvent.setup().click(within(group).getByRole("radio", { name: "한코" }));
-    await waitFor(() => expect(currentCharacter(store.getState().profiles)).toBe("hanko"));
-    expect(stage()?.getAttribute("data-character")).toBe("hanko");
-    expect(within(group).getByRole("radio", { name: "한코" })).toHaveProperty("checked", true);
+    await userEvent.setup().click(within(group).getByRole("radio", { name: "포테" }));
+    await waitFor(() => expect(currentCharacter(store.getState().profiles)).toBe("pote"));
+    expect(stage()?.getAttribute("data-character")).toBe("pote");
+    expect(within(group).getByRole("radio", { name: "포테" })).toHaveProperty("checked", true);
     expect({ entries: store.getState().entries, segments: store.getState().segments }).toEqual(before);
     expect(screen.getByText("바꿔도 마디와 기록은 그대로예요.")).toBeTruthy();
   });
@@ -92,11 +92,11 @@ describe("함께 지낼 친구", () => {
   it("AC-3 고른 친구가 다시 열어도 골라져 있다", async () => {
     const repo = createMemoryRepository();
     renderMe(repo, TODAY);
-    await userEvent.setup().click(await screen.findByRole("radio", { name: "시오리" }));
-    await waitFor(async () => expect((await repo.profiles.getAll())[0]?.character).toBe("shiori"));
+    await userEvent.setup().click(await screen.findByRole("radio", { name: "유즈" }));
+    await waitFor(async () => expect((await repo.profiles.getAll())[0]?.character).toBe("yuzu"));
     cleanup();
     renderMe(repo, TODAY);
-    expect(await screen.findByRole("radio", { name: "시오리" })).toHaveProperty("checked", true);
+    expect(await screen.findByRole("radio", { name: "유즈" })).toHaveProperty("checked", true);
   });
 
   it("AC-4 마이페이지 글에 품종명이 없다", async () => {
