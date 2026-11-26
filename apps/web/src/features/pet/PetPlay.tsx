@@ -1,6 +1,7 @@
 "use client";
 
 import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@nobinobi/pet-geometry";
+import type { CharacterId } from "@nobinobi/domain";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Pet, type PetLink } from "./Pet";
 import { PART, partSelector } from "./parts";
@@ -9,7 +10,8 @@ import { useReducedMotion } from "./useReducedMotion";
 
 export interface PetPlayProps {
   links: readonly PetLink[];
-  scarfColor: string;
+  character?: CharacterId | undefined;
+  moodColor: string;
   /** 지금 할 동작. null이면 제자리 걷기 */
   move: Move | null;
   /** 동작이 끝나 다시 걸을 때 */
@@ -42,7 +44,7 @@ function paintFrame(svg: SVGSVGElement, f: BendFrame | null) {
  * 동작이 오면 걷기를 멈추고 다리가 자리 잡은 뒤 동작을 하고, 끝나면 onMoveEnd를 부른다.
  * 동작 줄이기에서는 걷지 않고, 동작은 멈춘 한 장면만 보인다.
  */
-export function PetPlay({ links, scarfColor, move, onMoveEnd }: PetPlayProps) {
+export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPlayProps) {
   const reduced = useReducedMotion();
   const box = useRef<HTMLDivElement>(null);
   const fit = useRef<HTMLDivElement>(null);
@@ -133,7 +135,7 @@ export function PetPlay({ links, scarfColor, move, onMoveEnd }: PetPlayProps) {
     <div ref={box} className={cls} style={vars}>
       <div ref={fit} className={styles.fit}>
         <div className={styles.bob}>
-          <Pet links={links} scarfColor={scarfColor} bendLayer />
+          <Pet links={links} character={character} moodColor={moodColor} bendLayer />
         </div>
       </div>
     </div>

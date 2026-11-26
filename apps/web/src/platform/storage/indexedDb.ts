@@ -1,4 +1,4 @@
-import { entrySchema, segmentSchema, timerSessionSchema, type Entry, type RecordBatch, type Segment, type TimerSession } from "@nobinobi/domain";
+import { entrySchema, profileSchema, segmentSchema, timerSessionSchema, type Entry, type Profile, type RecordBatch, type Segment, type TimerSession } from "@nobinobi/domain";
 import { openDB, type DBSchema, type IDBPDatabase } from "idb";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "./mutex";
@@ -8,14 +8,16 @@ interface Schema extends DBSchema {
   entries: { key: string; value: Entry };
   segments: { key: string; value: Segment };
   timers: { key: string; value: TimerSession };
+  profiles: { key: string; value: Profile };
 }
-type StoreName = "entries" | "segments" | "timers";
+type StoreName = "entries" | "segments" | "timers" | "profiles";
 
 type Parser<T> = { parse(value: unknown): T; safeParse(value: unknown): { success: true; data: T } | { success: false } };
 const SCHEMAS: { [K in StoreName]: Parser<Schema[K]["value"]> } = {
   entries: entrySchema,
   segments: segmentSchema,
   timers: timerSessionSchema,
+  profiles: profileSchema,
 };
 const STORES = Object.keys(SCHEMAS) as StoreName[];
 
@@ -32,7 +34,10 @@ export const DB_NAME = "app-data";
  */
 export const UPGRADES: ((db: IDBPDatabase<Schema>) => void)[] = [
   (db) => {
-    for (const store of STORES) db.createObjectStore(store, { keyPath: "id" });
+    for (const store of ["entries", "segments", "timers"] as const) db.createObjectStore(store, { keyPath: "id" });
+  },
+  (db) => {
+    db.createObjectStore("profiles", { keyPath: "id" });
   },
 ];
 export const DB_VERSION = UPGRADES.length;
@@ -82,6 +87,7 @@ export async function openIndexedDbRepository(name = DB_NAME, options: { onBlock
     entries: { getAll: () => read("entries"), put: (entries) => write({ entries }) },
     segments: { getAll: () => read("segments"), put: (segments) => write({ segments }) },
     timers: { getAll: () => read("timers"), put: (timers) => write({ timers }) },
+    profiles: { getAll: () => read("profiles"), put: (profiles) => write({ profiles }) },
     write,
     subscribe(onExternalChange) {
       if (!channel) return () => {};

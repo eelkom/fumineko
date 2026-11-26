@@ -81,24 +81,6 @@
   animation: flop 0.3s ease-in-out infinite alternate;
 }
 
-/* 아쉬워요: 표정까지만. 꼬리가 내려가고 고개가 숙는다 */
-.sad .tail {
-  animation: none;
-  transform: rotate(-70deg);
-  transition: transform 0.4s;
-}
-.sad .eye {
-  animation: none;
-  transform: scaleY(0.5) translateY(1.5px);
-}
-.sad .head {
-  animation: none;
-  transform: rotate(10deg);
-}
-.sad .ear {
-  transform: rotate(12deg);
-}
-
 /* 마디가 늘면 두 걸음 */
 .strut .legA {
   animation: strut 0.7s ease-in-out 2;

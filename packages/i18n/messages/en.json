@@ -2,7 +2,7 @@
   "meta": {
     "name": "Nobinobi",
     "wordmark": "NOBINOBI",
-    "description": "Log your mood and one line a day, and your dachshund grows one segment longer."
+    "description": "Log your mood and one line a day, and Fumi the cat grows one segment longer."
   },
   "app": {
     "loading": "Loading your records",
@@ -123,12 +123,20 @@
     "streakEmpty": "No records yet. Your streak starts with today's first record.",
     "entries": "Records",
     "entriesEmpty": "Your records will appear here, newest first.",
-    "play": "Play with your dachshund",
+    "play": "Play together",
     "movesLabel": "Moves",
     "moves": {
       "surf": "Surf",
       "stretch": "Stretch",
       "roll": "Roll"
-    }
+    },
+    "character": "Your companion",
+    "characterHint": "Switching keeps your segments and entries as they are."
+  },
+  "character": {
+    "fumi": "Fumi",
+    "maki": "Maki",
+    "hanko": "Hanko",
+    "shiori": "Shiori"
   }
 }

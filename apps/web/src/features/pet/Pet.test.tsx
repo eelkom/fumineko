@@ -2,7 +2,9 @@ import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } fr
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { PART, partSelector } from "./parts";
+import { CHARACTERS } from "@nobinobi/domain";
+import { readFileSync } from "node:fs";
+import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
 import { PetPlay } from "./PetPlay";
 import { sampleLinks } from "./fixtures";
@@ -25,7 +27,7 @@ afterEach(() => {
 describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
   it("AC-7 마디 몸통·이음선·앞몸 자리가 계산 결과와 같다", () => {
     const links = sampleLinks(9);
-    const { container } = render(<Pet links={links} scarfColor="red" />);
+    const { container } = render(<Pet links={links} moodColor="red" />);
     const fill = container.querySelector("[data-layer=fill]")!;
     const rects = [...fill.querySelectorAll(partSelector(PART.link))];
     expect(rects.map((r) => [Number(r.getAttribute("x")), Number(r.getAttribute("width"))])).toEqual(
@@ -39,7 +41,7 @@ describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
   it("AC-11 마디는 한 번의 Tab으로 들어가 화살표로 옮기고 Enter로 고른다", async () => {
     const onSelect = vi.fn();
     const links = sampleLinks(4);
-    render(<Pet links={links} scarfColor="red" onSelect={onSelect} linkLabel={(i, n) => `${i + 1}/${n}`} />);
+    render(<Pet links={links} moodColor="red" onSelect={onSelect} linkLabel={(i, n) => `${i + 1}/${n}`} />);
     const user = userEvent.setup();
     await user.tab();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "4/4" }));
@@ -55,15 +57,15 @@ describe("마디가 늘 때", () => {
     [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)].at(-1)!.getAttribute("width");
 
   it("이전 길이에서 스프링으로 자라기 시작한다", () => {
-    const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
-    rerender(<Pet links={sampleLinks(4)} scarfColor="red" />);
+    const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
     expect(lastWidth(container)).toBe("0");
   });
 
   it("동작 줄이기면 바로 다 자란다", () => {
     mockReducedMotion(true);
-    const { container, rerender } = render(<Pet links={sampleLinks(3)} scarfColor="red" />);
-    rerender(<Pet links={sampleLinks(4)} scarfColor="red" />);
+    const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
     expect(lastWidth(container)).toBe(String(FRAME.linkW + FRAME.linkOverlap * 2));
   });
 });
@@ -74,11 +76,11 @@ describe("AC-8 동작 줄이기", () => {
     vi.useFakeTimers();
     const onMoveEnd = vi.fn();
     const links = sampleLinks(6);
-    const { container, rerender } = render(<PetPlay links={links} scarfColor="red" move={null} onMoveEnd={onMoveEnd} />);
+    const { container, rerender } = render(<PetPlay links={links} moodColor="red" move={null} onMoveEnd={onMoveEnd} />);
     const stage = container.firstElementChild!;
     expect(stage.className).not.toMatch(/walk/);
 
-    rerender(<PetPlay links={links} scarfColor="red" move="roll" onMoveEnd={onMoveEnd} />);
+    rerender(<PetPlay links={links} moodColor="red" move="roll" onMoveEnd={onMoveEnd} />);
     act(() => vi.advanceTimersByTime(0));
     const path = container.querySelector(partSelector(PART.bend))!.getAttribute("d") ?? "";
     expect(path.startsWith("M")).toBe(true);
@@ -93,7 +95,7 @@ describe("AC-8 동작 줄이기", () => {
     vi.useFakeTimers();
     const links = sampleLinks(5);
     for (const move of ["surf", "stretch", "roll"] as const) {
-      const { container, unmount } = render(<PetPlay links={links} scarfColor="red" move={move} />);
+      const { container, unmount } = render(<PetPlay links={links} moodColor="red" move={move} />);
       act(() => vi.advanceTimersByTime(SETTLE_MS + 1));
       expect(container.firstElementChild!.className, move).toMatch(/bend/);
       unmount();
@@ -101,7 +103,45 @@ describe("AC-8 동작 줄이기", () => {
   });
 
   it("AC-8 동작 줄이기가 아니면 걷는다", () => {
-    const { container } = render(<PetPlay links={sampleLinks(3)} scarfColor="red" move={null} />);
+    const { container } = render(<PetPlay links={sampleLinks(3)} moodColor="red" move={null} />);
     expect(container.firstElementChild!.className).toMatch(/walk/);
+  });
+});
+
+describe("후미와 친구 캐릭터", () => {
+  const mark = (c: Element, m: string) => c.querySelectorAll(`[data-mark="${m}"]`);
+
+  it("AC-1 캐릭터를 주지 않으면 후미이고 알아보는 표시 넷이 보인다", () => {
+    const { container } = render(<Pet links={sampleLinks(3)} moodColor="var(--color-mood-4)" />);
+    // 마디 허리
+    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);
+    // 이마 세 줄 무늬는 한 획에 세 줄이다
+    const stripes = mark(container, MARK.stripes);
+    expect(stripes).toHaveLength(1);
+    expect(stripes[0]!.getAttribute("d")!.match(/M/g)).toHaveLength(3);
+    expect(mark(container, MARK.collar)).toHaveLength(1);
+    expect(mark(container, MARK.envelope)).toHaveLength(1);
+    expect(mark(container, MARK.seal)[0]!.getAttribute("fill")).toBe("var(--color-mood-4)");
+  });
+
+  it.each(["maki", "hanko", "shiori"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
+    const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
+    for (const m of Object.values(MARK)) expect(mark(container, m), m).toHaveLength(0);
+    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);
+  });
+
+  it.each(CHARACTERS)("AC-2 %s도 마디 배치가 같고 발이 같은 바닥에 선다", (c) => {
+    const { container } = render(<Pet character={c} links={sampleLinks(4)} moodColor="red" />);
+    const rects = [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)];
+    expect(rects.map((r) => Number(r.getAttribute("x")))).toEqual(linkLayout(4).map(({ x }) => x - FRAME.linkOverlap));
+    const drop = container.querySelector("[data-layer=fill]")!.getAttribute("transform");
+    expect(drop).toMatch(/^translate\(0 \d+\)$/);
+  });
+
+  it("AC-5 표정은 평소와 기쁨뿐이고 슬픈 표정 규칙이 없다", () => {
+    const css = readFileSync("src/features/pet/Pet.module.css", "utf8");
+    expect(css).not.toMatch(/\.sad\b/);
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" mood="happy" />);
+    expect(container.firstElementChild!.getAttribute("class")).toMatch(/happy/);
   });
 });

@@ -10,7 +10,8 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "./formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
-import { petLinks, scarfColor } from "@/features/pet/links";
+import { latestMoodColor, petLinks } from "@/features/pet/links";
+import { useCharacter } from "@/features/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import styles from "./Today.module.css";
@@ -33,7 +34,8 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
   const links = useMemo(() => petLinks(segments, entries), [segments, entries]);
-  const scarf = useMemo(() => scarfColor(segments, entries), [segments, entries]);
+  const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
+  const character = useCharacter();
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
@@ -81,7 +83,8 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
         <div ref={scroller} className={styles.stage}>
           <Pet
             links={links}
-            scarfColor={scarf}
+            character={character}
+            moodColor={moodColor}
             mood={happy ? "happy" : null}
             selectedId={selectedId}
             onSelect={pick}

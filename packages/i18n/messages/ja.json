@@ -2,7 +2,7 @@
   "meta": {
     "name": "のびのび",
     "wordmark": "NOBINOBI",
-    "description": "1日1回、気分とひとことを残すと、ダックスフンドの胴がひと節ずつのびます。"
+    "description": "1日1回、気分とひとことを残すと、ねこのふみの胴がひと節ずつのびます。"
   },
   "app": {
     "loading": "記録を読み込んでいます",
@@ -123,12 +123,20 @@
     "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
     "entries": "記録",
     "entriesEmpty": "残した記録がここに新しい順に並びます。",
-    "play": "ダックスとあそぶ",
+    "play": "いっしょにあそぶ",
     "movesLabel": "あそびの動き",
     "moves": {
       "surf": "波のり",
       "stretch": "のび",
       "roll": "でんぐり返し"
-    }
+    },
+    "character": "いっしょに過ごす子",
+    "characterHint": "かえても、節と記録はそのままです。"
+  },
+  "character": {
+    "fumi": "ふみ",
+    "maki": "まき",
+    "hanko": "はんこ",
+    "shiori": "しおり"
   }
 }

@@ -19,3 +19,11 @@ export type Part = (typeof PART)[keyof typeof PART];
 /** querySelector용 선택자. k를 주면 그 번호의 요소만 */
 export const partSelector = (part: Part, k?: number): string =>
   k === undefined ? `[data-part="${part}"]` : `[data-part="${part}"][data-k="${k}"]`;
+
+/** 캐릭터를 알아보는 표시(data-mark). 테스트가 그림이 표시를 빠뜨리지 않았는지 이 이름으로 찾는다 */
+export const MARK = {
+  stripes: "stripes",
+  collar: "collar",
+  envelope: "envelope",
+  seal: "seal",
+} as const;

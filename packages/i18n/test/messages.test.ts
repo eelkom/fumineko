@@ -38,6 +38,11 @@ describe("문구", () => {
     expect(JSON.stringify(messages)).not.toContain("\u00b7");
   });
 
+  it("AC-4 화면 문구에 품종명을 쓰지 않는다", () => {
+    const breeds = /닥스|코기|먼치킨|오리엔탈|dachs|corgi|munchkin|oriental|ダックス|コーギー|マンチカン|オリエンタル/i;
+    for (const locale of LOCALES) for (const key of base) expect(at(messages[locale], key), `${locale} ${key}`).not.toMatch(breeds);
+  });
+
   it.each(LOCALES)("AC-4 %s는 연속 기록이 0일이면 숫자 대신 다시 시작 문구를 둔다", (locale) => {
     for (const key of ["today.streak", "me.days"]) expect(at(messages[locale], key), key).toMatch(/=0 \{[^}#]+\}/);
   });

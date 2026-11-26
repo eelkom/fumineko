@@ -1,6 +1,6 @@
 import { createEntry, createGiftSegments, createSegment, type DomainDeps, type Entry } from "@nobinobi/domain";
 import { describe, expect, it } from "vitest";
-import { petLinks, scarfColor } from "./links";
+import { petLinks, latestMoodColor } from "./links";
 
 let n = 0;
 const at = (d: Date): DomainDeps => ({ now: () => d, random: () => 0.9, uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
@@ -28,7 +28,7 @@ describe("캐릭터 무대 값", () => {
   });
 
   it("목도리는 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 색이다", () => {
-    expect(scarfColor(segments, entries)).toBe("var(--color-mood-5)");
-    expect(scarfColor(gifts, [])).toBe("var(--color-gift)");
+    expect(latestMoodColor(segments, entries)).toBe("var(--color-mood-5)");
+    expect(latestMoodColor(gifts, [])).toBe("var(--color-gift)");
   });
 });

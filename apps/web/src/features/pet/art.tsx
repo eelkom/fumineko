@@ -1,90 +1,11 @@
 import type { PatternId, Rarity } from "@nobinobi/domain";
 import { FRAME } from "@nobinobi/pet-geometry";
 import { linkColor } from "@/shared/colors";
-import styles from "./Pet.module.css";
+import { GOLD, INK } from "./art/common";
 
-/**
- * 닥스훈트 그림. 납작한 2D, 짧은 다리와 큰 머리. 같은 모양을 두 번 그린다:
- * 먼저 굵은 잉크 선(외곽선 층), 그 위에 색(채움 층). 그래서 부위 사이 이음매 없이 실루엣 하나에 외곽선 하나가 생긴다.
- * 좌표는 프로토타입 그대로다. 다른 캐릭터는 마이페이지 작업에서 더한다.
- */
-export const INK = "#3A1D0E";
-export const COAT = { base: "#C97A45", far: "#A9622F", leg: "#C97A45", dark: "#7E3F1E", light: "#E6AA78" } as const;
-const BLUSH = "#F49E9E";
-const TONGUE = "#E9716E";
+/** 마디 무늬. 캐릭터 몸은 `art/`에 캐릭터마다 있고, 마디 무늬는 넷이 함께 쓴다. */
 const GIFT_BOW = "#F2918C";
-const RARE_EDGE = "#F5C842";
-
-/** 외곽선 층이면 잉크로 굵게, 채움 층이면 색만 */
-type Paint = { fill: string; stroke?: string; strokeWidth?: number; strokeLinejoin?: "round" };
-export const paint = (ol: boolean, fill: string): Paint =>
-  ol ? { fill: INK, stroke: INK, strokeWidth: 4.6, strokeLinejoin: "round" } : { fill };
-
 const { bodyY: Y, bodyH: H } = FRAME;
-
-export function Rear({ ol }: { ol: boolean }) {
-  return (
-    <g className={styles.rear}>
-      {!ol && <ellipse cx="38" cy="109.5" rx="19" ry="2.6" fill="#2B3D2E" opacity=".18" />}
-      <path className={styles.tail} {...paint(ol, COAT.base)} d="M21 64 C12 60 8 50 10 40 C11 35.5 16 36.5 15.5 41 C14.5 49 18 56 25 60 Z" />
-      <path className={`${styles.leg} ${styles.legB}`} {...paint(ol, COAT.far)} d="M40 78 L40 101 Q40 107 46 107 L51 107 Q55 107 53 103 L50 101 L50 78 Z" />
-      <path {...paint(ol, COAT.base)} d="M61 58 L34 58 C22 58 16 64 16 71 C16 79 22 84 34 84 L61 84 Z" />
-      <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, COAT.leg)} d="M24 83 L24 102 Q24 108 30 108 L36 108 Q40.5 108 38.5 104 L35 102 L35 83 Z" />
-    </g>
-  );
-}
-
-function Head({ ol }: { ol: boolean }) {
-  return (
-    <g className={styles.head}>
-      <circle {...paint(ol, COAT.base)} cx="56" cy="39" r="22" />
-      <ellipse {...paint(ol, COAT.base)} cx="76" cy="48" rx="12.5" ry="9" />
-      {!ol && (
-        <>
-          <ellipse fill={COAT.light} cx="78" cy="51" rx="9" ry="5" />
-          <ellipse fill={BLUSH} opacity=".6" cx="67" cy="49.5" rx="4" ry="2.4" />
-          <path className={styles.tongue} fill={TONGUE} stroke={INK} strokeWidth="1.2" d="M79.5 53.4 Q79.8 58.6 82.3 58.4 Q84.8 58.2 84.6 53 Z" />
-          <path d="M86.3 48.6 C86.3 51 85.2 52.6 83 53.2 C80.5 53.9 78 53.4 76.4 51.6 Q75.8 50.9 75.7 50" stroke={INK} strokeWidth="1.6" fill="none" strokeLinecap="round" strokeLinejoin="round" />
-          <ellipse fill={INK} cx="86.5" cy="45.5" rx="3.8" ry="3" />
-          <g className={styles.eye}>
-            <circle fill={INK} cx="66" cy="38" r="3.5" />
-            <circle fill="#fff" cx="67.3" cy="36.6" r="1.15" />
-          </g>
-        </>
-      )}
-      <g className={styles.ear}>
-        <path
-          {...(ol ? paint(true, INK) : { fill: COAT.dark, stroke: INK, strokeWidth: 2.3, strokeLinejoin: "round" as const })}
-          d="M46 23 C38 25 34.5 37 35.5 51 C36.5 63 42 70 48.5 68 C54.5 66 55.5 55 54.5 44 C54 35 52 27 46 23 Z"
-        />
-      </g>
-    </g>
-  );
-}
-
-export function Front({ ol }: { ol: boolean }) {
-  return (
-    <g className={styles.front}>
-      {!ol && <ellipse cx="26" cy="109.5" rx="19" ry="2.6" fill="#2B3D2E" opacity=".18" />}
-      <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, COAT.far)} d="M10 79 L10 101 Q10 107 16 107 L21 107 Q25 107 23 103 L20 101 L20 79 Z" />
-      <path {...paint(ol, COAT.base)} d="M-1 58 L22 58 C34 58 42 64 44 72 C46 80 40 86 30 86 L-1 84 Z" />
-      <path className={`${styles.leg} ${styles.legB}`} {...paint(ol, COAT.leg)} d="M26 84 L26 102 Q26 108 32 108 L38 108 Q42.5 108 40.5 104 L37 102 L37 84 Z" />
-      <path {...paint(ol, COAT.base)} d="M14 64 C18 54 28 47 40 46 C48 45.5 54 48 57 52 C52 62 44 70 34 72 C26 73.5 18 70 14 64 Z" />
-      {!ol && <path fill={COAT.light} d="M24 60 C34 58 42 63 44 71 C45.5 78 41 84.5 33 85.5 C35 77 32 67 24 60 Z" />}
-      <Head ol={ol} />
-    </g>
-  );
-}
-
-/** 목도리. 색은 가장 최근 기록의 기분 색이다 */
-export function Scarf({ color }: { color: string }) {
-  return (
-    <g stroke={INK} strokeWidth="2" strokeLinejoin="round" fill={color}>
-      <path d="M33 52 C39 58 48 61 56 58.5 L57.5 64.5 C48 67.5 38.5 64.5 30.5 58 Z" />
-      <path d="M39 61 L35 73 L43.5 69.5 Z" />
-    </g>
-  );
-}
 
 function starPath(cx: number, cy: number, r: number) {
   let d = "";
@@ -163,7 +84,7 @@ export function Motif({ patternId, ink }: { patternId: PatternId; ink: string })
     case "gold":
       return (
         <>
-          <rect x="3" y={Y + 3} width="34" height="20" rx="6" fill={RARE_EDGE} />
+          <rect x="3" y={Y + 3} width="34" height="20" rx="6" fill={GOLD} />
           <path fill="#FFF3C4" d={starPath(20, cy, 6)} />
         </>
       );
@@ -176,7 +97,7 @@ export function Motif({ patternId, ink }: { patternId: PatternId; ink: string })
  */
 export function LinkPattern(props: { patternId: PatternId; rarity: Rarity; ground: string | null; continuesGift: boolean }) {
   const { patternId, rarity, ground, continuesGift } = props;
-  const edge = rarity === "rare" && <rect x="2" y={Y + 2} width="36" height="22" rx="7" fill="none" stroke={RARE_EDGE} strokeWidth="2" />;
+  const edge = rarity === "rare" && <rect x="2" y={Y + 2} width="36" height="22" rx="7" fill="none" stroke={GOLD} strokeWidth="2" />;
   if (continuesGift) return edge || null;
   const gift = ground === null;
   return (
