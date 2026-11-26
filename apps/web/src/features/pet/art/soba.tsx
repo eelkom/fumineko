@@ -42,6 +42,15 @@ function Head({ ol }: { ol: boolean }) {
 function Scarf({ moodColor }: { moodColor: string }) {
   return (
     <g transform={AT}>
+      <ScarfShape moodColor={moodColor} />
+    </g>
+  );
+}
+
+/** 목도리 모양. 머리와 같은 좌표다 */
+function ScarfShape({ moodColor }: { moodColor: string }) {
+  return (
+    <g>
       <g transform="translate(46 60) scale(1.3) translate(-46 -60)">
         <g stroke={INK} strokeWidth="2" strokeLinejoin="round" fill={moodColor}>
           <path d="M33 52 C39 58 48 61 56 58.5 L57.5 64.5 C48 67.5 38.5 64.5 30.5 58 Z" />
@@ -58,6 +67,15 @@ export const soba: CharacterArt = {
   ground: G,
   faceBox: "30 14 64 60",
   headCenter: [61.25, 39],
+  // 앞몸에서는 목이 머리 왼쪽 뒤에 있어, 머리만 얹을 때는 띠를 턱 아래 목에 두르고 매듭 끝을 두 앞발 사이로 늘어뜨린다
+  Neckwear: {
+    behindHead: false,
+    draw: (moodColor) => (
+      <g transform="translate(62 59) rotate(-12) translate(-44.6 -58)">
+        <ScarfShape moodColor={moodColor} />
+      </g>
+    ),
+  },
   Face: () => (
     <>
       <Head ol />

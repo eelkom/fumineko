@@ -1,4 +1,4 @@
-import { createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -112,6 +112,20 @@ describe("AC-5 고른 날 보기", () => {
     expect(within(root).getByRole("button", { name: "11월 26일 목요일, 그럭저럭" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(root).queryByRole("button", { name: /11월 1일/ })).toBeNull();
     expect(within(root).queryByRole("button", { name: /11월 27일/ })).toBeNull();
+  });
+
+  it.each([
+    ["soba", "11월의 소바"],
+    ["pote", "11월의 포테"],
+    ["yuzu", "11월의 유즈"],
+  ] as const)("AC-3 친구 %s는 후미의 목줄과 봉투 대신 제 목 장식만 두른다", async (character, title) => {
+    const profile = chooseCharacter(undefined, character, clockAt(TODAY));
+    renderReport(createMemoryRepository({ ...seed(), profiles: [profile] }));
+    const root = await screen.findByRole("article", { name: title });
+    const peek = [...blocks(root).parentElement!.querySelectorAll('svg[viewBox="171.5 0 92 72"]')];
+    // 후미의 목줄(빨강)과 봉투 봉인은 없다
+    expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"], rect')])).toHaveLength(0);
+    expect(peek[1]!.querySelectorAll("circle")).toHaveLength(0);
   });
 
   it("쪽지를 껐으면 고른 날에 쪽지 대신 그날 기분이 보인다", async () => {

@@ -46,7 +46,7 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
 
   return (
     <div className={styles.wall} style={style} data-tail={todayCol >= TAIL_FLIP_FROM ? "left" : "right"}>
-      <PeekBack character={character} />
+      <PeekBack character={character} seal={seal} />
       <div className={styles.cap} aria-hidden="true">
         {weekdays.map((w, i) => (
           <span key={i} className={i === todayCol ? styles.capToday : undefined}>
@@ -75,7 +75,7 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
           <li key={`trail-${i}`} className={styles.flower} aria-hidden="true" />
         ))}
       </ol>
-      <PeekFront seal={seal} />
+      <PeekFront seal={seal} letter={character === "fumi"} />
       {LEGS}
     </div>
   );
@@ -90,25 +90,32 @@ const COLLAR = "M202 41 C204 51 211 55 218 55 C225 55 232 51 234 41";
 const TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
 const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x + 13} 330.7 V309.7 Z`;
 
-/** 갓돌 뒤: 목, 목줄, 머리. 오늘 요일 열 위로 내민다 */
-function PeekBack({ character }: { character: CharacterId }) {
-  const { Face, headCenter } = CHARACTER_ART[character];
+/** 갓돌 뒤: 목, 목 장식, 머리. 오늘 요일 열 위로 내민다. 후미는 목줄을, 친구는 저마다의 목 장식을 두른다 */
+function PeekBack({ character, seal }: { character: CharacterId; seal: string | null }) {
+  const { Face, headCenter, Neckwear } = CHARACTER_ART[character];
   // 머리 원의 가운데를 시안의 머리 자리(목 가운데 x 217.5, y 33.98)에 둔다
   const [cx, cy] = headCenter;
+  const neckwear = Neckwear?.draw(seal ?? "var(--color-rest)");
   return (
     <svg className={styles.peekBack} viewBox="171.5 0 92 72" aria-hidden="true">
       <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-      <path d={COLLAR} fill="none" stroke="var(--color-brown)" strokeWidth="5" />
-      <path d={COLLAR} fill="none" stroke="var(--color-collar)" strokeWidth="3" />
+      {character === "fumi" && (
+        <>
+          <path d={COLLAR} fill="none" stroke="var(--color-brown)" strokeWidth="5" />
+          <path d={COLLAR} fill="none" stroke="var(--color-collar)" strokeWidth="3" />
+        </>
+      )}
       <g transform={`translate(217.5 33.98) scale(0.84) translate(${-cx} ${-cy})`}>
+        {Neckwear?.behindHead && neckwear}
         <Face />
+        {Neckwear && !Neckwear.behindHead && neckwear}
       </g>
     </svg>
   );
 }
 
-/** 갓돌 위: 두 앞발과 목줄 고리, 봉투(오늘 기록 전이면 빈 봉인) */
-function PeekFront({ seal }: { seal: string | null }) {
+/** 갓돌 위: 두 앞발. 후미는 목줄 고리와 봉투(오늘 기록 전이면 빈 봉인)도 단다 */
+function PeekFront({ seal, letter }: { seal: string | null; letter: boolean }) {
   return (
     <svg className={styles.peekFront} viewBox="171.5 0 92 72" aria-hidden="true">
       {[195.5, 225.5].map((x) => (
@@ -117,13 +124,22 @@ function PeekFront({ seal }: { seal: string | null }) {
           <path d={`M${x + 4.6} 70.3 v-2.6 M${x + 9.4} 70.3 v-2.6`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
         </g>
       ))}
+      {letter && <Letter seal={seal} />}
+    </svg>
+  );
+}
+
+/** 후미 목줄의 금색 고리와 거기 달린 봉투 */
+function Letter({ seal }: { seal: string | null }) {
+  return (
+    <>
       <circle cx="218" cy="55.6" r="1.2" fill="none" stroke="#F5C842" strokeWidth="1" />
       <g transform="translate(218.5 60.9) rotate(-4)">
         <rect x="-5.6" y="-4.2" width="11.2" height="8" rx="1" fill="#fff" stroke="var(--color-brown)" strokeWidth="1.1" />
         <path d="M-5 -3.6 L0 -.4 L5 -3.6" fill="none" stroke="var(--color-brown)" strokeWidth=".9" strokeLinejoin="round" />
         <circle cx="0" cy="-.6" r="1.5" fill={seal ?? "var(--color-rest)"} stroke="var(--color-brown)" strokeWidth=".6" />
       </g>
-    </svg>
+    </>
   );
 }
 

@@ -52,6 +52,15 @@ function Head({ ol }: { ol: boolean }) {
 function Bandana() {
   return (
     <g transform={AT}>
+      <BandanaShape />
+    </g>
+  );
+}
+
+/** 반다나 모양. 머리와 같은 좌표다 */
+function BandanaShape() {
+  return (
+    <g>
       <path fill={BANDANA} stroke={INK} strokeWidth="2" strokeLinejoin="round" d="M36.5 47 Q54 63 71.5 47 L69 55.5 Q61.5 66 54 72.5 Q46.5 66 39 55.5 Z" />
       <g fill="#fff">
         {DOTS.map(([cx, cy, r]) => (
@@ -67,6 +76,7 @@ export const pote: CharacterArt = {
   ground: G,
   faceBox: "24 -4 66 66",
   headCenter: [54, 38],
+  Neckwear: { behindHead: true, draw: () => <BandanaShape /> },
   Face: () => (
     <>
       <Head ol />
