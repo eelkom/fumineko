@@ -12,10 +12,10 @@
   font-size: var(--font-size-question);
   font-weight: 700;
 }
+/* 길: 출발점에서 지금 자리(후미 머리)까지 갈색 점선(2 그리고 5 간격)이 사물 아래로 이어진다 */
 .line {
   display: flex;
   align-items: flex-end;
-  gap: var(--space-3);
   min-height: calc(var(--space-12) * 2);
   margin: 0;
   padding: 0 var(--space-3) var(--space-3);
@@ -23,17 +23,20 @@
   background: linear-gradient(var(--color-bg) 0 calc(100% - var(--space-2)), var(--color-canvas-d) calc(100% - var(--space-2)));
 }
 /* 사물이 많아지면(버스, 고래까지) 그림이 줄어들어 지금 자리의 머리가 밀려나지 않는다 */
-.line > li {
-  flex: 0 1 40px;
+.thing {
+  flex: 0 1 auto;
   min-width: var(--space-6);
+  padding: 0 var(--space-3) var(--space-2) 0;
+  background: linear-gradient(to right, var(--color-brown) 2px, transparent 2px) left bottom / 7px 1.5px repeat-x;
 }
 .thing svg {
   display: block;
-  width: 100%;
-  height: auto;
+  height: 28px;
+  width: auto;
+  max-width: 100%;
   fill: var(--color-cream);
   stroke: var(--color-brown);
-  stroke-width: 2;
+  stroke-width: 1.4;
   stroke-linejoin: round;
   stroke-linecap: round;
 }
