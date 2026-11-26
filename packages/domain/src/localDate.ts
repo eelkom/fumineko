@@ -17,6 +17,17 @@ function parts(d: LocalDate): [number, number, number] {
   return [Number(match[1]), Number(match[2]), Number(match[3])];
 }
 
+/** 있는 날짜의 `YYYY-MM-DD`인지 본다. 저장 스키마(localDateSchema)도 이것을 부르고, zod를 쓰지 않아 화면 첫 진입 번들을 가볍게 둔다 */
+export function isLocalDate(value: string): value is LocalDate {
+  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  if (!match) return false;
+  const [y, m, d] = [Number(match[1]), Number(match[2]), Number(match[3])];
+  // Date.UTC는 0~99년을 1900년대로 옮기므로 해를 따로 넣는다
+  const last = new Date(0);
+  last.setUTCFullYear(y, m, 0);
+  return m >= 1 && m <= 12 && d >= 1 && d <= last.getUTCDate();
+}
+
 function fromUtc(ms: number): LocalDate {
   const d = new Date(ms);
   return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;

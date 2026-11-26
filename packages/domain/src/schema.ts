@@ -1,7 +1,9 @@
 import * as z from "zod/mini";
 import { CHARACTERS, EPIC_PATTERNS, PET_NAME_MAX, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, MOODS, NOTE_MAX } from "./constants";
+import { isLocalDate } from "./localDate";
 
-export const localDateSchema = z.iso.date();
+/** 날짜 판정은 localDate.ts 하나에 두고 스키마는 그것을 부른다(화면 첫 진입에는 zod 없이 isLocalDate만 쓴다) */
+export const localDateSchema = z.string().check(z.refine(isLocalDate));
 const timestamp = z.iso.datetime();
 
 /** 모든 저장 레코드의 공통 필드. 동기화는 id로 맞추고 updatedAt이 늦은 쪽을 남긴다. */
@@ -30,7 +32,7 @@ export const patternIdSchema = z.enum([
   ...EPIC_PATTERNS,
 ]);
 export type PatternId = z.infer<typeof patternIdSchema>;
-/** 새 마디는 늘 common이다. rare와 epic은 확률 무늬를 쓰던 때 받은 마디에만 남는다. */
+/** 새 마디는 늘 common이다. rare와 epic은 이미 그 값을 지닌 마디와 백업을 읽으려고 남긴다. */
 export const raritySchema = z.enum(["common", "rare", "epic"]);
 export type Rarity = z.infer<typeof raritySchema>;
 
