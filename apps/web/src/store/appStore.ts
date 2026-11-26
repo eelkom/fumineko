@@ -9,6 +9,7 @@ import {
   createGiftSegments,
   createSegment,
   editEntry,
+  keepNote as withNoteKept,
   isActive,
   mergeRecords,
   toLocalDate,
@@ -49,9 +50,11 @@ export interface AppState {
   dispose(): void;
   /** 저장소에서 다시 읽는다. 다른 탭이 쓴 뒤에 부른다 */
   reload(): Promise<void>;
-  addEntry(input: { mood: Mood; note?: string }): Promise<AddEntryResult>;
+  addEntry(input: { mood: Mood; note?: string; yearLetter?: boolean }): Promise<AddEntryResult>;
   /** 판정으로 안 되는 경우는 결과로 돌려주고, 예외는 저장 실패에만 쓴다(addEntry와 같은 모양) */
-  editEntry(id: string, input: { mood: Mood; note?: string }): Promise<EditEntryResult>;
+  editEntry(id: string, input: { mood: Mood; note?: string; yearLetter?: boolean }): Promise<EditEntryResult>;
+  /** 그날 받은 쪽지를 간직하거나 푼다. 다른 탭이 지운 기록이면 not_found */
+  keepNote(id: string, kept: boolean): Promise<EditEntryResult>;
   /** 함께 지낼 캐릭터를 바꾼다. 프로필 레코드만 쓰고 마디와 기록은 그대로다 */
   chooseCharacter(character: CharacterId): Promise<void>;
   /** 오늘의 쪽지를 켜거나 끈다 */
@@ -115,6 +118,22 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, profile]) }));
       });
 
+    // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다
+    const writeEntry = (id: string, next: (current: Entry) => Entry) =>
+      repo.exclusive(async (): Promise<EditEntryResult> => {
+        const entries = await repo.entries.getAll();
+        const current = entries.find((e) => e.id === id && isActive(e));
+        if (!current) {
+          set((s) => ({ entries: mergeRecords(s.entries, entries) }));
+          return { ok: false, reason: "not_found" };
+        }
+        const updated = next(current);
+        await repo.write({ entries: [updated] });
+        // 방금 쓴 레코드는 고친 시각이 같더라도 이것으로 바꿔 끼운다
+        set((s) => ({ entries: mergeRecords(s.entries, entries).map((e) => (e.id === id ? updated : e)) }));
+        return { ok: true, entry: updated };
+      });
+
     return {
       status: "loading",
       today: "",
@@ -166,14 +185,13 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         });
       },
 
-      async editEntry(id, input) {
+      editEntry(id, input) {
         // 다른 탭이 지운 기록은 고치지 않는다
-        const current = get().entries.find((e) => e.id === id && isActive(e));
-        if (!current) return { ok: false, reason: "not_found" };
-        const next = editEntry(current, input, deps.now());
-        await repo.write({ entries: [next] });
-        set((s) => ({ entries: s.entries.map((e) => (e.id === id ? next : e)) }));
-        return { ok: true, entry: next };
+        return writeEntry(id, (current) => editEntry(current, input, deps.now()));
+      },
+
+      keepNote(id, kept) {
+        return writeEntry(id, (current) => withNoteKept(current, kept, deps.now()));
       },
 
       chooseCharacter(character) {

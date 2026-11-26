@@ -1,4 +1,4 @@
-import { GIFT_PATTERN, GIFT_SEGMENTS, NOTE_MAX, type Mood } from "./constants";
+import { GIFT_PATTERN, GIFT_SEGMENTS, HARD_MOOD, NOTE_MAX, type Mood } from "./constants";
 import type { DomainDeps } from "./deps";
 import { toLocalDate, type LocalDate } from "./localDate";
 import { newMeta, touch } from "./records";
@@ -14,7 +14,10 @@ const atOnce = (deps: DomainDeps) => {
 /** 한 줄은 앞뒤 공백을 지우고 최대 길이로 자른다. 비면 남기지 않는다 */
 const cleanNote = (note: string | undefined) => (note ?? "").trim().slice(0, NOTE_MAX);
 
-export function createEntry(deps: DomainDeps, input: { mood: Mood; note?: string }): Entry {
+/** 힘들어 날에만 1년 뒤 받기를 남긴다. 고를 값이 없으면 지금 값을 이어 간다 */
+const yearLetterFor = (mood: Mood, wanted: boolean | undefined) => (wanted && mood === HARD_MOOD ? { yearLetter: true as const } : {});
+
+export function createEntry(deps: DomainDeps, input: { mood: Mood; note?: string; yearLetter?: boolean }): Entry {
   const note = cleanNote(input.note);
   const { meta, localDate } = atOnce(deps);
   return {
@@ -22,14 +25,24 @@ export function createEntry(deps: DomainDeps, input: { mood: Mood; note?: string
     localDate,
     mood: input.mood,
     ...(note ? { note } : {}),
+    ...yearLetterFor(input.mood, input.yearLetter),
   };
 }
 
-/** 기록을 고친다. 날짜와 마디는 그대로이고, 한 줄을 지우면 note가 빠진다 */
-export function editEntry(entry: Entry, input: { mood: Mood; note?: string }, now: Date): Entry {
-  const { note: _old, ...rest } = entry;
+/**
+ * 기록을 고친다. 날짜와 마디는 그대로이고, 한 줄을 지우면 note가 빠진다.
+ * 1년 뒤 받기는 힘들어로 남을 때만 남고(값을 주지 않으면 지금 값을 이어 간다), 다른 기분으로 고치면 빠진다.
+ */
+export function editEntry(entry: Entry, input: { mood: Mood; note?: string; yearLetter?: boolean }, now: Date): Entry {
+  const { note: _old, yearLetter: wasYearLetter, ...rest } = entry;
   const note = cleanNote(input.note);
-  return touch(rest as Entry, { mood: input.mood, ...(note ? { note } : {}) }, now);
+  return touch(rest as Entry, { mood: input.mood, ...(note ? { note } : {}), ...yearLetterFor(input.mood, input.yearLetter ?? wasYearLetter) }, now);
+}
+
+/** 그날 받은 쪽지를 간직하거나 푼다. 푼 기록에는 필드를 남기지 않는다 */
+export function keepNote(entry: Entry, kept: boolean, now: Date): Entry {
+  const { noteKept: _old, ...rest } = entry;
+  return touch(rest as Entry, kept ? { noteKept: true } : {}, now);
 }
 
 export function createSegment(

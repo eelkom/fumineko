@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, segmentSchema, startTimer, timerSessionSchema } from "../src";
+import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, keepNote, segmentSchema, startTimer, timerSessionSchema } from "../src";
 import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
@@ -53,5 +53,35 @@ describe("AC-2 레코드 만들기", () => {
     const edited = editEntry(e, { mood: 4, note: "  개었다  " }, later);
     expect(entrySchema.parse(edited)).toMatchObject({ id: e.id, localDate: "2026-11-24", mood: 4, note: "개었다", createdAt: e.createdAt, updatedAt: later.toISOString() });
     expect(editEntry(e, { mood: 4, note: " " }, later)).not.toHaveProperty("note");
+  });
+});
+
+describe("간직한 쪽지와 1년 뒤 받기", () => {
+  it("AC-5 1년 뒤 받기는 힘들어 날 켰을 때만 남고, 다른 기분에는 남지 않는다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 26, 21, 0));
+    expect(entrySchema.parse(createEntry(deps, { mood: 1, yearLetter: true }))).toMatchObject({ mood: 1, yearLetter: true });
+    expect(createEntry(deps, { mood: 1, yearLetter: false })).not.toHaveProperty("yearLetter");
+    expect(createEntry(deps, { mood: 3, yearLetter: true })).not.toHaveProperty("yearLetter");
+  });
+
+  it("AC-5 고치기로 다른 기분이 되면 1년 뒤 받기가 빠지고, 힘들어로 고치면 켜고 끌 수 있다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 26, 21, 0));
+    const hard = createEntry(deps, { mood: 1, yearLetter: true });
+    expect(editEntry(hard, { mood: 4 }, deps.now())).not.toHaveProperty("yearLetter");
+    expect(editEntry(hard, { mood: 1, note: "비" }, deps.now())).toMatchObject({ yearLetter: true });
+    expect(editEntry(hard, { mood: 1, yearLetter: false }, deps.now())).not.toHaveProperty("yearLetter");
+    const ok = createEntry(deps, { mood: 3 });
+    expect(editEntry(ok, { mood: 1, yearLetter: true }, deps.now())).toMatchObject({ mood: 1, yearLetter: true });
+  });
+
+  it("AC-7 쪽지를 간직하고 다시 풀 수 있고, 고친 시각이 바뀌며 고치기를 해도 남는다", () => {
+    const { deps, setNow } = fixedDeps(new Date(2026, 10, 26, 21, 0));
+    const e = createEntry(deps, { mood: 4, note: "산책" });
+    setNow(new Date(2026, 10, 26, 21, 5));
+    const kept = keepNote(e, true, deps.now());
+    expect(entrySchema.parse(kept)).toMatchObject({ noteKept: true, note: "산책" });
+    expect(kept.updatedAt > e.updatedAt).toBe(true);
+    expect(editEntry(kept, { mood: 5 }, deps.now())).toMatchObject({ noteKept: true, mood: 5 });
+    expect(keepNote(kept, false, deps.now())).not.toHaveProperty("noteKept");
   });
 });

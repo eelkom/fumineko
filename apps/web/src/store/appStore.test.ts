@@ -59,6 +59,21 @@ describe("앱 스토어", () => {
     expect(store.getState().segments).toHaveLength(3);
   });
 
+  it("AC-7 쪽지를 간직하면 저장소에 남고 풀면 빠진다. AC-5 힘들어 날 1년 뒤 받기를 켜면 기록에 남는다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const added = await store.getState().addEntry({ mood: 1, yearLetter: true });
+    if (!added.ok) throw new Error("not added");
+    expect((await repo.entries.getAll())[0]).toMatchObject({ yearLetter: true });
+    await store.getState().keepNote(added.entry.id, true);
+    expect(store.getState().entries[0]).toMatchObject({ noteKept: true });
+    expect((await repo.entries.getAll())[0]).toMatchObject({ noteKept: true, yearLetter: true });
+    await store.getState().keepNote(added.entry.id, false);
+    expect((await repo.entries.getAll())[0]).not.toHaveProperty("noteKept");
+    expect(await store.getState().keepNote("00000000-0000-4000-8000-00000000ffff", true)).toEqual({ ok: false, reason: "not_found" });
+  });
+
   it("저장에 실패하면 화면 상태를 바꾸지 않고 오류를 알린다", async () => {
     const repo = createMemoryRepository();
     const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
