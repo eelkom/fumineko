@@ -103,6 +103,28 @@ importers:
         specifier: ^5.1.1
         version: 5.1.1(@types/node@24.19.2)(jsdom@31.0.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2))
 
+  packages/analytics:
+    dependencies:
+      '@nobinobi/domain':
+        specifier: workspace:*
+        version: link:../domain
+    devDependencies:
+      '@nobinobi/config':
+        specifier: workspace:*
+        version: link:../config
+      eslint:
+        specifier: ^9
+        version: 9.39.5
+      fast-check:
+        specifier: ^4.11.0
+        version: 4.11.0
+      typescript:
+        specifier: ^7.0.2
+        version: 7.0.2
+      vitest:
+        specifier: ^5.1.1
+        version: 5.1.1(@types/node@24.19.2)(jsdom@31.0.1)(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2))
+
   packages/config:
     dependencies:
       '@typescript-eslint/eslint-plugin':

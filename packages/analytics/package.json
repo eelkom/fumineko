@@ -1,0 +1,24 @@
+{
+  "name": "@nobinobi/analytics",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@nobinobi/domain": "workspace:*"
+  },
+  "devDependencies": {
+    "@nobinobi/config": "workspace:*",
+    "eslint": "^9",
+    "fast-check": "^4.11.0",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}
