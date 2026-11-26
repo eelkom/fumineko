@@ -105,13 +105,14 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
 | GitHub Actions CI | `ci.yml`(PR·main 푸시): 생성 파일 검사, `turbo run lint typecheck test`(PR은 `--affected`, main 푸시는 전체이고 바뀌지 않은 패키지는 turbo 캐시가 건너뛴다), 웹이 영향받으면(main 푸시는 늘) 빌드 뒤 번들 크기 검사, 저장소 스크립트 테스트와 규칙 파일 짝 검사. main 푸시가 실패하면 `main-red` 라벨 이슈를 열거나 댓글을 달고, 다시 초록이 되면 닫는다. `pr.yml`(PR, 본문을 고쳐도 다시 돈다): 모든 커밋 메시지와 "수용 기준" 표의 "독립 리뷰" 칸(문서만 바뀐 PR은 건너뜀). 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 있음 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
+| 웹 E2E CI | `ci.yml`의 `e2e` job: `verify`가 웹이 영향받았다고 판정한 PR과 main 푸시에서 프로덕션 빌드를 띄워 Playwright·axe를 돌린다(Desktop Chrome, Pixel 7). CI에서만 실패한 테스트를 한 번 다시 돌린다. 비필수라 실패해도(브라우저 설치 실패 포함) job은 초록이고, 실패와 재시도로 통과한 흔들림을 다른 제목의 경고로 남기며 실패한 시도의 `test-results/`를 `e2e-trace` 아티팩트로 14일 둔다. main 실패 알림은 이 job을 보지 않는다. 필수로 올리는 조건: 웹 화면이 시안 배치에 맞춰졌고, 그 뒤 4주 동안 테스트나 환경 탓의 실패와 흔들림 경고가 없을 때(실제 결함을 잡은 실패는 세지 않는다) | 있음(비필수) |
 | 웹 번들 크기 검사 | `pnpm --filter @fumineko/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR과 main 푸시에서 돌린다 | 있음 |
 | 의존 방향 검사 | 위 "의존 방향"의 ESLint 경계 규칙과 패키지 tsconfig. CI의 `turbo run lint typecheck`가 돌린다 | 있음 |
 | 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code`와 새 파일이 없는지 | 있음 |
 | 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
 | EAS Update | runtimeVersion은 `appVersion` 정책(Expo 권장, fingerprint 정책은 실험 단계). 채널은 `preview`·`production` | 모바일 첫 빌드 |
 | EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
-| E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
+| 모바일 E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
 | 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
 | 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹 있음, 모바일은 앱 생성 |
