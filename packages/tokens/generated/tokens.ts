@@ -4,12 +4,10 @@
 
 export const ColorBg = "#ffffff";
 export const ColorSurround = "#efeeea"; // 넓은 화면에서 한 단 화면 바깥
-export const ColorFill = "#f5f5f5";
-export const ColorFill2 = "#e9e9e9";
 export const ColorLine = "#e6e6e6"; // 헤어라인
 export const ColorInk = "#111111";
 export const ColorInk2 = "#555555";
-export const ColorInk3 = "#6e6e6e"; // 흰 바탕 5.1:1, fill 위 4.7:1. 시안의 #767676은 fill 위에서 4.5:1에 못 미친다
+export const ColorInk3 = "#6e6e6e"; // 흰 바탕 5.1:1, 크림 위 4.7:1
 export const ColorPrimary = "#111111";
 export const ColorPrimaryInk = "#ffffff";
 export const ColorMood1 = "#a9a5c2"; // 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다
@@ -17,7 +15,6 @@ export const ColorMood2 = "#9cc3dc"; // 별로야
 export const ColorMood3 = "#9acfae"; // 그럭저럭
 export const ColorMood4 = "#f3cd6a"; // 좋아
 export const ColorMood5 = "#f1a19a"; // 최고야
-export const ColorGift = "#e9dfcb";
 export const ColorFocus = "#4a6c8c";
 export const ColorCream = "#f7f4ef"; // 쪽지와 회상 카드, 달력 담장 바탕
 export const ColorRest = "#eae3d9"; // 쉬는 날 우표 바탕
@@ -26,11 +23,9 @@ export const ColorFold = "#d9d3c8"; // 크림 위 접힘선
 export const ColorBrown = "#3a1d0e"; // 후미 선, 담장 외곽선, 지나온 길 사물 선
 export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
-export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
 export const ColorDotRing = "#00000026"; // 기분 점과 봉인 점의 얇은 테두리
 export const ColorScrim = "#11111173"; // 축하 창 같은 대화상자 뒤를 가리는 막
-export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const FontFamilyBrand = [
   "Inter Tight",
   "Noto Sans KR",
@@ -83,3 +78,5 @@ export const MotionDurationBump = { value: 500, unit: "ms" };
 export const MotionDurationProgress = { value: 800, unit: "ms" };
 export const MotionEasingSpring = [0.3, 1.7, 0.5, 1]; // 튀어 오르는 강조
 export const MotionEasingSoftSpring = [0.3, 1.3, 0.5, 1]; // 진행 막대처럼 살짝 넘쳤다 돌아오는 움직임
+export const MotionEasingDecel = [0.22, 1, 0.36, 1]; // 기본 감속. 쪽지가 내려오고 펴질 때
+export const MotionEasingSettle = [0.34, 1.12, 0.64, 1]; // 내려앉기. 5%를 넘겨 튀지 않는다

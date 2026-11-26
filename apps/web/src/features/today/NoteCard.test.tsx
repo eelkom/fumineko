@@ -75,6 +75,20 @@ describe("오늘의 쪽지", () => {
     expect((await repo.entries.getAll())[0]).toMatchObject({ mood: 1, yearLetter: true });
   });
 
+  it("AC-6 이 탭에서 막 기록한 쪽지만 내려앉는 표시가 붙고, 편 뒤나 다시 그리면 붙지 않는다", async () => {
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    const user = await record("좋아");
+    await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+    expect(noteRegion()!.hasAttribute("data-arrived")).toBe(true);
+    cleanup();
+    renderToday(repo, evening);
+    await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+    expect(noteRegion()!.hasAttribute("data-arrived")).toBe(false);
+    await user.click(screen.getByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(noteRegion()!.hasAttribute("data-arrived")).toBe(false);
+  });
+
   it("AC-1 같은 날 기록을 고쳐도 쪽지는 한 장이다", async () => {
     const deps = clockAt(evening);
     const entry = createEntry(deps, { mood: 4 });

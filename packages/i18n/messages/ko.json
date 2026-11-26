@@ -101,7 +101,8 @@
     "year": "1년 전 오늘",
     "month": "한 달 전 오늘",
     "week": "일주일 전 오늘",
-    "label": "{when} <aside>{mood}</aside>"
+    "label": "{when} <aside>{mood}</aside>",
+    "open": "열어 보기"
   },
   "languageMenu": {
     "label": "언어"

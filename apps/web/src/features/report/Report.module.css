@@ -39,7 +39,7 @@
   margin: 0;
   padding: var(--space-4);
   border: var(--hairline-width) solid var(--color-ink);
-  background: var(--color-paper);
+  background: var(--color-cream);
 }
 
 .noteLabel {
@@ -312,7 +312,7 @@
   height: var(--cal-cell);
   border-block: 2px solid var(--color-ink);
   border-left: var(--hairline-width) solid var(--color-line);
-  background: var(--color-paper);
+  background: var(--color-cream);
   font-family: var(--font-family-latin);
   font-size: var(--font-size-caption);
   font-weight: 600;

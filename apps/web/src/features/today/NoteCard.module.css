@@ -144,3 +144,36 @@
 .sharePanel {
   padding-bottom: var(--space-5);
 }
+
+/* 이 탭에서 막 기록했으면 꾹꾹이(Pet.module.css, 0.91s에 끝)가 끝난 뒤 접힌 쪽지가 위에서 내려앉고, 봉인이 찍힌다 */
+.wrapFolded[data-arrived] {
+  animation: noteIn 0.48s var(--motion-easing-decel) 1.1s both;
+}
+.wrapFolded[data-arrived] .seal {
+  animation: sealIn 0.16s ease-out 1.58s both;
+}
+@keyframes noteIn {
+  from {
+    opacity: 0;
+    transform: translateY(-12px);
+  }
+}
+@keyframes sealIn {
+  from {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+/* 동작 줄이기: 내려앉기와 펴지는 움직임 대신 200ms 동안 나타나기만 한다 */
+@media (prefers-reduced-motion: reduce) {
+  .wrapFolded[data-arrived],
+  .wrapFolded[data-arrived] .seal,
+  .opened {
+    animation: fade 0.2s ease both;
+  }
+}
+@keyframes fade {
+  from {
+    opacity: 0;
+  }
+}

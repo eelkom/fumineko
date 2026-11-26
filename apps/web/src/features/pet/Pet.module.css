@@ -80,6 +80,11 @@
 .happy .ear {
   animation: flop 0.3s ease-in-out infinite alternate;
 }
+/* 꾹꾹이: 편지를 몸에 접어 넣으며 앞발로 두 번 누른다(0.37s 뒤 0.27s씩 두 번, 0.91s에 끝).
+   오늘 화면의 접힌 쪽지는 이것이 끝난 뒤(1.1s) 내려앉는다(NoteCard.module.css) */
+.happy .front .leg {
+  animation: knead 0.27s ease-in-out 0.37s 2;
+}
 
 /* 마디가 늘면 두 걸음 */
 .strut .legA {
@@ -113,6 +118,9 @@
 @keyframes flop {
   from { transform: rotate(-6deg); }
   to { transform: rotate(6deg); }
+}
+@keyframes knead {
+  50% { transform: translateY(2.5px); }
 }
 @keyframes hop {
   30% { transform: translateY(-5px); }

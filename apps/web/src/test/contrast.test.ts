@@ -1,4 +1,4 @@
-import { ColorBg, ColorCream, ColorFill, ColorInk, ColorInk2, ColorInk3, ColorRest } from "@fumineko/tokens";
+import { ColorBg, ColorCream, ColorInk, ColorInk2, ColorInk3, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 
 /** WCAG 2 상대 휘도와 대비 비율 */
@@ -16,9 +16,6 @@ describe("AC-4 토큰 글자색 대비", () => {
     ["ink / bg", ColorInk, ColorBg],
     ["ink-2 / bg", ColorInk2, ColorBg],
     ["ink-3 / bg", ColorInk3, ColorBg],
-    ["ink / fill", ColorInk, ColorFill],
-    ["ink-2 / fill", ColorInk2, ColorFill],
-    ["ink-3 / fill", ColorInk3, ColorFill],
     ["ink / cream (쪽지·담장)", ColorInk, ColorCream],
     ["ink-2 / cream", ColorInk2, ColorCream],
     ["ink-3 / cream (눈썹 라벨)", ColorInk3, ColorCream],
