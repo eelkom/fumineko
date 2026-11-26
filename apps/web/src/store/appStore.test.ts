@@ -74,6 +74,18 @@ describe("앱 스토어", () => {
     expect(await store.getState().keepNote("00000000-0000-4000-8000-00000000ffff", true)).toEqual({ ok: false, reason: "not_found" });
   });
 
+  it("AC-2 기분을 고치면 그날 기록 마디의 무늬도 새 기분 무늬가 되어 저장된다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const added = await store.getState().addEntry({ mood: 1 });
+    if (!added.ok) throw new Error("not added");
+    await store.getState().editEntry(added.entry.id, { mood: 4 });
+    const pattern = (list: readonly { id: string; patternId: string }[]) => list.find((x) => x.id === added.segment.id)?.patternId;
+    expect(pattern(store.getState().segments)).toBe("knit");
+    expect(pattern(await repo.segments.getAll())).toBe("knit");
+  });
+
   it("저장에 실패하면 화면 상태를 바꾸지 않고 오류를 알린다", async () => {
     const repo = createMemoryRepository();
     const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
