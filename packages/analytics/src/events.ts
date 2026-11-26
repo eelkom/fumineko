@@ -1,0 +1,42 @@
+import { MILESTONES } from "@nobinobi/domain";
+
+/**
+ * 이벤트 속성이 가질 수 있는 종류는 셋뿐이다: 0 이상 정수, 참거짓, 정해진 값 중 하나.
+ * 자유 문자열 종류가 없어서 한 줄 기록 본문이나 캐릭터 이름 같은 개인 정보를 담을 수 없다.
+ */
+export type Field = { readonly kind: "count" } | { readonly kind: "bool" } | { readonly kind: "oneOf"; readonly values: readonly string[] };
+
+const count = { kind: "count" } as const;
+const bool = { kind: "bool" } as const;
+const oneOf = <const V extends readonly string[]>(values: V) => ({ kind: "oneOf", values }) as const;
+
+/** web-vitals가 알려 주는 탐색 종류 */
+export const NAVIGATION_TYPES = ["navigate", "reload", "back-forward", "back-forward-cache", "prerender", "restore", "soft-navigation"] as const;
+
+/**
+ * 분석 이벤트 표. 지금 부르는 곳이 있는 이벤트만 둔다. 이름과 속성은 snake_case.
+ * 기분은 감정 정보이고 위기 신호와 가까워 보내지 않는다.
+ */
+export const EVENTS = {
+  /** 처음 열어 선물 마디를 받았다 */
+  app_first_opened: {},
+  /** 하루 기록을 남겼다. 숫자는 예시 기록과 지운 기록을 뺀다 */
+  entry_created: { recorded_days: count, streak: count, has_note: bool },
+  /** 허리가 목표 길이를 넘었다. 길이는 예시 마디를 뺀다(화면의 축하는 예시 마디도 센다) */
+  milestone_reached: { milestone: oneOf(MILESTONES.map((m) => m.id)) },
+  /** 웹 앱 화면의 체감 성능. 웹 앱 화면에서 시작한 탐색만 센다 */
+  web_vital: {
+    metric: oneOf(["LCP", "INP"]),
+    value_ms: count,
+    rating: oneOf(["good", "needs-improvement", "poor"]),
+    screen: oneOf(["today", "me"]),
+    navigation: oneOf(NAVIGATION_TYPES),
+  },
+} as const satisfies Record<string, Record<string, Field>>;
+
+type FieldValue<F> = F extends { kind: "count" } ? number : F extends { kind: "bool" } ? boolean : F extends { values: readonly (infer V)[] } ? V : never;
+
+export type EventName = keyof typeof EVENTS;
+type PropsOf<F> = [keyof F] extends [never] ? Record<string, never> : { [K in keyof F]: FieldValue<F[K]> };
+export type EventMap = { [N in EventName]: PropsOf<(typeof EVENTS)[N]> };
+export type AnalyticsEvent<N extends EventName = EventName> = { [M in N]: { name: M; props: EventMap[M] } }[N];

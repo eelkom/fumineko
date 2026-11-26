@@ -1,6 +1,7 @@
 import { setRequestLocale } from "next-intl/server";
 import { use, type ReactNode } from "react";
 import { BottomNav } from "@/features/nav/BottomNav";
+import { WebVitals } from "@/platform/analytics/WebVitals";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import styles from "./layout.module.css";
 
@@ -12,6 +13,7 @@ export default function AppLayout({ children, params }: { children: ReactNode; p
   setRequestLocale(use(params).lang);
   return (
     <div className={styles.shell}>
+      <WebVitals />
       <main className={styles.main}>
         <AppStoreProvider>{children}</AppStoreProvider>
       </main>

@@ -14,6 +14,7 @@ import {
   type Segment,
   type TimerSession,
 } from "@nobinobi/domain";
+import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@nobinobi/analytics";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
 import { requestPersistence, type Durability, type WebRepository } from "@/platform/storage";
@@ -44,11 +45,14 @@ export interface AppState {
   refreshToday(): void;
 }
 
+const NO_ANALYTICS: Pick<Tracker, "track"> = { track: () => {} };
+
 /**
  * 저장되는 앱 데이터의 메모리 뷰(ADR 0006). 액션은 도메인 함수로 다음 레코드를 만들고,
  * 저장소에 다 쓴 뒤에만 상태를 바꾼다. 쓰기가 실패하면 상태는 그대로이고 오류를 던진다.
+ * 분석 이벤트는 저장에 성공한 뒤에만 남긴다. 기본은 남기지 않는다(테스트와 Storybook).
  */
-export function createAppStore(repo: WebRepository, deps: DomainDeps) {
+export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics: Pick<Tracker, "track"> = NO_ANALYTICS) {
   const now = () => toLocalDate(deps.now());
 
   return createStore<AppState>()((set, get) => {
@@ -63,15 +67,18 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
       try {
         const data = await readAll();
         // 선물 마디가 아직 없으면(처음 방문) 저장한다. 같은 때 처음 연 두 탭이 함께 쓰지 않게 잠근다
-        if (!data.segments.some(isActive)) {
-          await repo.exclusive(async () => {
+        // 선물 마디를 이 탭이 실제로 만들었을 때만 첫 방문이다
+        const firstOpened =
+          !data.segments.some(isActive) &&
+          (await repo.exclusive(async () => {
             const segments = await repo.segments.getAll();
             const gifts = segments.some(isActive) ? [] : createGiftSegments(deps);
             if (gifts.length) await repo.write({ segments: gifts });
             data.segments = [...segments, ...gifts];
-          });
-        }
+            return gifts.length > 0;
+          }));
         set({ ...data, today: now(), status: "ready" });
+        if (firstOpened) analytics.track("app_first_opened", {});
         unsubscribe = repo.subscribe(() => void get().reload());
         void requestPersistence().then((durability) => set({ durability }));
       } catch (error) {
@@ -123,7 +130,9 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
           const entry = createEntry(deps, input);
           const segment = createSegment(deps, { source: "daily_entry", refId: entry.id, mood: input.mood });
           await repo.write({ entries: [entry], segments: [segment] });
+          const before = get().segments;
           set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today, lastAddedSegmentId: segment.id }));
+          trackEntry(analytics, [...entries, entry], entry, today, before, get().segments);
           return { ok: true, entry, segment };
         });
       },
@@ -147,3 +156,17 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps) {
 }
 
 export type AppStore = ReturnType<typeof createAppStore>;
+
+/** 기록을 남긴 뒤의 활성화 이벤트. 숫자는 예시와 지운 기록을 빼고 센다 */
+function trackEntry(
+  analytics: Pick<Tracker, "track">,
+  entries: readonly Entry[],
+  entry: Entry,
+  today: LocalDate,
+  before: readonly Segment[],
+  after: readonly Segment[],
+) {
+  const props = entryCreatedProps(entries, entry, today);
+  if (props) analytics.track("entry_created", props);
+  for (const reached of milestonesReachedProps(before, after)) analytics.track("milestone_reached", reached);
+}

@@ -19,7 +19,7 @@
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화·서버·결제 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
-| `packages/analytics` | 분석 이벤트 타입(`EventMap`). 웹 앱 활성화 퍼널 | 앱에 포함 | 웹 앱 공개 때 |
+| `packages/analytics` | 분석 이벤트 표와 `track`(`EventMap`). 속성은 정수, 참거짓, 정해진 값뿐이라 본문·이름을 담지 못한다. 웹 앱 활성화 퍼널 | 앱에 포함 | 있음 |
 | `packages/config` | 공용 tsconfig, 경계 ESLint 규칙 | 개발용 | 있음 |
 | `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |
 
@@ -120,7 +120,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
 
 도입하지 않는 것: merge queue(혼자 개발이라 불필요), llms.txt(코딩 에이전트에는 `AGENTS.md`가 표준).
-TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@nobinobi/config`)도 TypeScript 6에 묶는다.
+TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`·`analytics`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@nobinobi/config`)도 TypeScript 6에 묶는다.
 
 ## CI와 릴리즈
 

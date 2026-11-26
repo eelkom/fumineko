@@ -151,3 +151,64 @@ describe("앱 스토어", () => {
     expect(await store.getState().editEntry(added.entry.id, { mood: 5 })).toEqual({ ok: false, reason: "not_found" });
   });
 });
+
+describe("활성화 이벤트", () => {
+  const recorder = () => {
+    const events: { name: string; props: unknown }[] = [];
+    return { events, analytics: { track: (name: string, props: unknown) => void events.push({ name, props }) } as never };
+  };
+
+  it("AC-3 처음 열 때만 첫 방문을 남기고, 다시 열면 남기지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const { deps } = clock(new Date(2026, 10, 24, 9));
+    const first = recorder();
+    await createAppStore(repo, deps, first.analytics).getState().init();
+    const again = recorder();
+    await createAppStore(repo, deps, again.analytics).getState().init();
+    expect(first.events).toEqual([{ name: "app_first_opened", props: {} }]);
+    expect(again.events).toEqual([]);
+  });
+
+  it("AC-3 두 탭이 함께 처음 열어도 첫 방문은 한 번이고, 다른 탭 때문에 다시 읽을 때는 남기지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const a = recorder();
+    const b = recorder();
+    const storeA = createAppStore(repo, clock(new Date(2026, 10, 24, 9)).deps, a.analytics);
+    const storeB = createAppStore(repo, clock(new Date(2026, 10, 24, 9)).deps, b.analytics);
+    await Promise.all([storeA.getState().init(), storeB.getState().init()]);
+    await storeB.getState().reload();
+    expect([...a.events, ...b.events]).toEqual([{ name: "app_first_opened", props: {} }]);
+  });
+
+  it("AC-3 기록하면 기록한 날 수, 연속, 한 줄 여부와 넘은 목표를 남기고 한 줄 본문은 싣지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const { events, analytics } = recorder();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps, analytics);
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4, note: "비밀 산책 코스" });
+    expect(events.slice(1)).toEqual([
+      { name: "entry_created", props: { recorded_days: 1, streak: 1, has_note: true } },
+      { name: "milestone_reached", props: { milestone: "sausage" } },
+    ]);
+    expect(JSON.stringify(events)).not.toContain("비밀 산책 코스");
+  });
+
+  it("AC-3 같은 날 두 번째와 저장 실패에는 남기지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const { events, analytics } = recorder();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps, analytics);
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 3 });
+    const count = events.length;
+    await expect(store.getState().addEntry({ mood: 3 })).resolves.toEqual({ ok: false, reason: "already_today" });
+    expect(events).toHaveLength(count);
+
+    const failing = recorder();
+    const other = createMemoryRepository();
+    const next = createAppStore(other, clock(new Date(2026, 10, 24, 21)).deps, failing.analytics);
+    await next.getState().init();
+    other.write = () => Promise.reject(new Error("quota"));
+    await expect(next.getState().addEntry({ mood: 3 })).rejects.toThrow("quota");
+    expect(failing.events.map((e) => e.name)).toEqual(["app_first_opened"]);
+  });
+});

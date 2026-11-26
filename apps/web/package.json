@@ -16,6 +16,7 @@
     "e2e": "playwright test"
   },
   "dependencies": {
+    "@nobinobi/analytics": "workspace:^",
     "@nobinobi/domain": "workspace:^",
     "@nobinobi/i18n": "workspace:^",
     "@nobinobi/pet-geometry": "workspace:^",

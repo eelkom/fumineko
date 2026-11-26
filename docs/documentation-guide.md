@@ -29,7 +29,7 @@
 
 - 도메인 타입: `src/domain/schema.ts` (zod 하나에서 타입·DB 매핑·백업 검증을 파생)
 - 경계 DTO: 클라우드 백업(`BackupV1`, 버전 필수), 딥링크, 외부 SDK 응답
-- 분석 이벤트 타입: `src/analytics/events.ts`
+- 분석 이벤트 타입: `packages/analytics/src/events.ts`
 - 결제 엔타이틀먼트 타입: `src/billing/`
 
 친구 방문·닥스 기차처럼 서버가 필요해지면 그때 OpenAPI를 도입한다.
@@ -77,14 +77,14 @@ nobinobi/
 │  ├─ release/                      P1  QA 체크리스트, 스토어 리스팅(ko/en/ja), 릴리즈 노트
 │  └─ legal/                        P1  개인정보처리방침·약관(ko/en/ja), 데이터 공개 대응표
 ├─ packages/
-│  └─ domain/src/
-│     ├─ schema.ts                  P0  zod 스키마 = 타입 단일 출처
-│     ├─ growth.ts                  P0  성장 규칙 순수 함수 + 테스트
-│     └─ streak.ts
+│  ├─ domain/src/
+│  │  ├─ schema.ts                  P0  zod 스키마 = 타입 단일 출처
+│  │  ├─ growth.ts                  P0  성장 규칙 순수 함수 + 테스트
+│  │  └─ streak.ts
+│  └─ analytics/src/events.ts       P0  이벤트 표 = 트래킹 플랜 본체
 ├─ apps/
 │  ├─ mobile/
 │  │  ├─ src/billing/               P0  BillingService 인터페이스 + RevenueCat 어댑터, products.ts
-│  │  ├─ src/analytics/events.ts    P0  이벤트 타입 맵 = 트래킹 플랜 본체
 │  │  ├─ src/i18n/{ko,en,ja}.json   P0
 │  │  ├─ src/design/tokens.json     P0  최소 세트
 │  │  └─ targets/ios-widget/            SwiftUI 위젯·Live Activity (+ 하위 AGENTS.md)
