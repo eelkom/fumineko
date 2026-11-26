@@ -31,13 +31,13 @@
 
 ## 웹 호스팅
 
-Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 연결되어 있다. Vercel, PostHog, Sentry의 프로젝트 이름은 각 서비스에 만든 실제 이름이라 앱 이름(fumineko)과 따로 두고, 서비스에서 바꿀 때 이 문서와 `apps/web/next.config.ts`를 함께 고친다.
+Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `eelkom/fumineko`와 연결되어 있다. 각 서비스의 이름을 바꾸면 이 문서를 함께 고치고, Sentry의 주소 이름(slug)을 바꾸면 `apps/web/next.config.ts`의 `org`·`project`도 고친다.
 
 - 빌드: 루트 디렉터리 `apps/web`, 프레임워크 Next.js, Node 24(CI와 같다). pnpm 워크스페이스를 저장소 루트에서 설치하고 Turborepo로 빌드한다
 - 배포: `main`에 병합하면 production, PR마다 preview 주소가 생긴다
 - 함수 리전: 서울(`icn1`). 첫 시장이 한국이라 사용자와 가까운 곳에 둔다
-- 접근: Vercel 로그인 보호가 `vercel.app` 주소 전체에 걸려 있어 팀 밖에서는 볼 수 없다. 공개할 때 연결할 도메인만 보호에서 빠진다
-- 환경 변수: `NEXT_PUBLIC_SITE_URL`은 아직 넣지 않았다. 넣기 전까지 robots.txt가 검색을 막는다(`apps/web/.env.example`)
+- 접근: production 주소 `nobinobi-indol.vercel.app`은 로그인 없이 열린다. 도메인을 사기 전까지의 임시 주소라 밖에 알리지 않는다(기기 기록이 주소마다 따로 저장된다)
+- 환경 변수: production에 `NEXT_PUBLIC_SITE_URL`(임시 주소)이 들어 있어 robots.txt가 검색을 허용한다. 비어 있으면 검색을 막는다(`apps/web/.env.example`)
 
 ## 분석과 오류 수집
 
@@ -45,8 +45,8 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 
 
 | 서비스 | 조직 · 프로젝트 | 대시보드에서 끈 것 |
 | --- | --- | --- |
-| PostHog US Cloud | `nobinobi` · `nobinobi-web` | autocapture, 세션 녹화, 히트맵, 웹 바이탈, 데드 클릭 |
-| Sentry US | `nobinobi` · `nobinobi-web`(Next.js) | 해당 없음(코드에서 세션 녹화와 트레이싱을 쓰지 않는다) |
+| PostHog US Cloud | `fumineko` · `fumineko-web` | autocapture, 세션 녹화, 히트맵, 웹 바이탈, 데드 클릭 |
+| Sentry US | 표시 이름 `fumineko`. 주소 이름(slug)은 `nobinobi` · `nobinobi-web`(Next.js)이고 코드의 `org`·`project`가 이 값을 쓴다. slug를 바꾸면 조직 토큰이 끊긴다 | 해당 없음(코드에서 세션 녹화와 트레이싱을 쓰지 않는다) |
 
 | 변수 | 종류 | Vercel 환경 | 쓰임 |
 | --- | --- | --- | --- |
