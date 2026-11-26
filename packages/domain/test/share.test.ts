@@ -1,0 +1,47 @@
+import { describe, expect, it } from "vitest";
+import { fitNoteText, isNoteId, NOTE_CARD_TEXT, NOTE_POOLS, noteSharePath, SHARE_SIZES, wrapText, type Measure } from "../src";
+
+/** 넉넉하게 잡은 글자 폭: 한글과 가나, 한자는 글자 크기만큼, 라틴 문자는 0.62배 */
+const wide: Measure = (text, size) => Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0);
+
+describe("AC-1 카드 크기", () => {
+  it("AC-1 스토리는 9:16, 피드는 4:5다", () => {
+    expect(SHARE_SIZES.story.width / SHARE_SIZES.story.height).toBeCloseTo(9 / 16);
+    expect(SHARE_SIZES.feed.width / SHARE_SIZES.feed.height).toBeCloseTo(4 / 5);
+  });
+});
+
+describe("AC-3 쪽지 글 맞추기", () => {
+  it("AC-3 한 줄 폭을 넘지 않게 말 단위로, 일본어는 글자 단위로 나눈다", () => {
+    const en = wrapText("Good feelings don't shrink when shared.", 60, 600, wide);
+    expect(en.length).toBeGreaterThan(1);
+    for (const line of en) expect(wide(line, 60)).toBeLessThanOrEqual(600);
+    expect(en.join(" ")).toBe("Good feelings don't shrink when shared.");
+    const ja = wrapText("きょうのいい気分、いっしょにしまっておくね。", 60, 600, wide);
+    expect(ja.join("")).toBe("きょうのいい気分、いっしょにしまっておくね。");
+    for (const line of ja) expect(wide(line, 60)).toBeLessThanOrEqual(600);
+  });
+
+  it("AC-3 긴 글은 글자를 줄여 줄 수 상한 안에 넣고, 짧은 글은 가장 큰 글자로 쓴다", () => {
+    expect(fitNoteText("곁에 있을게.", SHARE_SIZES.feed.width, wide).fontSize).toBe(NOTE_CARD_TEXT.fontSizes[0]);
+    const long = fitNoteText("가".repeat(60), SHARE_SIZES.feed.width, wide);
+    expect(long.fits).toBe(true);
+    expect(long.lines.length).toBeLessThanOrEqual(NOTE_CARD_TEXT.maxLines);
+    expect(fitNoteText("가".repeat(400), SHARE_SIZES.feed.width, wide).fits).toBe(false);
+  });
+});
+
+describe("AC-4 공유 링크", () => {
+  it("AC-4 경로는 언어와 쪽지 id뿐이다", () => {
+    for (const id of [...NOTE_POOLS.comfort, ...NOTE_POOLS.joy]) {
+      const path = noteSharePath("ko", id);
+      expect(path).toMatch(/^\/(ko|en|ja)\/n\/[cj]\d{2}$/);
+      expect(path).not.toMatch(/[?#]/);
+    }
+  });
+
+  it("AC-4 쪽지 풀에 없는 id는 링크로 받지 않는다", () => {
+    expect(isNoteId("c01")).toBe(true);
+    expect(isNoteId("2026-11-26")).toBe(false);
+  });
+});

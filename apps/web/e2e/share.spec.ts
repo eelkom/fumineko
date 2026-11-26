@@ -1,0 +1,57 @@
+import { expect, test, type Page } from "@playwright/test";
+import { ready } from "./welcome";
+
+async function recordAndShare(page: Page, lang: string, moodName: string, recordName: string, noteName: RegExp, shareName: string) {
+  await page.goto(`/${lang}/app`);
+  await ready(page);
+  await page.getByRole("radio", { name: moodName }).check();
+  await page.getByRole("button", { name: recordName }).click();
+  await page.getByRole("button", { name: noteName }).click();
+  await page.getByRole("button", { name: shareName }).click();
+}
+
+test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
+  await recordAndShare(page, "ko", "좋아", "허리 늘리기 +5cm", /쪽지가 왔어요/, "공유하기");
+  const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
+  await expect(panel.getByRole("checkbox", { name: "기분 넣기" })).not.toBeChecked();
+  const preview = panel.getByRole("img", { name: /쪽지 카드 미리보기/ });
+  await expect(preview).toHaveAttribute("data-ratio", "story");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-kr");
+  await expect(preview).toHaveAttribute("data-font-ready", "true");
+  await panel.getByRole("radio", { name: "피드 4:5" }).check();
+  await expect(preview).toHaveAttribute("data-ratio", "feed");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+  const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
+  expect(size).toEqual([1080, 1350]);
+});
+
+test("AC-3 일본어 카드는 일본어 글꼴로 그린다", async ({ page }) => {
+  await recordAndShare(page, "ja", "いいね", "胴をのばす +5 cm", /手紙が届きました/, "シェアする");
+  const preview = page.getByRole("img", { name: /手紙カードのプレビュー/ });
+  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-jp");
+  await expect(preview).toHaveAttribute("data-font-ready", "true");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+});
+
+test("AC-3 영어 카드는 영어 글꼴로 그린다", async ({ page }) => {
+  await recordAndShare(page, "en", "Good", "Grow the body +5 cm", /A note from .* is here/, "Share");
+  const preview = page.getByRole("img", { name: /Preview of the note card/ });
+  await expect(preview).toHaveAttribute("data-font", "--font-inter-tight");
+  await expect(preview).toHaveAttribute("data-font-ready", "true");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+});
+
+test("AC-2 쪽지 링크는 미리보기 이미지를 가지고, 나도 오늘 기록하기로 웹 앱에 들어간다", async ({ page, request }) => {
+  await page.goto("/ko/n/c01");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("오늘도 수고했어.");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute("content", "후미의 쪽지");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(og).toBeTruthy();
+  const image = await request.get(new URL(og!).pathname + new URL(og!).search);
+  expect(image.status()).toBe(200);
+  expect(image.headers()["content-type"]).toContain("image/png");
+  await page.getByRole("link", { name: "나도 오늘 기록하기" }).click();
+  await expect(page).toHaveURL(/\/ko\/app$/);
+  expect((await request.get("/ko/n/nope")).status()).toBe(404);
+});
