@@ -46,7 +46,7 @@
 P0 = MVP 착수 전, P1 = 출시 전, P2 = 출시 후.
 
 ```
-nobinobi/
+fumineko/
 ├─ AGENTS.md                        P0  AI 공통 규칙 (200줄 이내)
 ├─ CLAUDE.md                        P0  @AGENTS.md + Claude 전용 메모
 ├─ docs/
