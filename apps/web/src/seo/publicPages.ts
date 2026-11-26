@@ -1,11 +1,17 @@
 import { LOCALES, type Locale } from "@nobinobi/i18n/locales";
 
 /**
- * 검색에 내는 공개 페이지(언어를 뺀 경로). 공개 페이지를 더하면 여기에도 더한다(테스트가 페이지 파일과 대조한다).
+ * 검색에 내는 공개 페이지(언어를 뺀 경로). `[lang]` 아래 page를 더하면 여기나 `UNLISTED_PAGES`에 더한다(테스트가 페이지 파일과 대조한다).
  * 웹 앱(`/app` 아래)은 개인 화면이라 넣지 않는다.
  */
 export const PUBLIC_PAGES = [""] as const;
 export type PublicPage = (typeof PUBLIC_PAGES)[number];
+
+/**
+ * `[lang]` 아래 있지만 검색 목록에 내지 않는 페이지. 색인을 막지는 않는다(noindex 없음).
+ * 쪽지 링크(`/n/[noteId]`)는 공유한 링크로 들어오는 곳이고, 쪽지 풀 전체만큼 짧은 페이지라 목록에 넣으면 공개 페이지가 묻힌다.
+ */
+export const UNLISTED_PAGES = ["/n/[noteId]"] as const;
 
 /**
  * 공개 페이지의 canonical과 언어별 주소. sitemap과 페이지 head가 함께 쓴다.

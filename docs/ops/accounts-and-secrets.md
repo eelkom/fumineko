@@ -23,11 +23,21 @@
 | RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 앱 설정, 비밀 키는 EAS Secrets | 예정 |
 | PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
-| 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 예정 |
+| 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울, dev·prod 프로젝트를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없어 출시 전 Pro로 올린다) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
 | OAuth 제공자(Google·Apple·카카오) | 로그인 수단 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
+
+## 웹 호스팅
+
+Vercel 팀 `eelkoms-projects`의 프로젝트 `nobinobi`가 GitHub 저장소와 연결되어 있다.
+
+- 빌드: 루트 디렉터리 `apps/web`, 프레임워크 Next.js, Node 24(CI와 같다). pnpm 워크스페이스를 저장소 루트에서 설치하고 Turborepo로 빌드한다
+- 배포: `main`에 병합하면 production, PR마다 preview 주소가 생긴다
+- 함수 리전: 서울(`icn1`). 첫 시장이 한국이라 사용자와 가까운 곳에 둔다
+- 접근: Vercel 로그인 보호가 `vercel.app` 주소 전체에 걸려 있어 팀 밖에서는 볼 수 없다. 공개할 때 연결할 도메인만 보호에서 빠진다
+- 환경 변수: `NEXT_PUBLIC_SITE_URL`은 아직 넣지 않았다. 넣기 전까지 robots.txt가 검색을 막는다(`apps/web/.env.example`)
 
 ## 분석과 오류 수집
 

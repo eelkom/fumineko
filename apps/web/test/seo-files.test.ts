@@ -33,6 +33,11 @@ describe("AC-2 sitemap.xml", () => {
     expect(JSON.stringify(entries)).not.toContain("/app");
   });
 
+  it("AC-2 쪽지 링크 페이지는 sitemap에 없다", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
+    expect(JSON.stringify(sitemap())).not.toContain("/n/");
+  });
+
   it("AC-2 공개 주소가 없으면 아무 주소도 내지 않는다", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
     expect(sitemap()).toEqual([]);
