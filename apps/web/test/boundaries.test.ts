@@ -41,3 +41,26 @@ describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입�
     expect(await messages(ROOT, "src/features/today/probe.test.ts")).toEqual([]);
   });
 });
+
+const sdkMessages = async (code: string, filePath: string) => {
+  const [result] = await eslint.lintText(code, { filePath });
+  return (result?.messages ?? []).filter((m) => m.ruleId === "no-restricted-imports").map((m) => m.message);
+};
+
+describe("분석·오류 수집 SDK는 바깥 서비스 입구에서만 가져온다", () => {
+  it.each([
+    'import posthog from "posthog-js";',
+    'import posthog from "posthog-js/dist/module.slim.no-external";',
+    'import * as Sentry from "@sentry/nextjs";',
+    'import * as Sentry from "@sentry/nextjs/config";',
+  ])("화면 코드의 %s 는 막는다", async (code) => {
+    expect(await sdkMessages(`${code}\nexport const sdk = [${code.includes("Sentry") ? "Sentry" : "posthog"}];\n`, "src/features/today/probe.tsx")).toHaveLength(1);
+  });
+
+  it.each(["src/platform/analytics/probe.ts", "src/platform/sentry/probe.ts", "src/instrumentation.ts", "src/instrumentation-client.ts", "next.config.ts"])(
+    "%s 에서는 가져온다",
+    async (filePath) => {
+      expect(await sdkMessages('import * as Sentry from "@sentry/nextjs";\nexport const sdk = Sentry;\n', filePath)).toEqual([]);
+    },
+  );
+});
