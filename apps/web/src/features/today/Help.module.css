@@ -1,0 +1,49 @@
+/* 도움받을 곳 카드: 쪽지 자리에 펴진 채 놓이는 조용한 종이. 경고색이나 팝업 없이 쪽지와 같은 톤 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  border: var(--hairline-width) solid var(--color-line);
+  scroll-margin-block: calc(var(--size-tap) * 2);
+}
+
+.eyebrow {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.fumi {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.6;
+}
+
+.guide {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+/* 힘든 날이 이어질 때 한 번 보이는 한 줄 */
+.nudge {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.more {
+  align-self: flex-start;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  text-decoration: underline;
+  cursor: pointer;
+}

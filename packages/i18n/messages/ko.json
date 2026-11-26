@@ -181,5 +181,35 @@
     "nameLabel": "새 이름",
     "nameSave": "정하기",
     "nameSkip": "건너뛰기"
+  },
+  "help": {
+    "label": "힘들 때 연락할 곳",
+    "fumi": "많이 힘들구나. 말해 줘서 고마워.",
+    "guide": "혼자 견디지 않아도 돼요. 지금 이야기를 들어 줄 수 있는 곳이에요.",
+    "menu": "힘들 때",
+    "menuHint": "이야기를 들어 줄 수 있는 곳이에요. 언제든 여기서 다시 볼 수 있어요.",
+    "nudge": "요즘 힘든 날이 이어지고 있네요. 이야기 나눌 곳이 필요하면 여기 있어요.",
+    "show": "연락할 곳 보기",
+    "call": "{number}에 전화하기",
+    "text": "{number}에 문자 보내기",
+    "open": "사이트 열기",
+    "lines": {
+      "kr109": {
+        "name": "자살예방상담전화 109",
+        "hours": "24시간, 전화 상담"
+      },
+      "jpYorisoi": {
+        "name": "よりそいホットライン(일본)",
+        "hours": "24시간, 무료 전화"
+      },
+      "us988": {
+        "name": "988 Suicide & Crisis Lifeline(미국)",
+        "hours": "24시간, 전화와 문자"
+      },
+      "findahelpline": {
+        "name": "Find A Helpline",
+        "hours": "다른 나라의 상담 전화를 찾을 수 있어요"
+      }
+    }
   }
 }

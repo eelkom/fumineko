@@ -119,3 +119,12 @@ describe("오늘의 쪽지 설정", () => {
     expect(await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" })).toHaveProperty("checked", false);
   });
 });
+
+describe("힘들 때", () => {
+  it("AC-4 기록이 없어도 마이페이지에 힘들 때 메뉴와 연락할 곳이 있다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const help = await screen.findByRole("region", { name: "힘들 때" });
+    expect(within(help).getByRole("link", { name: "109에 전화하기" }).getAttribute("href")).toBe("tel:109");
+    expect(within(help).getByRole("link", { name: "사이트 열기" }).getAttribute("href")).toBe("https://findahelpline.com");
+  });
+});

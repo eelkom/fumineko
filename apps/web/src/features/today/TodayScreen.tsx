@@ -1,6 +1,6 @@
 "use client";
 
-import { noteFor, notesEnabled, pickRecall, type LocalDate } from "@nobinobi/domain";
+import { hardMoodRunStart, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@nobinobi/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -9,6 +9,8 @@ import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { GrowthLine } from "./GrowthLine";
+import { HardDaysNudge } from "./HardDaysNudge";
+import { HelpCard } from "./HelpCard";
 import { MilestoneLine } from "./MilestoneLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
@@ -42,22 +44,29 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
-  const noteId = useMemo(() => (notesOn ? noteFor(entries, today) : null), [notesOn, entries, today]);
+  // 위기 신호가 보인 날은 쪽지 대신 도움받을 곳 카드다. 판정은 기기 안에서만 하고 어디에도 보내지 않는다
+  const showHelp = useMemo(() => isCrisisDay(entries, today), [entries, today]);
+  const runStart = useMemo(() => hardMoodRunStart(entries, today), [entries, today]);
+  const noteId = useMemo(() => (notesOn && !showHelp ? noteFor(entries, today) : null), [notesOn, showHelp, entries, today]);
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
+  // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,
+  // 위기 신호가 보인 날은 열지 않는다
+  const canCelebrate = !showHelp && (noteId === null || noteOpened || mine?.segment.source !== "daily_entry");
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
       <PetStage ref={stage} growth={growth} focus={focus} />
+      {showHelp && <HelpCard />}
       {noteId && <NoteCard noteId={noteId} today={today} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.seq ?? 0} />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
+      {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}
       <GrowthLine />
       <EntryPanel />
       {recall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <p className={styles.storageNote}>{t("browserOnly")}</p>
-      {/* 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다 */}
-      <GrowthFeedback growth={growth} canCelebrate={noteId === null || noteOpened || mine?.segment.source !== "daily_entry"} />
+      <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
   );
 }

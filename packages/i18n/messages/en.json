@@ -181,5 +181,35 @@
     "nameLabel": "New name",
     "nameSave": "Save name",
     "nameSkip": "Skip"
+  },
+  "help": {
+    "label": "Places to reach out",
+    "fumi": "That sounds really hard. Thank you for telling me.",
+    "guide": "You don't have to carry this alone. Here are places you can reach out to.",
+    "menu": "When things are hard",
+    "menuHint": "Places where someone can listen. You can come back here anytime.",
+    "nudge": "Hard days have been adding up lately. If you want someone to talk to, there are places here.",
+    "show": "See places to reach out",
+    "call": "Call {number}",
+    "text": "Text {number}",
+    "open": "Open site",
+    "lines": {
+      "kr109": {
+        "name": "Korea Suicide Prevention Line 109",
+        "hours": "24 hours, phone"
+      },
+      "jpYorisoi": {
+        "name": "Yorisoi Hotline (Japan)",
+        "hours": "24 hours, free call"
+      },
+      "us988": {
+        "name": "988 Suicide & Crisis Lifeline",
+        "hours": "24/7, call or text"
+      },
+      "findahelpline": {
+        "name": "Find A Helpline",
+        "hours": "Find a helpline in another country"
+      }
+    }
   }
 }

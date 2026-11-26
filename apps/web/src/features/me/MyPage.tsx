@@ -4,6 +4,7 @@ import { useTranslations } from "next-intl";
 import { TopBar } from "@/shared/TopBar";
 import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
+import { HelpSection } from "./HelpSection";
 import { PlaySection } from "./PlaySection";
 import { SettingsSection } from "./SettingsSection";
 import { StreakSection } from "./StreakSection";
@@ -19,6 +20,7 @@ export function MyPage() {
       <CharacterSection />
       <StreakSection />
       <EntryListSection />
+      <HelpSection />
       <SettingsSection />
     </div>
   );
