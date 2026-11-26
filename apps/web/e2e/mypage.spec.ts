@@ -4,9 +4,9 @@ import { ready } from "./welcome";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
 const record = async (page: Page, mood: string, note?: string) => {
-  if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
   await page.getByRole("radio", { name: mood }).check();
-  await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
+  if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
+  await page.getByRole("button", { name: "남기기" }).click();
   await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
 };
 

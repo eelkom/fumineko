@@ -5,18 +5,18 @@ import { ready } from "./welcome";
 /** 나타나는 애니메이션 도중에는 색이 섞여 보이므로, 접근성 검사 전에 끝나기를 기다린다(무한 반복 동작은 빼고) */
 const settle = (page: Page) =>
   page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
-const record = async (page: Page, mood: string) => {
+const record = async (page: Page, mood: string, note?: string) => {
   await page.getByRole("radio", { name: mood }).check();
-  await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
+  if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
+  await page.getByRole("button", { name: "남기기" }).click();
   await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
 };
 
-test("AC-3 기분을 고르고 허리 늘리기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
+test("AC-3 기분을 고르고 남기기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await expect(page.getByText("허리 10cm")).toBeVisible();
-  await page.getByRole("textbox", { name: "한 줄 기록" }).fill("새 산책 코스");
-  await record(page, "좋아");
+  await record(page, "좋아", "새 산책 코스");
   await expect(page.getByText("허리 15cm")).toBeVisible();
 
   await page.reload();

@@ -1,6 +1,6 @@
 "use client";
 
-import { isActive, type Entry } from "@fumineko/domain";
+import { isActive, type Entry, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -14,7 +14,7 @@ import styles from "./EntryPanel.module.css";
  * 오늘 기록. 오늘 기록이 없으면 새 기록 폼, 있으면 완료 카드, 고치는 중이면 고치기 폼.
  * 고른 기분과 한 줄은 각 폼의 지역 상태이고, 제출할 때만 스토어 액션을 부른다(ADR 0006).
  */
-export function EntryPanel() {
+export function EntryPanel({ onMood }: { onMood?: (mood: Mood) => void } = {}) {
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const todays = useMemo(() => entryOn(entries, today), [entries, today]);
@@ -25,7 +25,7 @@ export function EntryPanel() {
 
   if (editing) return <EditEntryForm entry={editing} onDone={() => setEditing(null)} />;
   if (todays) return <DoneCard entry={todays} onEdit={() => setEditing(todays)} />;
-  return <NewEntryForm coach={firstTime} />;
+  return <NewEntryForm coach={firstTime} {...(onMood ? { onMood } : {})} />;
 }
 
 function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {

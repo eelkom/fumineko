@@ -16,7 +16,7 @@ const nearBus = () => {
 async function recordMood(mood: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
-  await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+  await user.click(screen.getByRole("button", { name: "남기기" }));
   return user;
 }
 

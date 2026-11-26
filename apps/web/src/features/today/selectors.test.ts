@@ -1,7 +1,7 @@
 import { createEntry, createGiftSegments, createSegment, softDelete, type DomainDeps, type Entry } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
 import { formatLength } from "@/shared/formatLength";
-import { entryOn, growthSummary, lastSevenDays, linkDetail } from "./selectors";
+import { entryOn, lastSevenDays, linkDetail } from "./selectors";
 
 let n = 0;
 const at = (d: Date): DomainDeps => ({ now: () => d, uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
@@ -19,14 +19,15 @@ describe("오늘 화면 값", () => {
   const entries: Entry[] = [mon.entry, tue.entry];
 
   it("최근 7일은 오늘로 끝나고 월말을 넘어도 이어진다", () => {
-    const days = lastSevenDays(entries, "2026-11-24");
+    const days = lastSevenDays({ entries, segments, timers: [] }, "2026-11-24");
     expect(days.map((d) => d.date)).toEqual(["2026-11-18", "2026-11-19", "2026-11-20", "2026-11-21", "2026-11-22", "2026-11-23", "2026-11-24"]);
     expect(days.slice(-2).map((d) => d.mood)).toEqual([2, 5]);
-    expect(lastSevenDays([], "2026-12-02")[0]?.date).toBe("2026-11-26");
+    expect(lastSevenDays({ entries: [], segments: [], timers: [] }, "2026-12-02")[0]?.date).toBe("2026-11-26");
   });
 
-  it("길이·연속 기록·다음 목표를 도메인 규칙으로 낸다", () => {
-    expect(growthSummary(segments, entries, "2026-11-24")).toMatchObject({ cm: 25, streak: 2, goal: { next: { id: "baguette" }, remainingCm: 40 } });
+  it("AC-4 후미가 온 뒤 기록하지 않은 지난 날만 쉬는 날이고, 오기 전 날과 기록 전 오늘은 아니다", () => {
+    expect(lastSevenDays({ entries, segments, timers: [] }, "2026-11-24").map((d) => d.rested)).toEqual([false, false, true, true, true, false, false]);
+    expect(lastSevenDays({ entries, segments, timers: [] }, "2026-11-25").at(-1)).toMatchObject({ date: "2026-11-25", mood: null, rested: false });
   });
 
   it("그날 기록은 지운 것과 예시를 빼고 가장 늦게 만든 것이다", () => {
@@ -41,9 +42,11 @@ describe("오늘 화면 값", () => {
     expect(linkDetail(mon.segment, entries)).toEqual({ kind: "entry", date: "2026-11-23", rarity: "common", mood: 2, note: "비" });
   });
 
-  it("길이는 100cm 아래는 cm, 위는 m로 쓴다", () => {
+  it("AC-4 길이는 100cm 아래는 cm, 위는 m와 남은 cm로 나눠 쓴다", () => {
     expect(formatLength(25, "en")).toBe("25 cm");
-    expect(formatLength(250, "en")).toBe("2.5 m");
-    expect(formatLength(1205, "en")).toBe("12.05 m");
+    expect(formatLength(250, "en")).toBe("2 m 50 cm");
+    expect(formatLength(1205, "en")).toBe("12 m 5 cm");
+    expect(formatLength(100, "en")).toBe("1 m");
+    expect(formatLength(120, "ko")).toBe("1m 20cm");
   });
 });

@@ -13,7 +13,7 @@ const noteRegion = () => screen.queryByRole("region", { name: "오늘의 쪽지"
 async function record(mood: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
-  await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+  await user.click(screen.getByRole("button", { name: "남기기" }));
   return user;
 }
 

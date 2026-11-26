@@ -3,7 +3,7 @@
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
 import { linkCenterX } from "@fumineko/pet-geometry";
-import { localDateToDate, type LocalDate } from "@fumineko/domain";
+import { lengthCm, localDateToDate, type LocalDate } from "@fumineko/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -75,11 +75,6 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
   return (
     <section ref={ref} className={styles.stageWrap} aria-label={t("today.stage")}>
       <div className={styles.print}>
-        {growth && (
-          <span key={growth.seq} className={styles.burst} aria-hidden="true">
-            {t("today.burst", { length: formatLength(growth.grewCm, locale) })}
-          </span>
-        )}
         <div ref={scroller} className={styles.stage}>
           <Pet
             links={links}
@@ -91,6 +86,14 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
             linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
           />
         </div>
+        <p className={styles.lengthCaption}>
+          {t("today.length", { length: formatLength(lengthCm(segments), locale) })}
+          {growth && (
+            <span key={growth.seq} className={styles.plus} aria-hidden="true">
+              {t("today.burst", { length: formatLength(growth.grewCm, locale) })}
+            </span>
+          )}
+        </p>
       </div>
       <div className={styles.detail} aria-live="polite">
         {selected && <LinkDetailText detail={linkDetail(selected, entries)} />}

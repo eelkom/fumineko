@@ -1,6 +1,6 @@
 import { messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
-import { applyPrompt, pickPrompts, type PromptId } from "./prompts";
+import { applyPrompt, LOW_MOOD_PROMPTS, otherPrompts, pickPrompts, type PromptId } from "./prompts";
 
 const PROMPT_IDS = Object.keys(messages.ko.prompts) as PromptId[];
 
@@ -15,7 +15,13 @@ describe("한 줄 질문", () => {
     expect(new Set(first).size).toBe(3);
     const next = pickPrompts(PROMPT_IDS, seq([0.2, 0.8, 0.4]), 3, first);
     expect(next.some((id) => first.includes(id))).toBe(false);
-    expect(PROMPT_IDS).toHaveLength(8);
+    expect(PROMPT_IDS).toHaveLength(11);
+  });
+
+  it("AC-5 무작위로 고르는 질문에는 한 단어만과 낮은 기분 전용 질문이 없고, 낮은 기분 질문에는 긍정을 요구하는 것이 없다", () => {
+    expect(otherPrompts(PROMPT_IDS)).not.toContain("oneWord");
+    expect(otherPrompts(PROMPT_IDS).some((id) => LOW_MOOD_PROMPTS.includes(id as never))).toBe(false);
+    expect(LOW_MOOD_PROMPTS.map((id) => messages.ko.prompts[id])).toEqual(["한 단어만", "오늘 날씨", "지금 몸 상태"]);
   });
 
   it("남은 질문이 모자라면 전체에서 다시 고른다", () => {

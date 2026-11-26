@@ -1,9 +1,8 @@
 import {
   addDays,
-  computeStreak,
-  lengthCm,
-  milestoneProgress,
+  dayCells,
   orderSegments,
+  type ReportData,
   type Entry,
   type LocalDate,
   type Mood,
@@ -23,17 +22,20 @@ export function entryOn(entries: readonly Entry[], date: LocalDate): Entry | und
     .reduce<Entry | undefined>((late, e) => (!late || e.createdAt >= late.createdAt ? e : late), undefined);
 }
 
-/** 오늘로 끝나는 7일. 기록한 날은 기분을 단다 */
-export function lastSevenDays(entries: readonly Entry[], today: LocalDate): { date: LocalDate; mood: Mood | null }[] {
-  return Array.from({ length: 7 }, (_, i) => {
-    const date = addDays(today, i - 6);
-    return { date, mood: entryOn(entries, date)?.mood ?? null };
-  });
-}
+/** 최근 며칠 줄의 길이 */
+const WEEK_DAYS = 7;
 
-export function growthSummary(segments: readonly Segment[], entries: readonly Entry[], today: LocalDate) {
-  const cm = lengthCm(segments);
-  return { cm, streak: computeStreak(entries, today).current, goal: milestoneProgress(cm) };
+/**
+ * 오늘로 끝나는 7일. 기록한 날은 기분을 달고, 쉬는 날 판정(후미가 온 뒤 기록하지 않은 지난 날)은
+ * 돌아보기 달력과 같은 도메인 규칙(dayCells)을 쓴다.
+ */
+export function lastSevenDays(data: ReportData, today: LocalDate): { date: LocalDate; mood: Mood | null; rested: boolean }[] {
+  const dates = Array.from({ length: WEEK_DAYS }, (_, i) => addDays(today, i - (WEEK_DAYS - 1)));
+  return dayCells(dates, data, today).map((cell) => ({
+    date: cell.date,
+    mood: cell.state === "recorded" ? cell.mood : null,
+    rested: cell.state === "rested",
+  }));
 }
 
 export type LinkDetail =
