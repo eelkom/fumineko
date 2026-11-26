@@ -15,6 +15,7 @@ import {
   type LocalDate,
   type Mood,
   type Profile,
+  setNotesEnabled as withNotes,
   type Segment,
   type TimerSession,
 } from "@nobinobi/domain";
@@ -49,6 +50,8 @@ export interface AppState {
   editEntry(id: string, input: { mood: Mood; note?: string }): Promise<EditEntryResult>;
   /** 함께 지낼 캐릭터를 바꾼다. 프로필 레코드만 쓰고 마디와 기록은 그대로다 */
   chooseCharacter(character: CharacterId): Promise<void>;
+  /** 오늘의 쪽지를 켜거나 끈다 */
+  setNotesEnabled(enabled: boolean): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
 }
@@ -94,6 +97,15 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         set({ status: "failed" });
       }
     };
+
+    // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다
+    const writeProfile = (next: (current: Profile | undefined) => Profile) =>
+      repo.exclusive(async () => {
+        const profiles = await repo.profiles.getAll();
+        const profile = next(currentProfile(profiles));
+        await repo.write({ profiles: [profile] });
+        set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, profile]) }));
+      });
 
     return {
       status: "loading",
@@ -157,13 +169,11 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
       },
 
       chooseCharacter(character) {
-        // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다
-        return repo.exclusive(async () => {
-          const profiles = await repo.profiles.getAll();
-          const next = withCharacter(currentProfile(profiles), character, deps);
-          await repo.write({ profiles: [next] });
-          set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, next]) }));
-        });
+        return writeProfile((p) => withCharacter(p, character, deps));
+      },
+
+      setNotesEnabled(enabled) {
+        return writeProfile((p) => withNotes(p, enabled, deps));
       },
 
       refreshToday() {

@@ -131,12 +131,45 @@
       "roll": "Roll"
     },
     "character": "Your companion",
-    "characterHint": "Switching keeps your segments and entries as they are."
+    "characterHint": "Switching keeps your segments and entries as they are.",
+    "notes": "Get today's note",
+    "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments."
   },
   "character": {
     "fumi": "Fumi",
     "maki": "Maki",
     "hanko": "Hanko",
     "shiori": "Shiori"
+  },
+  "note": {
+    "label": "Today's note",
+    "folded": "A note from {name} is here",
+    "open": "Tap to unfold",
+    "sign": "From {name}, {date}",
+    "milestone": "Now as long as {name}",
+    "items": {
+      "c01": "You did well today.",
+      "c02": "Getting this far is enough.",
+      "c03": "It's okay to go slowly.",
+      "c04": "You can just rest today.",
+      "c05": "Thank you for leaving your mood here.",
+      "c06": "Even a hard day became a segment.",
+      "c07": "I'll fold today's you in gently.",
+      "c08": "You held on. That's enough.",
+      "c09": "You don't have to push yourself.",
+      "c10": "I'll remember today for you.",
+      "c11": "One small thing done is a big deal.",
+      "c12": "Tomorrow can wait until tomorrow.",
+      "c13": "I hope you stay warm tonight.",
+      "c14": "I'm right here.",
+      "j01": "What a good day. I'm happy too.",
+      "j02": "I'll keep today's good mood with me.",
+      "j03": "Days you smile, I grow with a bounce.",
+      "j04": "I'm glad days like this happen.",
+      "j05": "Good feelings don't shrink when shared.",
+      "j06": "I'll fold this day in carefully.",
+      "j07": "What a sparkly day.",
+      "j08": "Thanks for telling me the happy part."
+    }
   }
 }

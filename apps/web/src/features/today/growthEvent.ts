@@ -1,4 +1,4 @@
-import { isActive, lengthCm, milestonesCrossed, orderSegments, type Milestone, type Segment } from "@nobinobi/domain";
+import { isActive, isBigMilestone, lengthCm, milestonesCrossed, orderSegments, type Milestone, type Segment } from "@nobinobi/domain";
 import { useState } from "react";
 
 export interface GrowthEvent {
@@ -35,4 +35,17 @@ export function useGrowthEvent(segments: readonly Segment[]): GrowthEvent | null
     setState({ prev: segments, event: next ?? state.event });
   }
   return state.event;
+}
+
+/**
+ * 이 탭에서 막 기록해 생긴 사건만 알린다(다른 탭의 기록은 그 탭에서 이미 알렸다).
+ * 이번에 넘은 목표 가운데 마지막 작은 목표는 쪽지 아래 한 줄로, 마지막 큰 목표는 축하 창으로 알린다.
+ */
+export function growthNotice(event: GrowthEvent | null, lastAddedSegmentId: string | null) {
+  const mine = event !== null && event.segment.id === lastAddedSegmentId ? event : null;
+  return {
+    mine,
+    small: mine?.crossed.filter((m) => !isBigMilestone(m)).at(-1) ?? null,
+    big: mine?.crossed.filter(isBigMilestone).at(-1) ?? null,
+  };
 }

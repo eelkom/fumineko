@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CHARACTERS, chooseCharacter, currentCharacter, DEFAULT_CHARACTER, isCharacterId, mergeRecords, PROFILE_ID, profileSchema, softDelete } from "../src";
+import { CHARACTERS, chooseCharacter, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, mergeRecords, PROFILE_ID, profileSchema, softDelete } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 
@@ -35,5 +35,23 @@ describe("AC-2 캐릭터 고르기는 프로필 레코드 하나만 바꾼다", 
     expect(profileSchema.safeParse({ ...p, character: "dachshund" }).success).toBe(false);
     expect(isCharacterId("hanko")).toBe(true);
     expect(isCharacterId("corgi")).toBe(false);
+  });
+});
+
+describe("AC-6 쪽지 끄기", () => {
+  it("AC-6 처음에는 쪽지를 받고, 끄면 꺼지고, 다시 켜면 표시가 사라진다", () => {
+    expect(notesEnabled([])).toBe(true);
+    const off = setNotesEnabled(undefined, false, at("2026-11-26T09:00:00.000Z"));
+    expect(profileSchema.parse(off)).toEqual(off);
+    expect(off).toMatchObject({ id: PROFILE_ID, character: "fumi", notesOff: true });
+    expect(notesEnabled([off])).toBe(false);
+    const on = setNotesEnabled(off, true, at("2026-11-26T09:01:00.000Z"));
+    expect(on).not.toHaveProperty("notesOff");
+    expect(notesEnabled([on])).toBe(true);
+  });
+
+  it("AC-6 쪽지를 꺼도 고른 캐릭터는 그대로다", () => {
+    const maki = chooseCharacter(undefined, "maki", at("2026-11-26T09:00:00.000Z"));
+    expect(setNotesEnabled(maki, false, at("2026-11-26T09:01:00.000Z")).character).toBe("maki");
   });
 });

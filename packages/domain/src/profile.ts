@@ -18,8 +18,25 @@ export const currentCharacter = (profiles: readonly Profile[]): CharacterId => c
 
 export const isCharacterId = (value: unknown): value is CharacterId => (CHARACTERS as readonly unknown[]).includes(value);
 
-/** 캐릭터를 바꾼 프로필. 마디와 기록은 건드리지 않는다 */
-export function chooseCharacter(profile: Profile | undefined, character: CharacterId, deps: Pick<DomainDeps, "now">): Profile {
-  if (profile) return touch(profile, { character }, deps.now());
-  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character };
+/** 오늘의 쪽지를 받는가. 끈 적이 없으면 받는다 */
+export const notesEnabled = (profiles: readonly Profile[]): boolean => !currentProfile(profiles)?.notesOff;
+
+type ProfileFields = Omit<Profile, "id" | "createdAt" | "updatedAt" | "deletedAt">;
+
+/** 프로필 일부를 바꾼다. 아직 없으면 기본값(후미)으로 만든다. 마디와 기록은 건드리지 않는다 */
+export function updateProfile(profile: Profile | undefined, patch: Partial<ProfileFields>, deps: Pick<DomainDeps, "now">): Profile {
+  if (profile) return touch(profile, patch, deps.now());
+  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character: DEFAULT_CHARACTER, ...patch };
+}
+
+/** 캐릭터를 바꾼 프로필 */
+export const chooseCharacter = (profile: Profile | undefined, character: CharacterId, deps: Pick<DomainDeps, "now">): Profile =>
+  updateProfile(profile, { character }, deps);
+
+/** 쪽지를 켜거나 끈 프로필. 켜면 표시를 지워 기본값으로 돌린다 */
+export function setNotesEnabled(profile: Profile | undefined, enabled: boolean, deps: Pick<DomainDeps, "now">): Profile {
+  const next = updateProfile(profile, enabled ? {} : { notesOff: true }, deps);
+  if (!enabled) return next;
+  const { notesOff: _off, ...rest } = next;
+  return rest;
 }

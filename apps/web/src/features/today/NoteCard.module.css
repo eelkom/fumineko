@@ -1,0 +1,80 @@
+/* 오늘의 쪽지: 인화지 색 종이 한 장. 접혀 오면 누르는 칸, 펴지면 쪽지 글과 서명 */
+.wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-paper);
+  border: var(--hairline-width) solid var(--color-line);
+  scroll-margin-block: calc(var(--size-tap) * 2);
+}
+
+.eyebrow {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: var(--font-tracking-label);
+  text-transform: uppercase;
+  color: var(--color-ink-3);
+}
+
+.folded {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  cursor: pointer;
+}
+
+.foldedText {
+  font-weight: 700;
+}
+
+.hint {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+.opened {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  animation: unfold var(--motion-duration-fast) ease-out;
+}
+
+.text {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+
+.text:focus {
+  outline: none;
+}
+
+.sign {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+  text-align: right;
+}
+
+/* 작은 목표는 창 대신 쪽지 아래 한 줄로만 알린다 */
+.milestone {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+@keyframes unfold {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+}
