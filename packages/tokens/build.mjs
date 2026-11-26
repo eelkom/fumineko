@@ -20,20 +20,20 @@ const sd = new StyleDictionary({
   usesDtcg: true,
   log: { verbosity: "silent" },
   hooks: {
-    fileHeaders: { nobinobi: () => [header] },
+    fileHeaders: { fumineko: () => [header] },
   },
   platforms: {
     css: {
       transforms: [...StyleDictionary.hooks.transformGroups.css, "fontFamily/next-font"],
       buildPath: "generated/",
       files: [
-        { destination: "tokens.css", format: "css/variables", options: { fileHeader: "nobinobi", outputReferences: true } },
+        { destination: "tokens.css", format: "css/variables", options: { fileHeader: "fumineko", outputReferences: true } },
       ],
     },
     ts: {
       transformGroup: "js",
       buildPath: "generated/",
-      files: [{ destination: "tokens.ts", format: "javascript/es6", options: { fileHeader: "nobinobi" } }],
+      files: [{ destination: "tokens.ts", format: "javascript/es6", options: { fileHeader: "fumineko" } }],
     },
   },
 });

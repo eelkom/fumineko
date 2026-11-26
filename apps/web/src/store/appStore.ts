@@ -21,8 +21,8 @@ import {
   setNotesEnabled as withNotes,
   type Segment,
   type TimerSession,
-} from "@nobinobi/domain";
-import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@nobinobi/analytics";
+} from "@fumineko/domain";
+import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@fumineko/analytics";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
 import { requestPersistence, type Durability, type WebRepository } from "@/platform/storage";

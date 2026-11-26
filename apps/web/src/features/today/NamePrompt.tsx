@@ -1,6 +1,6 @@
 "use client";
 
-import { PET_NAME_MAX } from "@nobinobi/domain";
+import { PET_NAME_MAX } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";

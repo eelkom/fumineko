@@ -33,7 +33,7 @@ export function startErrorReporting({
       })
       .catch((error: unknown) => {
         stopListening();
-        console.error("[nobinobi] 오류 수집을 불러오지 못함", error);
+        console.error("[fumineko] 오류 수집을 불러오지 못함", error);
       });
   };
   if (target.document.readyState === "complete") load();

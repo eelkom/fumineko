@@ -1,4 +1,4 @@
-import { entrySchema, profileSchema, segmentSchema, timerSessionSchema, type RecordBatch, type RecordMeta, type RecordStore } from "@nobinobi/domain";
+import { entrySchema, profileSchema, segmentSchema, timerSessionSchema, type RecordBatch, type RecordMeta, type RecordStore } from "@fumineko/domain";
 import { createMutex } from "./mutex";
 import type { WebRepository } from "./types";
 

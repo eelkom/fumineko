@@ -1,4 +1,4 @@
-import { createGiftSegments, createSegment, type DomainDeps } from "@nobinobi/domain";
+import { createGiftSegments, createSegment, type DomainDeps } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
 import { growthEvent } from "./growthEvent";
 

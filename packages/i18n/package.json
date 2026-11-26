@@ -1,5 +1,5 @@
 {
-  "name": "@nobinobi/i18n",
+  "name": "@fumineko/i18n",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -15,7 +15,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@nobinobi/config": "workspace:*",
+    "@fumineko/config": "workspace:*",
     "eslint": "^9",
     "typescript": "^7.0.2",
     "vitest": "^5.1.1"

@@ -1,4 +1,4 @@
-import { MOVE_MS, REDUCED_MOVE_MS, SETTLE_MS } from "@nobinobi/pet-geometry";
+import { MOVE_MS, REDUCED_MOVE_MS, SETTLE_MS } from "@fumineko/pet-geometry";
 import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";

@@ -1,4 +1,4 @@
-import { createTracker, type Sink, type Tracker } from "@nobinobi/analytics";
+import { createTracker, type Sink, type Tracker } from "@fumineko/analytics";
 import { createPostHogSink, DEFAULT_POSTHOG_HOST, loadPostHog, type LoadPostHog } from "./posthogSink";
 
 /** 개발 중 키가 없으면 콘솔에만 남긴다 */
@@ -43,7 +43,7 @@ export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, loa
 }
 
 /**
- * 분석의 단일 입구. 이벤트와 속성은 `@nobinobi/analytics`의 표가 정하고, 표와 맞지 않으면 버린다.
+ * 분석의 단일 입구. 이벤트와 속성은 `@fumineko/analytics`의 표가 정하고, 표와 맞지 않으면 버린다.
  * 화면과 스토어는 이 track만 부른다. 키는 빌드 때 들어간다(`.env.example`).
  */
 export const analytics = createAnalytics({

@@ -53,7 +53,7 @@ test("형식·마침표·대시·AI 공동 작성자를 막는다", () => {
 test("괄호에 든 이슈 번호를 막고 색상 값은 막지 않는다", () => {
   assert.equal(checkCommit("feat(timer): 고친다 (#12)").length, 1);
   assert.equal(checkCommit("feat(timer): 고친다 [#12]").length, 1);
-  assert.equal(checkCommit("fix(repo): eelkom/nobinobi#12를 고친다").length, 1);
+  assert.equal(checkCommit("fix(repo): eelkom/fumineko#12를 고친다").length, 1);
   assert.deepEqual(checkCommit("style(ui): 색을 #3F5F7A로 바꾼다"), []);
   assert.deepEqual(checkCommit("style(ui): 색을 (#3F5F7A)로 바꾼다"), []);
 });

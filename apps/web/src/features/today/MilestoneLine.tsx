@@ -1,6 +1,6 @@
 "use client";
 
-import type { Milestone } from "@nobinobi/domain";
+import type { Milestone } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import styles from "./NoteCard.module.css";
 

@@ -1,6 +1,6 @@
 "use client";
 
-import { MOODS, NOTE_MAX, type Mood } from "@nobinobi/domain";
+import { MOODS, NOTE_MAX, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useLayoutEffect, useRef } from "react";
 import { MoodTile } from "./MoodTile";

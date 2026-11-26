@@ -2,8 +2,8 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { linkCenterX } from "@nobinobi/pet-geometry";
-import { localDateToDate, type LocalDate } from "@nobinobi/domain";
+import { linkCenterX } from "@fumineko/pet-geometry";
+import { localDateToDate, type LocalDate } from "@fumineko/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";

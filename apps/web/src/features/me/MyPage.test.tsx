@@ -1,4 +1,4 @@
-import { createEntry, currentCharacter, notesEnabled, type DomainDeps } from "@nobinobi/domain";
+import { createEntry, currentCharacter, notesEnabled, type DomainDeps } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";

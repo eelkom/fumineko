@@ -1,6 +1,6 @@
 "use client";
 
-import type { Move } from "@nobinobi/pet-geometry";
+import type { Move } from "@fumineko/pet-geometry";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { latestMoodColor, petLinks } from "@/features/pet/links";

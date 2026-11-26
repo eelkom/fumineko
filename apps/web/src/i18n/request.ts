@@ -1,4 +1,4 @@
-import { isLocale, messages } from "@nobinobi/i18n";
+import { isLocale, messages } from "@fumineko/i18n";
 import { getRequestConfig } from "next-intl/server";
 import { routing } from "./routing";
 

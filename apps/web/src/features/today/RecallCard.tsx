@@ -1,6 +1,6 @@
 "use client";
 
-import type { LocalDate, pickRecall } from "@nobinobi/domain";
+import type { LocalDate, pickRecall } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { linkColor } from "@/shared/colors";
 import styles from "./RecallCard.module.css";

@@ -1,4 +1,4 @@
-import type { Mood } from "@nobinobi/domain";
+import type { Mood } from "@fumineko/domain";
 
 export type LinkKind = Mood | "focus" | "gift";
 

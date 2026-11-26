@@ -1,6 +1,6 @@
 "use client";
 
-import type { LocalDate } from "@nobinobi/domain";
+import type { LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { recall, remember } from "@/platform/deviceMemory";

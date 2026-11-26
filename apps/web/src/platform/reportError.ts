@@ -14,7 +14,7 @@ export function createErrorReporter({ isBrowser = () => typeof window !== "undef
      * Error 전체(메시지, stack, cause)가 오류 수집으로 가므로 메시지와 cause에 기록 본문과 캐릭터 이름을 넣지 않는다.
      */
     reportError(error: ReportableError): void {
-      console.error("[nobinobi]", error.message, error.digest ?? "");
+      console.error("[fumineko]", error.message, error.digest ?? "");
       if (capture) return capture(error);
       if (!isBrowser()) return;
       pending.push(error);

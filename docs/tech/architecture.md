@@ -64,8 +64,8 @@ flowchart LR
 - 결제 SDK는 `apps/mobile/src/billing/` 안에서만 import한다.
 - `packages/pet-geometry`와 `packages/i18n`도 의존성이 없는 순수 TypeScript다.
 - 이 규칙은 에디터와 CI에서 두 장치로 막는다.
-  - ESLint(`@nobinobi/config/eslint`): 앱은 `boundaries`, 패키지는 `packageBoundaries`. 패키지 `src`는 자기 `package.json`의 `dependencies`(하위 진입점 포함)와 상대 경로만, `test`는 `devDependencies`까지 가져온다. 동적 import는 패키지 `src`에서 쓰지 않는다. `/// <reference>`는 아래 `types: []`를 무력하게 하므로 쓰지 않는다.
-  - 패키지 tsconfig(`@nobinobi/config/tsconfig.package.json`): Node 전역 타입을 자동으로 넣지 않고(`types: []`), 패키지 폴더 밖 파일을 가져오면 실패한다(`rootDir`).
+  - ESLint(`@fumineko/config/eslint`): 앱은 `boundaries`, 패키지는 `packageBoundaries`. 패키지 `src`는 자기 `package.json`의 `dependencies`(하위 진입점 포함)와 상대 경로만, `test`는 `devDependencies`까지 가져온다. 동적 import는 패키지 `src`에서 쓰지 않는다. `/// <reference>`는 아래 `types: []`를 무력하게 하므로 쓰지 않는다.
+  - 패키지 tsconfig(`@fumineko/config/tsconfig.package.json`): Node 전역 타입을 자동으로 넣지 않고(`types: []`), 패키지 폴더 밖 파일을 가져오면 실패한다(`rootDir`).
 
 ## 안정성 장치
 
@@ -105,7 +105,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
 | GitHub Actions CI | `ci.yml`(PR·main 푸시): 생성 파일 검사, `turbo run lint typecheck test --affected`, 웹이 영향받으면 빌드 뒤 번들 크기 검사, 저장소 스크립트 테스트와 규칙 파일 짝 검사. `pr.yml`(PR, 본문을 고쳐도 다시 돈다): 모든 커밋 메시지와 "수용 기준" 표의 "독립 리뷰" 칸(문서만 바뀐 PR은 건너뜀). 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 있음 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
-| 웹 번들 크기 검사 | `pnpm --filter @nobinobi/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR과 main 푸시에서 돌린다 | 있음 |
+| 웹 번들 크기 검사 | `pnpm --filter @fumineko/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR과 main 푸시에서 돌린다 | 있음 |
 | 의존 방향 검사 | 위 "의존 방향"의 ESLint 경계 규칙과 패키지 tsconfig. CI의 `turbo run lint typecheck --affected`가 돌린다 | 있음 |
 | 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code`와 새 파일이 없는지 | 있음 |
 | 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
@@ -120,7 +120,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
 
 도입하지 않는 것: merge queue(혼자 개발이라 불필요), llms.txt(코딩 에이전트에는 `AGENTS.md`가 표준).
-TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`·`analytics`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@nobinobi/config`)도 TypeScript 6에 묶는다.
+TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`·`analytics`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@fumineko/config`)도 TypeScript 6에 묶는다.
 
 ## CI와 릴리즈
 

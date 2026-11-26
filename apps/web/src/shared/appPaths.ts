@@ -1,4 +1,4 @@
-import { localDateSchema, type LocalDate } from "@nobinobi/domain";
+import { localDateSchema, type LocalDate } from "@fumineko/domain";
 
 /**
  * 웹 앱 안의 이동 주소. 웹 앱 탭 사이는 저장소를 다시 열지 않도록 클라이언트에서 옮기는데,

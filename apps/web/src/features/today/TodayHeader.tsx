@@ -2,7 +2,7 @@
 
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { localDateToDate, type LocalDate } from "@nobinobi/domain";
+import { localDateToDate, type LocalDate } from "@fumineko/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { linkColor } from "@/shared/colors";
 import { TopBar } from "@/shared/TopBar";

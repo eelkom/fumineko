@@ -1,6 +1,6 @@
 "use client";
 
-import type { Entry, Mood } from "@nobinobi/domain";
+import type { Entry, Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";

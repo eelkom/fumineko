@@ -1,4 +1,4 @@
-import { MILESTONES } from "@nobinobi/domain";
+import { MILESTONES } from "@fumineko/domain";
 
 /**
  * 이벤트 속성이 가질 수 있는 종류는 셋뿐이다: 0 이상 정수, 참거짓, 정해진 값 중 하나.

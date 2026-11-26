@@ -1,4 +1,4 @@
-import type { AnalyticsEvent, Sink } from "@nobinobi/analytics";
+import type { AnalyticsEvent, Sink } from "@fumineko/analytics";
 
 /** 키만 있고 주소가 없을 때 쓰는 곳(US Cloud) */
 export const DEFAULT_POSTHOG_HOST = "https://us.i.posthog.com";

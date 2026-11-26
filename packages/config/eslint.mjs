@@ -5,8 +5,8 @@ import parser from "@typescript-eslint/parser";
 const restricted = (extra = []) => ({
   patterns: [
     ...extra,
-    { group: ["**/apps/*", "@nobinobi/web", "@nobinobi/mobile", "@nobinobi/server"], message: "앱끼리, 패키지에서 앱을 가져오지 않는다." },
-    { group: ["@nobinobi/*/src/*", "@nobinobi/*/generated/*"], message: "패키지는 진입점으로만 가져온다." },
+    { group: ["**/apps/*", "@fumineko/web", "@fumineko/mobile", "@fumineko/server"], message: "앱끼리, 패키지에서 앱을 가져오지 않는다." },
+    { group: ["@fumineko/*/src/*", "@fumineko/*/generated/*"], message: "패키지는 진입점으로만 가져온다." },
   ],
 });
 
@@ -22,7 +22,7 @@ const OBSERVABILITY_FILES = ["src/platform/**", "src/instrumentation.ts", "src/i
 
 const dateKeyFromIso = {
   selector: "CallExpression[callee.property.name='slice'][callee.object.callee.property.name='toISOString']",
-  message: "UTC 날짜를 잘라 쓰지 않는다. 날짜 판정은 @nobinobi/domain의 toLocalDate를 쓴다.",
+  message: "UTC 날짜를 잘라 쓰지 않는다. 날짜 판정은 @fumineko/domain의 toLocalDate를 쓴다.",
 };
 
 /** @type {import("eslint").Linter.Config[]} */

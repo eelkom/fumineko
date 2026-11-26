@@ -1,5 +1,5 @@
 {
-  "name": "@nobinobi/pet-geometry",
+  "name": "@fumineko/pet-geometry",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -12,7 +12,7 @@
     "test": "vitest run"
   },
   "devDependencies": {
-    "@nobinobi/config": "workspace:*",
+    "@fumineko/config": "workspace:*",
     "eslint": "^9",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",

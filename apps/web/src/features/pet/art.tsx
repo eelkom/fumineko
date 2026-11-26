@@ -1,5 +1,5 @@
-import type { PatternId, Rarity } from "@nobinobi/domain";
-import { FRAME } from "@nobinobi/pet-geometry";
+import type { PatternId, Rarity } from "@fumineko/domain";
+import { FRAME } from "@fumineko/pet-geometry";
 import { linkColor } from "@/shared/colors";
 import { GOLD, INK } from "./art/common";
 

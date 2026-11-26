@@ -1,7 +1,7 @@
 "use client";
 
-import { FRAME, frontX, giftJoint, linkX, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@nobinobi/pet-geometry";
-import { DEFAULT_CHARACTER, type CharacterId, type PatternId, type Rarity } from "@nobinobi/domain";
+import { FRAME, frontX, giftJoint, linkX, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@fumineko/pet-geometry";
+import { DEFAULT_CHARACTER, type CharacterId, type PatternId, type Rarity } from "@fumineko/domain";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LINK_BODY, LinkPattern } from "./art";
 import { INK, paint } from "./art/common";
@@ -44,7 +44,7 @@ export interface PetProps {
 const { linkW, linkOverlap, bodyY, bodyH } = FRAME;
 
 /**
- * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이·선택 범위는 `@nobinobi/pet-geometry`가 정한다.
+ * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이·선택 범위는 `@fumineko/pet-geometry`가 정한다.
  * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {

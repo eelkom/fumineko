@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { currentCharacter, GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@nobinobi/domain";
+import { currentCharacter, GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@fumineko/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "./appStore";

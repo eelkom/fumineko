@@ -1,4 +1,4 @@
-import type { CharacterId } from "@nobinobi/domain";
+import type { CharacterId } from "@fumineko/domain";
 import { fumi } from "./fumi";
 import { pote } from "./pote";
 import { soba } from "./soba";

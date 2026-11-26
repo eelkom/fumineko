@@ -1,4 +1,4 @@
-import type { Repository } from "@nobinobi/domain";
+import type { Repository } from "@fumineko/domain";
 
 /** 웹 저장소. 다른 탭이 쓴 것을 알려 주는 구독과 닫기가 더 있다 */
 export interface WebRepository extends Repository {

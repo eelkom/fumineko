@@ -1,4 +1,4 @@
-import { isActive, isBigMilestone, lengthCm, milestonesCrossed, orderSegments, type Milestone, type Segment } from "@nobinobi/domain";
+import { isActive, isBigMilestone, lengthCm, milestonesCrossed, orderSegments, type Milestone, type Segment } from "@fumineko/domain";
 import { useState } from "react";
 
 export interface GrowthEvent {

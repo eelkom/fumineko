@@ -1,9 +1,9 @@
-import { petWidth, FRAME, frontX, linkLayout, PATTERN_MIN_W, SEAM_MIN_W } from "@nobinobi/pet-geometry";
+import { petWidth, FRAME, frontX, linkLayout, PATTERN_MIN_W, SEAM_MIN_W } from "@fumineko/pet-geometry";
 import { PART, partSelector } from "./parts";
 
 /**
  * 자라는 동안 프레임마다 React를 다시 그리지 않고 SVG 속성만 고친다(ADR 0006).
- * 값은 모두 `@nobinobi/pet-geometry`가 계산하고, 여기서는 data 속성으로 찾은 요소에 옮겨 적기만 한다.
+ * 값은 모두 `@fumineko/pet-geometry`가 계산하고, 여기서는 data 속성으로 찾은 요소에 옮겨 적기만 한다.
  */
 export function applyLayout(svg: SVGSVGElement, n: number, bodyLen: number, tempLinks: number): void {
   const W = petWidth(bodyLen, tempLinks);

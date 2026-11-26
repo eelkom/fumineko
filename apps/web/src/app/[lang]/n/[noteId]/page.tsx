@@ -1,4 +1,4 @@
-import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId } from "@nobinobi/domain";
+import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId } from "@fumineko/domain";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";

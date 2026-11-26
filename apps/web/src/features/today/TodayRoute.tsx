@@ -1,6 +1,6 @@
 "use client";
 
-import { shouldShowWelcome } from "@nobinobi/domain";
+import { shouldShowWelcome } from "@fumineko/domain";
 import { useSearchParams } from "next/navigation";
 import { DATE_PARAM, readDateParam } from "@/shared/appPaths";
 import { useAppStore } from "@/store/AppStoreProvider";

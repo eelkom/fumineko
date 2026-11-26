@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, LOCALES } from "@nobinobi/i18n/locales";
+import { DEFAULT_LOCALE, LOCALES } from "@fumineko/i18n/locales";
 import { defineRouting } from "next-intl/routing";
 
 /**

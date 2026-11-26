@@ -1,4 +1,4 @@
-import { createEntry, createGiftSegments, createSegment, softDelete, type DomainDeps, type Entry } from "@nobinobi/domain";
+import { createEntry, createGiftSegments, createSegment, softDelete, type DomainDeps, type Entry } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
 import { formatLength } from "./formatLength";
 import { entryOn, growthSummary, lastSevenDays, linkDetail } from "./selectors";

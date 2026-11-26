@@ -1,6 +1,6 @@
 "use client";
 
-import { MILESTONES, type Milestone } from "@nobinobi/domain";
+import { MILESTONES, type Milestone } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";

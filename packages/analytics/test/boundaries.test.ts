@@ -20,6 +20,6 @@ describe("analytics src는 도메인 패키지와 상대 경로만 가져온다"
   });
 
   it("도메인 패키지와 상대 경로는 통과한다", async () => {
-    expect(await errors('import { MILESTONES } from "@nobinobi/domain";\nimport "./index";\nexport const m = MILESTONES;\n')).toEqual([]);
+    expect(await errors('import { MILESTONES } from "@fumineko/domain";\nimport "./index";\nexport const m = MILESTONES;\n')).toEqual([]);
   });
 });

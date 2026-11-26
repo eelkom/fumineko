@@ -1,5 +1,5 @@
-import { fitNoteText, NOTE_MAX, NOTE_POOLS, SHARE_SIZES, wrapText } from "@nobinobi/domain";
-import { LOCALES, messages } from "@nobinobi/i18n";
+import { fitNoteText, NOTE_MAX, NOTE_POOLS, SHARE_SIZES, wrapText } from "@fumineko/domain";
+import { LOCALES, messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
 import { cardSize, drawNoteCard, LINE_TEXT, type NoteCardContent } from "./drawNoteCard";
 

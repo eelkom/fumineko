@@ -1,6 +1,6 @@
 "use client";
 
-import { computeStreak } from "@nobinobi/domain";
+import { computeStreak } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";

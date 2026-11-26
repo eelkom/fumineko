@@ -1,4 +1,4 @@
-import { isActive, type Entry } from "@nobinobi/domain";
+import { isActive, type Entry } from "@fumineko/domain";
 
 /** 화면이 세는 기록: 지운 기록과 예시 기록을 뺀다 */
 export const countedEntries = (entries: readonly Entry[]): Entry[] => entries.filter((e) => isActive(e) && !e.isSample);

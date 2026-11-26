@@ -1,6 +1,6 @@
 "use client";
 
-import { SEGMENT_CM, type Mood } from "@nobinobi/domain";
+import { SEGMENT_CM, type Mood } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";

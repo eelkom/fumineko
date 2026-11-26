@@ -1,5 +1,5 @@
 {
-  "name": "@nobinobi/web",
+  "name": "@fumineko/web",
   "private": true,
   "version": "0.0.0",
   "type": "module",
@@ -16,11 +16,11 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@nobinobi/analytics": "workspace:^",
-    "@nobinobi/domain": "workspace:^",
-    "@nobinobi/i18n": "workspace:^",
-    "@nobinobi/pet-geometry": "workspace:^",
-    "@nobinobi/tokens": "workspace:^",
+    "@fumineko/analytics": "workspace:^",
+    "@fumineko/domain": "workspace:^",
+    "@fumineko/i18n": "workspace:^",
+    "@fumineko/pet-geometry": "workspace:^",
+    "@fumineko/tokens": "workspace:^",
     "@sentry/nextjs": "^11.18.0",
     "idb": "^8.0.4",
     "next": "^16.4.6",
@@ -32,7 +32,7 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "^4.14.0",
-    "@nobinobi/config": "workspace:^",
+    "@fumineko/config": "workspace:^",
     "@playwright/test": "^1.65.1",
     "@storybook/addon-a11y": "^10.6.8",
     "@storybook/nextjs-vite": "^10.6.8",

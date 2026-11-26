@@ -1,6 +1,6 @@
-import { messages } from "@nobinobi/i18n";
-import type { Locale } from "@nobinobi/i18n/locales";
-import { ColorBg } from "@nobinobi/tokens";
+import { messages } from "@fumineko/i18n";
+import type { Locale } from "@fumineko/i18n/locales";
+import { ColorBg } from "@fumineko/tokens";
 import type { MetadataRoute } from "next";
 
 /**

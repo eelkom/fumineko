@@ -1,4 +1,4 @@
-import type { Entry, Mood, Segment } from "@nobinobi/domain";
+import type { Entry, Mood, Segment } from "@fumineko/domain";
 
 let seq = 0;
 const meta = () => {

@@ -1,5 +1,5 @@
 {
-  "extends": "@nobinobi/config/tsconfig.base.json",
+  "extends": "@fumineko/config/tsconfig.base.json",
   "compilerOptions": {
     "lib": [
       "ES2022",

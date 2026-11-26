@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { chooseCharacter, createEntry, createSegment, currentCharacter, PROFILE_ID, type DomainDeps } from "@nobinobi/domain";
+import { chooseCharacter, createEntry, createSegment, currentCharacter, PROFILE_ID, type DomainDeps } from "@fumineko/domain";
 import { openDB } from "idb";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { DB_VERSION, openIndexedDbRepository, runUpgrades, UPGRADES } from "./indexedDb";
@@ -68,7 +68,7 @@ describe("IndexedDB 저장소", () => {
     });
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await repo.entries.getAll()).toEqual([]);
-    expect(spy).toHaveBeenCalledWith("[nobinobi]", "entries: 1 unreadable record(s)", "");
+    expect(spy).toHaveBeenCalledWith("[fumineko]", "entries: 1 unreadable record(s)", "");
     raw.result.close();
   });
 

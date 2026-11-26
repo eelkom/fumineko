@@ -1,5 +1,5 @@
-import { chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@nobinobi/domain";
-import { LOCALES, messages } from "@nobinobi/i18n";
+import { chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
+import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";

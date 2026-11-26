@@ -1,4 +1,4 @@
-import { messages } from "@nobinobi/i18n";
+import { messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
 import { applyPrompt, pickPrompts, type PromptId } from "./prompts";
 

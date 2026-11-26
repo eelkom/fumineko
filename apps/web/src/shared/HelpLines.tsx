@@ -1,6 +1,6 @@
 "use client";
 
-import { helplinesFor } from "@nobinobi/domain";
+import { helplinesFor } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import styles from "./HelpLines.module.css";
 

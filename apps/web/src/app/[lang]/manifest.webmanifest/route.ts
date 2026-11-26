@@ -1,4 +1,4 @@
-import { isLocale, LOCALES } from "@nobinobi/i18n/locales";
+import { isLocale, LOCALES } from "@fumineko/i18n/locales";
 import { manifestFor } from "@/seo/manifest";
 
 // 빌드 때 세 언어를 만들고, 없는 언어는 404

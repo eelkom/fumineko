@@ -1,7 +1,7 @@
 "use client";
 
-import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@nobinobi/pet-geometry";
-import type { CharacterId } from "@nobinobi/domain";
+import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@fumineko/pet-geometry";
+import type { CharacterId } from "@fumineko/domain";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { Pet, type PetLink } from "./Pet";
 import { PART, partSelector } from "./parts";

@@ -1,4 +1,4 @@
-import { LOCALES } from "@nobinobi/i18n/locales";
+import { LOCALES } from "@fumineko/i18n/locales";
 import type { MetadataRoute } from "next";
 import { alternatesFor, PUBLIC_PAGES } from "@/seo/publicPages";
 import { isSiteConfigured, siteUrl } from "@/seo/siteUrl";

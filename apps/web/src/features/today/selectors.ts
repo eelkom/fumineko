@@ -9,7 +9,7 @@ import {
   type Mood,
   type Rarity,
   type Segment,
-} from "@nobinobi/domain";
+} from "@fumineko/domain";
 import { activeEntriesById, countedEntries } from "@/shared/entries";
 
 /**

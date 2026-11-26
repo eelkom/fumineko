@@ -1,4 +1,4 @@
-import { DEFAULT_LOCALE, isLocale, type Locale } from "@nobinobi/i18n/locales";
+import { DEFAULT_LOCALE, isLocale, type Locale } from "@fumineko/i18n/locales";
 
 /** Accept-Language를 q값 내림차순(같으면 적힌 순)으로 읽어 지원하는 첫 언어를 고른다. `ja-JP`는 ja로 본다 */
 function fromAcceptLanguage(header: string): Locale | undefined {
