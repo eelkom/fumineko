@@ -111,7 +111,33 @@
   "nav": {
     "label": "Main",
     "today": "Today",
+    "report": "Report",
     "me": "My page"
+  },
+  "report": {
+    "title": "Report",
+    "weekly": "WEEKLY",
+    "range": "{start} to {end}",
+    "weekTitle": "Your week",
+    "latestNote": "This week's note",
+    "noNote": "I'm right here with you this week too.",
+    "moodFlow": "Moods this week",
+    "moodCount": "{mood} {count}",
+    "state": {
+      "rested": "Rest day",
+      "before": "Before we met",
+      "today": "Today, not recorded yet",
+      "future": "Still to come"
+    },
+    "facts": "This week in numbers",
+    "recordedDays": "Days recorded",
+    "recordedDaysValue": "{n, plural, one {# day} other {# days}}",
+    "notes": "Notes received",
+    "notesValue": "{n, plural, one {# note} other {# notes}}",
+    "longest": "Longest run",
+    "longestValue": "{n, plural, one {# day} other {# days}}",
+    "grown": "Grew by",
+    "grownValue": "+{length}"
   },
   "me": {
     "title": "My page",

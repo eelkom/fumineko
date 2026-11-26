@@ -9,7 +9,7 @@ import { useCharacter } from "@/features/pet/useCharacter";
 import { reportError } from "@/platform/reportError";
 import { TopBar } from "@/shared/TopBar";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { formatLength } from "./formatLength";
+import { formatLength } from "@/shared/formatLength";
 import styles from "./Welcome.module.css";
 
 /**

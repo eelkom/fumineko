@@ -111,7 +111,33 @@
   "nav": {
     "label": "メイン",
     "today": "今日",
+    "report": "レポート",
     "me": "マイページ"
+  },
+  "report": {
+    "title": "レポート",
+    "weekly": "WEEKLY",
+    "range": "{start} ~ {end}",
+    "weekTitle": "今週のふりかえり",
+    "latestNote": "今週の手紙",
+    "noNote": "今週もそばにいるよ。",
+    "moodFlow": "今週の気分",
+    "moodCount": "{mood} {count}",
+    "state": {
+      "rested": "休んだ日",
+      "before": "出会う前",
+      "today": "今日、まだ記録前",
+      "future": "これからの日"
+    },
+    "facts": "今週の数字",
+    "recordedDays": "記録した日",
+    "recordedDaysValue": "{n}日",
+    "notes": "もらった手紙",
+    "notesValue": "{n}枚",
+    "longest": "いちばん長い連続",
+    "longestValue": "{n}日",
+    "grown": "伸びた長さ",
+    "grownValue": "+{length}"
   },
   "me": {
     "title": "マイページ",

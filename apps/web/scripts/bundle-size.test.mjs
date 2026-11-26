@@ -6,7 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, describe, expect, it } from "vitest";
-import { BUDGET_BYTES, entryScripts, measure } from "./bundle-size.mjs";
+import { APP_ROUTES, BUDGET_BYTES, entryScripts, measure } from "./bundle-size.mjs";
 
 const CHECK = fileURLToPath(new URL("./check-bundle-size.mjs", import.meta.url));
 const made = [];
@@ -29,6 +29,12 @@ function fakeBuild({ chunks, pages }) {
 }
 
 const script = (name, attrs = "") => `<script src="/_next/static/chunks/${name}" async=""${attrs}></script>`;
+/** 검사 명령은 웹 앱 화면을 모두 잰다. 오늘 화면만 다르게 둔 빌드에 나머지 화면을 작은 스크립트로 채운다 */
+const withOtherScreens = (pages) => ({
+  ...pages,
+  "/ko/app/report": { srcRoute: "/[lang]/app/report", html: script("a.js") },
+  "/ko/app/me": { srcRoute: "/[lang]/app/me", html: script("a.js") },
+});
 const run = (dir) => spawnSync(process.execPath, [CHECK, "--dir", dir], { encoding: "utf8" });
 
 describe("AC-2 첫 진입 JS 크기 검사", () => {
@@ -54,25 +60,34 @@ describe("AC-2 첫 진입 JS 크기 검사", () => {
         "/fr/app": { srcRoute: "/[lang]/app", html: script("a.js") },
       },
     });
-    const pages = measure(dir);
+    const pages = measure(dir, ["/[lang]/app"]);
     expect(pages.map((p) => p.path)).toEqual(["/fr/app", "/ko/app"]);
     expect(pages[0].bytes).toBeGreaterThan(1000);
     expect(pages[0].bytes).toBeLessThan(1200);
   });
 
+  it("AC-2 웹 앱 화면(오늘, 리포트, 마이페이지)을 모두 재고, 빌드에 없는 화면이 있으면 멈춘다", () => {
+    expect(APP_ROUTES).toEqual(["/[lang]/app", "/[lang]/app/report", "/[lang]/app/me"]);
+    const pages = Object.fromEntries(APP_ROUTES.map((r) => [r.replace("[lang]", "ko"), { srcRoute: r, html: script("a.js") }]));
+    const all = fakeBuild({ chunks: { "a.js": 1000 }, pages });
+    expect(measure(all).map((p) => p.path)).toEqual(["/ko/app", "/ko/app/me", "/ko/app/report"]);
+    const noReport = fakeBuild({ chunks: { "a.js": 1000 }, pages: { "/ko/app": pages["/ko/app"], "/ko/app/me": pages["/ko/app/me"] } });
+    expect(() => measure(noReport)).toThrow(/\/\[lang\]\/app\/report/);
+  });
+
   it("AC-2 예산 안이면 0으로, 넘는 페이지가 있으면 0이 아닌 코드로 끝난다", () => {
     const under = fakeBuild({
       chunks: { "a.js": 10_000, "poly.js": BUDGET_BYTES + 50_000 },
-      pages: { "/ko/app": { srcRoute: "/[lang]/app", html: script("a.js") + script("poly.js", ' noModule=""') } },
+      pages: withOtherScreens({ "/ko/app": { srcRoute: "/[lang]/app", html: script("a.js") + script("poly.js", ' noModule=""') } }),
     });
     expect(run(under).status).toBe(0);
 
     const over = fakeBuild({
       chunks: { "a.js": 10_000, "big.js": BUDGET_BYTES },
-      pages: {
+      pages: withOtherScreens({
         "/ko/app": { srcRoute: "/[lang]/app", html: script("a.js") },
         "/ja/app": { srcRoute: "/[lang]/app", html: script("a.js") + script("big.js") },
-      },
+      }),
     });
     const result = run(over);
     expect(result.status).not.toBe(0);

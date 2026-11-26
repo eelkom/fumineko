@@ -29,7 +29,7 @@ export const EVENTS = {
     metric: oneOf(["LCP", "INP"]),
     value_ms: count,
     rating: oneOf(["good", "needs-improvement", "poor"]),
-    screen: oneOf(["today", "me"]),
+    screen: oneOf(["today", "report", "me"]),
     navigation: oneOf(NAVIGATION_TYPES),
   },
 } as const satisfies Record<string, Record<string, Field>>;

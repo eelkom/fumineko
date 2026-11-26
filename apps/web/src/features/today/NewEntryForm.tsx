@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryFields } from "./EntryFields";
-import { formatLength } from "./formatLength";
+import { formatLength } from "@/shared/formatLength";
 import { useEntrySubmit } from "./useEntrySubmit";
 import styles from "./EntryPanel.module.css";
 

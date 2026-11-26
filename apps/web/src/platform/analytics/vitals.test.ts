@@ -16,6 +16,7 @@ describe("체감 성능 이벤트", () => {
 
   it("언어와 끝 빗금을 떼고 웹 앱 화면을 고른다", () => {
     expect(screenOf("/en/app/me")).toBe("me");
+    expect(screenOf("/ko/app/report")).toBe("report");
     expect(screenOf("/ja/app/")).toBe("today");
     expect(screenOf("/ko")).toBeNull();
     expect(screenOf("/ko/app/constructor")).toBeNull();

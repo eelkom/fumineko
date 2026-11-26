@@ -7,7 +7,7 @@ import { localDateToDate, type LocalDate } from "@fumineko/domain";
 import { Pet } from "@/features/pet/Pet";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { formatLength } from "./formatLength";
+import { formatLength } from "@/shared/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
