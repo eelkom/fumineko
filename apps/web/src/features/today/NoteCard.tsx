@@ -68,8 +68,10 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
       setKeeping(false);
     }
   };
+  // 이 탭에서 막 기록해 접힌 채 도착한 쪽지만 내려앉는 모션을 탄다
+  const arrivedFolded = arrivedSeq > 0 && !opened;
   return (
-    <div ref={box} className={opened ? styles.wrap : styles.wrapFolded} role="region" aria-labelledby={labelId}>
+    <div ref={box} className={opened ? styles.wrap : styles.wrapFolded} data-arrived={arrivedFolded ? arrivedSeq : undefined} role="region" aria-labelledby={labelId}>
       {!opened && entry && <i className={styles.seal} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />}
       <span id={labelId} className={styles.eyebrow}>
         {t("label")}
