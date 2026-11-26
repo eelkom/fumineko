@@ -9,9 +9,9 @@
 | --- | --- | --- | --- |
 | `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
 | `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
-| `apps/mobile/modules/` | Expo 네이티브 모듈. 닥스 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
+| `apps/mobile/modules/` | Expo 네이티브 모듈. 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
 | `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009), `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 오늘 화면까지 있음 |
-| `apps/server` | 백업·친구 방문·닥스 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
+| `apps/server` | 백업·친구 방문·허리 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(Google·Apple·카카오)과 동기화 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
@@ -78,7 +78,7 @@ flowchart LR
 | OTA 업데이트가 맞지 않는 네이티브 빌드에 들어감 | EAS Update `runtimeVersion`을 fingerprint 정책으로 둔다 |
 | 백업 복원 실패 | 백업 DTO에 `schemaVersion`. 버전별 파서와 마이그레이션 테스트 |
 | 한 앱 변경이 다른 앱을 깨뜨림 | Turborepo로 바뀐 패키지에 의존하는 앱의 typecheck·test를 모두 돌린다 |
-| 위험한 기능(닥스 가드) 장애 | 원격 설정 플래그로 끌 수 있게 한다 |
+| 위험한 기능(가드) 장애 | 원격 설정 플래그로 끌 수 있게 한다 |
 
 TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 
@@ -92,7 +92,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
 | 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
 | 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름, 두 탭 동시 기록 |
-| 네이티브 | XCTest, JUnit | 위젯 타임라인, 닥스 가드 모듈 |
+| 네이티브 | XCTest, JUnit | 위젯 타임라인, 가드 모듈 |
 
 ## 개발 자동화
 
