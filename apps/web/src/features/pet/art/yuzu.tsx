@@ -55,12 +55,21 @@ function Head({ ol }: { ol: boolean }) {
 function Bell() {
   return (
     <g transform="translate(-15 50) scale(1.45)">
+      <BellShape />
+    </g>
+  );
+}
+
+/** 리본 방울. 리본 매듭이 (0, 0)이다 */
+export function BellShape() {
+  return (
+    <>
       <path fill={RIBBON} stroke={INK} strokeWidth="1.3" strokeLinejoin="round" d="M0 0 L-6.5 -4 L-6 4 Z M0 0 L6.5 -4.5 L6.3 3.6 Z" />
       <circle cx="0" cy="5.6" r="3.6" fill={GOLD} stroke={INK} strokeWidth="1.3" />
       <path d="M-2.4 5.2 h4.8 M0 5.2 v3" stroke={INK} strokeWidth="1" strokeLinecap="round" />
       <circle cx="-1.1" cy="4" r=".7" fill="#fff" opacity=".8" />
       <circle cx="0" cy="0" r="1.6" fill={RIBBON} stroke={INK} strokeWidth="1.1" />
-    </g>
+    </>
   );
 }
 

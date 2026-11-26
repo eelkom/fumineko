@@ -1,0 +1,47 @@
+import type { CharacterId } from "@fumineko/domain";
+import type { ReactNode } from "react";
+import { BellShape } from "@/features/pet/art/yuzu";
+
+/** 후미 꼬리는 확정 시안 그대로다 */
+const FUMI_TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
+const YUZU_TAIL = "M226 311.7 C236 331 254 339 268 336 C279 334.5 283 329.5 281 324";
+const OUTLINE = { stroke: "var(--color-brown)", strokeWidth: 2, strokeLinejoin: "round" } as const;
+
+/**
+ * 담장 아래로 보이는 꼬리. 다리 SVG(viewBox 171.5 300 120 46) 좌표이고 다리보다 먼저 그린다.
+ * 담장 아래끝(y 317.7) 위는 담장에 가려진다. 캐릭터마다 오늘 화면의 꼬리를 담장 굵기로 옮겼다.
+ */
+export const WALL_TAILS: Record<CharacterId, ReactNode> = {
+  fumi: (
+    <>
+      <path d={FUMI_TAIL} fill="none" stroke="var(--color-brown)" strokeWidth="10" strokeLinecap="round" />
+      <path d={FUMI_TAIL} fill="none" stroke="var(--coat)" strokeWidth="6" strokeLinecap="round" />
+      <path d="M272 339.2 C284 336.7 290 327.7 287 319.7" fill="none" stroke="#9E958A" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
+    </>
+  ),
+  // 가늘고 끝이 뾰족한 낫 모양
+  soba: (
+    <path
+      d="M236 312 C239 327 252 334.5 267 332.5 C274 331.5 280 327.5 284.5 321.5 C278.5 325 273 326.8 267 327 C256 327.3 248 321.5 246 312 Z"
+      fill="var(--coat)"
+      {...OUTLINE}
+    />
+  ),
+  // 다리 바깥으로 비스듬히 나온 짧은 몽당 꼬리와 털 뭉치 표시
+  pote: (
+    <>
+      <path d="M234.5 312 C236.5 320 241 325.5 247 326 C252.5 326.5 255 322 253 317.5 C251 313.5 247 311 243.5 309.5 Z" fill="var(--coat)" {...OUTLINE} />
+      <path d="M246.5 322.6 C248.5 323.4 250.5 322.8 251.2 321" fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+    </>
+  ),
+  // 가는 꼬리 끝에 리본 방울
+  yuzu: (
+    <>
+      <path d={YUZU_TAIL} fill="none" stroke="var(--color-brown)" strokeWidth="7.4" strokeLinecap="round" />
+      <path d={YUZU_TAIL} fill="none" stroke="var(--coat)" strokeWidth="3.4" strokeLinecap="round" />
+      <g transform="translate(281 324) scale(1.1)">
+        <BellShape />
+      </g>
+    </>
+  ),
+};

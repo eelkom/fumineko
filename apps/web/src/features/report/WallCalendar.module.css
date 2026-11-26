@@ -122,6 +122,8 @@
   pointer-events: none;
   /* 뒤집을 때도 두 다리는 오늘 열 가운데(46px)에 남는다 */
   transform-origin: 46px 50%;
+  /* 꼬리 끝의 둥근 선이 상자 밖으로 조금 나온다 */
+  overflow: visible;
 }
 /* 오늘이 주 끝 쪽이면 꼬리를 왼쪽으로 돌린다 */
 .wall[data-tail="left"] .legs {

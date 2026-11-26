@@ -7,6 +7,7 @@ import { CHARACTER_ART } from "@/features/pet/art/index";
 import { useCharacter, useCoatColor } from "@/features/pet/useCharacter";
 import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
+import { WALL_TAILS } from "./WallTails";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./WallCalendar.module.css";
 
@@ -76,7 +77,7 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
         ))}
       </ol>
       <PeekFront seal={seal} letter={character === "fumi"} />
-      {LEGS}
+      <Legs character={character} />
     </div>
   );
 }
@@ -87,7 +88,6 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
  */
 const PAW = (x: number) => `M${x} 66.7 V64.2 C${x} 58.7 ${x + 14} 58.7 ${x + 14} 64.2 V66.7 C${x + 14} 71.2 ${x} 71.2 ${x} 66.7 Z`;
 const COLLAR = "M202 41 C204 51 211 55 218 55 C225 55 232 51 234 41";
-const TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
 const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x + 13} 330.7 V309.7 Z`;
 
 /** 갓돌 뒤: 목, 목 장식, 머리. 오늘 요일 열 위로 내민다. 후미는 목줄을, 친구는 저마다의 목 장식을 두른다 */
@@ -143,18 +143,18 @@ function Letter({ seal }: { seal: string | null }) {
   );
 }
 
-/** 담장 뒤: 뒷다리 둘과 꼬리. 윗부분은 담장에 가려진다. 모양이 늘 같아 한 번만 만든다 */
-const LEGS = (
-  <svg className={styles.legs} viewBox="171.5 300 120 46" aria-hidden="true">
-    <path d={TAIL} fill="none" stroke="var(--color-brown)" strokeWidth="10" strokeLinecap="round" />
-    <path d={TAIL} fill="none" stroke="var(--coat)" strokeWidth="6" strokeLinecap="round" />
-    <path d="M272 339.2 C284 336.7 290 327.7 287 319.7" fill="none" stroke="#9E958A" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
-    {[201.5, 221.5].map((x) => (
-      <g key={x}>
-        <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-        <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
-      </g>
-    ))}
-    <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
-  </svg>
-);
+/** 담장 뒤: 캐릭터의 꼬리와 뒷다리 둘. 윗부분은 담장에 가려진다 */
+function Legs({ character }: { character: CharacterId }) {
+  return (
+    <svg className={styles.legs} viewBox="171.5 300 120 46" aria-hidden="true">
+      {WALL_TAILS[character]}
+      {[201.5, 221.5].map((x) => (
+        <g key={x} data-leg>
+          <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
+          <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+        </g>
+      ))}
+      <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
+    </svg>
+  );
+}

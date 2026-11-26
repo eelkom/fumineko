@@ -118,7 +118,7 @@ describe("AC-5 고른 날 보기", () => {
     ["soba", "11월의 소바"],
     ["pote", "11월의 포테"],
     ["yuzu", "11월의 유즈"],
-  ] as const)("AC-3 친구 %s는 후미의 목줄과 봉투 대신 제 목 장식만 두른다", async (character, title) => {
+  ] as const)("AC-3 친구 %s는 후미의 목줄, 봉투, 꼬리 대신 제 목 장식과 꼬리를 쓴다", async (character, title) => {
     const profile = chooseCharacter(undefined, character, clockAt(TODAY));
     renderReport(createMemoryRepository({ ...seed(), profiles: [profile] }));
     const root = await screen.findByRole("article", { name: title });
@@ -126,6 +126,10 @@ describe("AC-5 고른 날 보기", () => {
     // 후미의 목줄(빨강)과 봉투 봉인은 없다
     expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"], rect')])).toHaveLength(0);
     expect(peek[1]!.querySelectorAll("circle")).toHaveLength(0);
+    // 꼬리도 제 꼬리다. 후미 꼬리의 점선 줄무늬가 없다
+    const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 300 120 46"]')!;
+    expect(legs.querySelectorAll("[stroke-dasharray]")).toHaveLength(0);
+    expect(legs.querySelectorAll("[data-leg]")).toHaveLength(2);
   });
 
   it("쪽지를 껐으면 고른 날에 쪽지 대신 그날 기분이 보인다", async () => {

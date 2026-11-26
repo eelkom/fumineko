@@ -39,7 +39,7 @@ async function wallCenters(page: Page) {
         column: mid(cap.getBoundingClientRect()),
         neck: mid(head.querySelector("path")!.getBoundingClientRect()),
         head: union([...head.querySelectorAll('[data-mark="head"]')]),
-        legs: union([...legs.querySelectorAll("g > path:first-child")]),
+        legs: union([...legs.querySelectorAll("[data-leg] > path:first-child")]),
       };
     },
     { headBox: HEAD_BOX, legsBox: LEGS_BOX },
