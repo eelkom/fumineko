@@ -111,7 +111,7 @@
     "label": "Main",
     "today": "Today",
     "report": "Look back",
-    "me": "My page"
+    "me": "Fumi"
   },
   "report": {
     "title": "Look back",
@@ -180,10 +180,11 @@
     "yuzu": "Yuzu"
   },
   "note": {
+    "eyebrow": "TODAY'S NOTE",
     "label": "Today's note",
     "folded": "A note from {name} is here",
     "open": "Tap to unfold",
-    "sign": "From {name}, {date}",
+    "sign": "From {name}",
     "keep": "Keep",
     "kept": "Kept",
     "milestone": "Now as long as {name}",

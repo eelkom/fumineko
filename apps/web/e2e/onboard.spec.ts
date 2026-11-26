@@ -26,7 +26,7 @@ test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정�
   await expect(field).toBeVisible();
   await field.fill("콩이");
   await note.getByRole("button", { name: "정하기" }).click();
-  await expect(note.getByText(/, 콩이$/)).toBeVisible();
+  await expect(note.getByText("콩이", { exact: true })).toBeVisible();
   await expect(field).toHaveCount(0);
   await page.reload();
   await page.getByRole("button", { name: /콩이의 쪽지가 왔어요/ }).click();
@@ -43,5 +43,5 @@ test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
   await page.getByRole("button", { name: "건너뛰기" }).click();
   const note = page.getByRole("region", { name: "오늘의 쪽지" });
   await expect(note.getByRole("textbox")).toHaveCount(0);
-  await expect(note.getByText(/, 후미$/)).toBeVisible();
+  await expect(note.getByText("후미", { exact: true })).toBeVisible();
 });

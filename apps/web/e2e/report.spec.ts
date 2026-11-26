@@ -24,7 +24,7 @@ test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아�
   });
   await page.goto("/ko/app");
   await ready(page);
-  await expect(nav(page).getByRole("link")).toHaveText(["오늘", "돌아보기", "마이페이지"]);
+  await expect(nav(page).getByRole("link")).toHaveText(["오늘", "돌아보기", "후미"]);
   await recordToday(page, "좋아");
   for (let i = 0; i < 2; i++) {
     await nav(page).getByRole("link", { name: "돌아보기" }).click();

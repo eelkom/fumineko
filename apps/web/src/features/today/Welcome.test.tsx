@@ -79,7 +79,7 @@ describe("첫 쪽지 뒤 이름 정하기", () => {
     await user.click(screen.getByRole("button", { name: "건너뛰기" }));
     await waitFor(() => expect(screen.queryByRole("textbox", { name: "새 이름" })).toBeNull(), { timeout: 3000 });
     expect(petName(store.getState().profiles, "fumi")).toBeNull();
-    expect(screen.getByText("11월 26일, 후미")).toBeTruthy();
+    expect(screen.getByText("후미", { selector: "p" })).toBeTruthy();
   });
 
   it("AC-3 정한 이름이 쪽지 서명에 쓰이고, 저장에 실패해도 오류 보고에 이름이 실리지 않는다", async () => {
@@ -88,7 +88,7 @@ describe("첫 쪽지 뒤 이름 정하기", () => {
     const user = await recordAndOpen();
     await user.type(screen.getByRole("textbox", { name: "새 이름" }), "  콩이  ");
     await user.click(screen.getByRole("button", { name: "정하기" }));
-    expect(await screen.findByText("11월 26일, 콩이", {}, { timeout: 3000 })).toBeTruthy();
+    expect(await screen.findByText("콩이", { selector: "p" }, { timeout: 3000 })).toBeTruthy();
     expect(screen.queryByRole("textbox", { name: "새 이름" })).toBeNull();
 
     cleanup();

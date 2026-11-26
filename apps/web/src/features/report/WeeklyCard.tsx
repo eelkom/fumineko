@@ -56,11 +56,10 @@ export function WeeklyCard() {
               <span aria-hidden="true">‹</span>
             </button>
           )}
-          {canGoNext && (
-            <button type="button" className={styles.arrow} aria-label={t("nextWeek")} onClick={() => setOffset(offset + 1)}>
-              <span aria-hidden="true">›</span>
-            </button>
-          )}
+          {/* 이번 주에서는 다음 주로 가지 않는다. 자리를 지키도록 흐리게 남긴다 */}
+          <button type="button" className={styles.arrow} aria-label={t("nextWeek")} disabled={!canGoNext} onClick={() => setOffset(offset + 1)}>
+            <span aria-hidden="true">›</span>
+          </button>
         </span>
       </div>
       <h2 id={titleId} className={styles.weekTitle}>
@@ -143,7 +142,7 @@ function Stamps({ days, today }: { days: readonly DayCell[]; today: string }) {
             {format.dateTime(localDateToDate(cell.date), { weekday: "short" })}
           </span>
           <span className={styles.stampSlot} role="img" aria-label={dayLabel(cell)}>
-            <DayStamp cell={cell} />
+            <DayStamp cell={cell} wide />
           </span>
           <span className={styles.stampName} aria-hidden="true">
             {stampCaption(cell)}

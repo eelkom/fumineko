@@ -62,3 +62,45 @@
 .plain {
   color: var(--color-ink-3);
 }
+
+/* 주간: 가로로 긴 우표 44×28, 흰 점선 톱니, 왼쪽 가운데 날짜, 오른쪽 무늬 */
+.stamp.wide,
+.rest.wide {
+  width: 44px;
+  height: 28px;
+  border: 2px dotted var(--color-bg);
+}
+.stamp.wide b,
+.rest.wide b {
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+.stamp.wide svg {
+  left: auto;
+  right: 2px;
+  bottom: auto;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+}
+.rest.wide svg {
+  left: auto;
+  right: 4px;
+  top: 50%;
+  width: 15px;
+  height: 12px;
+  transform: translateY(-50%);
+}
+.today.wide,
+.plain.wide {
+  position: static;
+}
+.today.wide {
+  border-bottom: 0;
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
+}

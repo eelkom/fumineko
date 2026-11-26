@@ -111,7 +111,7 @@
     "label": "メイン",
     "today": "今日",
     "report": "ふりかえり",
-    "me": "マイページ"
+    "me": "ふみ"
   },
   "report": {
     "title": "ふりかえり",
@@ -180,10 +180,11 @@
     "yuzu": "ゆず"
   },
   "note": {
+    "eyebrow": "TODAY'S NOTE",
     "label": "きょうの手紙",
     "folded": "{name}から手紙が届きました",
     "open": "タップしてひらく",
-    "sign": "{name}より {date}",
+    "sign": "{name}より",
     "keep": "とっておく",
     "kept": "とっておきました",
     "milestone": "胴が{name}くらい長くなりました",

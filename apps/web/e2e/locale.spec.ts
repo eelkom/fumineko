@@ -95,7 +95,7 @@ test("AC-4 메뉴는 공개 페이지 머리말과 마이페이지 설정에 있
   await page.getByRole("button", { name: "남기기" }).click();
   await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
 
-  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "마이페이지" }).click();
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
   await page.getByRole("region", { name: "설정" }).getByRole("link", { name: "English" }).click();
   await expect(page).toHaveURL(/\/en\/app\/me$/);
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();

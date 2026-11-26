@@ -47,14 +47,17 @@ function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }
         <figure className={styles.dayNote}>
           <figcaption className={styles.srOnly}>{t("report.dayNote")}</figcaption>
           <blockquote className={styles.dayText}>{t(`note.items.${cell.noteId}`)}</blockquote>
-          <p className={styles.daySign}>{name}</p>
         </figure>
       ) : (
         <p className={styles.dayText}>{t(`mood.${cell.mood}`)}</p>
       )}
-      <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
-        {t("report.openDay")}
-      </Link>
+      {/* 그날 기록 링크와 서명을 한 줄에 둔다 */}
+      <div className={styles.dayFoot}>
+        <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
+          {t("report.openDay")}
+        </Link>
+        {showNote && <p className={styles.daySign}>{name}</p>}
+      </div>
     </>
   );
 }

@@ -23,8 +23,11 @@
 }
 
 /* 작은 후미. 땅선 위에 세우고 누를 수 없다 */
+/* 작은 무대: 343×120, 바닥 쪽을 맞춰 몸이 보이게 자른다 */
 .mini {
   display: flex;
+  align-items: flex-end;
+  height: calc(var(--space-12) * 2.5);
   justify-content: center;
   overflow: hidden;
   background: linear-gradient(var(--color-canvas) 0 82%, var(--color-canvas-d) 82%);
@@ -66,30 +69,29 @@
 
 .legend i {
   display: block;
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
 }
 
+/* 숫자 두 칸: 위아래 선, 가운데 세로선, 라벨 12px, 숫자 28px */
 .facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 0 var(--space-4);
-  margin: 0;
-}
-
-.facts div {
-  padding: var(--space-2) 0;
+  margin: var(--space-1) 0 0;
+  padding: 0;
   border-top: var(--hairline-width) solid var(--color-line);
+  border-bottom: var(--hairline-width) solid var(--color-line);
 }
-
+.facts div {
+  padding: var(--space-3) 0;
+}
+.facts div + div {
+  padding-left: var(--space-4);
+  border-left: var(--hairline-width) solid var(--color-line);
+}
 .facts dt {
   font-size: var(--font-size-caption);
-  color: var(--color-ink-2);
-}
-
-.facts {
-  padding: 0;
-  border-bottom: var(--hairline-width) solid var(--color-line);
+  color: var(--color-ink-3);
 }
 .facts dd {
   margin: 0;
@@ -115,13 +117,20 @@
 }
 
 /* 페이지 제목 아래 밑줄 탭(월간 / 주간). 고른 탭은 굵고 2px 밑줄, 아닌 탭은 옅다 */
+.pageTitle {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+}
 .tabs {
   display: flex;
+  gap: var(--space-6);
+  margin-top: calc(var(--space-3) - var(--space-6));
   border-bottom: var(--hairline-width) solid var(--color-line);
 }
 .tab {
   min-height: var(--size-tap);
-  margin-right: var(--space-5);
+  margin-bottom: calc(var(--hairline-width) * -1);
   padding: 0;
   border: 0;
   border-bottom: 2px solid transparent;
@@ -165,6 +174,10 @@
   color: var(--color-ink);
   cursor: pointer;
 }
+.arrow:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
 .arrow:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: -2px;
@@ -203,8 +216,13 @@
   font-weight: 700;
   line-height: 1.5;
 }
+.dayFoot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
 .daySign {
-  margin: var(--space-1) 0 0;
+  margin: 0;
   font-size: var(--font-size-label);
   color: var(--color-ink-2);
   text-align: right;
@@ -245,7 +263,9 @@
 }
 /* 우표 줄: 왼쪽 정렬, 자리 46px, 아직 오지 않은 날은 없다 */
 .stamps {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(7, 46px);
+  justify-content: space-between;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -263,7 +283,7 @@
   align-items: center;
   justify-content: center;
   width: 46px;
-  height: 46px;
+  height: 34px;
 }
 .stampName {
   font-size: var(--font-size-caption);

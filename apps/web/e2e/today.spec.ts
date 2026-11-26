@@ -78,7 +78,7 @@ test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC
   await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await note.click();
-  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText(/11월|12월|1월|2월|3월|4월|5월|6월|7월|8월|9월|10월/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText("후미", { exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
@@ -91,7 +91,7 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
   await page.getByRole("checkbox", { name: "오늘의 쪽지 받기" }).uncheck();
   // 저장이 끝나면 다른 화면으로 옮겨도 꺼진 채다. 그 뒤에 새로 고친다
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
-  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "마이페이지" }).click();
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
   await expect(page.getByRole("checkbox", { name: "오늘의 쪽지 받기" })).not.toBeChecked();
   await page.reload();
   await ready(page);

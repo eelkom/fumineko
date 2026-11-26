@@ -14,7 +14,7 @@ test("AC-3 분석 키와 오류 수집 DSN이 없으면 기록하고 화면을 �
   await page.getByRole("textbox", { name: "한 줄 기록" }).fill("비밀 산책 코스");
   await page.getByRole("button", { name: "남기기" }).click();
   await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
-  await page.getByRole("link", { name: "마이페이지" }).click();
+  await page.getByRole("link", { name: "후미", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(outside).toEqual([]);
 });

@@ -84,10 +84,10 @@ describe("AC-5 한 주 내내 쉰 주", () => {
 });
 
 describe("AC-6 지난주", () => {
-  it("AC-6 왼쪽 화살표로 지난주 일곱 날을 보고, 이번 주에서는 다음 주 화살표가 없다", async () => {
+  it("AC-6 왼쪽 화살표로 지난주 일곱 날을 보고, 이번 주에서는 다음 주 화살표가 흐리게 꺼져 있다", async () => {
     renderReport(createMemoryRepository({ entries: [on(16, 3), on(20, 2)], segments: [arrived()] }));
     const root = await card();
-    expect(within(root).queryByRole("button", { name: "다음 주 보기" })).toBeNull();
+    expect((within(root).getByRole("button", { name: "다음 주 보기" }) as HTMLButtonElement).disabled).toBe(true);
     await userEvent.click(within(root).getByRole("button", { name: "지난주 보기" }));
     const last = await card("11월 15일부터 21일까지");
     expect(within(last).getByText("WEEKLY 11.15 ~ 11.21")).toBeTruthy();
