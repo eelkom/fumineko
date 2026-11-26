@@ -85,6 +85,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 ## Git 규칙
 
 1. **`main`에 직접 푸시하지 않는다.** `git fetch origin` 뒤 `origin/main`에서 브랜치를 파고(`git switch -c <브랜치> origin/main`), 푸시한 뒤 PR로 병합한다.
+   작업을 시작할 때 `gh run list --branch main --workflow CI -L1`로 main이 초록인지 본다. 붉으면(열린 `main-red` 이슈가 있으면) 새 PR을 병합하기 전에 그 실패부터 알린다.
    병합은 머지 커밋으로 하고(squash·rebase 금지), 병합한 브랜치는 지운다. 로컬에 커밋을 쌓아두지 않는다.
 2. **같은 클론에서 AI 세션을 둘 이상 돌리면 저장소를 고치는 세션은 각자 워크트리에서 일한다.**
    `git worktree add ../.worktrees/<이름> -b <브랜치> origin/main`. 한 폴더를 함께 쓰면 한쪽의 `git switch`가 다른 쪽 커밋을 엉뚱한 브랜치에 넣는다. 병합 뒤 `git worktree remove`.
