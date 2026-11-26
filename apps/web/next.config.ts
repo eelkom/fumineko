@@ -1,3 +1,4 @@
+import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
@@ -14,4 +15,25 @@ const config: NextConfig = {
   },
 };
 
-export default createNextIntlPlugin("./src/i18n/request.ts")(config);
+/**
+ * Sentry 빌드 설정(조직 nobinobi, 프로젝트 nobinobi-web, US). 소스맵은 SENTRY_AUTH_TOKEN이 있는 빌드에서만 올리고,
+ * 올린 뒤(올리지 않았어도) 브라우저용 소스맵은 빌드 결과에서 지워 공개하지 않는다. 토큰이 없으면 올리기를 건너뛰고 빌드는 그대로 된다.
+ * 트레이싱과 세션 녹화 코드는 번들에서 뺀다.
+ */
+export default withSentryConfig(createNextIntlPlugin("./src/i18n/request.ts")(config), {
+  org: "nobinobi",
+  project: "nobinobi-web",
+  ...(process.env.SENTRY_AUTH_TOKEN && { authToken: process.env.SENTRY_AUTH_TOKEN }),
+  sentryUrl: "https://sentry.io/",
+  silent: !process.env.CI,
+  telemetry: false,
+  sourcemaps: { deleteSourcemapsAfterUpload: true },
+  routeManifestInjection: false,
+  bundleSizeOptimizations: {
+    excludeDebugStatements: true,
+    excludeTracing: true,
+    excludeReplayIframe: true,
+    excludeReplayShadowDom: true,
+    excludeReplayWorker: true,
+  },
+});
