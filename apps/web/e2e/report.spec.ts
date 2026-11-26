@@ -59,3 +59,38 @@ test("AC-7 리포트는 기록 전후로 axe 위반이 없다", async ({ page })
   await expect(weekly(page).getByText("이번 주 쪽지")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations, "기록 뒤").toEqual([]);
 });
+
+test("AC-4 월간 달력은 처음에 오늘이 골라져 그날 쪽지가 보이고, 링크로 오늘 화면의 그날 마디가 골라진다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "그럭저럭");
+  await page.goto("/ko/app/report?view=month");
+  await expect(page.getByRole("tab", { name: "MONTHLY" })).toHaveAttribute("aria-selected", "true");
+  const month = page.getByRole("article", { name: "이번 달 돌아보기" });
+  const today = month.getByRole("button", { name: /, 그럭저럭$/ });
+  await expect(today).toHaveAttribute("aria-pressed", "true");
+  await expect(month.getByRole("figure")).toBeVisible();
+  await month.getByRole("link", { name: "그날 기록 보기" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
+  await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
+});
+
+test("AC-7 월간 달력은 axe 위반이 없고, 탭을 바꾸면 주소의 보기만 바뀐다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "좋아");
+  await nav(page).getByRole("link", { name: "리포트" }).click();
+  await page.getByRole("tab", { name: "WEEKLY" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/\/ko\/app\/report\?view=month$/);
+  await expect(page.getByRole("article", { name: "이번 달 돌아보기" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.keyboard.press("Home");
+  await expect(page).toHaveURL(/\/ko\/app\/report$/);
+  // 월간에서 내비의 리포트(주간 주소)를 누르면 보기도 주간으로 돌아온다
+  await page.keyboard.press("End");
+  await expect(page.getByRole("article", { name: "이번 달 돌아보기" })).toBeVisible();
+  await nav(page).getByRole("link", { name: "리포트" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/report$/);
+  await expect(page.getByRole("article", { name: "이번 주 돌아보기" })).toBeVisible();
+});

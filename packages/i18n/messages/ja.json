@@ -117,6 +117,7 @@
   "report": {
     "title": "レポート",
     "weekly": "WEEKLY",
+    "monthly": "MONTHLY",
     "range": "{start} ~ {end}",
     "weekTitle": "今週のふりかえり",
     "latestNote": "今週の手紙",
@@ -137,7 +138,15 @@
     "longest": "いちばん長い連続",
     "longestValue": "{n}日",
     "grown": "伸びた長さ",
-    "grownValue": "+{length}"
+    "grownValue": "+{length}",
+    "monthTitle": "今月のふりかえり",
+    "calendar": "今月のカレンダー",
+    "pickHint": "日付を押すと、その日の手紙が見られます",
+    "pickHintNoNotes": "日付を押すと、その日の気分が見られます",
+    "restedTitle": "休んだ日です",
+    "restedLine": "この日はわたしもぐっすり寝たよ。",
+    "openDay": "その日の記録を見る",
+    "dayNote": "その日の手紙"
   },
   "me": {
     "title": "マイページ",
