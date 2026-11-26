@@ -1,6 +1,6 @@
 import { createEntry, createGiftSegments, createSegment, softDelete, type DomainDeps, type Entry } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
-import { formatLength } from "./formatLength";
+import { formatLength } from "@/shared/formatLength";
 import { entryOn, growthSummary, lastSevenDays, linkDetail } from "./selectors";
 
 let n = 0;

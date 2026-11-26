@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { formatLength } from "./formatLength";
+import { formatLength } from "@/shared/formatLength";
 import { growthSummary } from "./selectors";
 import styles from "./Today.module.css";
 
