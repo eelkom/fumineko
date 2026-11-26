@@ -1,0 +1,48 @@
+/* 지나온 길: 헤어라인 아래 제목, 흰 바탕 길 그림(바닥 띠), 지금 길이와 다음 사물 */
+.road {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+  padding-top: var(--space-8);
+  border-top: var(--hairline-width) solid var(--color-line);
+}
+.title {
+  margin: 0 0 var(--space-2);
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+.line {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--space-3);
+  min-height: calc(var(--space-12) * 2);
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-3);
+  list-style: none;
+  background: linear-gradient(var(--color-bg) 0 calc(100% - var(--space-2)), var(--color-canvas-d) calc(100% - var(--space-2)));
+}
+/* 사물이 많아지면(버스, 고래까지) 그림이 줄어들어 지금 자리의 머리가 밀려나지 않는다 */
+.line > li {
+  flex: 0 1 40px;
+  min-width: var(--space-6);
+}
+.thing svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  fill: var(--color-cream);
+  stroke: var(--color-brown);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+.now {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body);
+}
+.next {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}

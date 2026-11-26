@@ -71,7 +71,9 @@ describe("AC-2 담장 달력", () => {
     expect(within(root).getByText("편지 3통을 맡겼어요.")).toBeTruthy();
     const legend = within(root).getByRole("list", { name: "11월에 나온 기분" });
     expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["힘들어", "좋아", "최고야"]);
-    expect(root.textContent).not.toMatch(/연속|늘어난|\d+cm/);
+    // 길이는 아래 지나온 길만 말한다. 달력 부분에는 연속, 늘어난 길이, cm가 없다
+    const calendarPart = root.textContent!.replace(within(root).getByRole("region", { name: "지나온 길" }).textContent!, "");
+    expect(calendarPart).not.toMatch(/연속|늘어난|\d+cm/);
   });
 });
 
