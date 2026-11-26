@@ -24,8 +24,8 @@
 | PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
-| Supabase | 로그인과 동기화(서울, dev·prod 프로젝트를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없어 출시 전 Pro로 올린다) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
-| OAuth 제공자(Google·Apple·카카오) | 로그인 수단 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
+| Supabase | 로그인과 동기화(도쿄 `ap-northeast-1`, ADR 0010. dev·prod 프로젝트를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없어 출시 전 Pro로 올린다) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
+| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나, Apple·LINE은 앱 출시 때, 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소·리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둘 수 있다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
 
