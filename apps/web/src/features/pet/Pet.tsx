@@ -145,11 +145,15 @@ export function Pet(props: PetProps) {
           })}
         </g>
         <g data-part={PART.patterns}>
-          {links.map((l, k) => (
-            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
-              <LinkPattern patternId={l.patternId} rarity={l.rarity} ground={l.source === "gift" ? null : (l.ground ?? null)} continuesGift={giftJoint(sources, k)} />
-            </g>
-          ))}
+          {links.map((l, k) => {
+            // 선물 마디는 바탕 없이 털 위에 리본만 단다
+            const ground = l.source === "gift" ? null : (l.ground ?? null);
+            return (
+              <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+                <LinkPattern patternId={l.patternId} rarity={l.rarity} ground={ground} continuesGift={giftJoint(sources, k)} edge={coat} />
+              </g>
+            );
+          })}
           {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={bodyH + 4.6} strokeLinejoin="round" />}
           {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={bodyH} strokeLinejoin="round" />}
         </g>
