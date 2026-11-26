@@ -4,7 +4,7 @@
   flex-direction: column;
   gap: var(--space-3);
   padding: var(--space-3) var(--space-4);
-  background: var(--color-paper);
+  background: var(--color-cream);
   border: var(--hairline-width) solid var(--color-line);
   scroll-margin-block: calc(var(--size-tap) * 2);
 }

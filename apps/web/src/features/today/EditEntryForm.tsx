@@ -6,6 +6,7 @@ import { useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryFields } from "./EntryFields";
 import { useEntrySubmit } from "./useEntrySubmit";
+import { YearLetterToggle } from "./YearLetterToggle";
 import styles from "./EntryPanel.module.css";
 
 /**
@@ -17,11 +18,13 @@ export function EditEntryForm({ entry, onDone }: { entry: Entry; onDone: () => v
   const editEntry = useAppStore((s) => s.editEntry);
   const [mood, setMood] = useState<Mood>(entry.mood);
   const [note, setNote] = useState(entry.note ?? "");
-  const { pending, failed, submit } = useEntrySubmit(() => editEntry(entry.id, { mood, note }), onDone, ["not_found"]);
+  const [yearLetter, setYearLetter] = useState(entry.yearLetter === true);
+  const { pending, failed, submit } = useEntrySubmit(() => editEntry(entry.id, { mood, note, yearLetter }), onDone, ["not_found"]);
 
   return (
     <form className={styles.form} onSubmit={submit}>
       <EntryFields title={t("today.editTitle")} coach={false} mood={mood} onMood={setMood} note={note} onNote={setNote} />
+      <YearLetterToggle mood={mood} on={yearLetter} onChange={setYearLetter} />
       <button type="submit" className={styles.primary} disabled={pending}>
         {pending ? t("today.saving") : t("today.save")}
       </button>

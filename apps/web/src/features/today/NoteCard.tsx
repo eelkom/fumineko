@@ -5,6 +5,8 @@ import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
+import { reportError } from "@/platform/reportError";
+import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { NamePrompt } from "./NamePrompt";
 import { entryOn } from "./selectors";
@@ -14,13 +16,15 @@ import styles from "./NoteCard.module.css";
 const SharePanel = dynamic(() => import("@/features/share/SharePanel"), { ssr: false });
 
 /**
- * 오늘의 쪽지. 하루 기록을 마치면 접힌 쪽지가 오고, 누르면 펴진다. 쪽지는 기록에서 파생하고 저장하지 않는다(오늘 화면이 고른다).
+ * 오늘의 쪽지. 카드 자체가 가운데 접힌 종이이고 오른쪽 접힘선 위에 그날 기분 색 봉인이 있다. 하루 기록을 마치면 접힌 쪽지가 오고, 누르면 펴진다.
+ * 펼친 쪽지 맨 아래 한 줄에서 간직하기와 공유하기를 고른다. 쪽지는 기록에서 파생하고 저장하지 않는다(오늘 화면이 고른다).
  * 펼친 상태는 오늘 화면이 들고 있어 새로 고치면 다시 접힌다. 이 탭에서 기록해 막 도착했으면 화면 안으로 데려온다.
  */
 export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: boolean; onOpen: () => void; arrivedSeq: number }) {
   const { noteId, today, opened, onOpen, arrivedSeq } = props;
   const t = useTranslations("note");
   const tShare = useTranslations("share");
+  const tToday = useTranslations("today");
   const format = useFormatter();
   const name = useCharacterName();
   const askName = useAppStore((s) => shouldAskName(s.profiles));
@@ -28,7 +32,12 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
   const text = useRef<HTMLParagraphElement>(null);
   const labelId = useId();
   const [sharing, setSharing] = useState(false);
+  const shareId = useId();
+  // 간직하기는 쓰는 동안 다시 누르지 못하게 막고, 쓰지 못하면 알린다
+  const [keeping, setKeeping] = useState(false);
+  const [keepFailed, setKeepFailed] = useState(false);
   const entries = useAppStore((s) => s.entries);
+  const keepNote = useAppStore((s) => s.keepNote);
   const entry = useMemo(() => entryOn(entries, today), [entries, today]);
   const date = format.dateTime(localDateToDate(today), { month: "long", day: "numeric" });
 
@@ -45,8 +54,23 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
       if (focusLost) text.current?.focus();
     });
   };
+  const toggleKept = async () => {
+    if (!entry || keeping) return;
+    setKeeping(true);
+    setKeepFailed(false);
+    try {
+      const result = await keepNote(entry.id, !entry.noteKept);
+      if (!result.ok) setKeepFailed(true);
+    } catch (error) {
+      reportError(error instanceof Error ? error : new Error(String(error)));
+      setKeepFailed(true);
+    } finally {
+      setKeeping(false);
+    }
+  };
   return (
-    <div ref={box} className={styles.wrap} role="region" aria-labelledby={labelId}>
+    <div ref={box} className={opened ? styles.wrap : styles.wrapFolded} role="region" aria-labelledby={labelId}>
+      {!opened && entry && <i className={styles.seal} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />}
       <span id={labelId} className={styles.eyebrow}>
         {t("label")}
       </span>
@@ -57,14 +81,26 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
           </p>
           <p className={styles.sign}>{t("sign", { name, date })}</p>
           {askName && <NamePrompt />}
-          {entry &&
-            (sharing ? (
-              <SharePanel noteId={noteId} date={date} line={entry.note} mood={entry.mood} />
-            ) : (
-              <button type="button" className={styles.share} onClick={() => setSharing(true)}>
+          {entry && (
+            <div className={styles.actions}>
+              <button type="button" className={styles.action} disabled={keeping} onClick={toggleKept}>
+                {entry.noteKept ? t("kept") : t("keep")}
+              </button>
+              <button type="button" className={styles.action} aria-expanded={sharing} aria-controls={shareId} onClick={() => setSharing((on) => !on)}>
                 {tShare("open")}
               </button>
-            ))}
+            </div>
+          )}
+          {keepFailed && (
+            <p className={styles.error} role="alert">
+              {tToday("saveFailed")}
+            </p>
+          )}
+          {entry && sharing && (
+            <div id={shareId} className={styles.sharePanel}>
+              <SharePanel noteId={noteId} date={date} line={entry.note} mood={entry.mood} />
+            </div>
+          )}
         </div>
       ) : (
         <button type="button" className={styles.folded} onClick={open}>

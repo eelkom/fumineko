@@ -30,6 +30,51 @@ describe("오늘의 쪽지", () => {
     expect(within(region).getByText("11월 24일, 후미")).toBeTruthy();
   });
 
+  it("AC-7 펼친 쪽지 맨 아래에서 간직하면 간직했어요로 바뀌고, 다시 그려도 그대로이며, 다시 누르면 풀린다", async () => {
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    const user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).getByRole("button", { name: "공유하기" })).toBeTruthy();
+    await user.click(within(noteRegion()!).getByRole("button", { name: "간직하기" }));
+    await within(noteRegion()!).findByRole("button", { name: "간직했어요" });
+    expect((await repo.entries.getAll())[0]).toMatchObject({ noteKept: true });
+
+    cleanup();
+    renderToday(repo, evening);
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    await user.click(within(noteRegion()!).getByRole("button", { name: "간직했어요" }));
+    await within(noteRegion()!).findByRole("button", { name: "간직하기" });
+    expect((await repo.entries.getAll())[0]).not.toHaveProperty("noteKept");
+  });
+
+  it("AC-7 공유하기는 다시 누르면 접히고, 펼친 카드 패널과 이어져 있다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    const share = within(noteRegion()!).getByRole("button", { name: "공유하기" });
+    await user.click(share);
+    expect(share.getAttribute("aria-expanded")).toBe("true");
+    expect(document.getElementById(share.getAttribute("aria-controls")!)).toBeTruthy();
+    await user.click(share);
+    expect(share.getAttribute("aria-expanded")).toBe("false");
+  });
+
+  it("AC-5 힘들어를 고를 때만 1년 뒤 받기가 꺼진 채 보이고, 켜고 남기면 기록에 남는다", async () => {
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    expect(screen.queryByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" })).toBeNull();
+    await user.click(screen.getByRole("radio", { name: "힘들어" }));
+    const toggle = screen.getByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" });
+    expect(toggle.getAttribute("aria-checked")).toBe("false");
+    await user.click(toggle);
+    await user.click(screen.getByRole("button", { name: "남기기" }));
+    await screen.findByRole("button", { name: "고치기" });
+    expect((await repo.entries.getAll())[0]).toMatchObject({ mood: 1, yearLetter: true });
+  });
+
   it("AC-1 같은 날 기록을 고쳐도 쪽지는 한 장이다", async () => {
     const deps = clockAt(evening);
     const entry = createEntry(deps, { mood: 4 });

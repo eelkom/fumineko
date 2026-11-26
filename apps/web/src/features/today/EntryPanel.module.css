@@ -5,6 +5,7 @@
   gap: var(--space-5);
 }
 .done {
+  gap: 0;
   padding-top: var(--space-4);
   border-top: var(--hairline-width) solid var(--color-line);
 }
@@ -26,11 +27,6 @@
   font-size: var(--font-size-question);
   font-weight: 700;
   line-height: 1.4;
-}
-.doneText h2 {
-  margin: 0;
-  font-size: var(--font-size-body);
-  font-weight: 600;
 }
 /* 제목 옆 기분 이름. 간격과 옅은 색으로 제목과 나눈다 */
 .moodName {
@@ -110,6 +106,50 @@
   color: var(--color-ink-2);
 }
 
+/* 힘들어 날의 1년 뒤 받기. 기본은 꺼짐이고, 켜면 칸이 검게 차고 손잡이가 오른쪽으로 간다 */
+.toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-chip);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.toggle i {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-bg);
+}
+.toggle i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--size-switch-height) - 7px);
+  height: calc(var(--size-switch-height) - 7px);
+  background: var(--color-ink);
+  transition: transform var(--motion-duration-fast);
+}
+.toggle[aria-checked="true"] i {
+  background: var(--color-ink);
+}
+.toggle[aria-checked="true"] i::after {
+  background: var(--color-bg);
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+}
+.toggle:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 .primary {
   min-height: var(--size-button);
   border: 0;
@@ -128,20 +168,12 @@
   cursor: default;
 }
 
-.link,
-.ghost {
+.link {
   border: 0;
   background: none;
   min-height: var(--size-tap);
   color: var(--color-ink-2);
   cursor: pointer;
-}
-.ghost {
-  align-self: flex-start;
-  border: var(--hairline-width) solid var(--color-ink);
-  padding: var(--space-2) var(--space-4);
-  font-size: var(--font-size-label);
-  color: var(--color-ink);
 }
 
 .error {
@@ -150,22 +182,41 @@
   color: var(--color-ink);
 }
 
-.done {
-  flex-direction: row;
-  flex-wrap: wrap;
-  align-items: flex-start;
+.done h2 {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
 }
-.done > .tile {
-  width: var(--space-12);
+/* 오늘의 기록 한 줄: 작은 기분 네모, 한 줄, 밑줄 글자 단추 */
+.doneRow {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  min-height: var(--size-tap);
+}
+.doneMood {
   flex: none;
+  width: var(--space-3);
+  height: var(--space-3);
 }
-.doneText {
+.doneRow p {
   flex: 1;
   min-width: 0;
-}
-.doneText p {
-  margin: var(--space-1) 0 0;
+  margin: 0;
+  font-size: var(--font-size-body);
   overflow-wrap: anywhere;
+}
+.textButton {
+  flex: none;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }
 
 .srOnly {

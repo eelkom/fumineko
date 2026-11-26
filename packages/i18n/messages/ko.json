@@ -30,6 +30,7 @@
     "moodGroup": "오늘 기분",
     "notePlaceholder": "한 줄 남겨도 좋아요",
     "noteOptional": "안 써도 돼요",
+    "yearLetter": "이 편지도 1년 뒤에 받을래요",
     "noteLabel": "한 줄 기록",
     "leave": "남기기",
     "save": "고친 기록 저장",
@@ -178,6 +179,8 @@
     "folded": "{name}의 쪽지가 왔어요",
     "open": "눌러서 펴 보세요",
     "sign": "{date}, {name}",
+    "keep": "간직하기",
+    "kept": "간직했어요",
     "milestone": "허리가 {name}만큼 길어졌어요",
     "items": {
       "c01": "오늘도 수고했어.",

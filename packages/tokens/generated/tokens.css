@@ -38,6 +38,7 @@
   --font-size-chip: 14px; /** 질문 칩 */
   --font-size-body: 15px;
   --font-size-question: 17px; /** 오늘 화면 질문, 7일 줄 날짜 */
+  --font-size-note: 20px; /** 펼친 쪽지 글 */
   --font-size-title: 26px;
   --font-size-stat: 28px;
   --font-tracking-label: 0.16em;
@@ -54,6 +55,8 @@
   --space-column: 420px; /** 한 단 화면의 최대 폭 */
   --size-tap: 44px; /** 누르는 곳의 최소 크기 */
   --size-button: 52px; /** 주 버튼 높이 */
+  --size-switch-width: 40px; /** 켜고 끄는 단추 폭 */
+  --size-switch-height: 22px; /** 켜고 끄는 단추 높이 */
   --radius-control: 0px; /** 각진 모서리(에디토리얼 시안) */
   --radius-pill: 99px;
   --hairline-width: 1px;

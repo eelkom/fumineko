@@ -7,6 +7,7 @@ import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryFields } from "./EntryFields";
 import { useEntrySubmit } from "./useEntrySubmit";
+import { YearLetterToggle } from "./YearLetterToggle";
 import styles from "./EntryPanel.module.css";
 
 /**
@@ -18,12 +19,14 @@ export function NewEntryForm({ coach, onMood }: { coach: boolean; onMood?: (mood
   const addEntry = useAppStore((s) => s.addEntry);
   const [mood, setMood] = useState<Mood | null>(null);
   const [note, setNote] = useState("");
+  // 힘들어 날에만 묻고, 힘들어가 아니면 도메인이 남기지 않는다
+  const [yearLetter, setYearLetter] = useState(false);
   const submitButton = useRef<HTMLButtonElement>(null);
   const reduced = useReducedMotion();
   const { pending, failed, submit } = useEntrySubmit(() => {
     // 기분을 고르기 전에는 제출 자체를 막으므로(아래 onSubmit) 여기 오지 않는다
     if (!mood) throw new Error("mood not picked");
-    return addEntry({ mood, note });
+    return addEntry({ mood, note, yearLetter });
   }, () => {});
 
   function pick(next: Mood) {
@@ -37,6 +40,7 @@ export function NewEntryForm({ coach, onMood }: { coach: boolean; onMood?: (mood
   return (
     <form className={styles.form} onSubmit={(e) => (mood ? submit(e) : e.preventDefault())}>
       <EntryFields title={t("today.formTitle")} coach={coach} mood={mood} onMood={pick} note={note} onNote={setNote} />
+      <YearLetterToggle mood={mood} on={yearLetter} onChange={setYearLetter} />
       {mood !== null && (
         <button ref={submitButton} type="submit" className={styles.primary} disabled={pending}>
           {pending ? t("today.saving") : t("today.leave")}

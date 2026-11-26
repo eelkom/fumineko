@@ -3,9 +3,9 @@
 import { isActive, type Entry, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
+import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EditEntryForm } from "./EditEntryForm";
-import { MoodTile } from "./MoodTile";
 import { NewEntryForm } from "./NewEntryForm";
 import { entryOn } from "./selectors";
 import styles from "./EntryPanel.module.css";
@@ -33,16 +33,16 @@ function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
   const titleId = useId();
   return (
     <section className={styles.done} aria-labelledby={titleId}>
-      <MoodTile mood={entry.mood} />
-      <div className={styles.doneText}>
-        <h2 id={titleId}>
-          {t.rich("today.doneTitle", { mood: t(`mood.${entry.mood}`), aside: (chunks) => <span className={styles.moodName}>{chunks}</span> })}
-        </h2>
+      <h2 id={titleId}>
+        {t.rich("today.doneTitle", { mood: t(`mood.${entry.mood}`), aside: (chunks) => <span className={styles.moodName}>{chunks}</span> })}
+      </h2>
+      <div className={styles.doneRow}>
+        <i className={styles.doneMood} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />
         <p>{entry.note ?? t("today.noNote")}</p>
+        <button type="button" className={styles.textButton} onClick={onEdit}>
+          {t("today.edit")}
+        </button>
       </div>
-      <button type="button" className={styles.ghost} onClick={onEdit}>
-        {t("today.edit")}
-      </button>
     </section>
   );
 }

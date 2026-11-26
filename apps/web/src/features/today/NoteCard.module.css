@@ -1,12 +1,39 @@
-/* 오늘의 쪽지: 인화지 색 종이 한 장. 접혀 오면 누르는 칸, 펴지면 쪽지 글과 서명 */
-.wrap {
+/* 오늘의 쪽지: 크림색 종이 한 장. 접혀 오면 가운데 접힘선과 봉인이 있는 카드, 펴지면 쪽지 글과 서명, 맨 아래 한 줄 */
+.wrap,
+.wrapFolded {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
-  background: var(--color-paper);
+  padding: var(--space-5) var(--space-5) 0;
+  background: var(--color-cream);
   border: var(--hairline-width) solid var(--color-line);
   scroll-margin-block: calc(var(--size-tap) * 2);
+}
+.wrapFolded {
+  min-height: calc(var(--size-tap) * 2);
+  justify-content: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+}
+/* 접힘선: 카드 가운데 높이에서 오른쪽 끝까지 가는 한 줄. 봉인이 그 위에 앉는다 */
+.wrapFolded::before {
+  content: "";
+  position: absolute;
+  left: 62%;
+  right: 0;
+  top: 50%;
+  height: var(--hairline-width);
+  background: var(--color-fold);
+}
+.seal {
+  position: absolute;
+  right: var(--space-4);
+  top: calc(50% - var(--space-5) / 2);
+  width: var(--space-5);
+  height: var(--space-5);
+  border-radius: var(--radius-pill);
+  box-shadow: 0 0 0 1px var(--color-dot-ring);
 }
 
 .eyebrow {
@@ -18,6 +45,7 @@
 }
 
 .folded {
+  position: relative;
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -31,6 +59,7 @@
 }
 
 .foldedText {
+  font-size: var(--font-size-body);
   font-weight: 700;
 }
 
@@ -48,9 +77,9 @@
 
 .text {
   margin: 0;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-note);
   font-weight: 700;
-  line-height: 1.6;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
@@ -79,13 +108,39 @@
   }
 }
 
-.share {
-  align-self: flex-end;
-  min-height: var(--size-tap);
-  padding: 0 var(--space-3);
-  border: var(--hairline-width) solid var(--color-ink);
+/* 카드 안 맨 아래 한 줄을 반씩 나눈 간직하기와 공유하기 */
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  margin: var(--space-2) calc(var(--space-5) * -1) 0;
+  border-top: var(--hairline-width) solid var(--color-line);
+}
+.action {
+  min-height: var(--space-12);
+  border: 0;
   background: none;
   color: var(--color-ink);
-  font-size: var(--font-size-label);
+  font-size: var(--font-size-body);
+  font-weight: 600;
   cursor: pointer;
+}
+.action + .action {
+  border-left: var(--hairline-width) solid var(--color-line);
+}
+.action:disabled {
+  color: var(--color-ink-3);
+  cursor: default;
+}
+.action:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -4px;
+}
+
+.error {
+  margin: 0 0 var(--space-3);
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+}
+.sharePanel {
+  padding-bottom: var(--space-5);
 }
