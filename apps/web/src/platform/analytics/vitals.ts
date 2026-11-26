@@ -14,7 +14,7 @@ export interface VitalMetric {
 type VitalProps = EventMap["web_vital"];
 
 /** 웹 앱 화면 주소와 이벤트의 화면 이름. 화면을 더하면 여기와 이벤트 표에 함께 더한다 */
-const SCREENS: Record<AppScreen, VitalProps["screen"]> = { "/app": "today", "/app/me": "me" };
+const SCREENS: Record<AppScreen, VitalProps["screen"]> = { "/app": "today", "/app/report": "report", "/app/me": "me" };
 
 const isOneOf = <T extends string>(values: readonly T[], value: string): value is T => (values as readonly string[]).includes(value);
 const isScreenPath = (path: string): path is AppScreen => Object.hasOwn(SCREENS, path);

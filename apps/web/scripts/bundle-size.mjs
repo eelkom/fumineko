@@ -4,7 +4,8 @@ import { gzipSync } from "node:zlib";
 
 /** 웹 앱 첫 진입 JS 예산(gzip 바이트). 정본은 docs/product/non-functional.md의 웹 앱 예산이고, 같은지 테스트가 본다. */
 export const BUDGET_BYTES = 200 * 1024;
-const APP_ROUTE = "/[lang]/app";
+/** 웹 앱 화면마다 그 주소로 바로 들어오는 첫 진입을 잰다 */
+export const APP_ROUTES = ["/[lang]/app", "/[lang]/app/report", "/[lang]/app/me"];
 const NEXT_PREFIX = "/_next/";
 
 /** HTML이 처음에 받는 스크립트 경로. 구형 브라우저만 받는 noModule은 빼고, 같은 파일은 한 번만 센다. */
@@ -19,14 +20,17 @@ export function entryScripts(html) {
   return [...srcs];
 }
 
-/** 빌드 폴더(.next)에서 웹 앱 경로마다 첫 진입 JS의 gzip 크기를 잰다. */
-export function measure(nextDir) {
+/** 빌드 폴더(.next)에서 웹 앱 경로마다 첫 진입 JS의 gzip 크기를 잰다. 빌드에 없는 화면이 있으면 멈춘다(재지 않고 넘어가지 않게). */
+export function measure(nextDir, appRoutes = APP_ROUTES) {
   const manifest = JSON.parse(readFileSync(join(nextDir, "prerender-manifest.json"), "utf8"));
-  const routes = Object.entries(manifest.routes)
-    .filter(([, route]) => route.srcRoute === APP_ROUTE)
+  const entries = Object.entries(manifest.routes);
+  for (const appRoute of appRoutes) {
+    if (!entries.some(([, route]) => route.srcRoute === appRoute)) throw new Error(`${appRoute}로 만든 페이지가 빌드에 없다`);
+  }
+  const routes = entries
+    .filter(([, route]) => appRoutes.includes(route.srcRoute))
     .map(([path]) => path)
     .sort();
-  if (routes.length === 0) throw new Error(`${APP_ROUTE}로 만든 페이지가 빌드에 없다`);
   return routes.map((path) => {
     const html = readFileSync(join(nextDir, "server/app", `${path}.html`), "utf8");
     const chunks = entryScripts(html).map((src) => {

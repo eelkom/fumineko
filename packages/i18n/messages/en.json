@@ -111,7 +111,11 @@
   "nav": {
     "label": "Main",
     "today": "Today",
+    "report": "Report",
     "me": "My page"
+  },
+  "report": {
+    "title": "Report"
   },
   "me": {
     "title": "My page",
