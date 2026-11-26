@@ -3,7 +3,7 @@ import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
-const weekly = (page: Page) => page.getByRole("article", { name: "이번 주 돌아보기" });
+const weekly = (page: Page) => page.getByRole("article", { name: /부터 오늘까지$/ });
 const monthly = (page: Page) => page.getByRole("article", { name: /월의 후미$/ });
 
 async function recordToday(page: Page, mood: string) {
@@ -37,15 +37,16 @@ test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아�
   expect(await page.evaluate(() => (window as unknown as { __opens: number }).__opens)).toBe(1);
 });
 
-test("주간 탭에서 오늘 기록이 이번 주 쪽지와 기록한 날 1일로 보인다", async ({ page }) => {
+test("AC-1 주간 탭에서 오늘 기록이 우표, 가장 최근 쪽지, 기록한 날 1일로 보인다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "최고야");
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
   await page.getByRole("tab", { name: "주간" }).click();
   const card = weekly(page);
-  await expect(card.getByText("이번 주 쪽지")).toBeVisible();
+  await expect(card.getByText(/^LATEST NOTE /)).toBeVisible();
   await expect(card.getByRole("definition").first()).toHaveText("1일");
+  await expect(card.getByRole("img", { name: /, 최고야$/ })).toBeVisible();
 });
 
 test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, 링크로 오늘 화면의 그날 마디가 골라진다", async ({ page }) => {

@@ -1,88 +1,115 @@
 "use client";
 
-import { localDateToDate, notesEnabled, weeklyReport, type WeeklyReport } from "@fumineko/domain";
+import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useId, useMemo } from "react";
+import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { DayMark } from "./DayMark";
-import { MoodLegend } from "./MoodLegend";
+import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
 
-/** 작은 후미에 놓을 최근 마디 수 */
-const MINI_LINKS = 7;
+/** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
+const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
 
 /**
- * 이번 주 카드. 가장 최근 쪽지, 작은 후미, 요일별 기분 흐름, 이번 주 숫자를 세로 한 장으로 본다.
- * 숫자는 도메인이 예시를 빼고 날 단위로 센다. 기록하지 않은 지난 날은 쉬는 날이고, 0은 경고 없이 그대로 보인다.
+ * 돌아보기 주간. 이번 주 일요일부터 오늘까지(지난주는 일곱 날)의 우표 줄, 가장 최근 쪽지, 이번 주 마디만 담은 작은 무대,
+ * 숫자 둘(기록한 날, 지금 허리). 한 주 내내 쉬었으면 0 대신 푹 쉬었다는 말을 쓴다. 지난주는 화살표로 본다.
  */
 export function WeeklyCard() {
   const t = useTranslations("report");
-  const tMeta = useTranslations("meta");
   const format = useFormatter();
+  const locale = useLocale();
   const entries = useAppStore((s) => s.entries);
   const segments = useAppStore((s) => s.segments);
   const timers = useAppStore((s) => s.timers);
   const today = useAppStore((s) => s.today);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
-  const report = useMemo(() => weeklyReport({ entries, segments, timers }, today), [entries, segments, timers, today]);
+  const [offset, setOffset] = useState(0);
+  const report = useMemo(() => weeklyReport({ entries, segments, timers }, today, offset), [entries, segments, timers, today, offset]);
+  const cm = useMemo(() => lengthCm(segments), [segments]);
   const titleId = useId();
-  const short = (d: string) => format.dateTime(localDateToDate(d), { month: "numeric", day: "numeric" });
+  const day = (d: string, withMonth: boolean) => format.dateTime(localDateToDate(d), withMonth ? { month: "long", day: "numeric" } : { day: "numeric" });
+  const sameMonth = report.start.slice(0, 7) === report.end.slice(0, 7);
+  const isThisWeek = offset === 0;
+  const title = isThisWeek ? t("weekNow", { start: day(report.start, true) }) : t("weekPast", { start: day(report.start, true), end: day(report.end, !sameMonth) });
+  // 이번 주에서는 다음 주로 가지 않는다
+  const canGoNext = !isThisWeek;
+  // 한 주 내내 쉬었다: 기록은 없고 쉬는 날이 있다. 쉬는 날도 없는 주(일요일 아침, 막 온 주)는 첫 편지를 기다린다
+  const restedAll = report.recordedDays === 0 && report.days.some((d) => d.state === "rested");
+  const waiting = report.recordedDays === 0 && !restedAll;
+  // 후미가 온 주보다 앞으로는 넘기지 않는다
+  const arrived = useMemo(() => arrivalDate({ entries, segments }, today), [entries, segments, today]);
+  const canGoPrev = arrived < report.start;
 
   return (
-    <article className={styles.card} aria-labelledby={titleId}>
-      <p className={styles.eyebrow}>
-        <span>{t("weekly")}</span>
-        <span>{t("range", { start: short(report.start), end: short(report.end) })}</span>
-      </p>
-      <h2 id={titleId} className={styles.title}>
-        {t("weekTitle")}
+    <article className={styles.week} aria-labelledby={titleId}>
+      <div className={styles.monthHead}>
+        <span className={styles.eyebrow}>{t("weekEyebrow", { start: shortDate(report.start), end: shortDate(report.end) })}</span>
+        <span className={styles.arrows}>
+          {canGoPrev && (
+            <button type="button" className={styles.arrow} aria-label={t("prevWeek")} onClick={() => setOffset(offset - 1)}>
+              <span aria-hidden="true">‹</span>
+            </button>
+          )}
+          {canGoNext && (
+            <button type="button" className={styles.arrow} aria-label={t("nextWeek")} onClick={() => setOffset(offset + 1)}>
+              <span aria-hidden="true">›</span>
+            </button>
+          )}
+        </span>
+      </div>
+      <h2 id={titleId} className={styles.weekTitle}>
+        {title}
       </h2>
-      <WeeklyNote note={notesOn ? report.latestNote : null} />
-      <MiniFumi />
-      <WeeklyMoodFlow days={report.days} moodCounts={report.moodCounts} today={today} />
-      <WeeklyFacts report={report} notesOn={notesOn} />
-      <p className={styles.wordmark} aria-hidden="true">
-        {tMeta("wordmark")}
-      </p>
+      {notesOn && <LatestNote note={report.latestNote} restedAll={restedAll} />}
+      <WeekStage segmentIds={report.segmentIds} />
+      <Stamps days={report.days} today={today} />
+      <dl className={styles.facts}>
+        <div>
+          {/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄. 이름은 화면 읽기에만 남긴다 */}
+          <dt className={restedAll || waiting ? styles.srOnly : undefined}>{t("recordedDays")}</dt>
+          <dd className={restedAll || waiting ? styles.restedValue : undefined}>
+            {restedAll ? t("weekRested") : waiting ? t("weekWaiting") : t("recordedDaysValue", { n: report.recordedDays })}
+          </dd>
+        </div>
+        <div>
+          <dt>{t("bodyNow")}</dt>
+          <dd>{formatLength(cm, locale)}</dd>
+        </div>
+      </dl>
     </article>
   );
 }
 
-/** 이번 주 가장 최근 쪽지. 없으면(기록이 없거나 쪽지를 끔) 후미의 한 줄로 채운다 */
-function WeeklyNote({ note }: { note: WeeklyReport["latestNote"] }) {
+/** 가장 최근 쪽지. 한 주 내내 쉬었으면 후미의 말로 채우고, 쪽지가 없는 날(위기 신호)뿐이면 그리지 않는다 */
+function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; restedAll: boolean }) {
   const t = useTranslations();
-  const format = useFormatter();
   const name = useCharacterName();
-  if (!note) {
-    return (
-      <figure className={styles.note}>
-        <blockquote className={styles.noteText}>{t("report.noNote")}</blockquote>
-      </figure>
-    );
-  }
-  const date = format.dateTime(localDateToDate(note.date), { month: "long", day: "numeric" });
+  if (!note && !restedAll) return null;
   return (
-    <figure className={styles.note}>
-      <figcaption className={styles.noteLabel}>{t("report.latestNote")}</figcaption>
-      <blockquote className={styles.noteText}>{t(`note.items.${note.noteId}`)}</blockquote>
-      <p className={styles.noteSign}>{t("note.sign", { name, date })}</p>
+    <figure className={styles.latest}>
+      <figcaption className={styles.dayEyebrow}>{note ? t("report.latestEyebrow", { date: shortDate(note.date) }) : t("report.latestEyebrowEmpty")}</figcaption>
+      <blockquote className={styles.dayText}>{note ? t(`note.items.${note.noteId}`) : t("report.weekRestedNote")}</blockquote>
+      <p className={styles.daySign}>{name}</p>
     </figure>
   );
 }
 
-/** 작은 후미. 그림이라 오늘 화면과 같은 마디 목록(예시 포함)의 최근 마디만 놓고, 누를 수 없다 */
-function MiniFumi() {
+/** 이번 주 마디만 담은 작은 무대. 그림이라 누를 수 없고 화면 읽기에서 숨긴다 */
+function WeekStage({ segmentIds }: { segmentIds: readonly string[] }) {
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
-  const links = useMemo(() => petLinks(segments, entries).slice(-MINI_LINKS), [segments, entries]);
-  const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   const character = useCharacter();
+  const links = useMemo(() => {
+    const inWeek = new Set(segmentIds);
+    return petLinks(segments, entries).filter((l) => inWeek.has(l.id));
+  }, [segments, entries, segmentIds]);
+  const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   return (
     <div className={styles.mini} aria-hidden="true">
       <Pet links={links} character={character} moodColor={moodColor} />
@@ -90,58 +117,39 @@ function MiniFumi() {
   );
 }
 
-/** 요일 일곱 칸의 기분 흐름과 기분별 개수 */
-function WeeklyMoodFlow({ days, moodCounts, today }: Pick<WeeklyReport, "days" | "moodCounts"> & { today: string }) {
+/** 오늘에서 끝나는 우표 줄. 날마다 요일, 우표, 이름 */
+function Stamps({ days, today }: { days: readonly DayCell[]; today: string }) {
   const t = useTranslations();
   const format = useFormatter();
   const dayLabel = useDayLabel();
-  const flowId = useId();
+  // 우표 아래 이름: 기록한 날은 기분, 쉬는 날, 오늘. 만나기 전 날은 이름이 없다
+  const stampCaption = (cell: DayCell): string => {
+    switch (cell.state) {
+      case "recorded":
+        return t(`mood.${cell.mood}`);
+      case "rested":
+        return t("report.state.rested");
+      case "today":
+        return t("report.stampToday");
+      default:
+        return "";
+    }
+  };
   return (
-    <section className={styles.flow} aria-labelledby={flowId}>
-      <h3 id={flowId} className={styles.subhead}>
-        {t("report.moodFlow")}
-      </h3>
-      <ol className={styles.days}>
-        {days.map((cell) => (
-          <li key={cell.date} className={styles.day} aria-current={cell.date === today ? "date" : undefined}>
-            <span className={styles.weekday} aria-hidden="true">
-              {format.dateTime(localDateToDate(cell.date), { weekday: "narrow" })}
-            </span>
-            <DayMark cell={cell} />
-            <span className={styles.srOnly}>{dayLabel(cell)}</span>
-          </li>
-        ))}
-      </ol>
-      <MoodLegend counts={moodCounts} />
-    </section>
-  );
-}
-
-/** 이번 주 숫자. 쪽지를 끄면 받은 쪽지 칸이 빠진다 */
-function WeeklyFacts({ report, notesOn }: { report: WeeklyReport; notesOn: boolean }) {
-  const t = useTranslations("report");
-  const locale = useLocale();
-  const grown = formatLength(report.grownCm, locale);
-  return (
-    <dl className={styles.facts} aria-label={t("facts")}>
-      <div>
-        <dt>{t("recordedDays")}</dt>
-        <dd>{t("recordedDaysValue", { n: report.recordedDays })}</dd>
-      </div>
-      {notesOn ? (
-        <div>
-          <dt>{t("notes")}</dt>
-          <dd>{t("notesValue", { n: report.noteCount })}</dd>
-        </div>
-      ) : null}
-      <div>
-        <dt>{t("longest")}</dt>
-        <dd>{t("longestValue", { n: report.longestStreakInWeek })}</dd>
-      </div>
-      <div>
-        <dt>{t("grown")}</dt>
-        <dd>{t("grownValue", { length: grown })}</dd>
-      </div>
-    </dl>
+    <ol className={styles.stamps} aria-label={t("report.stamps")}>
+      {days.map((cell) => (
+        <li key={cell.date} className={styles.stampDay} aria-current={cell.date === today ? "date" : undefined}>
+          <span className={styles.weekday} aria-hidden="true">
+            {format.dateTime(localDateToDate(cell.date), { weekday: "short" })}
+          </span>
+          <span className={styles.stampSlot} role="img" aria-label={dayLabel(cell)}>
+            <DayStamp cell={cell} />
+          </span>
+          <span className={styles.stampName} aria-hidden="true">
+            {stampCaption(cell)}
+          </span>
+        </li>
+      ))}
+    </ol>
   );
 }

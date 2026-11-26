@@ -5,9 +5,9 @@ import { entry, segment } from "./fixtures";
 const none = { entries: [], segments: [], timers: [] };
 
 describe("주와 달의 범위", () => {
-  it("주는 월요일에 시작하고 해를 넘긴다", () => {
-    expect(weekRange("2026-11-29")).toEqual({ start: "2026-11-23", end: "2026-11-29" });
-    expect(weekRange("2027-01-01")).toEqual({ start: "2026-12-28", end: "2027-01-03" });
+  it("AC-1 주는 일요일에 시작하고 해를 넘긴다", () => {
+    expect(weekRange("2026-11-29")).toEqual({ start: "2026-11-29", end: "2026-12-05" });
+    expect(weekRange("2027-01-01")).toEqual({ start: "2026-12-27", end: "2027-01-02" });
   });
 
   it("달은 1일부터 말일까지이고 윤달을 안다", () => {
@@ -68,7 +68,7 @@ describe("AC-3 칸 상태 다섯", () => {
   });
 });
 
-describe("AC-2 주간 리포트", () => {
+describe("AC-1 주간 리포트", () => {
   const data = {
     entries: [
       entry("2026-12-28", 5),
@@ -77,37 +77,44 @@ describe("AC-2 주간 리포트", () => {
       entry("2027-01-01", 2),
       entry("2026-12-27", 1),
       entry("2026-12-30", 3, { isSample: true }),
+      entry("2026-12-22", 3),
     ],
-    segments: [segment("2026-12-27"), segment("2026-12-28"), segment("2027-01-01"), segment("2026-12-30", { isSample: true })],
+    segments: [segment("2026-12-20"), segment("2026-12-28"), segment("2027-01-01"), segment("2026-12-30", { isSample: true })],
     timers: [],
   };
+  // 2027-01-01은 금요일. 이번 주는 2026-12-27(일)부터 오늘까지
   const r = weeklyReport(data, "2027-01-01");
 
-  it("AC-2 요일 일곱 칸, 날 단위로 센 기분과 기록한 날, 예시는 뺀다", () => {
-    expect(r.days.map((d) => d.state)).toEqual(["recorded", "recorded", "rested", "rested", "recorded", "future", "future"]);
-    expect(r).toMatchObject({ start: "2026-12-28", end: "2027-01-03", recordedDays: 3, moodCounts: [0, 1, 0, 1, 1], longestStreakInWeek: 2 });
+  it("AC-1 이번 주는 일요일부터 오늘까지만이고 아직 오지 않은 날이 없다. 예시는 세지 않는다", () => {
+    expect(r).toMatchObject({ start: "2026-12-27", end: "2027-01-01", recordedDays: 4 });
+    expect(r.days.map((d) => d.state)).toEqual(["recorded", "recorded", "recorded", "rested", "rested", "recorded"]);
   });
 
-  it("AC-2 늘어난 길이는 예시가 아닌 이번 주 마디로 센다", () => {
-    expect(r.grownCm).toBe(10);
-    expect(r.newSegments).toHaveLength(2);
+  it("AC-2 작은 무대에 놓을 이번 주 마디는 이번 주에 받은 마디다(그림이라 예시도 넣는다)", () => {
+    const ids = (dates: string[]) => data.segments.filter((x) => dates.includes(x.earnedLocalDate)).map((x) => x.id);
+    expect(r.segmentIds).toEqual(ids(["2026-12-28", "2027-01-01", "2026-12-30"]));
   });
 
-  it("AC-2 받은 쪽지 수와 가장 최근 쪽지는 이번 주 가장 늦게 기록한 날의 것", () => {
-    expect(r.noteCount).toBe(3);
+  it("AC-6 지난주는 일요일부터 토요일까지 일곱 날이다", () => {
+    const last = weeklyReport(data, "2027-01-01", -1);
+    expect(last).toMatchObject({ start: "2026-12-20", end: "2026-12-26", recordedDays: 1 });
+    expect(last.days.map((d) => d.state)).toEqual(["rested", "rested", "recorded", "rested", "rested", "rested", "rested"]);
+  });
+
+  it("AC-3 가장 최근 쪽지는 이번 주 가장 늦게 기록한 날의 것", () => {
     expect(r.latestNote).toEqual({ date: "2027-01-01", noteId: noteFor(data.entries, "2027-01-01") });
   });
 
-  it("AC-2 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 앞 날 쪽지를 끌어오지 않는다", () => {
+  it("AC-3 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 앞 날 쪽지를 끌어오지 않는다", () => {
     const crisis = { ...data, entries: [...data.entries, entry("2027-01-02", 1, { note: "자해" })] };
-    const r2 = weeklyReport(crisis, "2027-01-02");
-    expect(r2).toMatchObject({ recordedDays: 4, noteCount: 3, latestNote: null });
+    expect(weeklyReport(crisis, "2027-01-02")).toMatchObject({ recordedDays: 5, latestNote: null });
   });
 
-  it("AC-2 기록이 없는 주는 0과 빈 쪽지", () => {
+  it("AC-5 기록이 없는 주는 0과 빈 쪽지이고, 오늘 앞 날은 후미가 오기 전이다", () => {
+    // 2026-11-26은 목요일
     const empty = weeklyReport(none, "2026-11-26");
-    expect(empty).toMatchObject({ recordedDays: 0, noteCount: 0, latestNote: null, grownCm: 0, longestStreakInWeek: 0, moodCounts: [0, 0, 0, 0, 0] });
-    expect(empty.days.map((d) => d.state)).toEqual(["before", "before", "before", "today", "future", "future", "future"]);
+    expect(empty).toMatchObject({ start: "2026-11-22", end: "2026-11-26", recordedDays: 0, latestNote: null });
+    expect(empty.days.map((d) => d.state)).toEqual(["before", "before", "before", "before", "today"]);
   });
 });
 

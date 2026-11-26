@@ -1,6 +1,7 @@
 import { createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
 import { clockAt } from "@/features/today/testUtils";
@@ -12,11 +13,12 @@ import { WeeklyCard } from "./WeeklyCard";
 afterEach(cleanup);
 
 let n = 0;
+const deps = (d: number): DomainDeps => ({ now: () => new Date(2026, 10, d, 21), uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const on = (d: number, mood: Mood, extra: { isSample?: boolean } = {}) => {
   const deps: DomainDeps = { now: () => new Date(2026, 10, d, 21), uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
   return { ...createEntry(deps, { mood }), ...extra };
 };
-// 2026-11-26 목요일. 이번 주는 11월 23일 월요일부터
+// 2026-11-26 목요일. 이번 주는 11월 22일 일요일부터
 const TODAY = new Date(2026, 10, 26, 9);
 
 function renderReport(repo: WebRepository) {
@@ -27,62 +29,89 @@ function renderReport(repo: WebRepository) {
   );
 }
 
-const card = () => screen.findByRole("article", { name: "이번 주 돌아보기" });
+const card = (name = "11월 22일부터 오늘까지") => screen.findByRole("article", { name });
+const stamps = (root: HTMLElement) =>
+  within(within(root).getByRole("list", { name: "이번 주 우표" }))
+    .getAllByRole("img")
+    .map((el) => el.getAttribute("aria-label"));
+// 후미는 11월 15일에 왔다
+const arrived = () => createSegment(deps(15), { source: "gift" });
 
-describe("AC-2 주간 카드", () => {
-  const entries = [on(20, 1), on(23, 4), on(24, 5), on(26, 2), on(25, 3, { isSample: true })];
-
-  it("AC-2 요일 일곱 칸이 날짜와 상태를 읽히고, 예시만 있는 날은 쉬는 날이다", async () => {
-    renderReport(createMemoryRepository({ entries }));
-    const [dayList] = within(within(await card()).getByRole("region", { name: "이번 주 기분" })).getAllByRole("list");
-    const days = within(dayList!).getAllByRole("listitem");
-    // 칸 이름은 화면 읽기용 글이다(요일 글자와 그림은 읽지 않는다)
-    expect(days.map((li) => li.querySelector("span:last-child")?.textContent)).toEqual([
-      "11월 23일 월요일, 좋아",
-      "11월 24일 화요일, 최고야",
-      "11월 25일 수요일, 쉬는 날",
-      "11월 26일 목요일, 별로야",
-      "11월 27일 금요일, 아직 오지 않은 날",
-      "11월 28일 토요일, 아직 오지 않은 날",
-      "11월 29일 일요일, 아직 오지 않은 날",
-    ]);
-    expect(days[3]?.getAttribute("aria-current")).toBe("date");
-  });
-
-  it("AC-2 기분별 개수와 이번 주 숫자를 날 단위로 보인다", async () => {
-    const seg = (d: number, extra = {}) => ({ ...createSegment({ now: () => new Date(2026, 10, d, 21), uuid: () => `50000000-0000-4000-8000-${String(++n).padStart(12, "0")}` }, { source: "daily_entry" }), ...extra });
-    const segments = [seg(23), seg(24), seg(25, { isSample: true }), seg(20)];
-    renderReport(createMemoryRepository({ entries, segments }));
-    const c = await card();
-    expect(within(c).getByText("좋아 1")).toBeTruthy();
-    expect(within(c).getByText("그럭저럭 0")).toBeTruthy();
-    const terms = within(c).getAllByRole("term").map((t) => t.textContent);
-    const values = within(c).getAllByRole("definition").map((d) => d.textContent);
-    expect(terms).toEqual(["기록한 날", "받은 쪽지", "가장 긴 연속", "늘어난 길이"]);
-    expect(values).toEqual(["3일", "3장", "2일", "+10cm"]);
-  });
-
-  it("AC-2 가장 최근 쪽지는 이번 주 가장 늦게 기록한 날의 쪽지다", async () => {
-    renderReport(createMemoryRepository({ entries }));
-    const noteId = noteFor(entries, "2026-11-26");
-    expect(within(await card()).getByText(messages.ko.note.items[noteId!])).toBeTruthy();
-  });
-
-  it("AC-2 기록이 없는 주는 0을 그대로 보이고 쪽지 자리는 후미의 한 줄이다", async () => {
-    renderReport(createMemoryRepository());
-    const c = await card();
-    expect(within(c).getByText("이번 주도 곁에 있을게.")).toBeTruthy();
-    expect(within(c).getAllByRole("definition").map((d) => d.textContent).slice(0, 3)).toEqual(["0일", "0장", "0일"]);
+describe("AC-1 이번 주 우표 줄", () => {
+  it("AC-1 일요일부터 오늘까지만 우표가 있고 아직 오지 않은 날은 없다. 예시만 있는 날은 쉬는 날이다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(22, 5), on(23, 3), on(25, 4), on(24, 2, { isSample: true })], segments: [arrived()] }));
+    const root = await card();
+    expect(within(root).getByText("WEEKLY 11.22 ~ 11.26")).toBeTruthy();
+    expect(stamps(root)).toEqual(["11월 22일 일요일, 최고야", "11월 23일 월요일, 그럭저럭", "11월 24일 화요일, 쉬는 날", "11월 25일 수요일, 좋아", "11월 26일 목요일, 오늘, 아직 기록 전"]);
   });
 });
 
-describe("AC-5 쪽지를 끄면", () => {
-  it("AC-5 리포트에 쪽지 수와 쪽지 본문이 없다", async () => {
-    const entries = [on(23, 4), on(26, 2)];
-    renderReport(createMemoryRepository({ entries, profiles: [setNotesEnabled(undefined, false, clockAt(TODAY))] }));
-    const c = await card();
-    expect(within(c).queryByText("받은 쪽지")).toBeNull();
-    expect(within(c).queryByText(messages.ko.note.items[noteFor(entries, "2026-11-26")!])).toBeNull();
-    expect(within(c).queryByText("이번 주 쪽지")).toBeNull();
+describe("AC-3 가장 최근 쪽지", () => {
+  it("AC-3 LATEST NOTE에 이번 주 가장 늦게 기록한 날의 쪽지가 보인다", async () => {
+    const entries = [on(22, 5), on(25, 4)];
+    renderReport(createMemoryRepository({ entries, segments: [arrived()] }));
+    const root = await card();
+    expect(within(root).getByText("LATEST NOTE 11.25")).toBeTruthy();
+    expect(within(root).getByText(messages.ko.note.items[noteFor(entries, "2026-11-25")!])).toBeTruthy();
+  });
+
+  it("쪽지를 껐으면 쪽지 상자가 없다", async () => {
+    const off = setNotesEnabled(undefined, false, clockAt(TODAY));
+    renderReport(createMemoryRepository({ entries: [on(25, 4)], segments: [arrived()], profiles: [off] }));
+    expect(within(await card()).queryByText(/LATEST NOTE/)).toBeNull();
+  });
+});
+
+describe("AC-4 숫자 둘", () => {
+  it("AC-4 숫자는 기록한 날과 지금 허리뿐이고 기분별 개수, 받은 쪽지, 연속, 늘어난 길이가 없다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(22, 5), on(25, 4)], segments: [arrived(), createSegment(deps(22), { source: "daily_entry", mood: 5 })] }));
+    const root = await card();
+    const facts = within(root).getAllByRole("term").map((el) => el.textContent);
+    expect(facts).toEqual(["기록한 날", "지금 허리"]);
+    expect(within(root).getAllByRole("definition").map((el) => el.textContent)).toEqual(["2일", "10cm"]);
+    expect(root.textContent).not.toMatch(/연속|늘어난|받은 쪽지|최고야 1/);
+  });
+});
+
+describe("AC-5 한 주 내내 쉰 주", () => {
+  it("AC-5 쪽지 자리와 첫 숫자 칸이 푹 쉬었다는 말이고 0은 어디에도 없다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(16, 3)], segments: [arrived()] }));
+    const root = await card();
+    expect(within(root).getByText("이번 주는 우체국도 푹 쉬었어.")).toBeTruthy();
+    expect(within(root).getByText("이번 주는 푹 쉬었어요.")).toBeTruthy();
+    expect(root.textContent).not.toMatch(/(^|\D)0일/);
+  });
+});
+
+describe("AC-6 지난주", () => {
+  it("AC-6 왼쪽 화살표로 지난주 일곱 날을 보고, 이번 주에서는 다음 주 화살표가 없다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(16, 3), on(20, 2)], segments: [arrived()] }));
+    const root = await card();
+    expect(within(root).queryByRole("button", { name: "다음 주 보기" })).toBeNull();
+    await userEvent.click(within(root).getByRole("button", { name: "지난주 보기" }));
+    const last = await card("11월 15일부터 21일까지");
+    expect(within(last).getByText("WEEKLY 11.15 ~ 11.21")).toBeTruthy();
+    expect(stamps(last)).toHaveLength(7);
+    expect(within(last).getAllByRole("definition")[0]?.textContent).toBe("2일");
+    await userEvent.click(within(last).getByRole("button", { name: "다음 주 보기" }));
+    expect(await card()).toBeTruthy();
+  });
+});
+
+describe("쉬는 날이 없는 주와 위기 신호", () => {
+  it("AC-5 막 온 주(후미가 오기 전 날과 오늘뿐)는 푹 쉬었다고 하지 않고 첫 편지를 기다리며, 지난주로 가지 않는다", async () => {
+    renderReport(createMemoryRepository({ segments: [createSegment(deps(26), { source: "gift" })] }));
+    const root = await card();
+    expect(within(root).queryByText("이번 주는 푹 쉬었어요.")).toBeNull();
+    expect(within(root).queryByText("이번 주는 우체국도 푹 쉬었어.")).toBeNull();
+    expect(within(root).getByText("이번 주 첫 편지를 기다려요.")).toBeTruthy();
+    expect(within(root).queryByRole("button", { name: "지난주 보기" })).toBeNull();
+    expect(root.textContent).not.toMatch(/(^|\D)0일/);
+  });
+
+  it("AC-3 가장 늦게 기록한 날이 위기 신호가 보인 날이면 쪽지 상자를 그리지 않는다", async () => {
+    const crisis = { ...createEntry(deps(25), { mood: 1, note: "자해" }) };
+    renderReport(createMemoryRepository({ entries: [on(22, 5), crisis], segments: [arrived()] }));
+    expect(within(await card()).queryByText(/LATEST NOTE/)).toBeNull();
   });
 });

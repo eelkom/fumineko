@@ -1,18 +1,18 @@
 "use client";
 
-import { addDays, localDateToDate, MOOD_PATTERNS, weekdaySun0, type CharacterId, type DayCell, type LocalDate } from "@fumineko/domain";
-import { FRAME } from "@fumineko/pet-geometry";
+import { addDays, localDateToDate, weekdaySun0, type CharacterId, type DayCell, type LocalDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import { Motif } from "@/features/pet/art";
 import { CharacterFace } from "@/features/pet/CharacterFace";
 import { useCharacter, useCoatColor } from "@/features/pet/useCharacter";
-import { linkColor } from "@/shared/colors";
+import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./WallCalendar.module.css";
 
 const WEEK_DAYS = 7;
+/** 이 요일(목요일)부터는 꼬리를 왼쪽으로 돌려 담장 밖으로 나가지 않게 한다 */
+const TAIL_FLIP_FROM = 4;
 
 interface WallCalendarProps {
   /** 화면 읽기에 쓰는 달 이름("11월") */
@@ -45,7 +45,7 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
   const style = { "--col": todayCol, "--coat": coat } as CSSProperties;
 
   return (
-    <div className={styles.wall} style={style} data-tail={todayCol >= 4 ? "left" : "right"}>
+    <div className={styles.wall} style={style} data-tail={todayCol >= TAIL_FLIP_FROM ? "left" : "right"}>
       <Peek character={character} seal={seal} />
       <div className={styles.cap} aria-hidden="true">
         {weekdays.map((w, i) => (
@@ -62,11 +62,11 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
           <li key={cell.date} className={styles.block} aria-current={cell.date === today ? "date" : undefined}>
             {isPickable(cell) ? (
               <button type="button" className={styles.pick} aria-label={dayLabel(cell)} aria-pressed={selected === cell.date} onClick={() => onPick(cell.date)}>
-                <Face cell={cell} />
+                <DayStamp cell={cell} />
               </button>
             ) : (
               <span className={styles.still} role="img" aria-label={dayLabel(cell)}>
-                <Face cell={cell} />
+                <DayStamp cell={cell} />
               </span>
             )}
           </li>
@@ -77,32 +77,6 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
       </ol>
       {LEGS}
     </div>
-  );
-}
-
-/** 블록 얼굴. 날짜 숫자는 CSS로 그린다. 칸 이름("11월 24일 화요일, 좋아")이 숫자를 품어 보이는 글과 이름이 어긋나지 않게 한다 */
-function Face({ cell }: { cell: DayCell }) {
-  const day = Number(cell.date.slice(8));
-  if (cell.state === "recorded")
-    return (
-      <span className={styles.stamp} style={{ background: linkColor(cell.mood) }} aria-hidden="true">
-        <b data-day={day} />
-        <svg viewBox={`0 ${FRAME.bodyY - 7} 40 40`}>
-          <Motif patternId={MOOD_PATTERNS[cell.mood]} ink="#fff" />
-        </svg>
-      </span>
-    );
-  if (cell.state === "rested")
-    return (
-      <span className={styles.rest} aria-hidden="true">
-        <b data-day={day} />
-        <svg viewBox="0 0 22 17">
-          <path d="M13.5 3.2 A6 6 0 1 0 15.6 14 A4.6 4.6 0 1 1 13.5 3.2 Z" />
-        </svg>
-      </span>
-    );
-  return (
-    <span className={cell.state === "today" ? styles.today : styles.plain} data-day={day} aria-hidden="true" />
   );
 }
 

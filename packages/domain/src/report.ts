@@ -1,10 +1,9 @@
-import { MOODS, SEGMENT_CM, type Mood, type NoteId } from "./constants";
+import { MOODS, type Mood, type NoteId } from "./constants";
 import { isCrisisDay } from "./crisis";
-import { addDays, weekdayMon0, weekdaySun0, type LocalDate } from "./localDate";
+import { addDays, weekdaySun0, type LocalDate } from "./localDate";
 import { latestEntryByDate, noteHistory } from "./note";
 import { isActive } from "./records";
 import type { Entry, Segment, TimerSession } from "./schema";
-import { computeStreak } from "./streak";
 
 export interface ReportData {
   entries: readonly Entry[];
@@ -12,9 +11,9 @@ export interface ReportData {
   timers: readonly TimerSession[];
 }
 
-/** 월요일에 시작하는 주 */
+/** 일요일에 시작하는 주(한국과 일본 달력) */
 export function weekRange(today: LocalDate): { start: LocalDate; end: LocalDate } {
-  const start = addDays(today, -weekdayMon0(today));
+  const start = addDays(today, -weekdaySun0(today));
   return { start, end: addDays(start, 6) };
 }
 
@@ -82,25 +81,25 @@ function countDays(days: readonly DayCell[]) {
   };
 }
 
-export function weeklyReport(data: ReportData, today: LocalDate) {
-  const { start, end } = weekRange(today);
-  const inWeek = (d: LocalDate | undefined) => d !== undefined && d >= start && d <= end;
+/**
+ * 주간 돌아보기. weekOffset 0은 이번 주 일요일부터 오늘까지(아직 오지 않은 날은 없다), -1은 지난주 일곱 날이다.
+ * 숫자는 기록한 날 하나만 센다(기분별 개수, 연속, 늘어난 길이는 세지 않는다).
+ */
+export function weeklyReport(data: ReportData, today: LocalDate, weekOffset = 0) {
+  const { start, end: saturday } = weekRange(addDays(today, weekOffset * 7));
+  const end = saturday > today ? today : saturday;
   const days = dayCells(datesBetween(start, end), data, today);
-  const entries = data.entries.filter((e) => isActive(e) && !e.isSample && inWeek(e.localDate));
-  const newSegments = data.segments.filter((s) => isActive(s) && !s.isSample && inWeek(s.earnedLocalDate));
   // 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 그 앞 쪽지를 끌어오지 않는다
   const last = days.filter((d) => d.state === "recorded").at(-1);
   return {
     start,
     end,
     days,
-    ...countDays(days),
+    recordedDays: days.filter((d) => d.state === "recorded").length,
+    /** 이번 주에 받은 마디(작은 무대 그림용이라 예시도 넣는다) */
+    segmentIds: data.segments.filter((s) => isActive(s) && s.earnedLocalDate >= start && s.earnedLocalDate <= end).map((s) => s.id),
     /** 이번 주 가장 늦게 기록한 날의 쪽지 */
     latestNote: last?.state === "recorded" && last.noteId ? { date: last.date, noteId: last.noteId } : null,
-    longestStreakInWeek: computeStreak(entries, end).longest,
-    grownCm: newSegments.length * SEGMENT_CM,
-    newSegments,
-    focusCompleted: data.timers.filter((t) => isActive(t) && t.status === "completed" && inWeek(t.endedLocalDate)).length,
   };
 }
 export type WeeklyReport = ReturnType<typeof weeklyReport>;
