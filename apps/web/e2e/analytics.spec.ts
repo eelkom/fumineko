@@ -2,8 +2,8 @@ import { expect, test } from "@playwright/test";
 import { SITE_URL } from "../playwright.config";
 import { ready } from "./welcome";
 
-// 분석 서비스를 붙이기 전, 배포 빌드에 분석 SDK나 바깥 요청이 섞여 들어오지 않는지 지킨다
-test("AC-3 분석 서비스를 붙이기 전에는 기록하고 화면을 옮겨도 이 사이트 밖으로 요청이 나가지 않는다", async ({ page }) => {
+// 분석 키와 오류 수집 DSN이 없는 배포 빌드(E2E는 둘을 비우고 빌드한다)에서는 PostHog·Sentry SDK도 바깥 요청도 나가지 않는지 지킨다
+test("AC-3 분석 키와 오류 수집 DSN이 없으면 기록하고 화면을 옮겨도 이 사이트 밖으로 요청이 나가지 않는다", async ({ page }) => {
   const outside: string[] = [];
   page.on("request", (r) => {
     if (!r.url().startsWith("data:") && new URL(r.url()).origin !== SITE_URL) outside.push(r.url());

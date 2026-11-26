@@ -17,7 +17,8 @@ export default defineConfig({
   webServer: {
     command: `pnpm next build && pnpm next start -p ${PORT}`,
     url: `http://localhost:${PORT}/ko`,
-    env: { NEXT_PUBLIC_SITE_URL: SITE_URL },
+    // E2E 빌드는 프로덕션 빌드라, 키가 있으면 실제 분석과 오류 수집으로 보낸다. 비워서 막는다
+    env: { NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
     reuseExistingServer: !process.env.CI,
     timeout: 180_000,
   },

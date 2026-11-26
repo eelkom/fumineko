@@ -12,6 +12,13 @@ const restricted = (extra = []) => ({
 
 const supabase = { group: ["@supabase/*"], message: "Supabase SDK는 src/platform/supabase/ 안에서만 쓴다. AuthService·SyncRepository로 묻는다." };
 const billing = { group: ["react-native-purchases*"], message: "결제 SDK는 src/billing/ 안에서만 쓴다. BillingService로 묻는다." };
+const observability = {
+  group: ["posthog-js", "posthog-js/*", "posthog-react-native", "@sentry/*"],
+  message: "분석·오류 수집 SDK는 src/platform/ 안과 instrumentation 파일에서만 쓴다. analytics.track과 reportError로 남긴다.",
+};
+
+/** 분석·오류 수집 SDK를 가져와도 되는 곳: 바깥 서비스 입구와 프레임워크가 정한 계측·설정 파일 */
+const OBSERVABILITY_FILES = ["src/platform/**", "src/instrumentation.ts", "src/instrumentation-client.ts", "next.config.ts"];
 
 const dateKeyFromIso = {
   selector: "CallExpression[callee.property.name='slice'][callee.object.callee.property.name='toISOString']",
@@ -22,12 +29,13 @@ const dateKeyFromIso = {
 export const boundaries = [
   {
     rules: {
-      "no-restricted-imports": ["error", restricted([supabase, billing])],
+      "no-restricted-imports": ["error", restricted([supabase, billing, observability])],
       "no-restricted-syntax": ["error", dateKeyFromIso],
     },
   },
+  { files: OBSERVABILITY_FILES, rules: { "no-restricted-imports": ["error", restricted([supabase, billing])] } },
   { files: ["src/platform/supabase/**"], rules: { "no-restricted-imports": ["error", restricted([billing])] } },
-  { files: ["src/billing/**"], rules: { "no-restricted-imports": ["error", restricted([supabase])] } },
+  { files: ["src/billing/**"], rules: { "no-restricted-imports": ["error", restricted([supabase, observability])] } },
 ];
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");

@@ -26,7 +26,7 @@ React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` �
 - `src/app/[lang]/`: 언어별 경로. 공개 페이지는 정적 생성, `app/` 아래는 웹 앱(응답 헤더로 noindex).
 - `src/seo/`: 검색과 설치(사이트 주소, 공개 페이지 목록, 매니페스트). `[lang]` 아래 page는 `PUBLIC_PAGES`나 `UNLISTED_PAGES` 중 한 곳에 더한다(테스트가 page 파일과 두 목록을 대조한다). `PUBLIC_PAGES`는 sitemap에 들어가고 `generateMetadata`에서 `alternatesFor`를 쓴다. 쪽지 링크처럼 공유한 링크로만 들어오는 페이지는 `UNLISTED_PAGES`에 둔다(sitemap에서 빠지고 색인은 막지 않는다). 사이트 주소는 `NEXT_PUBLIC_SITE_URL`(`.env.example`), 없으면 검색에 내지 않는다.
 - `src/i18n/`: 언어 라우팅. 링크와 이동은 `@/i18n/navigation`의 `Link`·`useRouter`를 쓴다(언어 경로가 붙는다). 웹 앱 탭 사이(`/app` 아래)는 next-intl 내비게이션이 첫 진입 번들을 키워 `next/link`와 `@/shared/appPaths`의 주소 함수를 쓴다.
-- `src/platform/`: 바깥 서비스의 입구(오류 보고, 저장소, 분석, Supabase). 화면은 이 입구만 부른다. 분석 이벤트는 `@nobinobi/analytics`의 표에 더하고 `@/platform/analytics`의 `analytics.track`으로 남긴다(스토어는 주입받아 저장에 성공한 뒤에만 남긴다).
+- `src/platform/`: 바깥 서비스의 입구(오류 보고, 저장소, 분석, Supabase). 화면은 이 입구만 부른다. 분석 이벤트는 `@nobinobi/analytics`의 표에 더하고 `@/platform/analytics`의 `analytics.track`으로 남긴다(스토어는 주입받아 저장에 성공한 뒤에만 남긴다). 오류는 `@/platform/reportError`로 알린다. PostHog·Sentry SDK는 이 폴더와 `src/instrumentation*.ts`, `next.config.ts`에서만 가져오고(ESLint가 막는다), 브라우저에서는 첫 진입 JS 예산 때문에 늦게 불러온다. 정적 import로 화면 번들에 싣지 않는다.
 - `src/shared/`: 여러 기능이 함께 쓰는 작은 도우미(마디 색 등). 기능끼리 서로 가져오지 않도록 여기에 둔다.
 - `src/features/<기능>/`: 기능별로 컴포넌트·훅·스타일·스토리·테스트를 함께 둔다. 캐릭터는 `features/pet`이고, 좌표 계산은 `@nobinobi/pet-geometry`를 부르기만 한다.
 - 스타일은 CSS Modules와 토큰 CSS 변수(`var(--color-ink)`)만 쓴다. 색·간격 값을 손으로 쓰지 않는다.

@@ -29,7 +29,11 @@
         "!.next/cache/**"
       ],
       "env": [
-        "NEXT_PUBLIC_*"
+        "NEXT_PUBLIC_*",
+        "VERCEL_GIT_COMMIT_SHA"
+      ],
+      "passThroughEnv": [
+        "SENTRY_AUTH_TOKEN"
       ]
     }
   }
