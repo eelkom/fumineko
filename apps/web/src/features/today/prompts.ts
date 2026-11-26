@@ -13,8 +13,16 @@ export function usePromptIds(): PromptId[] {
   return useMemo(() => Object.keys(prompts) as PromptId[], [prompts]);
 }
 
-/** 화면에 한 번에 보이는 질문 수 */
+/** "한 단어만" 뒤에 무작위로 더 보이는 질문 수 */
 export const PROMPT_COUNT = 3;
+/** 늘 맨 앞에 오는 가장 가벼운 질문 */
+export const FIRST_PROMPT = "oneWord" satisfies PromptId;
+/** 기분이 낮은 날(힘들어, 별로야)에는 긍정을 요구하지 않는 이 질문들만 보인다 */
+export const LOW_MOOD_PROMPTS = ["oneWord", "weather", "body"] as const satisfies readonly PromptId[];
+
+/** 기분이 좋은 날 무작위로 고를 질문. 늘 앞에 오는 질문과 낮은 기분 전용 질문은 뺀다 */
+export const otherPrompts = (ids: readonly PromptId[]): PromptId[] =>
+  ids.filter((id) => !(LOW_MOOD_PROMPTS as readonly PromptId[]).includes(id));
 /** 질문과 한 줄 사이 */
 export const PROMPT_SEPARATOR = ": ";
 /** 예전에 저장된 한 줄의 질문 구분자(가운뎃점). 고칠 때 이것으로 시작한 질문도 바꾼다 */

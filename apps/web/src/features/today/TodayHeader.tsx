@@ -15,15 +15,18 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
   const format = useFormatter();
   const today = useAppStore((s) => s.today);
   const entries = useAppStore((s) => s.entries);
-  const days = useMemo(() => lastSevenDays(entries, today), [entries, today]);
+  const segments = useAppStore((s) => s.segments);
+  const timers = useAppStore((s) => s.timers);
+  const days = useMemo(() => lastSevenDays({ entries, segments, timers }, today), [entries, segments, timers, today]);
 
   return (
     <>
       <TopBar title={format.dateTime(localDateToDate(today), { month: "long", day: "numeric", weekday: "long" })} />
       <ol className={styles.week} aria-label={t("today.week")}>
-        {days.map(({ date, mood }) => {
+        {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);
-          const label = [format.dateTime(d, { month: "long", day: "numeric", weekday: "short" }), mood ? t(`mood.${mood}`) : null].filter(Boolean).join(", ");
+          const state = mood ? t(`mood.${mood}`) : rested ? t("report.state.rested") : null;
+          const label = [format.dateTime(d, { month: "long", day: "numeric", weekday: "short" }), state].filter(Boolean).join(", ");
           const weekday = format.dateTime(d, { weekday: "narrow" });
           return (
             <li key={date} className={date === today ? styles.dayToday : styles.day} aria-current={date === today ? "date" : undefined}>
@@ -32,7 +35,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
                   <DayFace label={label} weekday={weekday} day={d.getDate()} color={linkColor(mood)} />
                 </button>
               ) : (
-                <DayFace label={label} weekday={weekday} day={d.getDate()} />
+                <DayFace label={label} weekday={weekday} day={d.getDate()} rested={rested} />
               )}
             </li>
           );
@@ -42,13 +45,25 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
   );
 }
 
-function DayFace({ label, weekday, day, color }: { label: string; weekday: string; day: number; color?: string }) {
+/** 쉬는 날 표시. 모양이 늘 같아 한 번만 만든다 */
+const MOON = (
+  <svg className={styles.moon} viewBox="0 0 26 26" aria-hidden="true">
+    <path d="M16 3.5 A10 10 0 1 0 22.5 18 A8 8 0 1 1 16 3.5 Z" />
+  </svg>
+);
+
+/** 날짜 한 칸. 아래 표시는 기록한 날 기분 점, 쉬는 날 달, 나머지는 빈 자리다 */
+function DayFace({ label, weekday, day, color, rested = false }: { label: string; weekday: string; day: number; color?: string; rested?: boolean }) {
   return (
     <>
       <span className={styles.srOnly}>{label}</span>
       <span aria-hidden="true">{weekday}</span>
       <b aria-hidden="true">{day}</b>
-      <i aria-hidden="true" style={color ? { background: color } : undefined} />
+      {rested ? (
+        MOON
+      ) : (
+        <i aria-hidden="true" className={color ? styles.moodDot : undefined} style={color ? { background: color } : undefined} />
+      )}
     </>
   );
 }

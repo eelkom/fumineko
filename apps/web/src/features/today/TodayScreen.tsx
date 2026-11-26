@@ -8,13 +8,13 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
-import { GrowthLine } from "./GrowthLine";
 import { HardDaysNudge } from "./HardDaysNudge";
 import { HelpCard } from "./HelpCard";
 import { MilestoneLine } from "./MilestoneLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
+import { entryOn } from "./selectors";
 import { TodayHeader } from "./TodayHeader";
 import styles from "./Today.module.css";
 
@@ -41,6 +41,10 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const recall = useMemo(() => pickRecall(entries, today), [entries, today]);
+  const recordedToday = useMemo(() => entryOn(entries, today) !== undefined, [entries, today]);
+  // 회상은 오늘 기분을 고르기 전에만 보인다. 고른 날짜를 들고 있어 날이 바뀌면 다시 보인다
+  const [pickedOn, setPickedOn] = useState<LocalDate | null>(null);
+  const showRecall = recall !== null && !recordedToday && pickedOn !== today;
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
@@ -62,9 +66,8 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       {noteId && <NoteCard noteId={noteId} today={today} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.seq ?? 0} />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}
-      <GrowthLine />
-      <EntryPanel />
-      {recall && <RecallCard recall={recall} onFocusDate={focusDate} />}
+      <EntryPanel onMood={() => setPickedOn(today)} />
+      {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <p className={styles.storageNote}>{t("browserOnly")}</p>
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>

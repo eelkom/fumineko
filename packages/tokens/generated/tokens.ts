@@ -28,6 +28,7 @@ export const ColorCanvas = "#a9c9ae";
 export const ColorCanvasD = "#94b89a";
 export const ColorGround = "#eceef1";
 export const ColorShadow = "#191f2814";
+export const ColorDotRing = "#00000026"; // 기분 점과 봉인 점의 얇은 테두리
 export const ColorScrim = "#11111173"; // 축하 창 같은 대화상자 뒤를 가리는 막
 export const ColorPaper = "#fbfaf7"; // 캐릭터 무대를 감싼 인화지
 export const FontFamilyBrand = [
@@ -49,11 +50,12 @@ export const FontFamilyLatin = [
   "system-ui",
   "sans-serif",
 ]; // 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다
-export const FontSizeMicro = "10px";
-export const FontSizeEyebrow = "11px";
+export const FontSizeEyebrow = "11px"; // 가장 작은 글자. 이보다 작게 쓰지 않는다
 export const FontSizeCaption = "12px";
 export const FontSizeLabel = "13px";
+export const FontSizeChip = "14px"; // 질문 칩
 export const FontSizeBody = "15px";
+export const FontSizeQuestion = "17px"; // 오늘 화면 질문, 7일 줄 날짜
 export const FontSizeTitle = "26px";
 export const FontSizeStat = "28px";
 export const FontTrackingLabel = "0.16em";
@@ -69,6 +71,7 @@ export const Space8 = "32px";
 export const Space12 = "48px";
 export const SpaceColumn = "420px"; // 한 단 화면의 최대 폭
 export const SizeTap = "44px"; // 누르는 곳의 최소 크기
+export const SizeButton = "52px"; // 주 버튼 높이
 export const RadiusControl = "0px"; // 각진 모서리(에디토리얼 시안)
 export const RadiusPill = "99px";
 export const HairlineWidth = "1px";

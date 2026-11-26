@@ -15,18 +15,19 @@ const evening = new Date(2026, 10, 24, 21);
 const links = () => screen.getAllByRole("button", { name: /번째 마디/ }).length;
 
 describe("오늘 기록", () => {
-  it("AC-3 기분을 고르고 허리 늘리기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async () => {
+  it("AC-3 기분을 고르고 남기기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async () => {
     const user = userEvent.setup();
     const repo = await openIndexedDbRepository("today-ac3");
     opened.push(repo);
     renderToday(repo, evening);
-    const grow = await screen.findByRole("button", { name: "허리 늘리기 +5cm" });
-    expect((grow as HTMLButtonElement).disabled).toBe(true);
+    await screen.findByRole("radio", { name: "좋아" });
+    expect(screen.queryByRole("button", { name: "남기기" })).toBeNull();
+    expect(screen.queryByRole("textbox", { name: "한 줄 기록" })).toBeNull();
     expect(links()).toBe(2);
 
     await user.click(screen.getByRole("radio", { name: "좋아" }));
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "새 산책 코스");
-    await user.click(grow);
+    await user.click(screen.getByRole("button", { name: "남기기" }));
 
     expect(await screen.findByRole("heading", { name: "오늘의 기록 좋아" })).toBeTruthy();
     expect(screen.getByText("새 산책 코스", { selector: "p" })).toBeTruthy();
@@ -46,7 +47,7 @@ describe("오늘 기록", () => {
     const user = userEvent.setup();
     renderToday(createMemoryRepository(), evening);
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
     expect(screen.getByRole("heading", { name: "오늘 기록 고치기" })).toBeTruthy();
     expect((screen.getByRole("radio", { name: "별로야" }) as HTMLInputElement).checked).toBe(true);
@@ -65,7 +66,7 @@ describe("오늘 기록", () => {
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "남겨야 할 말");
     repo.write = () => Promise.reject(new Error("quota"));
     vi.spyOn(console, "error").mockImplementation(() => {});
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement).value).toBe("남겨야 할 말");
     expect((screen.getByRole("radio", { name: "그럭저럭" }) as HTMLInputElement).checked).toBe(true);
@@ -80,7 +81,7 @@ describe("오늘 기록", () => {
     await user.keyboard("{ArrowRight}{ArrowRight}{ArrowRight}");
     expect((screen.getByRole("radio", { name: "좋아" }) as HTMLInputElement).checked).toBe(true);
     // 한 줄 입력과 질문들을 지나 기록 버튼까지 Tab으로 간다
-    const grow = screen.getByRole("button", { name: "허리 늘리기 +5cm" });
+    const grow = screen.getByRole("button", { name: "남기기" });
     for (let i = 0; i < 10 && document.activeElement !== grow; i++) await user.tab();
     expect(document.activeElement).toBe(grow);
     await user.keyboard("{Enter}");
@@ -90,7 +91,7 @@ describe("오늘 기록", () => {
   it("처음 온 사람에게 기분부터 고르라는 안내를 보이고, 기분을 고르면 감춘다", async () => {
     const user = userEvent.setup();
     renderToday(createMemoryRepository(), evening);
-    const moods = await screen.findByRole("group", { name: "오늘의 컬러" });
+    const moods = await screen.findByRole("group", { name: "오늘 기분은 어때요?" });
     expect(moods.getAttribute("aria-describedby")).toBeTruthy();
     expect(screen.getByText("오늘 기분에 맞는 색을 하나 골라 보세요")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: "좋아" }));
@@ -111,7 +112,10 @@ describe("오늘 기록", () => {
     expect(screen.queryByRole("group", { name: "한 줄 질문" })).toBeNull();
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
     const prompts = screen.getByRole("group", { name: "한 줄 질문" });
-    const [first] = within(prompts).getAllByRole("button").filter((b) => b.textContent !== "↻");
+    const chips = within(prompts).getAllByRole("button").filter((b) => b.textContent !== "↻");
+    expect(chips.map((b) => b.textContent)[0]).toBe("한 단어만");
+    expect(chips).toHaveLength(4);
+    const first = chips[1];
     await user.click(first!);
     const note = screen.getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement;
     expect(note.value).toBe(`${first!.textContent}: `);
@@ -120,8 +124,18 @@ describe("오늘 기록", () => {
     await user.keyboard("공원 산책");
     await user.click(within(prompts).getByRole("button", { name: "다른 질문 보기" }));
     expect(within(prompts).queryByRole("button", { name: first!.textContent! })).toBeNull();
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     expect(await screen.findByText(`${first!.textContent}: 공원 산책`, { selector: "p" })).toBeTruthy();
+  });
+
+  it("AC-5 낮은 기분에는 부담 없는 질문 셋만 보이고 바꿔 보기가 없다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "힘들어" }));
+    const prompts = screen.getByRole("group", { name: "한 줄 질문" });
+    expect(within(prompts).getAllByRole("button").map((b) => b.textContent)).toEqual(["한 단어만", "오늘 날씨", "지금 몸 상태"]);
+    expect(screen.getByRole("group", { name: "오늘 기분은 어때요?" })).toBeTruthy();
+    expect(screen.getByText("힘들어", { selector: "h2 span" })).toBeTruthy();
   });
 
   it("다른 탭이 먼저 기록했으면 그 기록이 완료 카드로 보이고 이 탭은 마디를 늘리지 않는다", async () => {
@@ -133,7 +147,7 @@ describe("오늘 기록", () => {
     const other = clockAt(evening);
     const entry = createEntry(other, { mood: 2, note: "다른 탭" });
     await repo.write({ entries: [entry], segments: [createSegment(other, { source: "daily_entry", refId: entry.id, mood: 2 })] });
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     expect(await screen.findByRole("heading", { name: "오늘의 기록 별로야" })).toBeTruthy();
     expect((await repo.entries.getAll()).length).toBe(1);
   });
@@ -142,7 +156,7 @@ describe("오늘 기록", () => {
     const user = userEvent.setup();
     const store = renderToday(createMemoryRepository(), evening);
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
     store.setState({ editEntry: async () => ({ ok: false, reason: "not_found" }) });
     await user.click(screen.getByRole("radio", { name: "최고야" }));
@@ -156,7 +170,7 @@ describe("오늘 기록", () => {
     const repo = createMemoryRepository();
     const store = renderToday(repo, evening);
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
-    await user.click(screen.getByRole("button", { name: "허리 늘리기 +5cm" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
     await user.click(screen.getByRole("radio", { name: "최고야" }));
     const [entry] = await repo.entries.getAll();

@@ -23,7 +23,7 @@
   align-items: center;
   gap: var(--space-1);
   font-family: var(--font-family-latin);
-  font-size: var(--font-size-micro);
+  font-size: var(--font-size-eyebrow);
   letter-spacing: var(--font-tracking-day);
   text-transform: uppercase;
   color: var(--color-ink-3);
@@ -31,7 +31,7 @@
 .day b,
 .dayToday b {
   letter-spacing: 0;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-question);
   font-weight: 500;
   color: var(--color-ink-2);
   padding: 0 2px 3px;
@@ -64,6 +64,18 @@
 .dayToday i {
   width: 6px;
   height: 6px;
+}
+.moodDot {
+  border-radius: var(--radius-pill);
+  box-shadow: inset 0 0 0 1px var(--color-dot-ring);
+}
+/* 쉬는 날은 빈칸이 아니라 달 하나 */
+.moon {
+  width: 8px;
+  height: 8px;
+  fill: none;
+  stroke: var(--color-rest-mark);
+  stroke-width: 3;
 }
 
 /* 캐릭터는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
@@ -125,43 +137,6 @@
   color: var(--color-ink);
 }
 
-.growth {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-/* 길이·연속: 라틴 글꼴의 작은 대문자 줄 */
-.caption {
-  display: flex;
-  justify-content: space-between;
-  align-items: baseline;
-  margin: 0;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink);
-}
-.caption span:last-child {
-  color: var(--color-ink-3);
-}
-.goal {
-  margin: 0;
-  font-size: var(--font-size-label);
-  color: var(--color-ink-2);
-}
-.bar {
-  height: 2px;
-  background: var(--color-line);
-  overflow: hidden;
-}
-.bar i {
-  display: block;
-  height: 100%;
-  background: var(--color-ink);
-  transform-origin: left;
-  transition: transform var(--motion-duration-progress) var(--motion-easing-soft-spring);
-}
 
 .storageNote {
   margin: 0;
@@ -178,28 +153,37 @@
   white-space: nowrap;
 }
 
-/* 마디가 늘면 머리 위로 자란 길이가 튀어 올랐다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
-.burst {
+/* 무대 바닥 띠 왼쪽의 길이 캡션. 기록 전후로 자리가 바뀌지 않는다 */
+.lengthCaption {
   position: absolute;
-  right: var(--space-8);
-  top: var(--space-3);
+  left: var(--app-gutter);
+  bottom: var(--space-2);
   z-index: 1;
-  font-size: var(--font-size-stat);
-  font-weight: 800;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-weight: 600;
   color: var(--color-ink);
   pointer-events: none;
+}
+/* 마디가 늘면 캡션 옆에 늘어난 만큼이 잠깐 떴다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
+.plus {
+  font-family: var(--font-family-latin);
+  font-weight: 700;
   opacity: 0;
-  animation: burst 0.9s var(--motion-easing-spring) forwards;
+  animation: plus 2.5s ease both;
 }
 
-@keyframes burst {
-  0% { transform: translateY(0) scale(0.3); opacity: 0; }
-  30% { transform: translateY(calc(var(--space-6) * -1)) scale(1.15); opacity: 1; }
-  100% { transform: translateY(calc(var(--space-12) * -1)) scale(1); opacity: 0; }
+@keyframes plus {
+  0%, 40% { opacity: 0; transform: translateY(4px); }
+  50%, 90% { opacity: 1; transform: none; }
+  100% { opacity: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .burst {
+  .plus {
     display: none;
   }
 }

@@ -18,12 +18,13 @@ interface EntryFieldsProps {
   onNote: (note: string) => void;
 }
 
-/** 새 기록과 고치기가 함께 쓰는 입력: 기분 다섯 칸, 한 줄, 기분을 고른 뒤의 질문 */
+/** 새 기록과 고치기가 함께 쓰는 입력: 기분 다섯 칸, 그리고 기분을 고른 뒤에만 보이는 질문과 한 줄 */
 export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
   const t = useTranslations();
   const promptIds = usePromptIds();
   const noteId = useId();
   const coachId = useId();
+  const hintId = useId();
   const noteInput = useRef<HTMLInputElement>(null);
   const showCoach = coach && mood === null;
 
@@ -52,7 +53,17 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
     <>
       <fieldset className={styles.moods} data-picked={mood !== null} aria-describedby={showCoach ? coachId : undefined}>
         <legend>
-          <h2>{title}</h2>
+          <h2>
+            {title}
+            {mood !== null && (
+              <>
+                {/* 고른 칸은 라디오가 이미 알리므로 그룹 이름에는 넣지 않는다 */}
+                <span className={styles.moodName} aria-hidden="true">
+                  {t(`mood.${mood}`)}
+                </span>
+              </>
+            )}
+          </h2>
         </legend>
         {showCoach && (
           <p id={coachId} className={styles.coach}>
@@ -67,25 +78,30 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
           </label>
         ))}
       </fieldset>
-      <div className={styles.noteWrap}>
-        <label htmlFor={noteId} className={styles.srOnly}>
-          {t("today.noteLabel")}
-        </label>
-        <input
-          ref={noteInput}
-          id={noteId}
-          className={styles.note}
-          value={note}
-          maxLength={NOTE_MAX}
-          placeholder={t("today.notePlaceholder")}
-          autoComplete="off"
-          onChange={(e) => onNote(e.target.value)}
-        />
-        <span className={styles.count} aria-hidden="true">
-          {note.length}/{NOTE_MAX}
-        </span>
-      </div>
-      {mood !== null && <NotePrompts onPick={startWith} />}
+      {mood !== null && (
+        <>
+          <NotePrompts mood={mood} onPick={startWith} />
+          <div className={styles.noteWrap}>
+            <label htmlFor={noteId} className={styles.srOnly}>
+              {t("today.noteLabel")}
+            </label>
+            <input
+              ref={noteInput}
+              id={noteId}
+              className={styles.note}
+              value={note}
+              maxLength={NOTE_MAX}
+              placeholder={t("today.notePlaceholder")}
+              autoComplete="off"
+              aria-describedby={hintId}
+              onChange={(e) => onNote(e.target.value)}
+            />
+            <p id={hintId} className={styles.hint}>
+              {t("today.noteOptional")}
+            </p>
+          </div>
+        </>
+      )}
     </>
   );
 }

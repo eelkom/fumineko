@@ -3,7 +3,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
-  padding-top: var(--space-5);
+}
+.done {
+  padding-top: var(--space-4);
   border-top: var(--hairline-width) solid var(--color-line);
 }
 
@@ -19,7 +21,12 @@
   padding: 0;
   margin-bottom: var(--space-4);
 }
-.moods h2,
+.moods h2 {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  line-height: 1.4;
+}
 .doneText h2 {
   margin: 0;
   font-size: var(--font-size-body);
@@ -39,8 +46,8 @@
   align-items: center;
   gap: var(--space-2);
   min-height: var(--size-tap);
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-3);
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
   cursor: pointer;
 }
 .mood input {
@@ -51,27 +58,26 @@
   margin: 0;
   cursor: pointer;
 }
+/* 기분 칸은 우표다: 기분 색 바탕, 흰 무늬, 점선 톱니 가장자리 */
 .tile {
   display: block;
   width: 100%;
   aspect-ratio: 1;
-  transition: opacity var(--motion-duration-fast), box-shadow var(--motion-duration-fast);
+  box-sizing: border-box;
+  border: 3px dotted var(--color-bg);
+  transition: box-shadow var(--motion-duration-fast);
 }
 .tile svg {
   display: block;
   width: 100%;
   height: 100%;
 }
-.moods[data-picked="true"] .mood .tile {
-  opacity: 0.35;
-}
 .mood:has(input:checked) {
   color: var(--color-ink);
   font-weight: 700;
 }
 .mood:has(input:checked) .tile {
-  opacity: 1;
-  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 3.5px var(--color-ink);
+  box-shadow: 0 0 0 2px var(--color-bg), 0 0 0 4px var(--color-ink);
 }
 .mood:has(input:focus-visible) .tile {
   outline: 2px solid var(--color-ink);
@@ -86,7 +92,8 @@
   border: 0;
   border-bottom: var(--hairline-width) solid var(--color-ink);
   background: none;
-  padding: var(--space-3) var(--space-12) var(--space-3) 0;
+  min-height: var(--space-12);
+  padding: var(--space-3) 0;
   font-size: var(--font-size-body);
 }
 .note:focus {
@@ -96,24 +103,24 @@
 .note::placeholder {
   color: var(--color-ink-3);
 }
-.count {
-  position: absolute;
-  right: 0;
-  top: 50%;
-  transform: translateY(-50%);
+
+.hint {
+  margin: var(--space-1) 0 0;
   font-size: var(--font-size-caption);
-  color: var(--color-ink-3);
-  font-variant-numeric: tabular-nums;
+  color: var(--color-ink-2);
 }
 
 .primary {
+  min-height: var(--size-button);
   border: 0;
   background: var(--color-primary);
   color: var(--color-primary-ink);
   padding: var(--space-4);
   font-size: var(--font-size-body);
-  font-weight: 600;
+  font-weight: 700;
   cursor: pointer;
+  /* 기분을 고르면 이 버튼이 하단 내비 위 16px에 오도록 내려온다 */
+  scroll-margin-bottom: calc(var(--app-bottom-inset, 0px) + var(--space-4));
 }
 .primary:disabled {
   background: var(--color-fill-2);
@@ -193,20 +200,26 @@
   border-top-color: var(--color-ink);
 }
 
-/* 기분을 고른 뒤의 한 줄 질문 */
+/* 기분을 고른 뒤의 한 줄 질문. 한 줄로 두고 넘치면 가로로 넘긴다 */
 .prompts {
   display: flex;
-  flex-wrap: wrap;
   gap: var(--space-2);
-  margin-top: calc(var(--space-2) * -1);
+  overflow-x: auto;
+  scrollbar-width: none;
+  margin-right: calc(var(--app-gutter) * -1);
+  padding-right: var(--app-gutter);
+}
+.prompts::-webkit-scrollbar {
+  display: none;
 }
 .prompt,
 .promptMore {
+  flex: none;
   min-height: var(--size-tap);
-  padding: 0 var(--space-3);
+  padding: 0 var(--space-4);
   border: var(--hairline-width) solid var(--color-line);
   background: none;
-  font-size: var(--font-size-caption);
+  font-size: var(--font-size-chip);
   color: var(--color-ink-2);
   cursor: pointer;
 }

@@ -25,15 +25,13 @@
   "today": {
     "week": "Last 7 days",
     "length": "Body {length}",
-    "streak": "{days, plural, =0 {Starting today} one {# day in a row} other {# days in a row}}",
-    "goal": "{remaining} to go until {name}",
-    "allGoals": "Every goal reached",
-    "formTitle": "Today's color",
+    "formTitle": "How are you feeling today?",
     "editTitle": "Edit today's record",
     "moodGroup": "Today's mood",
-    "notePlaceholder": "Write one line (optional)",
+    "notePlaceholder": "A line is welcome",
+    "noteOptional": "You can skip this",
     "noteLabel": "One-line note",
-    "grow": "Grow the body +{length}",
+    "leave": "Leave it",
     "save": "Save changes",
     "cancelEdit": "Go back without changes",
     "saving": "Saving",
@@ -86,6 +84,7 @@
     "gold": "Gold"
   },
   "prompts": {
+    "oneWord": "Just one word",
     "laughed": "Something that made me laugh",
     "thankful": "Someone I was thankful for",
     "bestFood": "Best thing I ate",
@@ -93,7 +92,9 @@
     "smallWin": "A small win",
     "rest": "A moment of rest",
     "toTomorrow": "To tomorrow me",
-    "heard": "Something I heard"
+    "heard": "Something I heard",
+    "weather": "Today's weather",
+    "body": "How your body feels"
   },
   "recall": {
     "year": "A year ago today",

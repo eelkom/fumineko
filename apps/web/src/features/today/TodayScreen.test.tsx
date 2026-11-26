@@ -8,19 +8,24 @@ import { clockAt, renderToday } from "./testUtils";
 afterEach(cleanup);
 
 describe("오늘 화면 위쪽", () => {
-  it("날짜, 최근 7일, 길이와 다음 목표를 보인다", async () => {
+  it("AC-4 날짜, 최근 7일, 무대의 길이 캡션을 보이고 연속 일수와 남은 길이는 없다", async () => {
     renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
     expect(await screen.findByRole("heading", { name: "11월 24일 화요일" })).toBeTruthy();
     const week = screen.getByRole("list", { name: "최근 7일" });
     expect(within(week).getAllByRole("listitem")).toHaveLength(7);
-    expect(screen.getByText("허리 10cm")).toBeTruthy();
-    expect(screen.getByText("연필까지 5cm 남았어요")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "지금까지 자란 허리" })).getByText("허리 10cm")).toBeTruthy();
+    expect(screen.queryByText(/연속|오늘부터 시작|남았어요/)).toBeNull();
   });
 
-  it("AC-4 이어진 기록이 없으면 연속 0일 대신 오늘부터 시작을 보인다", async () => {
-    renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
-    expect(await screen.findByText("오늘부터 시작")).toBeTruthy();
-    expect(screen.queryByText(/연속 0일/)).toBeNull();
+  it("AC-4 최근 7일에서 후미가 온 뒤 기록하지 않은 지난 날은 쉬는 날로 읽힌다", async () => {
+    const deps = clockAt(new Date(2026, 10, 21, 21));
+    const entry = createEntry(deps, { mood: 3 });
+    renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 3 })] }), new Date(2026, 10, 24, 9));
+    const week = await screen.findByRole("list", { name: "최근 7일" });
+    expect(within(week).getByText("11월 21일 (토), 그럭저럭")).toBeTruthy();
+    expect(within(week).getByText("11월 22일 (일), 쉬는 날")).toBeTruthy();
+    expect(within(week).queryByText("11월 20일 (금), 쉬는 날")).toBeNull();
+    expect(within(week).getByText("11월 24일 (화)")).toBeTruthy();
   });
 
   it("마디를 고르면 그날의 기분과 한 줄을 보인다", async () => {
@@ -86,6 +91,14 @@ describe("지난 오늘 회상", () => {
     // 회상 카드와 마디 설명 두 곳에 보인다. 마디 설명은 그날 날짜와 함께 나온다
     const detail = screen.getAllByText(/2월의 끝/).map((el) => el.closest("p")?.textContent ?? "");
     expect(detail.some((text) => text.includes("2월 28일") && text.includes("좋아"))).toBe(true);
+  });
+
+  it("AC-4 오늘 기분을 고르면 회상 카드가 숨는다", async () => {
+    const week = record(new Date(2026, 10, 17, 21), 3, "바람이 차가워졌다");
+    renderToday(createMemoryRepository({ entries: [week.entry], segments: [week.segment] }), new Date(2026, 10, 24, 9));
+    expect(await screen.findByRole("button", { name: /일주일 전 오늘/ })).toBeTruthy();
+    await userEvent.click(screen.getByRole("radio", { name: "좋아" }));
+    expect(screen.queryByRole("button", { name: /일주일 전 오늘/ })).toBeNull();
   });
 
   it("보여 줄 한 줄이 없으면 회상 카드가 없다", async () => {

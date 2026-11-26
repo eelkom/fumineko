@@ -7,7 +7,7 @@ const weekly = (page: Page) => page.getByRole("article", { name: "이번 주 돌
 
 async function recordToday(page: Page, mood: string) {
   await page.getByRole("radio", { name: mood }).check();
-  await page.getByRole("button", { name: "허리 늘리기 +5cm" }).click();
+  await page.getByRole("button", { name: "남기기" }).click();
   await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
 }
 

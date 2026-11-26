@@ -25,15 +25,13 @@
   "today": {
     "week": "최근 7일",
     "length": "허리 {length}",
-    "streak": "{days, plural, =0 {오늘부터 시작} other {연속 #일}}",
-    "goal": "{name}까지 {remaining} 남았어요",
-    "allGoals": "모든 목표를 이뤘어요",
-    "formTitle": "오늘의 컬러",
+    "formTitle": "오늘 기분은 어때요?",
     "editTitle": "오늘 기록 고치기",
     "moodGroup": "오늘 기분",
-    "notePlaceholder": "한 줄 남기기 (안 써도 돼요)",
+    "notePlaceholder": "한 줄 남겨도 좋아요",
+    "noteOptional": "안 써도 돼요",
     "noteLabel": "한 줄 기록",
-    "grow": "허리 늘리기 +{length}",
+    "leave": "남기기",
     "save": "고친 기록 저장",
     "cancelEdit": "고치지 않고 돌아가기",
     "saving": "저장하고 있어요",
@@ -86,6 +84,7 @@
     "gold": "황금"
   },
   "prompts": {
+    "oneWord": "한 단어만",
     "laughed": "오늘 웃었던 일",
     "thankful": "고마웠던 사람",
     "bestFood": "오늘 먹은 것 중 최고",
@@ -93,7 +92,9 @@
     "smallWin": "작게 해낸 일",
     "rest": "쉬었던 순간",
     "toTomorrow": "내일의 나에게",
-    "heard": "오늘 들은 말"
+    "heard": "오늘 들은 말",
+    "weather": "오늘 날씨",
+    "body": "지금 몸 상태"
   },
   "recall": {
     "year": "1년 전 오늘",

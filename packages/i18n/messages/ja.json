@@ -25,15 +25,13 @@
   "today": {
     "week": "最近の7日",
     "length": "胴 {length}",
-    "streak": "{days, plural, =0 {今日からスタート} other {#日連続}}",
-    "goal": "{name}まであと{remaining}",
-    "allGoals": "すべての目標を達成しました",
-    "formTitle": "今日のカラー",
+    "formTitle": "きょうの気分はどうですか？",
     "editTitle": "今日の記録を直す",
     "moodGroup": "今日の気分",
-    "notePlaceholder": "ひとこと残す(なくても大丈夫)",
+    "notePlaceholder": "ひとこと書いてもいいですよ",
+    "noteOptional": "書かなくても大丈夫です",
     "noteLabel": "ひとこと",
-    "grow": "胴をのばす +{length}",
+    "leave": "のこす",
     "save": "直した記録を保存",
     "cancelEdit": "直さずに戻る",
     "saving": "保存しています",
@@ -86,6 +84,7 @@
     "gold": "ゴールド"
   },
   "prompts": {
+    "oneWord": "ひとことだけ",
     "laughed": "今日笑ったこと",
     "thankful": "ありがとうと思った人",
     "bestFood": "今日いちばんおいしかったもの",
@@ -93,7 +92,9 @@
     "smallWin": "小さくできたこと",
     "rest": "ほっとした時間",
     "toTomorrow": "明日の自分へ",
-    "heard": "今日聞いた言葉"
+    "heard": "今日聞いた言葉",
+    "weather": "きょうの天気",
+    "body": "いまの体の調子"
   },
   "recall": {
     "year": "1年前の今日",

@@ -19,6 +19,10 @@ export type Milestone = (typeof MILESTONES)[number];
 
 export const MOODS = [1, 2, 3, 4, 5] as const;
 export type Mood = (typeof MOODS)[number];
+/** 힘들어. 회상은 이 기분의 한 줄을 꺼내지 않는다 */
+export const HARD_MOOD = 1 satisfies Mood;
+/** 낮은 기분(힘들어, 별로야). 이 기분을 고르면 긍정을 요구하는 질문을 보이지 않는다 */
+export const isLowMood = (mood: Mood): boolean => mood <= 2;
 
 /** 그날 기분이 마디 무늬를 정한다. 집중 마디는 따로 지그재그다. */
 export const MOOD_PATTERNS = { 1: "wave", 2: "dots", 3: "stripe", 4: "knit", 5: "hearts" } as const;
