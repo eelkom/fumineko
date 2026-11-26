@@ -59,3 +59,17 @@ test("AC-7 리포트는 기록 전후로 axe 위반이 없다", async ({ page })
   await expect(weekly(page).getByText("이번 주 쪽지")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations, "기록 뒤").toEqual([]);
 });
+
+test("AC-7 월간 달력은 axe 위반이 없고, 탭을 바꾸면 주소의 보기만 바뀐다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "좋아");
+  await nav(page).getByRole("link", { name: "리포트" }).click();
+  await page.getByRole("tab", { name: "WEEKLY" }).focus();
+  await page.keyboard.press("ArrowRight");
+  await expect(page).toHaveURL(/\/ko\/app\/report\?view=month$/);
+  await expect(page.getByRole("article", { name: "이번 달 돌아보기" })).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.keyboard.press("Home");
+  await expect(page).toHaveURL(/\/ko\/app\/report$/);
+});

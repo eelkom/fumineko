@@ -7,7 +7,7 @@ import { clockAt } from "@/features/today/testUtils";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
-import { ReportScreen } from "./ReportScreen";
+import { WeeklyCard } from "./WeeklyCard";
 
 afterEach(cleanup);
 
@@ -22,7 +22,7 @@ const TODAY = new Date(2026, 10, 26, 9);
 function renderReport(repo: WebRepository) {
   renderWithIntl(
     <AppStoreProvider store={createAppStore(repo, clockAt(TODAY))}>
-      <ReportScreen />
+      <WeeklyCard />
     </AppStoreProvider>,
   );
 }

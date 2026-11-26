@@ -199,6 +199,33 @@
   white-space: nowrap;
 }
 
+/* 주간·월간 바꾸기. 시안처럼 두 칸을 잇대고 고른 칸을 잉크로 채운다 */
+.tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.tab {
+  min-height: var(--size-tap);
+  border: var(--hairline-width) solid var(--color-line);
+  background: none;
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-caption);
+  letter-spacing: var(--font-tracking-label);
+  color: var(--color-ink-2);
+}
+
+.tab[aria-selected="true"] {
+  background: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-bg);
+}
+
+.tab:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
 .monthSum {
   display: flex;
   gap: var(--space-4);
