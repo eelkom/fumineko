@@ -14,8 +14,8 @@ export const todayOnDatePath = (locale: string, date: LocalDate) => `${appPath(l
 export const readDateParam = (value: string | null): LocalDate | undefined =>
   value && isLocalDate(value) ? value : undefined;
 
-/** 리포트의 보기. 주간이 기본이고 월간은 `?view=month` */
+/** 돌아보기의 보기. 월간이 기본이고 주간은 `?view=week` */
 export type ReportView = "week" | "month";
 export const REPORT_VIEW_PARAM = "view";
-/** `month`가 아니면 모두 주간으로 본다 */
-export const readReportView = (value: string | null): ReportView => (value === "month" ? "month" : "week");
+/** `week`가 아니면 모두 월간으로 본다 */
+export const readReportView = (value: string | null): ReportView => (value === "week" ? "week" : "month");

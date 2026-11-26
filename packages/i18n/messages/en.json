@@ -110,11 +110,11 @@
   "nav": {
     "label": "Main",
     "today": "Today",
-    "report": "Report",
+    "report": "Look back",
     "me": "My page"
   },
   "report": {
-    "title": "Report",
+    "title": "Look back",
     "weekly": "WEEKLY",
     "monthly": "MONTHLY",
     "range": "{start} to {end}",
@@ -127,7 +127,7 @@
       "rested": "Rest day",
       "before": "Before we met",
       "today": "Today, not recorded yet",
-      "future": "Still to come"
+      "future": "A day still to come"
     },
     "facts": "This week in numbers",
     "recordedDays": "Days recorded",
@@ -138,14 +138,19 @@
     "longestValue": "{n, plural, one {# day} other {# days}}",
     "grown": "Grew by",
     "grownValue": "+{length}",
-    "monthTitle": "Your month",
-    "calendar": "This month's calendar",
-    "pickHint": "Tap a day to see that day's note",
-    "pickHintNoNotes": "Tap a day to see that day's mood",
-    "restedTitle": "A rest day",
-    "restedLine": "I had a long, cozy nap that day too.",
+    "calendar": "{month} calendar",
+    "restedLine": "The post office took that day off too.",
     "openDay": "See that day's record",
-    "dayNote": "That day's note"
+    "dayNote": "That day's note",
+    "tabMonth": "Month",
+    "tabWeek": "Week",
+    "monthEyebrow": "MONTHLY FUMI",
+    "monthName": "{name} in {month}",
+    "letters": "{n, plural, =0 {No letters left yet.} one {You left # letter.} other {You left # letters.}}",
+    "prevMonth": "Previous month",
+    "nextMonth": "Next month",
+    "noteEyebrow": "NOTE {date}",
+    "legend": "Moods in {month}"
   },
   "me": {
     "title": "My page",

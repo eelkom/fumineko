@@ -1,6 +1,6 @@
 import { MOODS, SEGMENT_CM, type Mood, type NoteId } from "./constants";
 import { isCrisisDay } from "./crisis";
-import { addDays, weekdayMon0, type LocalDate } from "./localDate";
+import { addDays, weekdayMon0, weekdaySun0, type LocalDate } from "./localDate";
 import { latestEntryByDate, noteHistory } from "./note";
 import { isActive } from "./records";
 import type { Entry, Segment, TimerSession } from "./schema";
@@ -105,14 +105,15 @@ export function weeklyReport(data: ReportData, today: LocalDate) {
 }
 export type WeeklyReport = ReturnType<typeof weeklyReport>;
 
-export function monthlyReport(data: ReportData, today: LocalDate) {
-  const { start, end } = monthRange(today);
+/** month가 든 달(기본은 오늘이 든 달)의 달력. 칸 상태는 오늘을 기준으로 정한다 */
+export function monthlyReport(data: ReportData, today: LocalDate, month: LocalDate = today) {
+  const { start, end } = monthRange(month);
   const days = dayCells(datesBetween(start, end), data, today);
   return {
     start,
     end,
-    /** 월요일 시작 달력에서 1일 앞에 둘 빈칸 수 */
-    leadingBlanks: weekdayMon0(start),
+    /** 일요일 시작 달력에서 1일 앞에 둘 빈칸 수 */
+    leadingBlanks: weekdaySun0(start),
     days,
     ...countDays(days),
   };

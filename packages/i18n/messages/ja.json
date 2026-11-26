@@ -110,11 +110,11 @@
   "nav": {
     "label": "メイン",
     "today": "今日",
-    "report": "レポート",
+    "report": "ふりかえり",
     "me": "マイページ"
   },
   "report": {
-    "title": "レポート",
+    "title": "ふりかえり",
     "weekly": "WEEKLY",
     "monthly": "MONTHLY",
     "range": "{start} ~ {end}",
@@ -127,7 +127,7 @@
       "rested": "おやすみの日",
       "before": "出会う前",
       "today": "今日、まだ記録前",
-      "future": "これからの日"
+      "future": "まだ来ていない日"
     },
     "facts": "今週の数字",
     "recordedDays": "記録した日",
@@ -138,14 +138,19 @@
     "longestValue": "{n}日",
     "grown": "伸びた長さ",
     "grownValue": "+{length}",
-    "monthTitle": "今月のふりかえり",
-    "calendar": "今月のカレンダー",
-    "pickHint": "日付を押すと、その日の手紙が見られます",
-    "pickHintNoNotes": "日付を押すと、その日の気分が見られます",
-    "restedTitle": "おやすみの日です",
-    "restedLine": "この日はわたしもぐっすり寝たよ。",
+    "calendar": "{month}のカレンダー",
+    "restedLine": "その日は郵便局もお休みだったよ。",
     "openDay": "その日の記録を見る",
-    "dayNote": "その日の手紙"
+    "dayNote": "その日の手紙",
+    "tabMonth": "月",
+    "tabWeek": "週",
+    "monthEyebrow": "MONTHLY FUMI",
+    "monthName": "{month}の{name}",
+    "letters": "{n, plural, =0 {まだ預けた手紙はありません。} other {手紙を#通あずけました。}}",
+    "prevMonth": "前の月を見る",
+    "nextMonth": "次の月を見る",
+    "noteEyebrow": "NOTE {date}",
+    "legend": "{month}の気分"
   },
   "me": {
     "title": "マイページ",

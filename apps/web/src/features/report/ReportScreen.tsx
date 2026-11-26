@@ -9,7 +9,7 @@ import { MonthlyCard } from "./MonthlyCard";
 import { WeeklyCard } from "./WeeklyCard";
 import styles from "./Report.module.css";
 
-const VIEWS: readonly ReportView[] = ["week", "month"];
+const VIEWS: readonly ReportView[] = ["month", "week"];
 
 /** 탭 사이를 옮기는 키가 가리키는 다음 탭. 옮기는 키가 아니면 undefined */
 function nextTabIndex(key: string, current: number): number | undefined {
@@ -22,9 +22,9 @@ function nextTabIndex(key: string, current: number): number | undefined {
 }
 
 /**
- * 리포트. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다.
- * 주간과 월간은 탭이고, 보기는 주소(`?view=month`)를 따른다. 탭을 바꾸면 주소만 고쳐 뒤로 가기가 쌓이지 않고,
- * 내비의 리포트 링크처럼 밖에서 주소가 바뀌면 보기도 따라간다.
+ * 돌아보기. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다.
+ * 월간과 주간은 밑줄 탭이고 월간이 기본이다. 보기는 주소(`?view=week`)를 따른다. 탭을 바꾸면 주소만 고쳐 뒤로 가기가 쌓이지 않고,
+ * 내비의 돌아보기 링크처럼 밖에서 주소가 바뀌면 보기도 따라간다.
  */
 export function ReportScreen() {
   const t = useTranslations("report");
@@ -42,7 +42,7 @@ export function ReportScreen() {
   const choose = (next: ReportView) => {
     setView(next);
     const url = new URL(window.location.href);
-    if (next === "month") url.searchParams.set(REPORT_VIEW_PARAM, "month");
+    if (next === "week") url.searchParams.set(REPORT_VIEW_PARAM, "week");
     else url.searchParams.delete(REPORT_VIEW_PARAM);
     // state를 null로 넘겨야 Next 라우터가 새 주소를 알고 useSearchParams가 따라온다
     window.history.replaceState(null, "", url);
@@ -76,12 +76,12 @@ export function ReportScreen() {
             className={styles.tab}
             onClick={() => choose(v)}
           >
-            {t(v === "week" ? "weekly" : "monthly")}
+            {t(v === "week" ? "tabWeek" : "tabMonth")}
           </button>
         ))}
       </div>
       <div role="tabpanel" id={`${baseId}-panel`} aria-labelledby={`${baseId}-tab-${view}`}>
-        {view === "week" ? <WeeklyCard /> : <MonthlyCard />}
+        {view === "month" ? <MonthlyCard /> : <WeeklyCard />}
       </div>
     </div>
   );

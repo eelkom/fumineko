@@ -1,7 +1,7 @@
 "use client";
 
-import { localDateToDate, type DayCell } from "@fumineko/domain";
-import { useFormatter, useLocale, useTranslations } from "next-intl";
+import type { DayCell, LocalDate } from "@fumineko/domain";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { todayOnDatePath } from "@/shared/appPaths";
@@ -9,32 +9,30 @@ import styles from "./Report.module.css";
 
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 
+/** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
+const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
+
 /**
- * 달력에서 고른 날. 기록한 날이면 그날 기분과 쪽지, 그날 기록으로 가는 링크를, 쉬는 날이면 다정한 한 줄을 보인다.
- * 고른 날이 없으면 칸을 누르라는 안내만 둔다. 고를 때마다 읽기 도구가 바뀐 내용을 읽는다.
- * cell은 기록한 날이나 쉬는 날만 온다(달력이 그 칸만 누를 수 있게 한다).
+ * 달력에서 고른 날. 기록한 날이면 "NOTE 11.25"와 그날 쪽지, 그날 기록으로 가는 링크를, 쉬는 날이면 후미의 짧은 말만 보인다.
+ * 쪽지를 껐으면 쪽지 대신 그날 기분을 보인다. 고를 때마다 읽기 도구가 바뀐 내용을 읽는다.
  */
 export function DayDetail({ cell, notesOn }: { cell: DayCell | null; notesOn: boolean }) {
-  const t = useTranslations("report");
-  let body;
-  if (cell === null) body = <p className={styles.detailHint}>{t(notesOn ? "pickHint" : "pickHintNoNotes")}</p>;
-  else if (cell.state === "recorded") body = <RecordedDay cell={cell} notesOn={notesOn} />;
-  else body = <RestedDay cell={cell} />;
   return (
-    <div className={styles.detail} aria-live="polite">
-      {body}
+    <div className={styles.dayBox} aria-live="polite">
+      <DayBody cell={cell} notesOn={notesOn} />
     </div>
   );
 }
 
-function DayHead({ cell, state }: { cell: DayCell; state: string }) {
-  const format = useFormatter();
-  return (
-    <p className={styles.detailHead}>
-      <span>{format.dateTime(localDateToDate(cell.date), { month: "long", day: "numeric", weekday: "long" })}</span>
-      <span>{state}</span>
-    </p>
-  );
+function DayBody({ cell, notesOn }: { cell: DayCell | null; notesOn: boolean }) {
+  switch (cell?.state) {
+    case "recorded":
+      return <RecordedDay cell={cell} notesOn={notesOn} />;
+    case "rested":
+      return <RestedDay date={cell.date} />;
+    default:
+      return null;
+  }
 }
 
 function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }) {
@@ -44,27 +42,29 @@ function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }
   const showNote = notesOn && cell.noteId !== undefined;
   return (
     <>
-      <DayHead cell={cell} state={t(`mood.${cell.mood}`)} />
+      <p className={styles.dayEyebrow}>{t("report.noteEyebrow", { date: shortDate(cell.date) })}</p>
       {showNote ? (
-        <figure className={styles.detailNote}>
+        <figure className={styles.dayNote}>
           <figcaption className={styles.srOnly}>{t("report.dayNote")}</figcaption>
-          <blockquote className={styles.detailText}>{t(`note.items.${cell.noteId}`)}</blockquote>
-          <p className={styles.noteSign}>{name}</p>
+          <blockquote className={styles.dayText}>{t(`note.items.${cell.noteId}`)}</blockquote>
+          <p className={styles.daySign}>{name}</p>
         </figure>
-      ) : null}
-      <Link className={styles.detailLink} href={todayOnDatePath(locale, cell.date)}>
+      ) : (
+        <p className={styles.dayText}>{t(`mood.${cell.mood}`)}</p>
+      )}
+      <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
         {t("report.openDay")}
       </Link>
     </>
   );
 }
 
-function RestedDay({ cell }: { cell: DayCell }) {
+function RestedDay({ date }: { date: LocalDate }) {
   const t = useTranslations("report");
   return (
     <>
-      <DayHead cell={cell} state={t("restedTitle")} />
-      <p className={styles.detailText}>{t("restedLine")}</p>
+      <p className={styles.dayEyebrow}>{shortDate(date)}</p>
+      <p className={styles.dayText}>{t("restedLine")}</p>
     </>
   );
 }

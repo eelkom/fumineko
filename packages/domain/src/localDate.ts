@@ -56,3 +56,8 @@ export function weekdayMon0(d: LocalDate): number {
   const [y, m, day] = parts(d);
   return (new Date(Date.UTC(y, m - 1, day)).getUTCDay() + 6) % 7;
 }
+
+/** 일요일 0 ~ 토요일 6. 한국과 일본 달력처럼 일요일에 시작하는 주에 쓴다 */
+export function weekdaySun0(d: LocalDate): number {
+  return (weekdayMon0(d) + 1) % 7;
+}
