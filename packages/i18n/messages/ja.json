@@ -46,11 +46,7 @@
     "stage": "ここまでのびた胴",
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
-    "rare": "レア",
-    "epic": "エピック",
     "burst": "+{length}",
-    "rareFound": "レア柄「{pattern}」が出ました",
-    "epicFound": "エピック柄「{pattern}」が出ました",
     "coach": "今日の気分に合う色をひとつ選んでみて",
     "promptGroup": "ひとことの質問",
     "morePrompts": "ほかの質問を見る"
@@ -63,7 +59,7 @@
     "5": "さいこう"
   },
   "milestone": {
-    "sausage": "ソーセージ",
+    "pencil": "えんぴつ",
     "baguette": "バゲット",
     "sofa": "ソファ",
     "car": "車",
@@ -125,7 +121,7 @@
     "moodFlow": "今週の気分",
     "moodCount": "{mood} {count}",
     "state": {
-      "rested": "休んだ日",
+      "rested": "おやすみの日",
       "before": "出会う前",
       "today": "今日、まだ記録前",
       "future": "これからの日"
@@ -143,7 +139,7 @@
     "calendar": "今月のカレンダー",
     "pickHint": "日付を押すと、その日の手紙が見られます",
     "pickHintNoNotes": "日付を押すと、その日の気分が見られます",
-    "restedTitle": "休んだ日です",
+    "restedTitle": "おやすみの日です",
     "restedLine": "この日はわたしもぐっすり寝たよ。",
     "openDay": "その日の記録を見る",
     "dayNote": "その日の手紙"

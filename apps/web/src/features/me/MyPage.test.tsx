@@ -11,7 +11,7 @@ afterEach(cleanup);
 
 let n = 0;
 const on = (y: number, m: number, d: number, extra: { isSample?: boolean } = {}) => {
-  const deps: DomainDeps = { now: () => new Date(y, m - 1, d, 21), random: () => 0.9, uuid: () => `30000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+  const deps: DomainDeps = { now: () => new Date(y, m - 1, d, 21), uuid: () => `30000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
   return { ...createEntry(deps, { mood: 3 }), ...extra };
 };
 const TODAY = new Date(2026, 10, 24, 9);

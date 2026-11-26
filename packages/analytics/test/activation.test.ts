@@ -27,7 +27,7 @@ describe("활성화 이벤트 속성", () => {
   it("넘은 목표마다 하나씩, 예시 마디는 길이에 넣지 않는다", () => {
     const before = [segment("2026-11-25"), segment("2026-11-25"), segment("2026-11-20", { isSample: true })];
     const after = [...before, segment("2026-11-26")];
-    expect(milestonesReachedProps(before, after)).toEqual([{ milestone: "sausage" }]);
+    expect(milestonesReachedProps(before, after)).toEqual([{ milestone: "pencil" }]);
     expect(milestonesReachedProps(after, [...after, segment("2026-11-26", { isSample: true })])).toEqual([]);
   });
 });

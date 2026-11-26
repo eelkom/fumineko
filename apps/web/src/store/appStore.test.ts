@@ -10,7 +10,6 @@ function clock(start: Date) {
   let n = 0;
   const deps: DomainDeps = {
     now: () => t,
-    random: () => 0.9,
     uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
   };
   return { deps, set: (d: Date) => (t = d) };
@@ -207,7 +206,7 @@ describe("활성화 이벤트", () => {
     await store.getState().addEntry({ mood: 4, note: "비밀 산책 코스" });
     expect(events.slice(1)).toEqual([
       { name: "entry_created", props: { recorded_days: 1, streak: 1, has_note: true } },
-      { name: "milestone_reached", props: { milestone: "sausage" } },
+      { name: "milestone_reached", props: { milestone: "pencil" } },
     ]);
     expect(JSON.stringify(events)).not.toContain("비밀 산책 코스");
   });

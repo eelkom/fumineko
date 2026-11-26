@@ -1,6 +1,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
-import { addDays, addMonths, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
+import * as z from "zod/mini";
+import { addDays, addMonths, isLocalDate, localDateSchema, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
 
 const date = fc
   .date({ min: new Date(Date.UTC(1970, 0, 1)), max: new Date(Date.UTC(2200, 0, 1)), noInvalidDate: true })
@@ -13,6 +14,19 @@ afterEach(() => {
 });
 
 describe("localDate", () => {
+  it("isLocalDate는 있는 날짜의 YYYY-MM-DD만 받고, zod의 ISO 날짜 검사와 같은 답을 낸다", () => {
+    const iso = z.iso.date();
+    expect(["2026-11-26", "2024-02-29", "2026-12-31", "0000-02-29"].map(isLocalDate)).toEqual([true, true, true, true]);
+    expect(["2026-02-29", "2026-13-01", "2026-11-31", "2026-1-05", "26-11-26", "2026-11-26T00:00", "", "1900-02-29"].map(isLocalDate)).toEqual(Array(8).fill(false));
+    fc.assert(
+      fc.property(fc.integer({ min: 0, max: 9999 }), fc.integer({ min: 0, max: 99 }), fc.integer({ min: 0, max: 99 }), fc.string({ maxLength: 12 }), (y, m, d, s) => {
+        const shaped = `${String(y).padStart(4, "0")}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+        for (const v of [shaped, s]) expect([isLocalDate(v), localDateSchema.safeParse(v).success]).toEqual([iso.safeParse(v).success, iso.safeParse(v).success]);
+      }),
+      { numRuns: 2000 },
+    );
+  });
+
   it("월말·윤일·연말을 넘는다", () => {
     expect(addDays("2026-02-28", 1)).toBe("2026-03-01");
     expect(addDays("2024-02-28", 1)).toBe("2024-02-29");

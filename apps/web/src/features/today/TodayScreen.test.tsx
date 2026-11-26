@@ -14,7 +14,7 @@ describe("오늘 화면 위쪽", () => {
     const week = screen.getByRole("list", { name: "최근 7일" });
     expect(within(week).getAllByRole("listitem")).toHaveLength(7);
     expect(screen.getByText("허리 10cm")).toBeTruthy();
-    expect(screen.getByText("소시지까지 5cm 남았어요")).toBeTruthy();
+    expect(screen.getByText("연필까지 5cm 남았어요")).toBeTruthy();
   });
 
   it("AC-4 이어진 기록이 없으면 연속 0일 대신 오늘부터 시작을 보인다", async () => {
@@ -63,7 +63,6 @@ describe("AC-5 다른 화면에서 그날로 오기", () => {
     renderToday(
       createMemoryRepository({ entries: [e1], segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 5 })] }),
       new Date(2026, 10, 24, 9),
-      0.9,
       "2026-11-22",
     );
     expect((await screen.findByText("일요일 산책")).closest("p")?.textContent).toContain("최고야");

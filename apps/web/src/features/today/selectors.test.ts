@@ -4,7 +4,7 @@ import { formatLength } from "@/shared/formatLength";
 import { entryOn, growthSummary, lastSevenDays, linkDetail } from "./selectors";
 
 let n = 0;
-const at = (d: Date): DomainDeps => ({ now: () => d, random: () => 0.9, uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
+const at = (d: Date): DomainDeps => ({ now: () => d, uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const record = (d: Date, mood: 1 | 2 | 3 | 4 | 5, note?: string) => {
   const entry = createEntry(at(d), { mood, ...(note ? { note } : {}) });
   return { entry, segment: createSegment(at(d), { source: "daily_entry", refId: entry.id, mood }) };

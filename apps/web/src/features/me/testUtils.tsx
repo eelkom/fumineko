@@ -5,7 +5,7 @@ import { clockAt } from "@/features/today/testUtils";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MyPage } from "./MyPage";
 
-/** 저장소를 주입한 마이페이지. random은 무늬 뽑기에 쓰인다 */
+/** 저장소를 주입한 마이페이지 */
 export function renderMe(repo: WebRepository, now: Date) {
   const store = createAppStore(repo, clockAt(now));
   renderWithIntl(

@@ -2,7 +2,7 @@ import { GIFT_PATTERN, GIFT_SEGMENTS, NOTE_MAX, type Mood } from "./constants";
 import type { DomainDeps } from "./deps";
 import { toLocalDate, type LocalDate } from "./localDate";
 import { newMeta, touch } from "./records";
-import { rollPattern, type Pattern } from "./reward";
+import { patternFor, type Pattern } from "./reward";
 import type { Entry, Segment, SegmentSource } from "./schema";
 
 /** 시계를 한 번만 읽어 createdAt과 날짜가 자정 경계에서 어긋나지 않게 한다. */
@@ -36,7 +36,7 @@ export function createSegment(
   deps: DomainDeps,
   input: { source: SegmentSource; refId?: string; mood?: Mood; pattern?: Pattern },
 ): Segment {
-  const { rarity, patternId } = input.pattern ?? rollPattern(deps.random, input.mood);
+  const { rarity, patternId } = input.pattern ?? patternFor(input.mood);
   const { meta, localDate } = atOnce(deps);
   return {
     ...meta,

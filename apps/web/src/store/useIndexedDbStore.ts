@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { analytics } from "@/platform/analytics";
 import { reportError } from "@/platform/reportError";
-import { DB_NAME, openIndexedDbRepository } from "@/platform/storage";
 import { createAppStore, type AppStore } from "./appStore";
 import { startDayWatch } from "./dayWatch";
 import { browserDeps } from "./deps";
@@ -19,7 +18,9 @@ export function useIndexedDbStore(): { store: AppStore | null; phase: StorePhase
   useEffect(() => {
     let cancelled = false;
     let cleanup = () => {};
-    openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") })
+    // 저장소와 기록 검증(zod)은 첫 진입 JS 예산 밖에서 불러온다. 화면은 그동안 불러오는 중을 보인다
+    import("@/platform/storage/indexedDb")
+      .then(({ DB_NAME, openIndexedDbRepository }) => openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") }))
       .then((repo) => {
         if (cancelled) return repo.close();
         const next = createAppStore(repo, browserDeps, analytics);

@@ -1,4 +1,4 @@
-import { EPIC_PATTERNS, FOCUS_PATTERN, MOOD_PATTERNS, REWARD_ODDS, type Mood } from "./constants";
+import { FOCUS_PATTERN, MOOD_PATTERNS, type Mood } from "./constants";
 import type { PatternId, Rarity } from "./schema";
 
 export interface Pattern {
@@ -6,15 +6,5 @@ export interface Pattern {
   patternId: PatternId;
 }
 
-/** 희귀도를 먼저 뽑는다. epic은 특별 무늬, 나머지는 기분 무늬(rare는 금빛 테두리가 붙는다). 기분이 없으면 집중 마디다. */
-export function rollPattern(random: () => number, mood?: Mood): Pattern {
-  const r = random();
-  if (r < REWARD_ODDS.epic) {
-    const i = Math.floor(random() * EPIC_PATTERNS.length) % EPIC_PATTERNS.length;
-    return { rarity: "epic", patternId: EPIC_PATTERNS[i] ?? "gold" };
-  }
-  const rarity: Rarity = r < REWARD_ODDS.epic + REWARD_ODDS.rare ? "rare" : "common";
-  return { rarity, patternId: mood ? MOOD_PATTERNS[mood] : FOCUS_PATTERN };
-}
-
-export const rollFriendVisit = (random: () => number): boolean => random() < REWARD_ODDS.friendVisit;
+/** 무늬는 뽑지 않는다. 그날 기분이 무늬를 정하고, 기분이 없으면 집중 마디다. 같은 입력이면 늘 같은 무늬이고 희귀도는 늘 common이다. */
+export const patternFor = (mood?: Mood): Pattern => ({ rarity: "common", patternId: mood ? MOOD_PATTERNS[mood] : FOCUS_PATTERN });

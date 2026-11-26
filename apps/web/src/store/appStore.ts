@@ -25,7 +25,8 @@ import {
 import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@fumineko/analytics";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
-import { requestPersistence, type Durability, type WebRepository } from "@/platform/storage";
+import { requestPersistence, type Durability } from "@/platform/storage/persistence";
+import type { WebRepository } from "@/platform/storage/types";
 
 export type AddEntryResult = { ok: true; entry: Entry; segment: Segment } | { ok: false; reason: "already_today" };
 export type EditEntryResult = { ok: true; entry: Entry } | { ok: false; reason: "not_found" };

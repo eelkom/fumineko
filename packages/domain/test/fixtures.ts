@@ -1,13 +1,11 @@
 import type { DomainDeps, Entry, Mood, Segment } from "../src";
 
-/** 시계·난수·id를 고정한 deps. 시계는 setNow로 옮긴다. */
-export function fixedDeps(start: Date, randoms: number[] = [0.5]) {
+/** 시계와 id를 고정한 deps. 시계는 setNow로 옮긴다. */
+export function fixedDeps(start: Date) {
   let now = start;
   let n = 0;
-  let r = 0;
   const deps: DomainDeps = {
     now: () => now,
-    random: () => randoms[r++ % randoms.length] ?? 0.5,
     uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
   };
   return { deps, setNow: (d: Date) => (now = d) };

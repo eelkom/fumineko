@@ -19,7 +19,7 @@ afterEach(() => {
 });
 
 const TODAY = new Date(2026, 10, 26, 9);
-const deps: DomainDeps = { now: () => TODAY, random: () => 0.9, uuid: () => "70000000-0000-4000-8000-000000000001" };
+const deps: DomainDeps = { now: () => TODAY, uuid: () => "70000000-0000-4000-8000-000000000001" };
 
 function renderReport() {
   const repo = createMemoryRepository({ entries: [createEntry(deps, { mood: 4 })] });

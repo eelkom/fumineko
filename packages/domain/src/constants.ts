@@ -8,7 +8,7 @@ export const GIFT_SEGMENTS = 2;
  * 작은 목표는 쪽지 아래 한 줄로만 알리고, 큰 목표만 화면을 덮는 축하 창을 연다.
  */
 export const MILESTONES = [
-  { id: "sausage", cm: 15, size: "small" },
+  { id: "pencil", cm: 15, size: "small" },
   { id: "baguette", cm: 65, size: "small" },
   { id: "sofa", cm: 200, size: "small" },
   { id: "car", cm: 450, size: "small" },
@@ -24,9 +24,8 @@ export type Mood = (typeof MOODS)[number];
 export const MOOD_PATTERNS = { 1: "wave", 2: "dots", 3: "stripe", 4: "knit", 5: "hearts" } as const;
 export const FOCUS_PATTERN = "zigzag";
 export const GIFT_PATTERN = "ribbon";
+/** 특별 무늬 이름. 새 마디에는 붙지 않고, 이미 이 무늬를 지닌 마디를 읽고 그릴 때 쓴다. */
 export const EPIC_PATTERNS = ["galaxy", "rainbow", "gold"] as const;
-
-export const REWARD_ODDS = { epic: 0.05, rare: 0.17, friendVisit: 0.12 } as const;
 
 /** 25분 집중이면 임시 마디 5개. 짧은 집중도 눈에 보이도록 최소 2개. */
 export const FOCUS_SEC_PER_TEMP_SEGMENT = 300;

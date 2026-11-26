@@ -41,7 +41,7 @@ describe("AC-3 칸 상태 다섯", () => {
   const states = () =>
     dayCells(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07"], data, today).map((c) => c.state);
 
-  it("AC-3 오기 전, 쉬었던 날, 기록한 날, 오늘, 앞으로 올 날을 나눈다", () => {
+  it("AC-3 오기 전, 쉬는 날, 기록한 날, 오늘, 앞으로 올 날을 나눈다", () => {
     expect(states()).toEqual(["before", "rested", "recorded", "rested", "today", "future"]);
   });
 
@@ -55,7 +55,7 @@ describe("AC-3 칸 상태 다섯", () => {
     expect(dayCells([today], withToday, today)[0]?.state).toBe("recorded");
   });
 
-  it("AC-3 지운 기록만 있는 지난 날은 쉬었던 날", () => {
+  it("AC-3 지운 기록만 있는 지난 날은 쉬는 날", () => {
     const deleted = { ...data, entries: [entry("2026-11-04", 3, { deletedAt: "2026-11-04T10:00:00.000Z" })] };
     expect(dayCells(["2026-11-04"], deleted, today)[0]?.state).toBe("rested");
   });
@@ -127,7 +127,7 @@ describe("AC-3 월간 리포트", () => {
     expect(r.days.at(-1)?.state).toBe("future");
   });
 
-  it("AC-3 달 중간에 온 후미는 그 앞 날을 쉬었던 날로 보지 않는다", () => {
+  it("AC-3 달 중간에 온 후미는 그 앞 날을 쉬는 날로 보지 않는다", () => {
     const r = monthlyReport({ entries: [entry("2026-02-15", 3)], segments: [], timers: [] }, "2026-02-20");
     expect(r.leadingBlanks).toBe(6);
     expect(r.days).toHaveLength(28);

@@ -75,7 +75,7 @@ test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC
   await record(page, "좋아");
   const note = page.getByRole("button", { name: /후미의 쪽지가 왔어요/ });
   await expect(note).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText("허리가 소시지만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await note.click();
   await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText(/11월|12월|1월|2월|3월|4월|5월|6월|7월|8월|9월|10월/)).toBeVisible();
@@ -99,6 +99,6 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
   await ready(page);
   await record(page, "좋아");
-  await expect(page.getByText("허리가 소시지만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
   await expect(page.getByRole("region", { name: "오늘의 쪽지" })).toHaveCount(0);
 });

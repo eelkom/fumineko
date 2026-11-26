@@ -110,7 +110,6 @@ function LinkDetailText({ detail }: { detail: ReturnType<typeof linkDetail> }) {
       <i className={styles.dot} style={{ background: color }} aria-hidden="true" />
       <p>
         <b className={styles.detailDate}>{date}</b> {title}
-        {detail.rarity !== "common" && <span className={styles.badge}>{t(`today.${detail.rarity}`)}</span>}
         {detail.kind === "entry" && detail.note && <span className={styles.note}>{detail.note}</span>}
       </p>
     </>

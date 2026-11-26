@@ -53,6 +53,6 @@ describe("track", () => {
   it("모르는 이벤트와 정해진 값 밖의 값을 버린다", () => {
     expect(sanitize("page_viewed", {})).toBeNull();
     expect(sanitize("milestone_reached", { milestone: "moon" })).toBeNull();
-    expect(sanitize("milestone_reached", { milestone: "sausage" })).toEqual({ name: "milestone_reached", props: { milestone: "sausage" } });
+    expect(sanitize("milestone_reached", { milestone: "pencil" })).toEqual({ name: "milestone_reached", props: { milestone: "pencil" } });
   });
 });

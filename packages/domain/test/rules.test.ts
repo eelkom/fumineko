@@ -9,27 +9,21 @@ import {
   milestonesCrossed,
   orderSegments,
   pickRecall,
-  rollFriendVisit,
-  rollPattern,
+  patternFor,
 } from "../src";
 import { entry, segment } from "./fixtures";
 
-const seq = (values: number[]) => {
-  let i = 0;
-  return () => values[i++] ?? 0;
-};
-
-describe("AC-1 프로토타입 DOMAIN과 같은 결과", () => {
+describe("AC-1 도메인 규칙", () => {
   it("AC-1 길이는 남은 마디 수 × 5cm", () => {
     const deleted = segment("2026-11-01", { deletedAt: "2026-11-02T00:00:00.000Z" });
     expect(lengthCm([segment("2026-11-01"), segment("2026-11-02"), deleted])).toBe(10);
   });
 
   it("AC-1 마일스톤 진행과 넘은 목표", () => {
-    expect(milestoneProgress(0)).toMatchObject({ next: { id: "sausage" }, prevCm: 0, remainingCm: 15, ratio: 0 });
+    expect(milestoneProgress(0)).toMatchObject({ next: { id: "pencil" }, prevCm: 0, remainingCm: 15, ratio: 0 });
     expect(milestoneProgress(40)).toMatchObject({ next: { id: "baguette" }, prevCm: 15, remainingCm: 25, ratio: 0.5 });
     expect(milestoneProgress(2500)).toEqual({ next: null, prevCm: 2500, remainingCm: 0, ratio: 1 });
-    expect(milestonesCrossed(10, 70).map((m) => m.id)).toEqual(["sausage", "baguette"]);
+    expect(milestonesCrossed(10, 70).map((m) => m.id)).toEqual(["pencil", "baguette"]);
     expect(milestonesCrossed(15, 20)).toEqual([]);
   });
 
@@ -47,14 +41,6 @@ describe("AC-1 프로토타입 DOMAIN과 같은 결과", () => {
     expect(computeStreak(year, "2027-01-02").current).toBe(2);
     const ignored = [entry("2026-11-23", 3, { isSample: true }), entry("2026-11-24", 3, { deletedAt: "2026-11-24T01:00:00.000Z" })];
     expect(computeStreak(ignored, "2026-11-24")).toEqual({ current: 0, longest: 0 });
-  });
-
-  it("AC-1 무늬: epic 5%, rare 17%, 나머지는 기분 무늬, 기분이 없으면 지그재그", () => {
-    expect(rollPattern(seq([0.01, 0.5]))).toEqual({ rarity: "epic", patternId: "rainbow" });
-    expect(rollPattern(seq([0.1]), 5)).toEqual({ rarity: "rare", patternId: "hearts" });
-    expect(rollPattern(seq([0.3]), 1)).toEqual({ rarity: "common", patternId: "wave" });
-    expect(rollPattern(seq([0.9]))).toEqual({ rarity: "common", patternId: "zigzag" });
-    expect([rollFriendVisit(() => 0.11), rollFriendVisit(() => 0.12)]).toEqual([true, false]);
   });
 
   it("AC-1 기록 마디는 하루 하나, 예시는 세지 않고 지운 기록은 센다", () => {
@@ -96,5 +82,14 @@ describe("허리 순서와 회상", () => {
     expect(pickRecall([], "2026-11-24")).toBeNull();
     const later = entry("2025-11-24", 4, { note: "나중", createdAt: "2025-11-24T22:00:00.000Z" });
     expect(pickRecall([later, entry("2025-11-24", 1, { createdAt: "2025-11-24T09:00:00.000Z" })], "2026-11-24")?.entry.note).toBe("나중");
+  });
+});
+
+describe("AC-3 확률 없는 무늬", () => {
+  it("AC-3 무늬는 확률 없이 기분이 정하고, 기분이 없으면 지그재그다", () => {
+    expect(([1, 2, 3, 4, 5] as const).map((m) => patternFor(m))).toEqual(
+      ["wave", "dots", "stripe", "knit", "hearts"].map((patternId) => ({ rarity: "common", patternId })),
+    );
+    expect(patternFor()).toEqual({ rarity: "common", patternId: "zigzag" });
   });
 });

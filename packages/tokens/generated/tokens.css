@@ -11,21 +11,24 @@
   --color-ink: #111111;
   --color-ink-2: #555555;
   --color-ink-3: #6e6e6e; /** 흰 바탕 5.1:1, fill 위 4.7:1. 시안의 #767676은 fill 위에서 4.5:1에 못 미친다 */
-  --color-mood-1: #a3abb8; /** 힘들어 */
+  --color-mood-1: #a9a5c2; /** 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다 */
   --color-mood-2: #9cc3dc; /** 별로야 */
   --color-mood-3: #9acfae; /** 그럭저럭 */
   --color-mood-4: #f3cd6a; /** 좋아 */
   --color-mood-5: #f1a19a; /** 최고야 */
   --color-gift: #e9dfcb;
   --color-focus: #4a6c8c;
+  --color-cream: #f7f4ef; /** 쪽지와 회상 카드, 달력 담장 바탕 */
+  --color-rest: #eae3d9; /** 쉬는 날 우표 바탕 */
+  --color-rest-mark: #7d7266; /** 쉬는 날 달 선 */
+  --color-fold: #d9d3c8; /** 크림 위 접힘선 */
+  --color-brown: #3a1d0e; /** 후미 선, 담장 외곽선, 지나온 길 사물 선 */
   --color-canvas: #a9c9ae;
   --color-canvas-d: #94b89a;
   --color-ground: #eceef1;
   --color-shadow: rgba(25, 31, 40, 0.08);
   --color-scrim: rgba(17, 17, 17, 0.45); /** 축하 창 같은 대화상자 뒤를 가리는 막 */
   --color-paper: #fbfaf7; /** 캐릭터 무대를 감싼 인화지 */
-  --color-epic: #2e3a6e; /** 에픽 무늬 알림 바탕 */
-  --color-epic-ink: #ffe58a; /** 에픽 무늬 알림 글자 */
   --font-family-body: var(--font-noto-sans-kr, 'Noto Sans KR'), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-family-latin: var(--font-inter-tight, 'Inter Tight'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; /** 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다 */
   --font-size-micro: 10px;

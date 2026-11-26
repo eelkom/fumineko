@@ -16,12 +16,12 @@ import styles from "./Report.module.css";
 const TAIL = "M19 15 C11 14 6 9 4 2";
 const WEEK_DAYS = 7;
 
-/** 달력에서 누를 수 있는 칸. 기록한 날과 쉬었던 날만 그날을 다시 본다 */
+/** 달력에서 누를 수 있는 칸. 기록한 날과 쉬는 날만 그날을 다시 본다 */
 const isPickable = (cell: DayCell): boolean => cell.state === "recorded" || cell.state === "rested";
 
 /**
  * 이번 달 달력. 월요일에 시작하고, 1일 칸에 꼬리, 말일 칸에 지금 캐릭터의 얼굴이 붙어 한 달이 한 마리로 이어진다.
- * 기록한 날과 쉬었던 날을 누르면 아래 칸에 그날 기분과 쪽지(또는 쉬었던 날 한 줄)가 보인다.
+ * 기록한 날과 쉬는 날을 누르면 아래 칸에 그날 기분과 쪽지(또는 쉬는 날 한 줄)가 보인다.
  */
 export function MonthlyCard() {
   const t = useTranslations("report");
@@ -142,7 +142,7 @@ function Calendar(props: CalendarProps) {
 }
 
 /**
- * 칸 얼굴. 기록한 날은 기분 색 위 날짜, 쉬었던 날은 잠자는 눈, 나머지는 날짜만.
+ * 칸 얼굴. 기록한 날은 기분 색 위 날짜, 쉬는 날은 잠자는 눈, 나머지는 날짜만.
  * 날짜 숫자는 CSS로 그린다. 칸 이름("11월 26일 목요일, 좋아")이 숫자를 품어 화면 읽기가 숫자를 두 번 읽지 않게 한다.
  */
 function DayFace({ cell, day, edge }: { cell: DayCell; day: number; edge: string }) {

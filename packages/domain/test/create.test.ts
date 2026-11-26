@@ -4,7 +4,7 @@ import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
   it("AC-2 기록과 마디는 UUID·createdAt·updatedAt을 채우고 스키마를 통과한다", () => {
-    const { deps } = fixedDeps(new Date(2026, 10, 24, 21, 0), [0.9]);
+    const { deps } = fixedDeps(new Date(2026, 10, 24, 21, 0));
     const e = createEntry(deps, { mood: 4, note: `  ${"가".repeat(100)}  ` });
     expect(entrySchema.parse(e)).toEqual(e);
     expect(e.createdAt).toBe(e.updatedAt);
@@ -15,6 +15,14 @@ describe("AC-2 레코드 만들기", () => {
     expect(segmentSchema.parse(s)).toMatchObject({ patternId: "knit", rarity: "common", earnedLocalDate: "2026-11-24" });
     expect(createGiftSegments(deps).map((g) => g.patternId)).toEqual(["ribbon", "ribbon"]);
     expect(createGiftSegments(deps).map((g) => g.id)).toEqual([...GIFT_SEGMENT_IDS]);
+  });
+
+  it("AC-3 같은 기분이면 언제 만들어도 같은 무늬이고 희귀도는 늘 common이다", () => {
+    const { deps, setNow } = fixedDeps(new Date(2026, 10, 24, 21, 0));
+    const first = createSegment(deps, { source: "daily_entry", mood: 5 });
+    setNow(new Date(2027, 2, 3, 8, 0));
+    const later = createSegment(deps, { source: "daily_entry", mood: 5 });
+    for (const s of [first, later]) expect(s).toMatchObject({ rarity: "common", patternId: "hearts" });
   });
 
   it("AC-2 자정 직전 기록은 그날, 자정 뒤 기록은 다음 날이다", () => {

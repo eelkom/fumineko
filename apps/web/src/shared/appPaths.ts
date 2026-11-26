@@ -1,4 +1,4 @@
-import { localDateSchema, type LocalDate } from "@fumineko/domain";
+import { isLocalDate, type LocalDate } from "@fumineko/domain";
 
 /**
  * 웹 앱 안의 이동 주소. 웹 앱 탭 사이는 저장소를 다시 열지 않도록 클라이언트에서 옮기는데,
@@ -12,7 +12,7 @@ export const DATE_PARAM = "date";
 export const todayOnDatePath = (locale: string, date: LocalDate) => `${appPath(locale, "/app")}?${DATE_PARAM}=${date}`;
 /** 쿼리 값이 맞는 날짜일 때만 돌려준다 */
 export const readDateParam = (value: string | null): LocalDate | undefined =>
-  value && localDateSchema.safeParse(value).success ? value : undefined;
+  value && isLocalDate(value) ? value : undefined;
 
 /** 리포트의 보기. 주간이 기본이고 월간은 `?view=month` */
 export type ReportView = "week" | "month";

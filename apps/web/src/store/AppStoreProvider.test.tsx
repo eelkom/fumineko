@@ -16,7 +16,6 @@ describe("AppStoreProvider", () => {
   it("저장소를 다 읽기 전에는 스켈레톤, 읽은 뒤에는 화면을 그린다", async () => {
     const store = createAppStore(createMemoryRepository(), {
       now: () => new Date(2026, 10, 24, 9),
-      random: () => 0.5,
       uuid: () => crypto.randomUUID(),
     });
     renderWithIntl(

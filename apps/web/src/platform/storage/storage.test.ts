@@ -8,7 +8,6 @@ import type { WebRepository } from "./types";
 let n = 0;
 const deps: DomainDeps = {
   now: () => new Date(2026, 10, 24, 21, 0),
-  random: () => 0.5,
   uuid: () => `00000000-0000-4000-8000-${String(++n).padStart(12, "0")}`,
 };
 const open: WebRepository[] = [];
