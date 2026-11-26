@@ -11,8 +11,6 @@ import {
   pickRecall,
   rollFriendVisit,
   rollPattern,
-  weeklyReport,
-  weekRange,
 } from "../src";
 import { entry, segment } from "./fixtures";
 
@@ -71,20 +69,6 @@ describe("AC-1 프로토타입 DOMAIN과 같은 결과", () => {
     expect(focusMaxTempSegments(1500)).toBe(5);
     expect(focusTempSegments(1500, 750)).toBe(2.5);
     expect([focusTempSegments(1500, -10), focusTempSegments(1500, 9999)]).toEqual([5, 0]);
-  });
-
-  it("AC-1 주간 리포트: 월요일 시작, 해를 넘는 주", () => {
-    expect(weekRange("2026-11-29")).toEqual({ start: "2026-11-23", end: "2026-11-29" });
-    expect(weekRange("2027-01-01")).toEqual({ start: "2026-12-28", end: "2027-01-03" });
-    const report = weeklyReport(
-      {
-        entries: [entry("2026-12-28", 5), entry("2026-12-29", 5), entry("2027-01-01", 2), entry("2026-12-27", 1)],
-        segments: [segment("2026-12-27"), segment("2026-12-28"), segment("2027-01-01")],
-        timers: [],
-      },
-      "2027-01-01",
-    );
-    expect(report).toMatchObject({ grownCm: 10, entryCount: 3, moodCounts: [0, 1, 0, 0, 2], longestStreakInWeek: 2, totalCm: 15 });
   });
 });
 

@@ -1,0 +1,136 @@
+import { describe, expect, it } from "vitest";
+import { arrivalDate, dayCells, monthlyReport, monthRange, noteFor, weeklyReport, weekRange } from "../src";
+import { entry, segment } from "./fixtures";
+
+const none = { entries: [], segments: [], timers: [] };
+
+describe("주와 달의 범위", () => {
+  it("주는 월요일에 시작하고 해를 넘긴다", () => {
+    expect(weekRange("2026-11-29")).toEqual({ start: "2026-11-23", end: "2026-11-29" });
+    expect(weekRange("2027-01-01")).toEqual({ start: "2026-12-28", end: "2027-01-03" });
+  });
+
+  it("달은 1일부터 말일까지이고 윤달을 안다", () => {
+    expect(monthRange("2026-11-26")).toEqual({ start: "2026-11-01", end: "2026-11-30" });
+    expect(monthRange("2024-02-10")).toEqual({ start: "2024-02-01", end: "2024-02-29" });
+    expect(monthRange("2026-12-31")).toEqual({ start: "2026-12-01", end: "2026-12-31" });
+  });
+});
+
+describe("AC-3 후미가 온 날", () => {
+  it("AC-3 예시가 아닌 마디와 기록 중 가장 이른 날, 지운 것도 넣는다", () => {
+    const data = {
+      entries: [entry("2026-11-10", 3, { isSample: true }), entry("2026-11-14", 3, { deletedAt: "2026-11-15T00:00:00.000Z" })],
+      segments: [segment("2026-11-09", { isSample: true }), segment("2026-11-16")],
+    };
+    expect(arrivalDate(data, "2026-11-26")).toBe("2026-11-14");
+  });
+
+  it("AC-3 아무것도 없으면 오늘", () => {
+    expect(arrivalDate(none, "2026-11-26")).toBe("2026-11-26");
+  });
+});
+
+describe("AC-3 칸 상태 다섯", () => {
+  const data = {
+    entries: [entry("2026-11-03", 4), entry("2026-11-03", 2, { createdAt: "2026-11-03T20:00:00.000Z" }), entry("2026-11-05", 5, { isSample: true })],
+    segments: [segment("2026-11-02")],
+    timers: [],
+  };
+  const today = "2026-11-06";
+  const states = () =>
+    dayCells(["2026-11-01", "2026-11-02", "2026-11-03", "2026-11-05", "2026-11-06", "2026-11-07"], data, today).map((c) => c.state);
+
+  it("AC-3 오기 전, 쉬었던 날, 기록한 날, 오늘, 앞으로 올 날을 나눈다", () => {
+    expect(states()).toEqual(["before", "rested", "recorded", "rested", "today", "future"]);
+  });
+
+  it("AC-3 같은 날 기록이 둘이면 나중 기록의 기분과 그날 쪽지", () => {
+    const cell = dayCells(["2026-11-03"], data, today)[0];
+    expect(cell).toMatchObject({ state: "recorded", mood: 2, noteId: noteFor(data.entries, "2026-11-03") });
+  });
+
+  it("AC-3 오늘 기록이 있으면 오늘 칸은 기록한 날", () => {
+    const withToday = { ...data, entries: [...data.entries, entry(today, 3)] };
+    expect(dayCells([today], withToday, today)[0]?.state).toBe("recorded");
+  });
+
+  it("AC-3 지운 기록만 있는 지난 날은 쉬었던 날", () => {
+    const deleted = { ...data, entries: [entry("2026-11-04", 3, { deletedAt: "2026-11-04T10:00:00.000Z" })] };
+    expect(dayCells(["2026-11-04"], deleted, today)[0]?.state).toBe("rested");
+  });
+
+  it("AC-3 위기 신호가 보인 날은 기록한 날이지만 쪽지가 없다", () => {
+    const crisis = { ...data, entries: [entry("2026-11-04", 1, { note: "죽고 싶어" })] };
+    const cell = dayCells(["2026-11-04"], crisis, today)[0];
+    expect(cell).toMatchObject({ state: "recorded", mood: 1 });
+    expect(cell).not.toHaveProperty("noteId");
+  });
+});
+
+describe("AC-2 주간 리포트", () => {
+  const data = {
+    entries: [
+      entry("2026-12-28", 5),
+      entry("2026-12-28", 4, { createdAt: "2026-12-28T22:00:00.000Z" }),
+      entry("2026-12-29", 5),
+      entry("2027-01-01", 2),
+      entry("2026-12-27", 1),
+      entry("2026-12-30", 3, { isSample: true }),
+    ],
+    segments: [segment("2026-12-27"), segment("2026-12-28"), segment("2027-01-01"), segment("2026-12-30", { isSample: true })],
+    timers: [],
+  };
+  const r = weeklyReport(data, "2027-01-01");
+
+  it("AC-2 요일 일곱 칸, 날 단위로 센 기분과 기록한 날, 예시는 뺀다", () => {
+    expect(r.days.map((d) => d.state)).toEqual(["recorded", "recorded", "rested", "rested", "recorded", "future", "future"]);
+    expect(r).toMatchObject({ start: "2026-12-28", end: "2027-01-03", recordedDays: 3, moodCounts: [0, 1, 0, 1, 1], longestStreakInWeek: 2 });
+  });
+
+  it("AC-2 늘어난 길이는 예시가 아닌 이번 주 마디로 센다", () => {
+    expect(r.grownCm).toBe(10);
+    expect(r.newSegments).toHaveLength(2);
+  });
+
+  it("AC-2 받은 쪽지 수와 가장 최근 쪽지는 이번 주 가장 늦게 기록한 날의 것", () => {
+    expect(r.noteCount).toBe(3);
+    expect(r.latestNote).toEqual({ date: "2027-01-01", noteId: noteFor(data.entries, "2027-01-01") });
+  });
+
+  it("AC-2 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 앞 날 쪽지를 끌어오지 않는다", () => {
+    const crisis = { ...data, entries: [...data.entries, entry("2027-01-02", 1, { note: "자해" })] };
+    const r2 = weeklyReport(crisis, "2027-01-02");
+    expect(r2).toMatchObject({ recordedDays: 4, noteCount: 3, latestNote: null });
+  });
+
+  it("AC-2 기록이 없는 주는 0과 빈 쪽지", () => {
+    const empty = weeklyReport(none, "2026-11-26");
+    expect(empty).toMatchObject({ recordedDays: 0, noteCount: 0, latestNote: null, grownCm: 0, longestStreakInWeek: 0, moodCounts: [0, 0, 0, 0, 0] });
+    expect(empty.days.map((d) => d.state)).toEqual(["before", "before", "before", "today", "future", "future", "future"]);
+  });
+});
+
+describe("AC-3 월간 리포트", () => {
+  it("AC-3 월요일 시작 앞 빈칸, 말일까지의 칸, 이번 달 수", () => {
+    const data = {
+      entries: [entry("2026-11-02", 4), entry("2026-11-20", 1), entry("2026-10-31", 5)],
+      segments: [segment("2026-10-31")],
+      timers: [],
+    };
+    const r = monthlyReport(data, "2026-11-26");
+    // 2026-11-01은 일요일
+    expect(r.leadingBlanks).toBe(6);
+    expect(r.days).toHaveLength(30);
+    expect(r).toMatchObject({ start: "2026-11-01", end: "2026-11-30", recordedDays: 2, noteCount: 2, moodCounts: [1, 0, 0, 1, 0] });
+    expect(r.days[0]?.state).toBe("rested");
+    expect(r.days.at(-1)?.state).toBe("future");
+  });
+
+  it("AC-3 달 중간에 온 후미는 그 앞 날을 쉬었던 날로 보지 않는다", () => {
+    const r = monthlyReport({ entries: [entry("2026-02-15", 3)], segments: [], timers: [] }, "2026-02-20");
+    expect(r.leadingBlanks).toBe(6);
+    expect(r.days).toHaveLength(28);
+    expect(r.days.slice(13, 20).map((d) => d.state)).toEqual(["before", "recorded", "rested", "rested", "rested", "rested", "today"]);
+  });
+});
