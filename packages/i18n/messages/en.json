@@ -30,6 +30,7 @@
     "moodGroup": "Today's mood",
     "notePlaceholder": "A line is welcome",
     "noteOptional": "You can skip this",
+    "yearLetter": "Get this letter back in a year too",
     "noteLabel": "One-line note",
     "leave": "Leave it",
     "save": "Save changes",
@@ -178,6 +179,8 @@
     "folded": "A note from {name} is here",
     "open": "Tap to unfold",
     "sign": "From {name}, {date}",
+    "keep": "Keep",
+    "kept": "Kept",
     "milestone": "Now as long as {name}",
     "items": {
       "c01": "You did well today.",

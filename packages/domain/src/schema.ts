@@ -21,6 +21,10 @@ export const entrySchema = z.extend(recordMetaSchema, {
   localDate: localDateSchema,
   mood: moodSchema,
   note: z.optional(z.string().check(z.maxLength(NOTE_MAX))),
+  /** 그날 받은 쪽지를 간직했다 */
+  noteKept: z.optional(z.literal(true)),
+  /** 힘들어 날에도 1년 뒤 이 편지를 받는다(다른 기분은 늘 받으므로 힘들어 날에만 남긴다) */
+  yearLetter: z.optional(z.literal(true)),
   isSample: z.optional(z.boolean()),
 });
 export type Entry = z.infer<typeof entrySchema>;

@@ -52,6 +52,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
       if (moved !== row) await store.put(moved);
     }
   },
+  // 기록 레코드 모양(간직한 쪽지, 1년 뒤 받기)에 맞춘 버전. store는 그대로이고 옛 모양으로 쓰는 탭을 닫기 위해 버전만 올린다
+  () => {},
 ];
 export const DB_VERSION = UPGRADES.length;
 

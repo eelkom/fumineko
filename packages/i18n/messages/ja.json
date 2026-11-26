@@ -30,6 +30,7 @@
     "moodGroup": "今日の気分",
     "notePlaceholder": "ひとこと書いてもいいですよ",
     "noteOptional": "書かなくても大丈夫です",
+    "yearLetter": "この手紙も1年後に受け取る",
     "noteLabel": "ひとこと",
     "leave": "のこす",
     "save": "直した記録を保存",
@@ -178,6 +179,8 @@
     "folded": "{name}から手紙が届きました",
     "open": "タップしてひらく",
     "sign": "{name}より {date}",
+    "keep": "とっておく",
+    "kept": "とっておきました",
     "milestone": "胴が{name}くらい長くなりました",
     "items": {
       "c01": "きょうもおつかれさま。",

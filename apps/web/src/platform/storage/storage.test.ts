@@ -107,13 +107,24 @@ describe("IndexedDB 저장소", () => {
 
   it("AC-5 옛 친구 id로 저장된 프로필은 버전을 올리면 새 id로 옮겨지고, 이름 값과 고친 시각은 그대로다", async () => {
     const legacy = { id: PROFILE_ID, createdAt: "2026-11-25T09:00:00.000Z", updatedAt: "2026-11-25T10:00:00.000Z", character: "hanko", names: { hanko: "콩이", fumi: "후" }, namePromptDone: true };
-    const before = DB_VERSION - 1;
+    // 친구 id를 옮기는 단계(버전 5) 바로 전
+    const before = 4;
     const old = await openDB("db-legacy", before, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, before) });
     await old.put("profiles", legacy);
     old.close();
     const repo = await openRepo("db-legacy");
     expect(await repo.profiles.getAll()).toEqual([{ ...legacy, character: "pote", names: { pote: "콩이", fumi: "후" } }]);
     expect(currentCharacter(await repo.profiles.getAll())).toBe("pote");
+  });
+
+  it("버전 5에 저장된 기록은 버전 6에서도 그대로 읽히고 간직·1년 뒤 받기 표시가 없다", async () => {
+    const entry = { id: "00000000-0000-4000-8000-0000000000e1", createdAt: "2026-11-25T12:00:00.000Z", updatedAt: "2026-11-25T12:00:00.000Z", localDate: "2026-11-25", mood: 1, note: "비" };
+    const old = await openDB("db-v5", 5, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 5) });
+    await old.put("entries", entry);
+    old.close();
+    const repo = await openRepo("db-v5");
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    expect(DB_VERSION).toBe(6);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
