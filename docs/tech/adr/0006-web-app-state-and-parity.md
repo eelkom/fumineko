@@ -1,6 +1,6 @@
 # 0006. 웹 앱의 상태는 레코드 단위 저장 위 Zustand로 두고, 웹과 앱은 픽셀이 아니라 계약을 같게 한다
 
-- 상태: Accepted (2026-11-24)
+- 상태: Accepted (2026-11-24). 로그인 유도 절은 Superseded by [ADR 0010](0010-login-google-oauth-tokyo.md) (2026-11-27)
 - 관련: [ADR 0004](0004-web-app-nextjs-first.md)(코드를 나누는 원칙을 이 결정이 대체), [ADR 0005](0005-auth-sync-supabase-first.md)(로그인 문장을 이 결정이 보완), `docs/specs/001-web-app/spec.md`
 
 ## 맥락
