@@ -1,0 +1,64 @@
+/* 하루 우표. 월간 담장 블록과 주간 우표 줄이 함께 쓴다 */
+/* 우표: 40px, 크림 점선 톱니, 왼쪽 위 날짜, 아래쪽 흰 무늬 */
+.stamp,
+.rest {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  box-sizing: border-box;
+  border: 3px dotted var(--color-cream);
+}
+.stamp b,
+.rest b {
+  position: absolute;
+  left: 2px;
+  top: 0;
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  line-height: 13px;
+  font-weight: 600;
+  color: var(--color-ink);
+}
+.stamp svg {
+  position: absolute;
+  left: 3px;
+  bottom: 1px;
+  width: 28px;
+  height: 28px;
+}
+.rest {
+  background: var(--color-rest);
+}
+.rest svg {
+  position: absolute;
+  left: 6px;
+  top: 15px;
+  width: 22px;
+  height: 17px;
+  fill: var(--color-rest-mark);
+}
+
+/* 날짜 숫자는 data-day로 그린다 */
+.stamp b::before,
+.rest b::before,
+.today::before,
+.plain::before {
+  content: attr(data-day);
+}
+.today,
+.plain {
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  line-height: 13px;
+}
+.today {
+  font-weight: 700;
+  color: var(--color-ink);
+  border-bottom: 2px solid var(--color-ink);
+}
+.plain {
+  color: var(--color-ink-3);
+}

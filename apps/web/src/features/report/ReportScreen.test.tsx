@@ -49,7 +49,7 @@ describe("월간과 주간 탭", () => {
     fireEvent.keyDown(monthly, { key: "ArrowRight" });
     expect(screen.getByRole("tab", { name: "주간" }).getAttribute("aria-selected")).toBe("true");
     expect(document.activeElement).toBe(screen.getByRole("tab", { name: "주간" }));
-    expect(screen.getByRole("tabpanel").textContent).toContain("이번 주 돌아보기");
+    expect(screen.getByRole("tabpanel").textContent).toContain("11월 22일부터 오늘까지");
     expect(String(replace.mock.calls.at(-1)?.[2])).toMatch(/\?view=week$/);
     fireEvent.keyDown(screen.getByRole("tab", { name: "주간" }), { key: "Home" });
     expect(String(replace.mock.calls.at(-1)?.[2])).not.toContain("view=");
@@ -59,7 +59,7 @@ describe("월간과 주간 탭", () => {
   it("밖에서 주소의 보기가 바뀌면 화면도 따라간다", async () => {
     search.current = "view=week";
     const { rerender } = renderReport();
-    expect(await screen.findByRole("article", { name: "이번 주 돌아보기" })).toBeTruthy();
+    expect(await screen.findByRole("article", { name: "11월 22일부터 오늘까지" })).toBeTruthy();
     search.current = "";
     rerender();
     expect(await screen.findByRole("article", { name: "11월의 후미" })).toBeTruthy();
