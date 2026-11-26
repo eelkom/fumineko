@@ -85,12 +85,14 @@ git switch -c <type>/<짧은-영문-이름> origin/main
   - 수준: 보통은 `medium`. 기록 저장·마이그레이션·날짜·결제·개인 정보(`REVIEW.md` 1~5번)를 건드리면 `high`.
   - **작성 세션에서 돌리지 않는다.** 대화 맥락이 없는 서브에이전트(Agent, `general-purpose`)에 맡긴다. 작성자의 가정을 공유하지 않아야 같은 실수를 놓치지 않고, 이슈만으로 판단이 안 되면 이슈가 부실하다는 신호다. 서브에이전트에게 주는 것은 아래뿐이다.
     - 이슈 번호(본문은 `gh issue view`로 읽게 한다), `REVIEW.md`, diff 범위(`origin/main...HEAD`), 수준
+    - 작업 폴더 절대 경로. 워크트리에서 일하면 서브에이전트와 스킬이 주 폴더에서 돌아 다른 diff(대개 빈 diff)를 볼 수 있다. 모든 git 명령을 `git -C <경로>`로 돌리게 한다(`git -C <경로> diff origin/main...HEAD`)
     - TDD 대상이면 AC마다 레드 출력 한 줄. 작성자의 설명이 아니라 실행 출력이라 준다
-    - 할 일: `/code-review <수준> origin/main...HEAD`를 돌리고, 이어서 이슈의 AC를 하나씩 diff·테스트와 대조해 `충족`·`미충족`·`근거 없음`과 근거(파일:줄, 테스트 이름)를 낸다
+    - 할 일: 먼저 `git -C <경로> diff --stat origin/main...HEAD`로 본 diff를 "본 diff: N개 파일, +a/-b줄"로 첫 줄에 보고한다. diff가 비었으면 리뷰하지 않고 멈춰 그렇게 보고한다. 그다음 `/code-review <수준> origin/main...HEAD`를 돌리고(스킬이 다른 폴더의 diff를 보면 작업 폴더 diff를 직접 읽어 같은 기준으로 리뷰한다), 이어서 이슈의 AC를 하나씩 diff·테스트와 대조해 `충족`·`미충족`·`근거 없음`과 근거(파일:줄, 테스트 이름)를 낸다
     - 테스트는 `REVIEW.md` 8번 항목(구현을 베낀 기대값, mock 호출만 보는 단언, 근거 없는 출력 고정, 레드 증거)으로 본다. TDD 대상이면 레드 출력의 실패 사유가 "구현 없음"이나 "기대값 불일치"인지 본다
     - 작성 세션의 설명, 계획, PR 본문 초안은 주지 않는다
+  - 결과 첫 줄의 "본 diff"가 `git diff --stat origin/main...HEAD`와 다르거나 0이면 결과를 버리고 다시 돌린다. 돌린 수준과 본 diff 줄을 PR "코드 리뷰" 칸 위에 적는다.
   - 결과의 지적은 "코드 리뷰" 표에, AC 판정은 "수용 기준" 표의 "독립 리뷰" 칸에 그대로 옮긴다. `미충족`·`근거 없음`이 있으면 고치거나, 이슈의 AC를 고친 이유를 적는다.
-  - 프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌었으면 두 리뷰를 더 돌린다(`AGENTS.md` Git 규칙 7).
+  - 프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)가 바뀌었으면 두 리뷰를 더 돌린다. 어느 것을 돌리고 언제 "해당 없음"으로 적는지는 `AGENTS.md` Git 규칙 7번의 파일 종류 기준을 따른다.
     - 토스 FF: 맥락 없는 `frontend-fundamentals:reviewer` 에이전트에 diff 범위만 준다. Critical은 `막음`, Warning은 `권장`, Suggestion은 `참고`로 옮긴다.
     - Vercel: `vercel-react-best-practices` 스킬을 불러와 바뀐 컴포넌트를 규칙과 대조한다. 이 저장소 결정과 다른 규칙은 `SOURCE.md`를 따른다.
     - 플러그인이 없으면(`claude plugin list`) 설치를 승인받고 돌린다. 돌리지 못한 채 "다음에"로 넘기지 않는다.
@@ -111,4 +113,4 @@ git push -u origin HEAD
 gh pr create --base main --title "<제목>" --body-file <본문 파일>
 ```
 
-사용자에게 이슈·PR 링크와 "한눈에" 세 줄을 알린다. 병합은 사용자가 정한다. `Refs`로 남긴 이슈는 마지막 PR 뒤 `close-issue`로 닫는다.
+사용자에게 이슈·PR 링크와 "한눈에" 세 줄을 알린다. 병합은 사용자가 정한다. 사용자가 세션에 병합을 맡긴다고 말한 PR만 그 세션이 CI 초록을 확인하고 머지 커밋으로 병합한다. 병합 전에 `gh pr view --json mergeStateStatus`가 `BEHIND`면 `gh pr update-branch`로 최신화하고 CI를 다시 확인한다(`AGENTS.md` 이슈 → 구현 → 클로즈 3번과 같은 문장이다). `Refs`로 남긴 이슈는 마지막 PR 뒤 `close-issue`로 닫는다.
