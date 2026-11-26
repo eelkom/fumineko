@@ -12,7 +12,14 @@ export default defineConfig({
   testDir: "./e2e",
   fullyParallel: true,
   reporter: [["list"]],
-  use: { baseURL: `http://localhost:${PORT}`, locale: "ko-KR", timezoneId: "Asia/Seoul", trace: "retain-on-failure" },
+  use: {
+    baseURL: `http://localhost:${PORT}`,
+    locale: "ko-KR",
+    timezoneId: "Asia/Seoul",
+    trace: "retain-on-failure",
+    // 모든 E2E를 움직임 줄이기로 돌린다. 애니메이션 도중에 axe가 돌면 반투명해진 글자를 낮은 대비로 잘못 잡기 때문이다
+    reducedMotion: "reduce",
+  },
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }, { name: "mobile", use: { ...devices["Pixel 7"] } }],
   webServer: {
     command: `pnpm next build && pnpm next start -p ${PORT}`,
