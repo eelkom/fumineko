@@ -7,7 +7,7 @@
 
 .skeleton i {
   display: block;
-  background: var(--color-fill);
+  background: var(--color-cream);
   animation: pulse 1.2s ease-in-out infinite alternate;
 }
 .lineWide { height: 28px; width: 60%; }

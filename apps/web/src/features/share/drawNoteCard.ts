@@ -1,5 +1,5 @@
 import { fitNoteText, NOTE_MAX, SHARE_SIZES, wrapText, type ShareRatio } from "@fumineko/domain";
-import { ColorCanvas, ColorInk, ColorInk2, ColorPaper } from "@fumineko/tokens";
+import { ColorCanvas, ColorInk, ColorInk2, ColorCream } from "@fumineko/tokens";
 
 export interface NoteCardContent {
   ratio: ShareRatio;
@@ -18,7 +18,7 @@ export interface NoteCardContent {
   face?: CanvasImageSource | undefined;
 }
 
-const PAPER = ColorPaper;
+const PAPER = ColorCream;
 const CANVAS = ColorCanvas;
 const INK = ColorInk;
 const INK_2 = ColorInk2;

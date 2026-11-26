@@ -18,7 +18,7 @@
 }
 
 .link:hover {
-  background: var(--color-fill);
+  background: var(--color-cream);
 }
 
 .link:focus-visible {
@@ -29,5 +29,5 @@
 .link[aria-current="page"] {
   color: var(--color-ink);
   font-weight: 700;
-  background: var(--color-fill);
+  background: var(--color-cream);
 }

@@ -101,7 +101,8 @@
     "year": "A year ago today",
     "month": "A month ago today",
     "week": "A week ago today",
-    "label": "{when} <aside>{mood}</aside>"
+    "label": "{when} <aside>{mood}</aside>",
+    "open": "Open"
   },
   "languageMenu": {
     "label": "Language"

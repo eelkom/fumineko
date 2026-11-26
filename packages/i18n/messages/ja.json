@@ -101,7 +101,8 @@
     "year": "1年前の今日",
     "month": "1か月前の今日",
     "week": "1週間前の今日",
-    "label": "{when} <aside>{mood}</aside>"
+    "label": "{when} <aside>{mood}</aside>",
+    "open": "ひらく"
   },
   "languageMenu": {
     "label": "言語"

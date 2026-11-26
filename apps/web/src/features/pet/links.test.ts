@@ -27,8 +27,8 @@ describe("캐릭터 무대 값", () => {
     ]);
   });
 
-  it("목도리는 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 색이다", () => {
+  it("목도리는 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 마디 색(쉬는 날 색)이다", () => {
     expect(latestMoodColor(segments, entries)).toBe("var(--color-mood-5)");
-    expect(latestMoodColor(gifts, [])).toBe("var(--color-gift)");
+    expect(latestMoodColor(gifts, [])).toBe("var(--color-rest)");
   });
 });

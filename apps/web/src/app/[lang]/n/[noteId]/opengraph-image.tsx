@@ -1,6 +1,6 @@
 import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId, SHARE_PREVIEW_SIZE } from "@fumineko/domain";
 import { getTranslations } from "next-intl/server";
-import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorPaper } from "@fumineko/tokens";
+import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorCream } from "@fumineko/tokens";
 import { ImageResponse } from "next/og";
 
 /** 링크 미리보기. 빌드 때 쪽지마다 한 장씩 굽는다. 쪽지와 기본 이름만 그리고 개인 기록은 없다(ADR 0009) */
@@ -33,7 +33,7 @@ export default async function Image({ params }: { params: Promise<{ lang: string
   return new ImageResponse(
     (
       <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "center", alignItems: "center", gap: 36, background: ColorCanvas, padding: 64 }}>
-        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28, background: ColorPaper, padding: "56px 72px", maxWidth: 1000 }}>
+        <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 28, background: ColorCream, padding: "56px 72px", maxWidth: 1000 }}>
           <div style={{ fontSize: 30, color: ColorInk2 }}>{from}</div>
           <div style={{ fontSize: 60, fontWeight: 700, color: ColorInk, textAlign: "center", lineHeight: 1.35 }}>{note}</div>
           <div style={{ fontSize: 24, color: ColorInk3, letterSpacing: 4 }}>{appName}</div>

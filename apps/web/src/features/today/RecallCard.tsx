@@ -13,15 +13,21 @@ export function RecallCard({ recall, onFocusDate }: { recall: NonNullable<Return
   const t = useTranslations();
   const { kind, date, entry } = recall;
   return (
-    <button type="button" className={styles.recall} style={{ borderLeftColor: linkColor(entry.mood) }} onClick={() => onFocusDate(date)}>
-      <span className={styles.when}>
-        {t.rich("recall.label", {
-          when: t(`recall.${kind}`),
-          mood: t(`mood.${entry.mood}`),
-          aside: (chunks) => <span className={styles.moodName}>{chunks}</span>,
-        })}
+    <button type="button" className={styles.recall} onClick={() => onFocusDate(date)}>
+      <i className={styles.stamp} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />
+      <span className={styles.body}>
+        <span className={styles.when}>
+          {t.rich("recall.label", {
+            when: t(`recall.${kind}`),
+            mood: t(`mood.${entry.mood}`),
+            aside: (chunks) => <span className={styles.moodName}>{chunks}</span>,
+          })}
+        </span>
+        <span className={styles.note}>{entry.note}</span>
       </span>
-      <span className={styles.note}>“{entry.note}”</span>
+      <span className={styles.open}>
+        {t("recall.open")}
+      </span>
     </button>
   );
 }
