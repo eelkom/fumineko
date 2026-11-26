@@ -8,6 +8,7 @@ import {
   milestoneProgress,
   milestonesCrossed,
   orderSegments,
+  isLowMood,
   pickRecall,
   patternFor,
 } from "../src";
@@ -78,10 +79,17 @@ describe("허리 순서와 회상", () => {
       entry("2026-11-17", 5, { note: "일주일 전" }),
     ];
     expect(pickRecall(entries, "2026-11-24")).toMatchObject({ kind: "week", entry: { note: "일주일 전" } });
-    expect(pickRecall([...entries, entry("2025-11-24", 1, { note: "작년" })], "2026-11-24")?.kind).toBe("year");
+    expect(pickRecall([...entries, entry("2025-11-24", 2, { note: "작년" })], "2026-11-24")?.kind).toBe("year");
     expect(pickRecall([], "2026-11-24")).toBeNull();
     const later = entry("2025-11-24", 4, { note: "나중", createdAt: "2025-11-24T22:00:00.000Z" });
     expect(pickRecall([later, entry("2025-11-24", 1, { createdAt: "2025-11-24T09:00:00.000Z" })], "2026-11-24")?.entry.note).toBe("나중");
+  });
+
+  it("AC-4 회상: 그날 기분이 힘들어였던 한 줄은 꺼내지 않고 다음 후보를 본다", () => {
+    const hard = entry("2025-11-24", 1, { note: "많이 힘들었다" });
+    const week = entry("2026-11-17", 3, { note: "바람이 차가워졌다" });
+    expect(pickRecall([hard, week], "2026-11-24")).toMatchObject({ kind: "week", entry: { note: "바람이 차가워졌다" } });
+    expect(pickRecall([hard], "2026-11-24")).toBeNull();
   });
 });
 
@@ -91,5 +99,11 @@ describe("AC-3 확률 없는 무늬", () => {
       ["wave", "dots", "stripe", "knit", "hearts"].map((patternId) => ({ rarity: "common", patternId })),
     );
     expect(patternFor()).toEqual({ rarity: "common", patternId: "zigzag" });
+  });
+});
+
+describe("AC-5 낮은 기분", () => {
+  it("AC-5 힘들어와 별로야만 낮은 기분이다", () => {
+    expect(([1, 2, 3, 4, 5] as const).map(isLowMood)).toEqual([true, true, false, false, false]);
   });
 });

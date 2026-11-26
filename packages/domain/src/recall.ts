@@ -1,3 +1,4 @@
+import { HARD_MOOD } from "./constants";
 import { addDays, addMonths, type LocalDate } from "./localDate";
 import { isActive } from "./records";
 import type { Entry } from "./schema";
@@ -13,7 +14,7 @@ export function recallDates(today: LocalDate): { kind: RecallKind; date: LocalDa
   ];
 }
 
-/** 지난 오늘의 한 줄 하나. 그날 가장 늦게 만든 기록에 한 줄이 있으면 고르고, 없으면 null. */
+/** 지난 오늘의 한 줄 하나. 그날 가장 늦게 만든 기록에 한 줄이 있고 그날 기분이 힘들어가 아니면 고르고, 없으면 null. */
 export function pickRecall(
   entries: readonly Entry[],
   today: LocalDate,
@@ -22,7 +23,7 @@ export function pickRecall(
     const entry = entries
       .filter((e) => isActive(e) && e.localDate === date)
       .reduce<Entry | undefined>((late, e) => (!late || e.createdAt >= late.createdAt ? e : late), undefined);
-    if (entry?.note) return { kind, date, entry };
+    if (entry?.note && entry.mood !== HARD_MOOD) return { kind, date, entry };
   }
   return null;
 }
