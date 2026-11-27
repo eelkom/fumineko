@@ -75,6 +75,16 @@ export function setNotesEnabled(profile: Profile | undefined, enabled: boolean, 
   return rest;
 }
 
+export const yearLettersEnabled = (profiles: readonly Profile[]): boolean => !currentProfile(profiles)?.yearLettersOff;
+
+/** 1년 배달을 켜거나 끈 프로필. 켜면 표시를 지워 기본값으로 돌린다 */
+export function setYearLettersEnabled(profile: Profile | undefined, enabled: boolean, deps: Pick<DomainDeps, "now">): Profile {
+  const next = updateProfile(profile, enabled ? {} : { yearLettersOff: true }, deps);
+  if (!enabled) return next;
+  const { yearLettersOff: _off, ...rest } = next;
+  return rest;
+}
+
 /** 이름 칸에 쓴 글을 저장할 이름으로. 앞뒤 공백을 지우고 최대 글자 수로 자른다. 비면 null(건너뛰기와 같다) */
 export function normalizePetName(raw: string): string | null {
   const name = Array.from(raw.trim()).slice(0, PET_NAME_MAX).join("").trim();

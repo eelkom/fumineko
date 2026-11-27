@@ -15,3 +15,4 @@ export * from "./schema";
 export * from "./share";
 export * from "./streak";
 export * from "./timer";
+export * from "./yearLetter";

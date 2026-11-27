@@ -32,7 +32,10 @@ export const comesBackInAYear = (entry: Entry): boolean => entry.mood !== HARD_M
  * 그날 기분의 풀에서 최근에 받은 쪽지를 빼고 날짜 해시로 하나 고른다. 처음 기록한 날은 첫 편지 약속이다. 같은 날 기록을 고쳐도 그날 쪽지는 한 장이다.
  * 예시 기록과 지운 기록은 세지 않는다.
  */
-export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
+/** 쪽지 고르기 선택. promise가 false면(1년 배달을 끈 사람) 첫날 약속을 하지 않는다 */
+export type NoteOptions = { promise?: boolean };
+
+export function noteHistory(entries: readonly Entry[], { promise = true }: NoteOptions = {}): Map<LocalDate, NoteId> {
   const byDate = latestEntryByDate(entries);
   const days = [...byDate.keys()].sort();
   const picked = new Map<LocalDate, NoteId>();
@@ -45,7 +48,7 @@ export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
     const id = list[dateHash(date) % list.length]!;
     // 처음 기록한 날은 1년 뒤 배달 약속이다. 그 기록이 1년 뒤 오지 않으면 지키지 못할 약속이라 보통 쪽지를 보인다.
     // 약속인 날도 고른 쪽지를 최근 목록에 넣어, 둘째 날부터의 쪽지는 약속이 있든 없든 같다
-    const isPromiseDay = i === 0 && comesBackInAYear(entry);
+    const isPromiseDay = promise && i === 0 && comesBackInAYear(entry);
     picked.set(date, isPromiseDay ? FIRST_NOTE : id);
     recent.push(id);
     if (recent.length > NOTE_RECENT_EXCLUDE) recent.shift();
@@ -54,7 +57,7 @@ export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
 }
 
 /** 그날 받은 쪽지. 그날 기록이 없으면 null */
-export const noteFor = (entries: readonly Entry[], date: LocalDate): NoteId | null => noteHistory(entries).get(date) ?? null;
+export const noteFor = (entries: readonly Entry[], date: LocalDate, options?: NoteOptions): NoteId | null => noteHistory(entries, options).get(date) ?? null;
 
 /** 그날이 처음 기록한 날인가(예시와 지운 기록 제외). 첫날 기록 지키기 안내가 이것을 본다 */
 export function isFirstRecordDay(entries: readonly Entry[], date: LocalDate): boolean {
