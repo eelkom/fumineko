@@ -1,4 +1,4 @@
-import { fitNoteText, NOTE_MAX, NOTE_POOLS, SHARE_SIZES, wrapText } from "@fumineko/domain";
+import { ALL_NOTE_IDS, fitNoteText, NOTE_MAX, SHARE_SIZES, wrapText } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
 import { cardSize, drawNoteCard, LINE_TEXT, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
@@ -78,7 +78,7 @@ describe("AC-1 켠 한 줄은 잘리지 않는다", () => {
 
 describe("AC-3 가장 긴 쪽지도 카드 안에 든다", () => {
   it.each(LOCALES)("AC-3 %s의 모든 쪽지가 두 비율 모두 줄 수 상한 안에 든다", (locale) => {
-    for (const id of [...NOTE_POOLS.comfort, ...NOTE_POOLS.joy]) {
+    for (const id of ALL_NOTE_IDS) {
       const text = messages[locale].note.items[id];
       for (const ratio of ["story", "feed"] as const) expect(fitNoteText(text, SHARE_SIZES[ratio].width, wide).fits, `${locale} ${id}`).toBe(true);
     }

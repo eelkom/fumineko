@@ -102,3 +102,24 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
   await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
   await expect(page.getByRole("region", { name: "오늘의 쪽지" })).toHaveCount(0);
 });
+
+test.describe("아이폰 Safari에서", () => {
+  test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", hasTouch: true });
+
+  test("AC-1 AC-3 AC-4 처음 기록한 날 펼친 쪽지는 첫 편지 약속이고, 아래 안내 한 줄의 방법 보기 시트까지 axe 위반이 없다", async ({ page }) => {
+    await page.goto("/ko/app");
+    await ready(page);
+    await page.getByRole("radio", { name: "좋아" }).check();
+    await page.getByRole("button", { name: "남기기" }).click();
+    await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+    await expect(page.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
+    await expect(page.getByText("홈 화면에 두면 기록이 더 안전해요")).toBeVisible();
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.getByRole("button", { name: "방법 보기" }).click();
+    const sheet = page.getByRole("dialog", { name: "홈 화면에 후미 두기" });
+    await expect(sheet.getByRole("tab", { name: "iPhone" })).toHaveAttribute("aria-selected", "true");
+    expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(sheet).toBeHidden();
+  });
+});

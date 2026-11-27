@@ -1,8 +1,8 @@
-import { chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
+import { ALL_NOTE_IDS, chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { clockAt, renderToday } from "./testUtils";
 
@@ -115,8 +115,85 @@ describe("오늘의 쪽지", () => {
   });
 });
 
+describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
+  const firstText = "첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.";
+  const homeLine = "홈 화면에 두면 기록이 더 안전해요";
+  afterEach(() => vi.unstubAllGlobals());
+  const asBrowser = (userAgent: string, standalone = false) => {
+    vi.stubGlobal("navigator", { ...navigator, userAgent, maxTouchPoints: standalone || /iPhone|Android/.test(userAgent) ? 5 : 0 });
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: standalone && q.includes("standalone"), media: q, addEventListener() {}, removeEventListener() {} }));
+  };
+  const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+
+  it("AC-1 AC-3 AC-4 처음 기록한 날 쪽지를 펴면 약속 문구와 안내 한 줄이 있고, 방법 보기는 이 기기 탭으로 시트를 열고 닫는다", async () => {
+    asBrowser(iphone);
+    renderToday(createMemoryRepository(), evening);
+    expect(screen.queryByText(homeLine)).toBeNull();
+    const user = await record("그럭저럭");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(screen.getByText(homeLine)).toBeTruthy();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    await user.click(screen.getByRole("button", { name: "방법 보기" }));
+    const sheet = await screen.findByRole("dialog", { name: "홈 화면에 후미 두기" });
+    expect(within(sheet).getByRole("tab", { name: "iPhone" }).getAttribute("aria-selected")).toBe("true");
+    expect(within(sheet).getByRole("tabpanel").textContent).toContain("홈 화면에 추가");
+    await user.click(within(sheet).getByRole("tab", { name: "Android" }));
+    expect(within(sheet).getByRole("tabpanel").textContent).toContain("Chrome 오른쪽 위 메뉴");
+    await user.click(within(sheet).getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-3 다음 날에는 보통 쪽지이고 안내가 없다", async () => {
+    asBrowser(iphone);
+    const deps = clockAt(new Date(2026, 10, 23, 21));
+    const first = createEntry(deps, { mood: 4 });
+    renderToday(createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] }), evening);
+    const user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    expect(screen.queryByText(homeLine)).toBeNull();
+  });
+
+  it("AC-5 앱 안 브라우저면 시트가 앱 안 탭으로 열리고, 홈 화면에서 연 앱에는 안내가 없다", async () => {
+    asBrowser(`${iphone} Instagram 300.0.0`);
+    renderToday(createMemoryRepository(), evening);
+    let user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    await user.click(screen.getByRole("button", { name: "방법 보기" }));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByRole("tab", { name: "앱 안에서 열었어요" }).getAttribute("aria-selected")).toBe("true");
+
+    cleanup();
+    asBrowser(iphone, true);
+    renderToday(createMemoryRepository(), evening);
+    user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "방법 보기" })).toBeNull();
+  });
+
+  it("AC-3 처음 기록한 날이 힘들어여서 약속 쪽지가 아니어도 안내 한 줄은 온다", async () => {
+    asBrowser(iphone);
+    renderToday(createMemoryRepository(), evening);
+    const user = await record("힘들어");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    expect(screen.getByText(homeLine)).toBeTruthy();
+  });
+
+  it("AC-5 데스크톱에는 홈 화면이 없어 안내하지 않는다", async () => {
+    asBrowser("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0 Safari/537.36");
+    renderToday(createMemoryRepository(), evening);
+    const user = await record("좋아");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(screen.queryByText(homeLine)).toBeNull();
+  });
+});
+
 describe("쪽지 문구", () => {
-  const ids = [...NOTE_POOLS.comfort, ...NOTE_POOLS.joy];
+  const ids = ALL_NOTE_IDS;
 
   it.each(LOCALES)("AC-1 %s에 쪽지 풀의 모든 쪽지 문구가 있고 남는 문구가 없다", (locale) => {
     expect(Object.keys(messages[locale].note.items).sort()).toEqual([...ids].sort());
