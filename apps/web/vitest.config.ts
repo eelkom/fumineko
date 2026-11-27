@@ -7,6 +7,8 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     environment: "jsdom",
+    // 기기 시간대가 화면에 보이는 테스트가 있어, 실행하는 곳(CI는 UTC)과 상관없이 한국 시간으로 돈다
+    env: { TZ: "Asia/Seoul" },
     setupFiles: ["./src/test/setup.ts"],
     exclude: ["e2e/**", "node_modules/**"],
     css: { modules: { classNameStrategy: "non-scoped" } },
