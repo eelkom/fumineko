@@ -316,5 +316,15 @@
       "copyFailed": "복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.",
       "note": "이 창에서 남긴 편지는 이 창에만 있어요."
     }
+  },
+  "yearLetter": {
+    "eyebrow": "1 YEAR AGO",
+    "label": "1년 전 편지",
+    "title": "{name}{final, select, consonant {이} other {가}} 1년 전 편지를 갖다줬어요",
+    "fumi": "일 년 전 네가 맡긴 거야. 나는 안 열어 봤어.",
+    "open": "열어 보기",
+    "later": "나중에 열기",
+    "read": "다 읽었으면 다시 접어 둘게.",
+    "close": "닫기"
   }
 }

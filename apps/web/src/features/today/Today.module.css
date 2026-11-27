@@ -200,3 +200,24 @@
     display: none;
   }
 }
+
+/* 1년 배달 봉투: 후미 앞발 앞, 바닥 띠 위에 선다. 꼬리 쪽(왼쪽 화면 밖)에서 몸을 따라 미끄러져 온다.
+   자리는 위 .stage의 무대 치수(높이 172, 땅 142, 캐릭터 0.85배로 오른쪽에 붙음)에 맞춘 값이라 무대를 바꾸면 함께 본다 */
+.letter {
+  position: absolute;
+  right: 84px;
+  top: 128px;
+  z-index: 1;
+  pointer-events: none;
+  animation: letterSlide 1400ms var(--motion-easing-decel) both;
+}
+@keyframes letterSlide {
+  from {
+    transform: translateX(-100vw);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .letter {
+    animation: none;
+  }
+}
