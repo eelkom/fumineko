@@ -4,11 +4,11 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useState } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
-import { currentKeepSafeWay } from "./keepSafe";
-import styles from "./KeepSafe.module.css";
+import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
+import styles from "@/shared/keepSafe/KeepSafe.module.css";
 
 // 시트는 첫 진입 번들에 넣지 않고, 손가락이 닿거나 초점이 오면 미리 불러 누를 때 늦지 않게 한다
-const loadSheet = () => import("./HomeScreenSheet");
+const loadSheet = () => import("@/shared/keepSafe/HomeScreenSheet");
 const HomeScreenSheet = dynamic(loadSheet, { ssr: false });
 
 /**
