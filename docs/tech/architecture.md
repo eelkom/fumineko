@@ -12,7 +12,7 @@
 | `apps/mobile/modules/` | Expo 네이티브 모듈. 가드처럼 iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
 | `apps/web` | Next.js 앱 하나. 공개 페이지(랜딩·약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009), `/app` 아래 웹 앱(기록·타이머·리포트·마이페이지)은 클라이언트 화면과 브라우저 저장. 모바일보다 먼저 만든다 | Vercel | 오늘 화면까지 있음 |
 | `apps/server` | 백업·친구 방문·허리 기차·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
-| `infra/supabase/` | Supabase(도쿄) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 출시 때 Apple·LINE을 더한다. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
+| `infra/supabase/` | Supabase(서울, [ADR 0011](adr/0011-supabase-seoul-single-project.md)) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 출시 때 Apple·LINE을 더한다. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
 | `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터 이름이 정해지지 않아 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/features/pet`)에 두고 모바일은 Expo DOM으로 그 컴포넌트를 먼저 시험한다(ADR 0006) | 앱에 포함 | 있음 |
