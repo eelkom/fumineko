@@ -1,0 +1,178 @@
+/* 월간 카드 공유 시트: 위 64를 남기고 덮는 흰 시트, 위에 굵은 검은 선 */
+.sheet {
+  position: fixed;
+  inset: 64px 0 0;
+  width: 100%;
+  max-width: var(--space-column);
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.sheet::backdrop {
+  background: var(--color-scrim);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 100%;
+  box-sizing: border-box;
+  padding: var(--space-4) var(--space-4) var(--space-6);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
+.close {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  margin-right: calc(var(--space-3) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+/* 밑줄 탭: 고른 비율은 굵게 검은 밑줄 */
+.tabs {
+  display: flex;
+  gap: var(--space-5);
+  border-bottom: var(--hairline-width) solid var(--color-line);
+}
+.tab {
+  min-height: var(--size-tap);
+  margin-bottom: calc(var(--hairline-width) * -1);
+  padding: 0;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body);
+  color: var(--color-ink-3);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  font-weight: 700;
+  color: var(--color-ink);
+  border-bottom-color: var(--color-ink);
+}
+
+/* 미리보기: 카드(360 기준)를 0.6배로 */
+.panel {
+  display: flex;
+  justify-content: center;
+}
+.preview {
+  display: block;
+  width: 216px;
+  height: auto;
+  box-shadow: 0 0 0 var(--hairline-width) var(--color-line);
+}
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.options {
+  display: flex;
+  flex-direction: column;
+}
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-chip);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.switchRow i {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-bg);
+}
+.switchRow i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--size-switch-height) - 7px);
+  height: calc(var(--size-switch-height) - 7px);
+  background: var(--color-ink);
+  transition: transform var(--motion-duration-fast);
+}
+.switchRow[aria-checked="true"] i {
+  background: var(--color-ink);
+}
+.switchRow[aria-checked="true"] i::after {
+  background: var(--color-bg);
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+}
+.hint {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+/* 아래 버튼 둘: 이미지 저장(테두리)과 공유하기(검정) */
+.actions,
+.actionsSingle {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin-top: auto;
+}
+/* 파일 공유가 안 되는 기기는 이미지 저장 하나만 */
+.actionsSingle {
+  grid-template-columns: 1fr;
+}
+.secondary,
+.primary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  box-sizing: border-box;
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.secondary {
+  border: var(--hairline-width) solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.primary {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-bg);
+}

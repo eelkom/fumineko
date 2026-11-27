@@ -331,5 +331,15 @@
     "soba": "{name}'s paw prints",
     "yuzu": "{name}'s ear tips peeking up behind the ground",
     "pote": "{name}'s postmark, {date}"
+  },
+  "monthShare": {
+    "open": "Share as a card",
+    "title": "Share your {month} card",
+    "withLine": "Add my lines",
+    "hint": "{n, plural, =0 {No kept notes yet, so only the calendar goes in.} one {# kept note goes in. Your lines go in only if you turn them on.} other {# kept notes go in. Your lines go in only if you turn them on.}}",
+    "preview": "Preview of the {month} card",
+    "close": "Close",
+    "failed": "Couldn't make the card. Please open it again.",
+    "shareFailed": "Couldn't share. Try saving the image instead."
   }
 }

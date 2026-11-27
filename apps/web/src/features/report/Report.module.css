@@ -21,6 +21,30 @@
   font-weight: 700;
 }
 
+/* 월간 제목 줄: 제목 오른쪽에 공유 아이콘과 밑줄 텍스트 버튼 "카드로 공유" */
+.titleRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+.shareOpen {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
 /* 작은 무대: 오늘 무대(375×172)를 단 폭으로 줄여 아래 120px만 보인다. 캐릭터는 0.78배로 오른쪽에 붙는다 */
 .mini {
   --pet-scale: 0.777;

@@ -164,3 +164,20 @@ describe("AC-6 지난달", () => {
     expect(within(await month()).queryByRole("button", { name: "지난달 보기" })).toBeNull();
   });
 });
+
+describe("월간 카드 공유", () => {
+  it("AC-1 기록이 있는 달은 제목 줄의 카드로 공유가 시트를 열고, 닫으면 닫힌다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const user = userEvent.setup();
+    await user.click(within(await month()).getByRole("button", { name: "카드로 공유" }));
+    const sheet = await screen.findByRole("dialog", { name: "11월 카드 공유" });
+    expect(within(sheet).getByRole("tab", { name: "스토리 9:16" }).getAttribute("aria-selected")).toBe("true");
+    await user.click(within(sheet).getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-1 기록이 없는 달에는 카드로 공유가 없다", async () => {
+    renderReport(createMemoryRepository({ entries: [], segments: [createSegment(at(3), { source: "gift" })] }));
+    expect(within(await month()).queryByRole("button", { name: "카드로 공유" })).toBeNull();
+  });
+});
