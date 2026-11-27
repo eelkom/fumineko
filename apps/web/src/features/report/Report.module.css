@@ -27,6 +27,8 @@
   margin-top: var(--space-3);
   display: flex;
   align-items: flex-end;
+  /* 몸이 무대보다 길면 넘치는 쪽이 꼬리(왼쪽)가 되게 오른쪽에 붙인다 */
+  justify-content: flex-end;
   height: calc(var(--space-12) * 2.5);
   padding: 0 5px 3px 0;
   overflow: hidden;
@@ -38,7 +40,6 @@
 }
 .mini > * {
   flex: none;
-  margin-left: auto;
   width: auto;
   height: calc(130px * var(--pet-scale));
 }
@@ -169,11 +170,14 @@
   display: flex;
 }
 .arrow {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   min-width: var(--size-tap);
   min-height: var(--size-tap);
+  padding: 0;
   border: 0;
   background: none;
-  font-size: var(--font-size-question);
   color: var(--color-ink);
   cursor: pointer;
 }

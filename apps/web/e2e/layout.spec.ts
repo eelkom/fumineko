@@ -22,9 +22,11 @@ async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const radio = page.locator(`input[value="${character}"]`);
   await radio.check({ force: true });
-  await expect(radio).toBeChecked();
-  await page.reload();
-  await expect(page.locator(`input[value="${character}"]`)).toBeChecked();
+  // 누르는 즉시 체크가 보이므로, 다시 열어도 그대로일 때까지 기다려 저장 완료를 확인한다
+  await expect(async () => {
+    await page.reload();
+    await expect(page.locator(`input[value="${character}"]`)).toBeChecked({ timeout: 1000 });
+  }).toPass();
 }
 
 /** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
@@ -96,4 +98,38 @@ test("AC-1 주간 작은 무대에서 캐릭터가 위아래로 잘리지 않는
     expect(fit.top, `${width}px 위`).toBeGreaterThanOrEqual(8);
     expect(fit.bottom, `${width}px 아래`).toBeGreaterThanOrEqual(0);
   }
+});
+
+test("AC-1 주간 작은 무대는 몸이 길어도 머리가 무대 오른쪽 안에 있다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  // 이번 주에 받은 마디를 열두 개 더 넣는다(선물 마디를 복제해 같은 날 받은 것으로)
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const all = await new Promise<Record<string, unknown>[]>((res) => {
+      const r = db.transaction("segments").objectStore("segments").getAll();
+      r.onsuccess = () => res(r.result as Record<string, unknown>[]);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction("segments", "readwrite");
+      for (let i = 0; i < 12; i++) tx.objectStore("segments").put({ ...all[0], id: `80000000-0000-4000-8000-${String(i).padStart(12, "0")}` });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  });
+  await page.setViewportSize({ width: 320, height: 900 });
+  await page.goto("/ko/app/report?view=week");
+  const stage = page.locator("[class*='mini']");
+  await expect(stage).toBeVisible();
+  const right = await stage.evaluate((el) => {
+    const box = el.getBoundingClientRect();
+    const heads = [...el.querySelectorAll('[data-mark="head"]')].map((m) => m.closest("g")!.getBoundingClientRect());
+    return box.right - Math.max(...heads.map((r) => r.right));
+  });
+  expect(right).toBeGreaterThanOrEqual(0);
 });

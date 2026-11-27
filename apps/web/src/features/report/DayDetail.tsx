@@ -3,10 +3,9 @@
 import type { DayCell, LocalDate } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useCharacterName } from "@/features/pet/useCharacterName";
 import { todayOnDatePath } from "@/shared/appPaths";
 import styles from "./Report.module.css";
-import { endsWithConsonant } from "@/shared/koParticle";
+import { useSignLine } from "./useSignLine";
 
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 
@@ -39,7 +38,7 @@ function DayBody({ cell, notesOn }: { cell: DayCell | null; notesOn: boolean }) 
 function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
-  const name = useCharacterName();
+  const signLine = useSignLine();
   const showNote = notesOn && cell.noteId !== undefined;
   return (
     <>
@@ -57,7 +56,7 @@ function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }
         <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
           {t("report.openDay")}
         </Link>
-        {showNote && <p className={styles.daySign}>{t("report.sign", { name, final: endsWithConsonant(name) ? "consonant" : "other" })}</p>}
+        {showNote && <p className={styles.daySign}>{signLine}</p>}
       </div>
     </>
   );

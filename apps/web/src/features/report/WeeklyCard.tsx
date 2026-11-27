@@ -6,13 +6,13 @@ import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { useCharacter } from "@/features/pet/useCharacter";
-import { useCharacterName } from "@/features/pet/useCharacterName";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
-import { endsWithConsonant } from "@/shared/koParticle";
+import { Chevron } from "./Chevron";
+import { useSignLine } from "./useSignLine";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
@@ -59,12 +59,12 @@ export function WeeklyCard() {
         <span className={styles.arrows}>
           {canGoPrev && (
             <button type="button" className={styles.arrow} aria-label={t("prevWeek")} onClick={() => setOffset(offset - 1)}>
-              <span aria-hidden="true">‹</span>
+              <Chevron to="prev" />
             </button>
           )}
           {/* 이번 주에서는 다음 주로 가지 않는다. 자리를 지키도록 흐리게 남긴다 */}
           <button type="button" className={styles.arrow} aria-label={t("nextWeek")} disabled={!canGoNext} onClick={() => setOffset(offset + 1)}>
-            <span aria-hidden="true">›</span>
+            <Chevron to="next" />
           </button>
         </span>
       </div>
@@ -92,13 +92,13 @@ export function WeeklyCard() {
 /** 가장 최근 쪽지. 한 주 내내 쉬었으면 후미의 말로 채우고, 쪽지가 없는 날(위기 신호)뿐이면 그리지 않는다 */
 function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; restedAll: boolean }) {
   const t = useTranslations();
-  const name = useCharacterName();
+  const signLine = useSignLine();
   if (!note && !restedAll) return null;
   return (
     <figure className={styles.latest}>
       <figcaption className={styles.dayEyebrow}>{note ? t("report.latestEyebrow", { date: shortDate(note.date) }) : t("report.latestEyebrowEmpty")}</figcaption>
       <blockquote className={styles.dayText}>{note ? t(`note.items.${note.noteId}`) : t("report.weekRestedNote")}</blockquote>
-      <p className={styles.daySign}>{t("report.sign", { name, final: endsWithConsonant(name) ? "consonant" : "other" })}</p>
+      <p className={styles.daySign}>{signLine}</p>
     </figure>
   );
 }

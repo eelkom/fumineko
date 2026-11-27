@@ -132,8 +132,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         const updated = next(current);
         const mine = updated.mood === current.mood ? [] : (await repo.segments.getAll()).filter((s) => s.refId === id && isActive(s));
         const repatterned = mine.flatMap((s) => {
-          const next = repatternSegment(s, updated.mood, deps.now());
-          return next === s ? [] : [next];
+          const moved = repatternSegment(s, updated.mood, deps.now());
+          return moved === s ? [] : [moved];
         });
         await repo.write({ entries: [updated], ...(repatterned.length ? { segments: repatterned } : {}) });
         if (repatterned.length) set((s) => ({ segments: s.segments.map((seg) => repatterned.find((r) => r.id === seg.id) ?? seg) }));

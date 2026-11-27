@@ -10,6 +10,7 @@ import { DayDetail } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
+import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
 
 /**
@@ -55,12 +56,12 @@ export function MonthlyCard() {
         <span className={styles.arrows}>
           {canGoPrev && (
             <button type="button" className={styles.arrow} aria-label={t("prevMonth")} onClick={() => go(offset - 1)}>
-              <span aria-hidden="true">‹</span>
+              <Chevron to="prev" />
             </button>
           )}
           {canGoNext && (
             <button type="button" className={styles.arrow} aria-label={t("nextMonth")} onClick={() => go(offset + 1)}>
-              <span aria-hidden="true">›</span>
+              <Chevron to="next" />
             </button>
           )}
         </span>

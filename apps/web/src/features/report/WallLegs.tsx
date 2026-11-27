@@ -1,7 +1,7 @@
 import type { CharacterId } from "@fumineko/domain";
 import type { ReactNode } from "react";
 import { BellShape, CHARACTER_ART } from "@/features/pet/art/index";
-import styles from "./WallCalendar.module.css";
+import styles from "./WallLegs.module.css";
 
 /** 후미 꼬리는 확정 시안 그대로다 */
 const FUMI_TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
