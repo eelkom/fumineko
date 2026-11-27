@@ -1,6 +1,6 @@
 // @vitest-environment node
 import { ESLint } from "eslint";
-import { describe, expect, it } from "vitest";
+import { beforeAll, describe, expect, it } from "vitest";
 
 // 웹의 실제 eslint.config.mjs로 검사한다(vitest는 apps/web에서 돈다)
 const eslint = new ESLint();
@@ -9,6 +9,11 @@ const messages = async (code: string, filePath: string) => {
   return (result?.messages ?? []).filter((m) => m.ruleId === "@typescript-eslint/no-restricted-imports").map((m) => m.message);
 };
 const ROOT = 'import { messages } from "@fumineko/i18n";\nexport const m = messages;\n';
+
+// ESLint 설정과 플러그인을 처음 불러오는 데 몇 초 걸린다. 그 시간은 준비 단계가 맡고, 각 검사는 기본 제한 시간 안에 끝난다
+beforeAll(async () => {
+  await messages(ROOT, "src/shared/probe.ts");
+}, 60_000);
 
 describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입점을 가져오지 않는다", () => {
   it("AC-1 화면 코드의 진입점 import는 막는다", async () => {

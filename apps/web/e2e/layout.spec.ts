@@ -22,11 +22,13 @@ async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const radio = page.locator(`input[value="${character}"]`);
   await radio.check({ force: true });
-  // 누르는 즉시 체크가 보이므로, 다시 열어도 그대로일 때까지 기다려 저장 완료를 확인한다
+  // 누르는 즉시 체크가 보이므로, 다시 열어도 그대로일 때까지 기다려 저장 완료를 확인한다.
+  // 바쁜 환경(모바일 에뮬레이션)에서는 다시 연 화면이 저장소를 읽는 데 1초를 넘기기도 한다.
+  // 그래서 한 번에 5초까지 기다리고, 전체는 20초까지 다시 해 본다
   await expect(async () => {
     await page.reload();
-    await expect(page.locator(`input[value="${character}"]`)).toBeChecked({ timeout: 1000 });
-  }).toPass();
+    await expect(page.locator(`input[value="${character}"]`)).toBeChecked({ timeout: 5000 });
+  }).toPass({ timeout: 20_000 });
 }
 
 /** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
@@ -57,6 +59,8 @@ async function wallCenters(page: Page) {
 
 for (const character of CHARACTERS) {
   test(`AC-1 ${character}: 월간 담장의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
+    // 캐릭터 저장 확인(최대 20초)과 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
+    test.slow();
     await page.clock.setFixedTime(WEEK[0]!.at);
     await page.goto("/ko/app");
     await ready(page);
