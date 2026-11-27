@@ -399,7 +399,7 @@
       "signOut": "로그아웃"
     },
     "failedAction": "잘 되지 않았어요. 잠시 뒤 다시 해 주세요.",
-    "note": {
+    "storage": {
       "login": "로그인해서 지키기"
     }
   }

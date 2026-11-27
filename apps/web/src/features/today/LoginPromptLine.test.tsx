@@ -89,7 +89,7 @@ describe("로그인 권유 한 줄", () => {
 });
 
 describe("오늘 화면 맨 아래 저장 안내", () => {
-  it("AC-1 로그인하지 않은 동안 기록하지 않은 날에도 로그인 링크가 늘 있고, 누르면 Google로 보낸다", async () => {
+  it("로그인하지 않은 동안 기록하지 않은 날에도 로그인 링크가 늘 있고, 누르면 Google로 보낸다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;

@@ -25,8 +25,8 @@ export function StorageNote() {
 }
 
 function LoginLink() {
-  const t = useTranslations("account.note");
-  const { start, inAppSheet, closeInAppSheet } = useStartLogin("note");
+  const t = useTranslations("account.storage");
+  const { start, inAppSheet, closeInAppSheet } = useStartLogin("storage");
   const name = useCharacterName();
   return (
     <>

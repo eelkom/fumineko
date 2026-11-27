@@ -9,7 +9,7 @@ import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
 /** 로그인을 누른 곳: 쪽지 아래 권유, 오늘 화면 맨 아래 저장 안내, 마이페이지 */
-export type LoginScreen = "prompt" | "note" | "me";
+export type LoginScreen = "prompt" | "storage" | "me";
 
 export type SyncStatus = "unavailable" | "guest" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 

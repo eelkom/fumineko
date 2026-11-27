@@ -399,7 +399,7 @@
       "signOut": "Sign out"
     },
     "failedAction": "Something went wrong. Please try again in a moment.",
-    "note": {
+    "storage": {
       "login": "Sign in to keep them"
     }
   }
