@@ -85,3 +85,26 @@ test("AC-8 돌아보기는 기록 전후와 주간에서 axe 위반이 없고, �
   await expect(page).toHaveURL(/\/ko\/app\/report$/);
   await expect(monthly(page)).toBeVisible();
 });
+
+test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "좋아");
+  await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+  await page.getByRole("button", { name: "간직하기" }).click();
+  await expect(page.getByRole("button", { name: "간직했어요" })).toBeVisible();
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  await monthly(page).getByRole("button", { name: "카드로 공유" }).click();
+  const sheet = page.getByRole("dialog", { name: /월 카드 공유$/ });
+  await expect(sheet.getByText("간직한 쪽지 1장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeVisible();
+  const preview = sheet.getByRole("img", { name: /카드 미리보기$/ });
+  await expect(preview).toHaveAttribute("data-ratio", "story");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await sheet.getByRole("tab", { name: "피드 4:5" }).click();
+  await expect(preview).toHaveAttribute("data-ratio", "feed");
+  await expect(preview).toHaveAttribute("data-fits", "true");
+  const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
+  expect(size).toEqual([1080, 1350]);
+  await expect(sheet.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^fumineko-\d{4}-\d{2}\.png$/);
+});
