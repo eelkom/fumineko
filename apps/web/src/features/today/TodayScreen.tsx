@@ -1,6 +1,6 @@
 "use client";
 
-import { hardMoodRunStart, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
+import { hardMoodRunStart, isFirstRecordDay, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -10,6 +10,7 @@ import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { HardDaysNudge } from "./HardDaysNudge";
 import { HelpCard } from "./HelpCard";
+import { KeepSafeLine } from "./KeepSafeLine";
 import { MilestoneLine } from "./MilestoneLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
@@ -55,6 +56,8 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
+  // 처음 기록한 날에만 쪽지 아래에 기록 지키기 안내 한 줄이 온다(약속 쪽지가 아닌 날도)
+  const firstDay = useMemo(() => isFirstRecordDay(entries, today), [entries, today]);
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,
   // 위기 신호가 보인 날은 열지 않는다
   const canCelebrate = !showHelp && (noteId === null || noteOpened || mine?.segment.source !== "daily_entry");
@@ -64,6 +67,7 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       <PetStage ref={stage} growth={growth} focus={focus} />
       {showHelp && <HelpCard />}
       {noteId && <NoteCard noteId={noteId} today={today} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && noteOpened && firstDay && <KeepSafeLine />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}
       <EntryPanel onMood={() => setPickedOn(today)} />
