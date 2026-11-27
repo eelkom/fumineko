@@ -42,9 +42,9 @@ stateDiagram-v2
 
 - **계약(`packages/contracts`, zod, Supabase 타입 없음)**: `SyncRecord = { kind: "entry" | "segment" | "timer" | "profile", id, body, updatedAt, deletedAt?, enc: "none" }`, `PushRequest`, `PullResponse { records, cursor }`. `body`는 domain 스키마로 검사한다. `enc`는 본문 암호화 방식 칸이고 지금은 `"none"`(AC-11).
 - **서버(`infra/supabase/migrations/`, 표준 Postgres)**
-  - 표 `sync_records(user_id uuid default auth.uid(), kind, id, body jsonb, updated_at, deleted_at, enc, seq bigint)`. 기본 키 `(user_id, kind, id)`. `seq`는 시퀀스로 삽입과 수정 때 매기는 단조 증가 커서(AC-9).
-  - RLS: `user_id = auth.uid()`인 행만 읽고 쓴다.
-  - 함수 `push_records(jsonb)`(security invoker): 받은 레코드마다 `updated_at`이 늦은 쪽, 같으면 지운 쪽만 남긴다(AC-5). 
+  - 표 `sync_records(user_id uuid default auth.uid(), kind, id, body jsonb, updated_at, deleted_at, enc, seq bigint)`. 기본 키 `(user_id, kind, id)`. `seq`는 시퀀스로 삽입과 수정 때 매기는 커서(AC-9). 같은 사용자의 올리기는 잠금으로 줄을 세워 커서 순서와 커밋 순서가 같다.
+  - RLS: `user_id = auth.uid()`인 행만 읽는다. 쓰기 권한은 주지 않고 `push_records`로만 쓴다.
+  - 함수 `push_records(jsonb)`(security definer, `auth.uid()`의 행만): 받은 레코드마다 `updated_at`이 늦은 쪽, 같으면 지운 쪽, 그것도 같으면 이미 있는 쪽을 둔다(AC-5). 반영한 수를 돌려주고, 이 값은 커서가 아니다.
   - 함수 `delete_my_account()`(security definer): `auth.uid()`의 행과 `auth.users` 행만 지운다(AC-7).
 - **기기**: IndexedDB에 `sync` store(커서, 마지막으로 올린 시각, 동의한 계정 id). DB 버전 9. 프로필에 `loginPromptDismissedAt`, `loginPromptCount`(권유 간격). 예시 데이터는 올리지 않는다.
 - **동기화 흐름**: 올리기는 마지막으로 올린 시각 이후에 바뀐 레코드, 받기는 커서 이후 레코드. 받은 것은 이미 있는 `mergeRecords` 규칙으로 기기에 합친다. 기록이 바뀔 때, 온라인이 될 때, 탭이 다시 보일 때 돈다. 실패하면 기기에 남고 다음에 다시 보낸다(AC-6).
@@ -58,7 +58,7 @@ stateDiagram-v2
 - 다른 계정으로 로그인: 기기에 다른 계정의 기록이 있으면 섞지 않고, 로그아웃 때 기기 기록을 남길지 고른다.
 - 두 기기에서 같은 레코드를 고침: `updatedAt`이 늦은 쪽, 같으면 지운 쪽(서버와 기기가 같은 규칙).
 - 오프라인, 탭 닫힘: 기기에 먼저 저장하므로 잃지 않는다. 다음에 열 때 올린다.
-- 고정 시계 동률: `mergeRecords`의 직렬화 비교로 가른다.
+- 고정 시계 동률: 시각도 지운 상태도 같으면 서버에 이미 있는 쪽을 두고, 기기는 받기 때 서버 값을 따른다. 서버는 `mergeRecords`의 직렬화 비교를 하지 않는다.
 - 무료 플랜이 멈춤: 동기화 실패로 다루고 기기 기록은 그대로다.
 
 ## 정한 것
@@ -68,7 +68,7 @@ stateDiagram-v2
 
 ## 작업 (PR 넷)
 
-- [ ] PR 1 계약과 서버: `packages/contracts` 동기화 스키마, `infra/supabase` 마이그레이션(표, RLS, 두 함수), domain 상수(권유 간격·횟수). 마이그레이션은 사용자가 Supabase에 적용(또는 CLI 연결 뒤 적용)
-- [ ] PR 2 어댑터: `apps/web/src/platform/supabase/`의 `AuthService`(PKCE Google, 세션, 로그아웃, 삭제)와 `SyncRepository`(올리기, 받기), 기기 `sync` store(DB 9), 스토어의 동기화 흐름. 가짜 저장소로 AC-4~AC-6 테스트
-- [ ] PR 3 화면: 마이페이지 기록 지키기, 동의 시트, 권유 한 줄, 인앱 브라우저 안내, 삭제 확인, 문구 ko·en·ja, 분석 이벤트
+- [ ] PR 1 계약과 서버: `packages/contracts` 동기화 스키마, `infra/supabase` 마이그레이션(표, RLS, 두 함수). 마이그레이션은 사용자가 Supabase에 적용(또는 CLI 연결 뒤 적용)
+- [ ] PR 2 어댑터: `apps/web/src/platform/supabase/`의 `AuthService`(PKCE Google, 세션, 로그아웃, 삭제)와 `SyncRepository`(올리기, 받기), 기기 `sync` store(DB 9), 스토어의 동기화 흐름. 받은 행의 머리 칸은 본문에서 다시 만든다(서버 시각 표기가 계약과 다르다). 올리기 전에 계약 스키마로 걸러 잘못된 레코드 하나가 묶음을 막지 않게 한다. 가짜 저장소로 AC-4~AC-6 테스트
+- [ ] PR 3 화면: domain 상수(권유 간격·횟수), 마이페이지 기록 지키기, 동의 시트, 권유 한 줄, 인앱 브라우저 안내, 삭제 확인, 문구 ko·en·ja, 분석 이벤트
 - [ ] PR 4 확인: 공개 주소에서 실제 Google 로그인과 두 브라우저 동기화를 손으로 확인하고, Google 동의 화면을 프로덕션으로 게시(사용자)
