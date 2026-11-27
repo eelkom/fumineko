@@ -398,6 +398,9 @@
       "replace": "Remove them and get this account's records",
       "signOut": "Sign out"
     },
-    "failedAction": "Something went wrong. Please try again in a moment."
+    "failedAction": "Something went wrong. Please try again in a moment.",
+    "note": {
+      "login": "Sign in to keep them"
+    }
   }
 }

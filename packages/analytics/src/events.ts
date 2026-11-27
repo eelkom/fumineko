@@ -29,7 +29,7 @@ export const EVENTS = {
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
   /** 로그인을 눌렀다. 앱 안 브라우저면 Google로 보내지 않고 바깥 브라우저 안내를 연다 */
-  login_started: { from: oneOf(["prompt", "me"]), in_app: bool },
+  login_started: { from: oneOf(["prompt", "note", "me"]), in_app: bool },
   /** Google 로그인에서 돌아와 로그인을 마쳤다 */
   login_completed: {},
   /** 기록을 계정에 올리는 데 동의했다 */

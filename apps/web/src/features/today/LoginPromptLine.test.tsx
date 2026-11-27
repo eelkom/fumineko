@@ -87,3 +87,35 @@ describe("로그인 권유 한 줄", () => {
     expect(calls?.signInWithGoogle).toEqual([]);
   });
 });
+
+describe("오늘 화면 맨 아래 저장 안내", () => {
+  it("AC-1 로그인하지 않은 동안 기록하지 않은 날에도 로그인 링크가 늘 있고, 누르면 Google로 보낸다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
+    renderToday(repo, evening, undefined, (s) => {
+      const made = fakeSync(s, repo);
+      calls = made.calls;
+      return made.sync;
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "로그인해서 지키기" }));
+    await vi.waitFor(() => expect(calls?.signInWithGoogle).toHaveLength(1));
+  });
+
+  it("로그인을 쓸 수 없으면 링크 없이 안내만, 로그인했으면 안내도 없다", async () => {
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    expect(await screen.findByText(/이 브라우저에만 저장돼요/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();
+    cleanup();
+    const repo2 = createMemoryRepository();
+    renderToday(repo2, evening, undefined, (s) => {
+      const { sync } = fakeSync(s, repo2);
+      sync.setState({ status: "synced", signedIn: true });
+      return sync;
+    });
+    await screen.findByRole("radio", { name: "좋아" });
+    expect(screen.queryByText(/이 브라우저에만 저장돼요/)).toBeNull();
+  });
+});

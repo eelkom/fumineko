@@ -3,7 +3,6 @@
 import { visitingFriend, hardMoodRunStart, keepSafeNotice, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
 import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
 import { useIsRestingToday } from "@/shared/useRestToday";
-import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -15,6 +14,7 @@ import { HardDaysNudge } from "./HardDaysNudge";
 import { HelpCard } from "./HelpCard";
 import { KeepSafeLine } from "./KeepSafeLine";
 import { LoginPromptLine } from "./LoginPromptLine";
+import { StorageNote } from "./StorageNote";
 import { MilestoneLine } from "./MilestoneLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
@@ -29,7 +29,6 @@ import styles from "./Today.module.css";
  * initialFocusDate를 받으면(마이페이지 기록 목록에서 온 경우) 처음부터 그날 마디를 고른다.
  */
 export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate | undefined } = {}) {
-  const t = useTranslations("app");
   const segments = useAppStore((s) => s.segments);
   const growth = useGrowthEvent(segments);
   // 그날로 가라는 요청. 같은 날을 다시 눌러도 다시 가도록 번호를 붙인다
@@ -98,7 +97,7 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       <EntryPanel onMood={() => setPickedOn(today)} />
       {showLetter && letter && <YearLetterCard date={letter.date} entry={letter.entry} onDismiss={() => setLetterDoneOn(today)} />}
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
-      {!signedIn && <p className={styles.storageNote}>{t("browserOnly")}</p>}
+      <StorageNote />
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
   );

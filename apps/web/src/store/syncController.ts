@@ -8,6 +8,9 @@ import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
+/** 로그인을 누른 곳: 쪽지 아래 권유, 오늘 화면 맨 아래 저장 안내, 마이페이지 */
+export type LoginScreen = "prompt" | "note" | "me";
+
 export type SyncStatus = "unavailable" | "guest" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 
 export interface SyncViewState {
@@ -19,7 +22,7 @@ export interface SyncViewState {
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
   /** 로그인을 시작한다. 앱 안 브라우저면 Google로 보내지 않는다(Google이 막는다). 아니면 Google로 보내고 끝나면 returnTo로 돌아온다 */
-  signIn(returnTo: string, from: { screen: "prompt" | "me"; inApp: boolean }): Promise<void>;
+  signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
   consent(): Promise<void>;
   /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(기기 기록의 주인이 다른 계정일 때) */
