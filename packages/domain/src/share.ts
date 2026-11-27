@@ -1,4 +1,4 @@
-import { NOTE_POOLS, type NoteId } from "./constants";
+import { FIRST_NOTE, NOTE_POOLS, type NoteId } from "./constants";
 
 /**
  * 쪽지 공유 카드. 사용자 카드는 기기에서 그리고, 공유 링크는 쪽지 id만 담는 정적 페이지다.
@@ -19,7 +19,7 @@ export const SHARE_PREVIEW_SIZE = { width: 1200, height: 630 } as const;
 export const NOTE_CARD_TEXT = { widthRatio: 0.78, maxLines: 5, fontSizes: [84, 76, 68, 60, 52] } as const;
 
 /** 쪽지 풀의 모든 쪽지. 공유 링크 페이지와 미리보기 이미지를 이만큼 빌드 때 만든다 */
-export const ALL_NOTE_IDS: readonly NoteId[] = [...NOTE_POOLS.comfort, ...NOTE_POOLS.joy];
+export const ALL_NOTE_IDS: readonly NoteId[] = [FIRST_NOTE, ...NOTE_POOLS.comfort, ...NOTE_POOLS.joy];
 export const isNoteId = (value: string): value is NoteId => (ALL_NOTE_IDS as readonly string[]).includes(value);
 
 /**

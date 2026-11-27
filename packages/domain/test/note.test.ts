@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, MILESTONES, NOTE_POOLS, NOTE_RECENT_EXCLUDE, isBigMilestone, noteFor, noteHistory, notePool, softDelete, type Mood } from "../src";
+import { addDays, FIRST_NOTE, isFirstRecordDay, MILESTONES, NOTE_POOLS, NOTE_RECENT_EXCLUDE, isBigMilestone, noteFor, noteHistory, notePool, softDelete, type Mood } from "../src";
 import { entry } from "./fixtures";
 
 const comfort: readonly string[] = NOTE_POOLS.comfort;
@@ -35,7 +35,8 @@ describe("AC-1 하루에 쪽지는 한 장이다", () => {
 describe("AC-2 기분에 맞춘 쪽지", () => {
   it.each([1, 2, 3] as const)("AC-2 기분 %i인 날은 위로 풀에서만 고른다", (mood) => {
     expect(notePool(mood)).toEqual(NOTE_POOLS.comfort);
-    for (const id of noteHistory(days("2026-01-01", 120, () => mood)).values()) expect(comfort).toContain(id);
+    // 첫날은 첫 편지 약속이라 둘째 날부터 본다
+    for (const id of [...noteHistory(days("2026-01-01", 120, () => mood)).values()].slice(1)) expect(comfort).toContain(id);
   });
 
   it("AC-2 좋아와 최고야인 날은 함께 기뻐하는 쪽지도 나온다", () => {
@@ -65,5 +66,51 @@ describe("AC-3 최근에 받은 쪽지는 다시 나오지 않는다", () => {
 describe("AC-5 작은 목표와 큰 목표", () => {
   it("AC-5 버스와 고래만 큰 목표다", () => {
     expect(MILESTONES.filter(isBigMilestone).map((m) => m.id)).toEqual(["bus", "whale"]);
+  });
+});
+
+describe("첫날 첫 쪽지는 1년 뒤 배달 약속이다", () => {
+  it("AC-1 처음 기록한 날의 쪽지는 첫 편지이고 다음 날부터는 보통 쪽지다", () => {
+    const entries = days("2026-11-01", 3, () => 3);
+    const history = noteHistory(entries);
+    expect(history.get("2026-11-01")).toBe(FIRST_NOTE);
+    expect(comfort).toContain(history.get("2026-11-02"));
+    expect(comfort).toContain(history.get("2026-11-03"));
+  });
+
+  it("AC-1 같은 날 기록을 고쳐도 첫날 쪽지는 그대로이고, 예시와 지운 기록은 첫날로 치지 않는다", () => {
+    const first = entry("2026-11-02", 2);
+    const edited = { ...first, mood: 5 as Mood, note: "고침", updatedAt: "2026-11-02T12:00:00.000Z" };
+    const sample = entry("2026-10-30", 4, { isSample: true });
+    const gone = softDelete(entry("2026-10-31", 4), new Date("2026-10-31T10:00:00.000Z"));
+    expect(noteFor([sample, gone, edited], "2026-11-02")).toBe(FIRST_NOTE);
+  });
+
+  it("AC-1 첫날이 약속이 되어도 둘째 날부터의 쪽지는 약속이 없을 때와 같다(지난 쪽지가 줄줄이 바뀌지 않는다)", () => {
+    const rest = days("2026-11-02", 30, () => 2);
+    const promised = noteHistory([entry("2026-11-01", 3), ...rest]);
+    const plain = noteHistory([entry("2026-11-01", 1), ...rest]);
+    expect(promised.get("2026-11-01")).toBe(FIRST_NOTE);
+    expect(comfort).toContain(plain.get("2026-11-01"));
+    for (const e of rest) expect(promised.get(e.localDate), e.localDate).toBe(plain.get(e.localDate));
+  });
+
+  it("AC-1 첫날 원래 기록과 고친 기록이 함께 있어도 그날 쪽지는 첫 편지다", () => {
+    const first = entry("2026-11-01", 2);
+    const edited = { ...first, id: "b", mood: 5 as Mood, createdAt: "2026-11-01T13:00:00.000Z", updatedAt: "2026-11-01T13:00:00.000Z" };
+    expect(noteFor([first, edited], "2026-11-01")).toBe(FIRST_NOTE);
+  });
+
+  it("AC-2 첫 기록이 힘들어이고 1년 뒤 받기를 켜지 않았으면 약속하지 않고 위로 쪽지를 받는다", () => {
+    expect(comfort).toContain(noteFor([entry("2026-11-01", 1)], "2026-11-01"));
+    expect(noteFor([entry("2026-11-01", 1, { yearLetter: true })], "2026-11-01")).toBe(FIRST_NOTE);
+  });
+
+  it("AC-3 처음 기록한 날은 약속 쪽지가 아니어도 첫날이고, 예시와 지운 기록은 세지 않는다", () => {
+    const sample = entry("2026-10-30", 4, { isSample: true });
+    const hard = entry("2026-11-01", 1);
+    expect(isFirstRecordDay([sample, hard, entry("2026-11-02", 4)], "2026-11-01")).toBe(true);
+    expect(isFirstRecordDay([sample, hard, entry("2026-11-02", 4)], "2026-11-02")).toBe(false);
+    expect(isFirstRecordDay([], "2026-11-01")).toBe(false);
   });
 });

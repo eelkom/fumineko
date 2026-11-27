@@ -1,4 +1,4 @@
-import { NOTE_POOLS, NOTE_RECENT_EXCLUDE, type Milestone, type Mood, type NoteId } from "./constants";
+import { FIRST_NOTE, HARD_MOOD, NOTE_POOLS, NOTE_RECENT_EXCLUDE, type Milestone, type Mood, type NoteId } from "./constants";
 import type { LocalDate } from "./localDate";
 import { isActive } from "./records";
 import type { Entry } from "./schema";
@@ -24,9 +24,12 @@ export function latestEntryByDate(entries: readonly Entry[]): Map<LocalDate, Ent
   return byDate;
 }
 
+/** 이 기록이 1년 뒤 같은 날 봉투로 돌아오는가. 힘들어 날 기록은 1년 뒤 받기를 켰을 때만 온다 */
+export const comesBackInAYear = (entry: Entry): boolean => entry.mood !== HARD_MOOD || entry.yearLetter === true;
+
 /**
  * 날마다 받은 쪽지. 쪽지는 저장하지 않고 기록에서 파생한다. 기록한 날을 날짜 순으로 보며
- * 그날 기분의 풀에서 최근에 받은 쪽지를 빼고 날짜 해시로 하나 고른다. 같은 날 기록을 고쳐도 그날 쪽지는 한 장이다.
+ * 그날 기분의 풀에서 최근에 받은 쪽지를 빼고 날짜 해시로 하나 고른다. 처음 기록한 날은 첫 편지 약속이다. 같은 날 기록을 고쳐도 그날 쪽지는 한 장이다.
  * 예시 기록과 지운 기록은 세지 않는다.
  */
 export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
@@ -34,12 +37,16 @@ export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
   const days = [...byDate.keys()].sort();
   const picked = new Map<LocalDate, NoteId>();
   const recent: NoteId[] = [];
-  for (const date of days) {
-    const pool = notePool(byDate.get(date)!.mood);
+  for (const [i, date] of days.entries()) {
+    const entry = byDate.get(date)!;
+    const pool = notePool(entry.mood);
     const fresh = pool.filter((id) => !recent.includes(id));
     const list = fresh.length ? fresh : pool;
     const id = list[dateHash(date) % list.length]!;
-    picked.set(date, id);
+    // 처음 기록한 날은 1년 뒤 배달 약속이다. 그 기록이 1년 뒤 오지 않으면 지키지 못할 약속이라 보통 쪽지를 보인다.
+    // 약속인 날도 고른 쪽지를 최근 목록에 넣어, 둘째 날부터의 쪽지는 약속이 있든 없든 같다
+    const isPromiseDay = i === 0 && comesBackInAYear(entry);
+    picked.set(date, isPromiseDay ? FIRST_NOTE : id);
     recent.push(id);
     if (recent.length > NOTE_RECENT_EXCLUDE) recent.shift();
   }
@@ -48,5 +55,11 @@ export function noteHistory(entries: readonly Entry[]): Map<LocalDate, NoteId> {
 
 /** 그날 받은 쪽지. 그날 기록이 없으면 null */
 export const noteFor = (entries: readonly Entry[], date: LocalDate): NoteId | null => noteHistory(entries).get(date) ?? null;
+
+/** 그날이 처음 기록한 날인가(예시와 지운 기록 제외). 첫날 기록 지키기 안내가 이것을 본다 */
+export function isFirstRecordDay(entries: readonly Entry[], date: LocalDate): boolean {
+  const days = [...latestEntryByDate(entries).keys()];
+  return days.length > 0 && days.every((d) => d >= date) && days.includes(date);
+}
 
 export const isBigMilestone = (m: Milestone): boolean => m.size === "big";

@@ -1,4 +1,4 @@
-import { chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
+import { ALL_NOTE_IDS, chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -116,7 +116,7 @@ describe("오늘의 쪽지", () => {
 });
 
 describe("쪽지 문구", () => {
-  const ids = [...NOTE_POOLS.comfort, ...NOTE_POOLS.joy];
+  const ids = ALL_NOTE_IDS;
 
   it.each(LOCALES)("AC-1 %s에 쪽지 풀의 모든 쪽지 문구가 있고 남는 문구가 없다", (locale) => {
     expect(Object.keys(messages[locale].note.items).sort()).toEqual([...ids].sort());

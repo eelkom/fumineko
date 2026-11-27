@@ -48,7 +48,9 @@ export const NOTE_POOLS = {
   comfort: ["c01", "c02", "c03", "c04", "c05", "c06", "c07", "c08", "c09", "c10", "c11", "c12", "c13", "c14"],
   joy: ["j01", "j02", "j03", "j04", "j05", "j06", "j07", "j08"],
 } as const;
-export type NoteId = (typeof NOTE_POOLS)[keyof typeof NOTE_POOLS][number];
+/** 처음 기록한 날의 쪽지. 1년 뒤 오늘 다시 갖다주겠다는 약속이라 풀에서 뽑지 않는다 */
+export const FIRST_NOTE = "first";
+export type NoteId = (typeof NOTE_POOLS)[keyof typeof NOTE_POOLS][number] | typeof FIRST_NOTE;
 /** 최근에 받은 이만큼의 쪽지는 다시 나오지 않는다. 위로 풀보다 작아야 기분 1~3인 날에도 고를 쪽지가 남는다 */
 export const NOTE_RECENT_EXCLUDE = 7;
 

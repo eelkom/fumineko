@@ -80,3 +80,11 @@ test("AC-2 쪽지 링크는 미리보기 이미지를 가지고, 나도 오늘 �
   await expect(page).toHaveURL(/\/ko\/app$/);
   expect((await request.get("/ko/n/nope")).status()).toBe(404);
 });
+
+test("AC-6 첫 쪽지도 공유 링크와 미리보기 이미지가 있다", async ({ page, request }) => {
+  await page.goto("/ko/n/first");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.");
+  const og = await page.locator('meta[property="og:image"]').getAttribute("content");
+  const image = await request.get(new URL(og!).pathname + new URL(og!).search);
+  expect(image.status()).toBe(200);
+});
