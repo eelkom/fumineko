@@ -7,7 +7,8 @@ import type { CharacterArt } from "./types";
  * 유즈. 프로토타입 귀 큰 고양이 얼굴(크게 솟은 귀, 초록 아몬드 눈)에 넷 중 가장 길고 가는 다리,
  * 뒤로 뻗은 채찍 꼬리. 소품은 꼬리 끝 리본과 방울이다. 눈은 세로 동공을 넓혀 날카로움을 덜었다.
  */
-const C: Coat = { base: "#A47B63", far: "#8E6A55", leg: "#A47B63", dark: "#6E4E3D", light: "#C9A58F" };
+export const YUZU_COAT: Coat = { base: "#A47B63", far: "#8E6A55", leg: "#A47B63", dark: "#6E4E3D", light: "#C9A58F" };
+const C = YUZU_COAT;
 const G = 106;
 const AT = `translate(-1 2) ${BIG}`;
 const RIBBON = "#5BA7A0";

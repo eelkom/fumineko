@@ -1,8 +1,9 @@
 "use client";
 
-import { hardMoodRunStart, isFirstRecordDay, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
+import { visitingFriend, hardMoodRunStart, isFirstRecordDay, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useCharacter } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
@@ -68,6 +69,9 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const noteOpened = openedOn === today;
   // 처음 기록한 날에만 쪽지 아래에 기록 지키기 안내 한 줄이 온다(약속 쪽지가 아닌 날도)
   const firstDay = useMemo(() => isFirstRecordDay(entries, today), [entries, today]);
+  // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
+  const character = useCharacter();
+  const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);
   // 위기 신호가 보인 날은 도움 카드만 두고 편지는 보이지 않는다
   const showLetter = showLetterSlot && !showHelp;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,
@@ -76,9 +80,9 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} />
+      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} />
       {showHelp && <HelpCard />}
-      {noteId && <NoteCard noteId={noteId} today={today} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {noteId && noteOpened && firstDay && <KeepSafeLine />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}

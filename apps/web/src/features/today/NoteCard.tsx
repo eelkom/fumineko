@@ -8,6 +8,7 @@ import { useCharacterName } from "@/features/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
+import { PotePostmark } from "./FriendTrace";
 import { NamePrompt } from "./NamePrompt";
 import { entryOn } from "./selectors";
 import styles from "./NoteCard.module.css";
@@ -20,11 +21,13 @@ const SharePanel = dynamic(() => import("@/features/share/SharePanel"), { ssr: f
  * 펼친 쪽지 맨 아래 한 줄에서 간직하기와 공유하기를 고른다. 쪽지는 기록에서 파생하고 저장하지 않는다(오늘 화면이 고른다).
  * 펼친 상태는 오늘 화면이 들고 있어 새로 고치면 다시 접힌다. 이 탭에서 기록해 막 도착했으면 화면 안으로 데려온다.
  */
-export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: boolean; onOpen: () => void; arrivedSeq: number }) {
-  const { noteId, today, opened, onOpen, arrivedSeq } = props;
+export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: boolean; onOpen: () => void; arrivedSeq: number; postmark?: boolean }) {
+  const { noteId, today, opened, onOpen, arrivedSeq, postmark = false } = props;
   const t = useTranslations("note");
   const tShare = useTranslations("share");
   const tToday = useTranslations("today");
+  const tFriend = useTranslations("friendTrace");
+  const tChar = useTranslations("character");
   const format = useFormatter();
   const name = useCharacterName();
   const askName = useAppStore((s) => shouldAskName(s.profiles));
@@ -38,6 +41,8 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
   const entries = useAppStore((s) => s.entries);
   const keepNote = useAppStore((s) => s.keepNote);
   const entry = useMemo(() => entryOn(entries, today), [entries, today]);
+  // 포테 소인 안의 날짜(월.일)
+  const postmarkDay = `${today.slice(5, 7)}.${today.slice(8)}`;
   const date = format.dateTime(localDateToDate(today), { month: "long", day: "numeric" });
 
   useEffect(() => {
@@ -80,7 +85,15 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
           <p ref={text} tabIndex={-1} className={styles.text}>
             {t(`items.${noteId}`)}
           </p>
-          <p className={styles.sign}>{t("sign", { name })}</p>
+          <div className={styles.signRow}>
+            {postmark && (
+              <PotePostmark
+                day={postmarkDay}
+                label={tFriend("pote", { name: tChar("pote"), date })}
+              />
+            )}
+            <p className={styles.sign}>{t("sign", { name })}</p>
+          </div>
           {askName && <NamePrompt />}
           {entry && (
             <div className={styles.actions}>

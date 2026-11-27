@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { lengthCm, localDateToDate, type LocalDate, type Mood } from "@fumineko/domain";
+import { lengthCm, localDateToDate, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
 import { Pet } from "@/features/pet/Pet";
 import { PART, partSelector } from "@/features/pet/parts";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -15,6 +15,7 @@ import { useCharacter } from "@/features/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { Envelope } from "./Envelope";
+import { FriendTrace, isStageFriend } from "./FriendTrace";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
@@ -29,7 +30,7 @@ export interface DateFocus {
   seq: number;
 }
 
-export function PetStage({ growth, focus, letterMood = null, ref }: { growth: GrowthEvent | null; focus: DateFocus | null; letterMood?: Mood | null; ref?: Ref<HTMLElement> }) {
+export function PetStage({ growth, focus, letterMood = null, friend = null, ref }: { growth: GrowthEvent | null; focus: DateFocus | null; letterMood?: Mood | null; friend?: FriendId | null; ref?: Ref<HTMLElement> }) {
   const t = useTranslations();
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
@@ -91,6 +92,7 @@ export function PetStage({ growth, focus, letterMood = null, ref }: { growth: Gr
             linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
           />
         </div>
+        {isStageFriend(friend) && <FriendTrace friend={friend} />}
         {/* 1년 배달 날: 봉투가 꼬리 쪽(왼쪽 밖)에서 미끄러져 와 앞발 앞 바닥 띠 위에 멈춘다 */}
         {letterMood !== null && <Envelope className={styles.letter} color={linkColor(letterMood)} />}
         <p className={styles.lengthCaption}>
