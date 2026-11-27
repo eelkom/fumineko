@@ -4,11 +4,24 @@ import { useTranslations } from "next-intl";
 import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useStore } from "zustand";
 import type { AppState, AppStore } from "./appStore";
+import type { SyncController, SyncViewState } from "./syncController";
 import { useIndexedDbStore, type StorePhase } from "./useIndexedDbStore";
 import styles from "./AppStoreProvider.module.css";
 
 /** Context는 스토어를 넘기는 데만 쓴다(ADR 0006). 값은 각 컴포넌트가 셀렉터로 골라 읽는다 */
 const StoreContext = createContext<AppStore | null>(null);
+
+/** 계정 동기화 상태. 테스트와 Storybook처럼 저장소를 넣은 경우에는 없다 */
+const SyncContext = createContext<SyncController | null>(null);
+
+/** 동기화가 없을 때 대신 구독하는 빈 스토어. 훅을 조건 없이 부르기 위해 둔다 */
+const NO_SYNC = { getState: () => null, getInitialState: () => null, subscribe: () => () => {} } as const;
+
+/** 로그인과 동기화 상태를 고른다. 동기화가 없는 곳(넣은 저장소)에서는 null */
+export function useSync<T>(selector: (state: SyncViewState) => T): T | null {
+  const sync = useContext(SyncContext);
+  return useStore(sync ?? NO_SYNC, (s) => (s ? selector(s) : null));
+}
 
 export function useAppStore<T>(selector: (state: AppState) => T): T {
   const store = useContext(StoreContext);
@@ -36,11 +49,13 @@ function InjectedStore({ store, children }: { store: AppStore; children: ReactNo
 }
 
 function IndexedDbStore({ children }: { children: ReactNode }) {
-  const { store, phase } = useIndexedDbStore();
+  const { store, sync, phase } = useIndexedDbStore();
   return (
-    <StoreGate store={store} phase={phase}>
-      {children}
-    </StoreGate>
+    <SyncContext.Provider value={sync}>
+      <StoreGate store={store} phase={phase}>
+        {children}
+      </StoreGate>
+    </SyncContext.Provider>
   );
 }
 
