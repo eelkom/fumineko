@@ -1,4 +1,5 @@
 import { createEntry, createSegment, type DomainDeps } from "@fumineko/domain";
+import migration from "../../../infra/supabase/migrations/20261127120000_sync_records.sql?raw";
 import { describe, expect, it } from "vitest";
 import { ENCRYPTIONS, PUSH_BATCH_MAX, SYNC_KINDS, pullResponseSchema, pushRequestSchema, syncable, syncRecordSchema, toSyncRecord } from "../src";
 
@@ -44,5 +45,14 @@ describe("동기화 계약", () => {
     const entry = createEntry(deps, { mood: 3 });
     const fine = { ...entry, updatedAt: "2026-11-27T12:00:00.000001Z" };
     expect(syncRecordSchema.safeParse(toSyncRecord("entry", fine)).success).toBe(false);
+  });
+
+  it("서버 마이그레이션의 종류, 암호화 방식, 올리기 상한이 계약과 같다", () => {
+    const sql = migration;
+    // 표의 check와 push_records의 사전 검사, 두 곳 모두 대조한다
+    const lists = (re: RegExp) => [...sql.matchAll(re)].map((m) => [...(m[1] ?? "").matchAll(/'([^']+)'/g)].map((v) => v[1]));
+    expect(lists(/kind'? in \(([^)]*)\)/g)).toEqual([[...SYNC_KINDS], [...SYNC_KINDS]]);
+    expect(lists(/enc'?(?:, 'none'\))? in \(([^)]*)\)/g)).toEqual([[...ENCRYPTIONS], [...ENCRYPTIONS]]);
+    expect(sql).toContain(`jsonb_array_length(records) > ${PUSH_BATCH_MAX}`);
   });
 });
