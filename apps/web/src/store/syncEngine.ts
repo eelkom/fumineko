@@ -1,5 +1,5 @@
 import { PUSH_BATCH_MAX, syncable, syncRecordSchema, toSyncRecord, type SyncKind, type SyncRecord } from "@fumineko/contracts";
-import { pulledWinners, type RecordBatch, type RecordMeta } from "@fumineko/domain";
+import { GIFT_SEGMENT_IDS, PROFILE_ID, pulledWinners, type RecordBatch, type RecordMeta } from "@fumineko/domain";
 import { reportError } from "@/platform/reportError";
 import type { SyncState } from "@/platform/storage/syncState";
 import type { WebRepository } from "@/platform/storage/types";
@@ -17,6 +17,8 @@ const STORE_OF = { entry: "entries", segment: "segments", timer: "timers", profi
 const KINDS = Object.keys(STORE_OF) as SyncKind[];
 const keyOf = (kind: SyncKind, r: RecordMeta) => `${kind}:${r.id}`;
 const versionOf = (r: RecordMeta) => `${r.updatedAt}|${r.deletedAt ?? ""}`;
+/** 모든 기기가 같은 id로 만드는 레코드(프로필, 선물 마디). 처음 계정에 붙는 기기는 이것을 계정 것으로 받는다 */
+const SHARED_IDS: ReadonlySet<string> = new Set([PROFILE_ID, ...GIFT_SEGMENT_IDS]);
 
 async function readLocal(repo: WebRepository): Promise<Local> {
   const [entries, segments, timers, profiles] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll(), repo.profiles.getAll()]);
@@ -36,7 +38,8 @@ async function pullAll(remote: SyncRepository, from: string): Promise<{ records:
 
 /**
  * 받은 레코드 가운데 이기는 것만 기기에 쓰고 쓴 수를 돌려준다.
- * 처음 계정에 붙는 기기는 프로필을 계정 것으로 받는다. 기기에서 막 만든 기본 프로필이 계정의 후미를 덮지 않게 한다.
+ * 처음 계정에 붙는 기기는 모든 기기가 같은 id로 만드는 레코드(프로필, 선물 마디)를 계정 것으로 받는다.
+ * 기기에서 막 만든 기본 프로필과 선물 마디가 고친 시각이 늦다는 이유로 계정 것을 덮지 않게 한다.
  */
 function applyIncoming(repo: WebRepository, received: readonly SyncRecord[], joining: boolean): Promise<number> {
   return repo.exclusive(async () => {
@@ -46,7 +49,8 @@ function applyIncoming(repo: WebRepository, received: readonly SyncRecord[], joi
     for (const kind of KINDS) {
       const incoming = received.filter((r) => r.kind === kind).map((r) => r.body as RecordMeta);
       if (!incoming.length) continue;
-      const winners = pulledWinners(joining && kind === "profile" ? [] : local[kind], incoming);
+      const mine = joining ? local[kind].filter((r) => !SHARED_IDS.has(r.id)) : local[kind];
+      const winners = pulledWinners(mine, incoming);
       if (!winners.length) continue;
       batch[STORE_OF[kind]] = winners;
       count += winners.length;

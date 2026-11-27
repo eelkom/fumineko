@@ -86,6 +86,11 @@ describe("동기화 엔진", () => {
     expect((await b.segments.getAll()).length).toBe(createGiftSegments(deps).length);
     // 계정의 후미를 기기 기본 프로필로 덮지 않는다
     expect(server.rows("u1").find((r) => r.kind === "profile")?.body).toMatchObject({ character: "yuzu" });
+    // AC-2 계정의 선물 마디도 기기가 늦게 만든 것으로 덮지 않는다
+    const giftTimes = (rows: { createdAt: string }[]) => rows.map((r) => r.createdAt).sort();
+    const accountGifts = server.rows("u1").filter((r) => r.kind === "segment").map((r) => r.body as { createdAt: string });
+    expect(giftTimes(accountGifts)).toEqual(giftTimes(await a.segments.getAll()));
+    expect(giftTimes(await b.segments.getAll())).toEqual(giftTimes(await a.segments.getAll()));
   });
 
   it("AC-5 두 기기가 같은 기록을 고치면 늦게 고친 쪽이 양쪽에 남는다", async () => {
