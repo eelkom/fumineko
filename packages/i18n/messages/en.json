@@ -172,7 +172,9 @@
     "character": "Your companion",
     "characterHint": "Switching keeps your segments and entries as they are.",
     "notes": "Get today's note",
-    "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments."
+    "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
+    "yearLetters": "Get letters back a year later",
+    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free."
   },
   "character": {
     "fumi": "Fumi",

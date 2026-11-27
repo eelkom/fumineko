@@ -1,4 +1,4 @@
-import { createEntry, currentCharacter, notesEnabled, type DomainDeps } from "@fumineko/domain";
+import { createEntry, currentCharacter, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -117,6 +117,20 @@ describe("오늘의 쪽지 설정", () => {
     cleanup();
     renderMe(repo, TODAY);
     expect(await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" })).toHaveProperty("checked", false);
+  });
+});
+
+describe("1년 배달 설정", () => {
+  it("AC-4 설정에서 1년 배달을 끄고 켤 수 있고, 다시 열어도 그대로다", async () => {
+    const repo = createMemoryRepository();
+    const store = renderMe(repo, TODAY);
+    const toggle = await screen.findByRole("checkbox", { name: "1년 배달 받기" });
+    expect(toggle).toHaveProperty("checked", true);
+    await userEvent.setup().click(toggle);
+    await waitFor(() => expect(yearLettersEnabled(store.getState().profiles)).toBe(false));
+    cleanup();
+    renderMe(repo, TODAY);
+    expect(await screen.findByRole("checkbox", { name: "1년 배달 받기" })).toHaveProperty("checked", false);
   });
 });
 
