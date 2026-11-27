@@ -1,6 +1,12 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { isServerOnlyKey } from "./src/platform/supabase/publicKey";
+
+// 공개 키 자리에 서버 전용 키가 오면 공개 JS에 박히므로 빌드를 멈춘다. 값은 오류에 싣지 않는다
+if (isServerOnlyKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
+  throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a server-only key (sb_secret_ or service_role). Use the publishable key (sb_publishable_).");
+}
 
 /** 웹 앱 경로. 기록은 개인 화면이라 검색에서 뺀다(robots.txt가 아니라 응답 헤더로). */
 export const APP_PATH = "/:lang/app/:path*";

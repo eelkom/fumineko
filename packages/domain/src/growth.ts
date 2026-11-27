@@ -5,11 +5,16 @@ import type { Segment } from "./schema";
 /** 허리 길이는 저장하지 않고 남아 있는 마디 수에서 파생한다. */
 export const lengthCm = (segments: readonly Segment[]): number => segments.filter(isActive).length * SEGMENT_CM;
 
-/** 허리에 놓이는 순서. 여러 기기에서 만든 마디도 같은 순서가 되도록 만든 시각, 같으면 id로 정한다. */
+/**
+ * 허리에 놓이는 순서(앞이 엉덩이 쪽, 뒤가 머리 쪽). 선물 마디는 처음 받은 마디라 늘 맨 앞이다.
+ * 선물 마디는 기기마다 같은 id로 만들어지므로, 다른 기기가 늦게 만든 선물 마디를 받아도 순서가 바뀌지 않게 한다.
+ * 나머지는 여러 기기에서 만든 마디도 같은 순서가 되도록 만든 시각, 같으면 id로 정한다.
+ */
 export function orderSegments(segments: readonly Segment[]): Segment[] {
+  const rank = (s: Segment) => (s.source === "gift" ? 0 : 1);
   return segments
     .filter(isActive)
-    .sort((a, b) => (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? -1 : 1));
+    .sort((a, b) => rank(a) - rank(b) || (a.createdAt === b.createdAt ? (a.id < b.id ? -1 : 1) : a.createdAt < b.createdAt ? -1 : 1));
 }
 
 export interface MilestoneProgress {

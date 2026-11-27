@@ -1,6 +1,6 @@
 "use client";
 
-import { useFormatter, useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { Dialog, dialogStyles } from "@/shared/Dialog";
@@ -10,6 +10,13 @@ import { useStartLogin } from "@/shared/useStartLogin";
 import { UnsyncedError } from "@/store/syncController";
 import { useSignedIn, useSync } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
+
+/**
+ * 시각을 보는 기기의 시간대로 쓴다. next-intl의 formatter는 서버가 넘긴 시간대(배포 서버는 UTC)를 쓰므로,
+ * 날짜가 아닌 실제 시각은 기기의 Intl로 쓴다.
+ */
+const deviceTime = (locale: string, iso: string) =>
+  new Intl.DateTimeFormat(locale, { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }).format(new Date(iso));
 
 /** 이메일은 앞 두 글자와 도메인만 보인다 */
 export function maskEmail(email: string): string {
@@ -55,7 +62,7 @@ function Guest() {
 
 function SignedIn() {
   const t = useTranslations("account.me");
-  const format = useFormatter();
+  const locale = useLocale();
   const email = useSync((s) => s.email);
   const status = useSync((s) => s.status);
   const syncedAt = useSync((s) => s.syncedAt);
@@ -66,7 +73,7 @@ function SignedIn() {
       {email && <p>{t("signedInAs", { email: maskEmail(email) })}</p>}
       <p className={styles.muted} role="status">
         {status === "syncing" && t("syncing")}
-        {status === "synced" && syncedAt && t("synced", { time: format.dateTime(new Date(syncedAt), { month: "numeric", day: "numeric", hour: "numeric", minute: "2-digit" }) })}
+        {status === "synced" && syncedAt && t("synced", { time: deviceTime(locale, syncedAt) })}
         {status === "failed" && t("failed")}
       </p>
       {status === "failed" && (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  GIFT_SEGMENT_IDS,
   canAddDailyEntry,
   computeStreak,
   focusMaxTempSegments,
@@ -65,6 +66,15 @@ describe("허리 순서와 회상", () => {
     const b = segment("2026-11-23", { createdAt: "2026-11-23T10:00:00.000Z" });
     const c = segment("2026-11-23", { createdAt: "2026-11-23T10:00:00.000Z", id: "00000000-0000-4000-8000-000000000000" });
     expect(orderSegments([a, b, c]).map((s) => s.id)).toEqual([c.id, b.id, a.id]);
+  });
+
+  it("AC-1 선물 마디는 기록 마디보다 늦게 만들어졌어도 맨 앞에 놓이고, 나머지는 만든 순서다", () => {
+    // 다른 기기가 계정에 붙으며 선물 마디를 늦은 시각으로 다시 올린 경우
+    const stamp = segment("2026-11-27", { source: "daily_entry", createdAt: "2026-11-27T03:00:00.000Z" });
+    const giftA = segment("2026-11-27", { source: "gift", id: GIFT_SEGMENT_IDS[0], createdAt: "2026-11-27T11:50:00.000Z" });
+    const giftB = segment("2026-11-27", { source: "gift", id: GIFT_SEGMENT_IDS[1], createdAt: "2026-11-27T11:50:00.000Z" });
+    const later = segment("2026-11-28", { source: "focus_timer", createdAt: "2026-11-28T03:00:00.000Z" });
+    expect(orderSegments([later, giftB, stamp, giftA]).map((s) => s.id)).toEqual([giftA.id, giftB.id, stamp.id, later.id]);
   });
 
   it("회상: 3월 31일의 한 달 전은 2월 말일이다", () => {

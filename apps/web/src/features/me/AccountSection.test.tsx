@@ -1,5 +1,7 @@
 import { createEntry } from "@fumineko/domain";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { messages } from "@fumineko/i18n";
+import { NextIntlClientProvider } from "next-intl";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -111,6 +113,25 @@ describe("로그인 뒤 고르기", () => {
     fireEvent(dialog, cancel);
     expect(cancel.defaultPrevented).toBe(true);
     expect(calls.signOut).toBe(0);
+  });
+});
+
+describe("맞춘 시각", () => {
+  it("AC-3 서버가 넘긴 시간대(UTC)가 아니라 보는 기기의 시간대로 보인다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clockAt(now));
+    const { sync } = fakeSync(store, repo, { id: "u1", email: "fumi@example.com" });
+    sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com", syncedAt: "2026-11-27T11:48:00.000Z" });
+    render(
+      <NextIntlClientProvider locale="ko" messages={messages.ko} timeZone="UTC">
+        <AppStoreProvider store={store} sync={sync}>
+          <MyPage />
+        </AppStoreProvider>
+      </NextIntlClientProvider>,
+    );
+    const section = await screen.findByRole("region", { name: "기록 지키기" });
+    // 테스트는 한국 시간으로 돈다(vitest.config). UTC로 쓰면 오전 11:48이다
+    expect(within(section).getByRole("status").textContent).toContain("오후 8:48");
   });
 });
 
