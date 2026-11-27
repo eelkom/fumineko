@@ -21,6 +21,8 @@ import {
   type Mood,
   type Profile,
   setNotesEnabled as withNotes,
+  restToday as withRest,
+  unrestToday as withoutRest,
   setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
@@ -62,6 +64,10 @@ export interface AppState {
   /** 오늘의 쪽지를 켜거나 끈다 */
   setNotesEnabled(enabled: boolean): Promise<void>;
   setYearLettersEnabled(enabled: boolean): Promise<void>;
+  /** "오늘은 쉬기"를 누른다. 오늘 기록이 없으면 오늘은 쉬는 날이고 마디는 자라지 않는다 */
+  restToday(): Promise<void>;
+  /** 쉬기를 거둔다("기록하기"). 오늘 화면에 기분 칸이 다시 나온다 */
+  unrestToday(): Promise<void>;
   /** 환영 한 장을 넘긴다 */
   completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
@@ -214,6 +220,14 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       setYearLettersEnabled(enabled) {
         return writeProfile((p) => withYearLetters(p, enabled, deps));
+      },
+
+      restToday() {
+        return writeProfile((p) => withRest(p, get().today, deps));
+      },
+
+      unrestToday() {
+        return writeProfile((p) => withoutRest(p, deps));
       },
 
       completeWelcome() {

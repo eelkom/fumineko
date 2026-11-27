@@ -1,6 +1,7 @@
 "use client";
 
 import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, yearLettersEnabled, type LocalDate } from "@fumineko/domain";
+import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
@@ -44,7 +45,9 @@ export function MonthlyCard() {
   const yearLetters = useAppStore((s) => yearLettersEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
   const shownMonth = addMonths(today, offset);
-  const report = useMemo(() => monthlyReport({ entries, segments, timers, yearLetters }, today, shownMonth), [entries, segments, timers, yearLetters, today, shownMonth]);
+  // 오늘 "오늘은 쉬기"를 눌렀으면 오늘 칸도 쉬는 날이다
+  const restedOn = useRestedOn();
+  const report = useMemo(() => monthlyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, shownMonth), [entries, segments, timers, yearLetters, restedOn, today, shownMonth]);
   const [picked, setPicked] = useState<LocalDate | null>(null);
   const [sharing, setSharing] = useState(false);
   const tShare = useTranslations("monthShare");

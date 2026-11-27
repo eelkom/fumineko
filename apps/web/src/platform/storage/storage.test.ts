@@ -126,14 +126,23 @@ describe("IndexedDB 저장소", () => {
     expect(await repo.entries.getAll()).toEqual([entry]);
   });
 
-  it("버전 6에 저장된 프로필은 버전 7에서도 그대로 읽히고 1년 배달 끄기 표시가 없다", async () => {
+  it("버전 6에 저장된 프로필은 그 뒤 버전에서도 그대로 읽히고 1년 배달 끄기 표시가 없다", async () => {
     const profile = { id: PROFILE_ID, createdAt: "2026-11-25T09:00:00.000Z", updatedAt: "2026-11-25T10:00:00.000Z", character: "fumi", notesOff: true };
     const old = await openDB("db-v6", 6, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 6) });
     await old.put("profiles", profile);
     old.close();
     const repo = await openRepo("db-v6");
     expect(await repo.profiles.getAll()).toEqual([profile]);
-    expect(DB_VERSION).toBe(7);
+    expect(DB_VERSION).toBe(8);
+  });
+
+  it("버전 7에 저장된 프로필은 버전 8에서도 그대로 읽히고 오늘은 쉬기 표시가 없다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-11-26T09:00:00.000Z", updatedAt: "2026-11-26T10:00:00.000Z", character: "soba", yearLettersOff: true };
+    const old = await openDB("db-v7", 7, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 7) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v7");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {

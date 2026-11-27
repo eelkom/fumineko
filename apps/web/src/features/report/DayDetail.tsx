@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { todayOnDatePath } from "@/shared/appPaths";
 import styles from "./Report.module.css";
-import { useSignLine } from "./useSignLine";
+import { useSignLine } from "@/features/pet/useSignLine";
 
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 

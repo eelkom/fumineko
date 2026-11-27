@@ -1,6 +1,7 @@
 "use client";
 
 import { arrivalDate, lengthCm, localDateToDate, notesEnabled, yearLettersEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
+import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
@@ -12,7 +13,7 @@ import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
-import { useSignLine } from "./useSignLine";
+import { useSignLine } from "@/features/pet/useSignLine";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
@@ -32,7 +33,9 @@ export function WeeklyCard() {
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
   const yearLetters = useAppStore((s) => yearLettersEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
-  const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters }, today, offset), [entries, segments, timers, yearLetters, today, offset]);
+  // 오늘 "오늘은 쉬기"를 눌렀으면 오늘 칸도 쉬는 날이다
+  const restedOn = useRestedOn();
+  const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, offset), [entries, segments, timers, yearLetters, restedOn, today, offset]);
   const cm = useMemo(() => lengthCm(segments), [segments]);
   const titleId = useId();
   const day = (d: string, withMonth: boolean) => format.dateTime(localDateToDate(d), withMonth ? { month: "long", day: "numeric" } : { day: "numeric" });

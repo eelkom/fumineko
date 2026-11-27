@@ -23,6 +23,11 @@
     "start": "Start on the web"
   },
   "today": {
+    "rest": "Rest today",
+    "restEyebrow": "TODAY",
+    "restTitle": "Let's rest together.",
+    "restLater": "If you change your mind, you can still record today.",
+    "restRecord": "Record",
     "week": "Last 7 days",
     "length": "Body {length}",
     "formTitle": "How are you feeling today?",
@@ -193,6 +198,7 @@
     "milestone": "Now as long as {name}",
     "items": {
       "first": "Got your first letter. A year from today, I'll bring it back to you.",
+      "newMonth": "A new month. Let's start light.",
       "c01": "You did well today.",
       "c02": "Getting this far is enough.",
       "c03": "It's okay to go slowly.",

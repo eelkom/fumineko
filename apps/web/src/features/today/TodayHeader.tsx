@@ -3,6 +3,7 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { localDateToDate, type LocalDate } from "@fumineko/domain";
+import { useRestedOn } from "@/shared/useRestToday";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { linkColor } from "@/shared/colors";
 import { TopBar } from "@/shared/TopBar";
@@ -19,7 +20,8 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
   const entries = useAppStore((s) => s.entries);
   const segments = useAppStore((s) => s.segments);
   const timers = useAppStore((s) => s.timers);
-  const days = useMemo(() => lastSevenDays({ entries, segments, timers }, today), [entries, segments, timers, today]);
+  const restedOn = useRestedOn();
+  const days = useMemo(() => lastSevenDays({ entries, segments, timers, ...(restedOn ? { restedOn } : {}) }, today), [entries, segments, timers, restedOn, today]);
 
   return (
     <>

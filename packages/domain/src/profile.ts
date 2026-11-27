@@ -1,4 +1,5 @@
 import { CHARACTERS, DEFAULT_CHARACTER, PET_NAME_MAX, type CharacterId } from "./constants";
+import type { LocalDate } from "./localDate";
 import type { DomainDeps } from "./deps";
 import { isActive, newMeta, touch } from "./records";
 import type { Entry, Profile } from "./schema";
@@ -112,4 +113,19 @@ export function namePet(profile: Profile | undefined, character: CharacterId, ra
   const name = raw === null ? null : normalizePetName(raw);
   const names = name ? { ...profile?.names, [character]: name } : profile?.names;
   return updateProfile(profile, { namePromptDone: true, ...(names ? { names } : {}) }, deps);
+}
+
+/** "오늘은 쉬기"를 누른 프로필. 그날 기록이 없으면 그날은 쉬는 날이고 마디는 자라지 않는다 */
+export const restToday = (profile: Profile | undefined, today: LocalDate, deps: Pick<DomainDeps, "now">): Profile => updateProfile(profile, { restedOn: today }, deps);
+
+/** 쉬기를 거둔 프로필("기록하기"를 눌렀을 때) */
+export function unrestToday(profile: Profile | undefined, deps: Pick<DomainDeps, "now">): Profile {
+  const { restedOn: _rested, ...rest } = updateProfile(profile, {}, deps);
+  return rest;
+}
+
+/** 오늘 쉬는 중인가. 쉬기를 누른 날이 오늘이고 오늘 기록(예시와 지운 것 제외)이 없을 때다 */
+export function isRestingToday(profiles: readonly Profile[], entries: readonly Entry[], today: LocalDate): boolean {
+  if (currentProfile(profiles)?.restedOn !== today) return false;
+  return !entries.some((e) => isActive(e) && !e.isSample && e.localDate === today);
 }
