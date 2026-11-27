@@ -1,5 +1,6 @@
 import { setRequestLocale } from "next-intl/server";
 import { use, type ReactNode } from "react";
+import { AccountDialogs } from "@/features/account/AccountDialogs";
 import { BottomNav } from "@/features/nav/BottomNav";
 import { WebVitals } from "@/platform/analytics/WebVitals";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
@@ -15,7 +16,10 @@ export default function AppLayout({ children, params }: { children: ReactNode; p
     <div className={styles.shell}>
       <WebVitals />
       <main className={styles.main}>
-        <AppStoreProvider>{children}</AppStoreProvider>
+        <AppStoreProvider>
+          {children}
+          <AccountDialogs />
+        </AppStoreProvider>
       </main>
       <BottomNav />
     </div>

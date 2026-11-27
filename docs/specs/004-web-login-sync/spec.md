@@ -68,7 +68,7 @@ stateDiagram-v2
 
 ## 작업 (PR 넷)
 
-- [ ] PR 1 계약과 서버: `packages/contracts` 동기화 스키마, `infra/supabase` 마이그레이션(표, RLS, 두 함수). 마이그레이션은 사용자가 Supabase에 적용(또는 CLI 연결 뒤 적용)
-- [ ] PR 2 어댑터: `apps/web/src/platform/supabase/`의 `AuthService`(PKCE Google, 세션, 로그아웃, 삭제)와 `SyncRepository`(올리기, 받기), 기기 `sync` store(DB 9), 스토어의 동기화 흐름. 받은 행의 머리 칸은 본문에서 다시 만든다(서버 시각 표기가 계약과 다르다). 올리기 전에 계약 스키마로 걸러 잘못된 레코드 하나가 묶음을 막지 않게 한다. 가짜 저장소로 AC-4~AC-6 테스트
-- [ ] PR 3 화면: domain 상수(권유 간격·횟수), 마이페이지 기록 지키기, 동의 시트, 권유 한 줄, 인앱 브라우저 안내, 삭제 확인, 문구 ko·en·ja, 분석 이벤트
+- [x] PR 1 계약과 서버: `packages/contracts` 동기화 스키마, `infra/supabase` 마이그레이션(표, RLS, 두 함수). 마이그레이션은 사용자가 Supabase에 적용(또는 CLI 연결 뒤 적용)
+- [x] PR 2 어댑터: `apps/web/src/platform/supabase/`의 `AuthService`(PKCE Google, 세션, 로그아웃, 삭제)와 `SyncRepository`(올리기, 받기), 기기 `sync` store(DB 9), 스토어의 동기화 흐름. 받은 행의 머리 칸은 본문에서 다시 만든다(서버 시각 표기가 계약과 다르다). 올리기 전에 계약 스키마로 걸러 잘못된 레코드 하나가 묶음을 막지 않게 한다. 가짜 저장소로 AC-4~AC-6 테스트
+- [x] PR 3 화면: domain 상수(권유 간격·횟수), 마이페이지 기록 지키기, 동의 시트, 권유 한 줄, 인앱 브라우저 안내, 삭제 확인, 문구 ko·en·ja, 분석 이벤트
 - [ ] PR 4 확인: 공개 주소에서 실제 Google 로그인과 두 브라우저 동기화를 손으로 확인하고, Google 동의 화면을 프로덕션으로 게시(사용자)
