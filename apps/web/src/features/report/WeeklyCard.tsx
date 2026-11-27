@@ -12,7 +12,7 @@ import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
-import { useSignLine } from "./useSignLine";
+import { useSignLine } from "@/features/pet/useSignLine";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
