@@ -1,0 +1,72 @@
+/* 확인 창: 화면 아래에 붙는 흰 시트, 위에 굵은 검은 선(홈 화면 안내 시트와 같은 모양) */
+.dialog {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--space-column);
+  max-height: calc(100% - var(--space-12));
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-top: 2px solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.dialog::backdrop {
+  background: var(--color-scrim);
+}
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-5) var(--space-4) calc(var(--space-6) + var(--space-1));
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
+.lead {
+  margin: 0;
+  font-size: var(--font-size-body);
+  line-height: 1.6;
+}
+.actions {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+.primary,
+.secondary {
+  min-height: var(--size-button);
+  border: var(--hairline-width) solid var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-bg);
+}
+.secondary {
+  background: none;
+  color: var(--color-ink);
+}
+.primary:disabled,
+.secondary:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.error {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+}

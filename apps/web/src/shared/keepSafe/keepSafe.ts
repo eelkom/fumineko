@@ -28,3 +28,19 @@ export function currentKeepSafeWay(): KeepSafeWay | null {
   const standalone = window.matchMedia?.("(display-mode: standalone)").matches === true || (navigator as { standalone?: boolean }).standalone === true;
   return keepSafeWay({ userAgent: navigator.userAgent, standalone, touch: navigator.maxTouchPoints > 1 });
 }
+
+/**
+ * 앱 안 브라우저에서 바깥 브라우저로 여는 주소. LINE은 주소에 openExternalBrowser=1을 붙이면 바깥 브라우저로 열고,
+ * Android 웹뷰는 Chrome으로 여는 intent 주소가 있다. 다른 앱 안 브라우저는 길이 없어 null이다(안내 시트를 연다).
+ */
+export function outsideBrowserUrl(userAgent: string, href: string): { kind: "line" | "chrome"; url: string } | null {
+  const url = new URL(href);
+  if (/Line\//.test(userAgent)) {
+    url.searchParams.set("openExternalBrowser", "1");
+    return { kind: "line", url: url.toString() };
+  }
+  if (/Android/.test(userAgent) && IN_APP.test(userAgent)) {
+    return { kind: "chrome", url: `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=com.android.chrome;end` };
+  }
+  return null;
+}

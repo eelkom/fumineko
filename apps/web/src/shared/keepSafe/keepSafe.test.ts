@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepSafeWay } from "./keepSafe";
+import { keepSafeWay, outsideBrowserUrl } from "./keepSafe";
 
 const browser = (userAgent: string) => ({ userAgent, standalone: false, touch: false });
 
@@ -27,5 +27,22 @@ describe("AC-4 AC-5 기기에 맞는 기록 지키기 안내", () => {
 
   it("홈 화면에서 연 앱이면 앱 안 브라우저여도 안내하지 않는다", () => {
     expect(keepSafeWay({ userAgent: "Mozilla/5.0 (iPhone) Instagram 300.0", standalone: true, touch: true })).toBeNull();
+  });
+});
+
+describe("바깥 브라우저로 여는 주소", () => {
+  const href = "https://example.com/ko/app/me?x=1";
+  it("AC-2 LINE은 주소에 openExternalBrowser=1을 붙인다", () => {
+    expect(outsideBrowserUrl("Mozilla/5.0 (iPhone) Line/14.0.0", href)).toEqual({ kind: "line", url: "https://example.com/ko/app/me?x=1&openExternalBrowser=1" });
+  });
+  it("AC-2 Android 앱 안 브라우저는 Chrome으로 여는 intent 주소를 준다", () => {
+    expect(outsideBrowserUrl("Mozilla/5.0 (Linux; Android 14; wv) Instagram 300", href)).toEqual({
+      kind: "chrome",
+      url: "intent://example.com/ko/app/me?x=1#Intent;scheme=https;package=com.android.chrome;end",
+    });
+  });
+  it("AC-2 iPhone의 다른 앱 안 브라우저와 보통 브라우저는 길이 없다", () => {
+    expect(outsideBrowserUrl("Mozilla/5.0 (iPhone) Instagram 300", href)).toBeNull();
+    expect(outsideBrowserUrl("Mozilla/5.0 (Linux; Android 14) Chrome/130", href)).toBeNull();
   });
 });

@@ -1,18 +1,20 @@
 "use client";
 
-import { visitingFriend, hardMoodRunStart, isFirstRecordDay, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
+import { visitingFriend, hardMoodRunStart, keepSafeNotice, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
+import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
-import { useAppStore } from "@/store/AppStoreProvider";
+import { useAppStore, useCanLogin, useSignedIn } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { HardDaysNudge } from "./HardDaysNudge";
 import { HelpCard } from "./HelpCard";
 import { KeepSafeLine } from "./KeepSafeLine";
+import { LoginPromptLine } from "./LoginPromptLine";
 import { MilestoneLine } from "./MilestoneLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
@@ -70,8 +72,12 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
-  // 처음 기록한 날에만 쪽지 아래에 기록 지키기 안내 한 줄이 온다(약속 쪽지가 아닌 날도)
-  const firstDay = useMemo(() => isFirstRecordDay(entries, today), [entries, today]);
+  // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다
+  const canLogin = useCanLogin();
+  const signedIn = useSignedIn();
+  const [canHomeScreen] = useState(() => currentKeepSafeWay() !== null);
+  const profiles = useAppStore((s) => s.profiles);
+  const notice = useMemo(() => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen }), [entries, profiles, today, canLogin, signedIn, canHomeScreen]);
   // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
   const character = useCharacter();
   const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);
@@ -86,14 +92,21 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} />
       {showHelp && <HelpCard />}
       {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
-      {noteId && noteOpened && firstDay && <KeepSafeLine />}
+      {noteId && noteOpened && <KeepSafeSlot notice={notice} />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}
       <EntryPanel onMood={() => setPickedOn(today)} />
       {showLetter && letter && <YearLetterCard date={letter.date} entry={letter.entry} onDismiss={() => setLetterDoneOn(today)} />}
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
-      <p className={styles.storageNote}>{t("browserOnly")}</p>
+      {!signedIn && <p className={styles.storageNote}>{t("browserOnly")}</p>}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
   );
+}
+
+/** 펼친 쪽지 아래 기록 지키기 안내 자리. 하루에 하나만 온다 */
+function KeepSafeSlot({ notice }: { notice: KeepSafeNotice }) {
+  if (notice === "login") return <LoginPromptLine />;
+  if (notice === "homeScreen") return <KeepSafeLine />;
+  return null;
 }

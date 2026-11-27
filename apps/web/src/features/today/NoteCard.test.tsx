@@ -1,4 +1,4 @@
-import { ALL_NOTE_IDS, chooseCharacter, createEntry, createSegment, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
+import { ALL_NOTE_IDS, chooseCharacter, createEntry, createSegment, markHomeScreenHintShown, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -144,11 +144,12 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("AC-3 다음 날에는 보통 쪽지이고 안내가 없다", async () => {
+  it("AC-3 첫날 안내를 본 다음 날에는 보통 쪽지이고 안내가 없다", async () => {
     asBrowser(iphone);
     const deps = clockAt(new Date(2026, 10, 23, 21));
     const first = createEntry(deps, { mood: 4 });
-    renderToday(createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] }), evening);
+    const profiles = [markHomeScreenHintShown(undefined, "2026-11-23", deps)];
+    renderToday(createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })], profiles }), evening);
     const user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
