@@ -181,3 +181,35 @@ describe("오늘 기록", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
   });
 });
+
+describe("오늘은 쉬기", () => {
+  it("AC-1 오늘은 쉬기를 누르면 기분 칸 대신 같이 쉬자는 카드가 나오고 마디는 그대로다. AC-2 기록하기로 다시 고를 수 있다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await screen.findByRole("radio", { name: "좋아" });
+    const before = links();
+
+    await user.click(screen.getByRole("button", { name: "오늘은 쉬기" }));
+    const card = await screen.findByRole("region", { name: "오늘은 쉬기" });
+    expect(within(card).getByText("같이 쉬자.")).toBeTruthy();
+    expect(within(card).getByText("후미가")).toBeTruthy();
+    expect(screen.queryByRole("radio", { name: "좋아" })).toBeNull();
+    expect(links()).toBe(before);
+
+    await user.click(screen.getByRole("button", { name: "기록하기" }));
+    expect(await screen.findByRole("radio", { name: "좋아" })).toBeTruthy();
+    // 사라진 "기록하기" 대신 첫 기분 칸에 초점이 간다
+    expect(document.activeElement).toBe(screen.getByRole("radio", { name: "힘들어" }));
+    await user.click(screen.getByRole("radio", { name: "좋아" }));
+    await user.click(screen.getByRole("button", { name: "남기기" }));
+    expect(await screen.findByRole("heading", { name: "오늘의 기록 좋아" })).toBeTruthy();
+    expect(links()).toBe(before + 1);
+  });
+
+  it("AC-1 기분을 고른 뒤에는 오늘은 쉬기가 보이지 않는다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    expect(screen.queryByRole("button", { name: "오늘은 쉬기" })).toBeNull();
+  });
+});

@@ -50,7 +50,11 @@ export const NOTE_POOLS = {
 } as const;
 /** 처음 기록한 날의 쪽지. 1년 뒤 오늘 다시 갖다주겠다는 약속이라 풀에서 뽑지 않는다 */
 export const FIRST_NOTE = "first";
-export type NoteId = (typeof NOTE_POOLS)[keyof typeof NOTE_POOLS][number] | typeof FIRST_NOTE;
+/** 달이 바뀐 뒤 처음 기록한 날의 쪽지. 새 달을 가볍게 연다 */
+export const NEW_MONTH_NOTE = "newMonth";
+/** 새 달 쪽지를 건네기 시작한 달. 쪽지는 기록에서 파생하므로, 그 전 날짜에 이미 받은 쪽지가 바뀌지 않게 이 달부터만 건넨다 */
+export const NEW_MONTH_NOTE_SINCE = "2026-12-01";
+export type NoteId = (typeof NOTE_POOLS)[keyof typeof NOTE_POOLS][number] | typeof FIRST_NOTE | typeof NEW_MONTH_NOTE;
 /** 최근에 받은 이만큼의 쪽지는 다시 나오지 않는다. 위로 풀보다 작아야 기분 1~3인 날에도 고를 쪽지가 남는다 */
 export const NOTE_RECENT_EXCLUDE = 7;
 

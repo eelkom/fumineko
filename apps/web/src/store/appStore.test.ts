@@ -107,6 +107,23 @@ describe("앱 스토어", () => {
     expect(stored?.patternId).toBe(added.segment.patternId);
   });
 
+  it("AC-1 오늘은 쉬기를 누르면 프로필에 오늘이 남고 마디는 그대로다. AC-2 기록하기로 거두면 지워진다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);
+    await store.getState().init();
+    const before = store.getState().segments.length;
+    await store.getState().restToday();
+    expect(store.getState().profiles[0]?.restedOn).toBe("2026-11-24");
+    expect((await repo.profiles.getAll())[0]?.restedOn).toBe("2026-11-24");
+    expect(store.getState().segments).toHaveLength(before);
+    await store.getState().unrestToday();
+    expect(store.getState().profiles[0]).not.toHaveProperty("restedOn");
+    // 쉬기를 누른 뒤에도 같은 날 그대로 기록할 수 있다
+    await store.getState().restToday();
+    const added = await store.getState().addEntry({ mood: 4 });
+    expect(added.ok).toBe(true);
+  });
+
   it("저장에 실패하면 화면 상태를 바꾸지 않고 오류를 알린다", async () => {
     const repo = createMemoryRepository();
     const store = createAppStore(repo, clock(new Date(2026, 10, 24, 21)).deps);

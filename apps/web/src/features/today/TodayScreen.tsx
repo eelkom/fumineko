@@ -1,6 +1,7 @@
 "use client";
 
 import { visitingFriend, hardMoodRunStart, isFirstRecordDay, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
+import { useIsRestingToday } from "@/shared/useRestToday";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCharacter } from "@/features/pet/useCharacter";
@@ -55,7 +56,9 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const showLetterSlot = letter !== null && letterDoneOn !== today;
   // 편지가 오는 날은 카드를 접은 뒤에도 회상을 쉰다
   const recallSlotTaken = letter !== null;
-  const showRecall = recall !== null && !recallSlotTaken && !recordedToday && pickedOn !== today;
+  // 쉬기를 누른 오늘도 회상을 쉰다
+  const resting = useIsRestingToday();
+  const showRecall = recall !== null && !recallSlotTaken && !recordedToday && !resting && pickedOn !== today;
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));

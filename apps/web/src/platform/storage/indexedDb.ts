@@ -56,6 +56,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
   () => {},
   // 프로필 레코드 모양(1년 배달 끄기)에 맞춘 버전. 마찬가지로 버전만 올린다
   () => {},
+  // 프로필 레코드 모양(오늘은 쉬기를 누른 날)에 맞춘 버전. 마찬가지로 버전만 올린다
+  () => {},
 ];
 export const DB_VERSION = UPGRADES.length;
 

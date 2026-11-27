@@ -74,5 +74,7 @@ export const profileSchema = z.extend(recordMetaSchema, {
   welcomedAt: z.optional(timestamp),
   /** 첫 쪽지 아래 이름 칸에서 이름을 정하거나 건너뛰었으면 true. 이름 칸은 다시 보이지 않는다 */
   namePromptDone: z.optional(z.boolean()),
+  /** 마지막으로 "오늘은 쉬기"를 누른 날. 그날 기록이 없으면 그날은 쉬는 날이다 */
+  restedOn: z.optional(localDateSchema),
 });
 export type Profile = z.infer<typeof profileSchema>;

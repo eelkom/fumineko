@@ -11,6 +11,8 @@ export interface ReportData {
   timers: readonly TimerSession[];
   /** 1년 배달을 받는가. false면 첫날 쪽지도 약속이 아니다. 없으면 받는다 */
   yearLetters?: boolean;
+  /** 마지막으로 "오늘은 쉬기"를 누른 날. 오늘이고 오늘 기록이 없으면 오늘도 쉬는 날이다 */
+  restedOn?: LocalDate;
 }
 
 /** 일요일에 시작하는 주(한국과 일본 달력) */
@@ -54,7 +56,7 @@ export type DayCell =
 
 /**
  * 날짜마다 칸 상태. 기록하지 않은 지난 날은 실패가 아니라 쉬는 날이고,
- * 후미가 오기 전 날과 아직 기록하지 않은 오늘은 쉬는 날로 보지 않는다.
+ * 후미가 오기 전 날과 아직 기록하지 않은 오늘은 쉬는 날로 보지 않는다. 다만 오늘 "오늘은 쉬기"를 눌렀으면 오늘도 쉬는 날이다.
  */
 export function dayCells(dates: readonly LocalDate[], data: ReportData, today: LocalDate): DayCell[] {
   const byDate = latestEntryByDate(data.entries);
@@ -67,7 +69,7 @@ export function dayCells(dates: readonly LocalDate[], data: ReportData, today: L
       return noteId ? { date, state: "recorded", mood: e.mood, noteId } : { date, state: "recorded", mood: e.mood };
     }
     if (date > today) return { date, state: "future" };
-    if (date === today) return { date, state: "today" };
+    if (date === today) return { date, state: data.restedOn === today ? "rested" : "today" };
     if (date < arrived) return { date, state: "before" };
     return { date, state: "rested" };
   });
