@@ -281,5 +281,38 @@
     "done": "Longer than a whale. The longest in the sea.",
     "label": "Things passed and where you are now",
     "here": "You are here"
+  },
+  "keepSafe": {
+    "line": "Your records are safer on your home screen",
+    "how": "Show me how",
+    "eyebrow": "HOME SCREEN",
+    "title": "Put {name} on your home screen",
+    "lead": "It opens like an app, and your letters so far are less likely to disappear when browser data is cleared.",
+    "close": "Close",
+    "tabs": {
+      "ios": "iPhone",
+      "android": "Android",
+      "inApp": "Opened inside an app"
+    },
+    "ios": {
+      "s1": "Tap the Share button <share></share> at the bottom of Safari.",
+      "s2": "Scroll down and choose <b>Add to Home Screen</b> <add></add>.",
+      "s3": "Tap <b>Add</b> at the top right and you are done.",
+      "note": "In Chrome, the same menu is under the Share button next to the address bar."
+    },
+    "android": {
+      "s1": "Tap the menu <menu></menu> at the top right of Chrome.",
+      "s2": "Choose <b>Add to Home screen</b> or <b>Install app</b>.",
+      "s3": "Tap <b>Install</b> and an icon appears on your home screen."
+    },
+    "inApp": {
+      "lead": "Windows inside apps like Instagram, X, or LINE can't be added to the home screen. Please open this page in Safari or Chrome.",
+      "s1": "Tap <menu></menu> at the top right or the share menu, then choose <b>Open in browser</b>.",
+      "s2": "If there's no such menu, copy the address with the button below and paste it into Safari or Chrome.",
+      "copy": "Copy address",
+      "copied": "Address copied",
+      "copyFailed": "Couldn't copy. Press and hold the address below to copy it.",
+      "note": "Letters left in this window stay only in this window."
+    }
   }
 }
