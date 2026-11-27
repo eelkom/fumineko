@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, keepNote, segmentSchema, startTimer, timerSessionSchema } from "../src";
+import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, keepNote, repatternSegment, segmentSchema, startTimer, timerSessionSchema } from "../src";
 import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
@@ -83,5 +83,21 @@ describe("간직한 쪽지와 1년 뒤 받기", () => {
     expect(kept.updatedAt > e.updatedAt).toBe(true);
     expect(editEntry(kept, { mood: 5 }, deps.now())).toMatchObject({ noteKept: true, mood: 5 });
     expect(keepNote(kept, false, deps.now())).not.toHaveProperty("noteKept");
+  });
+});
+
+describe("AC-2 기분을 고치면 마디 무늬", () => {
+  it("AC-2 기록 마디는 새 기분 무늬가 되고 고친 시각이 바뀌며, 집중·선물 마디는 그대로다", () => {
+    const { deps, setNow } = fixedDeps(new Date(2026, 10, 27, 21, 0));
+    const seg = createSegment(deps, { source: "daily_entry", mood: 1 });
+    setNow(new Date(2026, 10, 27, 21, 5));
+    const next = repatternSegment(seg, 4, deps.now());
+    expect(next).toMatchObject({ id: seg.id, patternId: "knit", rarity: "common" });
+    expect(next.updatedAt > seg.updatedAt).toBe(true);
+    const focus = createSegment(deps, { source: "focus_timer" });
+    expect(repatternSegment(focus, 4, deps.now())).toBe(focus);
+    const [gift] = createGiftSegments(deps);
+    expect(repatternSegment(gift!, 4, deps.now())).toBe(gift);
+    expect(repatternSegment(next, 4, deps.now())).toBe(next);
   });
 });

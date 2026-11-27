@@ -25,4 +25,11 @@ export interface CharacterArt {
   Face(): ReactNode;
   /** Face를 담는 viewBox */
   faceBox: string;
+  /** Face 좌표에서 머리 원의 가운데(x, y). 소바는 주둥이까지 합친 머리 가운데. 머리만 따로 목 위에 얹는 곳(월간 담장)이 이 점을 목 위 자리에 맞춘다 */
+  headCenter: readonly [number, number];
+  /**
+   * 머리만 따로 얹는 곳(월간 담장)에서 머리와 함께 그리는 목 장식. Face와 같은 좌표다.
+   * 후미의 목줄과 봉투는 담장이 따로 그리고, 목에 아무것도 없는 캐릭터는 두지 않는다
+   */
+  Neckwear?: { behindHead: boolean; draw(moodColor: string): ReactNode };
 }

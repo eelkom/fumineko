@@ -10,6 +10,7 @@ import {
   createSegment,
   editEntry,
   keepNote as withNoteKept,
+  repatternSegment,
   isActive,
   mergeRecords,
   toLocalDate,
@@ -118,7 +119,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, profile]) }));
       });
 
-    // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다
+    // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다.
+    // 기분이 바뀌면 그 기록 마디의 무늬도 같은 쓰기로 바꾼다
     const writeEntry = (id: string, next: (current: Entry) => Entry) =>
       repo.exclusive(async (): Promise<EditEntryResult> => {
         const entries = await repo.entries.getAll();
@@ -128,7 +130,13 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
           return { ok: false, reason: "not_found" };
         }
         const updated = next(current);
-        await repo.write({ entries: [updated] });
+        const mine = updated.mood === current.mood ? [] : (await repo.segments.getAll()).filter((s) => s.refId === id && isActive(s));
+        const repatterned = mine.flatMap((s) => {
+          const moved = repatternSegment(s, updated.mood, deps.now());
+          return moved === s ? [] : [moved];
+        });
+        await repo.write({ entries: [updated], ...(repatterned.length ? { segments: repatterned } : {}) });
+        if (repatterned.length) set((s) => ({ segments: s.segments.map((seg) => repatterned.find((r) => r.id === seg.id) ?? seg) }));
         // 방금 쓴 레코드는 고친 시각이 같더라도 이것으로 바꿔 끼운다
         set((s) => ({ entries: mergeRecords(s.entries, entries).map((e) => (e.id === id ? updated : e)) }));
         return { ok: true, entry: updated };

@@ -48,8 +48,8 @@
 .today,
 .plain {
   position: absolute;
-  left: 6px;
-  top: 5px;
+  left: 5px;
+  top: 3px;
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   line-height: 13px;
@@ -57,8 +57,48 @@
 .today {
   font-weight: 700;
   color: var(--color-ink);
-  border-bottom: 2px solid var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
+/* 시안의 옅은 색(#B8AFA2)은 크림 위 대비가 모자라 ink-3로 쓴다 */
 .plain {
+  font-weight: 600;
   color: var(--color-ink-3);
+}
+
+/* 주간: 가로로 긴 우표 44×28, 흰 점선 톱니, 왼쪽 가운데 날짜, 오른쪽 무늬 */
+.stamp.wide,
+.rest.wide {
+  width: 44px;
+  height: 28px;
+  border: 2px dotted var(--color-bg);
+}
+.stamp.wide b,
+.rest.wide b {
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  line-height: 1;
+}
+.stamp.wide svg {
+  left: auto;
+  right: 2px;
+  bottom: auto;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+}
+.rest.wide svg {
+  left: auto;
+  right: 4px;
+  top: 50%;
+  width: 15px;
+  height: 12px;
+  transform: translateY(-50%);
+}
+.today.wide,
+.plain.wide {
+  position: static;
 }

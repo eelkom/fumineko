@@ -3,9 +3,9 @@
 import type { DayCell, LocalDate } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { useCharacterName } from "@/features/pet/useCharacterName";
 import { todayOnDatePath } from "@/shared/appPaths";
 import styles from "./Report.module.css";
+import { useSignLine } from "./useSignLine";
 
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 
@@ -38,7 +38,7 @@ function DayBody({ cell, notesOn }: { cell: DayCell | null; notesOn: boolean }) 
 function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }) {
   const t = useTranslations();
   const locale = useLocale();
-  const name = useCharacterName();
+  const signLine = useSignLine();
   const showNote = notesOn && cell.noteId !== undefined;
   return (
     <>
@@ -47,14 +47,17 @@ function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }
         <figure className={styles.dayNote}>
           <figcaption className={styles.srOnly}>{t("report.dayNote")}</figcaption>
           <blockquote className={styles.dayText}>{t(`note.items.${cell.noteId}`)}</blockquote>
-          <p className={styles.daySign}>{name}</p>
         </figure>
       ) : (
         <p className={styles.dayText}>{t(`mood.${cell.mood}`)}</p>
       )}
-      <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
-        {t("report.openDay")}
-      </Link>
+      {/* 그날 기록 링크와 서명을 한 줄에 둔다 */}
+      <div className={styles.dayFoot}>
+        <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
+          {t("report.openDay")}
+        </Link>
+        {showNote && <p className={styles.daySign}>{signLine}</p>}
+      </div>
     </>
   );
 }

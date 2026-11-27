@@ -30,7 +30,6 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
   const askName = useAppStore((s) => shouldAskName(s.profiles));
   const box = useRef<HTMLDivElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
-  const labelId = useId();
   const [sharing, setSharing] = useState(false);
   const shareId = useId();
   // 간직하기는 쓰는 동안 다시 누르지 못하게 막고, 쓰지 못하면 알린다
@@ -71,17 +70,17 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
   // 이 탭에서 막 기록해 접힌 채 도착한 쪽지만 내려앉는 모션을 탄다
   const arrivedFolded = arrivedSeq > 0 && !opened;
   return (
-    <div ref={box} className={opened ? styles.wrap : styles.wrapFolded} data-arrived={arrivedFolded ? arrivedSeq : undefined} role="region" aria-labelledby={labelId}>
+    <div ref={box} className={opened ? styles.wrap : styles.wrapFolded} data-arrived={arrivedFolded ? arrivedSeq : undefined} role="region" aria-label={t("label")}>
       {!opened && entry && <i className={styles.seal} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />}
-      <span id={labelId} className={styles.eyebrow}>
-        {t("label")}
+      <span className={styles.eyebrow} aria-hidden="true">
+        {t("eyebrow")}
       </span>
       {opened ? (
         <div className={styles.opened}>
           <p ref={text} tabIndex={-1} className={styles.text}>
             {t(`items.${noteId}`)}
           </p>
-          <p className={styles.sign}>{t("sign", { name, date })}</p>
+          <p className={styles.sign}>{t("sign", { name })}</p>
           {askName && <NamePrompt />}
           {entry && (
             <div className={styles.actions}>

@@ -26,4 +26,6 @@ export const MARK = {
   collar: "collar",
   envelope: "envelope",
   seal: "seal",
+  /** 머리 모양(소바는 머리와 주둥이). 머리만 따로 얹는 곳이 이 모양의 가운데를 맞춘다 */
+  head: "head",
 } as const;

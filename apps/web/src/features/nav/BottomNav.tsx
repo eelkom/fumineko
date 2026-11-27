@@ -3,15 +3,45 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import type { ReactNode } from "react";
 import { appPath, type AppScreen } from "@/shared/appPaths";
 import styles from "./BottomNav.module.css";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
-const TABS: { key: "today" | "report" | "me"; path: AppScreen; icon: string }[] = [
-  { key: "today", path: "/app", icon: "M12 4v2M12 18v2M4 12h2M18 12h2M6.3 6.3l1.4 1.4M16.3 16.3l1.4 1.4M6.3 17.7l1.4-1.4M16.3 7.7l1.4-1.4M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z" },
-  { key: "report", path: "/app/report", icon: "M4 20h16M7 16v-4M12 16V7M17 16v-7" },
-  { key: "me", path: "/app/me", icon: "M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8ZM5 20a7 7 0 0 1 14 0" },
-]
+// 아이콘은 확정 시안 그대로다: 오늘은 해, 돌아보기는 우표, 후미는 고양이 얼굴
+const TABS: { key: "today" | "report" | "me"; path: AppScreen; icon: ReactNode }[] = [
+  {
+    key: "today",
+    path: "/app",
+    icon: (
+      <>
+        <circle cx="12" cy="12" r="4" />
+        <path d="M12 2.5v2.5M12 19v2.5M2.5 12h2.5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" />
+      </>
+    ),
+  },
+  {
+    key: "report",
+    path: "/app/report",
+    icon: (
+      <>
+        <rect x="5" y="4" width="14" height="16" strokeDasharray="2 1.6" />
+        <rect x="8" y="7.5" width="8" height="9" />
+      </>
+    ),
+  },
+  {
+    key: "me",
+    path: "/app/me",
+    icon: (
+      <>
+        <path d="M5 10 L6 3.5 L10 7" />
+        <path d="M14 7 L18 3.5 L19 10" />
+        <ellipse cx="12" cy="13" rx="8" ry="7" />
+      </>
+    ),
+  },
+];
 
 /** 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다 */
 export function BottomNav() {
@@ -26,7 +56,7 @@ export function BottomNav() {
           <li key={tab.key}>
             <Link href={appPath(locale, tab.path)} aria-current={path === tab.path ? "page" : undefined} className={styles.tab}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
-                <path d={tab.icon} />
+                {tab.icon}
               </svg>
               {t(tab.key)}
             </Link>

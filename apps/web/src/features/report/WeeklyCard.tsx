@@ -6,12 +6,13 @@ import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { useCharacter } from "@/features/pet/useCharacter";
-import { useCharacterName } from "@/features/pet/useCharacterName";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
+import { Chevron } from "./Chevron";
+import { useSignLine } from "./useSignLine";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
@@ -42,6 +43,11 @@ export function WeeklyCard() {
   // 한 주 내내 쉬었다: 기록은 없고 쉬는 날이 있다. 쉬는 날도 없는 주(일요일 아침, 막 온 주)는 첫 편지를 기다린다
   const restedAll = report.recordedDays === 0 && report.days.some((d) => d.state === "rested");
   const waiting = report.recordedDays === 0 && !restedAll;
+  // 숫자 대신 말 한 줄을 보이는 주: 한 주 내내 쉬었거나, 아직 기록할 날이 오지 않았다
+  const quiet = restedAll || waiting;
+  let recordedLine = t("recordedDaysValue", { n: report.recordedDays });
+  if (restedAll) recordedLine = t("weekRested");
+  else if (waiting) recordedLine = t("weekWaiting");
   // 후미가 온 주보다 앞으로는 넘기지 않는다
   const arrived = useMemo(() => arrivalDate({ entries, segments }, today), [entries, segments, today]);
   const canGoPrev = arrived < report.start;
@@ -53,14 +59,13 @@ export function WeeklyCard() {
         <span className={styles.arrows}>
           {canGoPrev && (
             <button type="button" className={styles.arrow} aria-label={t("prevWeek")} onClick={() => setOffset(offset - 1)}>
-              <span aria-hidden="true">‹</span>
+              <Chevron to="prev" />
             </button>
           )}
-          {canGoNext && (
-            <button type="button" className={styles.arrow} aria-label={t("nextWeek")} onClick={() => setOffset(offset + 1)}>
-              <span aria-hidden="true">›</span>
-            </button>
-          )}
+          {/* 이번 주에서는 다음 주로 가지 않는다. 자리를 지키도록 흐리게 남긴다 */}
+          <button type="button" className={styles.arrow} aria-label={t("nextWeek")} disabled={!canGoNext} onClick={() => setOffset(offset + 1)}>
+            <Chevron to="next" />
+          </button>
         </span>
       </div>
       <h2 id={titleId} className={styles.weekTitle}>
@@ -72,10 +77,8 @@ export function WeeklyCard() {
       <dl className={styles.facts}>
         <div>
           {/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄. 이름은 화면 읽기에만 남긴다 */}
-          <dt className={restedAll || waiting ? styles.srOnly : undefined}>{t("recordedDays")}</dt>
-          <dd className={restedAll || waiting ? styles.restedValue : undefined}>
-            {restedAll ? t("weekRested") : waiting ? t("weekWaiting") : t("recordedDaysValue", { n: report.recordedDays })}
-          </dd>
+          <dt className={quiet ? styles.srOnly : undefined}>{t("recordedDays")}</dt>
+          <dd className={quiet ? styles.restedValue : undefined}>{recordedLine}</dd>
         </div>
         <div>
           <dt>{t("bodyNow")}</dt>
@@ -89,13 +92,13 @@ export function WeeklyCard() {
 /** 가장 최근 쪽지. 한 주 내내 쉬었으면 후미의 말로 채우고, 쪽지가 없는 날(위기 신호)뿐이면 그리지 않는다 */
 function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; restedAll: boolean }) {
   const t = useTranslations();
-  const name = useCharacterName();
+  const signLine = useSignLine();
   if (!note && !restedAll) return null;
   return (
     <figure className={styles.latest}>
       <figcaption className={styles.dayEyebrow}>{note ? t("report.latestEyebrow", { date: shortDate(note.date) }) : t("report.latestEyebrowEmpty")}</figcaption>
       <blockquote className={styles.dayText}>{note ? t(`note.items.${note.noteId}`) : t("report.weekRestedNote")}</blockquote>
-      <p className={styles.daySign}>{name}</p>
+      <p className={styles.daySign}>{signLine}</p>
     </figure>
   );
 }
@@ -143,7 +146,7 @@ function Stamps({ days, today }: { days: readonly DayCell[]; today: string }) {
             {format.dateTime(localDateToDate(cell.date), { weekday: "short" })}
           </span>
           <span className={styles.stampSlot} role="img" aria-label={dayLabel(cell)}>
-            <DayStamp cell={cell} />
+            <DayStamp cell={cell} wide />
           </span>
           <span className={styles.stampName} aria-hidden="true">
             {stampCaption(cell)}

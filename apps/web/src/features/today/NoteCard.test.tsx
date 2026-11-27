@@ -27,7 +27,7 @@ describe("오늘의 쪽지", () => {
     await user.click(folded);
     const region = noteRegion()!;
     expect(within(region).queryByRole("button", { name: /쪽지가 왔어요/ })).toBeNull();
-    expect(within(region).getByText("11월 24일, 후미")).toBeTruthy();
+    expect(within(region).getByText("후미", { selector: "p" })).toBeTruthy();
   });
 
   it("AC-7 펼친 쪽지 맨 아래에서 간직하면 간직했어요로 바뀌고, 다시 그려도 그대로이며, 다시 누르면 풀린다", async () => {

@@ -94,6 +94,7 @@
 }
 
 .entryText {
+  line-height: 1.5;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -196,4 +197,11 @@
   height: 20px;
   margin: 0;
   accent-color: var(--color-ink);
+}
+
+/* 머리줄은 날짜만 보이고 화면 제목은 본문 맨 위 큰 제목이다(돌아보기와 같다) */
+.pageTitle {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
 }

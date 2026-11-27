@@ -111,9 +111,10 @@
     "label": "주요 화면",
     "today": "오늘",
     "report": "돌아보기",
-    "me": "마이페이지"
+    "me": "후미"
   },
   "report": {
+    "sign": "{name}{final, select, consonant {이가} other {가}}",
     "title": "돌아보기",
     "monthly": "MONTHLY",
     "state": {
@@ -180,10 +181,11 @@
     "yuzu": "유즈"
   },
   "note": {
+    "eyebrow": "TODAY'S NOTE",
     "label": "오늘의 쪽지",
     "folded": "{name}의 쪽지가 왔어요",
-    "open": "눌러서 펴 보세요",
-    "sign": "{date}, {name}",
+    "open": "눌러서 펴 보기",
+    "sign": "{name}",
     "keep": "간직하기",
     "kept": "간직했어요",
     "milestone": "허리가 {name}만큼 길어졌어요",

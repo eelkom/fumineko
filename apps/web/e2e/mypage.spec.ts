@@ -17,10 +17,10 @@ test("AC-1 두 화면 아래에 내비가 있고, 키보드로 옮기며 누르�
   for (const link of await nav(page).getByRole("link").all()) {
     expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
   }
-  await nav(page).getByRole("link", { name: "마이페이지" }).focus();
+  await nav(page).getByRole("link", { name: "후미", exact: true }).focus();
   await page.keyboard.press("Enter");
   await expect(page).toHaveURL(/\/ko\/app\/me$/);
-  await expect(nav(page).getByRole("link", { name: "마이페이지" })).toHaveAttribute("aria-current", "page");
+  await expect(nav(page).getByRole("link", { name: "후미", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
 test("AC-1 본문이 내비 뒤로 지나가도 내비를 누르면 내비가 받는다", async ({ page }) => {
@@ -33,7 +33,7 @@ test("AC-1 본문이 내비 뒤로 지나가도 내비를 누르면 내비가 �
     window.scrollBy(0, mood.top + mood.height / 2 - (bar.top + bar.height / 2));
   });
   // 다른 요소가 가로채면 Playwright의 click이 실패한다
-  await nav(page).getByRole("link", { name: "마이페이지" }).click({ timeout: 3000 });
+  await nav(page).getByRole("link", { name: "후미", exact: true }).click({ timeout: 3000 });
   await expect(page).toHaveURL(/\/ko\/app\/me$/);
 });
 
@@ -58,7 +58,7 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
   const busyAfterLoad = await page.evaluate(() => (window as unknown as { __busy: number }).__busy);
 
   for (let i = 0; i < 2; i++) {
-    await nav(page).getByRole("link", { name: "마이페이지" }).click();
+    await nav(page).getByRole("link", { name: "후미", exact: true }).click();
     await expect(page.getByRole("region", { name: "기록" }).getByText("새 산책 코스")).toBeVisible();
     await nav(page).getByRole("link", { name: "오늘" }).click();
     await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
@@ -85,7 +85,7 @@ test("AC-5 기록 목록을 누르면 오늘 화면에서 그날 마디가 골�
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "최고야", "첫 기록");
-  await nav(page).getByRole("link", { name: "마이페이지" }).click();
+  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
   const entry = page.getByRole("region", { name: "기록" }).getByRole("link", { name: /최고야.*첫 기록/ });
   await entry.click();
   await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
@@ -131,6 +131,6 @@ test("AC-3 함께 지낼 친구를 고르면 오늘 화면에 그 친구가 서�
   await page.reload();
   await ready(page);
   await expect(stage).toHaveAttribute("data-character", "pote");
-  await nav(page).getByRole("link", { name: "마이페이지" }).click();
+  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
   await expect(page.getByRole("group", { name: "함께 지낼 친구" }).getByRole("radio", { name: "포테" })).toBeChecked();
 });

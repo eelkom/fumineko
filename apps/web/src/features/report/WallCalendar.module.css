@@ -8,43 +8,32 @@
   --block: min(46px, calc((100vw - var(--app-gutter, 16px) * 2 - 8px) / 7));
   position: relative;
   width: calc(var(--block) * 7);
+  /* 오늘 열 가운데. 블록 줄은 양옆 테두리(2px) 안쪽을 7칸으로 나눈다 */
+  --edge: 2px;
+  --col-center: calc(var(--edge) + (var(--block) * 7 - var(--edge) * 2) / 7 * (var(--col) + 0.5));
   margin: 0 auto;
-  padding: 60px 0 calc(var(--space-6) + 2px);
+  /* 위는 시안의 갓돌 위끝(65.7), 아래는 담장 밑으로 나온 다리와 꼬리 */
+  padding: 66px 0 30px;
 }
 
-.peek {
+/* 머리·목·목줄(갓돌 뒤)과 앞발·봉투(갓돌 위). 시안 좌표 92×72 상자의 가운데(46px)가 오늘 열 가운데에 온다 */
+.peekBack,
+.peekFront {
   position: absolute;
-  left: calc(var(--block) * var(--col) + var(--block) / 2);
-  top: var(--space-1);
-  width: 56px;
-  transform: translateX(-50%);
+  top: 0;
+  left: calc(var(--col-center) - 46px);
+  width: 92px;
+  height: 72px;
+  pointer-events: none;
   transition: left var(--motion-duration-fast);
 }
-.peek > svg:first-child {
-  display: block;
+.peekBack {
+  z-index: 0;
+  /* 귀가 긴 캐릭터는 상자 위로 조금 나온다 */
+  overflow: visible;
 }
-.envelope {
-  position: absolute;
-  left: 50%;
-  top: 46px;
-  width: 14px;
-  transform: translateX(-50%) rotate(-4deg);
-}
-.paw {
-  position: absolute;
-  top: 52px;
-  width: 14px;
-  height: 10px;
-  border: 2px solid var(--color-brown);
-  border-top-left-radius: var(--radius-pill);
-  border-top-right-radius: var(--radius-pill);
-  background: var(--coat);
-}
-.paw:first-of-type {
-  left: 6px;
-}
-.paw:last-of-type {
-  right: 6px;
+.peekFront {
+  z-index: 2;
 }
 
 .cap {
@@ -55,12 +44,15 @@
   margin: 0 -4px;
   padding: 0 4px;
   height: 22px;
-  align-items: center;
+  /* 시안: 요일 글자 위끝이 갓돌 위끝에서 6px */
+  align-items: start;
+  padding-top: 4px;
+  line-height: 15px;
   border: 2px solid var(--color-brown);
   background: var(--color-wall-cap);
   font-size: var(--font-size-eyebrow);
   text-align: center;
-  color: var(--color-ink-2);
+  color: var(--color-wall-ink);
 }
 .capToday {
   font-weight: 700;
@@ -86,16 +78,13 @@
   height: calc(var(--block) - var(--hairline-width));
   background: var(--color-cream);
 }
-/* 달이 끝난 뒤 남는 블록: 옅은 꽃 무늬 */
-.flower::after {
-  content: "";
+/* 1일 앞과 말일 뒤에 남는 블록: 옅은 꽃 무늬 */
+.flowerMark {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 13px;
-  height: 13px;
-  border: 1.3px solid var(--color-wall-flower);
-  border-radius: var(--radius-pill);
+  width: 16px;
+  height: 16px;
 }
 
 .pick,
@@ -122,22 +111,9 @@
   box-shadow: 0 0 0 2px var(--color-ink);
 }
 
-/* 오늘이 주 끝 쪽이면 꼬리를 왼쪽으로 돌린다 */
-.wall[data-tail="left"] .legs {
-  transform: scaleX(-1);
-}
-.legs {
-  position: absolute;
-  left: calc(var(--block) * var(--col) + var(--block) / 2);
-  bottom: 0;
-  width: 120px;
-  height: 34px;
-  margin-left: -40px;
-  margin-bottom: -2px;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  .peek {
+  .peekBack,
+  .peekFront {
     transition: none;
   }
 }

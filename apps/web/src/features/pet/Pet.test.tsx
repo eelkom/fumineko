@@ -110,6 +110,8 @@ describe("AC-8 동작 줄이기", () => {
 
 describe("후미와 친구 캐릭터", () => {
   const mark = (c: Element, m: string) => c.querySelectorAll(`[data-mark="${m}"]`);
+  // 머리 모양 표시는 모든 캐릭터에 있고, 나머지는 후미만의 표시다
+  const FUMI_ONLY = [MARK.stripes, MARK.collar, MARK.envelope, MARK.seal];
 
   it("AC-1 캐릭터를 주지 않으면 후미이고 알아보는 표시 넷이 보인다", () => {
     const { container } = render(<Pet links={sampleLinks(3)} moodColor="var(--color-mood-4)" />);
@@ -122,11 +124,13 @@ describe("후미와 친구 캐릭터", () => {
     expect(mark(container, MARK.collar)).toHaveLength(1);
     expect(mark(container, MARK.envelope)).toHaveLength(1);
     expect(mark(container, MARK.seal)[0]!.getAttribute("fill")).toBe("var(--color-mood-4)");
+    expect(mark(container, MARK.head).length).toBeGreaterThan(0);
   });
 
   it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
-    for (const m of Object.values(MARK)) expect(mark(container, m), m).toHaveLength(0);
+    for (const m of FUMI_ONLY) expect(mark(container, m), m).toHaveLength(0);
+    expect(mark(container, MARK.head).length).toBeGreaterThan(0);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);
   });
 

@@ -39,6 +39,16 @@ export function editEntry(entry: Entry, input: { mood: Mood; note?: string; year
   return touch(rest as Entry, { mood: input.mood, ...(note ? { note } : {}), ...yearLetterFor(input.mood, input.yearLetter ?? wasYearLetter) }, now);
 }
 
+/**
+ * 기록의 기분을 고쳤을 때 그 기록 마디의 무늬를 새 기분 무늬로 바꾼다. 무늬는 그날 고른 기분이 정하기 때문이다.
+ * 기록 마디가 아니거나 이미 그 무늬면 그대로 돌려준다.
+ */
+export function repatternSegment(segment: Segment, mood: Mood, now: Date): Segment {
+  const { patternId } = patternFor(mood);
+  if (segment.source !== "daily_entry" || segment.patternId === patternId) return segment;
+  return touch(segment, { patternId, rarity: "common" }, now);
+}
+
 /** 그날 받은 쪽지를 간직하거나 푼다. 푼 기록에는 필드를 남기지 않는다 */
 export function keepNote(entry: Entry, kept: boolean, now: Date): Entry {
   const { noteKept: _old, ...rest } = entry;

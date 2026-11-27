@@ -18,14 +18,14 @@ describe("AC-1 웹 앱 하단 내비", () => {
     expect(links.map((a) => [a.textContent, a.getAttribute("href"), a.getAttribute("aria-current")])).toEqual([
       ["오늘", "/ko/app", "page"],
       ["돌아보기", "/ko/app/report", null],
-      ["마이페이지", "/ko/app/me", null],
+      ["후미", "/ko/app/me", null],
     ]);
   });
 
   it("AC-1 마이페이지에서는 마이페이지에 aria-current를 단다", () => {
     pathname.current = "/ko/app/me";
     renderWithIntl(<BottomNav />);
-    expect(screen.getByRole("link", { name: "마이페이지" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: "후미" }).getAttribute("aria-current")).toBe("page");
     expect(screen.getByRole("link", { name: "오늘" }).getAttribute("aria-current")).toBeNull();
   });
 

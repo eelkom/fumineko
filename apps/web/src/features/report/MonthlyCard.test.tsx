@@ -1,4 +1,4 @@
-import { createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -56,13 +56,23 @@ describe("AC-2 담장 달력", () => {
     expect(wall.style.getPropertyValue("--col")).toBe("4");
     expect(within(wall).getByText("목").className).toContain("capToday");
     expect(within(wall).getByText("수").className).toBe("");
-    expect(wall.querySelector(`svg[viewBox="-6 -5 12 9"] circle`)?.getAttribute("fill")).toBe("var(--color-rest)");
+    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-rest)");
+  });
+
+  it("AC-1 머리와 두 다리는 오늘 요일 열 가운데에 함께 서고, 꼬리를 돌려도 다리는 그 자리다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const wall = blocks(await month()).parentElement!;
+    // 머리 상자(92px)와 다리 상자(120px)의 왼쪽은 모두 열 가운데에서 46px 앞, 뒤집기 기준도 46px
+    const css = (cls: string) => [...wall.querySelectorAll("svg")].find((el) => el.getAttribute("class")?.includes(cls))!;
+    expect(css("peekBack").getAttribute("viewBox")).toBe("171.5 0 92 72");
+    expect(css("legs").getAttribute("viewBox")).toBe("171.5 300 120 46");
+    expect(wall.getAttribute("data-tail")).toBe("left");
   });
 
   it("AC-3 오늘 기록하면 봉인이 그날 기분 색이 된다", async () => {
     renderReport(createMemoryRepository({ ...seed(), entries: [...seed().entries, on(26, 3)] }));
     const wall = blocks(await month()).parentElement!;
-    expect(wall.querySelector(`svg[viewBox="-6 -5 12 9"] circle`)?.getAttribute("fill")).toBe("var(--color-mood-3)");
+    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-mood-3)");
   });
 
   it("AC-4 요약은 맡긴 편지 한 줄뿐이고, 범례는 그달 나온 기분 이름만 숫자 없이 보인다", async () => {
@@ -102,6 +112,24 @@ describe("AC-5 고른 날 보기", () => {
     expect(within(root).getByRole("button", { name: "11월 26일 목요일, 그럭저럭" }).getAttribute("aria-pressed")).toBe("true");
     expect(within(root).queryByRole("button", { name: /11월 1일/ })).toBeNull();
     expect(within(root).queryByRole("button", { name: /11월 27일/ })).toBeNull();
+  });
+
+  it.each([
+    ["soba", "11월의 소바"],
+    ["pote", "11월의 포테"],
+    ["yuzu", "11월의 유즈"],
+  ] as const)("AC-3 친구 %s는 후미의 목줄, 봉투, 꼬리 대신 제 목 장식과 꼬리를 쓴다", async (character, title) => {
+    const profile = chooseCharacter(undefined, character, clockAt(TODAY));
+    renderReport(createMemoryRepository({ ...seed(), profiles: [profile] }));
+    const root = await screen.findByRole("article", { name: title });
+    const peek = [...blocks(root).parentElement!.querySelectorAll('svg[viewBox="171.5 0 92 72"]')];
+    // 후미의 목줄(빨강)과 봉투 봉인은 없다
+    expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"], rect')])).toHaveLength(0);
+    expect(peek[1]!.querySelectorAll("circle")).toHaveLength(0);
+    // 꼬리도 제 꼬리다. 후미 꼬리의 점선 줄무늬가 없다
+    const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 300 120 46"]')!;
+    expect(legs.querySelectorAll("[stroke-dasharray]")).toHaveLength(0);
+    expect(legs.querySelectorAll("[data-leg]")).toHaveLength(2);
   });
 
   it("쪽지를 껐으면 고른 날에 쪽지 대신 그날 기분이 보인다", async () => {
