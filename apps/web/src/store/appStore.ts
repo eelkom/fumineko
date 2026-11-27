@@ -133,7 +133,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         const profiles = await repo.profiles.getAll();
         const profile = next(currentProfile(profiles));
         await repo.write({ profiles: [profile] });
-        set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, profile]) }));
+        // 방금 쓴 프로필은 고친 시각이 같더라도 이것으로 바꿔 끼운다(기록 고치기와 같다)
+        set((s) => ({ profiles: [...mergeRecords(s.profiles, profiles).filter((p) => p.id !== profile.id), profile] }));
       });
 
     // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다.
@@ -239,12 +240,18 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         return writeProfile((p) => withoutRest(p, deps));
       },
 
-      noteLoginPromptShown() {
-        return writeProfile((p) => withLoginPromptShown(p, get().today, deps));
+      async noteLoginPromptShown() {
+        let firstToday = false;
+        await writeProfile((p) => {
+          firstToday = p?.loginPromptOn !== get().today;
+          return withLoginPromptShown(p, get().today, deps);
+        });
+        if (firstToday) analytics.track("login_prompt_shown", {});
       },
 
-      closeLoginPrompt() {
-        return writeProfile((p) => withLoginPromptClosed(p, get().today, deps));
+      async closeLoginPrompt() {
+        await writeProfile((p) => withLoginPromptClosed(p, get().today, deps));
+        analytics.track("login_prompt_dismissed", {});
       },
 
       noteHomeScreenHintShown() {

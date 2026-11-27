@@ -154,6 +154,17 @@ describe("동기화 시점", () => {
     expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ consent: true }));
   });
 
+  it("AC-6 기기 기록을 지우고 로그아웃하려는데 마지막 동기화가 실패하면 지우지도 로그아웃하지도 않는다", async () => {
+    const { repo, controller, services, engine } = setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await repo.write({ entries: [createEntry(deps, { mood: 3 })] });
+    engine.mockRejectedValueOnce(new Error("supabase push: network"));
+    await expect(controller.getState().signOut({ keepLocal: false })).rejects.toThrow("unsynced records");
+    expect((await repo.entries.getAll()).length).toBe(1);
+    expect(services.auth.signOut).not.toHaveBeenCalled();
+  });
+
   it("오프라인에서 로그아웃해 요청이 실패해도 기기 기록 지우기는 한다", async () => {
     const { repo, controller, services } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
@@ -195,8 +206,24 @@ describe("동기화 시점", () => {
       .mockRejectedValueOnce(new Error("chunk"))
       .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } });
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
-    await expect(controller.getState().signIn("/ko/app")).rejects.toThrow("chunk");
-    await controller.getState().signIn("/ko/app");
+    await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("chunk");
+    await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
+    expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+  });
+});
+
+describe("로그인 시작", () => {
+  it("AC-2 앱 안 브라우저에서는 Google로 보내지 않고 시작한 것만 남긴다", async () => {
+    const repo = createMemoryRepository();
+    const track = vi.fn();
+    const signInWithGoogle = vi.fn(async () => {});
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } }));
+    const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
+    await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
+    expect(signInWithGoogle).not.toHaveBeenCalled();
+    expect(loadServices).not.toHaveBeenCalled();
+    expect(track).toHaveBeenCalledWith("login_started", { from: "prompt", in_app: true });
+    await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
     expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
   });
 });

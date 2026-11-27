@@ -18,18 +18,25 @@ export interface SyncViewState {
   email?: string | undefined;
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
-  /** Google 로그인으로 보낸다. 끝나면 returnTo로 돌아온다 */
-  signIn(returnTo: string): Promise<void>;
+  /** 로그인을 시작한다. 앱 안 브라우저면 Google로 보내지 않는다(Google이 막는다). 아니면 Google로 보내고 끝나면 returnTo로 돌아온다 */
+  signIn(returnTo: string, from: { screen: "prompt" | "me"; inApp: boolean }): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
   consent(): Promise<void>;
   /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(기기 기록의 주인이 다른 계정일 때) */
   replaceWithAccount(): Promise<void>;
-  /** 로그아웃한다. keepLocal이 아니면 기기 기록도 지운다 */
+  /** 로그아웃한다. keepLocal이 아니면 기기 기록도 지운다. 그 전에 한 번 맞추고, 아직 올리지 못한 기록이 있으면 지우지 않고 UnsyncedError를 던진다 */
   signOut(options: { keepLocal: boolean }): Promise<void>;
   /** 계정을 지운다. keepLocal이면 기기 기록을 남기고 어느 계정의 것도 아니게 한다 */
   deleteAccount(options: { keepLocal: boolean }): Promise<void>;
   syncNow(): Promise<void>;
   dispose(): void;
+}
+
+/** 계정에 아직 올리지 못한 기록이 있어 기기 기록을 지우지 않았다 */
+export class UnsyncedError extends Error {
+  constructor() {
+    super("unsynced records");
+  }
 }
 
 /** 기록이 바뀐 뒤 이만큼 조용하면 올린다. 연달아 고칠 때 한 번만 보낸다 */
@@ -213,7 +220,9 @@ export function createSyncController({
   const view = createStore<SyncViewState>()(() => ({
     status: config ? "guest" : "unavailable",
     signedIn: false,
-    async signIn(returnTo) {
+    async signIn(returnTo, { screen, inApp }) {
+      analytics.track("login_started", { from: screen, in_app: inApp });
+      if (inApp) return;
       const s = await ensureServices();
       await s.auth.signInWithGoogle(returnTo);
     },
@@ -227,6 +236,11 @@ export function createSyncController({
     },
     async signOut({ keepLocal }) {
       const s = await ensureServices();
+      if (!keepLocal) {
+        // 계정에 아직 없는 기록을 지우지 않도록 마지막으로 한 번 맞춘다
+        await runQueued();
+        if (view.getState().status !== "synced") throw new UnsyncedError();
+      }
       setUser(null);
       try {
         await s.auth.signOut();
