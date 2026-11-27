@@ -24,8 +24,8 @@
 | PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
-| Supabase | 로그인과 동기화(도쿄 `ap-northeast-1`, ADR 0010. dev·prod 프로젝트를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없어 출시 전 Pro로 올린다) | anon 키는 앱·웹 설정(공개), service_role 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 예정 |
-| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나, Apple·LINE은 앱 출시 때, 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소·리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둘 수 있다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 예정 |
+| Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
+| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나, Apple·LINE은 앱 출시 때, 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소·리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둘 수 있다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
 | 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
 
@@ -38,6 +38,48 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 함수 리전: 서울(`icn1`). 첫 시장이 한국이라 사용자와 가까운 곳에 둔다
 - 접근: production 주소 `nobinobi-indol.vercel.app`은 로그인 없이 열린다. 도메인을 사기 전까지의 임시 주소라 밖에 알리지 않는다(기기 기록이 주소마다 따로 저장된다)
 - 환경 변수: production에 `NEXT_PUBLIC_SITE_URL`(임시 주소)이 들어 있어 robots.txt가 검색을 허용한다. 비어 있으면 검색을 막는다(`apps/web/.env.example`)
+
+## 로그인
+
+웹 로그인은 Supabase Auth의 Google 공급자 하나다(ADR 0010, 0011). 브라우저가 PKCE로 Supabase에 로그인하고, Supabase가 Google과 주고받는다. Google 클라이언트 비밀 값은 Supabase 대시보드에만 있고 저장소와 Vercel에는 없다.
+
+### Supabase
+
+- 조직 `eelkom`(무료 플랜), 프로젝트 `fumineko`, 리전 Northeast Asia (Seoul) `ap-northeast-2`. 프로젝트 주소(Project URL)는 대시보드 홈과 Settings → API Keys에 있다
+- 데이터베이스 비밀번호는 만든 사람의 비밀번호 관리자에만 있다. 잃으면 Settings → Database에서 새로 정한다
+- Authentication → Sign In / Providers: Google만 켰다. Email은 껐다(매직 링크, OTP 포함). 익명 로그인은 껐다
+- Authentication → URL Configuration
+  - Site URL: `https://nobinobi-indol.vercel.app`
+  - Redirect URLs: `https://nobinobi-indol.vercel.app/**`, `http://localhost:3000/**`
+- API 키는 Settings → API Keys의 새 방식(publishable, secret)을 쓴다. 옛 anon·service_role 키는 2027년 초에 없어진다
+
+### Google Cloud
+
+- 조직 `cmlee5075-org` 아래 프로젝트 `fumineko`. 콘솔의 Google 인증 플랫폼(APIs & Services → OAuth)에서 관리한다
+- 브랜딩(동의 화면): 앱 이름 `Fumineko`, 지원 이메일은 소유자 계정 주소. 대상은 외부이고 테스트 모드로 시작했다. 공개 전에 프로덕션으로 게시한다(테스트 모드는 테스트 사용자로 등록한 계정만 로그인된다)
+- 클라이언트 `fumineko-web`(웹 애플리케이션)
+  - 승인된 JavaScript 원본: `https://nobinobi-indol.vercel.app`, `http://localhost:3000`
+  - 승인된 리디렉션 URI: `https://<Supabase 프로젝트 ref>.supabase.co/auth/v1/callback` 하나
+- 클라이언트 ID와 비밀 값은 Supabase의 Google 공급자 설정에 넣었다. 비밀 값을 새로 만들면 그곳도 함께 바꾼다
+
+### 환경 변수
+
+| 변수 | 종류 | Vercel 환경 | 쓰임 |
+| --- | --- | --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | Supabase 프로젝트 주소(`https://<프로젝트 ref>.supabase.co`) |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 | Production, Preview, Development | publishable 키(`sb_publishable_`로 시작). 접근 통제는 RLS가 한다 |
+
+secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.
+
+### 도메인을 사면
+
+`https://fumineko.com`을 다음 세 곳에 더한다. 코드는 바꾸지 않는다.
+
+- Google 클라이언트 `fumineko-web`의 승인된 JavaScript 원본
+- Supabase Redirect URLs(`https://fumineko.com/**`)
+- Supabase Site URL을 도메인으로 바꾸고, vercel.app 주소는 Redirect URLs에 남긴다
+
+PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Google 로그인이 Site URL로 돌아간다. preview에서 로그인을 시험해야 하면 Supabase Redirect URLs에 preview 주소 패턴을 더한다.
 
 ## 분석과 오류 수집
 
