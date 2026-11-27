@@ -9,7 +9,7 @@ import type { CharacterArt } from "./types";
  */
 const C: Coat = { base: "#DAD5CD", far: "#C9C2B8", leg: "#DAD5CD", dark: "#9E958A", light: "#F2EEE8" };
 const G = 101;
-const COLLAR = "#D9534A";
+const COLLAR = "var(--color-collar)";
 const NECK = "M12 64 C16 58 26 54 38 53 C46 52.5 52 55 55 58 C51 66 43 72 33 73 C25 74 17 70 12 64 Z";
 const CHEST = "M-1 57 L22 57 C37 57 47 65 47 75 C47 83 39 88 28 88 L-1 85 Z";
 const AT = `translate(-3 8) ${BIG}`;

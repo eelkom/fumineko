@@ -96,6 +96,8 @@ describe("AC-2 기분을 고치면 마디 무늬", () => {
     expect(next.updatedAt > seg.updatedAt).toBe(true);
     const focus = createSegment(deps, { source: "focus_timer" });
     expect(repatternSegment(focus, 4, deps.now())).toBe(focus);
+    const [gift] = createGiftSegments(deps);
+    expect(repatternSegment(gift!, 4, deps.now())).toBe(gift);
     expect(repatternSegment(next, 4, deps.now())).toBe(next);
   });
 });

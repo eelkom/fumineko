@@ -3,11 +3,11 @@
 import { addDays, localDateToDate, weekdaySun0, type CharacterId, type DayCell, type LocalDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import { CHARACTER_ART } from "@/features/pet/art/index";
+import { CHARACTER_ART, GOLD } from "@/features/pet/art/index";
 import { useCharacter, useCoatColor } from "@/features/pet/useCharacter";
 import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
-import { WALL_TAILS } from "./WallTails";
+import { Legs } from "./WallLegs";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./WallCalendar.module.css";
 
@@ -57,7 +57,9 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
       </div>
       <ol className={styles.blocks} aria-label={t("calendar", { month: monthLabel })}>
         {Array.from({ length: leadingBlanks }, (_, i) => (
-          <li key={`lead-${i}`} className={styles.flower} aria-hidden="true" />
+          <li key={`lead-${i}`} className={styles.flower} aria-hidden="true">
+            {FLOWER}
+          </li>
         ))}
         {days.map((cell) => (
           <li key={cell.date} className={styles.block} aria-current={cell.date === today ? "date" : undefined}>
@@ -73,7 +75,9 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
           </li>
         ))}
         {Array.from({ length: trailing }, (_, i) => (
-          <li key={`trail-${i}`} className={styles.flower} aria-hidden="true" />
+          <li key={`trail-${i}`} className={styles.flower} aria-hidden="true">
+            {FLOWER}
+          </li>
         ))}
       </ol>
       <PeekFront seal={seal} letter={character === "fumi"} />
@@ -88,14 +92,23 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
  */
 const PAW = (x: number) => `M${x} 66.7 V64.2 C${x} 58.7 ${x + 14} 58.7 ${x + 14} 64.2 V66.7 C${x + 14} 71.2 ${x} 71.2 ${x} 66.7 Z`;
 const COLLAR = "M202 41 C204 51 211 55 218 55 C225 55 232 51 234 41";
-const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x + 13} 330.7 V309.7 Z`;
+/** 오늘 기록 전 봉인과 목도리 색 */
+const EMPTY_SEAL = "var(--color-rest)";
+
+/** 꽃 블록 무늬: 네 잎 둥근 마름모와 가운데 점 */
+const FLOWER = (
+  <svg className={styles.flowerMark} viewBox="-8 -8 16 16">
+    <path d="M0 -6.5 A6.5 6.5 0 0 1 6.5 0 A6.5 6.5 0 0 1 0 6.5 A6.5 6.5 0 0 1 -6.5 0 A6.5 6.5 0 0 1 0 -6.5 Z" fill="none" stroke="var(--color-wall-flower)" strokeWidth="1.3" />
+    <circle r="1.6" fill="var(--color-wall-flower)" />
+  </svg>
+);
 
 /** 갓돌 뒤: 목, 목 장식, 머리. 오늘 요일 열 위로 내민다. 후미는 목줄을, 친구는 저마다의 목 장식을 두른다 */
 function PeekBack({ character, seal }: { character: CharacterId; seal: string | null }) {
   const { Face, headCenter, Neckwear } = CHARACTER_ART[character];
   // 머리 원의 가운데를 시안의 머리 자리(목 가운데 x 217.5, y 33.98)에 둔다
   const [cx, cy] = headCenter;
-  const neckwear = Neckwear?.draw(seal ?? "var(--color-rest)");
+  const neckwear = Neckwear?.draw(seal ?? EMPTY_SEAL);
   return (
     <svg className={styles.peekBack} viewBox="171.5 0 92 72" aria-hidden="true">
       <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
@@ -133,28 +146,12 @@ function PeekFront({ seal, letter }: { seal: string | null; letter: boolean }) {
 function Letter({ seal }: { seal: string | null }) {
   return (
     <>
-      <circle cx="218" cy="55.6" r="1.2" fill="none" stroke="#F5C842" strokeWidth="1" />
+      <circle cx="218" cy="55.6" r="1.2" fill="none" stroke={GOLD} strokeWidth="1" />
       <g transform="translate(218.5 60.9) rotate(-4)">
         <rect x="-5.6" y="-4.2" width="11.2" height="8" rx="1" fill="#fff" stroke="var(--color-brown)" strokeWidth="1.1" />
         <path d="M-5 -3.6 L0 -.4 L5 -3.6" fill="none" stroke="var(--color-brown)" strokeWidth=".9" strokeLinejoin="round" />
-        <circle cx="0" cy="-.6" r="1.5" fill={seal ?? "var(--color-rest)"} stroke="var(--color-brown)" strokeWidth=".6" />
+        <circle cx="0" cy="-.6" r="1.5" fill={seal ?? EMPTY_SEAL} stroke="var(--color-brown)" strokeWidth=".6" />
       </g>
     </>
-  );
-}
-
-/** 담장 뒤: 캐릭터의 꼬리와 뒷다리 둘. 윗부분은 담장에 가려진다 */
-function Legs({ character }: { character: CharacterId }) {
-  return (
-    <svg className={styles.legs} viewBox="171.5 300 120 46" aria-hidden="true">
-      {WALL_TAILS[character]}
-      {[201.5, 221.5].map((x) => (
-        <g key={x} data-leg>
-          <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-          <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
-        </g>
-      ))}
-      <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
-    </svg>
   );
 }

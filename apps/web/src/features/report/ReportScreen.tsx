@@ -1,8 +1,7 @@
 "use client";
 
-import { localDateToDate } from "@fumineko/domain";
-import { useFormatter, useTranslations } from "next-intl";
-import { useAppStore } from "@/store/AppStoreProvider";
+import { useTranslations } from "next-intl";
+import { useTodayLabel } from "@/shared/useTodayLabel";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { readReportView, REPORT_VIEW_PARAM, type ReportView } from "@/shared/appPaths";
@@ -30,8 +29,7 @@ function nextTabIndex(key: string, current: number): number | undefined {
  */
 export function ReportScreen() {
   const t = useTranslations("report");
-  const format = useFormatter();
-  const today = useAppStore((s) => s.today);
+  const todayLabel = useTodayLabel();
   const urlView = readReportView(useSearchParams().get(REPORT_VIEW_PARAM));
   const [view, setView] = useState<ReportView>(urlView);
   // 주소의 보기가 바뀌면 화면도 맞춘다(렌더 중 맞추기, effect 없이)
@@ -63,7 +61,7 @@ export function ReportScreen() {
 
   return (
     <div className={styles.page}>
-      <TopBar title={format.dateTime(localDateToDate(today), { month: "long", day: "numeric", weekday: "long" })} heading={false} />
+      <TopBar title={todayLabel} heading={false} />
       <h1 className={styles.pageTitle}>{t("title")}</h1>
       <div role="tablist" aria-label={t("title")} className={styles.tabs} onKeyDown={onKeyDown}>
         {VIEWS.map((v, i) => (

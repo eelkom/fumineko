@@ -131,7 +131,10 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         }
         const updated = next(current);
         const mine = updated.mood === current.mood ? [] : (await repo.segments.getAll()).filter((s) => s.refId === id && isActive(s));
-        const repatterned = mine.map((s) => repatternSegment(s, updated.mood, deps.now())).filter((s, i) => s !== mine[i]);
+        const repatterned = mine.flatMap((s) => {
+          const next = repatternSegment(s, updated.mood, deps.now());
+          return next === s ? [] : [next];
+        });
         await repo.write({ entries: [updated], ...(repatterned.length ? { segments: repatterned } : {}) });
         if (repatterned.length) set((s) => ({ segments: s.segments.map((seg) => repatterned.find((r) => r.id === seg.id) ?? seg) }));
         // 방금 쓴 레코드는 고친 시각이 같더라도 이것으로 바꿔 끼운다

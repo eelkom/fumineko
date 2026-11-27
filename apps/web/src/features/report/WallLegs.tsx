@@ -1,6 +1,7 @@
 import type { CharacterId } from "@fumineko/domain";
 import type { ReactNode } from "react";
-import { BellShape } from "@/features/pet/art/yuzu";
+import { BellShape, CHARACTER_ART } from "@/features/pet/art/index";
+import styles from "./WallCalendar.module.css";
 
 /** 후미 꼬리는 확정 시안 그대로다 */
 const FUMI_TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
@@ -11,12 +12,12 @@ const OUTLINE = { stroke: "var(--color-brown)", strokeWidth: 2, strokeLinejoin: 
  * 담장 아래로 보이는 꼬리. 다리 SVG(viewBox 171.5 300 120 46) 좌표이고 다리보다 먼저 그린다.
  * 담장 아래끝(y 317.7) 위는 담장에 가려진다. 캐릭터마다 오늘 화면의 꼬리를 담장 굵기로 옮겼다.
  */
-export const WALL_TAILS: Record<CharacterId, ReactNode> = {
+const WALL_TAILS: Record<CharacterId, ReactNode> = {
   fumi: (
     <>
       <path d={FUMI_TAIL} fill="none" stroke="var(--color-brown)" strokeWidth="10" strokeLinecap="round" />
       <path d={FUMI_TAIL} fill="none" stroke="var(--coat)" strokeWidth="6" strokeLinecap="round" />
-      <path d="M272 339.2 C284 336.7 290 327.7 287 319.7" fill="none" stroke="#9E958A" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
+      <path d="M272 339.2 C284 336.7 290 327.7 287 319.7" fill="none" stroke={CHARACTER_ART.fumi.coat.dark} strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
     </>
   ),
   // 가늘고 끝이 뾰족한 낫 모양
@@ -45,3 +46,21 @@ export const WALL_TAILS: Record<CharacterId, ReactNode> = {
     </>
   ),
 };
+
+const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x + 13} 330.7 V309.7 Z`;
+
+/** 담장 뒤: 캐릭터의 꼬리와 뒷다리 둘. 윗부분은 담장에 가려진다 */
+export function Legs({ character }: { character: CharacterId }) {
+  return (
+    <svg className={styles.legs} viewBox="171.5 300 120 46" aria-hidden="true">
+      {WALL_TAILS[character]}
+      {[201.5, 221.5].map((x) => (
+        <g key={x} data-leg>
+          <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
+          <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+        </g>
+      ))}
+      <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
+    </svg>
+  );
+}

@@ -14,10 +14,17 @@ const TOLERANCE = 1;
 const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
 const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
 
+const NAMES = { fumi: "후미", soba: "소바", pote: "포테", yuzu: "유즈" } as const;
+
+/** 마이페이지에서 캐릭터를 고르고, 다시 열어도 그대로인지(저장이 끝났는지) 확인한다 */
 async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
   await page.goto("/ko/app/me");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  await page.locator(`input[value="${character}"]`).check({ force: true });
+  const radio = page.locator(`input[value="${character}"]`);
+  await radio.check({ force: true });
+  await expect(radio).toBeChecked();
+  await page.reload();
+  await expect(page.locator(`input[value="${character}"]`)).toBeChecked();
 }
 
 /** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
@@ -58,6 +65,8 @@ for (const character of CHARACTERS) {
         await page.clock.setFixedTime(day.at);
         await page.goto("/ko/app/report");
         await expect(page.locator(HEAD_BOX).first()).toBeVisible();
+        // 고른 캐릭터의 달력인지 확인한다
+        await expect(page.getByRole("article", { name: `11월의 ${NAMES[character]}` })).toBeVisible();
         const c = await wallCenters(page);
         const where = `${character} ${width}px ${day.label}`;
         expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);
@@ -76,12 +85,15 @@ test("AC-1 주간 작은 무대에서 캐릭터가 위아래로 잘리지 않는
     await page.goto("/ko/app/report?view=week");
     const stage = page.locator("[class*='mini']");
     await expect(stage).toBeVisible();
+    // svg 상자가 아니라 그려진 머리(귀 포함)와 다리 끝을 무대와 비교한다. 그림은 svg 밖으로 넘칠 수 있다
     const fit = await stage.evaluate((el) => {
       const box = el.getBoundingClientRect();
-      const pet = el.querySelector("svg")!.getBoundingClientRect();
-      return { top: pet.top - box.top, bottom: box.bottom - pet.bottom };
+      const heads = [...el.querySelectorAll('[data-mark="head"]')].map((m) => m.closest("g")!.getBoundingClientRect());
+      const legs = [...el.querySelectorAll("path")].map((p) => p.getBoundingClientRect()).filter((r) => r.height > 0);
+      return { top: Math.min(...heads.map((r) => r.top)) - box.top, bottom: box.bottom - Math.max(...legs.map((r) => r.bottom)) };
     });
-    expect(fit.top, `${width}px 위`).toBeGreaterThanOrEqual(0);
+    // 잰 상자에는 외곽선 굵기(약 2.7px)가 빠져 있어, 귀가 위끝에 닿아 보이지 않도록 8px 넘게 띄운다
+    expect(fit.top, `${width}px 위`).toBeGreaterThanOrEqual(8);
     expect(fit.bottom, `${width}px 아래`).toBeGreaterThanOrEqual(0);
   }
 });

@@ -6,6 +6,7 @@ import { localDateToDate, type LocalDate } from "@fumineko/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { linkColor } from "@/shared/colors";
 import { TopBar } from "@/shared/TopBar";
+import { useTodayLabel } from "@/shared/useTodayLabel";
 import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
@@ -13,6 +14,7 @@ import styles from "./Today.module.css";
 export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) => void }) {
   const t = useTranslations();
   const format = useFormatter();
+  const todayLabel = useTodayLabel();
   const today = useAppStore((s) => s.today);
   const entries = useAppStore((s) => s.entries);
   const segments = useAppStore((s) => s.segments);
@@ -21,7 +23,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
 
   return (
     <>
-      <TopBar title={format.dateTime(localDateToDate(today), { month: "long", day: "numeric", weekday: "long" })} />
+      <TopBar title={todayLabel} />
       <ol className={styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);

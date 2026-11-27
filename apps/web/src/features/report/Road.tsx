@@ -18,9 +18,9 @@ const THINGS: Record<Milestone["id"], { viewBox: string; body: ReactNode }> = {
     viewBox: "-1 -6 42 28",
     body: (
       <>
-        <rect x="4" y="4" width="28" height="8" fill="#F3CD6A" />
+        <rect x="4" y="4" width="28" height="8" fill="var(--color-mood-4)" />
         <path d="M32 4 L40 8 L32 12 Z" />
-        <rect x="0" y="4" width="4" height="8" fill="#F1A19A" />
+        <rect x="0" y="4" width="4" height="8" fill="var(--color-mood-5)" />
       </>
     ),
   },
