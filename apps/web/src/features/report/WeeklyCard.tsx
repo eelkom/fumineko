@@ -12,6 +12,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./Report.module.css";
+import { endsWithConsonant } from "@/shared/koParticle";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;
@@ -42,6 +43,11 @@ export function WeeklyCard() {
   // 한 주 내내 쉬었다: 기록은 없고 쉬는 날이 있다. 쉬는 날도 없는 주(일요일 아침, 막 온 주)는 첫 편지를 기다린다
   const restedAll = report.recordedDays === 0 && report.days.some((d) => d.state === "rested");
   const waiting = report.recordedDays === 0 && !restedAll;
+  // 숫자 대신 말 한 줄을 보이는 주: 한 주 내내 쉬었거나, 아직 기록할 날이 오지 않았다
+  const quiet = restedAll || waiting;
+  let recordedLine = t("recordedDaysValue", { n: report.recordedDays });
+  if (restedAll) recordedLine = t("weekRested");
+  else if (waiting) recordedLine = t("weekWaiting");
   // 후미가 온 주보다 앞으로는 넘기지 않는다
   const arrived = useMemo(() => arrivalDate({ entries, segments }, today), [entries, segments, today]);
   const canGoPrev = arrived < report.start;
@@ -71,10 +77,8 @@ export function WeeklyCard() {
       <dl className={styles.facts}>
         <div>
           {/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄. 이름은 화면 읽기에만 남긴다 */}
-          <dt className={restedAll || waiting ? styles.srOnly : undefined}>{t("recordedDays")}</dt>
-          <dd className={restedAll || waiting ? styles.restedValue : undefined}>
-            {restedAll ? t("weekRested") : waiting ? t("weekWaiting") : t("recordedDaysValue", { n: report.recordedDays })}
-          </dd>
+          <dt className={quiet ? styles.srOnly : undefined}>{t("recordedDays")}</dt>
+          <dd className={quiet ? styles.restedValue : undefined}>{recordedLine}</dd>
         </div>
         <div>
           <dt>{t("bodyNow")}</dt>
@@ -94,7 +98,7 @@ function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; res
     <figure className={styles.latest}>
       <figcaption className={styles.dayEyebrow}>{note ? t("report.latestEyebrow", { date: shortDate(note.date) }) : t("report.latestEyebrowEmpty")}</figcaption>
       <blockquote className={styles.dayText}>{note ? t(`note.items.${note.noteId}`) : t("report.weekRestedNote")}</blockquote>
-      <p className={styles.daySign}>{name}</p>
+      <p className={styles.daySign}>{t("report.sign", { name, final: endsWithConsonant(name) ? "consonant" : "other" })}</p>
     </figure>
   );
 }

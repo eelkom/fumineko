@@ -5,7 +5,7 @@
  * --app-bottom-inset은 본문 안에서 화면 아래에 붙는 것이 내비를 피하는 데 쓴다.
  */
 .main {
-  --app-gutter: var(--space-5);
+  --app-gutter: var(--space-4);
   --app-bottom-inset: calc(var(--size-tap) + var(--space-3) + env(safe-area-inset-bottom));
   isolation: isolate;
   max-width: var(--space-column);
@@ -14,6 +14,9 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+  /* 확정 시안은 기본 줄 높이와 자간을 쓰고, 여러 줄 문장에만 줄 높이를 따로 준다 */
+  line-height: normal;
+  letter-spacing: normal;
 }
 
 /* 넓은 화면에서는 한 단 화면 바깥을 칠하고 단은 흰 바탕과 헤어라인으로 띄운다(에디토리얼 시안) */

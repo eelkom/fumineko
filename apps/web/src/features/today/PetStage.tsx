@@ -2,9 +2,9 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { linkCenterX } from "@fumineko/pet-geometry";
 import { lengthCm, localDateToDate, type LocalDate } from "@fumineko/domain";
 import { Pet } from "@/features/pet/Pet";
+import { PART, partSelector } from "@/features/pet/parts";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "@/shared/formatLength";
@@ -63,7 +63,11 @@ export function PetStage({ growth, focus, ref }: { growth: GrowthEvent | null; f
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
     if (!el || index < 0) return;
-    const x = linkCenterX(index);
+    // 무대는 캐릭터를 줄여 그리므로 그림 좌표가 아니라 그려진 마디의 실제 위치로 잰다
+    const link = el.querySelector(partSelector(PART.link, index));
+    if (!link) return;
+    const box = link.getBoundingClientRect();
+    const x = box.left - el.getBoundingClientRect().left + el.scrollLeft + box.width / 2;
     el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
   });
   useEffect(() => {

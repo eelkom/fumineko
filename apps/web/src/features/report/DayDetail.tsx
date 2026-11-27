@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { todayOnDatePath } from "@/shared/appPaths";
 import styles from "./Report.module.css";
+import { endsWithConsonant } from "@/shared/koParticle";
 
 type RecordedCell = Extract<DayCell, { state: "recorded" }>;
 
@@ -56,7 +57,7 @@ function RecordedDay({ cell, notesOn }: { cell: RecordedCell; notesOn: boolean }
         <Link className={styles.dayLink} href={todayOnDatePath(locale, cell.date)}>
           {t("report.openDay")}
         </Link>
-        {showNote && <p className={styles.daySign}>{name}</p>}
+        {showNote && <p className={styles.daySign}>{t("report.sign", { name, final: endsWithConsonant(name) ? "consonant" : "other" })}</p>}
       </div>
     </>
   );

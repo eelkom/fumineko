@@ -114,6 +114,7 @@
     "me": "ふみ"
   },
   "report": {
+    "sign": "{final, select, other {{name}より}}",
     "title": "ふりかえり",
     "monthly": "MONTHLY",
     "state": {

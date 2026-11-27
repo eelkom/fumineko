@@ -48,8 +48,8 @@
 .today,
 .plain {
   position: absolute;
-  left: 6px;
-  top: 5px;
+  left: 5px;
+  top: 3px;
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   line-height: 13px;
@@ -57,9 +57,13 @@
 .today {
   font-weight: 700;
   color: var(--color-ink);
-  border-bottom: 2px solid var(--color-ink);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 3px;
 }
+/* 시안의 옅은 색(#B8AFA2)은 크림 위 대비가 모자라 ink-3로 쓴다 */
 .plain {
+  font-weight: 600;
   color: var(--color-ink-3);
 }
 
@@ -97,10 +101,4 @@
 .today.wide,
 .plain.wide {
   position: static;
-}
-.today.wide {
-  border-bottom: 0;
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }

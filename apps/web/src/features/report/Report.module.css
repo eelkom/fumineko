@@ -12,51 +12,47 @@
   font-size: var(--font-size-eyebrow);
   letter-spacing: var(--font-tracking-label);
   text-transform: uppercase;
-  color: var(--color-ink-2);
+  color: var(--color-ink-3);
 }
 
 .title {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
-  line-height: 1.3;
 }
 
-/* 작은 후미. 땅선 위에 세우고 누를 수 없다 */
-/* 작은 무대: 343×120, 바닥 쪽을 맞춰 몸이 보이게 자른다 */
+/* 작은 무대: 오늘 무대(375×172)를 단 폭으로 줄여 아래 120px만 보인다. 캐릭터는 0.78배로 오른쪽에 붙는다 */
 .mini {
+  --pet-scale: 0.777;
+  margin-top: var(--space-3);
   display: flex;
   align-items: flex-end;
   height: calc(var(--space-12) * 2.5);
-  justify-content: center;
+  padding: 0 5px 3px 0;
   overflow: hidden;
-  background: linear-gradient(var(--color-canvas) 0 82%, var(--color-canvas-d) 82%);
+  background:
+    linear-gradient(to right, var(--color-canvas-mark) 13px, transparent 13px) 13px 102px / 40px 3px repeat-x,
+    linear-gradient(to right, var(--color-canvas-mark) 7px, transparent 7px) 33px 111px / 80px 2px repeat-x,
+    linear-gradient(var(--color-canvas) 0 93px, var(--color-canvas-d) 93px);
   pointer-events: none;
 }
-
 .mini > * {
-  /* 무대 높이 안에 귀부터 발까지 다 들어오게 맞춘다 */
-  width: 100%;
-  height: 100%;
+  flex: none;
+  margin-left: auto;
+  width: auto;
+  height: calc(130px * var(--pet-scale));
 }
 
 .weekday {
-  font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-day);
-  color: var(--color-ink-2);
-}
-
-.stampDay[aria-current="date"] .weekday {
-  font-weight: 700;
-  color: var(--color-ink);
+  color: var(--color-ink-3);
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
-  margin: 0;
+  margin: calc(var(--space-4) + 2px) 0 0;
   padding: 0;
   list-style: none;
   font-size: var(--font-size-caption);
@@ -79,7 +75,7 @@
 .facts {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  margin: var(--space-1) 0 0;
+  margin: var(--space-5) 0 0;
   padding: 0;
   border-top: var(--hairline-width) solid var(--color-line);
   border-bottom: var(--hairline-width) solid var(--color-line);
@@ -155,11 +151,16 @@
 .month {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  /* 탭 아래 16px에서 시작한다(돌아보기 화면의 칸 사이 24px보다 좁다) */
+  margin-top: calc(var(--space-4) - var(--space-6));
+  /* 시안 간격: 눈썹 줄 바로 아래 제목, 요약 6, 담장 8, 범례 18, 고른 날 상자 16 */
+  gap: 0;
   /* 담장 아래 꼬리가 화면 밖으로 나가 가로 스크롤을 만들지 않게 자른다 */
   overflow-x: clip;
 }
 .monthHead {
+  /* 지난달 화살표가 없어도 줄 높이는 누르는 곳 높이로 둔다 */
+  min-height: var(--size-tap);
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -185,13 +186,14 @@
   outline-offset: -2px;
 }
 .monthSum {
-  margin: 0;
+  margin: calc(var(--space-2) - 2px) 0 var(--space-2);
   font-size: var(--font-size-body);
   color: var(--color-ink-2);
 }
 
 /* 고른 날 상자 */
 .dayBox {
+  margin-top: var(--space-4);
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -214,7 +216,7 @@
 }
 .dayText {
   margin: 0;
-  font-size: var(--font-size-body);
+  font-size: var(--font-size-recall);
   font-weight: 700;
   line-height: 1.5;
 }
@@ -242,9 +244,11 @@
 
 /* 주간: 바깥 카드 없이 눈썹과 화살표, 제목, 가장 최근 쪽지, 작은 무대, 우표 줄, 숫자 둘 */
 .week {
+  margin-top: calc(var(--space-4) - var(--space-6));
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
+  /* 시안 간격: 눈썹 줄 바로 아래 제목, 쪽지 16, 무대 12, 우표 줄 16, 숫자 20 */
+  gap: 0;
 }
 .weekTitle {
   margin: 0;
@@ -254,8 +258,8 @@
 .latest {
   display: flex;
   flex-direction: column;
-  gap: var(--space-2);
-  margin: 0;
+  gap: calc(var(--space-2) - 2px);
+  margin: var(--space-4) 0 0;
   padding: var(--space-4);
   border: var(--hairline-width) solid var(--color-line);
   background: var(--color-cream);
@@ -268,7 +272,7 @@
   display: grid;
   grid-template-columns: repeat(7, 46px);
   justify-content: space-between;
-  margin: 0;
+  margin: var(--space-4) 0 0;
   padding: 0;
   list-style: none;
 }

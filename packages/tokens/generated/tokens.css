@@ -23,9 +23,11 @@
   --color-collar: #d9534a; /** 후미 목줄(캐릭터 그림 밖에서 그릴 때) */
   --color-wall-cap: #ede5d8; /** 월간 담장 맨 위 갓돌(요일 줄) */
   --color-wall-joint: #dcd1c0; /** 담장 블록 사이 줄눈 */
+  --color-wall-ink: #5a524a; /** 담장 갓돌에 새긴 요일. 갓돌 위 6.1:1 */
   --color-wall-flower: #e6ddcf; /** 1일 앞과 말일 뒤에 남는 꽃 블록 무늬 */
   --color-canvas: #a9c9ae;
   --color-canvas-d: #94b89a;
+  --color-canvas-mark: #86ab8d; /** 무대 땅의 풀 점선 */
   --color-shadow: rgba(25, 31, 40, 0.08);
   --color-dot-ring: rgba(0, 0, 0, 0.15); /** 기분 점과 봉인 점의 얇은 테두리 */
   --color-scrim: rgba(17, 17, 17, 0.45); /** 축하 창 같은 대화상자 뒤를 가리는 막 */
@@ -38,6 +40,7 @@
   --font-size-body: 15px;
   --font-size-question: 17px; /** 오늘 화면 질문, 7일 줄 날짜 */
   --font-size-note: 20px; /** 펼친 쪽지 글 */
+  --font-size-recall: 16px; /** 돌아보기에서 다시 읽는 쪽지 글 */
   --font-size-title: 26px;
   --font-size-stat: 28px;
   --font-tracking-label: 0.16em;

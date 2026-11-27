@@ -114,6 +114,7 @@
     "me": "Fumi"
   },
   "report": {
+    "sign": "{final, select, other {From {name}}}",
     "title": "Look back",
     "monthly": "MONTHLY",
     "state": {

@@ -11,8 +11,10 @@
 .week {
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin: 0;
-  padding: 0 0 var(--space-2);
+  /* 시안: 머리줄 바로 아래 위 12, 아래 10, 높이 76 */
+  margin: calc(var(--space-5) * -1) 0 0;
+  height: 76px;
+  padding: var(--space-3) 0 10px;
   list-style: none;
   border-bottom: var(--hairline-width) solid var(--color-line);
 }
@@ -21,20 +23,17 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
-  font-family: var(--font-family-latin);
+  gap: 3px;
   font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-day);
-  text-transform: uppercase;
   color: var(--color-ink-3);
 }
 .day b,
 .dayToday b {
-  letter-spacing: 0;
+  font-family: var(--font-family-latin);
   font-size: var(--font-size-question);
   font-weight: 500;
   color: var(--color-ink-2);
-  padding: 0 2px 3px;
+  padding: 0 2px 2px;
   border-bottom: 2px solid transparent;
 }
 .dayToday b {
@@ -80,6 +79,9 @@
 
 /* 캐릭터는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
 .stageWrap {
+  /* 시안: 7일 줄 아래 12, 무대 아래 24 */
+  margin-top: calc(var(--space-3) - var(--space-5));
+  margin-bottom: calc(var(--space-6) - var(--space-5));
   display: flex;
   flex-direction: column;
   margin-inline: calc(var(--app-gutter) * -1);
@@ -88,17 +90,27 @@
   position: relative;
 }
 .stage {
+  /* 시안 무대: 높이 172, 땅은 142부터, 풀 점선 두 줄. 캐릭터는 0.85배로 오른쪽에 붙고 긴 몸은 왼쪽으로 스크롤한다 */
+  --pet-scale: 0.85;
+  display: flex;
+  height: 172px;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: var(--space-8) var(--space-3) var(--space-2);
-  background: linear-gradient(var(--color-canvas) 0 82.5%, var(--color-canvas-d) 82.5%);
+  padding: 58px 6px 0 0;
+  background:
+    linear-gradient(to right, var(--color-canvas-mark) 14px, transparent 14px) 14px 152px / 44px 3px repeat-x,
+    linear-gradient(to right, var(--color-canvas-mark) 8px, transparent 8px) 36px 162px / 88px 2.5px repeat-x,
+    linear-gradient(var(--color-canvas) 0 142px, var(--color-canvas-d) 142px);
 }
 .stage::-webkit-scrollbar {
   display: none;
 }
 .stage > svg {
-  margin-inline: auto;
+  flex: none;
+  margin-left: auto;
+  width: auto;
+  height: calc(130px * var(--pet-scale));
 }
 
 /* 마디를 고르기 전에는 높이 없이 비워 두고, 고르면 무대 바로 아래에 한 줄로 펼친다 */

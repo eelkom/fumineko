@@ -44,12 +44,15 @@
   margin: 0 -4px;
   padding: 0 4px;
   height: 22px;
-  align-items: center;
+  /* 시안: 요일 글자 위끝이 갓돌 위끝에서 6px */
+  align-items: start;
+  padding-top: 4px;
+  line-height: 15px;
   border: 2px solid var(--color-brown);
   background: var(--color-wall-cap);
   font-size: var(--font-size-eyebrow);
   text-align: center;
-  color: var(--color-ink-2);
+  color: var(--color-wall-ink);
 }
 .capToday {
   font-weight: 700;
@@ -75,16 +78,13 @@
   height: calc(var(--block) - var(--hairline-width));
   background: var(--color-cream);
 }
-/* 달이 끝난 뒤 남는 블록: 옅은 꽃 무늬 */
-.flower::after {
-  content: "";
+/* 1일 앞과 말일 뒤에 남는 블록: 옅은 꽃 무늬 */
+.flowerMark {
   position: absolute;
   inset: 0;
   margin: auto;
-  width: 13px;
-  height: 13px;
-  border: 1.3px solid var(--color-wall-flower);
-  border-radius: var(--radius-pill);
+  width: 16px;
+  height: 16px;
 }
 
 .pick,

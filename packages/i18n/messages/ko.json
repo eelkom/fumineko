@@ -114,6 +114,7 @@
     "me": "후미"
   },
   "report": {
+    "sign": "{name}{final, select, consonant {이가} other {가}}",
     "title": "돌아보기",
     "monthly": "MONTHLY",
     "state": {
