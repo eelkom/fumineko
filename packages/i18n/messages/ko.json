@@ -326,5 +326,10 @@
     "later": "나중에 열기",
     "read": "다 읽었으면 다시 접어 둘게.",
     "close": "닫기"
+  },
+  "friendTrace": {
+    "soba": "{name}의 발자국",
+    "yuzu": "바닥 뒤로 솟은 {name}의 귀 끝",
+    "pote": "{name}가 찍은 소인 {date}"
   }
 }

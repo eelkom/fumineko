@@ -88,6 +88,8 @@
 }
 .print {
   position: relative;
+  /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
+  overflow-x: clip;
 }
 .stage {
   /* 시안 무대: 높이 172, 땅은 142부터, 풀 점선 두 줄. 캐릭터는 0.85배로 오른쪽에 붙고 긴 몸은 왼쪽으로 스크롤한다 */
@@ -220,4 +222,25 @@
   .letter {
     animation: none;
   }
+}
+
+/* 오늘의 친구 흔적: 무대 그림 좌표(375×172)로 무대 왼쪽 위에 겹친다 */
+.friendTrace {
+  position: absolute;
+  left: 0;
+  top: 0;
+  pointer-events: none;
+}
+.groundBand {
+  fill: var(--color-canvas-d);
+}
+/* 포테 소인: 펼친 쪽지 서명 줄 왼쪽 */
+.postmark {
+  flex: none;
+  color: var(--color-ink);
+}
+.postmark text {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  font-weight: 600;
 }
