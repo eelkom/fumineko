@@ -1,6 +1,6 @@
 # 0010. 로그인은 웹 공개 때부터 선택형 Google OAuth로 두고 첫 기록 뒤 권유하며, Supabase는 도쿄 리전에 둔다
 
-- 상태: 리전은 Superseded by [ADR 0011](0011-supabase-seoul-single-project.md) (2026-11-27). 나머지는 Accepted (2026-11-27)
+- 상태: 리전은 Superseded by [ADR 0011](0011-supabase-seoul-single-project.md) (2026-11-27). 로그인 수단 중 앱 부분(Apple과 LINE은 앱 출시 때)은 Superseded by [ADR 0012](0012-app-login-google-apple.md) (2026-11-27). 나머지는 Accepted (2026-11-27)
 - 관련: [ADR 0005](0005-auth-sync-supabase-first.md)(리전과 로그인 수단을 이 결정이 대체. Supabase로 시작하는 결정과 어댑터 원칙은 그대로), [ADR 0006](0006-web-app-state-and-parity.md)(로그인 유도 절을 이 결정이 대체), `docs/product/requirements.md` FR-BACKUP-01·02, FR-PLAT-03, `docs/product/non-functional.md` NFR-PRIVACY-01·04·05, NFR-DATA-03
 
 ## 맥락
