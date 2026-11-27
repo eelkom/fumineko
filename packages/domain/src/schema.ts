@@ -76,5 +76,13 @@ export const profileSchema = z.extend(recordMetaSchema, {
   namePromptDone: z.optional(z.boolean()),
   /** 마지막으로 "오늘은 쉬기"를 누른 날. 그날 기록이 없으면 그날은 쉬는 날이다 */
   restedOn: z.optional(localDateSchema),
+  /** 로그인 권유가 마지막으로 보인 날 */
+  loginPromptOn: z.optional(localDateSchema),
+  /** 로그인 권유가 보인 날의 수 */
+  loginPromptCount: z.optional(z.int().check(z.nonnegative())),
+  /** 로그인 권유를 닫은 날. 그날은 다시 보이지 않는다 */
+  loginPromptClosedOn: z.optional(localDateSchema),
+  /** 홈 화면 안내가 보인 날. 한 번만 온다 */
+  homeScreenHintOn: z.optional(localDateSchema),
 });
 export type Profile = z.infer<typeof profileSchema>;
