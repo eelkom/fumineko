@@ -2,6 +2,7 @@ import { entrySchema, migrateLegacyCharacters, profileSchema, segmentSchema, tim
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "./mutex";
+import { parseSyncState, type SyncState } from "./syncState";
 import type { WebRepository } from "./types";
 
 interface Schema extends DBSchema {
@@ -9,6 +10,7 @@ interface Schema extends DBSchema {
   segments: { key: string; value: Segment };
   timers: { key: string; value: TimerSession };
   profiles: { key: string; value: Profile };
+  sync: { key: string; value: SyncState };
 }
 type StoreName = "entries" | "segments" | "timers" | "profiles";
 
@@ -32,7 +34,7 @@ export const DB_NAME = "app-data";
  * store 구조뿐 아니라 레코드 모양이 바뀌어도(필드 하나 추가도) 버전을 올린다. 그래야 옛 코드를 띄운 탭이
  * blocking으로 닫혀, 모르는 필드를 지운 채 레코드를 다시 쓰는 일을 막는다.
  */
-type UpgradeTx = IDBPTransaction<Schema, StoreName[], "versionchange">;
+type UpgradeTx = IDBPTransaction<Schema, (StoreName | "sync")[], "versionchange">;
 export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Promise<void>)[] = [
   (db) => {
     for (const store of ["entries", "segments", "timers"] as const) db.createObjectStore(store, { keyPath: "id" });
@@ -58,7 +60,12 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
   () => {},
   // 프로필 레코드 모양(오늘은 쉬기를 누른 날)에 맞춘 버전. 마찬가지로 버전만 올린다
   () => {},
+  // 계정 동기화 상태를 두는 store. 값 하나(SYNC_KEY)만 쓴다
+  (db) => {
+    db.createObjectStore("sync");
+  },
 ];
+const SYNC_KEY = "state";
 export const DB_VERSION = UPGRADES.length;
 
 /**
@@ -132,6 +139,18 @@ export async function openIndexedDbRepository(name = DB_NAME, options: { onBlock
     timers: { getAll: () => read("timers"), put: (timers) => write({ timers }) },
     profiles: { getAll: () => read("profiles"), put: (profiles) => write({ profiles }) },
     write,
+    syncState: {
+      get: async () => parseSyncState(await db.get("sync", SYNC_KEY)),
+      put: async (state) => {
+        await db.put("sync", state, SYNC_KEY);
+      },
+      clear: () => db.delete("sync", SYNC_KEY),
+    },
+    async clearAll() {
+      const tx = db.transaction([...STORES, "sync"], "readwrite");
+      await Promise.all([...STORES.map((store) => tx.objectStore(store).clear()), tx.objectStore("sync").clear(), tx.done]);
+      channel?.postMessage("changed");
+    },
     subscribe(onExternalChange) {
       if (!channel) return () => {};
       const listener = () => onExternalChange();

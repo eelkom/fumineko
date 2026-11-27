@@ -133,7 +133,6 @@ describe("IndexedDB 저장소", () => {
     old.close();
     const repo = await openRepo("db-v6");
     expect(await repo.profiles.getAll()).toEqual([profile]);
-    expect(DB_VERSION).toBe(8);
   });
 
   it("버전 7에 저장된 프로필은 버전 8에서도 그대로 읽히고 오늘은 쉬기 표시가 없다", async () => {
@@ -143,6 +142,45 @@ describe("IndexedDB 저장소", () => {
     old.close();
     const repo = await openRepo("db-v7");
     expect(await repo.profiles.getAll()).toEqual([profile]);
+  });
+
+  it("버전 8 DB를 올리면 기록이 그대로이고 동기화 상태는 비어 있다", async () => {
+    const entry = createEntry(deps, { mood: 2 });
+    const old = await openDB("db-v8", 8, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 8) });
+    await old.put("entries", entry);
+    old.close();
+    const repo = await openRepo("db-v8");
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    expect(await repo.syncState.get()).toBeUndefined();
+    expect(DB_VERSION).toBe(9);
+  });
+
+  it("AC-6 동기화 상태는 다시 열어도 남고, 모양이 틀린 값은 없는 것으로 읽는다", async () => {
+    const a = await openRepo("db-sync");
+    const state = { userId: "u1", cursor: "42", known: { "entry:a": "2026-11-27T10:00:00.000Z|" } };
+    await a.syncState.put(state);
+    a.close();
+    const b = await openRepo("db-sync");
+    expect(await b.syncState.get()).toEqual(state);
+    await b.syncState.put({ userId: "u1", cursor: "-1", known: {} });
+    expect(await b.syncState.get()).toBeUndefined();
+    await b.syncState.clear();
+    expect(await b.syncState.get()).toBeUndefined();
+  });
+
+  it("AC-7 기기 기록을 모두 지우면 레코드와 동기화 상태가 사라지고 다른 탭이 알림을 받는다", async () => {
+    const tabA = await openRepo("db-clear");
+    const tabB = await openRepo("db-clear");
+    const heard = vi.fn();
+    tabB.subscribe(heard);
+    const entry = createEntry(deps, { mood: 3 });
+    await tabA.write({ entries: [entry], profiles: [chooseCharacter(undefined, "soba", deps)] });
+    await tabA.syncState.put({ userId: "u1", cursor: "1", known: {} });
+    await tabA.clearAll();
+    expect(await tabB.entries.getAll()).toEqual([]);
+    expect(await tabB.profiles.getAll()).toEqual([]);
+    expect(await tabB.syncState.get()).toBeUndefined();
+    await vi.waitFor(() => expect(heard).toHaveBeenCalledTimes(2));
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
