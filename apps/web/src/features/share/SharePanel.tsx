@@ -8,11 +8,8 @@ import { useCharacter } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { linkColor } from "@/shared/colors";
 import { cardSize, drawNoteCard, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
+import { faceImage, fontVarOf } from "./cardCanvas";
 import styles from "./SharePanel.module.css";
-
-/** 언어마다 카드를 그리는 글꼴. 값은 fonts.ts가 정한 CSS 변수에서 읽는다 */
-const FONT_VAR = { ko: "--font-noto-sans-kr", ja: "--font-noto-sans-jp", en: "--font-inter-tight" } as const;
-const fontVarOf = (locale: string): string => (locale in FONT_VAR ? FONT_VAR[locale as keyof typeof FONT_VAR] : FONT_VAR.ko);
 
 export interface SharePanelProps {
   noteId: NoteId;
@@ -195,19 +192,4 @@ async function renderCard(fontVar: string, faceBox: HTMLDivElement | null, conte
 function resolveColor(cssColor: string): string {
   const name = cssColor.match(/var\((--[^)]+)\)/)?.[1];
   return name ? getComputedStyle(document.documentElement).getPropertyValue(name).trim() || "#cccccc" : cssColor;
-}
-
-/** 화면에 숨겨 그린 캐릭터 얼굴 SVG를 캔버스에 넣을 이미지로 */
-async function faceImage(box: HTMLDivElement | null): Promise<HTMLImageElement | undefined> {
-  const svg = box?.querySelector("svg");
-  if (!svg) return undefined;
-  const markup = new XMLSerializer().serializeToString(svg);
-  const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
-  try {
-    await image.decode();
-    return image;
-  } catch {
-    return undefined;
-  }
 }
