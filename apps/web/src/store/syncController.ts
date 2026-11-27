@@ -1,0 +1,275 @@
+import { createStore } from "zustand/vanilla";
+import { reportError } from "@/platform/reportError";
+import { createMutex } from "@/platform/storage/mutex";
+import type { WebRepository } from "@/platform/storage/types";
+import { hasAuthHint, supabaseConfig, type SupabaseConfig } from "@/platform/supabase/config";
+import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
+import type { AppStore } from "./appStore";
+import type { runSync } from "./syncEngine";
+
+export type SyncStatus = "unavailable" | "guest" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
+
+export interface SyncViewState {
+  status: SyncStatus;
+  /** 로그인한 계정의 이메일. 화면에는 일부만 보인다 */
+  email?: string | undefined;
+  /** 마지막으로 동기화를 마친 시각 */
+  syncedAt?: string | undefined;
+  /** Google 로그인으로 보낸다. 끝나면 returnTo로 돌아온다 */
+  signIn(returnTo: string): Promise<void>;
+  /** 올리기에 동의하고 동기화한다 */
+  consent(): Promise<void>;
+  /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(기기 기록의 주인이 다른 계정일 때) */
+  replaceWithAccount(): Promise<void>;
+  /** 로그아웃한다. keepLocal이 아니면 기기 기록도 지운다 */
+  signOut(options: { keepLocal: boolean }): Promise<void>;
+  /** 계정을 지운다. keepLocal이면 기기 기록을 남기고 어느 계정의 것도 아니게 한다 */
+  deleteAccount(options: { keepLocal: boolean }): Promise<void>;
+  syncNow(): Promise<void>;
+  dispose(): void;
+}
+
+/** 기록이 바뀐 뒤 이만큼 조용하면 올린다. 연달아 고칠 때 한 번만 보낸다 */
+export const SYNC_DEBOUNCE_MS = 1500;
+
+type Deps = {
+  store: AppStore;
+  repo: WebRepository;
+  now: () => Date;
+  config?: SupabaseConfig | null;
+  hint?: () => boolean;
+  /** SDK와 엔진은 첫 진입 번들 밖에서 불러온다 */
+  loadServices?: (config: SupabaseConfig) => Promise<SupabaseServices>;
+  loadEngine?: () => Promise<typeof runSync>;
+  /** 탭 사이에서도 한 번에 하나만 동기화한다 */
+  lock?: <T>(fn: () => Promise<T>) => Promise<T>;
+};
+
+const browserLock = (): (<T>(fn: () => Promise<T>) => Promise<T>) => {
+  const inTab = createMutex();
+  return (fn) => {
+    const locks = typeof navigator === "undefined" ? undefined : navigator.locks;
+    return locks ? locks.request("app-data:sync", fn) : inTab(fn);
+  };
+};
+
+/**
+ * 로그인 상태와 동기화 시점을 맡는다. 로그인한 흔적이 없으면 SDK를 불러오지 않는다.
+ * 로그인했으면 처음 열 때, 기록이 바뀔 때, 온라인이 될 때, 탭이 다시 보일 때 동기화한다.
+ * 실패하면 기록은 기기에 그대로 있고 다음 시점에 다시 보낸다.
+ */
+export function createSyncController({
+  store,
+  repo,
+  now,
+  config = supabaseConfig(),
+  hint = hasAuthHint,
+  loadServices = (c) => import("@/platform/supabase/client").then((m) => m.createSupabaseServices(c)),
+  loadEngine = () => import("./syncEngine").then((m) => m.runSync),
+  lock = browserLock(),
+}: Deps) {
+  let services: Promise<SupabaseServices> | null = null;
+  let user: AuthUser | null = null;
+  /** 로그아웃·계정 삭제·기기 바꾸기 때마다 올린다. 그 전에 시작한 동기화는 상태를 쓰지 않는다 */
+  let generation = 0;
+  let running = false;
+  let again = false;
+  let pendingConsent = false;
+  let applying = false;
+  let disposed = false;
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const stops: (() => void)[] = [];
+
+  const becomeGuest = () => view.setState({ status: "guest", email: undefined, syncedAt: undefined });
+
+  /** 로그인한 사람을 바꾸는 유일한 곳. 다른 사람이 되면 동기화한다 */
+  const setUser = (next: AuthUser | null) => {
+    const changed = next?.id !== user?.id;
+    user = next;
+    if (!changed) return;
+    // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 동의를 버린다(두 계정이 섞이지 않게)
+    generation++;
+    pendingConsent = false;
+    if (next) void runQueued();
+    else becomeGuest();
+  };
+
+  /** SDK를 처음 부를 때 불러오고 로그인 상태 구독을 건다. 불러오기에 실패하면 다음에 다시 시도한다 */
+  const ensureServices = () => {
+    if (!config) return Promise.reject(new Error("supabase not configured"));
+    services ??= loadServices(config).then(
+      (s) => {
+        if (!disposed) stops.push(s.auth.onChange(setUser));
+        return s;
+      },
+      (error: unknown) => {
+        services = null;
+        throw error;
+      },
+    );
+    return services;
+  };
+
+  const fail = (error: unknown, from = generation) => {
+    // 로그아웃이나 계정이 바뀐 뒤에 끝난 동기화의 실패는 지금 상태가 아니다
+    if (from !== generation) return;
+    reportError(error instanceof Error ? error : new Error(String(error)));
+    view.setState({ status: "failed" });
+  };
+
+  async function syncOnce(consent: boolean) {
+    if (!user || disposed) return;
+    const { sync: remote } = await ensureServices();
+    const runSync = await loadEngine();
+    const signedIn = user;
+    const mine = generation;
+    const isCurrent = () => mine === generation && !disposed;
+    view.setState({ status: "syncing", email: signedIn.email });
+    const outcome = await lock(async () => {
+      // 줄을 서는 동안 로그아웃했거나 다른 사람이 되었으면 돌지 않는다
+      if (!isCurrent() || user?.id !== signedIn.id) return null;
+      return runSync({
+        repo,
+        remote,
+        userId: signedIn.id,
+        now,
+        consent,
+        isCurrent,
+        onLocalChanged: async () => {
+          applying = true;
+          try {
+            await store.getState().reload();
+          } finally {
+            applying = false;
+          }
+        },
+      });
+    });
+    if (!outcome || !isCurrent()) return;
+    if (outcome.status === "synced") view.setState({ status: "synced", syncedAt: (await repo.syncState.get())?.syncedAt });
+    else view.setState({ status: outcome.status });
+  }
+
+  /** 바로 동기화한다. 이미 돌고 있으면 끝난 뒤 한 번 더 돌고, 그사이 받은 동의도 그때 쓴다 */
+  async function runQueued(consent = false) {
+    pendingConsent ||= consent;
+    if (running) {
+      again = true;
+      return;
+    }
+    running = true;
+    const from = generation;
+    try {
+      do {
+        again = false;
+        const withConsent = pendingConsent;
+        pendingConsent = false;
+        await syncOnce(withConsent);
+      } while (again);
+    } catch (error) {
+      fail(error, from);
+    } finally {
+      running = false;
+    }
+  }
+
+  /** 기기 기록과 동기화 상태를 바꾸는 일은 진행 중인 동기화가 끝난 뒤, 같은 잠금 안에서 한다 */
+  const exclusiveReset = async (fn: () => Promise<void>) => {
+    generation++;
+    pendingConsent = false;
+    clearTimeout(timer);
+    timer = undefined;
+    await lock(fn);
+    await store.getState().reload();
+  };
+
+  /** 자동 동기화를 해도 되는가. 동의를 기다리거나 기기 기록의 주인이 다르면 사람이 고를 때까지 멈춘다 */
+  const canAutoSync = () => {
+    const status = view.getState().status;
+    return user !== null && !disposed && status !== "needs_consent" && status !== "other_account";
+  };
+
+  const view = createStore<SyncViewState>()(() => ({
+    status: config ? "guest" : "unavailable",
+    async signIn(returnTo) {
+      const s = await ensureServices();
+      await s.auth.signInWithGoogle(returnTo);
+    },
+    consent: () => runQueued(true),
+    async replaceWithAccount() {
+      await exclusiveReset(() => repo.clearAll());
+      await runQueued(true);
+    },
+    async signOut({ keepLocal }) {
+      const s = await ensureServices();
+      setUser(null);
+      try {
+        await s.auth.signOut();
+      } finally {
+        // 로그아웃 요청이 실패해도(오프라인) 기기 세션은 이미 지워졌다. 기기 기록 지우기는 꼭 한다
+        if (!keepLocal) await exclusiveReset(() => repo.clearAll());
+        else generation++;
+        becomeGuest();
+      }
+    },
+    async deleteAccount({ keepLocal }) {
+      const s = await ensureServices();
+      await s.auth.deleteAccount();
+      setUser(null);
+      await exclusiveReset(() => (keepLocal ? repo.syncState.clear() : repo.clearAll()));
+      becomeGuest();
+    },
+    syncNow: () => runQueued(),
+    dispose() {
+      disposed = true;
+      clearTimeout(timer);
+      stops.splice(0).forEach((stop) => stop());
+    },
+  }));
+
+  const runSoon = () => {
+    if (!canAutoSync()) return;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      timer = undefined;
+      void runQueued();
+    }, SYNC_DEBOUNCE_MS);
+  };
+  stops.push(
+    store.subscribe((s, prev) => {
+      if (applying) return;
+      if (s.entries !== prev.entries || s.segments !== prev.segments || s.timers !== prev.timers || s.profiles !== prev.profiles) runSoon();
+    }),
+  );
+  if (typeof window !== "undefined") {
+    const onOnline = () => {
+      if (canAutoSync()) void runQueued();
+    };
+    const onVisibility = () => {
+      if (!canAutoSync()) return;
+      // 탭을 숨길 때는 기다리던 올리기를 바로 보낸다. 다시 보일 때는 다른 기기가 올린 것을 받는다
+      if (document.visibilityState === "hidden" && timer === undefined) return;
+      clearTimeout(timer);
+      timer = undefined;
+      void runQueued();
+    };
+    window.addEventListener("online", onOnline);
+    document.addEventListener("visibilitychange", onVisibility);
+    stops.push(() => window.removeEventListener("online", onOnline), () => document.removeEventListener("visibilitychange", onVisibility));
+  }
+
+  // 로그인한 흔적이 있을 때만 SDK를 불러와 세션을 본다(Google에서 막 돌아온 경우 포함).
+  // 구독이 먼저 같은 사람을 알렸으면 setUser가 두 번 돌리지 않는다
+  if (config && hint()) {
+    void ensureServices()
+      .then((s) => s.auth.current())
+      .then((current) => {
+        if (!disposed) setUser(current);
+      })
+      .catch(fail);
+  }
+
+  return view;
+}
+
+export type SyncController = ReturnType<typeof createSyncController>;

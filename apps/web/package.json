@@ -17,11 +17,13 @@
   },
   "dependencies": {
     "@fumineko/analytics": "workspace:^",
+    "@fumineko/contracts": "workspace:^",
     "@fumineko/domain": "workspace:^",
     "@fumineko/i18n": "workspace:^",
     "@fumineko/pet-geometry": "workspace:^",
     "@fumineko/tokens": "workspace:^",
     "@sentry/nextjs": "^11.18.0",
+    "@supabase/supabase-js": "^2.119.2",
     "idb": "^8.0.4",
     "next": "^16.4.6",
     "next-intl": "^4.16.0",

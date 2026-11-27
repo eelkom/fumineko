@@ -39,3 +39,28 @@ export function mergeRecords<T extends RecordMeta>(a: readonly T[], b: readonly 
   }
   return [...byId.values()];
 }
+
+/** a가 b보다 확실히 앞서는가. updatedAt이 늦거나, 같은데 a만 지웠다. 완전히 같은 시각과 상태면 아니다 */
+function strictlyNewer(a: RecordMeta, b: RecordMeta): boolean {
+  const diff = Date.parse(a.updatedAt) - Date.parse(b.updatedAt);
+  if (diff !== 0) return diff > 0;
+  return a.deletedAt !== undefined && b.deletedAt === undefined;
+}
+
+/**
+ * 계정에서 받은 레코드 가운데 기기에 새로 쓸 것. 늦게 고친 쪽, 같으면 지운 쪽이 이긴다(서버와 같은 규칙).
+ * 시각도 지운 상태도 같으면 받은 쪽(서버)을 따른다. 서버는 직렬화 비교를 하지 않으므로 기기가 맞춰야 두 기기가 같아진다.
+ * 기기와 똑같은 레코드는 돌려주지 않는다.
+ */
+export function pulledWinners<T extends RecordMeta>(local: readonly T[], remote: readonly T[]): T[] {
+  const incoming = new Map<string, T>();
+  for (const r of remote) {
+    const cur = incoming.get(r.id);
+    if (!cur || strictlyNewer(r, cur)) incoming.set(r.id, r);
+  }
+  const mine = new Map(local.map((r) => [r.id, r]));
+  return [...incoming.values()].filter((r) => {
+    const cur = mine.get(r.id);
+    return !cur || (!strictlyNewer(cur, r) && stable(cur) !== stable(r));
+  });
+}

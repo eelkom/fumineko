@@ -1,0 +1,202 @@
+import { createEntry, type DomainDeps } from "@fumineko/domain";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRepository } from "@/platform/storage/memory";
+import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
+import { createAppStore } from "./appStore";
+import { createSyncController, SYNC_DEBOUNCE_MS } from "./syncController";
+import type { runSync } from "./syncEngine";
+
+let n = 0;
+const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
+
+function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, hint = true, outcome = "synced" as "synced" | "needs_consent" } = {}) {
+  const repo = createMemoryRepository();
+  const store = createAppStore(repo, deps);
+  const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: "needs_consent" }));
+  const listeners: ((u: AuthUser | null) => void)[] = [];
+  const services: SupabaseServices = {
+    auth: {
+      current: vi.fn(async () => user),
+      onChange: (l) => {
+        listeners.push(l);
+        return () => {};
+      },
+      signInWithGoogle: vi.fn(async () => {}),
+      signOut: vi.fn(async () => {}),
+      deleteAccount: vi.fn(async () => {}),
+    },
+    sync: { push: vi.fn(), pull: vi.fn() },
+  };
+  const loadServices = vi.fn(async () => services);
+  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn() });
+  return { repo, store, engine, services, loadServices, controller, listeners };
+}
+
+beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
+afterEach(() => vi.useRealTimers());
+
+describe("동기화 시점", () => {
+  it("설정이 없으면 로그인을 숨긴다", () => {
+    const repo = createMemoryRepository();
+    const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config: null });
+    expect(controller.getState().status).toBe("unavailable");
+  });
+
+  it("로그인한 흔적이 없으면 SDK를 불러오지 않는다(첫 진입 번들과 손님 화면을 가볍게)", async () => {
+    const { loadServices, controller } = setup({ hint: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("guest"));
+    expect(loadServices).not.toHaveBeenCalled();
+  });
+
+  it("AC-3 로그인에서 돌아오면 세션을 읽고 바로 동기화한다", async () => {
+    const { engine, controller } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(engine).toHaveBeenCalledWith(expect.objectContaining({ userId: "u1", consent: false }));
+    expect(controller.getState().email).toBe("a@example.com");
+  });
+
+  it("AC-4 계정이 비어 있으면 동의를 기다리고, 동의하면 올린다", async () => {
+    const { engine, controller } = setup({ outcome: "needs_consent" });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_consent"));
+    engine.mockResolvedValueOnce({ status: "synced", pulled: 0, pushed: 3 });
+    await controller.getState().consent();
+    expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ consent: true }));
+    expect(controller.getState().status).toBe("synced");
+  });
+
+  it("AC-6 기록이 바뀌면 잠시 뒤 한 번 동기화한다", async () => {
+    const { engine, controller, store } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await store.getState().init();
+    engine.mockClear();
+    await store.getState().addEntry({ mood: 4 });
+    await store.getState().chooseCharacter("soba");
+    expect(engine).not.toHaveBeenCalled();
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect(engine).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC-6 올리기가 실패하면 실패로 두고, 온라인이 되면 다시 보낸다", async () => {
+    const { engine, controller } = setup();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    engine.mockRejectedValueOnce(new Error("supabase push: network"));
+    await vi.waitFor(() => expect(controller.getState().status).toBe("failed"));
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(engine).toHaveBeenCalledTimes(2);
+  });
+
+  it("AC-7 계정을 지우고 기기 기록을 남기지 않으면 기기 기록도 사라진다", async () => {
+    const { repo, controller, services } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await repo.write({ entries: [createEntry(deps, { mood: 3 })] });
+    await controller.getState().deleteAccount({ keepLocal: false });
+    expect(services.auth.deleteAccount).toHaveBeenCalled();
+    expect(await repo.entries.getAll()).toEqual([]);
+    expect(controller.getState().status).toBe("guest");
+  });
+
+  it("AC-7 계정을 지우고 기기 기록을 남기면 기록은 그대로이고 어느 계정의 것도 아니다", async () => {
+    const { repo, controller } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    const entry = createEntry(deps, { mood: 3 });
+    await repo.write({ entries: [entry] });
+    await repo.syncState.put({ userId: "u1", cursor: "3", known: {} });
+    await controller.getState().deleteAccount({ keepLocal: true });
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    expect(await repo.syncState.get()).toBeUndefined();
+  });
+
+  it("다른 탭에서 로그아웃하면 손님으로 돌아가고 기록이 바뀌어도 동기화하지 않는다", async () => {
+    const { engine, controller, listeners, store } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await store.getState().init();
+    listeners.forEach((l) => l(null));
+    expect(controller.getState().status).toBe("guest");
+    engine.mockClear();
+    await store.getState().addEntry({ mood: 2 });
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it("AC-7 동기화가 도는 중에 계정을 지우면, 끝난 동기화가 지운 동기화 상태를 되살리지 않는다", async () => {
+    const { repo, controller, engine } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    let finish = () => {};
+    engine.mockImplementationOnce(async (args) => {
+      await new Promise<void>((r) => (finish = r));
+      if (args.isCurrent?.() !== false) await args.repo.syncState.put({ userId: "u1", cursor: "9", known: {} });
+      return { status: "synced", pulled: 0, pushed: 0 };
+    });
+    const running = controller.getState().syncNow();
+    await vi.waitFor(() => expect(engine).toHaveBeenCalledTimes(2));
+    const deleting = controller.getState().deleteAccount({ keepLocal: true });
+    finish();
+    await Promise.all([running, deleting]);
+    expect(await repo.syncState.get()).toBeUndefined();
+    expect(controller.getState().status).toBe("guest");
+  });
+
+  it("AC-4 동기화가 도는 중에 동의하면 그 동의로 한 번 더 돈다", async () => {
+    const { controller, engine } = setup({ outcome: "needs_consent" });
+    let finish = () => {};
+    engine.mockImplementationOnce(async () => {
+      await new Promise<void>((r) => (finish = r));
+      return { status: "needs_consent" };
+    });
+    await vi.waitFor(() => expect(engine).toHaveBeenCalledTimes(1));
+    const consenting = controller.getState().consent();
+    engine.mockResolvedValueOnce({ status: "synced", pulled: 0, pushed: 2 });
+    finish();
+    await consenting;
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ consent: true }));
+  });
+
+  it("오프라인에서 로그아웃해 요청이 실패해도 기기 기록 지우기는 한다", async () => {
+    const { repo, controller, services } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await repo.write({ entries: [createEntry(deps, { mood: 3 })] });
+    vi.mocked(services.auth.signOut).mockRejectedValueOnce(new Error("supabase sign-out: network"));
+    await expect(controller.getState().signOut({ keepLocal: false })).rejects.toThrow();
+    expect(await repo.entries.getAll()).toEqual([]);
+    expect(controller.getState().status).toBe("guest");
+  });
+
+  it("SDK를 다 불러오기 전에 닫으면 로그인 구독을 걸지 않고 동기화하지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const onChange = vi.fn(() => () => {});
+    let resolve: (s: SupabaseServices) => void = () => {};
+    const engine = vi.fn();
+    const controller = createSyncController({
+      store: createAppStore(repo, deps),
+      repo,
+      now: deps.now,
+      config,
+      hint: () => true,
+      loadServices: () => new Promise((r) => (resolve = r)),
+      loadEngine: async () => engine,
+      lock: (fn) => fn(),
+    });
+    controller.getState().dispose();
+    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signInWithGoogle: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } });
+    await vi.advanceTimersByTimeAsync(10);
+    expect(onChange).not.toHaveBeenCalled();
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it("SDK 불러오기가 한 번 실패해도 다음 로그인에서 다시 불러온다", async () => {
+    const repo = createMemoryRepository();
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    const signInWithGoogle = vi.fn(async () => {});
+    const loadServices = vi
+      .fn()
+      .mockRejectedValueOnce(new Error("chunk"))
+      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } });
+    const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
+    await expect(controller.getState().signIn("/ko/app")).rejects.toThrow("chunk");
+    await controller.getState().signIn("/ko/app");
+    expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+  });
+});

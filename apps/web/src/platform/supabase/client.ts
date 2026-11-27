@@ -1,0 +1,69 @@
+import { PULL_PAGE_SIZE } from "@fumineko/contracts";
+import { createClient, type User } from "@supabase/supabase-js";
+import { reportError } from "@/platform/reportError";
+import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
+import { rowsToPage, type PulledRow } from "./rows";
+import type { AuthUser, SupabaseServices } from "./types";
+
+function toUser(user: User | null | undefined): AuthUser | null {
+  if (!user) return null;
+  return user.email ? { id: user.id, email: user.email } : { id: user.id };
+}
+
+/** 오류 문구와 세부에는 본문이 실릴 수 있어 종류(code)만 남긴다 */
+const throwIfError = (op: string, error: { code?: string | undefined } | null) => {
+  if (error) throw new Error(`supabase ${op}: ${error.code ?? "error"}`);
+};
+
+/**
+ * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
+ * 첫 진입 번들에 싣지 않도록 동적 import로만 연다.
+ */
+export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseServices {
+  const client = createClient(url, key, {
+    auth: { flowType: "pkce", storageKey: AUTH_STORAGE_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
+  });
+
+  return {
+    auth: {
+      async current() {
+        const { data, error } = await client.auth.getSession();
+        throwIfError("session", error);
+        return toUser(data.session?.user);
+      },
+      onChange(listener) {
+        const { data } = client.auth.onAuthStateChange((_event, session) => listener(toUser(session?.user)));
+        return () => data.subscription.unsubscribe();
+      },
+      async signInWithGoogle(returnTo) {
+        const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnTo } });
+        throwIfError("sign-in", error);
+      },
+      async signOut() {
+        const { error } = await client.auth.signOut({ scope: "local" });
+        throwIfError("sign-out", error);
+      },
+      async deleteAccount() {
+        const { error } = await client.rpc("delete_my_account");
+        throwIfError("delete", error);
+        // 지운 사용자의 토큰은 만료 전까지 남으므로 이 기기의 세션도 버린다
+        await client.auth.signOut({ scope: "local" });
+      },
+    },
+    sync: {
+      async push(records) {
+        const { data, error } = await client.rpc("push_records", { records });
+        throwIfError("push", error);
+        return Number(data ?? 0);
+      },
+      async pull(cursor) {
+        const { data, error } = await client.from("sync_records").select("kind,body,seq").gt("seq", cursor).order("seq").limit(PULL_PAGE_SIZE);
+        throwIfError("pull", error);
+        const { skipped, ...page } = rowsToPage((data ?? []) as PulledRow[], cursor);
+        // 본문은 보내지 않고 수만 알린다
+        if (skipped) reportError(new Error(`sync pull: ${skipped} unreadable record(s)`));
+        return page;
+      },
+    },
+  };
+}
