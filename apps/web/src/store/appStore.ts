@@ -23,6 +23,9 @@ import {
   setNotesEnabled as withNotes,
   restToday as withRest,
   unrestToday as withoutRest,
+  markLoginPromptShown as withLoginPromptShown,
+  closeLoginPrompt as withLoginPromptClosed,
+  markHomeScreenHintShown as withHomeScreenHintShown,
   setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
@@ -68,6 +71,12 @@ export interface AppState {
   restToday(): Promise<void>;
   /** 쉬기를 거둔다("기록하기"). 오늘 화면에 기분 칸이 다시 나온다 */
   unrestToday(): Promise<void>;
+  /** 오늘 로그인 권유 한 줄이 보였다. 같은 날 여러 번 불러도 한 번으로 센다 */
+  noteLoginPromptShown(): Promise<void>;
+  /** 로그인 권유를 닫는다. 그날은 다시 보이지 않는다 */
+  closeLoginPrompt(): Promise<void>;
+  /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
+  noteHomeScreenHintShown(): Promise<void>;
   /** 환영 한 장을 넘긴다 */
   completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
@@ -228,6 +237,18 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       unrestToday() {
         return writeProfile((p) => withoutRest(p, deps));
+      },
+
+      noteLoginPromptShown() {
+        return writeProfile((p) => withLoginPromptShown(p, get().today, deps));
+      },
+
+      closeLoginPrompt() {
+        return writeProfile((p) => withLoginPromptClosed(p, get().today, deps));
+      },
+
+      noteHomeScreenHintShown() {
+        return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
       },
 
       completeWelcome() {
