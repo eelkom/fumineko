@@ -23,6 +23,11 @@ export function useSync<T>(selector: (state: SyncViewState) => T): T | null {
   return useStore(sync ?? NO_SYNC, (s) => (s ? selector(s) : null));
 }
 
+/** 이 웹 앱에서 로그인을 쓸 수 있는가(설정이 있고 동기화가 붙어 있다) */
+export const useCanLogin = (): boolean => useSync((s) => s.status !== "unavailable") ?? false;
+/** 로그인했는가 */
+export const useSignedIn = (): boolean => useSync((s) => s.signedIn) ?? false;
+
 export function useAppStore<T>(selector: (state: AppState) => T): T {
   const store = useContext(StoreContext);
   if (!store) throw new Error("useAppStore는 AppStoreProvider 안에서만 쓴다");
@@ -33,18 +38,27 @@ export function useAppStore<T>(selector: (state: AppState) => T): T {
  * 웹 앱의 스토어를 화면에 넘긴다. 테스트와 Storybook은 store를 넣어 메모리 저장소로 돌리고,
  * 넣지 않으면 브라우저 IndexedDB를 연다. 저장소를 다 읽기 전에는 스켈레톤만 그린다.
  */
-export function AppStoreProvider({ children, store }: { children: ReactNode; store?: AppStore }) {
-  return store ? <InjectedStore store={store}>{children}</InjectedStore> : <IndexedDbStore>{children}</IndexedDbStore>;
+export function AppStoreProvider({ children, store, sync = null }: { children: ReactNode; store?: AppStore; sync?: SyncController | null }) {
+  return store ? (
+    <InjectedStore store={store} sync={sync}>
+      {children}
+    </InjectedStore>
+  ) : (
+    <IndexedDbStore>{children}</IndexedDbStore>
+  );
 }
 
-function InjectedStore({ store, children }: { store: AppStore; children: ReactNode }) {
+/** 테스트와 Storybook. 동기화는 넣었을 때만 있다 */
+function InjectedStore({ store, sync, children }: { store: AppStore; sync: SyncController | null; children: ReactNode }) {
   useEffect(() => {
     void store.getState().init();
   }, [store]);
   return (
-    <StoreGate store={store} phase="open">
-      {children}
-    </StoreGate>
+    <SyncContext.Provider value={sync}>
+      <StoreGate store={store} phase="open">
+        {children}
+      </StoreGate>
+    </SyncContext.Provider>
   );
 }
 

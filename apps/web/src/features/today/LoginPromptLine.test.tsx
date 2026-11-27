@@ -1,0 +1,121 @@
+import { createEntry, createSegment, markLoginPromptShown } from "@fumineko/domain";
+import { cleanup, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRepository } from "@/platform/storage";
+import { fakeSync } from "@/test/fakeSync";
+import { clockAt, renderToday } from "./testUtils";
+
+const evening = new Date(2026, 10, 24, 21);
+const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
+const loginLine = "기록을 지키려면 로그인하세요";
+const homeLine = "홈 화면에 두면 기록이 더 안전해요";
+
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
+const asBrowser = (userAgent: string) => {
+  vi.stubGlobal("navigator", { ...navigator, userAgent, maxTouchPoints: 5 });
+  vi.stubGlobal("matchMedia", (q: string) => ({ matches: false, media: q, addEventListener() {}, removeEventListener() {} }));
+};
+
+async function recordAndOpen(mood = "좋아") {
+  const user = userEvent.setup();
+  await user.click(await screen.findByRole("radio", { name: mood }));
+  await user.click(screen.getByRole("button", { name: "남기기" }));
+  await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+  return user;
+}
+
+describe("로그인 권유 한 줄", () => {
+  it("AC-1 처음 기록하고 쪽지를 펴면 로그인 권유가 기록이 있는 곳과 함께 오고 홈 화면 안내는 오지 않으며, 닫으면 사라진다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    const user = await recordAndOpen();
+    expect(await screen.findByText(loginLine)).toBeTruthy();
+    expect(screen.getByText("지금은 이 브라우저에만 있어요. 로그인하면 계정에도 저장돼요.")).toBeTruthy();
+    expect(screen.queryByText(homeLine)).toBeNull();
+    await vi.waitFor(() => expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-24", loginPromptCount: 1 }));
+    await user.click(screen.getByRole("button", { name: "닫기" }));
+    await vi.waitFor(() => expect(screen.queryByText(loginLine)).toBeNull());
+  });
+
+  it("AC-1 다음 기록한 날에는 권유 대신 홈 화면 안내가 온다", async () => {
+    asBrowser(iphone);
+    const deps = clockAt(new Date(2026, 10, 23, 21));
+    const first = createEntry(deps, { mood: 4 });
+    const repo = createMemoryRepository({
+      entries: [first],
+      segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
+      profiles: [markLoginPromptShown(undefined, "2026-11-23", deps)],
+    });
+    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    await recordAndOpen();
+    expect(await screen.findByText(homeLine)).toBeTruthy();
+    expect(screen.queryByText(loginLine)).toBeNull();
+  });
+
+  it("AC-3 Google로 로그인을 누르면 지금 화면으로 돌아오도록 Google로 보낸다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
+    renderToday(repo, evening, undefined, (s) => {
+      const made = fakeSync(s, repo);
+      calls = made.calls;
+      return made.sync;
+    });
+    const user = await recordAndOpen();
+    await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
+    await vi.waitFor(() => expect(calls?.signInWithGoogle).toEqual([location.href]));
+  });
+
+  it("AC-2 앱 안 브라우저에서 누르면 Google로 보내지 않고 바깥 브라우저에서 로그인하는 방법 시트를 연다", async () => {
+    asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Instagram 300.0");
+    const repo = createMemoryRepository();
+    let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
+    renderToday(repo, evening, undefined, (s) => {
+      const made = fakeSync(s, repo);
+      calls = made.calls;
+      return made.sync;
+    });
+    const user = await recordAndOpen();
+    await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
+    const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 로그인해요" });
+    expect(sheet.textContent).toContain("주소 복사");
+    expect(calls?.signInWithGoogle).toEqual([]);
+  });
+});
+
+describe("오늘 화면 맨 아래 저장 안내", () => {
+  it("로그인하지 않은 동안 기록하지 않은 날에도 로그인 링크가 늘 있고, 누르면 Google로 보낸다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
+    renderToday(repo, evening, undefined, (s) => {
+      const made = fakeSync(s, repo);
+      calls = made.calls;
+      return made.sync;
+    });
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "로그인해서 지키기" }));
+    await vi.waitFor(() => expect(calls?.signInWithGoogle).toHaveLength(1));
+  });
+
+  it("로그인을 쓸 수 없으면 링크 없이 안내만, 로그인했으면 안내도 없다", async () => {
+    const repo = createMemoryRepository();
+    renderToday(repo, evening);
+    expect(await screen.findByText(/이 브라우저에만 저장돼요/)).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();
+    cleanup();
+    const repo2 = createMemoryRepository();
+    renderToday(repo2, evening, undefined, (s) => {
+      const { sync } = fakeSync(s, repo2);
+      sync.setState({ status: "synced", signedIn: true });
+      return sync;
+    });
+    await screen.findByRole("radio", { name: "좋아" });
+    expect(screen.queryByText(/이 브라우저에만 저장돼요/)).toBeNull();
+  });
+});

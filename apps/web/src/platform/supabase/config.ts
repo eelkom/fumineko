@@ -14,11 +14,19 @@ export function supabaseConfig(): SupabaseConfig | null {
   return url && key ? { url, key } : null;
 }
 
+/** Google 로그인에서 막 돌아왔는가(?code=). SDK가 주소에서 지우기 전에 본다 */
+export function isLoginReturn(): boolean {
+  try {
+    return new URLSearchParams(window.location.search).has("code");
+  } catch {
+    return false;
+  }
+}
+
 /** 로그인한 흔적이 있는가. 저장된 세션이 있거나, Google 로그인에서 막 돌아왔다(?code=) */
 export function hasAuthHint(): boolean {
   try {
-    if (new URLSearchParams(window.location.search).has("code")) return true;
-    return window.localStorage.getItem(AUTH_STORAGE_KEY) !== null;
+    return isLoginReturn() || window.localStorage.getItem(AUTH_STORAGE_KEY) !== null;
   } catch {
     return false;
   }

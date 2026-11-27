@@ -23,6 +23,9 @@ import {
   setNotesEnabled as withNotes,
   restToday as withRest,
   unrestToday as withoutRest,
+  markLoginPromptShown as withLoginPromptShown,
+  closeLoginPrompt as withLoginPromptClosed,
+  markHomeScreenHintShown as withHomeScreenHintShown,
   setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
@@ -68,6 +71,12 @@ export interface AppState {
   restToday(): Promise<void>;
   /** 쉬기를 거둔다("기록하기"). 오늘 화면에 기분 칸이 다시 나온다 */
   unrestToday(): Promise<void>;
+  /** 오늘 로그인 권유 한 줄이 보였다. 같은 날 여러 번 불러도 한 번으로 센다 */
+  noteLoginPromptShown(): Promise<void>;
+  /** 로그인 권유를 닫는다. 그날은 다시 보이지 않는다 */
+  closeLoginPrompt(): Promise<void>;
+  /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
+  noteHomeScreenHintShown(): Promise<void>;
   /** 환영 한 장을 넘긴다 */
   completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
@@ -124,7 +133,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         const profiles = await repo.profiles.getAll();
         const profile = next(currentProfile(profiles));
         await repo.write({ profiles: [profile] });
-        set((s) => ({ profiles: mergeRecords(s.profiles, [...profiles, profile]) }));
+        // 방금 쓴 프로필은 고친 시각이 같더라도 이것으로 바꿔 끼운다(기록 고치기와 같다)
+        set((s) => ({ profiles: [...mergeRecords(s.profiles, profiles).filter((p) => p.id !== profile.id), profile] }));
       });
 
     // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다.
@@ -228,6 +238,24 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       unrestToday() {
         return writeProfile((p) => withoutRest(p, deps));
+      },
+
+      async noteLoginPromptShown() {
+        let firstToday = false;
+        await writeProfile((p) => {
+          firstToday = p?.loginPromptOn !== get().today;
+          return withLoginPromptShown(p, get().today, deps);
+        });
+        if (firstToday) analytics.track("login_prompt_shown", {});
+      },
+
+      async closeLoginPrompt() {
+        await writeProfile((p) => withLoginPromptClosed(p, get().today, deps));
+        analytics.track("login_prompt_dismissed", {});
+      },
+
+      noteHomeScreenHintShown() {
+        return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
       },
 
       completeWelcome() {

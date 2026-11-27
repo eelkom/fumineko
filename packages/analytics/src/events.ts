@@ -24,6 +24,20 @@ export const EVENTS = {
   entry_created: { recorded_days: count, streak: count, has_note: bool },
   /** 허리가 목표 길이를 넘었다. 길이는 예시 마디를 뺀다(화면의 축하는 예시 마디도 센다) */
   milestone_reached: { milestone: oneOf(MILESTONES.map((m) => m.id)) },
+  /** 오늘 화면에 로그인 권유 한 줄이 보였다(보인 날마다 한 번) */
+  login_prompt_shown: {},
+  /** 로그인 권유를 닫았다 */
+  login_prompt_dismissed: {},
+  /** 로그인을 눌렀다. 앱 안 브라우저면 Google로 보내지 않고 바깥 브라우저 안내를 연다 */
+  login_started: { from: oneOf(["prompt", "storage", "me"]), in_app: bool },
+  /** Google 로그인에서 돌아와 로그인을 마쳤다 */
+  login_completed: {},
+  /** 기록을 계정에 올리는 데 동의했다 */
+  sync_consented: {},
+  /** 동기화하지 못했다. 오류 종류만 보낸다 */
+  sync_failed: { reason: oneOf(["offline", "server", "other"]) },
+  /** 계정을 지웠다 */
+  account_deleted: { kept_local: bool },
   /** 웹 앱 화면의 체감 성능. 웹 앱 화면에서 시작한 탐색만 센다 */
   web_vital: {
     metric: oneOf(["LCP", "INP"]),

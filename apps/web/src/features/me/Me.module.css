@@ -205,3 +205,10 @@
   font-size: var(--font-size-title);
   font-weight: 700;
 }
+
+/* 기록 지키기: 로그아웃과 계정 지우기를 나란히 */
+.accountActions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}

@@ -3,6 +3,7 @@
 import { useTranslations } from "next-intl";
 import { TopBar } from "@/shared/TopBar";
 import { useTodayLabel } from "@/shared/useTodayLabel";
+import { AccountSection } from "./AccountSection";
 import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
 import { HelpSection } from "./HelpSection";
@@ -24,6 +25,7 @@ export function MyPage() {
       <StreakSection />
       <EntryListSection />
       <HelpSection />
+      <AccountSection />
       <SettingsSection />
     </div>
   );

@@ -320,8 +320,11 @@
       "copy": "Copy address",
       "copied": "Address copied",
       "copyFailed": "Couldn't copy. Press and hold the address below to copy it.",
-      "note": "Letters left in this window stay only in this window."
-    }
+      "note": "Letters left in this window stay only in this window.",
+      "openChrome": "Open in Chrome"
+    },
+    "loginTitle": "Sign in from Safari or Chrome",
+    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser."
   },
   "yearLetter": {
     "eyebrow": "1 YEAR AGO",
@@ -347,5 +350,57 @@
     "close": "Close",
     "failed": "Couldn't make the card. Please open it again.",
     "shareFailed": "Couldn't share. Try saving the image instead."
+  },
+  "account": {
+    "prompt": {
+      "line": "Sign in to keep your records safe",
+      "where": "Right now they live only in this browser. Signing in also saves them to your account.",
+      "login": "Sign in with Google",
+      "close": "Close"
+    },
+    "me": {
+      "heading": "Keep your records",
+      "guest": "Your records are saved only in this browser. Sign in to pick them up on other devices.",
+      "signIn": "Sign in with Google",
+      "signedInAs": "Signed in as {email}",
+      "syncing": "Syncing your records",
+      "synced": "Synced at {time}",
+      "failed": "Couldn't sync. Your records are still on this device.",
+      "retry": "Try again",
+      "signOut": "Sign out",
+      "delete": "Delete account"
+    },
+    "signOut": {
+      "title": "Sign out?",
+      "lead": "Choose what to do with the records on this device. Your account keeps its records.",
+      "keep": "Keep records and sign out",
+      "clear": "Remove records and sign out",
+      "cancel": "Cancel",
+      "unsynced": "Some records aren't in your account yet, so nothing was removed. Please try again once you're online."
+    },
+    "delete": {
+      "title": "Delete your account?",
+      "lead": "Records saved to your account and your sign-in are deleted right away. This can't be undone.",
+      "keepLocal": "Keep the records on this device",
+      "confirm": "Delete account",
+      "cancel": "Cancel",
+      "failed": "Couldn't delete your account. Please try again in a moment."
+    },
+    "consent": {
+      "title": "Save your records to your account?",
+      "lead": "Records on this device go to your account so you can pick them up on other devices. Sample records stay behind.",
+      "agree": "Save",
+      "cancel": "Don't save and sign out"
+    },
+    "otherAccount": {
+      "title": "These records belong to another account",
+      "lead": "The records on this device are from another account you signed in with before, so we won't mix them.",
+      "replace": "Remove them and get this account's records",
+      "signOut": "Sign out"
+    },
+    "failedAction": "Something went wrong. Please try again in a moment.",
+    "storage": {
+      "login": "Sign in to keep them"
+    }
   }
 }

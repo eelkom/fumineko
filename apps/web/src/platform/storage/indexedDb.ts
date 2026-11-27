@@ -64,6 +64,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
   (db) => {
     db.createObjectStore("sync");
   },
+  // 프로필 레코드 모양(로그인 권유가 보인 날, 보인 수, 닫은 날)에 맞춘 버전. store는 그대로이고 옛 탭만 닫는다
+  () => {},
 ];
 const SYNC_KEY = "state";
 export const DB_VERSION = UPGRADES.length;

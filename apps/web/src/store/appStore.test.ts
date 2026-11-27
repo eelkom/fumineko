@@ -295,3 +295,16 @@ describe("활성화 이벤트", () => {
     expect(failing.events.map((e) => e.name)).toEqual(["app_first_opened"]);
   });
 });
+
+describe("로그인 권유 표시", () => {
+  it("AC-1 보인 날을 한 번만 세고, 닫으면 그날 닫은 것으로 남는다", async () => {
+    // 쓸 때마다 시계가 흐른다(같은 시각이면 두 프로필의 동률을 직렬화로 가른다)
+    let ms = 0;
+    const store = createAppStore(createMemoryRepository(), { now: () => new Date(2026, 10, 27, 21, 0, 0, ++ms), uuid: () => crypto.randomUUID() });
+    await store.getState().init();
+    await store.getState().noteLoginPromptShown();
+    await store.getState().noteLoginPromptShown();
+    await store.getState().closeLoginPrompt();
+    expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-27", loginPromptCount: 1, loginPromptClosedOn: "2026-11-27" });
+  });
+});
