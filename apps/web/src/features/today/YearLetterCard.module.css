@@ -1,0 +1,65 @@
+/* 1년 배달 카드: 회상 자리의 크림 상자. 봉투 그림은 이 앱에서 여기서만 나온다 */
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  background: var(--color-cream);
+  border: var(--hairline-width) solid var(--color-line);
+}
+.head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.eyebrow {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: var(--font-tracking-label);
+  color: var(--color-ink-3);
+  white-space: pre;
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-recall);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.title:focus {
+  outline: none;
+}
+.fumi {
+  margin: 0;
+  font-size: var(--font-size-body);
+  color: var(--color-ink-2);
+}
+.actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-1);
+}
+.primary {
+  min-height: var(--size-tap);
+  padding: 0 var(--space-5);
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-bg);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.text {
+  align-self: flex-start;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

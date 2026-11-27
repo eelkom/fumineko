@@ -172,7 +172,9 @@
     "character": "Your companion",
     "characterHint": "Switching keeps your segments and entries as they are.",
     "notes": "Get today's note",
-    "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments."
+    "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
+    "yearLetters": "Get letters back a year later",
+    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free."
   },
   "character": {
     "fumi": "Fumi",
@@ -314,5 +316,15 @@
       "copyFailed": "Couldn't copy. Press and hold the address below to copy it.",
       "note": "Letters left in this window stay only in this window."
     }
+  },
+  "yearLetter": {
+    "eyebrow": "1 YEAR AGO",
+    "label": "A letter from a year ago",
+    "title": "{final, select, other {{name} brought you a letter from a year ago}}",
+    "fumi": "You left this with me a year ago. I didn't open it.",
+    "open": "Open",
+    "later": "Open later",
+    "read": "When you're done, I'll fold it back up.",
+    "close": "Close"
   }
 }

@@ -1,6 +1,6 @@
 "use client";
 
-import { hardMoodRunStart, isFirstRecordDay, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
+import { hardMoodRunStart, isFirstRecordDay, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -17,6 +17,7 @@ import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
 import { entryOn } from "./selectors";
 import { TodayHeader } from "./TodayHeader";
+import { YearLetterCard } from "./YearLetterCard";
 import styles from "./Today.module.css";
 
 /**
@@ -45,32 +46,44 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const recordedToday = useMemo(() => entryOn(entries, today) !== undefined, [entries, today]);
   // 회상은 오늘 기분을 고르기 전에만 보인다. 고른 날짜를 들고 있어 날이 바뀌면 다시 보인다
   const [pickedOn, setPickedOn] = useState<LocalDate | null>(null);
-  const showRecall = recall !== null && !recordedToday && pickedOn !== today;
+  // 1년 배달이 오는 날은 회상을 쉬고 그 자리를 봉투 카드가 쓴다. 1년에 한 번이라 기분을 고르거나 기록해도 남고,
+  // 나중에 열기나 닫기로 접은 날짜만 들고 있다(저장하지 않아 그날 다시 열면 다시 온다)
+  const lettersOn = useAppStore((s) => yearLettersEnabled(s.profiles));
+  const letter = useMemo(() => (lettersOn ? yearLetterFor(entries, today) : null), [lettersOn, entries, today]);
+  const [letterDoneOn, setLetterDoneOn] = useState<LocalDate | null>(null);
+  const showLetterSlot = letter !== null && letterDoneOn !== today;
+  // 편지가 오는 날은 카드를 접은 뒤에도 회상을 쉰다
+  const recallSlotTaken = letter !== null;
+  const showRecall = recall !== null && !recallSlotTaken && !recordedToday && pickedOn !== today;
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
   // 위기 신호가 보인 날은 쪽지 대신 도움받을 곳 카드다. 판정은 기기 안에서만 하고 어디에도 보내지 않는다
   const showHelp = useMemo(() => isCrisisDay(entries, today), [entries, today]);
   const runStart = useMemo(() => hardMoodRunStart(entries, today), [entries, today]);
-  const noteId = useMemo(() => (notesOn && !showHelp ? noteFor(entries, today) : null), [notesOn, showHelp, entries, today]);
+  // 1년 배달을 끈 사람에게는 첫날에도 1년 뒤 약속을 하지 않는다
+  const noteId = useMemo(() => (notesOn && !showHelp ? noteFor(entries, today, { promise: lettersOn }) : null), [notesOn, showHelp, entries, today, lettersOn]);
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
   // 처음 기록한 날에만 쪽지 아래에 기록 지키기 안내 한 줄이 온다(약속 쪽지가 아닌 날도)
   const firstDay = useMemo(() => isFirstRecordDay(entries, today), [entries, today]);
+  // 위기 신호가 보인 날은 도움 카드만 두고 편지는 보이지 않는다
+  const showLetter = showLetterSlot && !showHelp;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,
   // 위기 신호가 보인 날은 열지 않는다
   const canCelebrate = !showHelp && (noteId === null || noteOpened || mine?.segment.source !== "daily_entry");
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} />
+      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} />
       {showHelp && <HelpCard />}
       {noteId && <NoteCard noteId={noteId} today={today} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {noteId && noteOpened && firstDay && <KeepSafeLine />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}
       <EntryPanel onMood={() => setPickedOn(today)} />
+      {showLetter && letter && <YearLetterCard date={letter.date} entry={letter.entry} onDismiss={() => setLetterDoneOn(today)} />}
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <p className={styles.storageNote}>{t("browserOnly")}</p>
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />

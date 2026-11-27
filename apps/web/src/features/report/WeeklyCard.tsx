@@ -1,6 +1,6 @@
 "use client";
 
-import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
+import { arrivalDate, lengthCm, localDateToDate, notesEnabled, yearLettersEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
@@ -30,8 +30,9 @@ export function WeeklyCard() {
   const timers = useAppStore((s) => s.timers);
   const today = useAppStore((s) => s.today);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
+  const yearLetters = useAppStore((s) => yearLettersEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
-  const report = useMemo(() => weeklyReport({ entries, segments, timers }, today, offset), [entries, segments, timers, today, offset]);
+  const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters }, today, offset), [entries, segments, timers, yearLetters, today, offset]);
   const cm = useMemo(() => lengthCm(segments), [segments]);
   const titleId = useId();
   const day = (d: string, withMonth: boolean) => format.dateTime(localDateToDate(d), withMonth ? { month: "long", day: "numeric" } : { day: "numeric" });

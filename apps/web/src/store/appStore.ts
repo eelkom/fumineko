@@ -21,6 +21,7 @@ import {
   type Mood,
   type Profile,
   setNotesEnabled as withNotes,
+  setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
 } from "@fumineko/domain";
@@ -60,6 +61,7 @@ export interface AppState {
   chooseCharacter(character: CharacterId): Promise<void>;
   /** 오늘의 쪽지를 켜거나 끈다 */
   setNotesEnabled(enabled: boolean): Promise<void>;
+  setYearLettersEnabled(enabled: boolean): Promise<void>;
   /** 환영 한 장을 넘긴다 */
   completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
@@ -208,6 +210,10 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       setNotesEnabled(enabled) {
         return writeProfile((p) => withNotes(p, enabled, deps));
+      },
+
+      setYearLettersEnabled(enabled) {
+        return writeProfile((p) => withYearLetters(p, enabled, deps));
       },
 
       completeWelcome() {

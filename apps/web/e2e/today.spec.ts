@@ -123,3 +123,31 @@ test.describe("아이폰 Safari에서", () => {
     await expect(sheet).toBeHidden();
   });
 });
+
+test("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오고, 무대에 봉투가 놓이며, 열어도 axe 위반이 없다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction("entries", "readwrite");
+      tx.objectStore("entries").put({ id: "90000000-0000-4000-8000-000000000001", createdAt: "2025-11-26T12:00:00.000Z", updatedAt: "2025-11-26T12:00:00.000Z", localDate: "2025-11-26", mood: 4, note: "붕어빵을 나눠 먹었다" });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  const card = page.getByRole("region", { name: "1년 전 편지" });
+  await expect(card.getByText("후미가 1년 전 편지를 갖다줬어요")).toBeVisible();
+  await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).locator("svg[data-year-letter]")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await card.getByRole("button", { name: "열어 보기" }).click();
+  await expect(card.getByText("붕어빵을 나눠 먹었다")).toBeVisible();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

@@ -9,6 +9,8 @@ export interface ReportData {
   entries: readonly Entry[];
   segments: readonly Segment[];
   timers: readonly TimerSession[];
+  /** 1년 배달을 받는가. false면 첫날 쪽지도 약속이 아니다. 없으면 받는다 */
+  yearLetters?: boolean;
 }
 
 /** 일요일에 시작하는 주(한국과 일본 달력) */
@@ -56,7 +58,7 @@ export type DayCell =
  */
 export function dayCells(dates: readonly LocalDate[], data: ReportData, today: LocalDate): DayCell[] {
   const byDate = latestEntryByDate(data.entries);
-  const notes = noteHistory(data.entries);
+  const notes = noteHistory(data.entries, { promise: data.yearLetters ?? true });
   const arrived = arrivalDate(data, today);
   return dates.map((date): DayCell => {
     const e = byDate.get(date);

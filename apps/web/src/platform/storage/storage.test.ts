@@ -124,7 +124,16 @@ describe("IndexedDB 저장소", () => {
     old.close();
     const repo = await openRepo("db-v5");
     expect(await repo.entries.getAll()).toEqual([entry]);
-    expect(DB_VERSION).toBe(6);
+  });
+
+  it("버전 6에 저장된 프로필은 버전 7에서도 그대로 읽히고 1년 배달 끄기 표시가 없다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-11-25T09:00:00.000Z", updatedAt: "2026-11-25T10:00:00.000Z", character: "fumi", notesOff: true };
+    const old = await openDB("db-v6", 6, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 6) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v6");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    expect(DB_VERSION).toBe(7);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {

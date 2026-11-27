@@ -113,4 +113,14 @@ describe("첫날 첫 쪽지는 1년 뒤 배달 약속이다", () => {
     expect(isFirstRecordDay([sample, hard, entry("2026-11-02", 4)], "2026-11-02")).toBe(false);
     expect(isFirstRecordDay([], "2026-11-01")).toBe(false);
   });
+
+  it("AC-1 1년 배달을 끈 사람에게는 첫날 약속을 하지 않고, 둘째 날부터는 같다", () => {
+    const rest = days("2026-11-02", 10, () => 4);
+    const on = noteHistory([entry("2026-11-01", 3), ...rest]);
+    const off = noteHistory([entry("2026-11-01", 3), ...rest], { promise: false });
+    expect(on.get("2026-11-01")).toBe(FIRST_NOTE);
+    expect(comfort).toContain(off.get("2026-11-01"));
+    for (const e of rest) expect(off.get(e.localDate)).toBe(on.get(e.localDate));
+    expect(noteFor([entry("2026-11-01", 3)], "2026-11-01", { promise: false })).not.toBe(FIRST_NOTE);
+  });
 });
