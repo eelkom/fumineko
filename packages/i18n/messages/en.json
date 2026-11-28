@@ -59,7 +59,8 @@
       "welcome": "Welcome.\nThese two segments are a gift.",
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
-    }
+    },
+    "companion": "Companion {name}"
   },
   "mood": {
     "1": "Rough",
@@ -180,8 +181,8 @@
       "stretch": "Stretch",
       "roll": "Roll"
     },
-    "character": "Your companion",
-    "characterHint": "Switching keeps your segments and entries as they are.",
+    "character": "Companion",
+    "characterHint": "{final, select, other {{name} always writes the letters. Your companion lives on the wall beside {name} and brings the replies. Changing it keeps your segments and records.}}",
     "notes": "Get today's note",
     "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
     "yearLetters": "Get letters back a year later",
@@ -190,7 +191,9 @@
     "repliesCount": "{n} kept",
     "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
     "licenses": "Open source notices",
-    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1."
+    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1.",
+    "companionNone": "Just {name}",
+    "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}"
   },
   "character": {
     "fumi": "Fumi",
@@ -242,7 +245,8 @@
     "postOffice": "Fumi Post Office",
     "nameSign": "Give a name",
     "close": "Close",
-    "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab."
+    "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab.",
+    "foldedCompanion": "{final, select, other {{companion} brought a reply from {name}}}"
   },
   "onboard": {
     "nameTitle": "You can give your companion a name",

@@ -4,7 +4,7 @@ import { visitingFriend, hardMoodRunStart, keepSafeNotice, yearLetterFor, yearLe
 import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD, useCompanion } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { useAppStore, useCanLogin, useSignedIn } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
@@ -80,9 +80,12 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const inApp = way === "inApp";
   const profiles = useAppStore((s) => s.profiles);
   const notice = useMemo(() => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp }), [entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp]);
-  // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
-  const character = useCharacter();
-  const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);
+  // 오늘 기록한 뒤 들른 친구 하나. 짝꿍이 있으면 짝꿍을 빼고, 없으면 세 친구 가운데 고른다(후미를 넘기면 아무도 빠지지 않는다).
+  // 흔적은 저장하지 않고 그날 화면에만 있어, 짝꿍을 바꾸면 그날 흔적도 새 짝꿍을 뺀 친구로 다시 고른다.
+  // 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
+  const companion = useCompanion();
+  const besideFumi = companion ?? LEAD;
+  const friend = useMemo(() => visitingFriend({ entries, segments, character: besideFumi, notesOn }, today), [entries, segments, besideFumi, notesOn, today]);
   // 위기 신호가 보인 날은 도움 카드만 두고 편지는 보이지 않는다
   const showLetter = showLetterSlot && !showHelp;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,

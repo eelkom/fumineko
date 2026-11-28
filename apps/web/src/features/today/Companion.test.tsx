@@ -1,0 +1,34 @@
+import { chooseCharacter, namePet } from "@fumineko/domain";
+import { cleanup, screen, within } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { createMemoryRepository } from "@/platform/storage";
+import { clockAt, renderToday } from "./testUtils";
+
+afterEach(cleanup);
+const evening = new Date(2026, 10, 26, 21);
+const stage = () => screen.findByRole("region", { name: "지금까지 자란 허리" });
+
+describe("무대의 짝꿍", () => {
+  it("AC-2 짝꿍이 없으면 무대에는 긴 몸의 후미만 있다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const root = await stage();
+    expect([...root.querySelectorAll("svg[data-character]")].map((s) => s.getAttribute("data-character"))).toEqual(["fumi"]);
+    expect(root.querySelector("[data-companion]")).toBeNull();
+  });
+
+  it.each(["soba", "pote", "yuzu"] as const)("AC-1 AC-2 짝꿍 %s를 골라도 긴 몸은 후미이고, 짝꿍은 마디 없는 보통 몸으로 담장 위에 있다", async (companion) => {
+    renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, companion, clockAt(evening))] }), evening);
+    const root = await stage();
+    const lead = root.querySelector(":scope svg[data-character=fumi]");
+    expect(lead?.querySelectorAll("[data-part=link]").length).toBeGreaterThan(0);
+    const box = root.querySelector(`[data-companion=${companion}]`)!;
+    expect(box.querySelector(`svg[data-character=${companion}]`)?.querySelectorAll("[data-part=link]")).toHaveLength(0);
+    expect(within(root).queryAllByRole("button", { name: /짝꿍/ })).toEqual([]);
+  });
+
+  it("AC-5 짝꿍에게 지어 준 이름으로 무대의 짝꿍을 읽는다", async () => {
+    const deps = clockAt(evening);
+    renderToday(createMemoryRepository({ profiles: [namePet(chooseCharacter(undefined, "yuzu", deps), "yuzu", "귤이", deps)] }), evening);
+    expect(within(await stage()).getByRole("img", { name: "짝꿍 귤이" })).toBeTruthy();
+  });
+});

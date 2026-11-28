@@ -12,7 +12,8 @@ import { formatLength } from "@/shared/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD, useCompanion } from "@/features/pet/useCharacter";
+import { useCompanionName } from "@/features/pet/useCharacterName";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { Envelope } from "./Envelope";
@@ -55,7 +56,9 @@ export function PetStage({
   const entries = useAppStore((s) => s.entries);
   const links = useMemo(() => petLinks(segments, entries), [segments, entries]);
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
-  const character = useCharacter();
+  const character = LEAD;
+  const companion = useCompanion();
+  const companionName = useCompanionName(companion);
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
@@ -119,6 +122,12 @@ export function PetStage({
             linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
           />
         </div>
+        {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
+        {companion && (
+          <div className={styles.companion} data-companion={companion} role="img" aria-label={t("today.companion", { name: companionName ?? "" })}>
+            <Pet links={[]} character={companion} moodColor={moodColor} />
+          </div>
+        )}
         {isStageFriend(friend) && (
           <div className={styles.traceBox}>
             <FriendTrace friend={friend} />

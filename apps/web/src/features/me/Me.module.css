@@ -275,3 +275,10 @@
 .licenses a {
   color: var(--color-ink);
 }
+
+/* 고른 짝꿍 칸 아래 작은 글: 물어 온 답장 수 */
+.companionCount {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  text-align: center;
+}

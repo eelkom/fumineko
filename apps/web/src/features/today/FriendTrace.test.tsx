@@ -26,7 +26,7 @@ async function recordToday() {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: "좋아" }));
   await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-  await screen.findByRole("button", { name: /답장이 왔어요/ });
+  await screen.findByRole("button", { name: /답장이 왔어요|답장을 물어 왔어요/ });
   return user;
 }
 

@@ -8,7 +8,7 @@ import { Alley, useSky } from "@/features/pet/Alley";
 import { CharacterFace } from "@/features/pet/CharacterFace";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { Pet } from "@/features/pet/Pet";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD, useCompanion } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -45,7 +45,8 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const t = useTranslations();
   const locale = useLocale();
   const name = useCharacterName();
-  const character = useCharacter();
+  const character = LEAD;
+  const companion = useCompanion();
   const [ratio, setRatio] = useState<ShareRatio>("story");
   const [withLine, setWithLine] = useState(false);
   const [withMood, setWithMood] = useState(false);
@@ -98,7 +99,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
       cancelled = true;
     };
     // 골목 높이와 하늘, 허리가 바뀌면 숨긴 그림이 다시 그려진 뒤 카드도 다시 그린다
-  }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor]);
+  }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor, companion]);
 
   const file = card ? new File([card.blob], `note-${noteId}.png`, { type: "image/png" }) : null;
   const canShareFile = file !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
@@ -170,6 +171,11 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
         <div data-part="pet">
           <Pet links={links} character={character} moodColor={sealColor} />
         </div>
+        {companion && (
+          <div data-part="companion">
+            <Pet links={[]} character={companion} moodColor={sealColor} />
+          </div>
+        )}
       </div>
       <p className={styles.caption} role="status">
         {status === "copied" ? t("share.copied") : status === "failed" ? t("share.failed") : ""}
@@ -203,7 +209,7 @@ async function renderCard(
   fontVar: string,
   handVar: string,
   boxes: { face: HTMLDivElement | null; stage: HTMLDivElement | null; withMood: boolean },
-  content: Omit<NoteCardContent, "fontFamily" | "handFamily" | "face" | "alley" | "pet">,
+  content: Omit<NoteCardContent, "fontFamily" | "handFamily" | "face" | "alley" | "pet" | "companion">,
 ) {
   const root = getComputedStyle(document.documentElement);
   const fontList = root.getPropertyValue(fontVar).trim() || "sans-serif";
@@ -218,13 +224,22 @@ async function renderCard(
   const recolor = paperRecolor(boxes.withMood, ColorRest);
   const alleySvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=alley] svg");
   const petSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=pet] svg");
-  const [face, alley, petImage] = await Promise.all([faceImage(boxes.face), svgImage(sized(alleySvg, POSTCARD.stageWidth)), svgImage(petSvg, recolor)]);
-  const pet = petImage && petSvg ? { image: petImage, width: Number(petSvg.getAttribute("width")), height: Number(petSvg.getAttribute("height")) } : undefined;
+  const companionSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=companion] svg");
+  const [face, alley, petImage, companionImage] = await Promise.all([
+    faceImage(boxes.face),
+    svgImage(sized(alleySvg, POSTCARD.stageWidth)),
+    svgImage(petSvg, recolor),
+    svgImage(companionSvg, recolor),
+  ]);
+  const asCard = (image: HTMLImageElement | undefined, svg: SVGSVGElement | null | undefined) =>
+    image && svg ? { image, width: Number(svg.getAttribute("width")), height: Number(svg.getAttribute("height")) } : undefined;
+  const pet = asCard(petImage, petSvg);
+  const companion = asCard(companionImage, companionSvg);
   const canvas = document.createElement("canvas");
   Object.assign(canvas, cardSize(content.ratio));
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: fontList, handFamily: handList ? `${handList}, ${fontList}` : fontList, face, alley, pet });
+  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: fontList, handFamily: handList ? `${handList}, ${fontList}` : fontList, face, alley, pet, companion });
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   // 손글씨가 실제로 그 글자를 그릴 수 있게 내려왔는지(대체 글꼴로 그리지 않았는지) 함께 알린다
   return blob ? { blob, fits, fontReady: document.fonts.check(noteFont, content.note) } : null;

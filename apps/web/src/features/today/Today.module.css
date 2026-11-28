@@ -296,3 +296,18 @@
 .bubbleTail rect {
   fill: var(--color-cream);
 }
+
+/* 짝꿍: 골목 그림(높이 172, 무대 아래에 붙음)의 담장 갓돌(그림 y=100, 아래에서 72) 위 왼쪽에 앉는다.
+   키는 후미 머리 높이쯤(54)이고, 발바닥(그림 130 가운데 y=108)이 갓돌에 닿게 그림 아래 22/130만큼 내린다 */
+.companion {
+  position: absolute;
+  left: var(--space-2);
+  bottom: calc(72px - 54px * 22 / 130);
+  height: 54px;
+  pointer-events: none;
+}
+.companion > svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
