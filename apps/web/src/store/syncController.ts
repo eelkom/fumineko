@@ -21,6 +21,10 @@ export interface SyncViewState {
   email?: string | undefined;
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
+  /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
+  loginFailed: boolean;
+  /** 로그인했는지 알았는가. 로그인한 흔적이 있으면 세션을 읽을 때까지 거짓이다(그동안 signedIn은 거짓이어도 손님이라는 뜻이 아니다) */
+  authKnown: boolean;
   /** 로그인을 시작한다. Google로 보내고 끝나면 returnTo로 돌아온다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다) */
   signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
@@ -60,6 +64,34 @@ type Deps = {
   analytics?: Pick<Tracker, "track">;
   /** Google 로그인에서 막 돌아왔는가 */
   loginReturn?: () => boolean;
+  /** Google로 보내기 전에 남기고, 다음에 열 때 꺼내는 표지 */
+  loginAttempt?: LoginAttempt;
+};
+
+/** 로그인하러 보낸 표지. 꺼내면 지워진다 */
+export type LoginAttempt = { mark(from: { inApp: boolean }): void; take(): { inApp: boolean } | null };
+
+const LOGIN_ATTEMPT_KEY = "fumineko:login-attempt";
+
+/** 탭 저장소에 두는 표지. 탭을 닫으면 사라지고, 저장소를 못 쓰면 남기지 않는다 */
+export const sessionLoginAttempt: LoginAttempt = {
+  mark({ inApp }) {
+    try {
+      sessionStorage.setItem(LOGIN_ATTEMPT_KEY, inApp ? "in_app" : "browser");
+    } catch {
+      // 표지 없이도 로그인은 된다
+    }
+  },
+  take() {
+    try {
+      const value = sessionStorage.getItem(LOGIN_ATTEMPT_KEY);
+      if (value === null) return null;
+      sessionStorage.removeItem(LOGIN_ATTEMPT_KEY);
+      return { inApp: value === "in_app" };
+    } catch {
+      return null;
+    }
+  },
 };
 
 /** 동기화 실패의 종류. 오류 문구나 본문은 보내지 않는다 */
@@ -92,9 +124,15 @@ export function createSyncController({
   lock = browserLock(),
   analytics = { track: () => {} },
   loginReturn = isLoginReturn,
+  loginAttempt = sessionLoginAttempt,
 }: Deps) {
   // SDK가 주소의 ?code=를 지우기 전에 본다
   const returningFromLogin = config !== null && loginReturn();
+  // 로그인하러 보냈는데 ?code= 없이 다시 열렸으면 로그인하지 못하고 돌아온 것이다
+  const attempt = config === null ? null : loginAttempt.take();
+  const loginFailed = attempt !== null && !returningFromLogin;
+  const hinted = config !== null && hint();
+  if (loginFailed) analytics.track("login_failed", { in_app: attempt.inApp });
   let services: Promise<SupabaseServices> | null = null;
   let user: AuthUser | null = null;
   /** 로그아웃·계정 삭제·기기 바꾸기 때마다 올린다. 그 전에 시작한 동기화는 상태를 쓰지 않는다 */
@@ -223,10 +261,19 @@ export function createSyncController({
   const view = createStore<SyncViewState>()(() => ({
     status: config ? "guest" : "unavailable",
     signedIn: false,
+    loginFailed,
+    authKnown: !hinted,
     async signIn(returnTo, { screen, inApp }) {
       analytics.track("login_started", { from: screen, in_app: inApp });
       const s = await ensureServices();
-      await s.auth.signInWithGoogle(returnTo);
+      // Google로 떠나기 직전에 남기고, 떠나지 못했으면 지운다(다음에 열 때 막혀 돌아온 것으로 보지 않게)
+      loginAttempt.mark({ inApp });
+      try {
+        await s.auth.signInWithGoogle(returnTo);
+      } catch (error) {
+        loginAttempt.take();
+        throw error;
+      }
     },
     async consent() {
       analytics.track("sync_consented", {});
@@ -302,13 +349,14 @@ export function createSyncController({
 
   // 로그인한 흔적이 있을 때만 SDK를 불러와 세션을 본다(Google에서 막 돌아온 경우 포함).
   // 구독이 먼저 같은 사람을 알렸으면 setUser가 두 번 돌리지 않는다
-  if (config && hint()) {
+  if (hinted) {
     void ensureServices()
       .then((s) => s.auth.current())
       .then((current) => {
         if (disposed) return;
         if (current && returningFromLogin) analytics.track("login_completed", {});
         setUser(current);
+        view.setState({ authKnown: true });
       })
       .catch(fail);
   }

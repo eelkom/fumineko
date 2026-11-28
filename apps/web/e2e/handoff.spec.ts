@@ -20,7 +20,8 @@ test("AC-2 AC-3 AC-4 AC-5 앱 안 브라우저의 첫 봉투를 이어받기 링
   await page.keyboard.press("Escape");
   const line = page.getByText("이 창에 남긴 편지는 이 창에만 있어요");
   await expect(line).toBeVisible();
-  await expect(page.getByText("기록을 지키려면 로그인하세요")).toBeHidden();
+  // E2E 빌드는 로그인이 없어 iPhone 앱 안 브라우저도 첫날 옮기기 안내가 온다(로그인이 있으면 첫날은 권유, 다음 날 옮기기)
+  await expect(page.getByText(/^로그인해 두면/)).toBeHidden();
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await line.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("move-out-375.png") });

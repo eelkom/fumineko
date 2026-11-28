@@ -1,10 +1,10 @@
-import { decodeHandoff } from "@fumineko/domain";
+import { createEntry, createSegment, decodeHandoff, markLoginPromptShown } from "@fumineko/domain";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { fakeSync } from "@/test/fakeSync";
-import { renderToday } from "./testUtils";
+import { clockAt, renderToday } from "./testUtils";
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/platform/analytics", () => ({ analytics: { track } }));
@@ -14,7 +14,7 @@ const instaIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Appl
 const instaAndroid = "Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0 Mobile Safari/537.36 Instagram 300.0";
 const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const moveLine = "이 창에 남긴 편지는 이 창에만 있어요";
-const loginLine = "기록을 지키려면 로그인하세요";
+const loginLine = "로그인해 두면 폰을 바꿔도 1년 뒤 편지를 받을 수 있어요.";
 
 afterEach(() => {
   cleanup();
@@ -36,31 +36,52 @@ async function recordAndOpen(note?: string) {
   await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
   return user;
 }
-const render = () => {
+const render = ({ loginFailed = false } = {}) => {
   const repo = createMemoryRepository();
+  return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo, null, { loginFailed }).sync);
+};
+/** iPhone 앱 안 브라우저는 첫날 로그인 권유가 오므로, 어제 처음 기록하고 권유를 본 저장소 */
+const promptedYesterday = () => {
+  const deps = clockAt(new Date(2026, 10, 23, 21));
+  const first = createEntry(deps, { mood: 4 });
+  const repo = createMemoryRepository({
+    entries: [first],
+    segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
+    profiles: [markLoginPromptShown(undefined, "2026-11-23", deps)],
+  });
   return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
 };
 const carried = (href: string) => decodeHandoff(href.slice(href.indexOf("#h=") + 3).split("#Intent")[0]!);
 
 describe("바깥 브라우저로 옮기기 안내", () => {
-  it("AC-2 AC-3 iPhone 앱 안 브라우저에서 처음 쪽지를 펴면 로그인 권유보다 먼저 옮기기 안내가 오고, Safari로 여는 링크가 오늘 봉투를 # 뒤에 담는다", async () => {
+  it("AC-4 iPhone 앱 안 브라우저는 첫 봉투 날 옮기기 안내 대신 로그인 권유가 온다", async () => {
     asBrowser(instaIphone);
-    const store = render();
+    render();
+    await recordAndOpen();
+    expect(await screen.findByText(loginLine)).toBeTruthy();
+    expect(screen.queryByText(moveLine)).toBeNull();
+  });
+
+  it("AC-4 iPhone 앱 안 브라우저는 다음 봉투 날 옮기기 안내가 오고, Safari로 여는 링크가 오늘 봉투를 # 뒤에 담으며 보인 날이 남는다", async () => {
+    asBrowser(instaIphone);
+    const store = promptedYesterday();
     await recordAndOpen("비밀 산책 코스");
     expect(await screen.findByText(moveLine)).toBeTruthy();
     expect(screen.queryByText(loginLine)).toBeNull();
     const open = screen.getByRole("link", { name: "Safari에서 열기" }).getAttribute("href")!;
     expect(open).toMatch(/^x-safari-https?:\/\/[^?#]+\/ko\/app#h=/);
-    expect(carried(open)?.entries).toEqual(store.getState().entries);
+    expect(carried(open)?.entries).toEqual(store.getState().entries.filter((e) => e.localDate === "2026-11-24"));
     expect(screen.getByRole("button", { name: "링크 복사" })).toBeTruthy();
     expect(track).toHaveBeenCalledWith("handoff_shown", {});
     expect(JSON.stringify(track.mock.calls)).not.toContain("비밀 산책 코스");
+    await vi.waitFor(() => expect(store.getState().profiles.at(-1)).toMatchObject({ moveOutHintOn: "2026-11-24" }));
   });
 
-  it("AC-3 Android 앱 안 브라우저는 한 번 눌러 Chrome으로 여는 링크를 준다", async () => {
+  it("AC-4 Android 앱 안 브라우저는 첫 봉투 날 로그인 권유보다 먼저 옮기기 안내가 오고, 한 번 눌러 Chrome으로 여는 링크를 준다", async () => {
     asBrowser(instaAndroid);
     const store = render();
     const user = await recordAndOpen();
+    expect(screen.queryByText(loginLine)).toBeNull();
     const chrome = await screen.findByRole("link", { name: "Chrome에서 열기" });
     const href = chrome.getAttribute("href")!;
     expect(href).toMatch(/^intent:\/\/[^?#]+\/ko\/app#h=.+#Intent;scheme=https;package=com\.android\.chrome;end$/);
@@ -71,7 +92,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
   });
 
   it("AC-3 링크를 복사하면 복사했다고 알리고, 못 하면 길게 눌러 복사할 링크를 보인다", async () => {
-    asBrowser(instaIphone);
+    asBrowser(instaAndroid);
     render();
     const user = await recordAndOpen();
     // user-event가 setup에서 클립보드를 제 것으로 바꾸므로 그 뒤에 엿본다
@@ -93,5 +114,23 @@ describe("바깥 브라우저로 옮기기 안내", () => {
     await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
     expect(screen.queryByText(moveLine)).toBeNull();
+  });
+
+  it("AC-5 Android 앱 안 브라우저에서 로그인하러 갔다가 로그인 없이 돌아오면 쪽지를 펴지 않아도 Chrome에서 열기 안내가 온다", async () => {
+    asBrowser(instaAndroid);
+    render({ loginFailed: true });
+    expect(await screen.findByText("여기서는 열리지 않아요. Chrome에서 열어 볼까요?")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Chrome에서 열기" }).getAttribute("href")).toMatch(/^intent:\/\/[^?#]+\/ko\/app#Intent;/);
+    expect(track).not.toHaveBeenCalledWith("handoff_shown", {});
+  });
+
+  it("AC-5 iPhone 앱 안 브라우저나 보통 브라우저에서는 돌아와도 Chrome 안내가 오지 않는다", async () => {
+    for (const ua of [instaIphone, safari]) {
+      asBrowser(ua);
+      render({ loginFailed: true });
+      await screen.findByRole("radio", { name: "좋아" });
+      expect(screen.queryByText(/여기서는 열리지 않아요/)).toBeNull();
+      cleanup();
+    }
   });
 });

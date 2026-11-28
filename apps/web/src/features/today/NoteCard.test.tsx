@@ -1,4 +1,4 @@
-import { ALL_NOTE_IDS, chooseCharacter, namePet, createEntry, createSegment, markHomeScreenHintShown, NOTE_POOLS, setNotesEnabled } from "@fumineko/domain";
+import { ALL_NOTE_IDS, chooseCharacter, namePet, createEntry, createSegment, markHomeScreenHintShown, markMoveOutHintShown, NOTE_POOLS, setNotesEnabled, type Profile } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -9,10 +9,10 @@ import { clockAt, renderToday } from "./testUtils";
 afterEach(cleanup);
 const evening = new Date(2026, 10, 24, 21);
 /** 앱 안 브라우저에서 처음 기록한 날은 옮기기 안내가 오므로, 그 전날 한 번 기록한 저장소 */
-const recordedYesterday = () => {
+const recordedYesterday = (profiles: Profile[] = []) => {
   const deps = clockAt(new Date(2026, 10, 23, 21));
   const first = createEntry(deps, { mood: 4 });
-  return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] });
+  return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })], profiles });
 };
 const noteRegion = () => screen.queryByRole("region", { name: "오늘의 쪽지" });
 
@@ -174,14 +174,21 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
   };
   const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
-  it("AC-1 AC-3 AC-4 처음 기록한 날 쪽지를 펴면 약속 문구와 안내 한 줄이 있고, 방법 보기는 이 기기 탭으로 시트를 열고 닫는다", async () => {
+  it("AC-1 AC-3 AC-4 처음 기록한 날 쪽지는 약속 문구이고, 둘째 기록한 날 홈 화면 안내 한 줄이 오며 방법 보기는 이 기기 탭으로 시트를 열고 닫는다", async () => {
     asBrowser(iphone);
     renderToday(createMemoryRepository(), evening);
-    expect(screen.queryByText(homeLine)).toBeNull();
-    const user = await record("그럭저럭");
+    let user = await record("그럭저럭");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(screen.queryByText(homeLine)).toBeNull();
+
+    cleanup();
+    renderToday(recordedYesterday(), evening);
+    expect(screen.queryByText(homeLine)).toBeNull();
+    user = await record("그럭저럭");
+    await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+    await closeSheet(user);
     expect(screen.getByText(homeLine)).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
     await user.click(screen.getByRole("button", { name: "방법 보기" }));
@@ -209,7 +216,8 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
 
   it("AC-5 앱 안 브라우저면 시트가 앱 안 탭으로 열리고, 홈 화면에서 연 앱에는 안내가 없다", async () => {
     asBrowser(`${iphone} Instagram 300.0.0`);
-    renderToday(recordedYesterday(), evening);
+    // 앱 안 브라우저는 옮기기 안내가 먼저 오므로 어제 본 것으로 둔다
+    renderToday(recordedYesterday([markMoveOutHintShown(undefined, "2026-11-23", clockAt(new Date(2026, 10, 23, 21)))]), evening);
     let user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
@@ -227,14 +235,14 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     expect(screen.queryByRole("button", { name: "방법 보기" })).toBeNull();
   });
 
-  it("AC-3 처음 기록한 날이 힘들어여서 약속 쪽지가 아니어도 안내 한 줄은 온다", async () => {
+  it("AC-3 힘들어를 고른 날은 약속 쪽지가 아니고 기록 지키기 안내도 쉰다", async () => {
     asBrowser(iphone);
-    renderToday(createMemoryRepository(), evening);
+    renderToday(recordedYesterday(), evening);
     const user = await record("힘들어");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
-    expect(screen.getByText(homeLine)).toBeTruthy();
+    expect(screen.queryByText(homeLine)).toBeNull();
   });
 
   it("AC-5 데스크톱에는 홈 화면이 없어 안내하지 않는다", async () => {

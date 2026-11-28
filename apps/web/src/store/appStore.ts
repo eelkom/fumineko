@@ -30,6 +30,8 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  markMoveOutHintShown as withMoveOutHintShown,
+  loginPromptAttempt,
   requestAppNotice as withAppNotice,
   setYearLettersEnabled as withYearLetters,
   setNewsEnabled as withNews,
@@ -93,6 +95,8 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
+  /** 오늘 바깥 브라우저로 옮기기 안내가 보였다. 다시 오지 않는다 */
+  noteMoveOutHintShown(): Promise<void>;
   /** "앱 나오면 알려 주세요"를 신청한다. 신청한 날만 저장하고, 처음 신청했을 때만 고른 칸(wish)을 분석에 남긴다(의향을 잰다) */
   requestAppNotice(wish: AppNoticeWish): Promise<void>;
   /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
@@ -328,12 +332,14 @@ export function createAppStore(
       },
 
       async noteLoginPromptShown() {
-        let firstToday = false;
+        // 회차는 쓰기 안에서 읽은 프로필로 정한다(다른 탭이 먼저 남겼으면 새 회차가 아니다)
+        let attempt = null as number | null;
         await writeProfile((p) => {
-          firstToday = p?.loginPromptOn !== get().today;
-          return withLoginPromptShown(p, get().today, deps);
+          const today = get().today;
+          if (p?.loginPromptOn !== today) attempt = loginPromptAttempt(p, today);
+          return withLoginPromptShown(p, today, deps);
         });
-        if (firstToday) analytics.track("login_prompt_shown", {});
+        if (attempt !== null) analytics.track("login_prompt_shown", { attempt });
       },
 
       async closeLoginPrompt() {
@@ -343,6 +349,10 @@ export function createAppStore(
 
       noteHomeScreenHintShown() {
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
+      },
+
+      noteMoveOutHintShown() {
+        return writeProfile((p) => withMoveOutHintShown(p, get().today, deps));
       },
 
       async requestAppNotice(wish) {

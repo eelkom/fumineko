@@ -1,4 +1,4 @@
-import { createEntry, createSegment, markLoginPromptShown } from "@fumineko/domain";
+import { createEntry, createSegment, markHomeScreenHintShown, markLoginPromptShown } from "@fumineko/domain";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -14,7 +14,8 @@ const recordedYesterday = () => {
   return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] });
 };
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-const loginLine = "기록을 지키려면 로그인하세요";
+const loginLine = "로그인해 두면 폰을 바꿔도 1년 뒤 편지를 받을 수 있어요.";
+const againLine = "로그인해 두면 폰을 바꿔도 지금까지의 편지가 그대로 남아요.";
 const homeLine = "홈 화면에 두면 기록이 더 안전해요";
 
 afterEach(() => {
@@ -37,17 +38,41 @@ async function recordAndOpen(mood = "좋아") {
 }
 
 describe("로그인 권유 한 줄", () => {
-  it("AC-1 처음 기록하고 쪽지를 펴면 로그인 권유가 기록이 있는 곳과 함께 오고 홈 화면 안내는 오지 않으며, 닫으면 사라진다", async () => {
+  it("AC-1 AC-8 처음 기록하고 쪽지를 펴면 1년 뒤 편지 로그인 권유가 저장 위치 줄 없이 오고 홈 화면 안내는 오지 않으며, 괜찮아요를 누르면 사라진다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
     const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
     const user = await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
-    expect(screen.getByText("지금은 이 브라우저에만 있어요. 로그인하면 계정에도 저장돼요.")).toBeTruthy();
+    expect(screen.queryByText(/이 브라우저에만/)).toBeNull();
     expect(screen.queryByText(homeLine)).toBeNull();
     await vi.waitFor(() => expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-24", loginPromptCount: 1 }));
-    await user.click(screen.getByRole("button", { name: "닫기" }));
+    await user.click(screen.getByRole("button", { name: "괜찮아요" }));
     await vi.waitFor(() => expect(screen.queryByText(loginLine)).toBeNull());
+  });
+
+  it("AC-8 두 번째 권유는 지금까지의 편지를 말한다", async () => {
+    asBrowser(iphone);
+    const deps = clockAt(new Date(2026, 10, 10, 21));
+    const first = createEntry(deps, { mood: 4 });
+    const repo = createMemoryRepository({
+      entries: [first],
+      segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
+      profiles: [markHomeScreenHintShown(markLoginPromptShown(undefined, "2026-11-10", deps), "2026-11-10", deps)],
+    });
+    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    await recordAndOpen();
+    expect(await screen.findByText(againLine)).toBeTruthy();
+    expect(screen.queryByText(loginLine)).toBeNull();
+  });
+
+  it("AC-2 처음 기록한 날이라도 힘들어를 고르면 권유가 오지 않는다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    await recordAndOpen("힘들어");
+    expect(screen.queryByText(loginLine)).toBeNull();
+    expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
   });
 
   it("AC-1 다음 기록한 날에는 권유 대신 홈 화면 안내가 온다", async () => {

@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { closeLoginPrompt, keepSafeNotice, LOGIN_PROMPT_INTERVAL_DAYS, LOGIN_PROMPT_MAX, markHomeScreenHintShown, markLoginPromptShown, profileSchema, softDelete, type Profile } from "../src";
+import { closeLoginPrompt, keepSafeNotice, keepSafeQuiet, loginPromptAttempt, LOGIN_PROMPT_INTERVAL_DAYS, LOGIN_PROMPT_MAX, loginPromptSkipped, markHomeScreenHintShown, markLoginPromptShown, markMoveOutHintShown, profileSchema, softDelete, type Profile } from "../src";
 import { entry, fixedDeps } from "./fixtures";
 
 const { deps } = fixedDeps(new Date(2026, 10, 27, 21));
-const guest = { canLogin: true, signedIn: false, canHomeScreen: true, inApp: false };
+const guest = { canLogin: true, signedIn: false, canHomeScreen: true, inApp: false, inAppLogin: false };
 const notice = (entries: ReturnType<typeof entry>[], today: string, profiles: Profile[] = [], extra: Partial<typeof guest> = {}) =>
   keepSafeNotice({ entries, profiles, today, ...guest, ...extra });
+const skipped = (entries: ReturnType<typeof entry>[], today: string, profiles: Profile[] = [], extra: Partial<typeof guest> = {}) =>
+  loginPromptSkipped({ entries, profiles, today, ...guest, ...extra });
 
 describe("기록 지키기 안내 한 줄", () => {
   it("AC-1 처음 기록한 날에는 로그인 권유가 오고, 다음 기록한 날에는 홈 화면 안내가 온다", () => {
@@ -31,6 +33,13 @@ describe("기록 지키기 안내 한 줄", () => {
     expect(notice([...days, entry("2027-01-01")], "2027-01-01", [profile])).toBeNull();
   });
 
+  it("AC-8 권유 회차는 오늘 보이기 전이면 다음 회차, 보인 뒤면 그 회차다", () => {
+    expect(loginPromptAttempt(undefined, "2026-11-01")).toBe(1);
+    const first = markLoginPromptShown(undefined, "2026-11-01", deps);
+    expect(loginPromptAttempt(first, "2026-11-01")).toBe(1);
+    expect(loginPromptAttempt(first, "2026-11-08")).toBe(2);
+  });
+
   it("AC-1 같은 날 다시 보여도 한 번으로 세고, 닫은 날에는 그날 다시 보이지 않는다", () => {
     const once = markLoginPromptShown(markLoginPromptShown(undefined, "2026-11-01", deps), "2026-11-01", deps);
     expect(once.loginPromptCount).toBe(1);
@@ -40,11 +49,15 @@ describe("기록 지키기 안내 한 줄", () => {
     expect(profileSchema.parse(closed)).toMatchObject({ loginPromptOn: "2026-11-01", loginPromptCount: 1, loginPromptClosedOn: "2026-11-01" });
   });
 
-  it("로그인했으면 어느 안내도 오지 않고, 로그인을 쓸 수 없으면 처음 기록한 날 홈 화면 안내가 온다", () => {
-    expect(notice([entry("2026-11-01")], "2026-11-01", [], { signedIn: true })).toBeNull();
-    expect(notice([entry("2026-11-01")], "2026-11-01", [], { canLogin: false })).toBe("homeScreen");
-    const hinted = [markHomeScreenHintShown(undefined, "2026-11-01", deps)];
-    expect(notice([entry("2026-11-01"), entry("2026-11-02")], "2026-11-02", hinted, { canLogin: false })).toBeNull();
+  it("AC-6 로그인했거나 로그인을 쓸 수 없어도 홈 화면 안내는 둘째로 기록한 날 한 번 온다", () => {
+    const two = [entry("2026-11-01"), entry("2026-11-02")];
+    for (const extra of [{ signedIn: true }, { canLogin: false }]) {
+      expect(notice([entry("2026-11-01")], "2026-11-01", [], extra)).toBeNull();
+      expect(notice(two, "2026-11-02", [], extra)).toBe("homeScreen");
+      const hinted = [markHomeScreenHintShown(undefined, "2026-11-02", deps)];
+      expect(notice(two, "2026-11-02", hinted, extra)).toBe("homeScreen");
+      expect(notice([...two, entry("2026-11-03")], "2026-11-03", hinted, extra)).toBeNull();
+    }
   });
 
   it("홈 화면에서 연 앱이나 데스크톱에는 홈 화면 안내가 오지 않고, 오늘 기록하지 않았으면 아무것도 오지 않는다", () => {
@@ -73,20 +86,92 @@ describe("기록 지키기 안내 한 줄", () => {
   });
 });
 
+describe("힘든 날과 위기 날", () => {
+  it("AC-2 힘들어와 별로야 날에는 첫날이라도 안내가 오지 않고, 다음 봉투 날 첫 권유가 온다", () => {
+    for (const mood of [1, 2] as const) {
+      const hard = [entry("2026-11-01", mood)];
+      expect(notice(hard, "2026-11-01")).toBeNull();
+      expect(skipped(hard, "2026-11-01")).toBe("hard_mood");
+      expect(notice([...hard, entry("2026-11-02")], "2026-11-02")).toBe("login");
+    }
+    expect(skipped([entry("2026-11-01")], "2026-11-01")).toBeNull();
+  });
+
+  it("AC-2 간격이 지나 권유가 올 날이 힘든 날이면 그날을 건너뛰고 다음 봉투 날 온다", () => {
+    const shown = [markLoginPromptShown(undefined, "2026-11-01", deps)];
+    const days = [entry("2026-11-01"), entry("2026-11-02"), entry("2026-11-08", 1), entry("2026-11-09")];
+    expect(notice(days, "2026-11-08", shown)).toBeNull();
+    expect(skipped(days, "2026-11-08", shown)).toBe("hard_mood");
+    expect(notice(days, "2026-11-09", shown)).toBe("login");
+  });
+
+  it("AC-2 권유가 올 날이 아니면 힘든 날이어도 건너뛴 권유로 세지 않는다", () => {
+    const shown = [markLoginPromptShown(undefined, "2026-11-01", deps)];
+    expect(skipped([entry("2026-11-01"), entry("2026-11-02", 1)], "2026-11-02", shown)).toBeNull();
+    expect(skipped([entry("2026-11-01", 1)], "2026-11-01", [], { signedIn: true })).toBeNull();
+  });
+
+  it("AC-2 그날 권유가 이미 보인 뒤 기분을 힘들어로 고치면 안내는 쉬지만 건너뛴 권유로 세지 않는다", () => {
+    const shown = [markLoginPromptShown(undefined, "2026-11-01", deps)];
+    expect(notice([entry("2026-11-01", 1)], "2026-11-01", shown)).toBeNull();
+    expect(skipped([entry("2026-11-01", 1)], "2026-11-01", shown)).toBeNull();
+  });
+
+  it("쉬는 날 판정은 기록 지키기 안내 밖에서도 같은 날을 돌려준다", () => {
+    const crisis = entry("2026-11-01", 3, { note: "죽고 싶어" });
+    expect(keepSafeQuiet([crisis], "2026-11-02")).toBe("crisis");
+    expect(keepSafeQuiet([entry("2026-11-03", 2)], "2026-11-03")).toBe("hard_mood");
+    expect(keepSafeQuiet([crisis, entry("2026-11-03")], "2026-11-03")).toBeNull();
+  });
+
+  it("AC-3 위기 카드가 뜬 날과 그다음 날에는 로그인, 옮기기, 홈 화면 안내가 모두 오지 않는다", () => {
+    const crisis = entry("2026-11-01", 3, { note: "죽고 싶어" });
+    expect(notice([crisis], "2026-11-01")).toBeNull();
+    expect(skipped([crisis], "2026-11-01")).toBe("crisis");
+    expect(notice([crisis], "2026-11-01", [], { inApp: true })).toBeNull();
+    const next = [crisis, entry("2026-11-02")];
+    expect(notice(next, "2026-11-02")).toBeNull();
+    expect(skipped(next, "2026-11-02")).toBe("crisis");
+    expect(notice(next, "2026-11-02", [], { signedIn: true })).toBeNull();
+    expect(notice([...next, entry("2026-11-03")], "2026-11-03")).toBe("login");
+  });
+});
+
 describe("앱 안 브라우저에서 바깥 브라우저로 옮기기 안내", () => {
-  const inApp = { inApp: true };
-  it("AC-2 앱 안 브라우저에서 처음 기록한 날에는 다른 안내보다 먼저 옮기기 안내가 온다", () => {
-    expect(notice([entry("2026-11-01")], "2026-11-01", [], inApp)).toBe("moveOut");
-    expect(notice([entry("2026-11-01")], "2026-11-01", [], { ...inApp, canLogin: false })).toBe("moveOut");
+  const android = { inApp: true, inAppLogin: false };
+  const iphone = { inApp: true, inAppLogin: true };
+  const d = (...dates: string[]) => dates.map((x) => entry(x));
+
+  it("AC-4 Android 앱 안 브라우저는 첫 봉투 날 옮기기 안내가 먼저 오고, 다음 봉투 날 로그인 권유, 그다음 홈 화면 안내다", () => {
+    expect(notice(d("2026-11-01"), "2026-11-01", [], android)).toBe("moveOut");
+    const moved = markMoveOutHintShown(undefined, "2026-11-01", deps);
+    expect(notice(d("2026-11-01"), "2026-11-01", [moved], android)).toBe("moveOut");
+    expect(notice(d("2026-11-01", "2026-11-02"), "2026-11-02", [moved], android)).toBe("login");
+    const prompted = markLoginPromptShown(moved, "2026-11-02", deps);
+    expect(prompted.loginPromptCount).toBe(1);
+    expect(notice(d("2026-11-01", "2026-11-02", "2026-11-03"), "2026-11-03", [prompted], android)).toBe("homeScreen");
+    expect(notice(d("2026-11-01"), "2026-11-01", [], { ...android, canLogin: false })).toBe("moveOut");
   });
 
-  it("AC-2 두 번째 기록한 날부터는 옮기기 안내가 아니라 원래 안내가 온다", () => {
-    expect(notice([entry("2026-11-01"), entry("2026-11-02")], "2026-11-02", [], inApp)).toBe("login");
+  it("AC-4 iPhone 앱 안 브라우저는 첫 봉투 날 로그인 권유가 옮기기 안내를 대신하고, 옮기기 안내는 다음 봉투 날 온다", () => {
+    expect(notice(d("2026-11-01"), "2026-11-01", [], iphone)).toBe("login");
+    const closed = closeLoginPrompt(markLoginPromptShown(undefined, "2026-11-01", deps), "2026-11-01", deps);
+    expect(notice(d("2026-11-01"), "2026-11-01", [closed], iphone)).toBeNull();
+    expect(notice(d("2026-11-01", "2026-11-02"), "2026-11-02", [closed], iphone)).toBe("moveOut");
+    const moved = markMoveOutHintShown(closed, "2026-11-02", deps);
+    expect(notice(d("2026-11-01", "2026-11-02", "2026-11-03"), "2026-11-03", [moved], iphone)).toBe("homeScreen");
   });
 
-  it("AC-2 보통 브라우저, 로그인한 사람, 기록하지 않은 날에는 오지 않는다", () => {
-    expect(notice([entry("2026-11-01")], "2026-11-01")).toBe("login");
-    expect(notice([entry("2026-11-01")], "2026-11-01", [], { ...inApp, signedIn: true })).toBeNull();
-    expect(notice([], "2026-11-01", [], inApp)).toBeNull();
+  it("AC-4 힘든 날에는 옮기기 안내도 미뤄지고, 로그인한 사람이나 기록하지 않은 날에는 오지 않는다", () => {
+    expect(notice([entry("2026-11-01", 1)], "2026-11-01", [], android)).toBeNull();
+    expect(notice([entry("2026-11-01", 1), entry("2026-11-02")], "2026-11-02", [], android)).toBe("moveOut");
+    expect(notice(d("2026-11-01"), "2026-11-01", [], { ...android, signedIn: true })).toBeNull();
+    expect(notice(d("2026-11-01", "2026-11-02"), "2026-11-02", [], { ...iphone, signedIn: true })).toBe("homeScreen");
+    expect(notice([], "2026-11-01", [], android)).toBeNull();
+  });
+
+  it("옮기기 안내가 보인 날은 프로필에 남고 다시 남겨도 처음 날이 그대로다", () => {
+    const moved = markMoveOutHintShown(markMoveOutHintShown(undefined, "2026-11-01", deps), "2026-11-02", deps);
+    expect(profileSchema.parse(moved)).toMatchObject({ moveOutHintOn: "2026-11-01" });
   });
 });

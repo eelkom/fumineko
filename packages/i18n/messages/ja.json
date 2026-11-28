@@ -335,6 +335,7 @@
   },
   "keepSafe": {
     "line": "ホーム画面に置くと記録がより安全です",
+    "lineSignedIn": "ホーム画面に置くと、すぐに開けます",
     "how": "方法を見る",
     "eyebrow": "HOME SCREEN",
     "title": "ホーム画面に{name}を置く",
@@ -373,6 +374,7 @@
     "moveOut": {
       "line": "この画面の手紙は、この画面の中にだけあります",
       "where": "今日の手紙を持って、SafariかChromeへ移りましょう",
+      "blocked": "ここではログインが開けません。Chromeで開いてみますか？",
       "openChrome": "Chromeで開く",
       "openSafari": "Safariで開く",
       "openBrowser": "ブラウザで開く",
@@ -408,10 +410,10 @@
   },
   "account": {
     "prompt": {
-      "line": "記録を守るにはログインしてね",
-      "where": "いまはこのブラウザにだけあります。ログインするとアカウントにも保存されます。",
+      "line": "ログインしておくと、スマホを変えても1年後の手紙が届きます。",
+      "lineAgain": "ログインしておくと、スマホを変えてもこれまでの手紙がそのまま残ります。",
       "login": "Googleでログイン",
-      "close": "閉じる"
+      "close": "大丈夫です"
     },
     "me": {
       "heading": "記録を守る",

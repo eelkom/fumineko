@@ -30,14 +30,18 @@ export const EVENTS = {
   entry_created: { recorded_days: count, streak: count, has_note: bool },
   /** 허리가 목표 길이를 넘었다. 길이는 예시 마디를 뺀다(화면의 축하는 예시 마디도 센다) */
   milestone_reached: { milestone: oneOf(MILESTONES.map((m) => m.id)) },
-  /** 오늘 화면에 로그인 권유 한 줄이 보였다(보인 날마다 한 번) */
-  login_prompt_shown: {},
+  /** 오늘 화면에 로그인 권유 한 줄이 보였다(보인 날마다 한 번). 몇 번째 권유인지(1부터) */
+  login_prompt_shown: { attempt: count },
+  /** 권유가 올 날이었지만 쉬었다(탭마다 그날 한 번). 힘든 기분 날인지 위기 신호 날인지 종류만 보낸다 */
+  login_prompt_skipped: { reason: oneOf(["hard_mood", "crisis"]) },
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
   /** Google 로그인으로 보냈다. 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */
   login_started: { from: oneOf(["prompt", "me"]), in_app: bool },
   /** Google 로그인에서 돌아와 로그인을 마쳤다 */
   login_completed: {},
+  /** Google 로그인으로 보낸 뒤 로그인 없이 돌아왔다(막혔거나 그만뒀다). 앱 안 브라우저에서 시작했는지 */
+  login_failed: { in_app: bool },
   /** 기록을 계정에 올리는 데 동의했다 */
   sync_consented: {},
   /** 동기화하지 못했다. 오류 종류만 보낸다 */

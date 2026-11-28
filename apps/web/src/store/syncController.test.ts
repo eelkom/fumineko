@@ -3,14 +3,14 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
-import { createSyncController, SYNC_DEBOUNCE_MS } from "./syncController";
+import { createSyncController, sessionLoginAttempt, SYNC_DEBOUNCE_MS, type LoginAttempt } from "./syncController";
 import type { runSync } from "./syncEngine";
 
 let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
-function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, hint = true, outcome = "synced" as "synced" | "needs_consent" } = {}) {
+function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, hint = true, outcome = "synced" as "synced" | "needs_consent", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn() } = {}) {
   const repo = createMemoryRepository();
   const store = createAppStore(repo, deps);
   const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: "needs_consent" }));
@@ -29,7 +29,7 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
     sync: { push: vi.fn(), pull: vi.fn() },
   };
   const loadServices = vi.fn(async () => services);
-  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn() });
+  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track } });
   return { repo, store, engine, services, loadServices, controller, listeners };
 }
 
@@ -47,6 +47,13 @@ describe("동기화 시점", () => {
     const { loadServices, controller } = setup({ hint: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("guest"));
     expect(loadServices).not.toHaveBeenCalled();
+  });
+
+  it("로그인한 흔적이 있으면 세션을 읽을 때까지 로그인 여부를 모르고, 흔적이 없으면 처음부터 손님으로 안다", async () => {
+    const hinted = setup();
+    expect(hinted.controller.getState().authKnown).toBe(false);
+    await vi.waitFor(() => expect(hinted.controller.getState().authKnown).toBe(true));
+    expect(setup({ hint: false }).controller.getState().authKnown).toBe(true);
   });
 
   it("AC-3 로그인에서 돌아오면 세션을 읽고 바로 동기화한다", async () => {
@@ -222,5 +229,60 @@ describe("로그인 시작", () => {
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
     expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
     expect(track).toHaveBeenCalledWith("login_started", { from: "prompt", in_app: true });
+  });
+});
+
+describe("로그인하지 못하고 돌아옴", () => {
+  it("AC-5 로그인하러 보낼 때 표지를 남기고, 다음에 ?code= 없이 열리면 로그인하지 못한 것으로 알린다", async () => {
+    const mark = vi.fn();
+    const sent = setup({ user: null, hint: false, loginAttempt: { mark, take: () => null } });
+    await sent.controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
+    expect(mark).toHaveBeenCalledWith({ inApp: true });
+    expect(sent.controller.getState().loginFailed).toBe(false);
+
+    const track = vi.fn();
+    const back = setup({ user: null, hint: false, loginAttempt: { mark, take: () => ({ inApp: true }) }, track });
+    expect(back.controller.getState().loginFailed).toBe(true);
+    expect(track).toHaveBeenCalledWith("login_failed", { in_app: true });
+  });
+
+  it("AC-5 Google에서 ?code=를 들고 돌아왔거나 표지가 없으면 실패로 보지 않는다", () => {
+    const track = vi.fn();
+    const ok = setup({ loginAttempt: { mark: vi.fn(), take: () => ({ inApp: false }) }, loginReturn: () => true, track });
+    expect(ok.controller.getState().loginFailed).toBe(false);
+    const fresh = setup({ hint: false, track });
+    expect(fresh.controller.getState().loginFailed).toBe(false);
+    expect(track).not.toHaveBeenCalledWith("login_failed", expect.anything());
+  });
+
+  it("AC-5 Google로 떠나지 못하면 표지를 지운다", async () => {
+    const marks: boolean[] = [];
+    let held: { inApp: boolean } | null = null;
+    const loginAttempt: LoginAttempt = {
+      mark: ({ inApp }) => {
+        held = { inApp };
+        marks.push(inApp);
+      },
+      take: () => {
+        const value = held;
+        held = null;
+        return value;
+      },
+    };
+    const { controller, services } = setup({ user: null, hint: false, loginAttempt });
+    vi.mocked(services.auth.signInWithGoogle).mockRejectedValueOnce(new Error("offline"));
+    await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("offline");
+    expect(marks).toEqual([false]);
+    expect(held).toBeNull();
+  });
+
+  it("탭 저장소 표지는 꺼내면 지워지고 앱 안 브라우저에서 시작했는지를 들고 온다", () => {
+    sessionStorage.clear();
+    expect(sessionLoginAttempt.take()).toBeNull();
+    sessionLoginAttempt.mark({ inApp: true });
+    expect(sessionLoginAttempt.take()).toEqual({ inApp: true });
+    expect(sessionLoginAttempt.take()).toBeNull();
+    sessionLoginAttempt.mark({ inApp: false });
+    expect(sessionLoginAttempt.take()).toEqual({ inApp: false });
   });
 });

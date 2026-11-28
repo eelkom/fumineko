@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clearHandoffHash, handoffLink, keepSafeWay, outsideBrowserUrl, readHandoffText, safariUrl } from "./keepSafe";
+import { clearHandoffHash, handoffLink, inAppLoginWorks, keepSafeWay, outsideBrowserUrl, readHandoffText, safariUrl } from "./keepSafe";
 
 const browser = (userAgent: string) => ({ userAgent, standalone: false, touch: false });
 
@@ -27,6 +27,16 @@ describe("AC-4 AC-5 기기에 맞는 기록 지키기 안내", () => {
 
   it("홈 화면에서 연 앱이면 앱 안 브라우저여도 안내하지 않는다", () => {
     expect(keepSafeWay({ userAgent: "Mozilla/5.0 (iPhone) Instagram 300.0", standalone: true, touch: true })).toBeNull();
+  });
+});
+
+describe("앱 안 브라우저에서 로그인이 되는가", () => {
+  it("AC-4 iPhone 앱 안 브라우저만 그 창에서 로그인이 된다고 보고, Android 웹뷰와 보통 브라우저는 아니다", () => {
+    expect(inAppLoginWorks("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Instagram 300.0.0.0")).toBe(true);
+    expect(inAppLoginWorks("Mozilla/5.0 (Linux; Android 14; wv) Instagram 300")).toBe(false);
+    expect(inAppLoginWorks("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1")).toBe(false);
+    expect(inAppLoginWorks("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Instagram 300.0", true)).toBe(true);
+    expect(inAppLoginWorks("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Instagram 300.0", false)).toBe(false);
   });
 });
 
