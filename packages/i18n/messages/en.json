@@ -54,7 +54,12 @@
     "coach": "Put on the stamp that matches today's mood",
     "promptGroup": "Line prompts",
     "morePrompts": "Show other prompts",
-    "promptPlaceholder": "{prompt}…"
+    "promptPlaceholder": "{prompt}…",
+    "bubble": {
+      "welcome": "Welcome.\nThese two segments are a gift.",
+      "before": "Take your time. I'm right here.",
+      "after": "Got your envelope."
+    }
   },
   "mood": {
     "1": "Rough",
@@ -227,9 +232,6 @@
     }
   },
   "onboard": {
-    "title": "Tap your mood once, and a few kind words come your way",
-    "gift": "You got two welcome segments ({length})",
-    "start": "Get started",
     "nameTitle": "You can give your companion a name",
     "nameHint": "Up to {max} characters. Leave it blank to keep the name {name}.",
     "nameLabel": "New name",
@@ -327,7 +329,17 @@
       "openChrome": "Open in Chrome"
     },
     "loginTitle": "Sign in from Safari or Chrome",
-    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser."
+    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser.",
+    "moveOut": {
+      "line": "Letters left here stay only in this window",
+      "where": "Take today's letter to Safari or Chrome",
+      "openChrome": "Open in Chrome",
+      "openSafari": "Open in Safari",
+      "openBrowser": "Open in browser",
+      "copy": "Copy link",
+      "copied": "Link copied. Paste it into the Safari or Chrome address bar.",
+      "copyFailed": "Couldn't copy. Press and hold the link below to copy it."
+    }
   },
   "yearLetter": {
     "eyebrow": "1 YEAR AGO",

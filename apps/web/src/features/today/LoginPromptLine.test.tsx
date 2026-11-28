@@ -7,6 +7,12 @@ import { fakeSync } from "@/test/fakeSync";
 import { clockAt, renderToday } from "./testUtils";
 
 const evening = new Date(2026, 10, 24, 21);
+/** 앱 안 브라우저에서 처음 기록한 날은 옮기기 안내가 오므로, 그 전날 한 번 기록한 저장소 */
+const recordedYesterday = () => {
+  const deps = clockAt(new Date(2026, 10, 23, 21));
+  const first = createEntry(deps, { mood: 4 });
+  return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] });
+};
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 const loginLine = "기록을 지키려면 로그인하세요";
 const homeLine = "홈 화면에 두면 기록이 더 안전해요";
@@ -73,7 +79,7 @@ describe("로그인 권유 한 줄", () => {
 
   it("AC-2 앱 안 브라우저에서 누르면 Google로 보내지 않고 바깥 브라우저에서 로그인하는 방법 시트를 연다", async () => {
     asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Instagram 300.0");
-    const repo = createMemoryRepository();
+    const repo = recordedYesterday();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
     renderToday(repo, evening, undefined, (s) => {
       const made = fakeSync(s, repo);

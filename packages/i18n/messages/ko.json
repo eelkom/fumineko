@@ -54,7 +54,12 @@
     "coach": "오늘 기분에 맞는 우표를 하나 붙여 보세요",
     "promptGroup": "한 줄 질문",
     "morePrompts": "다른 질문 보기",
-    "promptPlaceholder": "{prompt}…"
+    "promptPlaceholder": "{prompt}…",
+    "bubble": {
+      "welcome": "어서 와.\n마디 두 개는 선물이야.",
+      "before": "천천히 해. 여기 있을게.",
+      "after": "봉투 잘 받았어."
+    }
   },
   "mood": {
     "1": "힘들어",
@@ -227,9 +232,6 @@
     }
   },
   "onboard": {
-    "title": "기분 한 번 누르면, 곁에서 한마디 건네요",
-    "gift": "환영 선물로 마디 두 개({length})를 받았어요",
-    "start": "시작하기",
     "nameTitle": "이름을 지어 줄 수 있어요",
     "nameHint": "{max}글자까지 쓸 수 있어요. 비워 두면 지금 이름 {name} 그대로예요.",
     "nameLabel": "새 이름",
@@ -327,7 +329,17 @@
       "openChrome": "Chrome에서 열기"
     },
     "loginTitle": "Safari나 Chrome에서 로그인해요",
-    "loginLead": "앱 안 브라우저에서는 Google이 로그인을 막아요. 바깥 브라우저로 열어 주세요."
+    "loginLead": "앱 안 브라우저에서는 Google이 로그인을 막아요. 바깥 브라우저로 열어 주세요.",
+    "moveOut": {
+      "line": "이 창에 남긴 편지는 이 창에만 있어요",
+      "where": "오늘 편지를 들고 Safari나 Chrome으로 옮겨요",
+      "openChrome": "Chrome에서 열기",
+      "openSafari": "Safari에서 열기",
+      "openBrowser": "브라우저에서 열기",
+      "copy": "링크 복사",
+      "copied": "링크를 복사했어요. Safari나 Chrome 주소창에 붙여 넣어요.",
+      "copyFailed": "복사하지 못했어요. 아래 링크를 길게 눌러 복사해 주세요."
+    }
   },
   "yearLetter": {
     "eyebrow": "1 YEAR AGO",

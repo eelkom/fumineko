@@ -7,7 +7,7 @@ const vital = { metric: "LCP", value_ms: 1200, rating: "good", screen: "today", 
 describe("track", () => {
   it("보낼 곳이 없으면 아무 데도 보내지 않는다", () => {
     const { track } = createTracker({ sink: () => null });
-    expect(() => track("app_first_opened", {})).not.toThrow();
+    expect(() => track("login_completed", {})).not.toThrow();
   });
 
   it("표와 맞는 이벤트를 보낼 곳에 넘긴다", () => {
@@ -20,7 +20,7 @@ describe("track", () => {
   it("수집을 원하지 않으면 보내지 않는다", () => {
     const sink = vi.fn();
     const { track } = createTracker({ sink: () => sink, isEnabled: () => false });
-    track("app_first_opened", {});
+    track("login_completed", {});
     expect(sink).not.toHaveBeenCalled();
   });
 
@@ -38,7 +38,7 @@ describe("track", () => {
   it("보낼 곳의 오류를 앱으로 던지지 않는다", () => {
     const onError = vi.fn();
     const { track } = createTracker({ sink: () => () => { throw new Error("down"); }, onError });
-    expect(() => track("app_first_opened", {})).not.toThrow();
+    expect(() => track("login_completed", {})).not.toThrow();
     expect(onError).toHaveBeenCalledOnce();
   });
 
@@ -47,7 +47,7 @@ describe("track", () => {
     expect(() => track("milestone_reached", { constructor: "x" } as never)).not.toThrow();
     expect(sanitize("milestone_reached", { constructor: "x" })).toBeNull();
     expect(sanitize("milestone_reached", JSON.parse('{"__proto__": "x"}'))).toBeNull();
-    expect(sanitize("app_first_opened", { toString: "x" })).toBeNull();
+    expect(sanitize("login_completed", { toString: "x" })).toBeNull();
   });
 
   it("모르는 이벤트와 정해진 값 밖의 값을 버린다", () => {

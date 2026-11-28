@@ -8,6 +8,12 @@ import { clockAt, renderToday } from "./testUtils";
 
 afterEach(cleanup);
 const evening = new Date(2026, 10, 24, 21);
+/** 앱 안 브라우저에서 처음 기록한 날은 옮기기 안내가 오므로, 그 전날 한 번 기록한 저장소 */
+const recordedYesterday = () => {
+  const deps = clockAt(new Date(2026, 10, 23, 21));
+  const first = createEntry(deps, { mood: 4 });
+  return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] });
+};
 const noteRegion = () => screen.queryByRole("region", { name: "오늘의 쪽지" });
 
 async function record(mood: string) {
@@ -180,7 +186,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
 
   it("AC-5 앱 안 브라우저면 시트가 앱 안 탭으로 열리고, 홈 화면에서 연 앱에는 안내가 없다", async () => {
     asBrowser(`${iphone} Instagram 300.0.0`);
-    renderToday(createMemoryRepository(), evening);
+    renderToday(recordedYesterday(), evening);
     let user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
     await user.click(screen.getByRole("button", { name: "방법 보기" }));

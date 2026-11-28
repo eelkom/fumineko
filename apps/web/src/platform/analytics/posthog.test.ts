@@ -33,7 +33,7 @@ describe("AC-3 SDK가 붙이는 주소 속성", () => {
   it("AC-3 현재 주소의 검색어와 해시를 떼고, 유입 경로는 사이트 이름만 남긴다", () => {
     const result = scrubCapture({
       uuid: "u",
-      event: "app_first_opened",
+      event: "login_completed",
       properties: {
         $current_url: "https://fumi.vercel.app/ko/app?code=abc#token",
         $pathname: "/ko/app",

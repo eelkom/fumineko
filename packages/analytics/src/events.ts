@@ -18,8 +18,14 @@ export const NAVIGATION_TYPES = ["navigate", "reload", "back-forward", "back-for
  * 기분은 감정 정보이고 위기 신호와 가까워 보내지 않는다.
  */
 export const EVENTS = {
-  /** 처음 열어 선물 마디를 받았다 */
-  app_first_opened: {},
+  /** 처음 열어 선물 마디를 받았다. 앱 안 브라우저에서 열었는지와, 이어받기 링크로 왔는지(src) */
+  app_first_opened: { in_app: bool, src: oneOf(["direct", "handoff"]) },
+  /** 앱 안 브라우저에서 바깥 브라우저로 옮기기 안내가 보였다(탭마다 그날 한 번) */
+  handoff_shown: {},
+  /** 옮기기 안내에서 고른 길 */
+  handoff_started: { how: oneOf(["chrome", "line", "safari", "copy"]) },
+  /** 이어받기 링크로 열었다. 봉투가 새로 들어왔는지만 보낸다(이미 있거나 그날 다른 봉투가 있으면 거짓) */
+  handoff_received: { added: bool },
   /** 하루 기록을 남겼다. 숫자는 예시 기록과 지운 기록을 뺀다 */
   entry_created: { recorded_days: count, streak: count, has_note: bool },
   /** 허리가 목표 길이를 넘었다. 길이는 예시 마디를 뺀다(화면의 축하는 예시 마디도 센다) */

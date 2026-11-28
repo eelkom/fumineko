@@ -54,7 +54,12 @@
     "coach": "今日の気分に合う切手を一枚貼ってみて",
     "promptGroup": "ひとことの質問",
     "morePrompts": "ほかの質問を見る",
-    "promptPlaceholder": "{prompt}…"
+    "promptPlaceholder": "{prompt}…",
+    "bubble": {
+      "welcome": "いらっしゃい。\n切手ふたつ、プレゼントだよ。",
+      "before": "ゆっくりでいいよ。ここにいるね。",
+      "after": "封筒、ちゃんと届いたよ。"
+    }
   },
   "mood": {
     "1": "しんどい",
@@ -227,9 +232,6 @@
     }
   },
   "onboard": {
-    "title": "気分をひとつ押すと、そばでひとこと届けます",
-    "gift": "歓迎のプレゼントに節を2つ({length})もらいました",
-    "start": "はじめる",
     "nameTitle": "名前をつけることができます",
     "nameHint": "{max}文字まで書けます。空のままなら、名前は{name}のままです。",
     "nameLabel": "新しい名前",
@@ -327,7 +329,17 @@
       "openChrome": "Chromeで開く"
     },
     "loginTitle": "SafariかChromeでログインしてね",
-    "loginLead": "アプリ内ブラウザではGoogleがログインを止めます。外のブラウザで開いてください。"
+    "loginLead": "アプリ内ブラウザではGoogleがログインを止めます。外のブラウザで開いてください。",
+    "moveOut": {
+      "line": "この画面の手紙は、この画面の中にだけあります",
+      "where": "今日の手紙を持って、SafariかChromeへ移りましょう",
+      "openChrome": "Chromeで開く",
+      "openSafari": "Safariで開く",
+      "openBrowser": "ブラウザで開く",
+      "copy": "リンクをコピー",
+      "copied": "リンクをコピーしました。SafariかChromeのアドレス欄に貼り付けてください。",
+      "copyFailed": "コピーできませんでした。下のリンクを長押ししてコピーしてください。"
+    }
   },
   "yearLetter": {
     "eyebrow": "1年前のきょう",

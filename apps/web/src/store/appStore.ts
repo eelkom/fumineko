@@ -1,7 +1,6 @@
 import {
   canAddDailyEntry,
   chooseCharacter as withCharacter,
-  completeWelcome as withWelcome,
   namePet as withPetName,
   currentProfile,
   DEFAULT_CHARACTER,
@@ -13,7 +12,9 @@ import {
   repatternSegment,
   isActive,
   mergeRecords,
+  mergeHandoff,
   toLocalDate,
+  type Handoff,
   type CharacterId,
   type DomainDeps,
   type Entry,
@@ -77,8 +78,6 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
-  /** 환영 한 장을 넘긴다 */
-  completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
@@ -88,11 +87,17 @@ export interface AppState {
 const NO_ANALYTICS: Pick<Tracker, "track"> = { track: () => {} };
 
 /**
+ * 이 탭을 어떻게 열었나. 앱 안 브라우저인지, 이어받기 링크로 왔는지(linked), 그 링크에서 읽은 봉투(망가졌으면 null)
+ */
+export type Arrival = { inApp: boolean; linked: boolean; handoff: Handoff | null };
+const DIRECT: Arrival = { inApp: false, linked: false, handoff: null };
+
+/**
  * 저장되는 앱 데이터의 메모리 뷰(ADR 0006). 액션은 도메인 함수로 다음 레코드를 만들고,
  * 저장소에 다 쓴 뒤에만 상태를 바꾼다. 쓰기가 실패하면 상태는 그대로이고 오류를 던진다.
  * 분석 이벤트는 저장에 성공한 뒤에만 남긴다. 기본은 남기지 않는다(테스트와 Storybook).
  */
-export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics: Pick<Tracker, "track"> = NO_ANALYTICS) {
+export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics: Pick<Tracker, "track"> = NO_ANALYTICS, arrival: Arrival = DIRECT) {
   const now = () => toLocalDate(deps.now());
 
   return createStore<AppState>()((set, get) => {
@@ -117,8 +122,12 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
             data.segments = [...segments, ...gifts];
             return gifts.length > 0;
           }));
+        const received = arrival.handoff ? await receiveHandoff(arrival.handoff) : null;
+        const added = received?.added ?? false;
+        if (received) Object.assign(data, { entries: received.entries, segments: received.segments });
         set({ ...data, today: now(), status: "ready" });
-        if (firstOpened) analytics.track("app_first_opened", {});
+        if (firstOpened) analytics.track("app_first_opened", { in_app: arrival.inApp, src: arrival.linked ? "handoff" : "direct" });
+        if (arrival.linked) analytics.track("handoff_received", { added });
         unsubscribe = repo.subscribe(() => void get().reload());
         void requestPersistence().then((durability) => set({ durability }));
       } catch (error) {
@@ -126,6 +135,21 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         set({ status: "failed" });
       }
     };
+
+    // 이어받기 링크로 들고 온 봉투를 쓴다. 다른 탭이 방금 기록했을 수 있으니 저장소에서 다시 읽고 판정하고, 쓴 뒤의 기록과 마디를 돌려준다.
+    // 쓰지 못하면 null이고 앱은 그대로 연다(봉투는 앱 안 브라우저에 남아 있다)
+    const receiveHandoff = (handoff: Handoff) =>
+      repo
+        .exclusive(async () => {
+          const [entries, segments] = await Promise.all([repo.entries.getAll(), repo.segments.getAll()]);
+          const fresh = mergeHandoff({ entries, segments }, handoff, now());
+          if (fresh.entries.length) await repo.write(fresh);
+          return { added: fresh.entries.length > 0, entries: mergeRecords(entries, fresh.entries), segments: mergeRecords(segments, fresh.segments) };
+        })
+        .catch((error: unknown) => {
+          reportError(error instanceof Error ? error : new Error(String(error)));
+          return null;
+        });
 
     // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다
     const writeProfile = (next: (current: Profile | undefined) => Profile) =>
@@ -256,10 +280,6 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       noteHomeScreenHintShown() {
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
-      },
-
-      completeWelcome() {
-        return writeProfile((p) => withWelcome(p, deps));
       },
 
       namePet(name) {

@@ -41,3 +41,13 @@ describe("AC-3 분석 이벤트에는 개인 정보가 실리지 않는다", () 
     );
   });
 });
+
+describe("AC-6 유입 측정에는 앱 안 브라우저 여부가 붙는다", () => {
+  it("AC-6 처음 열림은 in_app과 이어받기로 왔는지를 함께 보낸다", () => {
+    expectTypeOf<EventMap["app_first_opened"]>().toEqualTypeOf<{ readonly in_app: boolean; readonly src: "direct" | "handoff" }>();
+    const sent: AnalyticsEvent[] = [];
+    const { track } = createTracker({ sink: () => (e) => sent.push(e) });
+    track("app_first_opened", { in_app: true, src: "handoff" });
+    expect(sent).toEqual([{ name: "app_first_opened", props: { in_app: true, src: "handoff" } }]);
+  });
+});

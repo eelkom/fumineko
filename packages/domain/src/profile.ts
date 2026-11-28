@@ -95,18 +95,8 @@ export function normalizePetName(raw: string): string | null {
 /** 지어 준 이름. 없으면 null이고 화면은 언어별 기본 이름을 쓴다 */
 export const petName = (profiles: readonly Profile[], character: CharacterId): string | null => currentProfile(profiles)?.names?.[character] ?? null;
 
-/**
- * 환영 한 장을 보일 때. 환영을 넘긴 적이 없고 남긴 기록도 없는 첫 방문에만 보인다.
- * 이미 기록이 있는 사람(환영이 생기기 전부터 쓰던 사람)은 보지 않는다.
- */
-export const shouldShowWelcome = (profiles: readonly Profile[], entries: readonly Entry[]): boolean =>
-  !currentProfile(profiles)?.welcomedAt && !entries.some((e) => isActive(e) && !e.isSample);
-
 /** 펼친 쪽지 아래 이름 칸을 보일 때. 정하거나 건너뛴 적이 없을 때만이다. 이름 칸이 생기기 전부터 쓰던 사람은 다음에 펴는 쪽지 아래에서 한 번 본다 */
 export const shouldAskName = (profiles: readonly Profile[]): boolean => !currentProfile(profiles)?.namePromptDone;
-
-export const completeWelcome = (profile: Profile | undefined, deps: Pick<DomainDeps, "now">): Profile =>
-  updateProfile(profile, { welcomedAt: deps.now().toISOString() }, deps);
 
 /** 이름 칸을 끝낸 프로필. 이름이 null이면 건너뛰기라 기본 이름이 남는다 */
 export function namePet(profile: Profile | undefined, character: CharacterId, raw: string | null, deps: Pick<DomainDeps, "now">): Profile {

@@ -1,3 +1,5 @@
+import { appPath } from "@/shared/appPaths";
+
 /** 홈 화면에 두는 방법 시트의 탭. 기기에 맞는 탭을 먼저 연다 */
 export const KEEP_SAFE_WAYS = ["ios", "android", "inApp"] as const;
 export type KeepSafeWay = (typeof KEEP_SAFE_WAYS)[number];
@@ -40,7 +42,34 @@ export function outsideBrowserUrl(userAgent: string, href: string): { kind: "lin
     return { kind: "line", url: url.toString() };
   }
   if (/Android/.test(userAgent) && IN_APP.test(userAgent)) {
-    return { kind: "chrome", url: `intent://${url.host}${url.pathname}${url.search}#Intent;scheme=https;package=com.android.chrome;end` };
+    // Android는 intent 주소의 마지막 # 앞을 연 주소로 읽으므로 # 뒤(이어받기 봉투)가 그대로 간다
+    return { kind: "chrome", url: `intent://${url.host}${url.pathname}${url.search}${url.hash}#Intent;scheme=https;package=com.android.chrome;end` };
   }
   return null;
+}
+
+/** iPhone에서 Safari로 여는 주소(iOS 17부터). 앱 안 브라우저가 막기도 해서 주소 복사를 늘 함께 준다 */
+export const safariUrl = (href: string): string => `x-safari-${href}`;
+
+/** 이어받기 봉투를 담는 # 뒤 이름 */
+const HANDOFF_HASH = "#h=";
+
+/**
+ * 오늘 봉투를 들고 가는 이어받기 링크. 봉투는 # 뒤에만 담아 서버로 가지 않고, 오늘 화면을 연다.
+ * encoded는 domain encodeHandoff가 만든 글자다.
+ */
+export function handoffLink(href: string, locale: string, encoded: string): string {
+  return `${new URL(href).origin}${appPath(locale, "/app")}${HANDOFF_HASH}${encoded}`;
+}
+
+/** 주소에 이어받기 봉투가 있으면 그 글자, 없으면 null. 주소는 그대로 둔다(봉투를 저장한 뒤 clearHandoffHash로 지운다) */
+export function readHandoffText(): string | null {
+  if (typeof location === "undefined" || !location.hash.startsWith(HANDOFF_HASH)) return null;
+  return location.hash.slice(HANDOFF_HASH.length);
+}
+
+/** 주소의 이어받기 봉투를 지운다(새로 고치거나 주소를 공유해도 다시 담기지 않게). 봉투가 없으면 주소는 그대로다 */
+export function clearHandoffHash(): void {
+  if (readHandoffText() === null) return;
+  history.replaceState(history.state, "", location.pathname + location.search);
 }

@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { currentCharacter, GIFT_SEGMENT_IDS, softDelete, type DomainDeps } from "@fumineko/domain";
+import { currentCharacter, GIFT_SEGMENT_IDS, handoffFor, softDelete, type DomainDeps } from "@fumineko/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "./appStore";
@@ -248,7 +248,7 @@ describe("활성화 이벤트", () => {
     await createAppStore(repo, deps, first.analytics).getState().init();
     const again = recorder();
     await createAppStore(repo, deps, again.analytics).getState().init();
-    expect(first.events).toEqual([{ name: "app_first_opened", props: {} }]);
+    expect(first.events).toEqual([{ name: "app_first_opened", props: { in_app: false, src: "direct" } }]);
     expect(again.events).toEqual([]);
   });
 
@@ -260,7 +260,7 @@ describe("활성화 이벤트", () => {
     const storeB = createAppStore(repo, clock(new Date(2026, 10, 24, 9)).deps, b.analytics);
     await Promise.all([storeA.getState().init(), storeB.getState().init()]);
     await storeB.getState().reload();
-    expect([...a.events, ...b.events]).toEqual([{ name: "app_first_opened", props: {} }]);
+    expect([...a.events, ...b.events]).toEqual([{ name: "app_first_opened", props: { in_app: false, src: "direct" } }]);
   });
 
   it("AC-3 기록하면 기록한 날 수, 연속, 한 줄 여부와 넘은 목표를 남기고 한 줄 본문은 싣지 않는다", async () => {
@@ -306,5 +306,73 @@ describe("로그인 권유 표시", () => {
     await store.getState().noteLoginPromptShown();
     await store.getState().closeLoginPrompt();
     expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-27", loginPromptCount: 1, loginPromptClosedOn: "2026-11-27" });
+  });
+});
+
+describe("이어받기 링크로 연 바깥 브라우저", () => {
+  const recorder = () => {
+    const events: { name: string; props: unknown }[] = [];
+    return { events, analytics: { track: (name: string, props: unknown) => void events.push({ name, props }) } as never };
+  };
+  const at = new Date(2026, 10, 28, 21);
+  const sentFromInApp = async () => {
+    const inApp = createAppStore(createMemoryRepository(), clock(at).deps);
+    await inApp.getState().init();
+    await inApp.getState().addEntry({ mood: 4, note: "비밀 산책 코스" });
+    const s = inApp.getState();
+    return handoffFor(s, s.today)!;
+  };
+
+  it("AC-5 AC-6 처음 열면 오늘 봉투와 마디가 들어오고, 이어받기로 온 앱 안 브라우저 아닌 첫 방문을 남긴다", async () => {
+    const handoff = await sentFromInApp();
+    const { events, analytics } = recorder();
+    const store = createAppStore(createMemoryRepository(), clock(at).deps, analytics, { inApp: false, linked: true, handoff });
+    await store.getState().init();
+    const s = store.getState();
+    expect(s.entries).toEqual(handoff.entries);
+    expect(s.segments.filter((seg) => seg.source === "daily_entry")).toEqual(handoff.segments);
+    expect(events).toEqual([
+      { name: "app_first_opened", props: { in_app: false, src: "handoff" } },
+      { name: "handoff_received", props: { added: true } },
+    ]);
+    expect(JSON.stringify(events)).not.toContain("비밀 산책 코스");
+  });
+
+  it("AC-5 같은 링크를 다시 열어도 봉투와 마디는 하나씩이다", async () => {
+    const handoff = await sentFromInApp();
+    const repo = createMemoryRepository();
+    await createAppStore(repo, clock(at).deps, undefined, { inApp: false, linked: true, handoff }).getState().init();
+    const { events, analytics } = recorder();
+    const again = createAppStore(repo, clock(at).deps, analytics, { inApp: false, linked: true, handoff });
+    await again.getState().init();
+    expect(again.getState().entries).toHaveLength(1);
+    expect(again.getState().segments.filter((seg) => seg.source === "daily_entry")).toHaveLength(1);
+    expect(events).toEqual([{ name: "handoff_received", props: { added: false } }]);
+  });
+
+  it("AC-5 봉투를 쓰지 못해도 앱은 열리고, 망가진 링크로 온 것도 이어받기로 센다", async () => {
+    const handoff = await sentFromInApp();
+    const repo = createMemoryRepository();
+    const write = repo.write.bind(repo);
+    repo.write = (batch) => (batch.entries ? Promise.reject(new Error("quota")) : write(batch));
+    const { events, analytics } = recorder();
+    const store = createAppStore(repo, clock(at).deps, analytics, { inApp: false, linked: true, handoff });
+    await store.getState().init();
+    expect(store.getState().status).toBe("ready");
+    expect(store.getState().entries).toEqual([]);
+    expect(events.at(-1)).toEqual({ name: "handoff_received", props: { added: false } });
+
+    const broken = recorder();
+    await createAppStore(createMemoryRepository(), clock(at).deps, broken.analytics, { inApp: false, linked: true, handoff: null }).getState().init();
+    expect(broken.events).toEqual([
+      { name: "app_first_opened", props: { in_app: false, src: "handoff" } },
+      { name: "handoff_received", props: { added: false } },
+    ]);
+  });
+
+  it("AC-6 앱 안 브라우저에서 처음 열면 in_app이 참이다", async () => {
+    const { events, analytics } = recorder();
+    await createAppStore(createMemoryRepository(), clock(at).deps, analytics, { inApp: true, linked: false, handoff: null }).getState().init();
+    expect(events).toEqual([{ name: "app_first_opened", props: { in_app: true, src: "direct" } }]);
   });
 });

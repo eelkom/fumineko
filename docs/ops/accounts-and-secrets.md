@@ -25,8 +25,8 @@
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 랜딩·약관과 웹 앱(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
-| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. 앱은 출시 때 Google(iOS·Android 클라이언트)과 Apple(iOS)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소·리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둘 수 있다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
-| 도메인 · DNS | 웹, 유니버설 링크, 서버 | DNS 토큰은 GitHub Environments | 예정 |
+| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. 앱은 출시 때 Google(iOS·Android 클라이언트)과 Apple(iOS)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
+| 도메인 · DNS | `fumineko.com`. 웹, 받는 메일, 나중에 유니버설 링크와 서버 | 등록과 DNS는 Cloudflare 대시보드. DNS 토큰이 생기면 GitHub Environments | 있음(아래 "도메인") |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
 
 ## 웹 호스팅
@@ -36,8 +36,8 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 빌드: 루트 디렉터리 `apps/web`, 프레임워크 Next.js, Node 24(CI와 같다). pnpm 워크스페이스를 저장소 루트에서 설치하고 Turborepo로 빌드한다
 - 배포: `main`에 병합하면 production, PR마다 preview 주소가 생긴다
 - 함수 리전: 서울(`icn1`). 첫 시장이 한국이라 사용자와 가까운 곳에 둔다
-- 접근: production 주소 `nobinobi-indol.vercel.app`은 로그인 없이 열린다. 도메인을 사기 전까지의 임시 주소라 밖에 알리지 않는다(기기 기록이 주소마다 따로 저장된다)
-- 환경 변수: production에 `NEXT_PUBLIC_SITE_URL`(임시 주소)이 들어 있어 robots.txt가 검색을 허용한다. 비어 있으면 검색을 막는다(`apps/web/.env.example`)
+- 공개 주소: `https://fumineko.com`. 프로젝트 도메인에 apex와 `www.fumineko.com`을 두고, www는 apex로 영구 리디렉트(308)한다. 처음 쓰던 `nobinobi-indol.vercel.app`도 production을 그대로 보여 주지만 밖에 알리지 않는다(기기 기록이 주소마다 따로 저장된다)
+- 환경 변수: production의 `NEXT_PUBLIC_SITE_URL`이 `https://fumineko.com`이라 robots.txt와 sitemap이 도메인을 가리키고 검색을 허용한다. 비어 있으면 검색을 막는다(`apps/web/.env.example`). 빌드 때 들어가는 값이라 바꾸면 다시 배포해야 반영된다
 
 ## 로그인
 
@@ -49,8 +49,8 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 데이터베이스 비밀번호는 만든 사람의 비밀번호 관리자에만 있다. 잃으면 Settings → Database에서 새로 정한다
 - Authentication → Sign In / Providers: Google만 켰다. Email은 껐다(매직 링크, OTP 포함). 익명 로그인은 껐다
 - Authentication → URL Configuration
-  - Site URL: `https://nobinobi-indol.vercel.app`
-  - Redirect URLs: `https://nobinobi-indol.vercel.app/**`, `http://localhost:3000/**`
+  - Site URL: `https://fumineko.com`
+  - Redirect URLs: `https://fumineko.com/**`, `https://nobinobi-indol.vercel.app/**`, `http://localhost:3000/**`
 - API 키는 Settings → API Keys의 새 방식(publishable, secret)을 쓴다. 옛 anon·service_role 키는 2027년 초에 없어진다
 
 ### Google Cloud
@@ -58,8 +58,9 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 조직 `cmlee5075-org` 아래 프로젝트 `fumineko`. 콘솔의 Google 인증 플랫폼(APIs & Services → OAuth)에서 관리한다
 - 브랜딩(동의 화면): 앱 이름 `Fumineko`, 지원 이메일은 소유자 계정 주소. 대상은 외부이고 테스트 모드로 시작했다. 공개 전에 프로덕션으로 게시한다(테스트 모드는 테스트 사용자로 등록한 계정만 로그인된다)
 - 클라이언트 `fumineko-web`(웹 애플리케이션)
-  - 승인된 JavaScript 원본: `https://nobinobi-indol.vercel.app`, `http://localhost:3000`
+  - 승인된 JavaScript 원본: `https://fumineko.com`, `https://nobinobi-indol.vercel.app`, `http://localhost:3000`
   - 승인된 리디렉션 URI: `https://<Supabase 프로젝트 ref>.supabase.co/auth/v1/callback` 하나
+- 브랜딩의 승인된 도메인: `fumineko.com`, `nobinobi-indol.vercel.app`, `<Supabase 프로젝트 ref>.supabase.co`. 클라이언트에 원본을 더하면 자동으로 들어간다
 - 클라이언트 ID와 비밀 값은 Supabase의 Google 공급자 설정에 넣었다. 비밀 값을 새로 만들면 그곳도 함께 바꾼다
 
 ### 환경 변수
@@ -71,15 +72,22 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 
 secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.
 
-### 도메인을 사면
-
-`https://fumineko.com`을 다음 세 곳에 더한다. 코드는 바꾸지 않는다.
-
-- Google 클라이언트 `fumineko-web`의 승인된 JavaScript 원본
-- Supabase Redirect URLs(`https://fumineko.com/**`)
-- Supabase Site URL을 도메인으로 바꾸고, vercel.app 주소는 Redirect URLs에 남긴다
-
 PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Google 로그인이 Site URL로 돌아간다. preview에서 로그인을 시험해야 하면 Supabase Redirect URLs에 preview 주소 패턴을 더한다.
+
+## 도메인
+
+`fumineko.com` 하나만 쓴다. 언어는 경로(`/ko`·`/en`·`/ja`)로 나누고 나라별 도메인을 두지 않는다.
+
+- 등록과 DNS: Cloudflare Registrar, 운영자 개인 계정. 팀 공용 계정에 두지 않는다. 갱신은 1년 단위다
+- DNS 레코드(모두 프록시를 끄고 DNS만 쓴다. 인증서는 Vercel이 발급한다)
+
+  | 이름 | 종류 | 값 |
+  | --- | --- | --- |
+  | `fumineko.com` | A | `216.198.79.1` |
+  | `fumineko.com` | A | `64.29.17.1` |
+  | `www` | CNAME | Vercel이 프로젝트 도메인 설정에 보여 주는 `*.vercel-dns-017.com` 주소 |
+
+- 받는 메일: Cloudflare Email Routing이 `contact@fumineko.com`을 운영자 Gmail로 전달한다. MX·SPF·DKIM 레코드는 Email Routing이 넣고 잠근다. 받기만 하고, 이 주소로 보내려면 Gmail의 "다른 주소에서 메일 보내기"를 따로 설정한다. 나머지 주소(catch-all)는 버린다
 
 ## 분석과 오류 수집
 
