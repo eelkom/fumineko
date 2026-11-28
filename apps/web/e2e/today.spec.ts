@@ -180,3 +180,25 @@ test("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지�
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 머리줄에 가려진다", async ({ page }) => {
+  // 휴대폰 높이를 줄여 첫 방문 화면도 스크롤되게 한다. 무대가 위에 붙은 머리줄 밑으로 지나가는 조건이다
+  await page.setViewportSize({ width: 375, height: 560 });
+  await page.goto("/ko/app");
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(/어서 와\./);
+  await expect(bubble).toBeVisible();
+  // 위에 붙은 머리줄(TopBar). main 안에 있어 banner 역할이 없으므로 태그로 찾는다
+  const headerBox = await page.getByRole("main").locator("header").boundingBox();
+  const bubbleBox = await bubble.boundingBox();
+  if (!headerBox || !bubbleBox) throw new Error("머리줄이나 말풍선이 화면에 없다");
+  const headerCenterY = headerBox.y + headerBox.height / 2;
+  const bubbleCenterY = bubbleBox.y + bubbleBox.height / 2;
+  // 말풍선 가운데가 머리줄 가운데 높이에 오도록 스크롤한 뒤, 그 점에 무엇이 보이는지 본다
+  await page.evaluate((y) => window.scrollTo(0, y), bubbleCenterY - headerCenterY);
+  const bubbleCenterX = bubbleBox.x + bubbleBox.width / 2;
+  const topmost = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y);
+    return { inHeader: el?.closest("header") !== null, tag: el?.tagName, className: String(el?.className ?? "") };
+  }, { x: bubbleCenterX, y: headerCenterY });
+  expect(topmost, `머리줄 자리에 보이는 것: ${topmost.tag} ${topmost.className}`).toMatchObject({ inHeader: true });
+});
