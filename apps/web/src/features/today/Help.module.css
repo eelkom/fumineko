@@ -17,16 +17,25 @@
   color: var(--color-ink-3);
 }
 
-.fumi {
+/* 첫 줄은 앱 안내 */
+.guide {
   margin: 0;
   font-weight: 700;
   line-height: 1.6;
 }
 
-.guide {
+/* 후미가 곁에 있는 말. 연락처 아래 조용히 */
+.fumi {
   margin: 0;
   font-size: var(--font-size-label);
   color: var(--color-ink-2);
+}
+
+/* 도움 카드 첫 줄. 앱 안내 목소리 */
+.lead {
+  margin: 0;
+  font-weight: 700;
+  line-height: 1.6;
 }
 
 /* 힘든 날이 이어질 때 한 번 보이는 한 줄 */

@@ -14,6 +14,7 @@ export function HelpSection() {
       </h2>
       <p className={styles.muted}>{t("menuHint")}</p>
       <HelpLines />
+      <p className={styles.muted}>{t("onDevice")}</p>
     </section>
   );
 }
