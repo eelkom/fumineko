@@ -3,6 +3,7 @@
 import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@fumineko/pet-geometry";
 import type { CharacterId } from "@fumineko/domain";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
+import { ALLEY_GROUND_INSET, SkyAlley } from "./Alley";
 import { Pet, type PetLink } from "./Pet";
 import { PART, partSelector } from "./parts";
 import styles from "./Pet.module.css";
@@ -16,6 +17,22 @@ export interface PetPlayProps {
   move: Move | null;
   /** 동작이 끝나 다시 걸을 때 */
   onMoveEnd?: () => void;
+}
+
+/** 놀기 무대 높이. 뒤에 오늘 화면과 같은 골목(우체통 없음)을 깐다 */
+export const PLAY_STAGE_HEIGHT = 178;
+/** 놀기 무대에서 캐릭터를 줄이는 범위. 허리가 길어도 이보다 작게 줄이지 않는다(시안 16) */
+export const PLAY_SCALE = { max: 0.7, min: 0.62 } as const;
+/** 무대 양옆에 남기는 틈 */
+const STAGE_SIDE = 24;
+
+/**
+ * 놀기 무대의 캐릭터 배율과 넘침. 무대 폭에 맞춰 줄이되 PLAY_SCALE.min 아래로는 줄이지 않는다.
+ * 그만큼 줄여도 무대보다 길면 overflow가 참이고, 머리 쪽을 오른쪽에 붙여 꼬리 쪽이 무대 밖으로 이어진다
+ */
+export function playScale(stageWidth: number, petWidth: number): { scale: number; overflow: boolean } {
+  const fit = Math.min(PLAY_SCALE.max, (stageWidth - STAGE_SIDE) / petWidth);
+  return fit < PLAY_SCALE.min ? { scale: PLAY_SCALE.min, overflow: true } : { scale: fit, overflow: false };
 }
 
 /** 프레임 하나를 SVG에 옮겨 적는다. 계산은 모두 pet-geometry가 한다 */
@@ -58,18 +75,20 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
   const n = links.length;
   const ms = reduced ? REDUCED_MOVE_MS : move ? MOVE_MS[move] : 0;
 
-  // 무대 폭에 맞춰 줄이고, 잰 발끝을 바닥 줄(무대 높이 80%)에 세운다. 무대 크기가 바뀌면 다시 맞춘다
+  // 무대 폭에 맞춰 줄이되(너무 작아지지 않게), 잰 발끝을 골목 땅에 세운다. 무대 크기가 바뀌면 다시 맞춘다
+  const [overflow, setOverflow] = useState(false);
   useLayoutEffect(() => {
     const el = fit.current;
     const stage = box.current;
     const svg = el?.querySelector("svg");
     if (!el || !stage || !svg) return;
     const fitToStage = () => {
-      const scale = Math.max(0.1, Math.min(0.7, (stage.clientWidth - 24) / Number(svg.getAttribute("width"))));
+      const { scale, overflow: over } = playScale(stage.clientWidth, Number(svg.getAttribute("width")));
+      setOverflow(over);
       el.style.transform = `scale(${scale.toFixed(3)})`;
       const r = svg.getBoundingClientRect();
       const feet = r.top + (FRAME.feetY / FRAME.height) * r.height;
-      const ground = stage.getBoundingClientRect().top + stage.clientHeight * 0.8;
+      const ground = stage.getBoundingClientRect().top + stage.clientHeight - ALLEY_GROUND_INSET;
       el.style.transform = `translateY(${(ground - feet + 2).toFixed(1)}px) scale(${scale.toFixed(3)})`;
     };
     fitToStage();
@@ -129,10 +148,16 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
     "--floor-ms-near": `${WALK.floorMs[0]}ms`,
     "--floor-ms-far": `${WALK.floorMs[1]}ms`,
     "--move-ms": `${ms}ms`,
+    "--play-stage-height": `${PLAY_STAGE_HEIGHT}px`,
+    "--alley-ground": `${ALLEY_GROUND_INSET}px`,
   } as CSSProperties;
 
   return (
-    <div ref={box} className={cls} style={vars}>
+    <div ref={box} className={cls} style={vars} data-overflow={overflow || undefined}>
+      {/* 뒤에 오늘 화면과 같은 골목. 우체통은 오늘 화면에만 있다 */}
+      <div className={styles.playAlley} aria-hidden="true">
+        <SkyAlley height={PLAY_STAGE_HEIGHT} />
+      </div>
       <div ref={fit} className={styles.fit}>
         <div className={styles.bob}>
           <Pet links={links} character={character} moodColor={moodColor} bendLayer />

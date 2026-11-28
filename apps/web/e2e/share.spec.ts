@@ -25,14 +25,14 @@ async function hideArialFromCss(page: Page): Promise<() => number> {
   return () => replaced;
 }
 
-test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
-  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /쪽지가 왔어요/, "공유하기");
+test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
+  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /답장이 왔어요/, "친구에게 건네기");
   const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
   await expect(panel.getByRole("checkbox", { name: "기분 넣기" })).not.toBeChecked();
   const preview = panel.getByRole("img", { name: /쪽지 카드 미리보기/ });
   await expect(preview).toHaveAttribute("data-ratio", "story");
   await expect(preview).toHaveAttribute("data-fits", "true");
-  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-kr");
+  await expect(preview).toHaveAttribute("data-font", "--font-gaegu");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await panel.getByRole("radio", { name: "피드 4:5" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
@@ -41,28 +41,28 @@ test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 
   expect(size).toEqual([1080, 1350]);
 });
 
-test("AC-3 일본어 카드는 일본어 글꼴로 그린다", async ({ page }) => {
-  await recordAndShare(page, "ja", "いいね", "ポストに入れる", /手紙が届きました/, "シェアする");
+test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(클레 원)로 그린다", async ({ page }) => {
+  await recordAndShare(page, "ja", "いいね", "ポストに入れる", /返事が届きました/, "友だちに渡す");
   const preview = page.getByRole("img", { name: /手紙カードのプレビュー/ });
-  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-jp");
+  await expect(preview).toHaveAttribute("data-font", "--font-klee-one");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });
 
-test("AC-3 영어 카드는 영어 글꼴로 그린다", async ({ page }) => {
-  await recordAndShare(page, "en", "Good", "Send to Fumi", /A note from .* is here/, "Share");
+test("AC-3 AC-6 영어 엽서는 답장을 손글씨(개구)로 그린다", async ({ page }) => {
+  await recordAndShare(page, "en", "Good", "Send to Fumi", /A reply from .* is here/, "Pass to a friend");
   const preview = page.getByRole("img", { name: /Preview of the note card/ });
-  await expect(preview).toHaveAttribute("data-font", "--font-inter-tight");
+  await expect(preview).toHaveAttribute("data-font", "--font-gaegu");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });
 
-test("AC-3 Arial이 없는 기기에서도 카드를 언어 글꼴로 만든다", async ({ page }) => {
+test("AC-3 Arial이 없는 기기에서도 엽서를 손글씨로 만든다", async ({ page }) => {
   const replaced = await hideArialFromCss(page);
-  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /쪽지가 왔어요/, "공유하기");
+  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /답장이 왔어요/, "친구에게 건네기");
   expect(replaced()).toBeGreaterThan(0);
   const preview = page.getByRole("img", { name: /쪽지 카드 미리보기/ });
-  await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-kr");
+  await expect(preview).toHaveAttribute("data-font", "--font-gaegu");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });

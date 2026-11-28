@@ -406,7 +406,7 @@ describe("일주일 예시", () => {
     expect(await repo.entries.getAll()).toEqual([]);
   });
 
-  it("AC-2 AC-4 첫 봉투를 보내도 저장소와 분석에는 실기록만 가고, 첫 답장을 펴 접으면 예시가 걷힌다", async () => {
+  it("AC-2 AC-4 첫 봉투를 보내도 저장소와 분석에는 실기록만 가고, 첫 답장 시트를 닫으면 예시가 걷힌다", async () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
     const store = await open(repo, track);
@@ -414,9 +414,9 @@ describe("일주일 예시", () => {
     expect(added.ok).toBe(true);
     expect(await repo.entries.getAll()).toHaveLength(1);
     expect(track).toHaveBeenCalledWith("entry_created", expect.objectContaining({ recorded_days: 1, streak: 1 }));
-    // 답장을 펴기 전까지는 예시가 남는다
+    // 답장 시트를 닫기 전까지는 예시가 남는다
     expect(sampleCount(store)).toEqual({ entries: 6, segments: 6 });
-    store.getState().noteReplyOpened();
+    store.getState().replySheetClosed();
     expect(store.getState().sample).toBeNull();
     expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
     expect(store.getState().segments).toHaveLength(3);
@@ -469,8 +469,8 @@ describe("일주일 예시", () => {
     expect(sampleDays).toHaveLength(5);
     expect(sampleDays).not.toContain("2026-11-27");
     expect(await repo.entries.getAll()).toHaveLength(1);
-    // 다시 보기 중에는 답장을 펴도 걷히지 않고 접기로만 걷힌다
-    store.getState().noteReplyOpened();
+    // 다시 보기 중에는 답장 시트를 닫아도 걷히지 않고 접기로만 걷힌다
+    store.getState().replySheetClosed();
     expect(store.getState().sample?.mode).toBe("replay");
     store.getState().foldSample();
     expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });

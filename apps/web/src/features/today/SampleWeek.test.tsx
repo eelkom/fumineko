@@ -47,13 +47,15 @@ describe("일주일 예시", () => {
     expect(within(stage()).getByText(/오늘도 와 줘서 고마워\./)).toBeTruthy();
   });
 
-  it("AC-4 첫 봉투를 보내고 첫 답장을 펴는 순간 예시와 표시 줄이 걷힌다", async () => {
+  it("AC-4 첫 봉투를 보내고 첫 답장 시트를 닫는 순간 예시와 표시 줄이 걷힌다", async () => {
     const store = render(createMemoryRepository());
     await userEvent.click(await screen.findByRole("radio", { name: "좋아" }));
     await userEvent.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-    // 답장을 펴기 전까지는 예시가 남는다
+    // 답장 시트가 열려 있는 동안에는 예시가 남는다
+    await userEvent.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+    const sheet = await screen.findByRole("dialog", { name: /의 답장$/ });
     expect(screen.getByText(/지난 일주일은 예시예요/)).toBeTruthy();
-    await userEvent.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(screen.queryByText(/지난 일주일은 예시예요/)).toBeNull();
     expect(store.getState().segments.some((s) => s.isSample)).toBe(false);
     expect(within(stage()).getByText("허리 15cm")).toBeTruthy();

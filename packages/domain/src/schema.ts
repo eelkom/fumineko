@@ -61,13 +61,16 @@ export const timerSessionSchema = z.extend(recordMetaSchema, {
 });
 export type TimerSession = z.infer<typeof timerSessionSchema>;
 
-/** 기기마다 하나인 프로필(고정 id). 함께 지내는 캐릭터와 설정을 담는다 */
+/** 기기마다 하나인 프로필(고정 id). 고른 캐릭터(짝꿍)와 설정을 담는다 */
 export const profileSchema = z.extend(recordMetaSchema, {
+  /** 고른 캐릭터. 친구면 그 친구가 짝꿍이고, 후미면 짝꿍이 없다(주인공은 늘 후미). 예전 "함께 지낼 친구"와 같은 칸이다 */
   character: z.enum(CHARACTERS),
   /** 오늘의 쪽지를 끈 경우만 true. 없으면 받는다 */
   notesOff: z.optional(z.boolean()),
   /** 1년 배달을 끈 경우만 true. 없으면 받는다 */
   yearLettersOff: z.optional(z.boolean()),
+  /** 후미의 소식을 끈 경우만 true. 없으면 받는다 */
+  newsOff: z.optional(z.boolean()),
   /** 사용자가 지어 준 캐릭터 이름. 캐릭터마다 하나이고, 없으면 언어별 기본 이름을 쓴다. 개인 정보라 밖으로 보내지 않는다 */
   names: z.optional(z.partialRecord(z.enum(CHARACTERS), z.string().check(z.minLength(1), z.maxLength(PET_NAME_MAX * 2)))),
   /** 예전 환영 한 장을 넘긴 시각. 환영 장은 없어졌고, 이미 저장된 프로필을 읽으려고 남긴다 */
@@ -84,5 +87,7 @@ export const profileSchema = z.extend(recordMetaSchema, {
   loginPromptClosedOn: z.optional(localDateSchema),
   /** 홈 화면 안내가 보인 날. 한 번만 온다 */
   homeScreenHintOn: z.optional(localDateSchema),
+  /** 웹에서 "앱 나오면 알려 주세요"를 신청한 날. 한 번 신청하면 신청한 상태로 보인다 */
+  appNoticeOn: z.optional(localDateSchema),
 });
 export type Profile = z.infer<typeof profileSchema>;

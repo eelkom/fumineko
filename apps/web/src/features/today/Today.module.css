@@ -90,6 +90,8 @@
   /* 캐릭터 배율. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
   --pet-scale: 1;
   position: relative;
+  /* 무대 위에 겹치는 것(말풍선, 편지, 길이)의 z-index를 이 안에 가둔다. 스크롤할 때 위에 붙은 머리줄 밑으로 함께 들어간다 */
+  isolation: isolate;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
   overflow-x: clip;
 }
@@ -276,7 +278,9 @@
   border: 2px solid var(--color-brown);
   border-radius: var(--radius-pill);
   background: var(--color-cream);
-  font-size: var(--font-size-body);
+  /* 후미의 말은 손글씨 */
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
   font-weight: 700;
   line-height: 1.4;
   white-space: pre-line;
@@ -297,4 +301,38 @@
 }
 .bubbleTail rect {
   fill: var(--color-cream);
+}
+
+/* 짝꿍: 골목 그림(높이 172, 무대 아래에 붙음)의 담장 갓돌(그림 y=100, 아래에서 72) 위 왼쪽에 앉는다.
+   키는 후미 머리 높이쯤(54)이고, 발바닥(그림 130 가운데 y=108)이 갓돌에 닿게 그림 아래 22/130만큼 내린다 */
+.companion {
+  position: absolute;
+  left: var(--space-2);
+  bottom: calc(72px - 54px * 22 / 130);
+  height: 54px;
+  pointer-events: none;
+}
+.companion > svg {
+  display: block;
+  height: 100%;
+  width: auto;
+}
+
+/* 후미의 소식 봉투: 우체통 투입구(골목 그림 y=60 언저리)에 끼워져 있다. 무대 아래에서 172-60-44 */
+.news {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(172px - 60px - var(--size-tap));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.news:focus-visible {
+  outline: 2px solid var(--color-focus);
 }

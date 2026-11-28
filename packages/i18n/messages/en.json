@@ -59,7 +59,8 @@
       "welcome": "Welcome.\nThese two segments are a gift.",
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
-    }
+    },
+    "companion": "Companion {name}"
   },
   "mood": {
     "1": "Rough",
@@ -166,11 +167,6 @@
   "me": {
     "title": "My page",
     "settings": "Settings",
-    "streak": "Streak",
-    "current": "Now",
-    "longest": "Longest",
-    "days": "{days, plural, =0 {Start again today} one {# day} other {# days}}",
-    "streakEmpty": "No records yet. Your streak starts with today's first record.",
     "entries": "Sent envelopes",
     "entriesEmpty": "Envelopes you send will appear here, newest first.",
     "play": "Play together",
@@ -180,12 +176,42 @@
       "stretch": "Stretch",
       "roll": "Roll"
     },
-    "character": "Your companion",
-    "characterHint": "Switching keeps your segments and entries as they are.",
+    "character": "Companion",
+    "characterHint": "{final, select, other {{name} always writes the letters. Your companion lives on the wall beside {name} and brings the replies. Changing it keeps your segments and records.}}",
     "notes": "Get today's note",
     "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
     "yearLetters": "Get letters back a year later",
-    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free."
+    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free.",
+    "replies": "Kept replies",
+    "repliesCount": "{n} kept",
+    "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
+    "licenses": "Open source notices",
+    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1.",
+    "companionNone": "Just {name}",
+    "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}",
+    "together": "<b>{n, plural, one {# day} other {# days}}</b> together",
+    "firstMet": "First met {date}",
+    "stampBook": "Fumi Stamp Book",
+    "stampSeason": "{season} stamp",
+    "stampMoodSet": "Five mood set",
+    "stampPastSeasons": "Past season stamps",
+    "stampPostmarks": "Pick a postmark",
+    "stampSeasonOutfits": "Season outfits",
+    "stampFree": "Gift",
+    "stampLocked": "Locked",
+    "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
+    "stampBookPrice": "Lifetime {lifetime}",
+    "stampBookPriceOther": "or {yearly} a year, {monthly} a month",
+    "appNotice": "Tell me when the app is out",
+    "appNoticeDone": "Done. We will let you know when the app is out.",
+    "seasons": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    },
+    "news": "Get news from Fumi",
+    "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments."
   },
   "character": {
     "fumi": "Fumi",
@@ -196,7 +222,7 @@
   "note": {
     "eyebrow": "TODAY'S NOTE",
     "label": "Today's note",
-    "folded": "A note from {name} is here",
+    "folded": "A reply from {name} is here",
     "open": "Tap to unfold",
     "leadStamp": "Even just a stamp makes me happy.",
     "leadLine": "What a plump envelope. I'll fold it away carefully.",
@@ -229,7 +255,16 @@
       "j06": "I'll fold this day in carefully.",
       "j07": "What a sparkly day.",
       "j08": "Thanks for telling me the happy part."
-    }
+    },
+    "letter": "Reply from {name}",
+    "reopen": "Open again",
+    "give": "Pass to a friend",
+    "keptStamp": "KEPT",
+    "postOffice": "Fumi Post Office",
+    "nameSign": "Give a name",
+    "close": "Close",
+    "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab.",
+    "foldedCompanion": "{final, select, other {{companion} brought a reply from {name}}}"
   },
   "onboard": {
     "nameTitle": "You can give your companion a name",
@@ -270,7 +305,6 @@
     }
   },
   "share": {
-    "open": "Share",
     "label": "Make a note card",
     "ratio": "Card shape",
     "story": "Story 9:16",
@@ -286,7 +320,9 @@
     "from": "A note from {name}",
     "start": "Log my day too",
     "pageIntro": "Tap your mood once, and a few kind words come your way",
-    "failed": "Couldn't share. Try saving the image or copying the link."
+    "failed": "Couldn't share. Try saving the image or copying the link.",
+    "sheetTitle": "Send as a postcard",
+    "back": "Back to the letter"
   },
   "road": {
     "title": "The road so far",
@@ -417,6 +453,48 @@
       "signOut": "Sign out"
     },
     "failedAction": "Something went wrong. Please try again in a moment."
+  },
+  "news": {
+    "envelope": "News from {name} is waiting in the postbox",
+    "items": {
+      "n01": "The alley smelled of fresh bread all day.",
+      "n02": "I napped on top of the postbox. It was warm.",
+      "n03": "Soba left some buckwheat flowers, I hear.",
+      "n04": "The cat on the wall and I swished tails at each other.",
+      "n05": "The sky was the color of a stamp today.",
+      "n06": "The sparrows on the pole chattered all morning.",
+      "n07": "I followed the smell of fish-shaped buns to the end of the alley.",
+      "n08": "Pote rolled a potato past me.",
+      "n09": "Yuzu made a tiny boat from a tangerine peel, I hear.",
+      "n10": "A puddle was holding a cloud.",
+      "n11": "The wind walked slowly along the wall today.",
+      "n12": "The mail carrier fixed his hat and went on.",
+      "n13": "I folded up half the sunshine on the tile roof and brought it back.",
+      "n14": "The alley lamps came on one by one this evening.",
+      "n15": "A sheet of paper tried to slip into the postbox.",
+      "n16": "Soba stretched out long like a noodle.",
+      "n17": "Pote left round paw prints under the wall.",
+      "n18": "The sun caught on Yuzu's ears and sparkled.",
+      "n19": "The moon sat right on top of the postbox tonight.",
+      "n20": "The potted plant in the alley grew one more leaf.",
+      "n21": "I found a stamp, but the wind took it back.",
+      "n22": "A neighbor's window smelled of miso soup.",
+      "n23": "I dusted the wall a little with my tail.",
+      "n24": "My shadow was longer than me today.",
+      "n25": "Soba came by to show off a buckwheat pillow.",
+      "n26": "Pote and I watched the sunset from the wall.",
+      "n27": "Yuzu split a tangerine in half with me.",
+      "n28": "Morning dew hung on my whiskers.",
+      "n29": "The alley clock was five minutes late again today.",
+      "n30": "I found an empty box and sat in it for a while.",
+      "n31": "I listened to the rain from inside the postbox.",
+      "n32": "The alley friends sat in a row in the sun today.",
+      "c01": "Today I'll stay quietly by the postbox.",
+      "c02": "The alley is quiet. I'm right here.",
+      "c03": "I'll stay quietly up on the wall.",
+      "c04": "Even the wind passed quietly today. I'm beside you.",
+      "c05": "I'll stay here, watching one lit window."
+    }
   },
   "sample": {
     "notice": "The past week is an example. Your own record starts with your first envelope.",

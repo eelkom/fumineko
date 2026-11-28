@@ -56,16 +56,24 @@
   height: calc(var(--space-12) * 2.5);
   padding: 0 5px 3px 0;
   overflow: hidden;
-  background:
-    linear-gradient(to right, var(--color-canvas-mark) 13px, transparent 13px) 13px 102px / 40px 3px repeat-x,
-    linear-gradient(to right, var(--color-canvas-mark) 7px, transparent 7px) 33px 111px / 80px 2px repeat-x,
-    linear-gradient(var(--color-canvas) 0 93px, var(--color-canvas-d) 93px);
+  position: relative;
   pointer-events: none;
 }
-.mini > * {
+.mini > svg {
+  position: relative;
   flex: none;
   width: auto;
   height: calc(130px * var(--pet-scale));
+}
+/* 골목은 무대 아래에 붙여, 골목 땅(그림 아래에서 30)이 이 무대의 땅(아래에서 27)에 오게 3 내린다. 하늘 위쪽은 잘린다 */
+.weekAlley {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -3px;
+}
+.weekAlley > svg {
+  display: block;
 }
 
 .weekday {
@@ -323,4 +331,25 @@
   font-size: var(--font-size-caption);
   color: var(--color-ink-2);
   white-space: nowrap;
+}
+
+/* 월간 담장 달력 뒤 하늘 띠: 오늘 무대 골목의 위쪽(하늘과 지붕선)만 보이고 아래로 갈수록 지워진다. 폭은 달력 카드 폭이다(시안 11) */
+.wallSky {
+  position: relative;
+}
+.wallSky > :not(.wallSkyBand) {
+  position: relative;
+}
+.wallSkyBand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 92px;
+  overflow: hidden;
+  mask-image: linear-gradient(to bottom, var(--color-ink) 72%, transparent);
+}
+.wallSkyBand > svg {
+  display: block;
+  margin-top: calc(var(--space-4) * -1);
 }

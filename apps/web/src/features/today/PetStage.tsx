@@ -12,11 +12,14 @@ import { formatLength } from "@/shared/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD, useCompanion } from "@/features/pet/useCharacter";
+import { useCompanionName } from "@/features/pet/useCharacterName";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { Envelope } from "./Envelope";
 import { FriendTrace, isStageFriend } from "./FriendTrace";
+import { NewsEnvelope } from "./NewsEnvelope";
+import { useNews } from "./useNews";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
@@ -63,7 +66,9 @@ export function PetStage({
     return links.map((l) => (samples.has(l.id) ? t("sample.linkLabel", { index: ++sample }) : t("today.linkLabel", { index: ++real, total })));
   }, [links, segments, t]);
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
-  const character = useCharacter();
+  const character = LEAD;
+  const companion = useCompanion();
+  const companionName = useCompanionName(companion);
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
@@ -107,6 +112,7 @@ export function PetStage({
   const today = useAppStore((s) => s.today);
   const sky = useSky();
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
+  const news = useNews();
   const bubble = bubbleFor({ crisisDay, sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
   const isTodayEntryLink = selected?.source === "daily_entry" && selected.earnedLocalDate === today;
@@ -128,14 +134,22 @@ export function PetStage({
             linkLabel={(i) => linkLabels[i] ?? ""}
           />
         </div>
+        {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
+        {companion && (
+          <div className={styles.companion} data-companion={companion} role="img" aria-label={t("today.companion", { name: companionName ?? "" })}>
+            <Pet links={[]} character={companion} moodColor={moodColor} />
+          </div>
+        )}
         {isStageFriend(friend) && (
           <div className={styles.traceBox}>
             <FriendTrace friend={friend} />
           </div>
         )}
-        {bubble && (
-          <p className={styles.bubble}>
-            {t(`today.bubble.${bubble}`)}
+        {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
+        {news.waiting && <NewsEnvelope onOpen={news.open} />}
+        {(news.shown || bubble) && (
+          <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
+            {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
             <BubbleTail />
           </p>
         )}

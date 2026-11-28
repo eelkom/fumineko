@@ -114,22 +114,16 @@ describe("AC-5 고른 날 보기", () => {
     expect(within(root).queryByRole("button", { name: /11월 27일/ })).toBeNull();
   });
 
-  it.each([
-    ["soba", "11월의 소바"],
-    ["pote", "11월의 포테"],
-    ["yuzu", "11월의 유즈"],
-  ] as const)("AC-3 친구 %s는 후미의 목줄, 봉투, 꼬리 대신 제 목 장식과 꼬리를 쓴다", async (character, title) => {
-    const profile = chooseCharacter(undefined, character, clockAt(TODAY));
+  it.each(["soba", "pote", "yuzu"] as const)("짝꿍 AC-1 짝꿍으로 %s를 골라도 월간 제목과 담장 위 얼굴, 목줄과 꼬리는 후미다", async (companion) => {
+    const profile = chooseCharacter(undefined, companion, clockAt(TODAY));
     renderReport(createMemoryRepository({ ...seed(), profiles: [profile] }));
-    const root = await screen.findByRole("article", { name: title });
+    const root = await screen.findByRole("article", { name: "11월의 후미" });
     const peek = [...blocks(root).parentElement!.querySelectorAll('svg[viewBox="171.5 0 92 72"]')];
-    // 후미의 목줄(빨강)과 봉투 봉인은 없다
-    expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"], rect')])).toHaveLength(0);
-    expect(peek[1]!.querySelectorAll("circle")).toHaveLength(0);
-    // 꼬리도 제 꼬리다. 후미 꼬리의 점선 줄무늬가 없다
+    // 후미의 빨간 목줄이 있다
+    expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"]')]).length).toBeGreaterThan(0);
+    // 꼬리도 후미 꼬리의 점선 줄무늬다
     const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 300 120 46"]')!;
-    expect(legs.querySelectorAll("[stroke-dasharray]")).toHaveLength(0);
-    expect(legs.querySelectorAll("[data-leg]")).toHaveLength(2);
+    expect(legs.querySelectorAll("[stroke-dasharray]").length).toBeGreaterThan(0);
   });
 
   it("쪽지를 껐으면 고른 날에 쪽지 대신 그날 기분이 보인다", async () => {

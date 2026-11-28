@@ -1,5 +1,5 @@
 import { decodeHandoff } from "@fumineko/domain";
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -31,7 +31,9 @@ async function recordAndOpen(note?: string) {
   await user.click(await screen.findByRole("radio", { name: "좋아" }));
   if (note) await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), note);
   await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-  await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+  await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+  // 편지 시트를 닫아야 오늘 화면에 기록 지키기 안내가 온다
+  await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
   return user;
 }
 const render = () => {

@@ -22,39 +22,6 @@
   font-size: var(--font-size-label);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.stat {
-  padding: var(--space-3) 0;
-  border-top: var(--hairline-width) solid var(--color-line);
-}
-
-.stat dt {
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-}
-
-.stat dd {
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-title);
-  font-weight: 600;
-}
-/* 끊겨 숫자 대신 문구가 올 때는 본문 크기로 한 칸 안에 두 줄 이내로 둔다 */
-.stat dd.restart {
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-body);
-  line-height: 1.4;
-}
-
 .entries {
   display: flex;
   flex-direction: column;
@@ -199,11 +166,81 @@
   accent-color: var(--color-ink);
 }
 
-/* 머리줄은 날짜만 보이고 화면 제목은 본문 맨 위 큰 제목이다(돌아보기와 같다) */
-.pageTitle {
+/* 후미 탭 머리: 후미 얼굴과 이름, 함께한 날, 처음 만난 날, 짝꿍 */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.profileName {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
+}
+.profileFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+.profileFacts b {
+  color: var(--color-ink);
+}
+
+/* 후미 우표첩: 다섯 칸 진열. 이번 계절 칸만 열려 있고 나머지는 흐리게 잠겨 있다 */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelfItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  text-align: center;
+  word-break: keep-all;
+}
+.shelfStamp {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: var(--space-1) dotted var(--color-bg);
+  outline: var(--hairline-width) solid var(--color-line);
+  color: var(--color-ink-2);
+}
+/* 열린 칸(이번 계절 우표)은 선물 우표 색, 잠긴 칸은 흐린 종이에 자물쇠 */
+.shelfItem:not([data-locked]) .shelfStamp {
+  background: var(--color-mood-4);
+}
+.shelfItem[data-locked] .shelfStamp {
+  opacity: 0.45;
+}
+.price {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+.price b {
+  font-weight: 700;
+}
+.noticeButton {
+  min-height: var(--size-button);
+  border: var(--hairline-width) solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* 기록 지키기: 로그아웃과 계정 지우기를 나란히 */
@@ -211,6 +248,81 @@
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
+}
+
+/* 제목 옆 작은 글(간직한 장 수) */
+.headingNote {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-caption);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+/* 받은 답장: 옆으로 넘기는 크림색 쪽지 카드 줄. 화면 끝까지 넘긴다 */
+.replies {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--app-gutter) * -1);
+  padding: 0 var(--app-gutter) var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--app-gutter);
+}
+/* 간직한 답장이 수백 장이어도 화면 밖 카드는 그리지 않는다. 카드 폭은 고정이고 높이는 두세 줄 답장에 가깝게 잡는다 */
+.reply {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--space-12) * 4.5) auto 120px;
+  flex: none;
+  width: calc(var(--space-12) * 4.5);
+  padding: var(--space-4);
+  background: var(--color-cream);
+  border: var(--hairline-width) solid var(--color-line);
+  scroll-snap-align: start;
+}
+.reply time {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-3);
+}
+.reply p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 맨 아래 오픈소스 고지: 접힌 한 줄, 펴면 글꼴과 저작권 표기 */
+.licenses {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+.licenses summary {
+  min-height: var(--size-tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.licenses ul {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.licenses a {
+  color: var(--color-ink);
+}
+
+/* 고른 짝꿍 칸 아래 작은 글: 물어 온 답장 수 */
+.companionCount {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  text-align: center;
+}
+
+/* 놀기 무대는 오늘 무대처럼 화면 폭 끝까지 골목을 깐다 */
+.play {
+  margin-inline: calc(var(--app-gutter) * -1);
 }
 
 /* 기록 목록 아래 "예시 다시 보기": 밑줄 글 링크 */

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { addDays, FIRST_NOTE, isFirstRecordDay, MILESTONES, NOTE_POOLS, NOTE_RECENT_EXCLUDE, isBigMilestone, noteFor, noteHistory, notePool, softDelete, type Mood } from "../src";
+import { addDays, FIRST_NOTE, isFirstRecordDay, keptReplies, MILESTONES, NOTE_POOLS, NOTE_RECENT_EXCLUDE, isBigMilestone, noteFor, noteHistory, notePool, softDelete, type Mood } from "../src";
 import { entry } from "./fixtures";
 
 const comfort: readonly string[] = NOTE_POOLS.comfort;
@@ -122,5 +122,34 @@ describe("첫날 첫 쪽지는 1년 뒤 배달 약속이다", () => {
     expect(comfort).toContain(off.get("2026-11-01"));
     for (const e of rest) expect(off.get(e.localDate)).toBe(on.get(e.localDate));
     expect(noteFor([entry("2026-11-01", 3)], "2026-11-01", { promise: false })).not.toBe(FIRST_NOTE);
+  });
+});
+
+describe("FR-NOTE-03 받은 답장", () => {
+  it("AC-1 간직한 답장만 최근 날부터 그날 받은 답장과 날짜로 모인다", () => {
+    const entries = [entry("2026-11-01", 4, { noteKept: true }), entry("2026-11-02", 3), entry("2026-11-03", 1, { noteKept: true })];
+    const kept = keptReplies(entries);
+    expect(kept.map((k) => k.date)).toEqual(["2026-11-03", "2026-11-01"]);
+    // 첫날은 1년 배달 약속, 11-03(힘들어)은 위로 풀의 c13. 날짜 해시로 고른 그날 답장이 간직한 날에만 따라온다
+    expect(kept.map((k) => k.noteId)).toEqual(["c13", "first"]);
+  });
+
+  it("AC-2 오래된 답장도 개수 제한 없이 모두 남는다", () => {
+    const entries = days("2025-01-01", 400, () => 4).map((e) => ({ ...e, noteKept: true as const }));
+    const kept = keptReplies(entries);
+    expect(kept).toHaveLength(400);
+    expect(kept.at(-1)?.date).toBe("2025-01-01");
+  });
+
+  it("AC-3 간직한 답장이 없으면 빈 목록이고, 예시와 지운 기록의 간직은 세지 않는다", () => {
+    const sample = entry("2026-11-01", 4, { isSample: true, noteKept: true });
+    const gone = softDelete(entry("2026-11-02", 4, { noteKept: true }), new Date("2026-11-02T10:00:00.000Z"));
+    expect(keptReplies([sample, gone, entry("2026-11-03", 4)])).toEqual([]);
+  });
+
+  it("AC-1 1년 배달을 끈 사람은 첫날 답장도 약속이 아닌 그날 답장으로 모인다", () => {
+    const entries = [entry("2026-11-01", 4, { noteKept: true })];
+    expect(keptReplies(entries, { promise: false })[0]?.noteId).toBe("c03");
+    expect(keptReplies(entries)[0]?.noteId).toBe("first");
   });
 });
