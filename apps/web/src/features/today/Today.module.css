@@ -309,3 +309,22 @@
   height: 100%;
   width: auto;
 }
+
+/* 후미의 소식 봉투: 우체통 투입구(골목 그림 y=60 언저리)에 끼워져 있다. 무대 아래에서 172-60-44 */
+.news {
+  position: absolute;
+  right: var(--space-3);
+  bottom: calc(172px - 60px - var(--size-tap));
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.news:focus-visible {
+  outline: 2px solid var(--color-focus);
+}

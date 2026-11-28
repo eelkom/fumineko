@@ -29,6 +29,7 @@ import {
   markHomeScreenHintShown as withHomeScreenHintShown,
   requestAppNotice as withAppNotice,
   setYearLettersEnabled as withYearLetters,
+  setNewsEnabled as withNews,
   type Segment,
   type TimerSession,
 } from "@fumineko/domain";
@@ -69,6 +70,8 @@ export interface AppState {
   /** 오늘의 쪽지를 켜거나 끈다 */
   setNotesEnabled(enabled: boolean): Promise<void>;
   setYearLettersEnabled(enabled: boolean): Promise<void>;
+  /** 후미의 소식을 켜거나 끈다 */
+  setNewsEnabled(enabled: boolean): Promise<void>;
   /** "오늘은 쉬기"를 누른다. 오늘 기록이 없으면 오늘은 쉬는 날이고 마디는 자라지 않는다 */
   restToday(): Promise<void>;
   /** 쉬기를 거둔다("기록하기"). 오늘 화면에 기분 칸이 다시 나온다 */
@@ -257,6 +260,10 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       setYearLettersEnabled(enabled) {
         return writeProfile((p) => withYearLetters(p, enabled, deps));
+      },
+
+      setNewsEnabled(enabled) {
+        return writeProfile((p) => withNews(p, enabled, deps));
       },
 
       restToday() {

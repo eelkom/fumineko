@@ -209,7 +209,9 @@
       "summer": "Summer",
       "autumn": "Autumn",
       "winter": "Winter"
-    }
+    },
+    "news": "Get news from Fumi",
+    "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments."
   },
   "character": {
     "fumi": "Fumi",
@@ -451,5 +453,47 @@
       "signOut": "Sign out"
     },
     "failedAction": "Something went wrong. Please try again in a moment."
+  },
+  "news": {
+    "envelope": "News from {name} is waiting in the postbox",
+    "items": {
+      "n01": "The alley smelled of fresh bread all day.",
+      "n02": "I napped on top of the postbox. It was warm.",
+      "n03": "Soba left some buckwheat flowers, I hear.",
+      "n04": "The cat on the wall and I swished tails at each other.",
+      "n05": "The sky was the color of a stamp today.",
+      "n06": "The sparrows on the pole chattered all morning.",
+      "n07": "I followed the smell of fish-shaped buns to the end of the alley.",
+      "n08": "Pote rolled a potato past me.",
+      "n09": "Yuzu made a tiny boat from a tangerine peel, I hear.",
+      "n10": "A puddle was holding a cloud.",
+      "n11": "The wind walked slowly along the wall today.",
+      "n12": "The mail carrier fixed his hat and went on.",
+      "n13": "I folded up half the sunshine on the tile roof and brought it back.",
+      "n14": "The alley lamps came on one by one this evening.",
+      "n15": "A sheet of paper tried to slip into the postbox.",
+      "n16": "Soba stretched out long like a noodle.",
+      "n17": "Pote left round paw prints under the wall.",
+      "n18": "The sun caught on Yuzu's ears and sparkled.",
+      "n19": "The moon sat right on top of the postbox tonight.",
+      "n20": "The potted plant in the alley grew one more leaf.",
+      "n21": "I found a stamp, but the wind took it back.",
+      "n22": "A neighbor's window smelled of miso soup.",
+      "n23": "I dusted the wall a little with my tail.",
+      "n24": "My shadow was longer than me today.",
+      "n25": "Soba came by to show off a buckwheat pillow.",
+      "n26": "Pote and I watched the sunset from the wall.",
+      "n27": "Yuzu split a tangerine in half with me.",
+      "n28": "Morning dew hung on my whiskers.",
+      "n29": "The alley clock was five minutes late again today.",
+      "n30": "I found an empty box and sat in it for a while.",
+      "n31": "I listened to the rain from inside the postbox.",
+      "n32": "The alley friends sat in a row in the sun today.",
+      "c01": "Today I'll stay quietly by the postbox.",
+      "c02": "The alley is quiet. I'm right here.",
+      "c03": "I'll stay quietly up on the wall.",
+      "c04": "Even the wind passed quietly today. I'm beside you.",
+      "c05": "I'll stay here, watching one lit window."
+    }
   }
 }
