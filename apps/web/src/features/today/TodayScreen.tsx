@@ -16,6 +16,7 @@ import { KeepSafeLine } from "./KeepSafeLine";
 import { LoginPromptLine } from "./LoginPromptLine";
 import { StorageNote } from "./StorageNote";
 import { MilestoneLine } from "./MilestoneLine";
+import { MoveOutLine } from "./MoveOutLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
@@ -71,12 +72,15 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
-  // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다
+  // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유(앱 안 브라우저면 옮기기 안내), 다음 기록한 날은 홈 화면 안내다
   const canLogin = useCanLogin();
   const signedIn = useSignedIn();
-  const [canHomeScreen] = useState(() => currentKeepSafeWay() !== null);
+  // 앱 안 브라우저면 처음 기록한 날 바깥 브라우저로 옮기기 안내가 먼저 온다
+  const [way] = useState(currentKeepSafeWay);
+  const canHomeScreen = way !== null;
+  const inApp = way === "inApp";
   const profiles = useAppStore((s) => s.profiles);
-  const notice = useMemo(() => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen }), [entries, profiles, today, canLogin, signedIn, canHomeScreen]);
+  const notice = useMemo(() => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp }), [entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp]);
   // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
   const character = useCharacter();
   const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);
@@ -105,6 +109,7 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
 
 /** 펼친 쪽지 아래 기록 지키기 안내 자리. 하루에 하나만 온다 */
 function KeepSafeSlot({ notice }: { notice: KeepSafeNotice }) {
+  if (notice === "moveOut") return <MoveOutLine />;
   if (notice === "login") return <LoginPromptLine />;
   if (notice === "homeScreen") return <KeepSafeLine />;
   return null;
