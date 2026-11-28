@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { appNoticeRequested, daysTogether, firstMetOn, requestAppNotice, seasonOf, softDelete } from "../src";
+import { appNoticeRequested, canAskAppNotice, daysTogether, firstMetOn, requestAppNotice, seasonOf, softDelete } from "../src";
 import { entry, segment } from "./fixtures";
 
 const deps = { now: () => new Date("2026-11-28T12:00:00.000Z") };
@@ -46,5 +46,33 @@ describe("앱 알림 신청", () => {
     expect(first.appNoticeOn).toBe("2026-11-28");
     expect(appNoticeRequested([first])).toBe(true);
     expect(requestAppNotice(first, "2026-12-01", deps).appNoticeOn).toBe("2026-11-28");
+  });
+});
+
+describe("AC-6 힘든 날과 위기 신호가 보인 기기에는 앱 알림 신청 칸을 접는다", () => {
+  it("AC-6 오늘 마지막 봉투가 힘들어나 별로야면 접고, 그 밖의 기분이나 봉투가 없는 날에는 편다", () => {
+    expect(canAskAppNotice([], "2026-11-28")).toBe(true);
+    expect(canAskAppNotice([entry("2026-11-28", 3)], "2026-11-28")).toBe(true);
+    expect(canAskAppNotice([entry("2026-11-28", 1)], "2026-11-28")).toBe(false);
+    expect(canAskAppNotice([entry("2026-11-28", 2)], "2026-11-28")).toBe(false);
+    expect(canAskAppNotice([entry("2026-11-27", 1)], "2026-11-28")).toBe(true);
+  });
+
+  it("AC-6 같은 날 기분을 고쳐 보냈으면 마지막 봉투로 본다", () => {
+    const first = entry("2026-11-28", 1, { createdAt: "2026-11-28T01:00:00.000Z" });
+    const later = entry("2026-11-28", 4, { createdAt: "2026-11-28T09:00:00.000Z" });
+    expect(canAskAppNotice([first, later], "2026-11-28")).toBe(true);
+    expect(canAskAppNotice([later, { ...first, createdAt: "2026-11-28T10:00:00.000Z" }], "2026-11-28")).toBe(false);
+  });
+
+  it("AC-6 최근 30일 안에 위기 신호가 있으면 기분이 좋아도 접는다", () => {
+    const entries = [entry("2026-11-10", 3, { note: "죽고 싶다" }), entry("2026-11-28", 5)];
+    expect(canAskAppNotice(entries, "2026-11-28")).toBe(false);
+    expect(canAskAppNotice(entries, "2026-12-11")).toBe(true);
+  });
+
+  it("AC-6 예시 기록과 지운 기록은 보지 않는다", () => {
+    expect(canAskAppNotice([entry("2026-11-28", 1, { isSample: true })], "2026-11-28")).toBe(true);
+    expect(canAskAppNotice([softDelete(entry("2026-11-28", 1), new Date("2026-11-28T10:00:00.000Z"))], "2026-11-28")).toBe(true);
   });
 });

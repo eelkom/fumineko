@@ -1,3 +1,5 @@
+import { isLowMood } from "./constants";
+import { canShowPaywall } from "./crisis";
 import type { DomainDeps } from "./deps";
 import type { LocalDate } from "./localDate";
 import { latestEntryByDate } from "./note";
@@ -34,4 +36,14 @@ export const appNoticeRequested = (profiles: readonly Profile[]): boolean => cur
 export function requestAppNotice(profile: Profile | undefined, today: LocalDate, deps: Pick<DomainDeps, "now">): Profile {
   if (profile?.appNoticeOn !== undefined) return profile;
   return updateProfile(profile, { appNoticeOn: today }, deps);
+}
+
+/**
+ * 앱 알림 신청 칸을 펼쳐도 되는가. 결제 안내와 같은 조건으로, 오늘 마지막 봉투가 힘들어나 별로야인 날과
+ * 최근에 위기 신호가 보인 기기에서는 접는다. 예시와 지운 기록은 보지 않는다
+ */
+export function canAskAppNotice(entries: readonly Entry[], today: LocalDate): boolean {
+  const todays = latestEntryByDate(entries).get(today);
+  if (todays && isLowMood(todays.mood)) return false;
+  return canShowPaywall(entries, today);
 }

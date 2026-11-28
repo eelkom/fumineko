@@ -36,7 +36,7 @@ import {
   type Segment,
   type TimerSession,
 } from "@fumineko/domain";
-import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@fumineko/analytics";
+import { entryCreatedProps, milestonesReachedProps, type EventMap, type Tracker } from "@fumineko/analytics";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
 import { requestPersistence, type Durability } from "@/platform/storage/persistence";
@@ -44,6 +44,9 @@ import type { WebRepository } from "@/platform/storage/types";
 
 export type AddEntryResult = { ok: true; entry: Entry; segment: Segment } | { ok: false; reason: "already_today" };
 export type EditEntryResult = { ok: true; entry: Entry } | { ok: false; reason: "not_found" };
+
+/** 앱 알림을 신청할 때 고른 가장 기대하는 우표첩 칸. 저장하지 않고 분석 속성으로만 쓴다 */
+export type AppNoticeWish = EventMap["app_notice_requested"]["wish"];
 
 export interface AppState {
   /** 저장소를 다 읽기 전에는 loading. 화면은 이때 스켈레톤을 그리고 날짜를 계산하지 않는다 */
@@ -90,8 +93,8 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
-  /** "앱 나오면 알려 주세요"를 신청한다. 저장한 뒤 처음 신청했을 때만 분석에 남긴다(의향을 잰다) */
-  requestAppNotice(): Promise<void>;
+  /** "앱 나오면 알려 주세요"를 신청한다. 신청한 날만 저장하고, 처음 신청했을 때만 고른 칸(wish)을 분석에 남긴다(의향을 잰다) */
+  requestAppNotice(wish: AppNoticeWish): Promise<void>;
   /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 예시를 걷는다(다시 보기의 접기). 저장소는 건드리지 않는다 */
@@ -342,13 +345,13 @@ export function createAppStore(
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
       },
 
-      async requestAppNotice() {
+      async requestAppNotice(wish) {
         let first = false;
         await writeProfile((p) => {
           first = p?.appNoticeOn === undefined;
           return withAppNotice(p, get().today, deps);
         });
-        if (first) analytics.track("app_notice_requested", {});
+        if (first) analytics.track("app_notice_requested", { wish });
       },
 
       namePet(name) {

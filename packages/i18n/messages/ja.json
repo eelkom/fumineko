@@ -200,8 +200,9 @@
     "stampFree": "プレゼント",
     "stampLocked": "ロック中",
     "stampBookHint": "{season}の切手一枚はみんなへのプレゼントです。ほかはアプリが出たら切手帳で集められます。",
-    "stampBookPrice": "買い切り {lifetime}",
-    "stampBookPriceOther": "または年 {yearly}、月 {monthly}",
+    "stampBookFree": "記録と返事はずっと無料です。飾りと振り返りはアプリで開きます。",
+    "appNoticePromise": "申し込むと、アプリが出る日に一度お知らせして、創立記念の切手を一枚お届けします。値段も先にお伝えします。",
+    "appNoticeWish": "いちばん楽しみなものをひとつ（選ばなくても大丈夫です）",
     "appNotice": "アプリが出たら知らせて",
     "appNoticeDone": "受け付けました。アプリが出たらお知らせします。",
     "seasons": {

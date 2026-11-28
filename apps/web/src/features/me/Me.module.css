@@ -226,12 +226,31 @@
 .shelfItem[data-locked] .shelfStamp {
   opacity: 0.45;
 }
-.price {
+.stampBookFree {
   margin: 0;
   font-size: var(--font-size-body);
 }
-.price b {
-  font-weight: 700;
+/* 가장 기대하는 것 하나. 테두리 없이 줄마다 라디오 하나 */
+.wish {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.wish legend {
+  margin-bottom: var(--space-1);
+  padding: 0;
+  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+}
+.wishOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  font-size: var(--font-size-body);
 }
 .noticeButton {
   min-height: var(--size-button);

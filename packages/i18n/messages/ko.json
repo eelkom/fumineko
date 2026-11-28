@@ -200,8 +200,9 @@
     "stampFree": "선물",
     "stampLocked": "잠김",
     "stampBookHint": "{season} 우표 한 장은 모두에게 선물이에요. 나머지는 앱이 나오면 우표첩에서 모을 수 있어요.",
-    "stampBookPrice": "평생 {lifetime}",
-    "stampBookPriceOther": "또는 연 {yearly}, 월 {monthly}",
+    "stampBookFree": "기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.",
+    "appNoticePromise": "신청하면 앱이 나오는 날 한 번 알려 드리고, 창립 우표를 하나 드려요. 가격도 먼저 알려 드릴게요.",
+    "appNoticeWish": "가장 기대하는 것 하나 (건너뛰어도 괜찮아요)",
     "appNotice": "앱 나오면 알려 주세요",
     "appNoticeDone": "신청했어요. 앱이 나오면 알려 드릴게요.",
     "seasons": {
