@@ -34,8 +34,8 @@ export const EVENTS = {
   login_prompt_shown: {},
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
-  /** 로그인을 눌렀다. 앱 안 브라우저면 Google로 보내지 않고 바깥 브라우저 안내를 연다 */
-  login_started: { from: oneOf(["prompt", "storage", "me"]), in_app: bool },
+  /** Google 로그인으로 보냈다. 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */
+  login_started: { from: oneOf(["prompt", "me"]), in_app: bool },
   /** Google 로그인에서 돌아와 로그인을 마쳤다 */
   login_completed: {},
   /** 기록을 계정에 올리는 데 동의했다 */

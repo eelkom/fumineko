@@ -327,10 +327,12 @@
       "copied": "Address copied",
       "copyFailed": "Couldn't copy. Press and hold the address below to copy it.",
       "note": "Letters left in this window stay only in this window.",
-      "openChrome": "Open in Chrome"
+      "openChrome": "Open in Chrome",
+      "openBrowser": "Open in browser"
     },
-    "loginTitle": "Sign in from Safari or Chrome",
-    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser.",
+    "loginTitle": "Open in Safari or Chrome?",
+    "loginLead": "In your browser you can also add it to your home screen. Signing in right here is fine too.",
+    "loginHere": "Sign in here",
     "moveOut": {
       "line": "Letters left here stay only in this window",
       "where": "Take today's letter to Safari or Chrome",
@@ -414,9 +416,6 @@
       "replace": "Remove them and get this account's records",
       "signOut": "Sign out"
     },
-    "failedAction": "Something went wrong. Please try again in a moment.",
-    "storage": {
-      "login": "Sign in to keep them"
-    }
+    "failedAction": "Something went wrong. Please try again in a moment."
   }
 }

@@ -327,10 +327,12 @@
       "copied": "주소를 복사했어요",
       "copyFailed": "복사하지 못했어요. 아래 주소를 길게 눌러 복사해 주세요.",
       "note": "이 창에서 남긴 편지는 이 창에만 있어요.",
-      "openChrome": "Chrome에서 열기"
+      "openChrome": "Chrome에서 열기",
+      "openBrowser": "브라우저에서 열기"
     },
-    "loginTitle": "Safari나 Chrome에서 로그인해요",
-    "loginLead": "앱 안 브라우저에서는 Google이 로그인을 막아요. 바깥 브라우저로 열어 주세요.",
+    "loginTitle": "Safari나 Chrome에서 열어 볼까요?",
+    "loginLead": "바깥 브라우저에서 열면 홈 화면에도 둘 수 있어요. 여기서 바로 로그인해도 괜찮아요.",
+    "loginHere": "여기서 로그인할게요",
     "moveOut": {
       "line": "이 창에 남긴 편지는 이 창에만 있어요",
       "where": "오늘 편지를 들고 Safari나 Chrome으로 옮겨요",
@@ -414,9 +416,6 @@
       "replace": "이 기기 기록 지우고 이 계정 기록 받기",
       "signOut": "로그아웃"
     },
-    "failedAction": "잘 되지 않았어요. 잠시 뒤 다시 해 주세요.",
-    "storage": {
-      "login": "로그인해서 지키기"
-    }
+    "failedAction": "잘 되지 않았어요. 잠시 뒤 다시 해 주세요."
   }
 }

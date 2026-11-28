@@ -327,10 +327,12 @@
       "copied": "アドレスをコピーしました",
       "copyFailed": "コピーできませんでした。下のアドレスを長押ししてコピーしてください。",
       "note": "この画面で残した手紙は、この画面の中にだけあります。",
-      "openChrome": "Chromeで開く"
+      "openChrome": "Chromeで開く",
+      "openBrowser": "ブラウザで開く"
     },
-    "loginTitle": "SafariかChromeでログインしてね",
-    "loginLead": "アプリ内ブラウザではGoogleがログインを止めます。外のブラウザで開いてください。",
+    "loginTitle": "SafariやChromeで開きますか？",
+    "loginLead": "ブラウザで開くとホーム画面にも置けます。ここでそのままログインしても大丈夫です。",
+    "loginHere": "ここでログインする",
     "moveOut": {
       "line": "この画面の手紙は、この画面の中にだけあります",
       "where": "今日の手紙を持って、SafariかChromeへ移りましょう",
@@ -414,9 +416,6 @@
       "replace": "この端末の記録を消して、このアカウントの記録を受け取る",
       "signOut": "ログアウト"
     },
-    "failedAction": "うまくいきませんでした。少し待ってからもう一度お試しください。",
-    "storage": {
-      "login": "ログインして守る"
-    }
+    "failedAction": "うまくいきませんでした。少し待ってからもう一度お試しください。"
   }
 }

@@ -14,7 +14,6 @@ import { HardDaysNudge } from "./HardDaysNudge";
 import { HelpCard } from "./HelpCard";
 import { KeepSafeLine } from "./KeepSafeLine";
 import { LoginPromptLine } from "./LoginPromptLine";
-import { StorageNote } from "./StorageNote";
 import { MilestoneLine } from "./MilestoneLine";
 import { MoveOutLine } from "./MoveOutLine";
 import { NoteCard } from "./NoteCard";
@@ -101,7 +100,6 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       <EntryPanel onMood={() => setPickedOn(today)} />
       {showLetter && letter && <YearLetterCard date={letter.date} entry={letter.entry} onDismiss={() => setLetterDoneOn(today)} />}
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
-      <StorageNote />
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
   );

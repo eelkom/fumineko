@@ -21,7 +21,7 @@ export function LoginPromptLine() {
   const shownToday = useAppStore((s) => currentProfile(s.profiles)?.loginPromptOn === s.today);
   const noteShown = useAppStore((s) => s.noteLoginPromptShown);
   const close = useAppStore((s) => s.closeLoginPrompt);
-  const { start, inAppSheet, closeInAppSheet } = useStartLogin("prompt");
+  const { start, inAppSheet, closeInAppSheet, continueHere } = useStartLogin("prompt");
   const name = useCharacterName();
 
   useEffect(() => {
@@ -44,7 +44,7 @@ export function LoginPromptLine() {
           </svg>
         </button>
       </span>
-      {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} purpose="login" onClose={closeInAppSheet} />}
+      {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} onClose={closeInAppSheet} onLoginHere={continueHere} />}
     </div>
   );
 }

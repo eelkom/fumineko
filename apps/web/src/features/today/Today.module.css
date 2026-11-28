@@ -153,25 +153,6 @@
   color: var(--color-ink);
 }
 
-
-.storageNote {
-  margin: 0;
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-3);
-}
-/* 저장 안내 끝의 로그인 링크: 같은 크기의 밑줄 글 */
-.storageLogin {
-  min-height: var(--size-tap);
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--color-ink);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
 .srOnly {
   position: absolute;
   width: 1px;

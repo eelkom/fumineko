@@ -12,6 +12,8 @@ const rich = {
   add: () => <AddIcon />,
   menu: () => <MenuIcon />,
 };
+/** 한 번에 바깥 브라우저로 여는 링크의 이름 */
+const OUTSIDE_LABEL = { chrome: "inApp.openChrome", line: "inApp.openBrowser" } as const;
 const STEPS: Record<KeepSafeWay, readonly string[]> = {
   ios: ["s1", "s2", "s3"],
   android: ["s1", "s2", "s3"],
@@ -20,20 +22,30 @@ const STEPS: Record<KeepSafeWay, readonly string[]> = {
 
 /**
  * 홈 화면에 두는 방법 바텀 시트. 밑줄 탭으로 iPhone, Android, 앱 안 브라우저를 오가고 기기에 맞는 탭을 먼저 연다.
- * 앱 안 브라우저 탭에는 지금 주소를 복사하는 버튼이 있고, Android 웹뷰면 Chrome에서 여는 링크도 있다. 닫기, Esc, 바깥 막을 누르면 닫힌다.
- * 앱 안 브라우저에서 로그인을 눌러 열면(purpose가 login) 제목과 첫 문장이 바깥 브라우저에서 로그인하라는 안내로 바뀐다.
+ * 앱 안 브라우저 탭에는 지금 주소를 복사하는 버튼이 있고, Android 웹뷰면 Chrome에서, LINE이면 기본 브라우저에서 여는 링크도 있다. 닫기, Esc, 바깥 막을 누르면 닫힌다.
+ * 앱 안 브라우저에서 로그인을 눌러 열면(onLoginHere를 넘기면) 제목과 첫 문장이 로그인 안내로 바뀌고, 바깥 브라우저로 여는 길 아래에
+ * 여기서 그대로 로그인하는 버튼이 붙는다. 바깥 브라우저는 권하기만 하고, 거절해도 이 창에서 로그인할 수 있다.
  */
-export default function HomeScreenSheet({ initial, name, onClose, purpose = "homeScreen" }: { initial: KeepSafeWay; name: string; onClose: () => void; purpose?: "homeScreen" | "login" }) {
+export default function HomeScreenSheet({
+  initial,
+  name,
+  onClose,
+  onLoginHere,
+}: {
+  initial: KeepSafeWay;
+  name: string;
+  onClose: () => void;
+  /** 넘기면 로그인 안내 시트가 되고, 여기서 로그인할게요를 누를 때 부른다 */
+  onLoginHere?: () => void;
+}) {
   const t = useTranslations("keepSafe");
   const dialog = useRef<HTMLDialogElement>(null);
   const [way, setWay] = useState(initial);
   // 복사 결과. 앱 안 웹뷰는 클립보드를 막기도 해서, 실패하면 주소를 직접 보여 길게 눌러 복사하게 한다
   const [copy, setCopy] = useState<"idle" | "done" | "failed">("idle");
   const titleId = useId();
-  const [chrome] = useState(() => {
-    const outside = outsideBrowserUrl(navigator.userAgent, location.href);
-    return outside?.kind === "chrome" ? outside.url : null;
-  });
+  // 한 번에 바깥 브라우저로 여는 링크: Android 웹뷰는 Chrome, LINE은 기본 브라우저. 다른 앱 안 브라우저는 없다
+  const [outside] = useState(() => outsideBrowserUrl(navigator.userAgent, location.href));
   const panelId = useId();
 
   useEffect(() => {
@@ -74,9 +86,9 @@ export default function HomeScreenSheet({ initial, name, onClose, purpose = "hom
               {t("eyebrow")}
             </span>
             <h2 id={titleId} className={styles.title}>
-              {purpose === "login" ? t("loginTitle") : t("title", { name })}
+              {onLoginHere ? t("loginTitle") : t("title", { name })}
             </h2>
-            <p className={styles.lead}>{purpose === "login" ? t("loginLead") : t("lead")}</p>
+            <p className={styles.lead}>{onLoginHere ? t("loginLead") : t("lead")}</p>
           </div>
           <button type="button" className={styles.close} aria-label={t("close")} onClick={() => dialog.current?.close()}>
             <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
@@ -104,9 +116,9 @@ export default function HomeScreenSheet({ initial, name, onClose, purpose = "hom
           {way === "ios" && <p className={styles.note}>{t("ios.note")}</p>}
           {way === "inApp" && (
             <>
-              {chrome && (
-                <a className={styles.copy} href={chrome}>
-                  {t("inApp.openChrome")}
+              {outside && (
+                <a className={styles.copy} href={outside.url}>
+                  {t(OUTSIDE_LABEL[outside.kind])}
                 </a>
               )}
               <button type="button" className={styles.copy} onClick={copyAddress}>
@@ -119,6 +131,18 @@ export default function HomeScreenSheet({ initial, name, onClose, purpose = "hom
             </>
           )}
         </div>
+        {onLoginHere && (
+          <button
+            type="button"
+            className={styles.loginHere}
+            onClick={() => {
+              onLoginHere();
+              dialog.current?.close();
+            }}
+          >
+            {t("loginHere")}
+          </button>
+        )}
       </div>
     </dialog>
   );
