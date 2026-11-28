@@ -32,7 +32,8 @@ interface ShownCard {
 }
 
 /**
- * 받은 쪽지를 카드로 만들어 공유하는 칸. 카드는 이 기기에서 그리고, 한 줄과 기분은 켤 때만 넣는다.
+ * 받은 쪽지를 카드로 만들어 공유하는 칸. 미리보기가 맨 위에 크게 오고, 보내는 버튼 줄은 스크롤해도 아래에 붙는다.
+ * 카드는 이 기기에서 그리고, 한 줄과 기분은 켤 때만 넣는다.
  * 공유 링크에는 언어와 쪽지 id만 담는다(ADR 0009). 파일 공유가 되면 공유 시트로, 안 되면 이미지 저장과 링크 복사로 보낸다.
  */
 export default function SharePanel({ noteId, date, line, mood }: SharePanelProps) {
@@ -106,6 +107,18 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
 
   return (
     <section className={styles.panel} aria-label={t("share.label")}>
+      {card && (
+        // eslint-disable-next-line @next/next/no-img-element -- 기기에서 막 그린 blob 이미지라 최적화할 원본이 없다
+        <img
+          className={styles.preview}
+          src={card.url}
+          alt={t("share.preview", { name })}
+          data-ratio={card.ratio}
+          data-fits={card.fits}
+          data-font={card.font}
+          data-font-ready={card.fontReady}
+        />
+      )}
       <div role="radiogroup" aria-labelledby={groupId} className={styles.row}>
         <span id={groupId} className={styles.caption}>
           {t("share.ratio")}
@@ -133,19 +146,10 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
       <div ref={face} className={styles.hidden} aria-hidden="true">
         <CharacterFace character={character} size={160} />
       </div>
-      {card && (
-        // eslint-disable-next-line @next/next/no-img-element -- 기기에서 막 그린 blob 이미지라 최적화할 원본이 없다
-        <img
-          className={styles.preview}
-          src={card.url}
-          alt={t("share.preview", { name })}
-          data-ratio={card.ratio}
-          data-fits={card.fits}
-          data-font={card.font}
-          data-font-ready={card.fontReady}
-        />
-      )}
-      <div className={styles.row}>
+      <p className={styles.caption} role="status">
+        {status === "copied" ? t("share.copied") : status === "failed" ? t("share.failed") : ""}
+      </p>
+      <div className={styles.actions}>
         {canShareFile ? (
           <button type="button" className={styles.primary} onClick={share}>
             {t("share.share")}
@@ -161,9 +165,6 @@ export default function SharePanel({ noteId, date, line, mood }: SharePanelProps
           {t("share.copy")}
         </button>
       </div>
-      <p className={styles.caption} role="status">
-        {status === "copied" ? t("share.copied") : status === "failed" ? t("share.failed") : ""}
-      </p>
     </section>
   );
 }
