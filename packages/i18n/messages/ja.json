@@ -324,7 +324,17 @@
       "openChrome": "Chromeで開く"
     },
     "loginTitle": "SafariかChromeでログインしてね",
-    "loginLead": "アプリ内ブラウザではGoogleがログインを止めます。外のブラウザで開いてください。"
+    "loginLead": "アプリ内ブラウザではGoogleがログインを止めます。外のブラウザで開いてください。",
+    "moveOut": {
+      "line": "この画面の手紙は、この画面の中にだけあります",
+      "where": "今日の手紙を持って、SafariかChromeへ移りましょう",
+      "openChrome": "Chromeで開く",
+      "openSafari": "Safariで開く",
+      "openBrowser": "ブラウザで開く",
+      "copy": "リンクをコピー",
+      "copied": "リンクをコピーしました。SafariかChromeのアドレス欄に貼り付けてください。",
+      "copyFailed": "コピーできませんでした。下のリンクを長押ししてコピーしてください。"
+    }
   },
   "yearLetter": {
     "eyebrow": "1年前のきょう",

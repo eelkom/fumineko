@@ -324,7 +324,17 @@
       "openChrome": "Open in Chrome"
     },
     "loginTitle": "Sign in from Safari or Chrome",
-    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser."
+    "loginLead": "Google blocks sign-in inside in-app browsers. Please open this page in your browser.",
+    "moveOut": {
+      "line": "Letters left here stay only in this window",
+      "where": "Take today's letter to Safari or Chrome",
+      "openChrome": "Open in Chrome",
+      "openSafari": "Open in Safari",
+      "openBrowser": "Open in browser",
+      "copy": "Copy link",
+      "copied": "Link copied. Paste it into the Safari or Chrome address bar.",
+      "copyFailed": "Couldn't copy. Press and hold the link below to copy it."
+    }
   },
   "yearLetter": {
     "eyebrow": "1 YEAR AGO",
