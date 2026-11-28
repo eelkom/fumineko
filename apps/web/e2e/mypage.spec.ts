@@ -134,3 +134,21 @@ test("AC-3 함께 지낼 친구를 고르면 오늘 화면에 그 친구가 서�
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
   await expect(page.getByRole("group", { name: "함께 지낼 친구" }).getByRole("radio", { name: "포테" })).toBeChecked();
 });
+
+test("받은 답장 AC-1 AC-4 편지 시트에서 간직한 답장이 후미 탭 받은 답장에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아", "붕어빵");
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
+  await sheet.getByRole("button", { name: "간직하기" }).click();
+  await expect(sheet.getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
+  const replies = page.getByRole("region", { name: /^받은 답장/ });
+  await expect(replies.getByRole("listitem")).toHaveCount(1);
+  await expect(replies.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
+  await expect(replies).not.toContainText("붕어빵");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});

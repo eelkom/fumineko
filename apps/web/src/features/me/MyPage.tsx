@@ -8,6 +8,7 @@ import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
 import { HelpSection } from "./HelpSection";
 import { PlaySection } from "./PlaySection";
+import { ReceivedRepliesSection } from "./ReceivedRepliesSection";
 import { SettingsSection } from "./SettingsSection";
 import { StreakSection } from "./StreakSection";
 import styles from "./Me.module.css";
@@ -23,6 +24,7 @@ export function MyPage() {
       <PlaySection />
       <CharacterSection />
       <StreakSection />
+      <ReceivedRepliesSection />
       <EntryListSection />
       <HelpSection />
       <AccountSection />

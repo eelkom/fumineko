@@ -185,7 +185,10 @@
     "notes": "Get today's note",
     "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
     "yearLetters": "Get letters back a year later",
-    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free."
+    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free.",
+    "replies": "Kept replies",
+    "repliesCount": "{n} kept",
+    "repliesEmpty": "Keep a reply you like from {name} and it will gather here."
   },
   "character": {
     "fumi": "Fumi",
@@ -236,7 +239,8 @@
     "keptStamp": "KEPT",
     "postOffice": "Fumi Post Office",
     "nameSign": "Give a name",
-    "close": "Close"
+    "close": "Close",
+    "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab."
   },
   "onboard": {
     "nameTitle": "You can give your companion a name",
