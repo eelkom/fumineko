@@ -8,8 +8,8 @@ import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
-/** 로그인을 누른 곳: 쪽지 아래 권유, 오늘 화면 맨 아래 저장 안내, 마이페이지 */
-export type LoginScreen = "prompt" | "storage" | "me";
+/** 로그인을 누른 곳: 쪽지 아래 권유, 마이페이지 */
+export type LoginScreen = "prompt" | "me";
 
 export type SyncStatus = "unavailable" | "guest" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 
@@ -21,7 +21,7 @@ export interface SyncViewState {
   email?: string | undefined;
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
-  /** 로그인을 시작한다. 앱 안 브라우저면 Google로 보내지 않는다(Google이 막는다). 아니면 Google로 보내고 끝나면 returnTo로 돌아온다 */
+  /** 로그인을 시작한다. Google로 보내고 끝나면 returnTo로 돌아온다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다) */
   signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
   consent(): Promise<void>;
@@ -225,7 +225,6 @@ export function createSyncController({
     signedIn: false,
     async signIn(returnTo, { screen, inApp }) {
       analytics.track("login_started", { from: screen, in_app: inApp });
-      if (inApp) return;
       const s = await ensureServices();
       await s.auth.signInWithGoogle(returnTo);
     },

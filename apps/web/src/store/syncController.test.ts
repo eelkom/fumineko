@@ -213,17 +213,14 @@ describe("동기화 시점", () => {
 });
 
 describe("로그인 시작", () => {
-  it("AC-2 앱 안 브라우저에서는 Google로 보내지 않고 시작한 것만 남긴다", async () => {
+  it("AC-3 앱 안 브라우저에서 시작해도 Google로 보내고, 분석에는 앱 안에서 시작한 것을 남긴다", async () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
     const signInWithGoogle = vi.fn(async () => {});
     const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
-    expect(signInWithGoogle).not.toHaveBeenCalled();
-    expect(loadServices).not.toHaveBeenCalled();
-    expect(track).toHaveBeenCalledWith("login_started", { from: "prompt", in_app: true });
-    await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
     expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+    expect(track).toHaveBeenCalledWith("login_started", { from: "prompt", in_app: true });
   });
 });

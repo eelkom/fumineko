@@ -1,5 +1,5 @@
 import { createEntry, createSegment, markLoginPromptShown } from "@fumineko/domain";
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -63,7 +63,7 @@ describe("로그인 권유 한 줄", () => {
     expect(screen.queryByText(loginLine)).toBeNull();
   });
 
-  it("AC-3 Google로 로그인을 누르면 지금 화면으로 돌아오도록 Google로 보낸다", async () => {
+  it("AC-3 AC-4 보통 브라우저에서 Google로 로그인을 누르면 시트 없이 지금 화면으로 돌아오도록 Google로 보낸다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
@@ -75,9 +75,10 @@ describe("로그인 권유 한 줄", () => {
     const user = await recordAndOpen();
     await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
     await vi.waitFor(() => expect(calls?.signInWithGoogle).toEqual([location.href]));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("AC-2 앱 안 브라우저에서 누르면 Google로 보내지 않고 바깥 브라우저에서 로그인하는 방법 시트를 연다", async () => {
+  it("AC-2 AC-3 앱 안 브라우저에서 누르면 바깥 브라우저를 권하는 시트가 열리고, 거절하고 여기서 로그인하면 Google로 보낸다", async () => {
     asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Instagram 300.0");
     const repo = recordedYesterday();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
@@ -88,40 +89,33 @@ describe("로그인 권유 한 줄", () => {
     });
     const user = await recordAndOpen();
     await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
-    const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 로그인해요" });
+    const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 열어 볼까요?" });
     expect(sheet.textContent).toContain("주소 복사");
     expect(calls?.signInWithGoogle).toEqual([]);
+    await user.click(screen.getByRole("button", { name: "여기서 로그인할게요" }));
+    await vi.waitFor(() => expect(calls?.signInWithGoogle).toEqual([location.href]));
+  });
+
+  it("AC-2 LINE에서도 바로 옮기지 않고 시트를 열어 브라우저에서 열기 링크를 준다", async () => {
+    asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Line/14.0.0");
+    const repo = recordedYesterday();
+    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    const user = await recordAndOpen();
+    await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
+    const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 열어 볼까요?" });
+    const link = within(sheet).getByRole("link", { name: "브라우저에서 열기" });
+    expect(link.getAttribute("href")).toContain("openExternalBrowser=1");
+    expect(within(sheet).getByRole("button", { name: "여기서 로그인할게요" })).toBeTruthy();
   });
 });
 
-describe("오늘 화면 맨 아래 저장 안내", () => {
-  it("로그인하지 않은 동안 기록하지 않은 날에도 로그인 링크가 늘 있고, 누르면 Google로 보낸다", async () => {
+describe("오늘 화면 저장 안내", () => {
+  it("AC-1 로그인하지 않아도 오늘 화면에 상시 저장 안내 줄과 로그인 링크가 없다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
-    let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
-    renderToday(repo, evening, undefined, (s) => {
-      const made = fakeSync(s, repo);
-      calls = made.calls;
-      return made.sync;
-    });
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "로그인해서 지키기" }));
-    await vi.waitFor(() => expect(calls?.signInWithGoogle).toHaveLength(1));
-  });
-
-  it("로그인을 쓸 수 없으면 링크 없이 안내만, 로그인했으면 안내도 없다", async () => {
-    const repo = createMemoryRepository();
-    renderToday(repo, evening);
-    expect(await screen.findByText(/이 브라우저에만 저장돼요/)).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();
-    cleanup();
-    const repo2 = createMemoryRepository();
-    renderToday(repo2, evening, undefined, (s) => {
-      const { sync } = fakeSync(s, repo2);
-      sync.setState({ status: "synced", signedIn: true });
-      return sync;
-    });
+    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
     await screen.findByRole("radio", { name: "좋아" });
     expect(screen.queryByText(/이 브라우저에만 저장돼요/)).toBeNull();
+    expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();
   });
 });

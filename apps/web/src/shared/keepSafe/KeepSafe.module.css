@@ -224,3 +224,16 @@ a.copy {
   display: inline-flex;
   align-items: center;
 }
+
+/* 앱 안 브라우저 로그인 시트에서 바깥 브라우저를 거절하고 여기서 로그인하는 버튼: 채운 버튼보다 한 단계 약한 테두리 버튼 */
+.loginHere {
+  min-height: var(--size-button);
+  margin-top: var(--space-3);
+  border: 2px solid var(--color-primary);
+  background: var(--color-bg);
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}

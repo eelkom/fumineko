@@ -47,7 +47,7 @@ export function AccountSection() {
 
 function Guest() {
   const t = useTranslations("account.me");
-  const { start, inAppSheet, closeInAppSheet } = useStartLogin("me");
+  const { start, inAppSheet, closeInAppSheet, continueHere } = useStartLogin("me");
   const name = useCharacterName();
   return (
     <>
@@ -55,7 +55,7 @@ function Guest() {
       <button type="button" className={dialogStyles.primary} onClick={start}>
         {t("signIn")}
       </button>
-      {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} purpose="login" onClose={closeInAppSheet} />}
+      {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} onClose={closeInAppSheet} onLoginHere={continueHere} />}
     </>
   );
 }
