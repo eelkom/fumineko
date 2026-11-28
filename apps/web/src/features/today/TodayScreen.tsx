@@ -6,6 +6,7 @@ import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCharacter } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
+import { SampleNotice } from "@/shared/SampleNotice";
 import { useAppStore, useCanLogin, useSignedIn } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
@@ -71,6 +72,12 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
+  // 답장을 펴면 스토어에 알린다. 처음 연 사람의 예시는 이때 말없이 걷힌다
+  const noteReplyOpened = useAppStore((s) => s.noteReplyOpened);
+  const openNote = () => {
+    setOpenedOn(today);
+    noteReplyOpened();
+  };
   // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유(앱 안 브라우저면 옮기기 안내), 다음 기록한 날은 홈 화면 안내다
   const canLogin = useCanLogin();
   const signedIn = useSignedIn();
@@ -92,8 +99,9 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
       <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} crisisDay={showHelp} />
+      <SampleNotice />
       {showHelp && <HelpCard />}
-      {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {noteId && noteOpened && <KeepSafeSlot notice={notice} />}
       {small && !showHelp && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}

@@ -2,6 +2,7 @@ import {
   addDays,
   dayCells,
   orderSegments,
+  sampleDayIndex,
   type ReportData,
   type Entry,
   type LocalDate,
@@ -10,6 +11,7 @@ import {
   type Segment,
 } from "@fumineko/domain";
 import { activeEntriesById, countedEntries } from "@/shared/entries";
+import { withSampleDays } from "@/shared/sampleDays";
 
 /**
  * 저장된 레코드에서 오늘 화면이 그릴 값을 만든다. 모두 순수 함수라 컴포넌트는 useMemo로 감싸 부른다.
@@ -31,7 +33,8 @@ const WEEK_DAYS = 7;
  */
 export function lastSevenDays(data: ReportData, today: LocalDate): { date: LocalDate; mood: Mood | null; rested: boolean }[] {
   const dates = Array.from({ length: WEEK_DAYS }, (_, i) => addDays(today, i - (WEEK_DAYS - 1)));
-  return dayCells(dates, data, today).map((cell) => ({
+  // 일주일 예시가 보이는 동안은 예시 날도 기분 칸으로 그린다
+  return withSampleDays(dayCells(dates, data, today), data.entries).map((cell) => ({
     date: cell.date,
     mood: cell.state === "recorded" ? cell.mood : null,
     rested: cell.state === "rested",
@@ -41,16 +44,17 @@ export function lastSevenDays(data: ReportData, today: LocalDate): { date: Local
 export type LinkDetail =
   | { kind: "gift"; date: LocalDate; rarity: Rarity }
   | { kind: "focus"; date: LocalDate; rarity: Rarity }
-  | { kind: "entry"; date: LocalDate; rarity: Rarity; mood: Mood; note?: string };
+  | { kind: "entry"; date: LocalDate; rarity: Rarity; mood: Mood; note?: string; sampleDay?: number };
 
-/** 고른 마디의 설명 */
-export function linkDetail(segment: Segment, entries: readonly Entry[]): LinkDetail {
+/** 고른 마디의 설명. 예시 마디면 예시를 만든 날(sampleOn) 기준으로 배치의 몇 번째 날인지 붙인다(한 줄과 답장 문구를 화면이 고른다) */
+export function linkDetail(segment: Segment, entries: readonly Entry[], sampleOn?: LocalDate): LinkDetail {
   const base = { date: segment.earnedLocalDate, rarity: segment.rarity };
   if (segment.source === "gift") return { kind: "gift", ...base };
   if (segment.source === "focus_timer") return { kind: "focus", ...base };
   const entry = segment.refId ? activeEntriesById(entries).get(segment.refId) : undefined;
   if (!entry) return { kind: "gift", ...base };
-  return { kind: "entry", ...base, mood: entry.mood, ...(entry.note ? { note: entry.note } : {}) };
+  const sampleDay = sampleOn === undefined ? undefined : sampleDayIndex(entry, sampleOn);
+  return { kind: "entry", ...base, mood: entry.mood, ...(entry.note ? { note: entry.note } : {}), ...(sampleDay === undefined ? {} : { sampleDay }) };
 }
 
 /** 그날 받은 마디 중 허리 끝에 가장 가까운 것. 그날로 갈 때 이 마디를 고른다 */

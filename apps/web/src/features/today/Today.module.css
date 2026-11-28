@@ -153,6 +153,12 @@
   display: block;
   color: var(--color-ink);
 }
+/* 예시 마디의 후미 답장: 후미의 말이라 후미 선 색으로 한 줄 띄운다 */
+.sampleReply {
+  display: block;
+  margin-top: var(--space-1);
+  color: var(--color-brown);
+}
 
 .srOnly {
   position: absolute;
