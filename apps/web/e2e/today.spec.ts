@@ -283,3 +283,136 @@ test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 
   }, { x: bubbleCenterX, y: headerCenterY });
   expect(topmost, `머리줄 자리에 보이는 것: ${topmost.tag} ${topmost.className}`).toMatchObject({ inHeader: true });
 });
+
+/** 지난날 선물 마디를 n개 넣어 무대가 옆으로 밀리는 긴 몸을 만든다. 1년 배달 날이 되도록 1년 전 오늘 기록도 하나 둔다 */
+const seedLongBody = (page: Page, n: number) =>
+  page.evaluate(async (count) => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction(["segments", "entries"], "readwrite");
+      for (let i = 0; i < count; i++) {
+        const date = `2026-10-${String(i + 1).padStart(2, "0")}`;
+        tx.objectStore("segments").put({ id: `93000000-0000-4000-8000-${String(i).padStart(12, "0")}`, createdAt: `${date}T12:00:00.000Z`, updatedAt: `${date}T12:00:00.000Z`, source: "gift", patternId: "stripe", rarity: "common", earnedLocalDate: date });
+      }
+      tx.objectStore("entries").put({ id: "93100000-0000-4000-8000-000000000001", createdAt: "2025-11-26T12:00:00.000Z", updatedAt: "2025-11-26T12:00:00.000Z", localDate: "2025-11-26", mood: 4, note: "붕어빵" });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  }, n);
+
+test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 배달 봉투가 머리와 같은 거리만큼 움직인다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await seedLongBody(page, 20);
+  await page.reload();
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  const head = stage.locator('[data-mark="head"]').first();
+  const bubble = stage.getByText(messages.ko.today.bubble.before);
+  const letter = stage.locator("svg[data-year-letter]");
+  await expect(bubble).toBeVisible();
+  await expect(letter).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  // 처음에는 무대가 머리 쪽 끝을 보여 준다
+  await expect
+    .poll(() =>
+      head.evaluate((el) => {
+        let s = el.parentElement;
+        while (s && getComputedStyle(s).overflowX !== "auto") s = s.parentElement;
+        return s ? s.scrollWidth - s.clientWidth - s.scrollLeft : NaN;
+      }),
+    )
+    .toBeLessThanOrEqual(1);
+  // 봉투는 제 크기(32×24)로 앞발 앞에 놓인다
+  expect((await letter.boundingBox())?.width).toBeCloseTo(32, 0);
+  // 말풍선과 봉투는 오른쪽 끝으로 자리를 잡으므로 오른쪽 끝을 잰다
+  const right = async (l: typeof head) => {
+    const b = await l.boundingBox();
+    return b ? b.x + b.width : NaN;
+  };
+  const x = async () => ({ head: await right(head), bubble: await right(bubble), letter: await right(letter) });
+  const before = await x();
+  // 옆으로 밀리는 무대(스크롤되는 요소)를 꼬리 쪽으로 200 민다
+  const moved = await head.evaluate((el) => {
+    let s: Element | null = el;
+    while (s && !(s instanceof HTMLElement && s.scrollWidth > s.clientWidth && getComputedStyle(s).overflowX === "auto")) s = s.parentElement;
+    if (!(s instanceof HTMLElement)) return 0;
+    const from = s.scrollLeft;
+    s.scrollLeft = from - 200;
+    return from - s.scrollLeft;
+  });
+  expect(moved).toBe(200);
+  // 앵커에 붙은 것은 브라우저가 다음 그리기에서 스크롤만큼 옮긴다
+  await page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+  const after = await x();
+  expect(after.head - before.head).toBeCloseTo(200, 0);
+  expect(after.bubble - before.bubble).toBeCloseTo(after.head - before.head, 0);
+  expect(after.letter - before.letter).toBeCloseTo(after.head - before.head, 0);
+});
+
+test("말풍선 AC-3 1년 배달 봉투가 미끄러져 오는 동안에도 무대의 가로 스크롤 길이가 늘지 않는다", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await seedLongBody(page, 20);
+  await page.reload();
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  const letter = stage.locator("svg[data-year-letter]");
+  await expect(letter).toBeAttached();
+  // 옆으로 스크롤되는 무대(후미 머리의 조상 가운데 가로 overflow가 auto인 것)와 페이지의 가로 스크롤 길이
+  const scrollWidth = () =>
+    stage
+      .locator('[data-mark="head"]')
+      .first()
+      .evaluate((el) => {
+        let s = el.parentElement;
+        while (s && getComputedStyle(s).overflowX !== "auto") s = s.parentElement;
+        return { stage: s?.scrollWidth ?? NaN, page: document.documentElement.scrollWidth - document.documentElement.clientWidth };
+      });
+  // 미끄러짐을 출발 자리(왼쪽 화면 밖)에 멈춰 재고, 끝까지 보낸 뒤 다시 잰다. 끝까지 채워 두는 애니메이션이라 끝난 뒤에도 잡힌다
+  const pausedAtStart = await letter.evaluate((el) => {
+    const slides = el.getAnimations();
+    for (const a of slides) {
+      a.pause();
+      a.currentTime = 0;
+    }
+    return slides.length;
+  });
+  expect(pausedAtStart).toBeGreaterThan(0);
+  const sliding = await scrollWidth();
+  expect(Number.isFinite(sliding.stage)).toBe(true);
+  expect(sliding.page).toBeLessThanOrEqual(0);
+  await letter.evaluate((el) => el.getAnimations().forEach((a) => a.finish()));
+  expect(sliding).toEqual(await scrollWidth());
+});
+
+for (const lang of ["ko", "en", "ja"] as const) {
+  test(`말풍선 AC-2 320 폭에서 처음 열면 말풍선 전체가 화면 안에 있다(${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 800 });
+    await page.goto(`/${lang}/app`);
+    await ready(page);
+    const firstLine = messages[lang].today.bubble.welcome.split("\n")[0]!;
+    const bubble = page.getByRole("region", { name: messages[lang].today.stage }).locator("p", { hasText: firstLine });
+    await expect(bubble).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    const box = await bubble.boundingBox();
+    if (!box) throw new Error("말풍선이 화면에 없다");
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(320);
+    // 위로도 잘리지 않는다: 말풍선 윗선 바로 안쪽에 보이는 것이 말풍선이다
+    const topVisible = await bubble.evaluate((el, y) => {
+      const r = el.getBoundingClientRect();
+      return el.contains(document.elementFromPoint(r.left + r.width / 2, y));
+    }, box.y + 4);
+    expect(topVisible).toBe(true);
+  });
+}
