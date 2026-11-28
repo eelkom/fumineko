@@ -53,7 +53,12 @@
     "burst": "+{length}",
     "coach": "오늘 기분에 맞는 색을 하나 골라 보세요",
     "promptGroup": "한 줄 질문",
-    "morePrompts": "다른 질문 보기"
+    "morePrompts": "다른 질문 보기",
+    "bubble": {
+      "welcome": "어서 와.\n마디 두 개는 선물이야.",
+      "before": "천천히 해. 여기 있을게.",
+      "after": "봉투 잘 받았어."
+    }
   },
   "mood": {
     "1": "힘들어",

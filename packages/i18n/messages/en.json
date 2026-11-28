@@ -53,7 +53,12 @@
     "burst": "+{length}",
     "coach": "Pick the color that matches today's mood",
     "promptGroup": "Line prompts",
-    "morePrompts": "Show other prompts"
+    "morePrompts": "Show other prompts",
+    "bubble": {
+      "welcome": "Welcome.\nThese two segments are a gift.",
+      "before": "Take your time. I'm right here.",
+      "after": "Got your envelope."
+    }
   },
   "mood": {
     "1": "Rough",
