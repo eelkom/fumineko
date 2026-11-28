@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import { createPostHogSink } from "./posthogSink";
 
 const settle = () => new Promise((resolve) => setTimeout(resolve, 0));
-const opened = { name: "app_first_opened", props: {} } as const;
+const opened = { name: "login_completed", props: {} } as const;
 const HOST = "https://us.i.posthog.com";
 
 describe("PostHog로 보내는 곳", () => {
@@ -33,7 +33,7 @@ describe("PostHog로 보내는 곳", () => {
   it("보내다 하나가 실패해도 알리고 나머지는 보낸다", async () => {
     const onError = vi.fn();
     const capture = vi.fn((name: string) => {
-      if (name === "app_first_opened") throw new Error("bad");
+      if (name === "login_completed") throw new Error("bad");
     });
     const sink = createPostHogSink({ key: "phc_test", host: HOST, load: async () => ({ capture }), onError });
     sink(opened);
@@ -41,6 +41,6 @@ describe("PostHog로 보내는 곳", () => {
     await settle();
     sink({ name: "milestone_reached", props: { milestone: "pencil" } });
     expect(onError).toHaveBeenCalledOnce();
-    expect(capture.mock.calls.map(([name]) => name)).toEqual(["app_first_opened", "milestone_reached", "milestone_reached"]);
+    expect(capture.mock.calls.map(([name]) => name)).toEqual(["login_completed", "milestone_reached", "milestone_reached"]);
   });
 });

@@ -28,7 +28,7 @@ describe("분석 입구", () => {
   it("키가 없으면 SDK를 불러오지 않고 아무 데도 보내지 않는다", async () => {
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
     const { track, load } = setup({ posthogKey: undefined });
-    track("app_first_opened", {});
+    track("login_completed", {});
     await settle();
     expect(load).not.toHaveBeenCalled();
     expect(debug).not.toHaveBeenCalled();
@@ -37,28 +37,28 @@ describe("분석 입구", () => {
   it("개발 서버에서는 키가 있어도 PostHog로 보내지 않고 콘솔에만 남긴다", () => {
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
     const { track, load } = setup({ isDev: true });
-    track("app_first_opened", {});
+    track("login_completed", {});
     expect(load).not.toHaveBeenCalled();
-    expect(debug).toHaveBeenCalledWith("[analytics]", "app_first_opened", {});
+    expect(debug).toHaveBeenCalledWith("[analytics]", "login_completed", {});
   });
 
   it("서버에서 그릴 때는 키가 있어도 보내지 않는다", async () => {
     const { track, load } = setup({ isBrowser: () => false });
-    track("app_first_opened", {});
+    track("login_completed", {});
     await settle();
     expect(load).not.toHaveBeenCalled();
   });
 
   it("track한 이벤트가 이름과 속성 그대로 PostHog로 간다. SDK는 처음 한 번만 불러온다", async () => {
     const { track, load, posthog } = setup();
-    track("app_first_opened", {});
+    track("login_completed", {});
     track("entry_created", { recorded_days: 2, streak: 2, has_note: true });
     await settle();
     track("milestone_reached", { milestone: "pencil" });
     expect(load).toHaveBeenCalledOnce();
     expect(load).toHaveBeenCalledWith("phc_test", "https://us.i.posthog.com");
     expect(posthog.capture.mock.calls).toEqual([
-      ["app_first_opened", {}],
+      ["login_completed", {}],
       ["entry_created", { recorded_days: 2, streak: 2, has_note: true }],
       ["milestone_reached", { milestone: "pencil" }],
     ]);
@@ -66,7 +66,7 @@ describe("분석 입구", () => {
 
   it("주소를 주면 그곳으로 보낸다", async () => {
     const { track, load } = setup({ posthogHost: "https://eu.i.posthog.com" });
-    track("app_first_opened", {});
+    track("login_completed", {});
     await settle();
     expect(load).toHaveBeenCalledWith("phc_test", "https://eu.i.posthog.com");
   });
@@ -74,7 +74,7 @@ describe("분석 입구", () => {
   it("AC-3 한 줄 기록이나 이름을 끼운 이벤트는 PostHog로 가지 않는다", async () => {
     const { track, load, posthog } = setup();
     track("entry_created", { recorded_days: 1, streak: 1, has_note: true, note: "오늘 너무 힘들었다" } as never);
-    track("app_first_opened", { name: "후미" } as never);
+    track("login_completed", { name: "후미" } as never);
     await settle();
     expect(load).not.toHaveBeenCalled();
     expect(posthog.capture).not.toHaveBeenCalled();
@@ -83,7 +83,7 @@ describe("분석 입구", () => {
   it("AC-3 GPC 신호가 있으면 SDK를 불러오지 않는다", async () => {
     Object.defineProperty(navigator, "globalPrivacyControl", { value: true, configurable: true });
     const { track, load } = setup();
-    track("app_first_opened", {});
+    track("login_completed", {});
     await settle();
     expect(load).not.toHaveBeenCalled();
   });
