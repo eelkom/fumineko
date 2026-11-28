@@ -136,7 +136,7 @@ describe("후미가 사는 골목과 말풍선", () => {
     renderToday(repo, new Date(2026, 10, 28, 9));
     expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText("천천히 해. 여기 있을게.")).toBeTruthy();
     await userEvent.click(screen.getByRole("radio", { name: "좋아" }));
-    await userEvent.click(screen.getByRole("button", { name: "남기기" }));
+    await userEvent.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     expect(await within(stage()).findByText("봉투 잘 받았어.")).toBeTruthy();
   });
 

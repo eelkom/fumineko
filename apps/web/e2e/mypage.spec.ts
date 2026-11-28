@@ -6,8 +6,8 @@ const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면"
 const record = async (page: Page, mood: string, note?: string) => {
   await page.getByRole("radio", { name: mood }).check();
   if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
-  await page.getByRole("button", { name: "남기기" }).click();
-  await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
 };
 
 test("AC-1 두 화면 아래에 내비가 있고, 키보드로 옮기며 누르는 곳은 44px 이상이다", async ({ page }) => {
@@ -59,7 +59,7 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
 
   for (let i = 0; i < 2; i++) {
     await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-    await expect(page.getByRole("region", { name: "기록" }).getByText("새 산책 코스")).toBeVisible();
+    await expect(page.getByRole("region", { name: "보낸 봉투" }).getByText("새 산책 코스")).toBeVisible();
     await nav(page).getByRole("link", { name: "오늘" }).click();
     await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
   }
@@ -86,7 +86,7 @@ test("AC-5 기록 목록을 누르면 오늘 화면에서 그날 마디가 골�
   await ready(page);
   await record(page, "최고야", "첫 기록");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  const entry = page.getByRole("region", { name: "기록" }).getByRole("link", { name: /최고야.*첫 기록/ });
+  const entry = page.getByRole("region", { name: "보낸 봉투" }).getByRole("link", { name: /최고야.*첫 기록/ });
   await entry.click();
   await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByText("첫 기록", { exact: true }).first()).toBeVisible();

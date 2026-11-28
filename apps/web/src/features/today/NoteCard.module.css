@@ -83,6 +83,12 @@
   overflow-wrap: anywhere;
 }
 
+/* 답장 첫 문장: 봉투 겉에 답하는 한 줄. 쪽지 글 위에 따로 한 줄로 선다 */
+.lead {
+  display: block;
+  margin-bottom: 0.25em;
+}
+
 .text:focus {
   outline: none;
 }

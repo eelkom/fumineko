@@ -64,6 +64,33 @@ describe("문구", () => {
     expect(Object.keys(messages[locale].prompts)).toEqual(Object.keys(messages.ko.prompts));
   });
 
+  // 사용자는 후미에게 봉투를 보낸다. 편지와 답장은 후미가 쓰는 것에만 쓴다
+  const ENTRY_KEYS = ["coach", "notePlaceholder", "noteOptional", "noteLabel", "leave", "doneTitle", "noNote", "editTitle", "save"] as const;
+  const LETTER_WORDS: Record<(typeof LOCALES)[number], RegExp> = { ko: /편지|답장/, en: /letter|reply/i, ja: /手紙|返事/ };
+
+  it.each(LOCALES)("AC-5 %s 오늘 기록 칸은 사용자에게 편지를 쓰라고 하지 않는다", (locale) => {
+    for (const key of ENTRY_KEYS) expect(messages[locale].today[key], key).not.toMatch(LETTER_WORDS[locale]);
+  });
+
+  it("AC-1 AC-4 봉투 문구가 언어마다 정한 표기다", () => {
+    const pick = (locale: (typeof LOCALES)[number]) => {
+      const { coach, notePlaceholder, noteOptional, leave, noNote, editTitle } = messages[locale].today;
+      return { coach, notePlaceholder, noteOptional, leave, noNote, editTitle, entries: messages[locale].me.entries };
+    };
+    expect(pick("ko")).toEqual({
+      coach: "오늘 기분에 맞는 우표를 하나 붙여 보세요",
+      notePlaceholder: "봉투에 한 줄 적어도 돼요",
+      noteOptional: "우표만 붙여도 닿아요",
+      leave: "{name}에게 보내기",
+      noNote: "우표만 붙여 보냈어요",
+      editTitle: "오늘 봉투 고치기",
+      entries: "보낸 봉투",
+    });
+    expect(messages.ko.today.doneTitle).toBe("오늘 보낸 봉투 <aside>{mood}</aside>");
+    expect(messages.ja.today.leave).toBe("{name, select, other {ポストに入れる}}");
+    expect(messages.en.today.leave).toBe("Send to {name}");
+  });
+
   it("오류 화면 묶음이 각 언어의 error 문구와 같다(pnpm gen을 돌렸는지)", () => {
     expect(ERROR_MESSAGES).toEqual(Object.fromEntries(LOCALES.map((locale) => [locale, messages[locale].error])));
   });

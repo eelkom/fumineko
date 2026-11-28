@@ -30,7 +30,7 @@ async function recordAndOpen(note?: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: "좋아" }));
   if (note) await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), note);
-  await user.click(screen.getByRole("button", { name: "남기기" }));
+  await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
   await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
   return user;
 }

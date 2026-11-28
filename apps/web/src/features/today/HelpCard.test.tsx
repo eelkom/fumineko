@@ -20,7 +20,7 @@ async function record(mood: string, note?: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
   if (note) await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), note);
-  await user.click(screen.getByRole("button", { name: "남기기" }));
+  await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
   return user;
 }
 const seeded = (days: { daysAgo: number; mood: Mood }[]) => {

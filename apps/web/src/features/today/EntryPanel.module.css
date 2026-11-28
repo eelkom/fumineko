@@ -187,7 +187,7 @@
   font-size: var(--font-size-body);
   font-weight: 700;
 }
-/* 오늘의 기록 한 줄: 작은 기분 네모, 한 줄, 밑줄 글자 단추 */
+/* 오늘 보낸 봉투 한 줄: 작은 기분 네모, 한 줄, 밑줄 글자 단추 */
 .doneRow {
   display: flex;
   align-items: center;

@@ -2,10 +2,9 @@
 
 import { MOODS, NOTE_MAX, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { useId, useLayoutEffect, useRef } from "react";
+import { useId, useRef, useState } from "react";
 import { MoodTile } from "./MoodTile";
 import { NotePrompts } from "./NotePrompts";
-import { applyPrompt, usePromptIds } from "./prompts";
 import styles from "./EntryPanel.module.css";
 
 interface EntryFieldsProps {
@@ -18,35 +17,21 @@ interface EntryFieldsProps {
   onNote: (note: string) => void;
 }
 
-/** 새 기록과 고치기가 함께 쓰는 입력: 기분 다섯 칸, 그리고 기분을 고른 뒤에만 보이는 질문과 한 줄 */
+/** 새 봉투와 고치기가 함께 쓰는 입력: 기분 우표 다섯 칸, 그리고 우표를 고른 뒤에만 보이는 질문과 한 줄 */
 export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
   const t = useTranslations();
-  const promptIds = usePromptIds();
   const noteId = useId();
   const coachId = useId();
   const hintId = useId();
   const noteInput = useRef<HTMLInputElement>(null);
   const showCoach = coach && mood === null;
+  // 질문은 입력칸에 글을 넣지 않고 안내 문구만 바꾼다. 질문 글이 한 줄로 저장되지 않는다.
+  // 기분이나 질문 목록이 바뀌면 보이지 않게 된 질문이 안내에 남지 않도록 처음 안내로 돌린다
+  const [prompt, setPrompt] = useState<string | null>(null);
 
-  // 질문을 붙인 값이 화면에 반영된 직후, 사용자가 치기 전에 커서를 끝으로 옮긴다
-  const caretAt = useRef<number | null>(null);
-  useLayoutEffect(() => {
-    if (caretAt.current === null) return;
-    noteInput.current?.setSelectionRange(caretAt.current, caretAt.current);
-    caretAt.current = null;
-  });
-
-  function startWith(prompt: string) {
-    const next = applyPrompt(note, prompt, NOTE_MAX, promptIds.map((id) => t(`prompts.${id}`)));
-    const input = noteInput.current;
-    input?.focus();
-    if (next === note) {
-      // 값이 같으면 다시 그리지 않으니 바로 옮긴다. 표시를 남기면 나중 렌더에서 커서가 튄다
-      input?.setSelectionRange(next.length, next.length);
-      return;
-    }
-    caretAt.current = next.length;
-    onNote(next);
+  function choosePrompt(picked: string) {
+    setPrompt(picked);
+    noteInput.current?.focus();
   }
 
   return (
@@ -72,7 +57,10 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
         )}
         {MOODS.map((m) => (
           <label key={m} className={styles.mood}>
-            <input type="radio" name="mood" value={m} checked={mood === m} onChange={() => onMood(m)} />
+            <input type="radio" name="mood" value={m} checked={mood === m} onChange={() => {
+                setPrompt(null);
+                onMood(m);
+              }} />
             <MoodTile mood={m} />
             {t(`mood.${m}`)}
           </label>
@@ -80,7 +68,7 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
       </fieldset>
       {mood !== null && (
         <>
-          <NotePrompts mood={mood} onPick={startWith} />
+          <NotePrompts mood={mood} onPick={choosePrompt} onShuffle={() => setPrompt(null)} />
           <div className={styles.noteWrap}>
             <label htmlFor={noteId} className={styles.srOnly}>
               {t("today.noteLabel")}
@@ -91,7 +79,7 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
               className={styles.note}
               value={note}
               maxLength={NOTE_MAX}
-              placeholder={t("today.notePlaceholder")}
+              placeholder={prompt === null ? t("today.notePlaceholder") : t("today.promptPlaceholder", { prompt })}
               autoComplete="off"
               aria-describedby={hintId}
               onChange={(e) => onNote(e.target.value)}

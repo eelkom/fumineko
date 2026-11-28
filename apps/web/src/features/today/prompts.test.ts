@@ -1,6 +1,6 @@
 import { messages } from "@fumineko/i18n";
 import { describe, expect, it } from "vitest";
-import { applyPrompt, LOW_MOOD_PROMPTS, otherPrompts, pickPrompts, type PromptId } from "./prompts";
+import { LOW_MOOD_PROMPTS, otherPrompts, pickPrompts, type PromptId } from "./prompts";
 
 const PROMPT_IDS = Object.keys(messages.ko.prompts) as PromptId[];
 
@@ -27,23 +27,5 @@ describe("한 줄 질문", () => {
   it("남은 질문이 모자라면 전체에서 다시 고른다", () => {
     const shown = PROMPT_IDS.slice(0, 7);
     expect(pickPrompts(PROMPT_IDS, Math.random, 3, shown)).toHaveLength(3);
-  });
-
-  it("질문으로 한 줄을 시작하고, 같은 질문을 두 번 눌러도 한 번만 붙고, 80자를 넘지 않는다", () => {
-    expect(applyPrompt("", "오늘 본 하늘", 80)).toBe("오늘 본 하늘: ");
-    expect(applyPrompt("구름이 많았다", "오늘 본 하늘", 80)).toBe("오늘 본 하늘: 구름이 많았다");
-    expect(applyPrompt("오늘 본 하늘: 맑음", "오늘 본 하늘", 80)).toBe("오늘 본 하늘: 맑음");
-    expect(applyPrompt("가".repeat(80), "오늘 본 하늘", 80)).toHaveLength(80);
-  });
-
-  it("다른 질문을 누르면 질문 머리를 바꿔 질문이 쌓이지 않는다", () => {
-    const known = ["오늘 본 하늘", "내일의 나에게"];
-    expect(applyPrompt("오늘 본 하늘: 맑음", "내일의 나에게", 80, known)).toBe("내일의 나에게: 맑음");
-  });
-
-  it("AC-2 예전 구분자로 저장된 한 줄도 질문을 바꾸고 새 구분자로 붙인다", () => {
-    const known = ["오늘 본 하늘", "내일의 나에게"];
-    expect(applyPrompt("오늘 본 하늘 \u00b7 맑음", "내일의 나에게", 80, known)).toBe("내일의 나에게: 맑음");
-    expect(applyPrompt("오늘 본 하늘 \u00b7 맑음", "오늘 본 하늘", 80, known)).toBe("오늘 본 하늘: 맑음");
   });
 });

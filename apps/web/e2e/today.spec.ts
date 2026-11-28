@@ -8,11 +8,11 @@ const settle = (page: Page) =>
 const record = async (page: Page, mood: string, note?: string) => {
   await page.getByRole("radio", { name: mood }).check();
   if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
-  await page.getByRole("button", { name: "남기기" }).click();
-  await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
 };
 
-test("AC-3 기분을 고르고 남기기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
+test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await expect(page.getByText("허리 10cm")).toBeVisible();
@@ -22,7 +22,7 @@ test("AC-3 기분을 고르고 남기기를 누르면 마디가 하나 늘고 �
   await page.reload();
   await ready(page);
   await expect(page.getByText("허리 15cm")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });
 
@@ -35,7 +35,7 @@ test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에�
   await ready(tabB);
 
   await record(tabA, "최고야");
-  await expect(tabB.getByRole("heading", { name: "오늘의 기록 최고야" })).toBeVisible();
+  await expect(tabB.getByRole("heading", { name: "오늘 보낸 봉투 최고야" })).toBeVisible();
   await expect(tabB.getByText("허리 15cm")).toBeVisible();
 
   // 같은 날 두 번째 마디는 어느 탭에서도 생기지 않는다
@@ -110,7 +110,7 @@ test.describe("아이폰 Safari에서", () => {
     await page.goto("/ko/app");
     await ready(page);
     await page.getByRole("radio", { name: "좋아" }).check();
-    await page.getByRole("button", { name: "남기기" }).click();
+    await page.getByRole("button", { name: "후미에게 보내기" }).click();
     await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
     await expect(page.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
     await expect(page.getByText("홈 화면에 두면 기록이 더 안전해요")).toBeVisible();
@@ -175,7 +175,7 @@ test("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지�
   });
   await page.reload();
   await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "남기기" }).click();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);

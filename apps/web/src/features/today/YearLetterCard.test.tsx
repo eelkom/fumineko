@@ -53,7 +53,7 @@ describe("1년 배달 날", () => {
     renderToday(repoWith(lastYear(new Date(2025, 10, 26, 21), 2)), today);
     const user = userEvent.setup();
     await user.click(within(await screen.findByRole("region", { name: "1년 전 편지" })).getByRole("button", { name: "열어 보기" }));
-    expect(within(letterRegion()!).getByText("한 줄 없이 기분만 남겼어요")).toBeTruthy();
+    expect(within(letterRegion()!).getByText("우표만 붙여 보냈어요")).toBeTruthy();
   });
 
   it("AC-2 힘들어 날 기록은 1년 뒤 받기를 켰을 때만 온다", async () => {
@@ -87,7 +87,7 @@ describe("1년 배달 날", () => {
     await user.click(await screen.findByRole("radio", { name: "힘들어" }));
     expect(screen.queryByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" })).toBeNull();
     await user.click(screen.getByRole("radio", { name: "좋아" }));
-    await user.click(screen.getByRole("button", { name: "남기기" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
     expect(screen.queryByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeNull();
   });

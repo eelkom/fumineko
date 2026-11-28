@@ -15,7 +15,7 @@ test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정�
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
   await page.goto("/ko/app");
   await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "남기기" }).click();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
   const note = page.getByRole("region", { name: "오늘의 쪽지" });
   const field = note.getByRole("textbox", { name: "새 이름" });
@@ -33,7 +33,7 @@ test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정�
 test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await page.getByRole("radio", { name: "별로야" }).check();
-  await page.getByRole("button", { name: "남기기" }).click();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
   await page.getByRole("button", { name: "건너뛰기" }).click();
   const note = page.getByRole("region", { name: "오늘의 쪽지" });
