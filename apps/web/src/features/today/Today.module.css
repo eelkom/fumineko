@@ -117,6 +117,8 @@
   margin-right: 68px;
   width: auto;
   height: calc(130px * var(--pet-scale));
+  /* 말풍선과 1년 배달 봉투가 이 그림에 붙는다. 무대를 옆으로 밀면 브라우저가 붙은 것을 함께 옮긴다 */
+  anchor-name: --fumi;
 }
 
 /* 마디를 고르기 전에는 높이 없이 비워 두고, 고르면 무대 바로 아래에 한 줄로 펼친다 */
@@ -210,7 +212,11 @@
    자리는 무대 높이(--stage-height), 캐릭터 1배, 우체통 옆에 붙은 머리에 맞춘 값이라 무대를 바꾸면 함께 본다 */
 .letter {
   position: absolute;
+  /* 후미 그림 오른쪽 끝(머리)에서 82 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리(150)에 둔다 */
   right: 150px;
+  right: calc(anchor(right, 68px) + 82px);
+  /* 기본 앵커여야 브라우저가 무대 스크롤만큼 함께 옮긴다 */
+  position-anchor: --fumi;
   top: calc(var(--stage-height) - 44px);
   z-index: 1;
   pointer-events: none;
@@ -268,11 +274,18 @@
 /* 후미의 말풍선: 머리 왼쪽 위 하늘에 한 줄. 아래 끝을 머리 높이에 맞춰 줄이 늘면 위로 자란다 */
 .bubble {
   position: absolute;
-  right: 112px;
+  /* 무대를 밀지 않았을 때 무대 오른쪽 끝에서 말풍선 오른쪽 끝까지(우체통 자리 68 + 머리에서 44) */
+  --bubble-rest-right: 112px;
+  /* 후미 그림 오른쪽 끝(머리)에서 44 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리에 둔다 */
+  right: var(--bubble-rest-right);
+  right: calc(anchor(right, 68px) + 44px);
+  /* 기본 앵커여야 브라우저가 무대 스크롤만큼 함께 옮긴다 */
+  position-anchor: --fumi;
   /* 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린다 */
   bottom: calc(22px + 108px * var(--pet-scale) - 8px);
   z-index: 1;
-  max-width: 230px;
+  /* 좁은 화면에서는 왼쪽 여백(--app-gutter)을 남기고 줄인다. 무대를 밀지 않았을 때의 자리 기준이다 */
+  max-width: min(230px, calc(100% - var(--bubble-rest-right) - var(--app-gutter)));
   margin: 0;
   padding: var(--space-2) 14px;
   border: 2px solid var(--color-brown);
@@ -285,7 +298,13 @@
   line-height: 1.4;
   white-space: pre-line;
   word-break: keep-all;
+  /* 끊을 곳이 없는 긴 낱말도 말풍선 밖으로 넘치지 않게 한다 */
+  overflow-wrap: anywhere;
   color: var(--color-ink);
+}
+/* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따른다 */
+.bubble:lang(ja) {
+  word-break: normal;
 }
 .bubbleTail {
   position: absolute;
