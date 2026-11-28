@@ -38,6 +38,8 @@ export const EVENTS = {
   login_started: { from: oneOf(["prompt", "me"]), in_app: bool },
   /** Google 로그인에서 돌아와 로그인을 마쳤다 */
   login_completed: {},
+  /** Google 로그인으로 보낸 뒤 로그인 없이 돌아왔다(막혔거나 그만뒀다). 앱 안 브라우저에서 시작했는지 */
+  login_failed: { in_app: bool },
   /** 기록을 계정에 올리는 데 동의했다 */
   sync_consented: {},
   /** 동기화하지 못했다. 오류 종류만 보낸다 */
