@@ -27,6 +27,7 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  requestAppNotice as withAppNotice,
   setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
@@ -78,6 +79,8 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
+  /** "앱 나오면 알려 주세요"를 신청한다. 저장한 뒤 처음 신청했을 때만 분석에 남긴다(의향을 잰다) */
+  requestAppNotice(): Promise<void>;
   /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
@@ -280,6 +283,15 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       noteHomeScreenHintShown() {
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
+      },
+
+      async requestAppNotice() {
+        let first = false;
+        await writeProfile((p) => {
+          first = p?.appNoticeOn === undefined;
+          return withAppNotice(p, get().today, deps);
+        });
+        if (first) analytics.track("app_notice_requested", {});
       },
 
       namePet(name) {

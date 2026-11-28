@@ -164,3 +164,22 @@ test("받은 답장 AC-1 AC-4 편지 시트에서 간직한 답장이 후미 탭
   await expect(replies).not.toContainText("붕어빵");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("함께한 날 AC-1 AC-3 AC-4 후미 탭 맨 위에 함께한 날이 있고, 잠긴 우표첩에서 앱 알림을 신청하면 새로 고쳐도 신청한 상태이며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
+  const head = page.getByRole("heading", { level: 1, name: "후미" }).locator("xpath=ancestor::header");
+  await expect(head).toContainText("함께한 날 1일");
+  await expect(page.locator("body")).not.toContainText("연속 기록");
+  const book = page.getByRole("region", { name: "후미 우표첩" });
+  await expect(book).toContainText("평생 ₩39,000");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await book.getByRole("button", { name: "앱 나오면 알려 주세요" }).click();
+  await expect(book.getByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeVisible();
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("region", { name: "후미 우표첩" }).getByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeVisible();
+});

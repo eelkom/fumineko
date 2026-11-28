@@ -167,11 +167,6 @@
   "me": {
     "title": "マイページ",
     "settings": "設定",
-    "streak": "連続記録",
-    "current": "いま",
-    "longest": "最長",
-    "days": "{days, plural, =0 {今日から再スタート} other {#日}}",
-    "streakEmpty": "まだ記録がありません。今日はじめて記録すると1日目から数えます。",
     "entries": "送った封筒",
     "entriesEmpty": "送った封筒がここに新しい順に並びます。",
     "play": "いっしょにあそぶ",
@@ -193,7 +188,28 @@
     "licenses": "オープンソースのお知らせ",
     "licensesFonts": "このサイトは下のフォントを SIL Open Font License 1.1 にしたがって配信しています。",
     "companionNone": "{name}だけ",
-    "companionReplies": "返事を{n}通くわえてきた"
+    "companionReplies": "返事を{n}通くわえてきた",
+    "together": "いっしょの日 <b>{n}日</b>",
+    "firstMet": "はじめて会った日 {date}",
+    "stampBook": "ふみの切手帳",
+    "stampSeason": "{season}の切手",
+    "stampMoodSet": "五つの気分セット",
+    "stampPastSeasons": "過ぎた季節の切手",
+    "stampPostmarks": "消印をえらぶ",
+    "stampSeasonOutfits": "季節の服",
+    "stampFree": "プレゼント",
+    "stampLocked": "ロック中",
+    "stampBookHint": "{season}の切手一枚はみんなへのプレゼントです。ほかはアプリが出たら切手帳で集められます。",
+    "stampBookPrice": "買い切り {lifetime}",
+    "stampBookPriceOther": "または年 {yearly}、月 {monthly}",
+    "appNotice": "アプリが出たら知らせて",
+    "appNoticeDone": "受け付けました。アプリが出たらお知らせします。",
+    "seasons": {
+      "spring": "春",
+      "summer": "夏",
+      "autumn": "秋",
+      "winter": "冬"
+    }
   },
   "character": {
     "fumi": "ふみ",

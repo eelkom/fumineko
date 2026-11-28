@@ -22,39 +22,6 @@
   font-size: var(--font-size-label);
 }
 
-.stats {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: var(--space-3);
-  margin: 0;
-}
-
-.stat {
-  padding: var(--space-3) 0;
-  border-top: var(--hairline-width) solid var(--color-line);
-}
-
-.stat dt {
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-2);
-}
-
-.stat dd {
-  margin: var(--space-1) 0 0;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-title);
-  font-weight: 600;
-}
-/* 끊겨 숫자 대신 문구가 올 때는 본문 크기로 한 칸 안에 두 줄 이내로 둔다 */
-.stat dd.restart {
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-body);
-  line-height: 1.4;
-}
-
 .entries {
   display: flex;
   flex-direction: column;
@@ -199,11 +166,81 @@
   accent-color: var(--color-ink);
 }
 
-/* 머리줄은 날짜만 보이고 화면 제목은 본문 맨 위 큰 제목이다(돌아보기와 같다) */
-.pageTitle {
+/* 후미 탭 머리: 후미 얼굴과 이름, 함께한 날, 처음 만난 날, 짝꿍 */
+.profile {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.profileName {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
+}
+.profileFacts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: var(--space-1) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+.profileFacts b {
+  color: var(--color-ink);
+}
+
+/* 후미 우표첩: 다섯 칸 진열. 이번 계절 칸만 열려 있고 나머지는 흐리게 잠겨 있다 */
+.shelf {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.shelfItem {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  text-align: center;
+  word-break: keep-all;
+}
+.shelfStamp {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: var(--space-1) dotted var(--color-bg);
+  outline: var(--hairline-width) solid var(--color-line);
+  color: var(--color-ink-2);
+}
+/* 열린 칸(이번 계절 우표)은 선물 우표 색, 잠긴 칸은 흐린 종이에 자물쇠 */
+.shelfItem:not([data-locked]) .shelfStamp {
+  background: var(--color-mood-4);
+}
+.shelfItem[data-locked] .shelfStamp {
+  opacity: 0.45;
+}
+.price {
+  margin: 0;
+  font-size: var(--font-size-body);
+}
+.price b {
+  font-weight: 700;
+}
+.noticeButton {
+  min-height: var(--size-button);
+  border: var(--hairline-width) solid var(--color-ink);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
 }
 
 /* 기록 지키기: 로그아웃과 계정 지우기를 나란히 */
