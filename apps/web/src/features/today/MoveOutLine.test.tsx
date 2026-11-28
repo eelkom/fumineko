@@ -1,10 +1,10 @@
-import { decodeHandoff } from "@fumineko/domain";
+import { createEntry, createSegment, decodeHandoff, markLoginPromptShown } from "@fumineko/domain";
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { fakeSync } from "@/test/fakeSync";
-import { renderToday } from "./testUtils";
+import { clockAt, renderToday } from "./testUtils";
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/platform/analytics", () => ({ analytics: { track } }));
@@ -38,27 +38,47 @@ const render = () => {
   const repo = createMemoryRepository();
   return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
 };
+/** iPhone 앱 안 브라우저는 첫날 로그인 권유가 오므로, 어제 처음 기록하고 권유를 본 저장소 */
+const promptedYesterday = () => {
+  const deps = clockAt(new Date(2026, 10, 23, 21));
+  const first = createEntry(deps, { mood: 4 });
+  const repo = createMemoryRepository({
+    entries: [first],
+    segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
+    profiles: [markLoginPromptShown(undefined, "2026-11-23", deps)],
+  });
+  return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+};
 const carried = (href: string) => decodeHandoff(href.slice(href.indexOf("#h=") + 3).split("#Intent")[0]!);
 
 describe("바깥 브라우저로 옮기기 안내", () => {
-  it("AC-2 AC-3 iPhone 앱 안 브라우저에서 처음 쪽지를 펴면 로그인 권유보다 먼저 옮기기 안내가 오고, Safari로 여는 링크가 오늘 봉투를 # 뒤에 담는다", async () => {
+  it("AC-4 iPhone 앱 안 브라우저는 첫 봉투 날 옮기기 안내 대신 로그인 권유가 온다", async () => {
     asBrowser(instaIphone);
-    const store = render();
+    render();
+    await recordAndOpen();
+    expect(await screen.findByText(loginLine)).toBeTruthy();
+    expect(screen.queryByText(moveLine)).toBeNull();
+  });
+
+  it("AC-4 iPhone 앱 안 브라우저는 다음 봉투 날 옮기기 안내가 오고, Safari로 여는 링크가 오늘 봉투를 # 뒤에 담는다", async () => {
+    asBrowser(instaIphone);
+    const store = promptedYesterday();
     await recordAndOpen("비밀 산책 코스");
     expect(await screen.findByText(moveLine)).toBeTruthy();
     expect(screen.queryByText(loginLine)).toBeNull();
     const open = screen.getByRole("link", { name: "Safari에서 열기" }).getAttribute("href")!;
     expect(open).toMatch(/^x-safari-https?:\/\/[^?#]+\/ko\/app#h=/);
-    expect(carried(open)?.entries).toEqual(store.getState().entries);
+    expect(carried(open)?.entries).toEqual(store.getState().entries.filter((e) => e.localDate === "2026-11-24"));
     expect(screen.getByRole("button", { name: "링크 복사" })).toBeTruthy();
     expect(track).toHaveBeenCalledWith("handoff_shown", {});
     expect(JSON.stringify(track.mock.calls)).not.toContain("비밀 산책 코스");
   });
 
-  it("AC-3 Android 앱 안 브라우저는 한 번 눌러 Chrome으로 여는 링크를 준다", async () => {
+  it("AC-4 Android 앱 안 브라우저는 첫 봉투 날 로그인 권유보다 먼저 옮기기 안내가 오고, 한 번 눌러 Chrome으로 여는 링크를 준다", async () => {
     asBrowser(instaAndroid);
     const store = render();
     const user = await recordAndOpen();
+    expect(screen.queryByText(loginLine)).toBeNull();
     const chrome = await screen.findByRole("link", { name: "Chrome에서 열기" });
     const href = chrome.getAttribute("href")!;
     expect(href).toMatch(/^intent:\/\/[^?#]+\/ko\/app#h=.+#Intent;scheme=https;package=com\.android\.chrome;end$/);
@@ -69,7 +89,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
   });
 
   it("AC-3 링크를 복사하면 복사했다고 알리고, 못 하면 길게 눌러 복사할 링크를 보인다", async () => {
-    asBrowser(instaIphone);
+    asBrowser(instaAndroid);
     render();
     const user = await recordAndOpen();
     // user-event가 setup에서 클립보드를 제 것으로 바꾸므로 그 뒤에 엿본다

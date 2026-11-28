@@ -1,7 +1,7 @@
 "use client";
 
 import { visitingFriend, hardMoodRunStart, keepSafeNotice, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
-import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
+import { currentKeepSafeWay, inAppLoginWorks } from "@/shared/keepSafe/keepSafe";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useCharacter } from "@/features/pet/useCharacter";
@@ -78,8 +78,13 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const [way] = useState(currentKeepSafeWay);
   const canHomeScreen = way !== null;
   const inApp = way === "inApp";
+  // iPhone 앱 안 브라우저는 그 창에서 로그인이 되어 첫날 로그인 권유가 옮기기 안내를 대신한다
+  const [inAppLogin] = useState(() => inApp && inAppLoginWorks(navigator.userAgent));
   const profiles = useAppStore((s) => s.profiles);
-  const notice = useMemo(() => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp }), [entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp]);
+  const notice = useMemo(
+    () => keepSafeNotice({ entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp, inAppLogin }),
+    [entries, profiles, today, canLogin, signedIn, canHomeScreen, inApp, inAppLogin],
+  );
   // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
   const character = useCharacter();
   const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);

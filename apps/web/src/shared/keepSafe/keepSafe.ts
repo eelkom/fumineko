@@ -24,6 +24,12 @@ export function keepSafeWay({ userAgent, standalone, touch }: Device): KeepSafeW
   return null;
 }
 
+/**
+ * 이 앱 안 브라우저에서 Google 로그인이 되는가. iPhone과 iPad 앱 안 브라우저는 된다(확인함).
+ * Android 웹뷰는 Google이 막을 수 있어 아직 거짓으로 본다. 앱 안 브라우저가 아니면 거짓이다.
+ */
+export const inAppLoginWorks = (userAgent: string): boolean => IN_APP.test(userAgent) && /iPhone|iPad|iPod/.test(userAgent);
+
 /** 지금 브라우저에서 본 방법. 오늘 화면은 저장소를 읽은 뒤 브라우저에서만 그려지므로 navigator를 바로 본다 */
 export function currentKeepSafeWay(): KeepSafeWay | null {
   if (typeof navigator === "undefined") return null;

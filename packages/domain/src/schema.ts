@@ -84,5 +84,7 @@ export const profileSchema = z.extend(recordMetaSchema, {
   loginPromptClosedOn: z.optional(localDateSchema),
   /** 홈 화면 안내가 보인 날. 한 번만 온다 */
   homeScreenHintOn: z.optional(localDateSchema),
+  /** 앱 안 브라우저에서 바깥 브라우저로 옮기기 안내가 보인 날. 한 번만 온다 */
+  moveOutHintOn: z.optional(localDateSchema),
 });
 export type Profile = z.infer<typeof profileSchema>;
