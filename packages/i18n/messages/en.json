@@ -298,6 +298,7 @@
   },
   "keepSafe": {
     "line": "Your records are safer on your home screen",
+    "lineSignedIn": "On your home screen, it opens right away",
     "how": "Show me how",
     "eyebrow": "HOME SCREEN",
     "title": "Put {name} on your home screen",
@@ -336,6 +337,7 @@
     "moveOut": {
       "line": "Letters left here stay only in this window",
       "where": "Take today's letter to Safari or Chrome",
+      "blocked": "Sign-in won't open here. Try it in Chrome?",
       "openChrome": "Open in Chrome",
       "openSafari": "Open in Safari",
       "openBrowser": "Open in browser",
@@ -371,10 +373,10 @@
   },
   "account": {
     "prompt": {
-      "line": "Sign in to keep your records safe",
-      "where": "Right now they live only in this browser. Signing in also saves them to your account.",
+      "line": "Sign in, and your letter will still reach you a year from now, even on a new phone.",
+      "lineAgain": "Sign in, and your letters so far will stay with you, even on a new phone.",
       "login": "Sign in with Google",
-      "close": "Close"
+      "close": "No thanks"
     },
     "me": {
       "heading": "Keep your records",

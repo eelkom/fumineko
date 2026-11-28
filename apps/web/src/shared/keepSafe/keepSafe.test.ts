@@ -35,6 +35,8 @@ describe("앱 안 브라우저에서 로그인이 되는가", () => {
     expect(inAppLoginWorks("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Mobile/15E148 Instagram 300.0.0.0")).toBe(true);
     expect(inAppLoginWorks("Mozilla/5.0 (Linux; Android 14; wv) Instagram 300")).toBe(false);
     expect(inAppLoginWorks("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Version/18.0 Mobile/15E148 Safari/604.1")).toBe(false);
+    expect(inAppLoginWorks("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Instagram 300.0", true)).toBe(true);
+    expect(inAppLoginWorks("Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Instagram 300.0", false)).toBe(false);
   });
 });
 

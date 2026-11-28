@@ -33,8 +33,15 @@ export default defineConfig({
   webServer: {
     command: `pnpm next build && pnpm next start -p ${PORT}`,
     url: `http://localhost:${PORT}/ko`,
-    // E2E 빌드는 프로덕션 빌드라, 키가 있으면 실제 분석과 오류 수집으로 보낸다. 비워서 막는다
-    env: { NEXT_PUBLIC_SITE_URL: SITE_URL, NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
+    // E2E 빌드는 프로덕션 빌드라, 키가 있으면 실제 분석과 오류 수집으로 보낸다. 비워서 막는다.
+    // 로그인 키도 비워 어느 폴더에서나 로그인 없는 화면(CI와 같다)을 시험한다
+    env: {
+      NEXT_PUBLIC_SITE_URL: SITE_URL,
+      NEXT_PUBLIC_POSTHOG_KEY: "",
+      NEXT_PUBLIC_SENTRY_DSN: "",
+      NEXT_PUBLIC_SUPABASE_URL: "",
+      NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "",
+    },
     // 포트에 이미 서버가 있으면 붙지 않고 실패한다. 다른 작업 폴더나 낡은 빌드의 서버를 시험하지 않게 하려는 것이다.
     // 직접 띄운 서버를 다시 쓰려면 `E2E_REUSE=1`을 준다(CI에서는 쓰지 않는다)
     reuseExistingServer: !process.env.CI && process.env.E2E_REUSE === "1",

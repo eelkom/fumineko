@@ -1,6 +1,6 @@
 "use client";
 
-import { currentProfile } from "@fumineko/domain";
+import { currentProfile, loginPromptAttempt } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
@@ -13,12 +13,14 @@ import { useAppStore } from "@/store/AppStoreProvider";
 const report = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));
 
 /**
- * 펼친 쪽지 아래에 오는 로그인 권유 한 줄. 기록이 지금 어디에 있는지 밝히고, Google 로그인과 닫기가 있다.
- * 처음 보인 날을 프로필에 남겨 정한 간격 안에는 다시 오지 않는다. 닫으면 그날은 다시 보이지 않는다.
+ * 펼친 쪽지 아래에 오는 로그인 권유 한 줄. 첫 권유는 1년 뒤 편지를, 두 번째부터는 지금까지의 편지를 말하고, Google 로그인과 괜찮아요가 있다.
+ * 처음 보인 날을 프로필에 남겨 정한 간격 안에는 다시 오지 않는다. 괜찮아요를 누르면 그날은 다시 보이지 않는다.
  */
 export function LoginPromptLine() {
   const t = useTranslations("account.prompt");
   const shownToday = useAppStore((s) => currentProfile(s.profiles)?.loginPromptOn === s.today);
+  // 첫 권유는 1년 뒤 편지를, 두 번째부터는 지금까지의 편지를 말한다
+  const isFirstAttempt = useAppStore((s) => loginPromptAttempt(currentProfile(s.profiles), s.today) === 1);
   const noteShown = useAppStore((s) => s.noteLoginPromptShown);
   const close = useAppStore((s) => s.closeLoginPrompt);
   const { start, inAppSheet, closeInAppSheet, continueHere } = useStartLogin("prompt");
@@ -29,21 +31,16 @@ export function LoginPromptLine() {
   }, [shownToday, noteShown]);
 
   return (
-    <div className={styles.line}>
-      <span className={styles.lineText}>
-        <span>{t("line")}</span>
-        <span className={styles.lineWhere}>{t("where")}</span>
-      </span>
-      <span className={styles.lineActions}>
+    <div className={styles.stack}>
+      <p className={styles.lineText}>{isFirstAttempt ? t("line") : t("lineAgain")}</p>
+      <div className={styles.stackActions}>
         <button type="button" className={styles.how} onClick={start}>
           {t("login")}
         </button>
-        <button type="button" className={styles.dismiss} aria-label={t("close")} onClick={() => close().catch(report)}>
-          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
+        <button type="button" className={styles.how} onClick={() => close().catch(report)}>
+          {t("close")}
         </button>
-      </span>
+      </div>
       {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} onClose={closeInAppSheet} onLoginHere={continueHere} />}
     </div>
   );

@@ -49,6 +49,13 @@ describe("동기화 시점", () => {
     expect(loadServices).not.toHaveBeenCalled();
   });
 
+  it("로그인한 흔적이 있으면 세션을 읽을 때까지 로그인 여부를 모르고, 흔적이 없으면 처음부터 손님으로 안다", async () => {
+    const hinted = setup();
+    expect(hinted.controller.getState().authKnown).toBe(false);
+    await vi.waitFor(() => expect(hinted.controller.getState().authKnown).toBe(true));
+    expect(setup({ hint: false }).controller.getState().authKnown).toBe(true);
+  });
+
   it("AC-3 로그인에서 돌아오면 세션을 읽고 바로 동기화한다", async () => {
     const { engine, controller } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));

@@ -300,12 +300,26 @@ describe("로그인 권유 표시", () => {
   it("AC-1 보인 날을 한 번만 세고, 닫으면 그날 닫은 것으로 남는다", async () => {
     // 쓸 때마다 시계가 흐른다(같은 시각이면 두 프로필의 동률을 직렬화로 가른다)
     let ms = 0;
-    const store = createAppStore(createMemoryRepository(), { now: () => new Date(2026, 10, 27, 21, 0, 0, ++ms), uuid: () => crypto.randomUUID() });
+    const events: { name: string; props: unknown }[] = [];
+    const tracker = { track: (name: string, props: unknown) => void events.push({ name, props }) } as never;
+    const store = createAppStore(createMemoryRepository(), { now: () => new Date(2026, 10, 27, 21, 0, 0, ++ms), uuid: () => crypto.randomUUID() }, tracker);
     await store.getState().init();
     await store.getState().noteLoginPromptShown();
     await store.getState().noteLoginPromptShown();
     await store.getState().closeLoginPrompt();
     expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-27", loginPromptCount: 1, loginPromptClosedOn: "2026-11-27" });
+    // AC-7 몇 번째 권유인지 한 번만 남긴다
+    expect(events.filter((e) => e.name.startsWith("login_prompt"))).toEqual([
+      { name: "login_prompt_shown", props: { attempt: 1 } },
+      { name: "login_prompt_dismissed", props: {} },
+    ]);
+  });
+
+  it("옮기기 안내가 보인 날을 한 번 남긴다", async () => {
+    const store = createAppStore(createMemoryRepository(), clock(new Date(2026, 10, 27, 21)).deps);
+    await store.getState().init();
+    await store.getState().noteMoveOutHintShown();
+    expect(store.getState().profiles[0]).toMatchObject({ moveOutHintOn: "2026-11-27" });
   });
 });
 

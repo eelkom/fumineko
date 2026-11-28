@@ -27,6 +27,8 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  markMoveOutHintShown as withMoveOutHintShown,
+  loginPromptAttempt,
   setYearLettersEnabled as withYearLetters,
   type Segment,
   type TimerSession,
@@ -78,6 +80,8 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
+  /** 오늘 바깥 브라우저로 옮기기 안내가 보였다. 다시 오지 않는다 */
+  noteMoveOutHintShown(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
@@ -265,12 +269,14 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
       },
 
       async noteLoginPromptShown() {
-        let firstToday = false;
+        // 회차는 쓰기 안에서 읽은 프로필로 정한다(다른 탭이 먼저 남겼으면 새 회차가 아니다)
+        let attempt = null as number | null;
         await writeProfile((p) => {
-          firstToday = p?.loginPromptOn !== get().today;
-          return withLoginPromptShown(p, get().today, deps);
+          const today = get().today;
+          if (p?.loginPromptOn !== today) attempt = loginPromptAttempt(p, today);
+          return withLoginPromptShown(p, today, deps);
         });
-        if (firstToday) analytics.track("login_prompt_shown", {});
+        if (attempt !== null) analytics.track("login_prompt_shown", { attempt });
       },
 
       async closeLoginPrompt() {
@@ -280,6 +286,10 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       noteHomeScreenHintShown() {
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
+      },
+
+      noteMoveOutHintShown() {
+        return writeProfile((p) => withMoveOutHintShown(p, get().today, deps));
       },
 
       namePet(name) {

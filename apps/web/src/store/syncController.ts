@@ -23,6 +23,8 @@ export interface SyncViewState {
   syncedAt?: string | undefined;
   /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
   loginFailed: boolean;
+  /** 로그인했는지 알았는가. 로그인한 흔적이 있으면 세션을 읽을 때까지 거짓이다(그동안 signedIn은 거짓이어도 손님이라는 뜻이 아니다) */
+  authKnown: boolean;
   /** 로그인을 시작한다. Google로 보내고 끝나면 returnTo로 돌아온다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다) */
   signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
@@ -129,6 +131,7 @@ export function createSyncController({
   // 로그인하러 보냈는데 ?code= 없이 다시 열렸으면 로그인하지 못하고 돌아온 것이다
   const attempt = config === null ? null : loginAttempt.take();
   const loginFailed = attempt !== null && !returningFromLogin;
+  const hinted = config !== null && hint();
   if (loginFailed) analytics.track("login_failed", { in_app: attempt.inApp });
   let services: Promise<SupabaseServices> | null = null;
   let user: AuthUser | null = null;
@@ -259,6 +262,7 @@ export function createSyncController({
     status: config ? "guest" : "unavailable",
     signedIn: false,
     loginFailed,
+    authKnown: !hinted,
     async signIn(returnTo, { screen, inApp }) {
       analytics.track("login_started", { from: screen, in_app: inApp });
       const s = await ensureServices();
@@ -345,13 +349,14 @@ export function createSyncController({
 
   // 로그인한 흔적이 있을 때만 SDK를 불러와 세션을 본다(Google에서 막 돌아온 경우 포함).
   // 구독이 먼저 같은 사람을 알렸으면 setUser가 두 번 돌리지 않는다
-  if (config && hint()) {
+  if (hinted) {
     void ensureServices()
       .then((s) => s.auth.current())
       .then((current) => {
         if (disposed) return;
         if (current && returningFromLogin) analytics.track("login_completed", {});
         setUser(current);
+        view.setState({ authKnown: true });
       })
       .catch(fail);
   }
