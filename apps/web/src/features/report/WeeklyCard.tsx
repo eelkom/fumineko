@@ -11,6 +11,7 @@ import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
+import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
 import { useSignLine } from "@/features/pet/useSignLine";
@@ -37,6 +38,8 @@ export function WeeklyCard() {
   const restedOn = useRestedOn();
   const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, offset), [entries, segments, timers, yearLetters, restedOn, today, offset]);
   const cm = useMemo(() => lengthCm(segments), [segments]);
+  // 칸 모양에만 일주일 예시를 겹친다. 기록 일수와 문구는 실기록(report.days)으로 정한다
+  const stampDays = useMemo(() => withSampleDays(report.days, entries), [report.days, entries]);
   const titleId = useId();
   const day = (d: string, withMonth: boolean) => format.dateTime(localDateToDate(d), withMonth ? { month: "long", day: "numeric" } : { day: "numeric" });
   const sameMonth = report.start.slice(0, 7) === report.end.slice(0, 7);
@@ -77,7 +80,7 @@ export function WeeklyCard() {
       </h2>
       {notesOn && <LatestNote note={report.latestNote} restedAll={restedAll} />}
       <WeekStage segmentIds={report.segmentIds} />
-      <Stamps days={report.days} today={today} />
+      <Stamps days={stampDays} today={today} />
       <dl className={styles.facts}>
         <div>
           {/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄. 이름은 화면 읽기에만 남긴다 */}
