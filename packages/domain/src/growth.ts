@@ -2,8 +2,8 @@ import { MILESTONES, SEGMENT_CM, type Milestone } from "./constants";
 import { isActive } from "./records";
 import type { Segment } from "./schema";
 
-/** 허리 길이는 저장하지 않고 남아 있는 마디 수에서 파생한다. */
-export const lengthCm = (segments: readonly Segment[]): number => segments.filter(isActive).length * SEGMENT_CM;
+/** 허리 길이는 저장하지 않고 남아 있는 마디 수에서 파생한다. 지운 마디와 예시 마디는 세지 않는다 */
+export const lengthCm = (segments: readonly Segment[]): number => segments.filter((s) => isActive(s) && !s.isSample).length * SEGMENT_CM;
 
 /**
  * 허리에 놓이는 순서(앞이 엉덩이 쪽, 뒤가 머리 쪽). 선물 마디는 처음 받은 마디라 늘 맨 앞이다.

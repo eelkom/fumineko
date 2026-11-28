@@ -14,6 +14,7 @@ export * from "./records";
 export * from "./report";
 export type * from "./repository";
 export * from "./reward";
+export * from "./sample";
 export * from "./schema";
 export * from "./share";
 export * from "./streak";
