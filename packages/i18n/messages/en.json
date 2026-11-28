@@ -56,7 +56,7 @@
     "morePrompts": "Show other prompts",
     "promptPlaceholder": "{prompt}…",
     "bubble": {
-      "welcome": "Welcome.\nThese two segments are a gift.",
+      "welcome": "So glad you're here. I'm Fumi.\nSend me a mood stamp, and I'll write you back.",
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
     },

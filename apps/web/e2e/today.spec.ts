@@ -256,7 +256,7 @@ test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 
   // 휴대폰 높이를 줄여 첫 방문 화면도 스크롤되게 한다. 무대가 위에 붙은 머리줄 밑으로 지나가는 조건이다
   await page.setViewportSize({ width: 375, height: 560 });
   await page.goto("/ko/app");
-  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(/어서 와\./);
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(/와 줘서 반가워/);
   await expect(bubble).toBeVisible();
   // 위에 붙은 머리줄(TopBar). main 안에 있어 banner 역할이 없으므로 태그로 찾는다
   const headerBox = await page.getByRole("main").locator("header").boundingBox();
