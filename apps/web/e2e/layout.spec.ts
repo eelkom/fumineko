@@ -14,8 +14,6 @@ const TOLERANCE = 1;
 const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
 const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
 
-const NAMES = { fumi: "후미", soba: "소바", pote: "포테", yuzu: "유즈" } as const;
-
 /** 마이페이지에서 캐릭터를 고르고, 다시 열어도 그대로인지(저장이 끝났는지) 확인한다 */
 async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
   await page.goto("/ko/app/me");
@@ -57,8 +55,9 @@ async function wallCenters(page: Page) {
   );
 }
 
-for (const character of CHARACTERS) {
-  test(`AC-1 ${character}: 월간 담장의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
+// 담장 위 얼굴은 짝꿍과 상관없이 늘 후미다. 짝꿍이 없을 때와 있을 때를 본다
+for (const character of ["fumi", "pote"] as const satisfies readonly (typeof CHARACTERS)[number][]) {
+  test(`AC-1 짝꿍 ${character}: 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
     // 캐릭터 저장 확인(최대 20초)과 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
     test.slow();
     await page.clock.setFixedTime(WEEK[0]!.at);
@@ -71,8 +70,8 @@ for (const character of CHARACTERS) {
         await page.clock.setFixedTime(day.at);
         await page.goto("/ko/app/report");
         await expect(page.locator(HEAD_BOX).first()).toBeVisible();
-        // 고른 캐릭터의 달력인지 확인한다
-        await expect(page.getByRole("article", { name: `11월의 ${NAMES[character]}` })).toBeVisible();
+        // 짝꿍을 골라도 후미의 달력이다
+        await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
         const c = await wallCenters(page);
         const where = `${character} ${width}px ${day.label}`;
         expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);

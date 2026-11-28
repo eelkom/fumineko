@@ -4,9 +4,11 @@ import { localDateToDate, shouldAskName, type LocalDate, type NoteId } from "@fu
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCompanion } from "@/features/pet/useCharacter";
+import { useCharacterName, useCompanionName } from "@/features/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
 import { linkColor } from "@/shared/colors";
+import { endsWithConsonant } from "@/shared/koParticle";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { PotePostmark } from "./FriendTrace";
 import type { LetterView } from "./NoteLetterSheet";
@@ -41,6 +43,8 @@ export function NoteCard(props: {
   const tChar = useTranslations("character");
   const format = useFormatter();
   const name = useCharacterName();
+  const companion = useCompanion();
+  const companionName = useCompanionName(companion);
   const askName = useAppStore((s) => shouldAskName(s.profiles));
   const box = useRef<HTMLDivElement>(null);
   const reopenRef = useRef<HTMLButtonElement>(null);
@@ -136,7 +140,12 @@ export function NoteCard(props: {
           </div>
         ) : (
           <button type="button" className={styles.folded} onClick={() => openSheet("letter")}>
-            <span className={styles.foldedText}>{t("folded", { name })}</span>
+            <span className={styles.foldedText}>
+              {/* 짝꿍이 있으면 짝꿍이 후미의 답장을 물어 온다. 한국어 조사는 짝꿍 이름 끝 받침으로 고른다 */}
+              {companionName
+                ? t("foldedCompanion", { companion: companionName, name, final: endsWithConsonant(companionName) ? "consonant" : "other" })
+                : t("folded", { name })}
+            </span>
             <span className={styles.hint}>{t("open")}</span>
           </button>
         )}

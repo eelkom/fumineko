@@ -3,7 +3,7 @@
 import type { Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { useFumiName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/features/pet/useCharacterName";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -18,7 +18,7 @@ import styles from "./EntryPanel.module.css";
  */
 export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boolean; onMood?: (mood: Mood) => void; focusMoods?: boolean }) {
   const t = useTranslations();
-  const fumi = useFumiName();
+  const fumi = useCharacterName();
   const addEntry = useAppStore((s) => s.addEntry);
   const restToday = useAppStore((s) => s.restToday);
   const [restFailed, setRestFailed] = useState(false);

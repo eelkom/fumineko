@@ -1,8 +1,9 @@
-import { createEntry, currentCharacter, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
+import { chooseCharacter, createEntry, currentCompanion, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
+import { clockAt } from "@/features/today/testUtils";
 import { renderMe } from "./testUtils";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
@@ -69,39 +70,46 @@ describe("AC-6 마이페이지 설정", () => {
   });
 });
 
-describe("함께 지낼 친구", () => {
-  it("AC-2 처음에는 후미가 골라져 있고, 포테를 고르면 놀기 무대가 바뀌어도 마디와 기록은 그대로다", async () => {
+describe("짝꿍", () => {
+  it("AC-4 처음에는 후미만이 골라져 있고, 포테를 짝꿍으로 고르면 놀기 무대는 후미 그대로이며 마디와 기록도 그대로다", async () => {
     const repo = createMemoryRepository({ entries: [on(2026, 11, 24)] });
     const store = renderMe(repo, TODAY);
-    const group = await screen.findByRole("group", { name: "함께 지낼 친구" });
+    const group = await screen.findByRole("group", { name: "짝꿍" });
     const radios = within(group).getAllByRole("radio");
-    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미", "소바", "포테", "유즈"]);
-    expect(within(group).getByRole("radio", { name: "후미" })).toHaveProperty("checked", true);
+    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미만", "소바", "포테", "유즈"]);
+    expect(within(group).getByRole("radio", { name: "후미만" })).toHaveProperty("checked", true);
     const before = { entries: store.getState().entries, segments: store.getState().segments };
 
     const stage = () => screen.getByRole("region", { name: "같이 놀기" }).querySelector("svg[data-character]");
     expect(stage()?.getAttribute("data-character")).toBe("fumi");
     await userEvent.setup().click(within(group).getByRole("radio", { name: "포테" }));
-    await waitFor(() => expect(currentCharacter(store.getState().profiles)).toBe("pote"));
-    expect(stage()?.getAttribute("data-character")).toBe("pote");
-    expect(within(group).getByRole("radio", { name: "포테" })).toHaveProperty("checked", true);
+    await waitFor(() => expect(currentCompanion(store.getState().profiles)).toBe("pote"));
+    expect(stage()?.getAttribute("data-character")).toBe("fumi");
+    expect(within(group).getByRole("radio", { name: /포테/ })).toHaveProperty("checked", true);
     expect({ entries: store.getState().entries, segments: store.getState().segments }).toEqual(before);
-    expect(screen.getByText("바꿔도 마디와 기록은 그대로예요.")).toBeTruthy();
+    expect(screen.getByText(/편지는 늘 후미가 써요/)).toBeTruthy();
   });
 
-  it("AC-3 고른 친구가 다시 열어도 골라져 있다", async () => {
+  it("AC-4 고른 짝꿍 칸에만 물어 온 답장 수가 보인다", async () => {
+    renderMe(createMemoryRepository({ entries: [on(2026, 11, 22), on(2026, 11, 24)], profiles: [chooseCharacter(undefined, "yuzu", clockAt(TODAY))] }), TODAY);
+    const group = await screen.findByRole("group", { name: "짝꿍" });
+    expect(within(group).getByRole("radio", { name: /유즈/ }).closest("label")?.textContent).toBe("유즈답장 2통 물어 옴");
+    expect(within(group).getByRole("radio", { name: "소바" }).closest("label")?.textContent).toBe("소바");
+  });
+
+  it("AC-4 고른 짝꿍이 다시 열어도 골라져 있다", async () => {
     const repo = createMemoryRepository();
     renderMe(repo, TODAY);
     await userEvent.setup().click(await screen.findByRole("radio", { name: "유즈" }));
     await waitFor(async () => expect((await repo.profiles.getAll())[0]?.character).toBe("yuzu"));
     cleanup();
     renderMe(repo, TODAY);
-    expect(await screen.findByRole("radio", { name: "유즈" })).toHaveProperty("checked", true);
+    expect(await screen.findByRole("radio", { name: /유즈/ })).toHaveProperty("checked", true);
   });
 
-  it("AC-4 마이페이지 글에 품종명이 없다", async () => {
+  it("마이페이지 글에 품종명이 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    await screen.findByRole("group", { name: "함께 지낼 친구" });
+    await screen.findByRole("group", { name: "짝꿍" });
     expect(document.body.textContent).not.toMatch(/닥스|코기|먼치킨|오리엔탈/);
   });
 });

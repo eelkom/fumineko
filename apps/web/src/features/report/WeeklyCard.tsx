@@ -6,7 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
@@ -111,7 +111,7 @@ function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; res
 function WeekStage({ segmentIds }: { segmentIds: readonly string[] }) {
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
-  const character = useCharacter();
+  const character = LEAD;
   const links = useMemo(() => {
     const inWeek = new Set(segmentIds);
     return petLinks(segments, entries).filter((l) => inWeek.has(l.id));

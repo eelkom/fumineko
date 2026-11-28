@@ -1,4 +1,4 @@
-import { createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -113,5 +113,11 @@ describe("쉬는 날이 없는 주와 위기 신호", () => {
     const crisis = { ...createEntry(deps(25), { mood: 1, note: "자해" }) };
     renderReport(createMemoryRepository({ entries: [on(22, 5), crisis], segments: [arrived()] }));
     expect(within(await card()).queryByText(/LATEST NOTE/)).toBeNull();
+  });
+
+  it("짝꿍 AC-1 짝꿍을 골라도 주간 작은 무대의 긴 몸은 후미다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(25, 4)], segments: [arrived()], profiles: [chooseCharacter(undefined, "soba", clockAt(TODAY))] }));
+    const svgs = [...(await card()).querySelectorAll("svg[data-character]")];
+    expect(svgs.map((svg) => svg.getAttribute("data-character"))).toEqual(["fumi"]);
   });
 });
