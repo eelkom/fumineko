@@ -270,7 +270,9 @@
   border: 2px solid var(--color-brown);
   border-radius: var(--radius-pill);
   background: var(--color-cream);
-  font-size: var(--font-size-body);
+  /* 후미의 말은 손글씨 */
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
   font-weight: 700;
   line-height: 1.4;
   white-space: pre-line;

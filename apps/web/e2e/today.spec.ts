@@ -96,6 +96,15 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래
   const stageBottom = (await page.getByRole("region", { name: "지금까지 자란 허리" }).boundingBox())!;
   await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(stageBottom.y + stageBottom.height));
   await expect(sheet.locator("p[tabindex]")).toBeFocused();
+  // 후미의 말(답장)은 손글씨, 버튼 같은 화면 글은 기존 글꼴이다
+  const fonts = await sheet.evaluate((el) => {
+    const root = getComputedStyle(document.documentElement);
+    const first = (list: string) => list.split(",")[0]!.trim().replace(/["']/g, "");
+    return { hand: first(root.getPropertyValue("--font-gaegu")), text: first(getComputedStyle(el.querySelector("p[tabindex]")!).fontFamily), button: first(getComputedStyle(el.querySelector("button")!).fontFamily) };
+  });
+  expect(fonts.hand).toContain("Gaegu");
+  expect(fonts.text).toBe(fonts.hand);
+  expect(fonts.button).not.toBe(fonts.hand);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await sheet.getByRole("button", { name: "친구에게 건네기" }).click();
   await expect(sheet.getByRole("heading", { name: "엽서로 보내기" })).toBeVisible();

@@ -51,6 +51,18 @@ export const FontFamilyLatin = [
   "system-ui",
   "sans-serif",
 ]; // 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다
+export const FontFamilyHand = [
+  "Gaegu",
+  "Noto Sans KR",
+  "system-ui",
+  "sans-serif",
+]; // 후미의 말(답장, 서명, 말풍선)에만 쓰는 손글씨. 한국어와 영어
+export const FontFamilyHandJa = [
+  "Klee One",
+  "Noto Sans JP",
+  "system-ui",
+  "sans-serif",
+]; // 일본어 손글씨. 일본어 화면에서는 hand 대신 이것을 쓴다
 export const FontSizeEyebrow = "11px"; // 가장 작은 글자. 이보다 작게 쓰지 않는다
 export const FontSizeCaption = "12px";
 export const FontSizeLabel = "13px";

@@ -102,7 +102,9 @@
 
 .text {
   margin: 0;
-  font-size: var(--font-size-title);
+  /* 후미의 말(답장, 첫 문장, 서명)은 손글씨다. 손글씨는 글자가 작아 보여 한 단계 키운다 */
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-stat);
   font-weight: 700;
   line-height: 1.5;
   word-break: keep-all;
@@ -113,7 +115,7 @@
 .lead {
   display: block;
   margin-bottom: var(--space-2);
-  font-size: var(--font-size-question);
+  font-size: var(--font-size-note);
   font-weight: 400;
   color: var(--color-ink-2);
 }
@@ -121,7 +123,8 @@
 .sign {
   margin: 0;
   align-self: flex-end;
-  font-size: var(--font-size-body);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-note);
   color: var(--color-ink-2);
 }
 /* 이름을 아직 짓지 않았으면 서명이 버튼이 되어 이름 칸을 연다 */
@@ -139,7 +142,8 @@
   cursor: pointer;
 }
 .signName {
-  font-size: var(--font-size-body);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-note);
 }
 .signButton small {
   font-size: var(--font-size-caption);

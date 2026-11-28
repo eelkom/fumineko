@@ -188,7 +188,9 @@
     "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free.",
     "replies": "Kept replies",
     "repliesCount": "{n} kept",
-    "repliesEmpty": "Keep a reply you like from {name} and it will gather here."
+    "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
+    "licenses": "Open source notices",
+    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1."
   },
   "character": {
     "fumi": "Fumi",

@@ -255,3 +255,23 @@
   word-break: keep-all;
   overflow-wrap: anywhere;
 }
+
+/* 맨 아래 오픈소스 고지: 접힌 한 줄, 펴면 글꼴과 저작권 표기 */
+.licenses {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+.licenses summary {
+  min-height: var(--size-tap);
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+}
+.licenses ul {
+  margin: var(--space-2) 0;
+  padding-left: var(--space-4);
+  overflow-wrap: anywhere;
+}
+.licenses a {
+  color: var(--color-ink);
+}

@@ -7,6 +7,7 @@ import { AccountSection } from "./AccountSection";
 import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
 import { HelpSection } from "./HelpSection";
+import { LicensesSection } from "./LicensesSection";
 import { PlaySection } from "./PlaySection";
 import { ReceivedRepliesSection } from "./ReceivedRepliesSection";
 import { SettingsSection } from "./SettingsSection";
@@ -29,6 +30,7 @@ export function MyPage() {
       <HelpSection />
       <AccountSection />
       <SettingsSection />
+      <LicensesSection />
     </div>
   );
 }
