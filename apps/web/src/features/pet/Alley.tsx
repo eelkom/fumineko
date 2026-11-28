@@ -7,6 +7,8 @@ import { skyAt, type Sky } from "./sky";
 const W = 420;
 const H = 172;
 const GROUND = 142;
+/** 골목 땅이 그림 아래에서 시작하는 높이. 다른 무대가 제 땅을 골목 땅에 맞출 때 쓴다 */
+export const ALLEY_GROUND_INSET = H - GROUND;
 
 interface Palette {
   skyTop: string;
@@ -235,4 +237,10 @@ const subscribeSky = (onChange: () => void) => {
 /** 지금 하늘. 서버 렌더와 첫 그림은 낮이고, 브라우저에서 기기 시각으로 맞춘 뒤 5분마다와 탭이 다시 보일 때 다시 본다 */
 export function useSky(): Sky {
   return useSyncExternalStore(subscribeSky, () => skyAt(new Date()), () => "day");
+}
+
+/** 지금 시각의 하늘로 그린 골목. 오늘 화면 말고는 우체통 없이 쓴다(돌아보기 월간과 주간, 후미 탭 놀기 무대) */
+export function SkyAlley({ height = H, postbox = false }: { height?: number; postbox?: boolean }) {
+  const sky = useSky();
+  return <Alley sky={sky} height={height} postbox={postbox} />;
 }

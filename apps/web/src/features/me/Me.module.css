@@ -282,3 +282,8 @@
   color: var(--color-ink-2);
   text-align: center;
 }
+
+/* 놀기 무대는 오늘 무대처럼 화면 폭 끝까지 골목을 깐다 */
+.play {
+  margin-inline: calc(var(--app-gutter) * -1);
+}
