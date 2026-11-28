@@ -124,9 +124,9 @@ describe("후미가 사는 골목과 말풍선", () => {
     }
   });
 
-  it("AC-3 처음 온 날은 보낸 봉투가 없어 말풍선이 인사와 선물 마디를 말한다", async () => {
+  it("AC-3 처음 온 날은 보낸 봉투가 없어 말풍선이 후미를 소개하며 인사한다", async () => {
     renderToday(createMemoryRepository(), new Date(2026, 10, 28, 9));
-    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText(/어서 와\.\s*마디 두 개는 선물이야\./)).toBeTruthy();
+    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText(/와 줘서 반가워, 나는 후미야\.\s*기분 우표를 보내 주면, 꼭 답장할게\./)).toBeTruthy();
   });
 
   it("AC-4 봉투를 보내기 전과 뒤에 다른 한 줄을 한다", async () => {
@@ -146,7 +146,7 @@ describe("후미가 사는 골목과 말풍선", () => {
     renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 1 })] }), new Date(2026, 10, 28, 9));
     // 위기 날로 판정됐다는 전제(도움받을 곳 카드)를 먼저 확인한다
     expect(await screen.findByRole("region", { name: "힘들 때 연락할 곳" })).toBeTruthy();
-    for (const line of ["봉투 잘 받았어.", "천천히 해. 여기 있을게.", /어서 와/]) expect(within(stage()).queryByText(line)).toBeNull();
+    for (const line of ["봉투 잘 받았어.", "천천히 해. 여기 있을게.", /와 줘서 반가워/]) expect(within(stage()).queryByText(line)).toBeNull();
   });
 
   it("AC-5 오늘 마디를 골라도 무대 아래에 같은 기록을 한 번 더 보이지 않고, 지난 마디는 보인다", async () => {

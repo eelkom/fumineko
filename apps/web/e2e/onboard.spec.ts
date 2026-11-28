@@ -4,7 +4,7 @@ import { expect, test } from "@playwright/test";
 test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍선으로 인사하며 선물 마디 두 개가 있다", async ({ page }) => {
   await page.goto("/ko/app");
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
-  const bubble = stage.getByText(/어서 와\.\s*마디 두 개는 선물이야\./);
+  const bubble = stage.getByText(/와 줘서 반가워, 나는 후미야\.\s*기분 우표를 보내 주면, 꼭 답장할게\./);
   await expect(bubble).toBeVisible();
   // 말풍선은 무대 하늘 안, 후미 머리 높이에 뜬다. 위치 계산이 깨지면 무대 아래 글 위로 떨어진다
   // 머리는 무대 아래 끝에서 100px쯤 위라, 아래 끝과 60px 넘게 떨어져 있으면 땅이나 무대 밖이 아니다
@@ -49,3 +49,25 @@ test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
   await expect(note.getByRole("textbox")).toHaveCount(0);
   await expect(note.getByText("후미", { exact: true })).toBeVisible();
 });
+
+for (const [lang, greeting] of [
+  ["ko", /와 줘서 반가워, 나는 후미야\.\s*기분 우표를 보내 주면, 꼭 답장할게\./],
+  ["en", /So glad you're here\. I'm Fumi\.\s*Send me a mood stamp, and I'll write you back\./],
+  ["ja", /来てくれてうれしいな、ふみだよ。\s*気分の切手を送ってくれたら、きっとお返事書くね。/],
+] as const) {
+  test(`AC-2 ${lang} 375px에서 첫 인사 말풍선이 무대 밖으로 넘치지 않는다`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await page.goto(`/${lang}/app`);
+    const bubble = page.locator("section").first().getByText(greeting);
+    await expect(bubble).toBeVisible();
+    // 말풍선을 품은 무대 그림 상자(.print)와 비교한다
+    const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+    const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
+    if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
+    expect(b.x).toBeGreaterThanOrEqual(s.x);
+    expect(b.y).toBeGreaterThanOrEqual(s.y);
+    expect(b.x + b.width).toBeLessThanOrEqual(s.x + s.width);
+    expect(b.y + b.height).toBeLessThanOrEqual(s.y + s.height);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
+  });
+}
