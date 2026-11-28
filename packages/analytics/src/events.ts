@@ -42,8 +42,11 @@ export const EVENTS = {
   sync_consented: {},
   /** 동기화하지 못했다. 오류 종류만 보낸다 */
   sync_failed: { reason: oneOf(["offline", "server", "other"]) },
-  /** 후미 탭 잠긴 우표첩에서 "앱 나오면 알려 주세요"를 처음 신청했다(웹은 결제를 받지 않고 의향만 잰다) */
-  app_notice_requested: {},
+  /**
+   * 후미 탭 잠긴 우표첩에서 "앱 나오면 알려 주세요"를 처음 신청했다(웹은 결제도 가격도 없이 의향만 잰다).
+   * wish는 신청할 때 고른 가장 기대하는 우표첩 칸이고, 고르지 않았으면 none이다. 값은 우표첩 잠긴 칸과 하나씩 맞는다
+   */
+  app_notice_requested: { wish: oneOf(["mood_set", "past_seasons", "postmarks", "season_outfits", "none"]) },
   /** 계정을 지웠다 */
   account_deleted: { kept_local: bool },
   /** 웹 앱 화면의 체감 성능. 웹 앱 화면에서 시작한 탐색만 센다 */

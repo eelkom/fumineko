@@ -200,8 +200,9 @@
     "stampFree": "Gift",
     "stampLocked": "Locked",
     "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
-    "stampBookPrice": "Lifetime {lifetime}",
-    "stampBookPriceOther": "or {yearly} a year, {monthly} a month",
+    "stampBookFree": "Writing and replies stay free. Decorating and looking back open up in the app.",
+    "appNoticePromise": "Sign up and we'll tell you once on the day the app comes out, give you a founding stamp, and share the price with you first.",
+    "appNoticeWish": "The one you look forward to most (you can skip this)",
     "appNotice": "Tell me when the app is out",
     "appNoticeDone": "Done. We will let you know when the app is out.",
     "seasons": {
