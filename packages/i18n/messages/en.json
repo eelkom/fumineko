@@ -193,6 +193,8 @@
     "label": "Today's note",
     "folded": "A note from {name} is here",
     "open": "Tap to unfold",
+    "leadStamp": "Even just a stamp makes me happy.",
+    "leadLine": "What a plump envelope. I'll fold it away carefully.",
     "sign": "From {name}",
     "keep": "Keep",
     "kept": "Kept",

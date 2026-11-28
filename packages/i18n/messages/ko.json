@@ -193,6 +193,8 @@
     "label": "오늘의 쪽지",
     "folded": "{name}의 쪽지가 왔어요",
     "open": "눌러서 펴 보기",
+    "leadStamp": "우표만 와도 반가워.",
+    "leadLine": "봉투가 도톰하네. 잘 접어 둘게.",
     "sign": "{name}",
     "keep": "간직하기",
     "kept": "간직했어요",

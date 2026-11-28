@@ -108,6 +108,28 @@ describe("오늘의 쪽지", () => {
     expect(noteRegion()).toBeNull();
   });
 
+  it("AC-3 한 줄을 적어 보낸 날 펼친 답장은 봉투 겉에만 답하는 첫 문장으로 시작하고 한 줄을 옮기지 않는다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "새 산책 코스");
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    const region = noteRegion()!;
+    const text = region.querySelector("p")!;
+    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 접어 둘게.");
+    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 접어 둘게\. 첫 편지 잘 받았어/);
+    expect(region.textContent).not.toContain("새 산책 코스");
+  });
+
+  it("AC-3 우표만 보낸 날 펼친 답장은 우표만 와도 반갑다는 첫 문장으로 시작한다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const user = await record("별로야");
+    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    const text = noteRegion()!.querySelector("p")!;
+    expect(text.firstElementChild?.textContent).toBe("우표만 와도 반가워.");
+  });
+
   it("AC-7 쪽지 문구는 고른 캐릭터 이름을 쓴다", async () => {
     renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, "soba", clockAt(evening))] }), evening);
     await record("좋아");
@@ -211,6 +233,12 @@ describe("쪽지 문구", () => {
       for (const name of names) expect(text).not.toContain(name);
     }
     for (const key of ["folded", "sign"] as const) expect(messages[locale].note[key]).toContain("{name}");
+  });
+
+  it.each(LOCALES)("AC-3 %s 답장 첫 문장은 둘이고 한 줄을 넣는 자리가 없다", (locale) => {
+    const { leadLine, leadStamp } = messages[locale].note;
+    for (const lead of [leadLine, leadStamp]) expect(lead).not.toMatch(/[{}]/);
+    expect(leadLine).not.toBe(leadStamp);
   });
 
   it("AC-2 위로 쪽지에는 질문과 할 일을 주는 말이 없다", () => {
