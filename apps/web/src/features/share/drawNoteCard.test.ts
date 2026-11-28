@@ -1,86 +1,163 @@
-import { ALL_NOTE_IDS, fitNoteText, NOTE_MAX, SHARE_SIZES, wrapText } from "@fumineko/domain";
+import { ALL_NOTE_IDS, NOTE_MAX, SHARE_SIZES } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
+import { ColorCream, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
-import { cardSize, drawNoteCard, LINE_TEXT, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
+import { paperRecolor } from "./cardCanvas";
+import { cardSize, drawNoteCard, pictureRect, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 
-describe("AC-3 글꼴 목록에서 언어 글꼴만 꺼낸다", () => {
+describe("글꼴 목록에서 언어 글꼴만 꺼낸다", () => {
   it.each([
     ["'Noto Sans KR', 'Noto Sans KR Fallback'", "'Noto Sans KR'"],
     ['"Noto Sans JP", "Noto Sans JP Fallback"', '"Noto Sans JP"'],
     ["Inter Tight, Inter Tight Fallback", "Inter Tight"],
     ["  'Noto Sans KR'  ", "'Noto Sans KR'"],
     ["'Weird, Name', sans-serif", "'Weird, Name'"],
-  ])("AC-3 %s에서 %s를 꺼낸다", (families, primary) => {
+  ])("%s에서 %s를 꺼낸다", (families, primary) => {
     expect(primaryFontFamily(families)).toBe(primary);
   });
 
-  it("AC-3 값이 비면 sans-serif", () => {
+  it("값이 비면 sans-serif", () => {
     expect(primaryFontFamily("")).toBe("sans-serif");
     expect(primaryFontFamily("   ")).toBe("sans-serif");
   });
 });
 
-/** 그린 글만 기록하는 가짜 캔버스. 글자 폭은 넉넉하게(한글과 가나, 한자는 글자 크기만큼, 라틴 문자는 0.62배) 잰다 */
+interface Call {
+  text: string;
+  font: string;
+}
+/** 그린 글, 채운 사각형과 그 색, 그린 그림을 기록하는 가짜 캔버스. 글자 폭은 넉넉하게(한글과 가나, 한자는 글자 크기만큼, 라틴 문자는 0.62배) 잰다 */
 function fakeContext() {
-  const texts: string[] = [];
-  const fills: number[][] = [];
-  let size = 10;
+  const texts: Call[] = [];
+  const fills: { rect: number[]; color: string }[] = [];
+  const images: number[][] = [];
+  let font = "10px x";
+  const size = () => Number(font.match(/(\d+(?:\.\d+)?)px/)?.[1] ?? 10);
+  const noop = () => {};
   const ctx = {
-    canvas: { width: 0, height: 0 },
     fillStyle: "",
+    strokeStyle: "",
+    lineWidth: 1,
+    globalAlpha: 1,
     textAlign: "",
     textBaseline: "",
     set font(value: string) {
-      size = Number(value.match(/(\d+)px/)?.[1] ?? 10);
+      font = value;
     },
     get font() {
-      return `${size}px`;
+      return font;
     },
-    fillRect: (...r: number[]) => fills.push(r),
-    drawImage: () => {},
-    fillText: (text: string) => texts.push(text),
-    measureText: (text: string) => ({ width: wide(text, size) }),
+    fillRect(...rect: number[]) {
+      fills.push({ rect, color: String(this.fillStyle) });
+    },
+    drawImage: (_: unknown, ...r: number[]) => images.push(r),
+    fillText: (text: string) => texts.push({ text, font }),
+    measureText: (text: string) => ({ width: wide(text, size()) }),
+    save: noop,
+    restore: noop,
+    beginPath: noop,
+    rect: noop,
+    clip: noop,
+    arc: noop,
+    fill: noop,
+    stroke: noop,
+    strokeRect: noop,
+    lineTo: noop,
   };
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, fills };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, fills, images };
 }
 const wide = (text: string, size: number) => Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0);
 
-const base: NoteCardContent = { ratio: "story", date: "11월 26일", note: "오늘도 수고했어.", from: "후미의 쪽지", appName: "후미냥이", fontFamily: "sans-serif" };
+const base: NoteCardContent = {
+  ratio: "story",
+  note: "오늘도 수고했어.",
+  from: "후미의 쪽지",
+  appName: "후미냥이",
+  postmark: { office: "후미 우체국", date: "2026.11.28" },
+  fontFamily: "UiFont",
+  handFamily: "HandFont",
+};
+const fakeImage = {} as CanvasImageSource;
 
-describe("AC-1 쪽지 카드", () => {
-  it.each(["story", "feed"] as const)("AC-1 %s 비율 크기로 그린다", (ratio) => {
+describe("받은 답장 엽서", () => {
+  it.each(["story", "feed"] as const)("AC-4 %s 비율 크기로, 바깥 액자 없이 엽서 종이가 카드 전체다", (ratio) => {
     const { ctx, fills } = fakeContext();
     drawNoteCard(ctx, { ...base, ratio });
     expect(cardSize(ratio)).toEqual(SHARE_SIZES[ratio]);
-    expect(fills[0]).toEqual([0, 0, SHARE_SIZES[ratio].width, SHARE_SIZES[ratio].height]);
+    expect(fills[0]).toEqual({ rect: [0, 0, SHARE_SIZES[ratio].width, SHARE_SIZES[ratio].height], color: ColorCream });
   });
 
-  it("AC-1 날짜, 쪽지, 캐릭터와 앱 이름 줄을 그리고, 한 줄과 기분은 켤 때만 넣는다", () => {
+  it("AC-3 AC-2 소인에 후미 우체국과 날짜가 있고, 길이 숫자는 없다", () => {
+    const { ctx, texts } = fakeContext();
+    drawNoteCard(ctx, base);
+    expect(texts.map((t) => t.text)).toEqual(["후미냥이", "후미 우체국", "2026.11.28", "오늘도 수고했어.", "후미의 쪽지", "후미냥이"]);
+    expect(texts.some((t) => /\d+\s*(cm|m)\b/.test(t.text))).toBe(false);
+  });
+
+  it("AC-6 후미의 말(답장, 서명)만 손글씨이고 소인, 앱 이름, 한 줄은 화면 글꼴이다", () => {
+    const { ctx, texts } = fakeContext();
+    drawNoteCard(ctx, { ...base, line: "산책했다" });
+    const fontOf = (text: string) => texts.find((t) => t.text === text)!.font;
+    expect(fontOf("오늘도 수고했어.")).toContain("HandFont");
+    expect(fontOf("후미의 쪽지")).toContain("HandFont");
+    for (const ui of ["후미 우체국", "2026.11.28", "후미냥이", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
+  });
+
+  it("AC-2 기분을 끄면 우표 바탕이 종이색, 켜면 기분 색이다", () => {
     const off = fakeContext();
     drawNoteCard(off.ctx, base);
-    expect(off.texts).toEqual(["11월 26일", "오늘도 수고했어.", "후미의 쪽지", "후미냥이"]);
+    expect(off.fills.map((f) => f.color)).toContain(ColorRest);
     const on = fakeContext();
-    drawNoteCard(on.ctx, { ...base, line: "산책했다", mood: { label: "좋아", color: "#f3cd6a" } });
-    expect(on.texts).toContain("산책했다");
-    expect(on.texts).toContain("좋아");
+    drawNoteCard(on.ctx, { ...base, moodColor: "#f3cd6a" });
+    expect(on.fills.map((f) => f.color)).toContain("#f3cd6a");
+    expect(on.fills.map((f) => f.color)).not.toContain(ColorRest);
   });
-});
 
-describe("AC-1 켠 한 줄은 잘리지 않는다", () => {
-  it("AC-1 가장 긴 한 줄(80자)도 카드에 다 들어간다", () => {
+  it("AC-2 기분을 끄면 마디와 봉인의 기분 색(기분 다섯과 집중)을 종이색으로 바꾸고, 켜면 그대로 둔다", () => {
+    const off = paperRecolor(false, "#paper");
+    for (const name of ["--color-mood-1", "--color-mood-5", "--color-focus"]) expect(off(name)).toBe("#paper");
+    for (const name of ["--color-collar", "--color-rest", "--color-brown"]) expect(off(name)).toBeUndefined();
+    expect(paperRecolor(true, "#paper")("--color-mood-4")).toBeUndefined();
+  });
+
+  it("AC-3 소인 날짜는 언어와 상관없이 YYYY.MM.DD다", () => {
+    expect(postmarkDate("2026-11-28")).toBe("2026.11.28");
+    expect(postmarkDate("2027-01-05")).toBe("2027.01.05");
+  });
+
+  // 오늘 무대(그림 폭 420)에서 캐릭터는 1배이고 머리는 오른쪽 끝에서 68 안쪽 우체통 옆이다(Today.module.css .stage, 확정 시안 1~3)
+  it("AC-1 허리가 그림 면보다 길어도 줄이지 않고, 머리를 오른쪽에 둔 채 꼬리 쪽이 그림 면 왼쪽 밖으로 나간다", () => {
+    const { ctx, images } = fakeContext();
+    const pic = pictureRect("story");
+    const k = pic.width / 420;
+    drawNoteCard(ctx, { ...base, alley: fakeImage, pet: { image: fakeImage, width: 1400, height: 130 } });
+    const [x, , w, h] = images[1]!;
+    expect(images[0]).toEqual([pic.x, pic.y, pic.width, pic.height]);
+    expect(w).toBeCloseTo(1400 * k);
+    expect(h).toBeCloseTo(130 * k);
+    expect(x).toBeLessThan(pic.x);
+    expect(x! + w!).toBeCloseTo(pic.x + pic.width - 68 * k);
+  });
+
+  it("한 줄은 켤 때만 들어가고, 가장 긴 한 줄(80자)도 잘리지 않는다", () => {
+    const off = fakeContext();
+    drawNoteCard(off.ctx, base);
+    expect(off.texts.map((t) => t.text)).not.toContain("산책했다");
     const line = "가".repeat(NOTE_MAX);
-    expect(wrapText(line, LINE_TEXT.fontSize, SHARE_SIZES.feed.width * LINE_TEXT.widthRatio, wide).length).toBeLessThanOrEqual(LINE_TEXT.maxLines);
-    const { ctx, texts } = fakeContext();
-    drawNoteCard(ctx, { ...base, line });
-    expect(texts.join("")).toContain(line);
+    const on = fakeContext();
+    drawNoteCard(on.ctx, { ...base, line });
+    expect(on.texts.map((t) => t.text).join("")).toContain(line);
   });
-});
 
-describe("AC-3 가장 긴 쪽지도 카드 안에 든다", () => {
-  it.each(LOCALES)("AC-3 %s의 모든 쪽지가 두 비율 모두 줄 수 상한 안에 든다", (locale) => {
+  it.each(LOCALES)("AC-5 %s의 가장 긴 답장도 두 비율 모두 엽서 안에 든다(한 줄을 켜도)", (locale) => {
     for (const id of ALL_NOTE_IDS) {
-      const text = messages[locale].note.items[id];
-      for (const ratio of ["story", "feed"] as const) expect(fitNoteText(text, SHARE_SIZES[ratio].width, wide).fits, `${locale} ${id}`).toBe(true);
+      const note = messages[locale].note.items[id];
+      for (const ratio of ["story", "feed"] as const) {
+        for (const line of [undefined, "가".repeat(NOTE_MAX)]) {
+          const { ctx } = fakeContext();
+          expect(drawNoteCard(ctx, { ...base, ratio, note, line }).fits, `${locale} ${id} ${ratio} ${line ? "한 줄" : ""}`).toBe(true);
+        }
+      }
     }
   });
 });
