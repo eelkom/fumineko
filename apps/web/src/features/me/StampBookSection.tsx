@@ -1,6 +1,7 @@
 "use client";
 
-import { isFreeStampItem, priceCurrencyFor, STAMP_BOOK_PRICES, STAMP_BOOK_SHELF, type StampBookItem } from "@fumineko/contracts";
+// 동기화 스키마(zod)까지 싣지 않도록 우표첩 상품표만 가져온다
+import { isFreeStampItem, priceCurrencyFor, STAMP_BOOK_PRICES, STAMP_BOOK_SHELF, type StampBookItem } from "@fumineko/contracts/stampBook";
 import { appNoticeRequested, seasonOf } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
