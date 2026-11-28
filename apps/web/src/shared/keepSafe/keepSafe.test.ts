@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { keepSafeWay, outsideBrowserUrl } from "./keepSafe";
+import { clearHandoffHash, handoffLink, keepSafeWay, outsideBrowserUrl, readHandoffText, safariUrl } from "./keepSafe";
 
 const browser = (userAgent: string) => ({ userAgent, standalone: false, touch: false });
 
@@ -44,5 +44,38 @@ describe("바깥 브라우저로 여는 주소", () => {
   it("AC-2 iPhone의 다른 앱 안 브라우저와 보통 브라우저는 길이 없다", () => {
     expect(outsideBrowserUrl("Mozilla/5.0 (iPhone) Instagram 300", href)).toBeNull();
     expect(outsideBrowserUrl("Mozilla/5.0 (Linux; Android 14) Chrome/130", href)).toBeNull();
+  });
+});
+
+describe("이어받기 링크", () => {
+  const href = "https://example.com/ko/app?date=2026-11-01#top";
+  it("AC-4 기록은 주소의 # 뒤에만 담고 경로와 쿼리에는 없다", () => {
+    const link = new URL(handoffLink(href, "ko", "%7B%22v%22%3A1%7D"));
+    expect(link.origin + link.pathname + link.search).toBe("https://example.com/ko/app");
+    expect(link.hash).toBe("#h=%7B%22v%22%3A1%7D");
+  });
+
+  it("AC-3 Android 앱 안 브라우저의 Chrome 주소와 LINE 주소는 # 뒤를 그대로 들고 간다", () => {
+    const link = "https://example.com/ko/app#h=abc";
+    expect(outsideBrowserUrl("Mozilla/5.0 (Linux; Android 14; wv) Instagram 300", link)?.url).toBe(
+      "intent://example.com/ko/app#h=abc#Intent;scheme=https;package=com.android.chrome;end",
+    );
+    expect(outsideBrowserUrl("Mozilla/5.0 (iPhone) Line/14.0.0", link)?.url).toBe("https://example.com/ko/app?openExternalBrowser=1#h=abc");
+  });
+
+  it("AC-3 iPhone은 Safari로 여는 주소를 준다", () => {
+    expect(safariUrl("https://example.com/ko/app#h=abc")).toBe("x-safari-https://example.com/ko/app#h=abc");
+  });
+
+  it("AC-5 봉투를 읽어도 주소는 그대로이고, 저장한 뒤 지우면 새로 고치거나 공유해도 다시 담기지 않는다", () => {
+    history.replaceState(null, "", "/ko/app?x=1#h=abc");
+    expect(readHandoffText()).toBe("abc");
+    expect(location.hash).toBe("#h=abc");
+    clearHandoffHash();
+    expect(location.pathname + location.search + location.hash).toBe("/ko/app?x=1");
+    expect(readHandoffText()).toBeNull();
+    history.replaceState(null, "", "/ko/app#top");
+    clearHandoffHash();
+    expect(location.hash).toBe("#top");
   });
 });
