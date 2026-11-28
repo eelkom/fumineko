@@ -141,4 +141,10 @@ describe("힘들 때", () => {
     expect(within(help).getByRole("link", { name: "109에 전화하기" }).getAttribute("href")).toBe("tel:109");
     expect(within(help).getByRole("link", { name: "사이트 열기" }).getAttribute("href")).toBe("https://findahelpline.com");
   });
+
+  it("AC-3 힘들 때에 기기 안에서 살피고 밖으로 보내지 않는다는 한 줄이 있다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const help = await screen.findByRole("region", { name: "힘들 때" });
+    expect(within(help).getByText(/이 기기 안에서만 살펴요.*밖으로 보내지 않/)).toBeTruthy();
+  });
 });

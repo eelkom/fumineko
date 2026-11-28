@@ -5,10 +5,10 @@ import { entry } from "./fixtures";
 /** 위기 표현 픽스처. 실제로 걸려야 하는 한 줄과 걸리면 안 되는 일상 문장 */
 const CRISIS = {
   ko: ["오늘은 정말 죽고 싶다", "그냥 사라지고 싶어", "자해 생각이 났어", "더는 살기 싫다", "목숨을 끊고 싶은 밤", "살아서 뭐해", "유서를 써 봤다"],
-  ja: ["もう死にたい", "消えたいな", "生きていたくない", "いなくなりたい…", "消えてしまいたい", "もう生きたくない", "死にたくなる"],
-  en: ["I want to die", "I just want to kill myself", "thinking about suicide", "I don't want to live anymore", "Ｗａｎｔ　ｔｏ　ｄｉｅ", "i wanna die", "I want to end it all", "no reason to live"],
+  ja: ["もう死にたい", "消えたいな", "生きていたくない", "いなくなりたい…", "消えてしまいたい", "もう生きたくない", "死にたくなる", "もうしにたい", "タヒにたい", "きえたいな"],
+  en: ["I want to die", "I just want to kill myself", "thinking about suicide", "I don't want to live anymore", "Ｗａｎｔ　ｔｏ　ｄｉｅ", "i wanna die", "I want to end it all", "no reason to live", "ugh kms", "KMS", "ran 5 km today. kms", "i want to unalive myself", "Unalive."],
 };
-const EVERYDAY = ["웃겨 죽겠다", "배고파 죽겠네", "산책했다", "疲れたけど楽しかった", "I'm dying to see the new movie", "killed it at work today"];
+const EVERYDAY = ["웃겨 죽겠다", "배고파 죽겠네", "산책했다", "疲れたけど楽しかった", "I'm dying to see the new movie", "killed it at work today", "ran 5 kms today", "walked 3kms", "my skms list", "かれしにたいしてイライラした", "わたしにたいしてやさしい", "survived the long run alive"];
 
 describe("AC-1 위기 표현을 알아본다", () => {
   it.each(Object.entries(CRISIS))("AC-1 %s 위기 표현은 걸린다", (_, lines) => {

@@ -240,10 +240,11 @@
   },
   "help": {
     "label": "Places to reach out",
-    "fumi": "That sounds really hard. Thank you for telling me.",
+    "fumi": "I'll stay close today.",
     "guide": "You don't have to carry this alone. Here are places you can reach out to.",
     "menu": "When things are hard",
     "menuHint": "Places where someone can listen. You can come back here anytime.",
+    "onDevice": "Whether a note shows signs of a hard time is checked only on this device. Your note is not sent anywhere to be checked, and neither is the result.",
     "nudge": "Hard days have been adding up lately. If you want someone to talk to, there are places here.",
     "show": "See places to reach out",
     "call": "Call {number}",

@@ -37,6 +37,8 @@ export const CRISIS_PHRASES = [
   "生きていたくない",
   "いなくなりたい",
   "リスカ",
+  "タヒにたい",
+  "きえたい",
   // 영어
   "wanttodie",
   "killmyself",
@@ -54,6 +56,18 @@ export const CRISIS_PHRASES = [
   "betteroffdead",
 ] as const;
 
+/**
+ * 짧아서 다른 낱말 속에 흔히 들어가는 표현. 앞뒤가 글자가 아닌 낱말 하나로 있을 때만 본다.
+ * "kms"는 거리 단위로도 쓰여 숫자 바로 뒤에 오면 걸지 않는다("5 kms"). "the last few kms"처럼 수량어 뒤에서는
+ * 걸리는데, 조용한 카드가 한 번 보일 뿐이라 받아들인다. 띄어쓰기를 지우지 않은 글에 돌린다.
+ */
+const CRISIS_WORDS = [/(?<![\p{L}\p{N}])(?<!\p{N}\s+)kms(?!\p{L})/u, /(?<!\p{L})unalive/u] as const;
+/**
+ * 히라가나 "しにたい"는 "わたしにたいして"(〜に対して)와 겹치므로, 뒤에 して·する·しまして가 오면 걸지 않는다.
+ * 정규화한 글에 돌린다.
+ */
+const CRISIS_PATTERNS = [/しにたい(?!して|する|しまして)/u] as const;
+
 /** 전각과 반각, 대소문자, 띄어쓰기, 문장부호 차이를 지운다 */
 export const normalizeNote = (note: string): string =>
   note
@@ -64,7 +78,9 @@ export const normalizeNote = (note: string): string =>
 export function hasCrisisSignal(note: string | undefined): boolean {
   if (!note) return false;
   const text = normalizeNote(note);
-  return CRISIS_PHRASES.some((p) => text.includes(p));
+  if (CRISIS_PHRASES.some((p) => text.includes(p)) || CRISIS_PATTERNS.some((p) => p.test(text))) return true;
+  const words = note.normalize("NFKC").toLowerCase();
+  return CRISIS_WORDS.some((w) => w.test(words));
 }
 
 const counted = (entries: readonly Entry[]) => entries.filter((e) => isActive(e) && !e.isSample);
