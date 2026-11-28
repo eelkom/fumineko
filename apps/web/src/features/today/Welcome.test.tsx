@@ -29,7 +29,7 @@ function renderRoute(repo = createMemoryRepository(), deps: DomainDeps = clockAt
 async function recordAndOpen(mood = "좋아") {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
-  await user.click(screen.getByRole("button", { name: "남기기" }));
+  await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
   await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
   return user;
 }
@@ -64,7 +64,7 @@ describe("첫 쪽지 뒤 이름 정하기", () => {
     renderToday(welcomed(), evening);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
-    await user.click(screen.getByRole("button", { name: "남기기" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await screen.findByRole("button", { name: /쪽지가 왔어요/ });
     expect(screen.queryByRole("textbox", { name: "새 이름" })).toBeNull();
     await user.click(screen.getByRole("button", { name: /쪽지가 왔어요/ }));

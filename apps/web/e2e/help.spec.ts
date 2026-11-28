@@ -8,7 +8,7 @@ test("AC-1 375×812에서 위기 표현을 남기면 쪽지 대신 안내 카드
   await ready(page);
   await page.getByRole("radio", { name: "힘들어" }).check();
   await page.getByRole("textbox", { name: "한 줄 기록" }).fill("오늘은 정말 사라지고 싶다");
-  await page.getByRole("button", { name: "남기기" }).click();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
   const card = page.getByRole("region", { name: "힘들 때 연락할 곳" });
   await expect(card.getByText("많이 힘들구나. 말해 줘서 고마워.")).toBeInViewport();
   await expect(card.getByRole("link", { name: "109에 전화하기" })).toHaveAttribute("href", "tel:109");

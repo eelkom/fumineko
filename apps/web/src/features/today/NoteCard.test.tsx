@@ -13,7 +13,7 @@ const noteRegion = () => screen.queryByRole("region", { name: "오늘의 쪽지"
 async function record(mood: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
-  await user.click(screen.getByRole("button", { name: "남기기" }));
+  await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
   return user;
 }
 
@@ -70,7 +70,7 @@ describe("오늘의 쪽지", () => {
     const toggle = screen.getByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" });
     expect(toggle.getAttribute("aria-checked")).toBe("false");
     await user.click(toggle);
-    await user.click(screen.getByRole("button", { name: "남기기" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await screen.findByRole("button", { name: "고치기" });
     expect((await repo.entries.getAll())[0]).toMatchObject({ mood: 1, yearLetter: true });
   });

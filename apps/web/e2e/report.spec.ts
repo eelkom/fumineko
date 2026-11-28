@@ -8,8 +8,8 @@ const monthly = (page: Page) => page.getByRole("article", { name: /월의 후미
 
 async function recordToday(page: Page, mood: string) {
   await page.getByRole("radio", { name: mood }).check();
-  await page.getByRole("button", { name: "남기기" }).click();
-  await expect(page.getByRole("heading", { name: `오늘의 기록 ${mood}` })).toBeVisible();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
 }
 
 test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아보기로 오가도 저장소를 다시 열지 않는다", async ({ page }) => {
@@ -32,7 +32,7 @@ test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아�
     await expect(nav(page).getByRole("link", { name: "돌아보기" })).toHaveAttribute("aria-current", "page");
     await expect(monthly(page).getByRole("button", { name: /, 좋아$/ })).toBeVisible();
     await nav(page).getByRole("link", { name: "오늘" }).click();
-    await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
   }
   expect(await page.evaluate(() => (window as unknown as { __opens: number }).__opens)).toBe(1);
 });
