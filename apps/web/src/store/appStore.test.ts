@@ -376,3 +376,103 @@ describe("이어받기 링크로 연 바깥 브라우저", () => {
     expect(events).toEqual([{ name: "app_first_opened", props: { in_app: true, src: "direct" } }]);
   });
 });
+
+describe("일주일 예시", () => {
+  const today = new Date(2026, 10, 28, 9);
+  const open = async (repo: WebRepository, track = vi.fn()) => {
+    const store = createAppStore(repo, clock(today).deps, { track }, undefined, { sampleWeek: true });
+    await store.getState().init();
+    return store;
+  };
+  const sampleCount = (store: Awaited<ReturnType<typeof open>>) => ({
+    entries: store.getState().entries.filter((e) => e.isSample).length,
+    segments: store.getState().segments.filter((s) => s.isSample).length,
+  });
+
+  it("AC-1 AC-2 처음 열면 예시 일주일이 보이지만 저장소에는 선물 마디만 쓴다", async () => {
+    const repo = createMemoryRepository();
+    const store = await open(repo);
+    expect(store.getState().sample).toEqual({ mode: "first", on: "2026-11-28" });
+    expect(sampleCount(store)).toEqual({ entries: 6, segments: 6 });
+    expect(await repo.entries.getAll()).toEqual([]);
+    expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([...GIFT_SEGMENT_IDS]);
+  });
+
+  it("AC-2 다른 탭 때문에 다시 읽어도 예시는 남고 여전히 저장소에 없다", async () => {
+    const repo = createMemoryRepository();
+    const store = await open(repo);
+    await store.getState().reload();
+    expect(sampleCount(store)).toEqual({ entries: 6, segments: 6 });
+    expect(await repo.entries.getAll()).toEqual([]);
+  });
+
+  it("AC-2 AC-4 첫 봉투를 보내도 저장소와 분석에는 실기록만 가고, 첫 답장을 펴 접으면 예시가 걷힌다", async () => {
+    const repo = createMemoryRepository();
+    const track = vi.fn();
+    const store = await open(repo, track);
+    const added = await store.getState().addEntry({ mood: 4 });
+    expect(added.ok).toBe(true);
+    expect(await repo.entries.getAll()).toHaveLength(1);
+    expect(track).toHaveBeenCalledWith("entry_created", expect.objectContaining({ recorded_days: 1, streak: 1 }));
+    // 답장을 펴기 전까지는 예시가 남는다
+    expect(sampleCount(store)).toEqual({ entries: 6, segments: 6 });
+    store.getState().noteReplyOpened();
+    expect(store.getState().sample).toBeNull();
+    expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
+    expect(store.getState().segments).toHaveLength(3);
+  });
+
+  it("AC-4 위기 신호가 보여 답장 대신 도움 카드가 오는 첫 봉투는 보낸 순간 예시가 걷힌다", async () => {
+    const store = await open(createMemoryRepository());
+    await store.getState().addEntry({ mood: 1, note: "죽고 싶어" });
+    expect(store.getState().sample).toBeNull();
+    expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
+  });
+
+  it("AC-4 쪽지를 끈 사람은 봉투를 보낸 순간 예시가 걷힌다", async () => {
+    const store = await open(createMemoryRepository());
+    await store.getState().setNotesEnabled(false);
+    await store.getState().addEntry({ mood: 3 });
+    expect(store.getState().sample).toBeNull();
+    expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
+  });
+
+  it("AC-4 봉투가 있는 저장소를 다시 열면 예시가 돌아오지 않는다", async () => {
+    const repo = createMemoryRepository();
+    await (await open(repo)).getState().addEntry({ mood: 5 });
+    const again = await open(repo);
+    expect(again.getState().sample).toBeNull();
+    expect(sampleCount(again)).toEqual({ entries: 0, segments: 0 });
+  });
+
+  it("AC-4 다른 탭이 첫 봉투를 보내 다시 읽으면 이 탭의 예시도 걷힌다", async () => {
+    const repo = createMemoryRepository();
+    const mine = await open(repo);
+    await (await open(repo)).getState().addEntry({ mood: 4 });
+    await mine.getState().reload();
+    expect(mine.getState().sample).toBeNull();
+    expect(sampleCount(mine)).toEqual({ entries: 0, segments: 0 });
+  });
+
+  it("AC-5 다시 보기는 실기록이 있는 날을 빼고 예시를 보이며, 저장소에 쓰지 않고, 접기로 걷힌다", async () => {
+    const repo = createMemoryRepository();
+    const { deps, set } = clock(new Date(2026, 10, 27, 9));
+    const first = createAppStore(repo, deps, undefined, undefined, { sampleWeek: true });
+    await first.getState().init();
+    await first.getState().addEntry({ mood: 2 });
+    set(today);
+    const store = createAppStore(repo, deps, undefined, undefined, { sampleWeek: true });
+    await store.getState().init();
+    store.getState().showSample();
+    expect(store.getState().sample).toEqual({ mode: "replay", on: "2026-11-28" });
+    const sampleDays = store.getState().entries.filter((e) => e.isSample).map((e) => e.localDate);
+    expect(sampleDays).toHaveLength(5);
+    expect(sampleDays).not.toContain("2026-11-27");
+    expect(await repo.entries.getAll()).toHaveLength(1);
+    // 다시 보기 중에는 답장을 펴도 걷히지 않고 접기로만 걷힌다
+    store.getState().noteReplyOpened();
+    expect(store.getState().sample?.mode).toBe("replay");
+    store.getState().foldSample();
+    expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
+  });
+});

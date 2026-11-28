@@ -6,11 +6,14 @@ import {
   DEFAULT_CHARACTER,
   createEntry,
   createGiftSegments,
+  createSampleWeek,
   createSegment,
   editEntry,
   keepNote as withNoteKept,
   repatternSegment,
   isActive,
+  isCrisisDay,
+  notesEnabled,
   mergeRecords,
   mergeHandoff,
   toLocalDate,
@@ -50,6 +53,11 @@ export interface AppState {
   /** 기기마다 하나인 프로필. 고른 캐릭터는 `currentCharacter(profiles)`로 읽는다 */
   profiles: Profile[];
   durability: Durability;
+  /**
+   * 화면에만 보이는 일주일 예시. entries·segments에 isSample 레코드로 섞여 있고 저장소에는 쓰지 않는다.
+   * first는 처음 연 사람(예시가 아닌 봉투가 없을 때), replay는 후미 탭에서 다시 보기를 누른 때다. on은 예시를 만든 날
+   */
+  sample: { mode: "first" | "replay"; on: LocalDate } | null;
   /** 이 탭에서 마지막으로 기록해 생긴 마디. 다른 탭의 기록과 구별해 축하를 한 번만 한다(저장하지 않는다) */
   lastAddedSegmentId: string | null;
   /** 한 번만 실제로 읽는다. 여러 번 불러도 같은 약속을 돌려준다 */
@@ -80,6 +88,12 @@ export interface AppState {
   noteHomeScreenHintShown(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
+  /** 예시를 걷는다(다시 보기의 접기). 저장소는 건드리지 않는다 */
+  foldSample(): void;
+  /** 오늘 답장을 폈다. 처음 연 사람의 예시는 첫 답장을 펴는 순간 걷는다 */
+  noteReplyOpened(): void;
+  /** 예시를 다시 보인다. 실기록이 있는 날의 예시는 빼고, 이미 보이면 그대로 둔다 */
+  showSample(): void;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
 }
@@ -92,16 +106,36 @@ const NO_ANALYTICS: Pick<Tracker, "track"> = { track: () => {} };
 export type Arrival = { inApp: boolean; linked: boolean; handoff: Handoff | null };
 const DIRECT: Arrival = { inApp: false, linked: false, handoff: null };
 
+/** 스토어 선택. sampleWeek면 처음 연 사람에게 일주일 예시를 보인다(웹 앱만 켠다. 테스트와 Storybook은 기본으로 끈다) */
+export type AppStoreOptions = { sampleWeek?: boolean };
+
+/** 예시가 아닌 봉투가 하나라도 있는가. 없으면 처음 연 사람이라 예시를 보인다 */
+const hasRealEntry = (entries: readonly Entry[]) => entries.some((e) => isActive(e) && !e.isSample);
+
 /**
  * 저장되는 앱 데이터의 메모리 뷰(ADR 0006). 액션은 도메인 함수로 다음 레코드를 만들고,
  * 저장소에 다 쓴 뒤에만 상태를 바꾼다. 쓰기가 실패하면 상태는 그대로이고 오류를 던진다.
  * 분석 이벤트는 저장에 성공한 뒤에만 남긴다. 기본은 남기지 않는다(테스트와 Storybook).
  */
-export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics: Pick<Tracker, "track"> = NO_ANALYTICS, arrival: Arrival = DIRECT) {
+export function createAppStore(
+  repo: WebRepository,
+  deps: DomainDeps,
+  analytics: Pick<Tracker, "track"> = NO_ANALYTICS,
+  arrival: Arrival = DIRECT,
+  { sampleWeek = false }: AppStoreOptions = {},
+) {
   const now = () => toLocalDate(deps.now());
 
   return createStore<AppState>()((set, get) => {
     let started: Promise<void> | null = null;
+    // 화면에만 두는 예시 레코드. 저장소에서 다시 읽은 뒤에도 이것을 덧붙여 보인다
+    let sampleRecords: { entries: Entry[]; segments: Segment[] } | null = null;
+    const withSample = (data: { entries: Entry[]; segments: Segment[] }) =>
+      sampleRecords ? { entries: [...data.entries, ...sampleRecords.entries], segments: [...data.segments, ...sampleRecords.segments] } : data;
+    const dropSample = () => {
+      sampleRecords = null;
+      set((s) => ({ sample: null, entries: s.entries.filter((e) => !e.isSample), segments: s.segments.filter((g) => !g.isSample) }));
+    };
     let unsubscribe = () => {};
     const readAll = async () => {
       const [entries, segments, timers, profiles] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll(), repo.profiles.getAll()]);
@@ -125,7 +159,12 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         const received = arrival.handoff ? await receiveHandoff(arrival.handoff) : null;
         const added = received?.added ?? false;
         if (received) Object.assign(data, { entries: received.entries, segments: received.segments });
-        set({ ...data, today: now(), status: "ready" });
+        const today = now();
+        if (sampleWeek && !hasRealEntry(data.entries)) {
+          sampleRecords = createSampleWeek(deps, today);
+          set({ sample: { mode: "first", on: today } });
+        }
+        set({ ...data, ...withSample(data), today, status: "ready" });
         if (firstOpened) analytics.track("app_first_opened", { in_app: arrival.inApp, src: arrival.linked ? "handoff" : "direct" });
         if (arrival.linked) analytics.track("handoff_received", { added });
         unsubscribe = repo.subscribe(() => void get().reload());
@@ -192,6 +231,7 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
       timers: [],
       profiles: [],
       durability: "unknown",
+      sample: null,
       lastAddedSegmentId: null,
 
       init() {
@@ -205,7 +245,15 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       async reload() {
         try {
-          set({ ...(await readAll()), today: now() });
+          const data = await readAll();
+          // 처음 연 사람의 예시는 다른 탭이 첫 봉투를 보내면 걷는다. 이 탭이 보낸 봉투면 첫 답장을 펼 때까지 둔다
+          const otherTabSent = get().sample?.mode === "first" && hasRealEntry(data.entries) && get().lastAddedSegmentId === null;
+          if (otherTabSent) {
+            sampleRecords = null;
+            set({ ...data, sample: null, today: now() });
+          } else {
+            set({ ...data, ...withSample(data), today: now() });
+          }
         } catch (error) {
           // 다시 읽기에 실패해도 지금 보이는 기록은 그대로 둔다
           reportError(error instanceof Error ? error : new Error(String(error)));
@@ -231,6 +279,8 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
           const before = get().segments;
           set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today, lastAddedSegmentId: segment.id }));
           trackEntry(analytics, [...entries, entry], entry, today, before, get().segments);
+          // 펼 답장이 없는 첫 봉투(쪽지를 끈 사람, 위기 신호가 보여 답장 대신 도움 카드가 오는 날)는 보낸 순간 예시를 걷는다
+          if (get().sample?.mode === "first" && (!notesEnabled(get().profiles) || isCrisisDay(get().entries, today))) dropSample();
           return { ok: true, entry, segment };
         });
       },
@@ -284,6 +334,25 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       namePet(name) {
         return writeProfile((p) => withPetName(p, p?.character ?? DEFAULT_CHARACTER, name, deps));
+      },
+
+      foldSample() {
+        if (get().sample) dropSample();
+      },
+
+      noteReplyOpened() {
+        if (get().sample?.mode === "first") dropSample();
+      },
+
+      showSample() {
+        if (get().sample) return;
+        const today = get().today;
+        const realDays = new Set(get().entries.filter((e) => isActive(e) && !e.isSample).map((e) => e.localDate));
+        const week = createSampleWeek(deps, today);
+        const entries = week.entries.filter((e) => !realDays.has(e.localDate));
+        const kept = new Set(entries.map((e) => e.id));
+        sampleRecords = { entries, segments: week.segments.filter((g) => g.refId !== undefined && kept.has(g.refId)) };
+        set((s) => ({ sample: { mode: "replay", on: today }, ...withSample({ entries: s.entries, segments: s.segments }) }));
       },
 
       refreshToday() {
