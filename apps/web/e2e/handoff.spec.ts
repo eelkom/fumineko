@@ -35,7 +35,7 @@ test("AC-2 AC-3 AC-4 AC-5 앱 안 브라우저의 첫 봉투를 이어받기 링
   const link = safari!.replace(/^x-safari-/, "");
   await next.goto(link);
   await ready(next);
-  await expect(next.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
+  await expect(next.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
   await expect(next.getByText(note)).toBeVisible();
   expect(new URL(next.url()).hash).toBe("");
   // 같은 링크를 다시 열어도 봉투는 하나다
