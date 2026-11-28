@@ -13,7 +13,7 @@ afterEach(cleanup);
 const base: NoteLetterSheetProps = {
   noteId: "c01",
   mood: 4,
-  date: "11월 28일",
+  localDate: "2026-11-28",
   day: "11.28",
   name: "후미",
   askName: false,

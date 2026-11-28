@@ -33,6 +33,8 @@
   --color-scrim: rgba(17, 17, 17, 0.45); /** 축하 창 같은 대화상자 뒤를 가리는 막 */
   --font-family-body: var(--font-noto-sans-kr, 'Noto Sans KR'), 'Apple SD Gothic Neo', 'Malgun Gothic', system-ui, sans-serif;
   --font-family-latin: var(--font-inter-tight, 'Inter Tight'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; /** 숫자·라벨·워드마크. 한글은 Noto Sans KR로 이어진다 */
+  --font-family-hand: var(--font-gaegu, 'Gaegu'), var(--font-noto-sans-kr, 'Noto Sans KR'), system-ui, sans-serif; /** 후미의 말(답장, 서명, 말풍선)에만 쓰는 손글씨. 한국어와 영어 */
+  --font-family-hand-ja: var(--font-klee-one, 'Klee One'), var(--font-noto-sans-jp, 'Noto Sans JP'), system-ui, sans-serif; /** 일본어 손글씨. 일본어 화면에서는 hand 대신 이것을 쓴다 */
   --font-size-eyebrow: 11px; /** 가장 작은 글자. 이보다 작게 쓰지 않는다 */
   --font-size-caption: 12px;
   --font-size-label: 13px;

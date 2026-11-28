@@ -1,6 +1,6 @@
 "use client";
 
-import type { Mood, NoteId } from "@fumineko/domain";
+import type { LocalDate, Mood, NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
@@ -19,8 +19,9 @@ export interface NoteLetterSheetProps {
   mood: Mood;
   /** 그날 한 줄. 답장 첫 문장이 봉투 두께에만 답하고, 엽서에는 켤 때만 들어간다 */
   line?: string | undefined;
-  /** 그 언어로 적은 날짜(엽서 위)와 소인 날짜(월.일) */
-  date: string;
+  /** 답장을 받은 날. 엽서 소인에 찍힌다 */
+  localDate: LocalDate;
+  /** 편지지 소인 날짜(월.일) */
   day: string;
   name: string;
   /** 아직 이름을 짓지 않았으면 서명을 눌러 이름 칸을 연다 */
@@ -42,7 +43,7 @@ export interface NoteLetterSheetProps {
  * 건네기를 누르면 같은 시트가 엽서 보내기 화면이 되고 ←는 편지로, X와 Esc는 시트를 닫는다.
  */
 export default function NoteLetterSheet(props: NoteLetterSheetProps) {
-  const { noteId, mood, line, date, day, name, askName, kept, keeping, keepFailed, onKeep, initialView, top, onClose } = props;
+  const { noteId, mood, line, localDate, day, name, askName, kept, keeping, keepFailed, onKeep, initialView, top, onClose } = props;
   const t = useTranslations();
   const dialog = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
@@ -140,7 +141,7 @@ export default function NoteLetterSheet(props: NoteLetterSheetProps) {
         </div>
       ) : (
         <div className={styles.postcard}>
-          <SharePanel noteId={noteId} date={date} line={line} mood={mood} />
+          <SharePanel noteId={noteId} localDate={localDate} line={line} mood={mood} />
         </div>
       )}
     </dialog>

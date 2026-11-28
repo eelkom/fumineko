@@ -76,7 +76,8 @@
 
 .text {
   margin: 0;
-  font-size: var(--font-size-note);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-title);
   font-weight: 700;
   line-height: 1.5;
   overflow-wrap: anywhere;
@@ -90,7 +91,8 @@
 }
 .sign {
   margin: 0 0 0 auto;
-  font-size: var(--font-size-label);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
   color: var(--color-ink-2);
   text-align: right;
 }

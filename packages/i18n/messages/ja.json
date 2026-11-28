@@ -188,7 +188,9 @@
     "yearLettersHint": "1年前の今日に残した手紙が、封筒に入って戻ってきます。いつでも無料です。",
     "replies": "とっておいた返事",
     "repliesCount": "{n}通",
-    "repliesEmpty": "気に入った{name}からの返事をとっておくと、ここに集まります。"
+    "repliesEmpty": "気に入った{name}からの返事をとっておくと、ここに集まります。",
+    "licenses": "オープンソースのお知らせ",
+    "licensesFonts": "このサイトは下のフォントを SIL Open Font License 1.1 にしたがって配信しています。"
   },
   "character": {
     "fumi": "ふみ",

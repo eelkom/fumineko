@@ -98,7 +98,7 @@ export function NoteCard(props: {
           noteId={noteId}
           mood={entry.mood}
           line={entry.note}
-          date={date}
+          localDate={today}
           day={day}
           name={name}
           askName={askName}
