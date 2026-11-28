@@ -88,7 +88,7 @@ describe("1년 배달 날", () => {
     expect(screen.queryByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" })).toBeNull();
     await user.click(screen.getByRole("radio", { name: "좋아" }));
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     expect(screen.queryByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeNull();
   });
 

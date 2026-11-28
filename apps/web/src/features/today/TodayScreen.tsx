@@ -93,7 +93,7 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
       <TodayHeader onFocusDate={focusDate} />
       <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} crisisDay={showHelp} />
       {showHelp && <HelpCard />}
-      {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {noteId && noteOpened && <KeepSafeSlot notice={notice} />}
       {small && !showHelp && <MilestoneLine key={mine?.seq} milestone={small} />}
       {runStart && !showHelp && <HardDaysNudge key={runStart} runStart={runStart} />}

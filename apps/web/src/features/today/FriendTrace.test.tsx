@@ -26,7 +26,7 @@ async function recordToday() {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: "좋아" }));
   await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-  await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+  await screen.findByRole("button", { name: /답장이 왔어요/ });
   return user;
 }
 
@@ -53,7 +53,8 @@ describe("AC-2 친구 흔적", () => {
     renderToday(createMemoryRepository(pastDays(3)), evening);
     const user = await recordToday();
     expect(stage().querySelector("[data-friend]")).toBeNull();
-    await user.click(screen.getByRole("button", { name: /쪽지가 왔어요/ }));
+    await user.click(screen.getByRole("button", { name: /답장이 왔어요/ }));
+    await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
     const note = screen.getByRole("region", { name: "오늘의 쪽지" });
     const postmark = within(note).getByRole("img", { name: "포테가 찍은 소인 11월 26일" });
     expect(postmark.textContent).toBe("11.26");

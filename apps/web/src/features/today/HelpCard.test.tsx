@@ -67,7 +67,7 @@ describe("힘든 신호에는 도움받을 곳", () => {
   it("AC-1 일상 문장이면 평소처럼 쪽지가 온다", async () => {
     renderToday(createMemoryRepository(), evening);
     await record("좋아", "웃겨 죽겠다");
-    expect(await screen.findByRole("button", { name: /쪽지가 왔어요/ })).toBeTruthy();
+    expect(await screen.findByRole("button", { name: /답장이 왔어요/ })).toBeTruthy();
     expect(screen.queryByRole("region", { name: "힘들 때 연락할 곳" })).toBeNull();
   });
 

@@ -30,7 +30,9 @@ async function recordAndOpen(mood = "좋아") {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
   await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-  await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+  await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+  // 편지 시트를 닫아야 오늘 화면에 기록 지키기 안내가 온다
+  await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
   return user;
 }
 
