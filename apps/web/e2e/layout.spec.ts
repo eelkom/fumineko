@@ -19,7 +19,8 @@ async function pick(page: Page, character: CharacterId) {
   await page.goto("/ko/app/me");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const radio = page.locator(`input[value="${character}"]`);
-  await radio.check({ force: true });
+  // 후미 탭이 길어 화면 아래 고정 내비가 칸을 덮을 수 있어, 좌표가 아니라 입력에 바로 누른다
+  await radio.evaluate((el: HTMLInputElement) => el.click());
   // 누르는 즉시 체크가 보이므로, 다시 열어도 그대로일 때까지 기다려 저장 완료를 확인한다.
   // 바쁜 환경(모바일 에뮬레이션)에서는 다시 연 화면이 저장소를 읽는 데 1초를 넘기기도 한다.
   // 그래서 한 번에 5초까지 기다리고, 전체는 20초까지 다시 해 본다

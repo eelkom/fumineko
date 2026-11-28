@@ -167,11 +167,6 @@
   "me": {
     "title": "마이페이지",
     "settings": "설정",
-    "streak": "연속 기록",
-    "current": "지금",
-    "longest": "가장 길게",
-    "days": "{days, plural, =0 {오늘 다시 시작} other {#일}}",
-    "streakEmpty": "아직 기록이 없어요. 오늘 첫 기록을 남기면 하루부터 세요.",
     "entries": "보낸 봉투",
     "entriesEmpty": "보낸 봉투가 여기에 최근 것부터 쌓여요.",
     "play": "같이 놀기",
@@ -193,7 +188,28 @@
     "licenses": "오픈소스 고지",
     "licensesFonts": "이 사이트는 아래 글꼴을 SIL Open Font License 1.1에 따라 함께 내려 줘요.",
     "companionNone": "{name}만",
-    "companionReplies": "답장 {n}통 물어 옴"
+    "companionReplies": "답장 {n}통 물어 옴",
+    "together": "함께한 날 <b>{n}일</b>",
+    "firstMet": "처음 만난 날 {date}",
+    "stampBook": "후미 우표첩",
+    "stampSeason": "{season} 우표",
+    "stampMoodSet": "다섯 기분 세트",
+    "stampPastSeasons": "지난 계절 우표",
+    "stampPostmarks": "소인 고르기",
+    "stampSeasonOutfits": "계절 옷",
+    "stampFree": "선물",
+    "stampLocked": "잠김",
+    "stampBookHint": "{season} 우표 한 장은 모두에게 선물이에요. 나머지는 앱이 나오면 우표첩에서 모을 수 있어요.",
+    "stampBookPrice": "평생 {lifetime}",
+    "stampBookPriceOther": "또는 연 {yearly}, 월 {monthly}",
+    "appNotice": "앱 나오면 알려 주세요",
+    "appNoticeDone": "신청했어요. 앱이 나오면 알려 드릴게요.",
+    "seasons": {
+      "spring": "봄",
+      "summer": "여름",
+      "autumn": "가을",
+      "winter": "겨울"
+    }
   },
   "character": {
     "fumi": "후미",

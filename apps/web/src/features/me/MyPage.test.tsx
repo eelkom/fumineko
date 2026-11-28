@@ -17,30 +17,6 @@ const on = (y: number, m: number, d: number, extra: { isSample?: boolean } = {})
 };
 const TODAY = new Date(2026, 10, 24, 9);
 
-describe("AC-4 마이페이지 연속 기록", () => {
-  it("AC-4 지금 이어진 일수와 가장 길었던 일수를 보인다", async () => {
-    const entries = [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20), on(2026, 11, 23), on(2026, 11, 24), on(2026, 11, 15, { isSample: true })];
-    renderMe(createMemoryRepository({ entries }), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    const stats = within(streak).getAllByRole("definition").map((d) => d.textContent);
-    expect(within(streak).getAllByRole("term").map((d) => d.textContent)).toEqual(["지금", "가장 길게"]);
-    expect(stats).toEqual(["2일", "3일"]);
-  });
-
-  it("AC-4 연속 기록이 끊겼으면 지금 칸은 0일 대신 다시 시작을 보인다", async () => {
-    renderMe(createMemoryRepository({ entries: [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20)] }), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    expect(within(streak).getAllByRole("definition").map((d) => d.textContent)).toEqual(["오늘 다시 시작", "3일"]);
-  });
-
-  it("AC-4 기록이 없으면 일수 대신 안내를 보인다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    expect(within(streak).queryAllByRole("definition")).toEqual([]);
-    expect(within(streak).getByText(/아직 기록이 없어요/)).toBeTruthy();
-  });
-});
-
 describe("AC-5 마이페이지 기록 목록", () => {
   it("AC-5 기록을 최근 것부터 날짜·기분·한 줄로 보이고, 오늘 화면의 그날로 가는 링크다", async () => {
     const entries = [on(2026, 11, 22), { ...on(2026, 11, 24), note: "산책" }];

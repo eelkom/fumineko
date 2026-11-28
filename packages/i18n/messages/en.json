@@ -167,11 +167,6 @@
   "me": {
     "title": "My page",
     "settings": "Settings",
-    "streak": "Streak",
-    "current": "Now",
-    "longest": "Longest",
-    "days": "{days, plural, =0 {Start again today} one {# day} other {# days}}",
-    "streakEmpty": "No records yet. Your streak starts with today's first record.",
     "entries": "Sent envelopes",
     "entriesEmpty": "Envelopes you send will appear here, newest first.",
     "play": "Play together",
@@ -193,7 +188,28 @@
     "licenses": "Open source notices",
     "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1.",
     "companionNone": "Just {name}",
-    "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}"
+    "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}",
+    "together": "<b>{n, plural, one {# day} other {# days}}</b> together",
+    "firstMet": "First met {date}",
+    "stampBook": "Fumi Stamp Book",
+    "stampSeason": "{season} stamp",
+    "stampMoodSet": "Five mood set",
+    "stampPastSeasons": "Past season stamps",
+    "stampPostmarks": "Pick a postmark",
+    "stampSeasonOutfits": "Season outfits",
+    "stampFree": "Gift",
+    "stampLocked": "Locked",
+    "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
+    "stampBookPrice": "Lifetime {lifetime}",
+    "stampBookPriceOther": "or {yearly} a year, {monthly} a month",
+    "appNotice": "Tell me when the app is out",
+    "appNoticeDone": "Done. We will let you know when the app is out.",
+    "seasons": {
+      "spring": "Spring",
+      "summer": "Summer",
+      "autumn": "Autumn",
+      "winter": "Winter"
+    }
   },
   "character": {
     "fumi": "Fumi",
