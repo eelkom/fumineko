@@ -92,8 +92,8 @@ test("AC-4 메뉴는 공개 페이지 머리말과 마이페이지 설정에 있
   await ready(page);
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("textbox", { name: "한 줄 기록" }).fill("새 산책 코스");
-  await page.getByRole("button", { name: "남기기" }).click();
-  await expect(page.getByRole("heading", { name: "오늘의 기록 좋아" })).toBeVisible();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
 
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
   await page.getByRole("region", { name: "설정" }).getByRole("link", { name: "English" }).click();

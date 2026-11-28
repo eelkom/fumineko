@@ -83,6 +83,12 @@ export function NoteCard(props: { noteId: NoteId; today: LocalDate; opened: bool
       {opened ? (
         <div className={styles.opened}>
           <p ref={text} tabIndex={-1} className={styles.text}>
+            {/* 첫 문장은 봉투 겉(한 줄이 있어 도톰한지)에만 답하고, 봉투를 읽었다고 하지 않는다 */}
+            {entry && (
+              <>
+                <span className={styles.lead}>{entry.note ? t("leadLine") : t("leadStamp")}</span>{" "}
+              </>
+            )}
             {t(`items.${noteId}`)}
           </p>
           <div className={styles.signRow}>

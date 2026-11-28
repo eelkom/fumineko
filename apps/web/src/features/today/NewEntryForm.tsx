@@ -3,6 +3,7 @@
 import type { Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
+import { useFumiName } from "@/features/pet/useCharacterName";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -12,11 +13,12 @@ import { YearLetterToggle } from "./YearLetterToggle";
 import styles from "./EntryPanel.module.css";
 
 /**
- * 오늘의 첫 기록. 기분을 고르면 질문과 한 줄, "남기기"가 나타나고 "남기기"가 하단 내비 위로 보이게 내려온다.
+ * 오늘 후미에게 보내는 봉투. 기분 우표를 고르면 질문과 한 줄, 보내기 단추가 나타나고 보내기 단추가 하단 내비 위로 보이게 내려온다.
  * 다른 탭이 먼저 기록했으면(already_today) 스토어가 그 기록을 합쳐 완료 카드가 보이므로 이 폼은 따로 할 일이 없다.
  */
 export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boolean; onMood?: (mood: Mood) => void; focusMoods?: boolean }) {
   const t = useTranslations();
+  const fumi = useFumiName();
   const addEntry = useAppStore((s) => s.addEntry);
   const restToday = useAppStore((s) => s.restToday);
   const [restFailed, setRestFailed] = useState(false);
@@ -51,7 +53,7 @@ export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boo
     setRestFailed(false);
     setMood(next);
     onMood?.(next);
-    // 처음 고를 때만, 새로 그려진 "남기기"가 내비에 가리면 다음 프레임에 보이게 내린다(여백은 CSS scroll-margin)
+    // 처음 고를 때만, 새로 그려진 보내기 단추가 내비에 가리면 다음 프레임에 보이게 내린다(여백은 CSS scroll-margin)
     if (first) requestAnimationFrame(() => submitButton.current?.scrollIntoView({ block: "nearest", behavior: reduced ? "auto" : "smooth" }));
   }
 
@@ -67,7 +69,7 @@ export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boo
       <YearLetterToggle mood={mood} on={yearLetter} onChange={setYearLetter} />
       {mood !== null && (
         <button ref={submitButton} type="submit" className={styles.primary} disabled={pending}>
-          {pending ? t("today.saving") : t("today.leave")}
+          {pending ? t("today.saving") : t("today.leave", { name: fumi })}
         </button>
       )}
       {(failed || restFailed) && (

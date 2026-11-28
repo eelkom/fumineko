@@ -26,7 +26,7 @@ async function hideArialFromCss(page: Page): Promise<() => number> {
 }
 
 test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
-  await recordAndShare(page, "ko", "좋아", "남기기", /쪽지가 왔어요/, "공유하기");
+  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /쪽지가 왔어요/, "공유하기");
   const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
   await expect(panel.getByRole("checkbox", { name: "기분 넣기" })).not.toBeChecked();
   const preview = panel.getByRole("img", { name: /쪽지 카드 미리보기/ });
@@ -42,7 +42,7 @@ test("AC-1 AC-3 펼친 쪽지에서 카드를 만들면 기본으로 한 줄과 
 });
 
 test("AC-3 일본어 카드는 일본어 글꼴로 그린다", async ({ page }) => {
-  await recordAndShare(page, "ja", "いいね", "のこす", /手紙が届きました/, "シェアする");
+  await recordAndShare(page, "ja", "いいね", "ポストに入れる", /手紙が届きました/, "シェアする");
   const preview = page.getByRole("img", { name: /手紙カードのプレビュー/ });
   await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-jp");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
@@ -50,7 +50,7 @@ test("AC-3 일본어 카드는 일본어 글꼴로 그린다", async ({ page }) 
 });
 
 test("AC-3 영어 카드는 영어 글꼴로 그린다", async ({ page }) => {
-  await recordAndShare(page, "en", "Good", "Leave it", /A note from .* is here/, "Share");
+  await recordAndShare(page, "en", "Good", "Send to Fumi", /A note from .* is here/, "Share");
   const preview = page.getByRole("img", { name: /Preview of the note card/ });
   await expect(preview).toHaveAttribute("data-font", "--font-inter-tight");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
@@ -59,7 +59,7 @@ test("AC-3 영어 카드는 영어 글꼴로 그린다", async ({ page }) => {
 
 test("AC-3 Arial이 없는 기기에서도 카드를 언어 글꼴로 만든다", async ({ page }) => {
   const replaced = await hideArialFromCss(page);
-  await recordAndShare(page, "ko", "좋아", "남기기", /쪽지가 왔어요/, "공유하기");
+  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /쪽지가 왔어요/, "공유하기");
   expect(replaced()).toBeGreaterThan(0);
   const preview = page.getByRole("img", { name: /쪽지 카드 미리보기/ });
   await expect(preview).toHaveAttribute("data-font", "--font-noto-sans-kr");

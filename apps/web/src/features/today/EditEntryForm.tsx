@@ -10,7 +10,7 @@ import { YearLetterToggle } from "./YearLetterToggle";
 import styles from "./EntryPanel.module.css";
 
 /**
- * 오늘 기록 고치기. 고치기를 시작할 때의 기록을 받아 그 기록이 사라져도 폼과 입력이 남는다.
+ * 오늘 봉투 고치기. 고치기를 시작할 때의 기록을 받아 그 기록이 사라져도 폼과 입력이 남는다.
  * 저장할 때 기록을 찾지 못하면(다른 탭이 지움) 저장하지 못한 것처럼 입력을 두고 알린다.
  */
 export function EditEntryForm({ entry, onDone }: { entry: Entry; onDone: () => void }) {
