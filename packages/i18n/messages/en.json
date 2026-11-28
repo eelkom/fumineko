@@ -229,7 +229,14 @@
       "j06": "I'll fold this day in carefully.",
       "j07": "What a sparkly day.",
       "j08": "Thanks for telling me the happy part."
-    }
+    },
+    "letter": "Reply from {name}",
+    "reopen": "Open again",
+    "give": "Pass to a friend",
+    "keptStamp": "KEPT",
+    "postOffice": "Fumi Post Office",
+    "nameSign": "Give a name",
+    "close": "Close"
   },
   "onboard": {
     "nameTitle": "You can give your companion a name",
@@ -286,7 +293,9 @@
     "from": "A note from {name}",
     "start": "Log my day too",
     "pageIntro": "Tap your mood once, and a few kind words come your way",
-    "failed": "Couldn't share. Try saving the image or copying the link."
+    "failed": "Couldn't share. Try saving the image or copying the link.",
+    "sheetTitle": "Send as a postcard",
+    "back": "Back to the letter"
   },
   "road": {
     "title": "The road so far",

@@ -1,0 +1,209 @@
+/* 편지 시트: 화면 아래에서 무대 아래 끝까지 올라오는 크림색 편지지. 위로 무대가 그대로 보인다 */
+.sheet {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  max-width: var(--space-column);
+  height: auto;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  overflow-y: auto;
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  box-shadow: 0 calc(var(--space-2) * -1) var(--space-6) var(--color-shadow);
+  /* 모션은 하나: 접힌 편지지가 아래에서 위로 펴진다 */
+  transform-origin: bottom;
+  animation: unfold 0.48s var(--motion-easing-decel) both;
+}
+/* 엽서 화면은 위 64px만 남기고 덮는 흰 시트다(월간 카드 공유와 같은 자리) */
+.sheet[data-view="postcard"] {
+  top: calc(var(--space-12) + var(--space-4));
+  background: var(--color-bg);
+  border-top: 2px solid var(--color-ink);
+}
+/* 편지를 읽는 동안 무대의 후미가 보이도록 뒤를 어둡게 덮지 않는다 */
+.sheet::backdrop {
+  background: transparent;
+}
+.sheet[data-view="postcard"]::backdrop {
+  background: var(--color-scrim);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-2) var(--space-3) 0;
+}
+.barTitle {
+  margin: 0;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  outline: none;
+}
+.icon {
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+
+.paper {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: 0 var(--space-6) var(--space-8);
+}
+
+/* 우표 줄: 오른쪽에 기분 우표, 그 위에 걸친 소인. 간직하면 왼쪽에 도장 */
+.stampRow {
+  position: relative;
+  display: flex;
+  justify-content: flex-end;
+  min-height: calc(var(--space-12) + var(--space-6));
+  padding-bottom: var(--space-3);
+  border-bottom: var(--hairline-width) solid var(--color-fold);
+  color: var(--color-brown);
+}
+.stamp {
+  width: var(--space-12);
+  height: calc(var(--space-12) + var(--space-4));
+  border: var(--space-1) dotted var(--color-bg);
+  outline: var(--hairline-width) solid var(--color-line);
+}
+.postmark {
+  position: absolute;
+  right: var(--space-5);
+  top: var(--space-1);
+  width: calc(var(--space-12) * 3);
+  height: calc(var(--space-12) * 1.5);
+  opacity: 0.8;
+}
+.keptStamp {
+  position: absolute;
+  left: 0;
+  top: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border: 2px solid var(--color-collar);
+  color: var(--color-collar);
+  font-size: var(--font-size-label);
+  font-weight: 800;
+  letter-spacing: var(--font-tracking-label);
+  transform: rotate(-8deg);
+}
+
+.text {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+  outline: none;
+}
+/* 답장 첫 문장: 봉투 겉에 답하는 한 줄. 본문 위에 작게 따로 선다 */
+.lead {
+  display: block;
+  margin-bottom: var(--space-2);
+  font-size: var(--font-size-question);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+.sign {
+  margin: 0;
+  align-self: flex-end;
+  font-size: var(--font-size-body);
+  color: var(--color-ink-2);
+}
+/* 이름을 아직 짓지 않았으면 서명이 버튼이 되어 이름 칸을 연다 */
+.signButton {
+  align-self: flex-end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-2);
+  font: inherit;
+  cursor: pointer;
+}
+.signName {
+  font-size: var(--font-size-body);
+}
+.signButton small {
+  font-size: var(--font-size-caption);
+  text-decoration: underline;
+}
+
+.actions {
+  display: grid;
+  grid-template-columns: 1fr 1.4fr;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+.action,
+.primary {
+  min-height: var(--size-button);
+  border: var(--hairline-width) solid var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.action {
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+/* 간직하면 버튼이 목줄 빨강으로 채워진다 */
+.action[aria-pressed="true"] {
+  border-color: var(--color-collar);
+  background: var(--color-collar);
+  color: var(--color-bg);
+}
+.action:disabled {
+  cursor: default;
+}
+.primary {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+.action:focus-visible,
+.primary:focus-visible,
+.icon:focus-visible,
+.signButton:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.error {
+  margin: 0;
+  font-size: var(--font-size-label);
+}
+
+.postcard {
+  padding: 0 var(--space-4);
+}
+
+@keyframes unfold {
+  from {
+    transform: scaleY(0.12);
+    opacity: 0.4;
+  }
+}
+/* 동작 줄이기: 펴지는 움직임 없이 바로 놓인다 */
+@media (prefers-reduced-motion: reduce) {
+  .sheet {
+    animation: none;
+  }
+}
