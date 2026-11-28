@@ -204,3 +204,23 @@ a.copy {
   overflow-wrap: anywhere;
   user-select: all;
 }
+/* 옮기기 안내: 글 두 줄 아래에 여는 길과 복사가 한 줄로 오고, 그 아래 복사 결과가 붙는다. 좁은 화면에서도 글을 좁히지 않는다 */
+.moveOut {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  font-size: var(--font-size-chip);
+}
+.moveOut .lineText {
+  margin: 0;
+}
+.moveOutActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+.moveOutActions .how {
+  display: inline-flex;
+  align-items: center;
+}

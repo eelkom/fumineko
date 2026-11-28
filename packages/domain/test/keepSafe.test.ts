@@ -3,7 +3,7 @@ import { closeLoginPrompt, keepSafeNotice, LOGIN_PROMPT_INTERVAL_DAYS, LOGIN_PRO
 import { entry, fixedDeps } from "./fixtures";
 
 const { deps } = fixedDeps(new Date(2026, 10, 27, 21));
-const guest = { canLogin: true, signedIn: false, canHomeScreen: true };
+const guest = { canLogin: true, signedIn: false, canHomeScreen: true, inApp: false };
 const notice = (entries: ReturnType<typeof entry>[], today: string, profiles: Profile[] = [], extra: Partial<typeof guest> = {}) =>
   keepSafeNotice({ entries, profiles, today, ...guest, ...extra });
 
@@ -70,5 +70,23 @@ describe("기록 지키기 안내 한 줄", () => {
     const sample = entry("2026-10-30", 3, { isSample: true });
     const gone = softDelete(entry("2026-10-31"), new Date("2026-10-31T10:00:00.000Z"));
     expect(notice([sample, gone, entry("2026-11-01")], "2026-11-01")).toBe("login");
+  });
+});
+
+describe("앱 안 브라우저에서 바깥 브라우저로 옮기기 안내", () => {
+  const inApp = { inApp: true };
+  it("AC-2 앱 안 브라우저에서 처음 기록한 날에는 다른 안내보다 먼저 옮기기 안내가 온다", () => {
+    expect(notice([entry("2026-11-01")], "2026-11-01", [], inApp)).toBe("moveOut");
+    expect(notice([entry("2026-11-01")], "2026-11-01", [], { ...inApp, canLogin: false })).toBe("moveOut");
+  });
+
+  it("AC-2 두 번째 기록한 날부터는 옮기기 안내가 아니라 원래 안내가 온다", () => {
+    expect(notice([entry("2026-11-01"), entry("2026-11-02")], "2026-11-02", [], inApp)).toBe("login");
+  });
+
+  it("AC-2 보통 브라우저, 로그인한 사람, 기록하지 않은 날에는 오지 않는다", () => {
+    expect(notice([entry("2026-11-01")], "2026-11-01")).toBe("login");
+    expect(notice([entry("2026-11-01")], "2026-11-01", [], { ...inApp, signedIn: true })).toBeNull();
+    expect(notice([], "2026-11-01", [], inApp)).toBeNull();
   });
 });

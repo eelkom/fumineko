@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { entry } from "./fixtures";
-import { CHARACTERS, chooseCharacter, completeWelcome, namePet, normalizePetName, petName, shouldAskName, shouldShowWelcome, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, LEGACY_CHARACTER_IDS, mergeRecords, migrateLegacyCharacters, PROFILE_ID, profileSchema, softDelete } from "../src";
+import { CHARACTERS, chooseCharacter, namePet, normalizePetName, petName, shouldAskName, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, LEGACY_CHARACTER_IDS, mergeRecords, migrateLegacyCharacters, PROFILE_ID, profileSchema, softDelete } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 
@@ -57,14 +57,10 @@ describe("AC-6 쪽지 끄기", () => {
   });
 });
 
-describe("환영 한 장과 이름", () => {
-  it("AC-1 환영은 기록이 없고 넘긴 적이 없는 첫 방문에만 보인다", () => {
-    expect(shouldShowWelcome([], [])).toBe(true);
-    expect(shouldShowWelcome([], [entry("2026-11-20", 3)])).toBe(false);
-    expect(shouldShowWelcome([], [entry("2026-11-20", 3, { isSample: true })])).toBe(true);
-    const welcomed = completeWelcome(undefined, at("2026-11-26T09:00:00.000Z"));
-    expect(profileSchema.parse(welcomed)).toEqual(welcomed);
-    expect(shouldShowWelcome([welcomed], [])).toBe(false);
+describe("예전 환영 표시와 이름", () => {
+  it("환영 장이 있던 때 넘긴 시각(welcomedAt)이 남은 프로필도 그대로 읽는다", () => {
+    const old = { ...chooseCharacter(undefined, "fumi", at("2026-11-26T09:00:00.000Z")), welcomedAt: "2026-11-26T09:00:00.000Z" };
+    expect(profileSchema.parse(old)).toEqual(old);
   });
 
   it("AC-2 이름은 앞뒤 공백을 지우고 10글자로 자르며, 비면 건너뛰기와 같다", () => {

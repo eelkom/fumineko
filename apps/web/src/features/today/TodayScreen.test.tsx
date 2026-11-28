@@ -1,7 +1,7 @@
 import { createEntry, createSegment } from "@fumineko/domain";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { clockAt, renderToday } from "./testUtils";
 
@@ -106,5 +106,64 @@ describe("지난 오늘 회상", () => {
     renderToday(createMemoryRepository({ entries: [week.entry], segments: [week.segment] }), new Date(2026, 10, 24, 9));
     await screen.findByRole("list", { name: "최근 7일" });
     expect(screen.queryByRole("button", { name: /전 오늘/ })).toBeNull();
+  });
+});
+
+describe("후미가 사는 골목과 말풍선", () => {
+  const stage = () => screen.getByRole("region", { name: "지금까지 자란 허리" });
+
+  it("AC-1 무대 뒤에 골목이 그려지고 하늘은 기기 시각을 따른다", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date(2026, 10, 28, 21));
+    try {
+      renderToday(createMemoryRepository(), new Date(2026, 10, 28, 21));
+      await screen.findByText("허리 10cm");
+      await waitFor(() => expect(stage().querySelector("svg[data-sky]")?.getAttribute("data-sky")).toBe("night"));
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("AC-3 처음 온 날은 보낸 봉투가 없어 말풍선이 인사와 선물 마디를 말한다", async () => {
+    renderToday(createMemoryRepository(), new Date(2026, 10, 28, 9));
+    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText(/어서 와\.\s*마디 두 개는 선물이야\./)).toBeTruthy();
+  });
+
+  it("AC-4 봉투를 보내기 전과 뒤에 다른 한 줄을 한다", async () => {
+    const deps = clockAt(new Date(2026, 10, 27, 21));
+    const yesterday = createEntry(deps, { mood: 3 });
+    const repo = createMemoryRepository({ entries: [yesterday], segments: [createSegment(deps, { source: "daily_entry", refId: yesterday.id, mood: 3 })] });
+    renderToday(repo, new Date(2026, 10, 28, 9));
+    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText("천천히 해. 여기 있을게.")).toBeTruthy();
+    await userEvent.click(screen.getByRole("radio", { name: "좋아" }));
+    await userEvent.click(screen.getByRole("button", { name: "남기기" }));
+    expect(await within(stage()).findByText("봉투 잘 받았어.")).toBeTruthy();
+  });
+
+  it("AC-4 위기 신호가 보인 날은 말풍선이 없다", async () => {
+    const deps = clockAt(new Date(2026, 10, 28, 8));
+    const entry = createEntry(deps, { mood: 1, note: "죽고 싶어" });
+    renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 1 })] }), new Date(2026, 10, 28, 9));
+    // 위기 날로 판정됐다는 전제(도움받을 곳 카드)를 먼저 확인한다
+    expect(await screen.findByRole("region", { name: "힘들 때 연락할 곳" })).toBeTruthy();
+    for (const line of ["봉투 잘 받았어.", "천천히 해. 여기 있을게.", /어서 와/]) expect(within(stage()).queryByText(line)).toBeNull();
+  });
+
+  it("AC-5 오늘 마디를 골라도 무대 아래에 같은 기록을 한 번 더 보이지 않고, 지난 마디는 보인다", async () => {
+    const before = clockAt(new Date(2026, 10, 27, 21));
+    const old = createEntry(before, { mood: 2, note: "비가 왔다" });
+    const now = clockAt(new Date(2026, 10, 28, 8));
+    const today = createEntry(now, { mood: 4, note: "붕어빵 샀다" });
+    renderToday(
+      createMemoryRepository({
+        entries: [old, today],
+        segments: [createSegment(before, { source: "daily_entry", refId: old.id, mood: 2 }), createSegment(now, { source: "daily_entry", refId: today.id, mood: 4 })],
+      }),
+      new Date(2026, 10, 28, 9),
+    );
+    await userEvent.click(await screen.findByRole("button", { name: "2번째 마디, 전체 2개" }));
+    expect(within(stage()).queryByText("붕어빵 샀다")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "1번째 마디, 전체 2개" }));
+    expect(within(stage()).getByText("비가 왔다")).toBeTruthy();
   });
 });

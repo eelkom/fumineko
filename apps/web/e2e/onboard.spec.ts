@@ -1,23 +1,19 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("AC-1 첫 방문에만 환영 한 장이 보이고, 넘기면 선물 마디 두 개를 가진 오늘 화면이다", async ({ page }) => {
+test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍선으로 인사하며 선물 마디 두 개가 있다", async ({ page }) => {
   await page.goto("/ko/app");
-  await expect(page.getByRole("heading", { level: 1, name: "기분 한 번 누르면, 곁에서 한마디 건네요" })).toBeVisible();
-  await expect(page.getByText("환영 선물로 마디 두 개(10cm)를 받았어요")).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await page.getByRole("button", { name: "시작하기" }).click();
-  await expect(page.getByText("허리 10cm")).toBeVisible();
-  await page.reload();
-  await expect(page.getByText("허리 10cm")).toBeVisible();
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  await expect(stage.getByText(/어서 와\.\s*마디 두 개는 선물이야\./)).toBeVisible();
+  await expect(stage.getByText("허리 10cm")).toBeVisible();
   await expect(page.getByRole("button", { name: "시작하기" })).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
 test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정한 이름은 쪽지에 쓰이며 어떤 요청에도 실리지 않는다", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
   await page.goto("/ko/app");
-  await page.getByRole("button", { name: "시작하기" }).click();
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("button", { name: "남기기" }).click();
   await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
@@ -36,7 +32,6 @@ test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정�
 
 test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
   await page.goto("/ko/app");
-  await page.getByRole("button", { name: "시작하기" }).click();
   await page.getByRole("radio", { name: "별로야" }).check();
   await page.getByRole("button", { name: "남기기" }).click();
   await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
