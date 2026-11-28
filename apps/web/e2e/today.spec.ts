@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { messages } from "@fumineko/i18n";
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
@@ -61,8 +62,8 @@ test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ pa
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await record(page, "그럭저럭");
-  await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
-  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText(/후미$/)).toBeVisible();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: "후미의 답장" }).getByText("후미", { exact: true })).toBeVisible();
   await settle(page);
   const after = await new AxeBuilder({ page }).analyze();
   expect(after.violations).toEqual([]);
@@ -73,13 +74,64 @@ test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "좋아");
-  const note = page.getByRole("button", { name: /후미의 쪽지가 왔어요/ });
+  const note = page.getByRole("button", { name: /후미의 답장이 왔어요/ });
   await expect(note).toBeInViewport({ ratio: 1 });
   await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await note.click();
+  await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByText("후미", { exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
+});
+
+test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래에서 멈추고, 엽서 화면 버튼 줄은 아래에 붙으며, Esc로 닫으면 초점이 다시 펴 보기로 온다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
+  await expect(sheet).toBeVisible();
+  await expect(page.getByRole("region", { name: "지금까지 자란 허리" })).toBeInViewport();
+  const stageBottom = (await page.getByRole("region", { name: "지금까지 자란 허리" }).boundingBox())!;
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(stageBottom.y + stageBottom.height));
+  await expect(sheet.locator("p[tabindex]")).toBeFocused();
+  // 후미의 말(답장)은 손글씨, 버튼 같은 화면 글은 기존 글꼴이다
+  const fonts = await sheet.evaluate((el) => {
+    const root = getComputedStyle(document.documentElement);
+    const first = (list: string) => list.split(",")[0]!.trim().replace(/["']/g, "");
+    return { hand: first(root.getPropertyValue("--font-gaegu")), text: first(getComputedStyle(el.querySelector("p[tabindex]")!).fontFamily), button: first(getComputedStyle(el.querySelector("button")!).fontFamily) };
+  });
+  expect(fonts.hand).toContain("Gaegu");
+  expect(fonts.text).toBe(fonts.hand);
+  expect(fonts.button).not.toBe(fonts.hand);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await sheet.getByRole("button", { name: "친구에게 건네기" }).click();
+  await expect(sheet.getByRole("heading", { name: "엽서로 보내기" })).toBeVisible();
+  const save = sheet.getByRole("button", { name: "링크 복사" });
+  await expect(save).toBeInViewport({ ratio: 1 });
+  const box = (await save.boundingBox())!;
+  expect(812 - (box.y + box.height)).toBeLessThan(24);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByRole("button", { name: "다시 펴 보기" })).toBeFocused();
+});
+
+test("편지 시트 AC-1 낮은 화면에서는 시트가 화면 높이 55%보다 위로 오지 않고, 내려간 뒤 열면 무대를 먼저 데려온다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 560 });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  const note = page.getByRole("button", { name: /후미의 답장이 왔어요/ });
+  await note.evaluate((el) => el.scrollIntoView({ block: "start" }));
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  await expect(stage).not.toBeInViewport({ ratio: 1 });
+  await note.click();
+  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
+  await expect(sheet).toBeVisible();
+  await expect(stage).toBeInViewport({ ratio: 1 });
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBeLessThanOrEqual(Math.round(560 * 0.55));
 });
 
 test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ page }) => {
@@ -110,7 +162,9 @@ test.describe("아이폰 Safari에서", () => {
     const send = async () => {
       await page.getByRole("radio", { name: "좋아" }).check();
       await page.getByRole("button", { name: "후미에게 보내기" }).click();
-      await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+      await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+      await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
+      await page.keyboard.press("Escape");
     };
     await page.clock.setFixedTime(new Date("2026-11-25T21:00:00+09:00"));
     await page.goto("/ko/app");
@@ -119,7 +173,6 @@ test.describe("아이폰 Safari에서", () => {
     await expect(page.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
     // 홈 화면 안내는 둘째 기록한 날 온다
     await expect(page.getByText("홈 화면에 두면 기록이 더 안전해요")).toBeHidden();
-    await page.keyboard.press("Escape");
     await page.clock.setFixedTime(new Date("2026-11-26T21:00:00+09:00"));
     await page.goto("/ko/app");
     await ready(page);
@@ -190,4 +243,43 @@ test("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지�
   await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("후미의 소식 AC-1 AC-2 우체통의 소식 봉투를 열면 말풍선이 소식이 되고, 새로 고쳐도 그날은 봉투가 다시 오지 않으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app");
+  await ready(page);
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  const envelope = stage.getByRole("button", { name: "우체통에 후미의 소식이 와 있어요" });
+  await expect(envelope).toBeInViewport();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await envelope.click();
+  await expect(envelope).toHaveCount(0);
+  const said = await stage.locator("p[aria-live=polite]").textContent();
+  expect(Object.values(messages.ko.news.items)).toContain(said);
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).getByRole("button", { name: "우체통에 후미의 소식이 와 있어요" })).toHaveCount(0);
+});
+
+test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 머리줄에 가려진다", async ({ page }) => {
+  // 휴대폰 높이를 줄여 첫 방문 화면도 스크롤되게 한다. 무대가 위에 붙은 머리줄 밑으로 지나가는 조건이다
+  await page.setViewportSize({ width: 375, height: 560 });
+  await page.goto("/ko/app");
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(/와 줘서 반가워/);
+  await expect(bubble).toBeVisible();
+  // 위에 붙은 머리줄(TopBar). main 안에 있어 banner 역할이 없으므로 태그로 찾는다
+  const headerBox = await page.getByRole("main").locator("header").boundingBox();
+  const bubbleBox = await bubble.boundingBox();
+  if (!headerBox || !bubbleBox) throw new Error("머리줄이나 말풍선이 화면에 없다");
+  const headerCenterY = headerBox.y + headerBox.height / 2;
+  const bubbleCenterY = bubbleBox.y + bubbleBox.height / 2;
+  // 말풍선 가운데가 머리줄 가운데 높이에 오도록 스크롤한 뒤, 그 점에 무엇이 보이는지 본다
+  await page.evaluate((y) => window.scrollTo(0, y), bubbleCenterY - headerCenterY);
+  const bubbleCenterX = bubbleBox.x + bubbleBox.width / 2;
+  const topmost = await page.evaluate(({ x, y }) => {
+    const el = document.elementFromPoint(x, y);
+    return { inHeader: el?.closest("header") !== null, tag: el?.tagName, className: String(el?.className ?? "") };
+  }, { x: bubbleCenterX, y: headerCenterY });
+  expect(topmost, `머리줄 자리에 보이는 것: ${topmost.tag} ${topmost.className}`).toMatchObject({ inHeader: true });
 });

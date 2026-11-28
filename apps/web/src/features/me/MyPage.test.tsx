@@ -1,8 +1,9 @@
-import { createEntry, currentCharacter, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
+import { chooseCharacter, createEntry, currentCompanion, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
+import { clockAt } from "@/features/today/testUtils";
 import { renderMe } from "./testUtils";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
@@ -16,36 +17,13 @@ const on = (y: number, m: number, d: number, extra: { isSample?: boolean } = {})
 };
 const TODAY = new Date(2026, 10, 24, 9);
 
-describe("AC-4 마이페이지 연속 기록", () => {
-  it("AC-4 지금 이어진 일수와 가장 길었던 일수를 보인다", async () => {
-    const entries = [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20), on(2026, 11, 23), on(2026, 11, 24), on(2026, 11, 15, { isSample: true })];
-    renderMe(createMemoryRepository({ entries }), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    const stats = within(streak).getAllByRole("definition").map((d) => d.textContent);
-    expect(within(streak).getAllByRole("term").map((d) => d.textContent)).toEqual(["지금", "가장 길게"]);
-    expect(stats).toEqual(["2일", "3일"]);
-  });
-
-  it("AC-4 연속 기록이 끊겼으면 지금 칸은 0일 대신 다시 시작을 보인다", async () => {
-    renderMe(createMemoryRepository({ entries: [on(2026, 11, 18), on(2026, 11, 19), on(2026, 11, 20)] }), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    expect(within(streak).getAllByRole("definition").map((d) => d.textContent)).toEqual(["오늘 다시 시작", "3일"]);
-  });
-
-  it("AC-4 기록이 없으면 일수 대신 안내를 보인다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    const streak = await screen.findByRole("region", { name: "연속 기록" });
-    expect(within(streak).queryAllByRole("definition")).toEqual([]);
-    expect(within(streak).getByText(/아직 기록이 없어요/)).toBeTruthy();
-  });
-});
-
 describe("AC-5 마이페이지 기록 목록", () => {
   it("AC-5 기록을 최근 것부터 날짜·기분·한 줄로 보이고, 오늘 화면의 그날로 가는 링크다", async () => {
     const entries = [on(2026, 11, 22), { ...on(2026, 11, 24), note: "산책" }];
     renderMe(createMemoryRepository({ entries }), TODAY);
     const list = await screen.findByRole("region", { name: "보낸 봉투" });
-    const links = within(list).getAllByRole("link");
+    // 목록 아래 "예시 다시 보기" 링크는 기록이 아니라 세지 않는다
+    const links = within(within(list).getByRole("list")).getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/ko/app?date=2026-11-24", "/ko/app?date=2026-11-22"]);
     expect(links[0]?.textContent).toMatch(/11월 24일.*그럭저럭.*산책/);
     expect(links[1]?.textContent).toContain("우표만 붙여 보냈어요");
@@ -54,7 +32,8 @@ describe("AC-5 마이페이지 기록 목록", () => {
   it("AC-5 기록이 없으면 안내를 보인다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const list = await screen.findByRole("region", { name: "보낸 봉투" });
-    expect(within(list).queryAllByRole("link")).toEqual([]);
+    expect(within(list).queryByRole("list")).toBeNull();
+    expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual(["예시 다시 보기"]);
     expect(within(list).getByText(/최근 것부터 쌓여요/)).toBeTruthy();
   });
 });
@@ -69,39 +48,46 @@ describe("AC-6 마이페이지 설정", () => {
   });
 });
 
-describe("함께 지낼 친구", () => {
-  it("AC-2 처음에는 후미가 골라져 있고, 포테를 고르면 놀기 무대가 바뀌어도 마디와 기록은 그대로다", async () => {
+describe("짝꿍", () => {
+  it("AC-4 처음에는 후미만이 골라져 있고, 포테를 짝꿍으로 고르면 놀기 무대는 후미 그대로이며 마디와 기록도 그대로다", async () => {
     const repo = createMemoryRepository({ entries: [on(2026, 11, 24)] });
     const store = renderMe(repo, TODAY);
-    const group = await screen.findByRole("group", { name: "함께 지낼 친구" });
+    const group = await screen.findByRole("group", { name: "짝꿍" });
     const radios = within(group).getAllByRole("radio");
-    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미", "소바", "포테", "유즈"]);
-    expect(within(group).getByRole("radio", { name: "후미" })).toHaveProperty("checked", true);
+    expect(radios.map((r) => r.closest("label")?.textContent)).toEqual(["후미만", "소바", "포테", "유즈"]);
+    expect(within(group).getByRole("radio", { name: "후미만" })).toHaveProperty("checked", true);
     const before = { entries: store.getState().entries, segments: store.getState().segments };
 
     const stage = () => screen.getByRole("region", { name: "같이 놀기" }).querySelector("svg[data-character]");
     expect(stage()?.getAttribute("data-character")).toBe("fumi");
     await userEvent.setup().click(within(group).getByRole("radio", { name: "포테" }));
-    await waitFor(() => expect(currentCharacter(store.getState().profiles)).toBe("pote"));
-    expect(stage()?.getAttribute("data-character")).toBe("pote");
-    expect(within(group).getByRole("radio", { name: "포테" })).toHaveProperty("checked", true);
+    await waitFor(() => expect(currentCompanion(store.getState().profiles)).toBe("pote"));
+    expect(stage()?.getAttribute("data-character")).toBe("fumi");
+    expect(within(group).getByRole("radio", { name: /포테/ })).toHaveProperty("checked", true);
     expect({ entries: store.getState().entries, segments: store.getState().segments }).toEqual(before);
-    expect(screen.getByText("바꿔도 마디와 기록은 그대로예요.")).toBeTruthy();
+    expect(screen.getByText(/편지는 늘 후미가 써요/)).toBeTruthy();
   });
 
-  it("AC-3 고른 친구가 다시 열어도 골라져 있다", async () => {
+  it("AC-4 고른 짝꿍 칸에만 물어 온 답장 수가 보인다", async () => {
+    renderMe(createMemoryRepository({ entries: [on(2026, 11, 22), on(2026, 11, 24)], profiles: [chooseCharacter(undefined, "yuzu", clockAt(TODAY))] }), TODAY);
+    const group = await screen.findByRole("group", { name: "짝꿍" });
+    expect(within(group).getByRole("radio", { name: /유즈/ }).closest("label")?.textContent).toBe("유즈답장 2통 물어 옴");
+    expect(within(group).getByRole("radio", { name: "소바" }).closest("label")?.textContent).toBe("소바");
+  });
+
+  it("AC-4 고른 짝꿍이 다시 열어도 골라져 있다", async () => {
     const repo = createMemoryRepository();
     renderMe(repo, TODAY);
     await userEvent.setup().click(await screen.findByRole("radio", { name: "유즈" }));
     await waitFor(async () => expect((await repo.profiles.getAll())[0]?.character).toBe("yuzu"));
     cleanup();
     renderMe(repo, TODAY);
-    expect(await screen.findByRole("radio", { name: "유즈" })).toHaveProperty("checked", true);
+    expect(await screen.findByRole("radio", { name: /유즈/ })).toHaveProperty("checked", true);
   });
 
-  it("AC-4 마이페이지 글에 품종명이 없다", async () => {
+  it("마이페이지 글에 품종명이 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    await screen.findByRole("group", { name: "함께 지낼 친구" });
+    await screen.findByRole("group", { name: "짝꿍" });
     expect(document.body.textContent).not.toMatch(/닥스|코기|먼치킨|오리엔탈/);
   });
 });

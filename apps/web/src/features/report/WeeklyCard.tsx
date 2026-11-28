@@ -6,11 +6,13 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { SkyAlley } from "@/features/pet/Alley";
+import { LEAD } from "@/features/pet/useCharacter";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
+import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
 import { useSignLine } from "@/features/pet/useSignLine";
@@ -37,6 +39,8 @@ export function WeeklyCard() {
   const restedOn = useRestedOn();
   const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, offset), [entries, segments, timers, yearLetters, restedOn, today, offset]);
   const cm = useMemo(() => lengthCm(segments), [segments]);
+  // 칸 모양에만 일주일 예시를 겹친다. 기록 일수와 문구는 실기록(report.days)으로 정한다
+  const stampDays = useMemo(() => withSampleDays(report.days, entries), [report.days, entries]);
   const titleId = useId();
   const day = (d: string, withMonth: boolean) => format.dateTime(localDateToDate(d), withMonth ? { month: "long", day: "numeric" } : { day: "numeric" });
   const sameMonth = report.start.slice(0, 7) === report.end.slice(0, 7);
@@ -77,7 +81,7 @@ export function WeeklyCard() {
       </h2>
       {notesOn && <LatestNote note={report.latestNote} restedAll={restedAll} />}
       <WeekStage segmentIds={report.segmentIds} />
-      <Stamps days={report.days} today={today} />
+      <Stamps days={stampDays} today={today} />
       <dl className={styles.facts}>
         <div>
           {/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄. 이름은 화면 읽기에만 남긴다 */}
@@ -111,7 +115,7 @@ function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; res
 function WeekStage({ segmentIds }: { segmentIds: readonly string[] }) {
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
-  const character = useCharacter();
+  const character = LEAD;
   const links = useMemo(() => {
     const inWeek = new Set(segmentIds);
     return petLinks(segments, entries).filter((l) => inWeek.has(l.id));
@@ -119,6 +123,10 @@ function WeekStage({ segmentIds }: { segmentIds: readonly string[] }) {
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   return (
     <div className={styles.mini} aria-hidden="true">
+      {/* 뒤에 오늘 화면과 같은 골목(우체통 없음). 골목 땅을 이 무대의 땅에 맞춘다 */}
+      <div className={styles.weekAlley}>
+        <SkyAlley />
+      </div>
       <Pet links={links} character={character} moodColor={moodColor} />
     </div>
   );

@@ -16,7 +16,8 @@ async function recordAndOpen(mood = "좋아") {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
   await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-  await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+  await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+  await user.click(await screen.findByRole("button", { name: "후미 이름 지어 주기" }));
   return user;
 }
 
@@ -24,16 +25,18 @@ describe("첫 쪽지 뒤 이름 정하기", () => {
   // 프로필은 그날 아침에 만들었다. 시계가 고정이라 같은 시각에 고치면 병합 규칙이 어느 쪽을 남길지 테스트가 정하지 못한다
   const named = () => createMemoryRepository({ profiles: [updateProfile(undefined, {}, clockAt(new Date(2026, 10, 26, 8)))] });
 
-  it("AC-2 쪽지를 펴기 전에는 이름 칸이 없고, 편 뒤 쪽지 아래에 보인다", async () => {
+  it("AC-2 답장을 펴기 전에는 이름 칸이 없고, 편지 시트에서 서명을 누르면 보인다", async () => {
     renderToday(named(), evening);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
-    await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+    await screen.findByRole("button", { name: /답장이 왔어요/ });
     expect(screen.queryByRole("textbox", { name: "새 이름" })).toBeNull();
-    await user.click(screen.getByRole("button", { name: /쪽지가 왔어요/ }));
-    const note = screen.getByRole("region", { name: "오늘의 쪽지" });
-    expect(within(note).getByRole("textbox", { name: "새 이름" })).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: /답장이 왔어요/ }));
+    const sheet = await screen.findByRole("dialog", { name: "후미의 답장" });
+    expect(within(sheet).queryByRole("textbox", { name: "새 이름" })).toBeNull();
+    await user.click(within(sheet).getByRole("button", { name: "후미 이름 지어 주기" }));
+    expect(within(sheet).getByRole("textbox", { name: "새 이름" })).toBeTruthy();
   });
 
   it("AC-2 건너뛰면 후미로 남고 이름 칸이 다시 보이지 않는다", async () => {

@@ -139,14 +139,29 @@
 }
 
 /* ---- 마이페이지 놀이: 기본은 제자리 걷기, 명령이 오면 다리를 세우고 한 동작을 한 뒤 다시 걷는다 ---- */
+/* 놀기 무대: 뒤에 골목(.playAlley)을 깔고 그 땅에 발을 세운다 */
 .stage {
   position: relative;
-  height: 132px;
+  height: var(--play-stage-height);
   overflow: hidden;
-  background: linear-gradient(var(--color-canvas) 0 80%, var(--color-canvas-d) 80%);
   display: flex;
   align-items: center;
   justify-content: center;
+}
+/* 허리가 길어 더 줄이지 않으면 머리 쪽을 오른쪽에 붙이고 꼬리 쪽이 무대 밖으로 이어진다 */
+.stage[data-overflow] {
+  justify-content: flex-end;
+  padding-right: 28px;
+}
+.stage[data-overflow] .fit {
+  transform-origin: right center;
+}
+.playAlley {
+  position: absolute;
+  inset: 0;
+}
+.playAlley > svg {
+  display: block;
 }
 
 .stage::after,
@@ -158,13 +173,15 @@
   height: 3px;
   animation: floor var(--floor-ms-near) linear infinite;
   animation-play-state: paused;
+  z-index: 1;
 }
+/* 걸을 때 흐르는 바닥 줄은 골목 땅 위에 긋는다 */
 .stage::after {
-  top: calc(80% + 9px);
+  top: calc(100% - var(--alley-ground) + 9px);
   background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.16) 0 12px, transparent 12px 36px);
 }
 .stage::before {
-  top: calc(80% + 20px);
+  top: calc(100% - var(--alley-ground) + 20px);
   background: repeating-linear-gradient(90deg, rgb(58 29 14 / 0.1) 0 6px, transparent 6px 72px);
   animation-duration: var(--floor-ms-far);
 }
@@ -173,7 +190,10 @@
   animation-play-state: running;
 }
 
+/* 골목(.playAlley) 위에 그린다 */
 .fit {
+  position: relative;
+  z-index: 1;
   flex: none;
   transform-origin: center;
 }

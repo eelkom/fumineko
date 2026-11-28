@@ -9,7 +9,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./NamePrompt.module.css";
 
 /**
- * 첫 쪽지를 편 뒤 쪽지 아래에 한 번 보이는 이름 칸. 정하거나 건너뛰면 다시 보이지 않는다.
+ * 편지 시트에서 서명을 누르면 열리는 이름 칸. 정하거나 건너뛰면 서명이 다시 버튼이 되지 않는다.
  * 비운 채 정하면 건너뛰기와 같다. 이름은 개인 정보라 오류 보고에도 싣지 않는다.
  */
 export function NamePrompt() {

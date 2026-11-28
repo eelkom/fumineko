@@ -3,8 +3,9 @@
 import { visitingFriend, hardMoodRunStart, yearLetterFor, yearLettersEnabled, isCrisisDay, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD, useCompanion } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
+import { SampleNotice } from "@/shared/SampleNotice";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
@@ -71,14 +72,23 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
+  // 답장 시트를 닫으면(쪽지가 펴진 채로 남는다) 스토어에 알린다. 처음 연 사람의 예시는 이때 말없이 걷힌다
+  const replySheetClosed = useAppStore((s) => s.replySheetClosed);
+  const openNote = () => {
+    setOpenedOn(today);
+    replySheetClosed();
+  };
   // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다
   const { notice, loginBlocked } = useKeepSafe(noteOpened);
   // 막혀 돌아온 화면은 쪽지를 펴기 전까지 Chrome 안내를 보이고, 쪽지를 펴면 그날의 안내 자리로 돌아간다
   const showBlocked = loginBlocked && !noteOpened;
   const showKeepSafe = noteId !== null && noteOpened;
-  // 오늘 기록한 뒤 들른 친구 하나. 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
-  const character = useCharacter();
-  const friend = useMemo(() => visitingFriend({ entries, segments, character, notesOn }, today), [entries, segments, character, notesOn, today]);
+  // 오늘 기록한 뒤 들른 친구 하나. 짝꿍이 있으면 짝꿍을 빼고, 없으면 세 친구 가운데 고른다(후미를 넘기면 아무도 빠지지 않는다).
+  // 흔적은 저장하지 않고 그날 화면에만 있어, 짝꿍을 바꾸면 그날 흔적도 새 짝꿍을 뺀 친구로 다시 고른다.
+  // 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
+  const companion = useCompanion();
+  const besideFumi = companion ?? LEAD;
+  const friend = useMemo(() => visitingFriend({ entries, segments, character: besideFumi, notesOn }, today), [entries, segments, besideFumi, notesOn, today]);
   // 위기 신호가 보인 날은 도움 카드만 두고 편지는 보이지 않는다
   const showLetter = showLetterSlot && !showHelp;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 열고,
@@ -88,8 +98,9 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
       <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} crisisDay={showHelp} />
+      <SampleNotice />
       {showHelp && <HelpCard />}
-      {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} postmark={friend === "pote"} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {showKeepSafe && <KeepSafeSlot notice={notice} />}
       {small && !showHelp && <MilestoneLine key={mine?.seq} milestone={small} />}

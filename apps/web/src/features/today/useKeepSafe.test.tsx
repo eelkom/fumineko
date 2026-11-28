@@ -1,5 +1,5 @@
 import { createEntry, createSegment, type Mood } from "@fumineko/domain";
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -28,6 +28,11 @@ const recordedYesterday = (mood: Mood = 4) => {
   const first = createEntry(deps, { mood });
   return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood })] });
 };
+/** 답장을 펴고 편지 시트를 닫는다(닫아야 오늘 화면에 기록 지키기 안내가 온다) */
+async function openReply(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
+  await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
+}
 async function send(mood: string) {
   const user = userEvent.setup();
   await user.click(await screen.findByRole("radio", { name: mood }));
@@ -41,9 +46,9 @@ describe("쉬어 간 권유와 로그인한 사람의 안내", () => {
     const repo = createMemoryRepository();
     renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
     const user = await send("힘들어");
-    const note = await screen.findByRole("button", { name: /쪽지가 왔어요/ });
+    await screen.findByRole("button", { name: /답장이 왔어요/ });
     expect(track).not.toHaveBeenCalledWith("login_prompt_skipped", expect.anything());
-    await user.click(note);
+    await openReply(user);
     await vi.waitFor(() => expect(track).toHaveBeenCalledWith("login_prompt_skipped", { reason: "hard_mood" }));
     expect(track.mock.calls.filter(([name]) => name === "login_prompt_skipped")).toHaveLength(1);
   });
@@ -57,7 +62,7 @@ describe("쉬어 간 권유와 로그인한 사람의 안내", () => {
       return sync;
     });
     const user = await send("좋아");
-    await user.click(await screen.findByRole("button", { name: /쪽지가 왔어요/ }));
+    await openReply(user);
     expect(await screen.findByText("홈 화면에 두면 바로 열려요")).toBeTruthy();
     expect(screen.queryByText("홈 화면에 두면 기록이 더 안전해요")).toBeNull();
   });

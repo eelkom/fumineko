@@ -4,7 +4,7 @@ import { addDays, localDateToDate, weekdaySun0, type CharacterId, type DayCell, 
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { CHARACTER_ART, GOLD } from "@/features/pet/art/index";
-import { useCharacter, useCoatColor } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
 import { Legs } from "./WallLegs";
@@ -37,8 +37,8 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
   const t = useTranslations("report");
   const format = useFormatter();
   const dayLabel = useDayLabel();
-  const character = useCharacter();
-  const coat = useCoatColor();
+  const character = LEAD;
+  const coat = CHARACTER_ART[LEAD].coat.base;
   const todayCol = weekdaySun0(today);
   const firstSunday = addDays(days[0]?.date ?? today, -leadingBlanks);
   const weekdays = Array.from({ length: WEEK_DAYS }, (_, i) => format.dateTime(localDateToDate(addDays(firstSunday, i)), { weekday: "short" }));

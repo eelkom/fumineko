@@ -1,0 +1,24 @@
+/* 예시 표시 줄: 작은 글을 점선 테두리로 둘러 보기용임을 표시한다. 접기 버튼은 글 뒤에 붙는다 */
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--space-2);
+  margin: 0;
+  padding: var(--space-2) var(--space-3);
+  border: 1.5px dashed var(--color-ink-3);
+  border-radius: var(--radius-control);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+.fold {
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

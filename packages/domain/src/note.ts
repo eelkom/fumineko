@@ -63,6 +63,18 @@ export function noteHistory(entries: readonly Entry[], { promise = true }: NoteO
 /** 그날 받은 쪽지. 그날 기록이 없으면 null */
 export const noteFor = (entries: readonly Entry[], date: LocalDate, options?: NoteOptions): NoteId | null => noteHistory(entries, options).get(date) ?? null;
 
+/**
+ * 받은 답장: 간직한 날의 답장을 최근 날부터 모두. 개수 제한 없이 언제나 다시 읽는다.
+ * 답장은 저장하지 않고 기록에서 다시 고르므로, 오늘 화면과 같은 options(1년 배달 약속 여부)를 넘긴다
+ */
+export function keptReplies(entries: readonly Entry[], options?: NoteOptions): { date: LocalDate; noteId: NoteId }[] {
+  const byDate = latestEntryByDate(entries);
+  return [...noteHistory(entries, options)]
+    .filter(([date]) => byDate.get(date)?.noteKept === true)
+    .map(([date, noteId]) => ({ date, noteId }))
+    .sort((a, b) => (a.date < b.date ? 1 : -1));
+}
+
 /** 그날이 처음 기록한 날인가(예시와 지운 기록 제외). 첫날 기록 지키기 안내가 이것을 본다 */
 export function isFirstRecordDay(entries: readonly Entry[], date: LocalDate): boolean {
   const days = [...latestEntryByDate(entries).keys()];
