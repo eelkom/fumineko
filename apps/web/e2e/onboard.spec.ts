@@ -19,23 +19,25 @@ test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("AC-2 AC-3 첫 쪽지를 펴면 쪽지 아래 이름 칸이 보이고, 정한 이름은 쪽지에 쓰이며 어떤 요청에도 실리지 않는다", async ({ page }) => {
+test("AC-2 AC-3 첫 답장 시트에서 서명을 누르면 이름 칸이 열리고, 정한 이름은 서명에 쓰이며 어떤 요청에도 실리지 않는다", async ({ page }) => {
   const sent: string[] = [];
   page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
   await page.goto("/ko/app");
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
-  const note = page.getByRole("region", { name: "오늘의 쪽지" });
-  const field = note.getByRole("textbox", { name: "새 이름" });
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
+  await sheet.getByRole("button", { name: "후미 이름 지어 주기" }).click();
+  const field = sheet.getByRole("textbox", { name: "새 이름" });
   await expect(field).toBeVisible();
   await field.fill("콩이");
-  await note.getByRole("button", { name: "정하기" }).click();
-  await expect(note.getByText("콩이", { exact: true })).toBeVisible();
-  await expect(field).toHaveCount(0);
+  await sheet.getByRole("button", { name: "정하기" }).click();
+  const named = page.getByRole("dialog", { name: "콩이의 답장" });
+  await expect(named.getByText("콩이", { exact: true })).toBeVisible();
+  await expect(named.getByRole("textbox")).toHaveCount(0);
   await page.reload();
-  await page.getByRole("button", { name: /콩이의 쪽지가 왔어요/ }).click();
-  await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByRole("textbox")).toHaveCount(0);
+  await page.getByRole("button", { name: /콩이의 답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: "콩이의 답장" }).getByRole("textbox")).toHaveCount(0);
   expect(sent.filter((s) => s.includes("콩이") || s.includes(encodeURIComponent("콩이")))).toEqual([]);
 });
 
@@ -43,9 +45,10 @@ test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await page.getByRole("radio", { name: "별로야" }).check();
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /후미의 쪽지가 왔어요/ }).click();
-  await page.getByRole("button", { name: "건너뛰기" }).click();
-  const note = page.getByRole("region", { name: "오늘의 쪽지" });
-  await expect(note.getByRole("textbox")).toHaveCount(0);
-  await expect(note.getByText("후미", { exact: true })).toBeVisible();
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
+  await sheet.getByRole("button", { name: "후미 이름 지어 주기" }).click();
+  await sheet.getByRole("button", { name: "건너뛰기" }).click();
+  await expect(sheet.getByRole("textbox")).toHaveCount(0);
+  await expect(sheet.getByText("후미", { exact: true })).toBeVisible();
 });

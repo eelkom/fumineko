@@ -196,7 +196,7 @@
   "note": {
     "eyebrow": "TODAY'S NOTE",
     "label": "Today's note",
-    "folded": "A note from {name} is here",
+    "folded": "A reply from {name} is here",
     "open": "Tap to unfold",
     "leadStamp": "Even just a stamp makes me happy.",
     "leadLine": "What a plump envelope. I'll fold it away carefully.",
@@ -277,7 +277,6 @@
     }
   },
   "share": {
-    "open": "Share",
     "label": "Make a note card",
     "ratio": "Card shape",
     "story": "Story 9:16",

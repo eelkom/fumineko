@@ -15,7 +15,9 @@ test("AC-2 AC-3 AC-4 AC-5 앱 안 브라우저의 첫 봉투를 이어받기 링
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
+  await page.keyboard.press("Escape");
   const line = page.getByText("이 창에 남긴 편지는 이 창에만 있어요");
   await expect(line).toBeVisible();
   await expect(page.getByText("기록을 지키려면 로그인하세요")).toBeHidden();
