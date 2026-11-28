@@ -1,3 +1,4 @@
+import type { CharacterId } from "@fumineko/domain";
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
@@ -5,7 +6,6 @@ import { ready } from "./welcome";
  * 확정 시안의 배치 규칙을 실제 브라우저에서 잰다. 눈으로 봐야 알던 어긋남(머리와 목, 다리와 요일 열, 무대 밖으로 잘린 귀)을 수치로 막는다.
  * 요일마다 머리와 다리가 서는 열이 달라지므로 시계를 한 주 동안 하루씩 옮겨 본다.
  */
-const CHARACTERS = ["fumi", "soba", "pote", "yuzu"] as const;
 const WIDTHS = [320, 375, 430];
 /** 2026-11-22(일)부터 하루씩. 낮 12시라 시간대 경계에 걸리지 않는다 */
 const WEEK = Array.from({ length: 7 }, (_, i) => ({ label: `11-${22 + i}`, at: new Date(`2026-11-${22 + i}T12:00:00+09:00`) }));
@@ -15,7 +15,7 @@ const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
 const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
 
 /** 마이페이지에서 캐릭터를 고르고, 다시 열어도 그대로인지(저장이 끝났는지) 확인한다 */
-async function pick(page: Page, character: (typeof CHARACTERS)[number]) {
+async function pick(page: Page, character: CharacterId) {
   await page.goto("/ko/app/me");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const radio = page.locator(`input[value="${character}"]`);
@@ -56,7 +56,7 @@ async function wallCenters(page: Page) {
 }
 
 // 담장 위 얼굴은 짝꿍과 상관없이 늘 후미다. 짝꿍이 없을 때와 있을 때를 본다
-for (const character of ["fumi", "pote"] as const satisfies readonly (typeof CHARACTERS)[number][]) {
+for (const character of ["fumi", "pote"] as const satisfies readonly CharacterId[]) {
   test(`AC-1 짝꿍 ${character}: 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
     // 캐릭터 저장 확인(최대 20초)과 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
     test.slow();
@@ -94,7 +94,7 @@ test("AC-1 주간 작은 무대에서 캐릭터가 위아래로 잘리지 않는
     const fit = await stage.evaluate((el) => {
       const box = el.getBoundingClientRect();
       const heads = [...el.querySelectorAll('[data-mark="head"]')].map((m) => m.closest("g")!.getBoundingClientRect());
-      const legs = [...el.querySelectorAll("path")].map((p) => p.getBoundingClientRect()).filter((r) => r.height > 0);
+      const legs = [...el.querySelectorAll("svg[data-character] path")].map((p) => p.getBoundingClientRect()).filter((r) => r.height > 0);
       return { top: Math.min(...heads.map((r) => r.top)) - box.top, bottom: box.bottom - Math.max(...legs.map((r) => r.bottom)) };
     });
     // 잰 상자에는 외곽선 굵기(약 2.7px)가 빠져 있어, 귀가 위끝에 닿아 보이지 않도록 8px 넘게 띄운다

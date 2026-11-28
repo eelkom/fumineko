@@ -6,6 +6,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/features/pet/Pet";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
+import { SkyAlley } from "@/features/pet/Alley";
 import { LEAD } from "@/features/pet/useCharacter";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -119,6 +120,10 @@ function WeekStage({ segmentIds }: { segmentIds: readonly string[] }) {
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   return (
     <div className={styles.mini} aria-hidden="true">
+      {/* 뒤에 오늘 화면과 같은 골목(우체통 없음). 골목 땅을 이 무대의 땅에 맞춘다 */}
+      <div className={styles.weekAlley}>
+        <SkyAlley />
+      </div>
       <Pet links={links} character={character} moodColor={moodColor} />
     </div>
   );

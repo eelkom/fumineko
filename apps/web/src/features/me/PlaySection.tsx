@@ -29,7 +29,9 @@ export function PlaySection() {
       <h2 id="me-play" className={styles.heading}>
         {t("play")}
       </h2>
-      <PetPlay links={links} character={character} moodColor={moodColor} move={move} onMoveEnd={() => setMove(null)} />
+      <div className={styles.play}>
+        <PetPlay links={links} character={character} moodColor={moodColor} move={move} onMoveEnd={() => setMove(null)} />
+      </div>
       <div role="group" aria-label={t("movesLabel")} className={styles.moves}>
         {MOVES.map((m) => (
           <button

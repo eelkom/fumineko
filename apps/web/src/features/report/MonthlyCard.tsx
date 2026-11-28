@@ -12,6 +12,7 @@ import { DayDetail } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
+import { SkyAlley } from "@/features/pet/Alley";
 import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
 
@@ -101,7 +102,13 @@ export function MonthlyCard() {
         )}
       </div>
       <p className={styles.monthSum}>{summary}</p>
-      <WallCalendar monthLabel={month} days={report.days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
+      {/* 담장 달력 뒤로 오늘 화면과 같은 하늘과 지붕선이 이어진다. 우체통은 오늘 화면에만 있다 */}
+      <div className={styles.wallSky}>
+        <div className={styles.wallSkyBand} aria-hidden="true">
+          <SkyAlley />
+        </div>
+        <WallCalendar monthLabel={month} days={report.days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
+      </div>
       {moods.length > 0 && (
         <ul className={styles.legend} aria-label={t("legend", { month })}>
           {moods.map((m) => (
