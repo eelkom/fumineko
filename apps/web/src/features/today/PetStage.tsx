@@ -18,6 +18,8 @@ import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { Envelope } from "./Envelope";
 import { FriendTrace, isStageFriend } from "./FriendTrace";
+import { NewsEnvelope } from "./NewsEnvelope";
+import { useNews } from "./useNews";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
@@ -101,6 +103,7 @@ export function PetStage({
   const today = useAppStore((s) => s.today);
   const sky = useSky();
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
+  const news = useNews();
   const bubble = bubbleFor({ crisisDay, sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
   const isTodayEntryLink = selected?.source === "daily_entry" && selected.earnedLocalDate === today;
@@ -133,9 +136,11 @@ export function PetStage({
             <FriendTrace friend={friend} />
           </div>
         )}
-        {bubble && (
-          <p className={styles.bubble}>
-            {t(`today.bubble.${bubble}`)}
+        {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
+        {news.waiting && <NewsEnvelope onOpen={news.open} />}
+        {(news.shown || bubble) && (
+          <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
+            {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
             <BubbleTail />
           </p>
         )}

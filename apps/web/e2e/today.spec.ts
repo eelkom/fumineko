@@ -1,4 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
+import { messages } from "@fumineko/i18n";
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
@@ -232,6 +233,23 @@ test("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지�
   await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("후미의 소식 AC-1 AC-2 우체통의 소식 봉투를 열면 말풍선이 소식이 되고, 새로 고쳐도 그날은 봉투가 다시 오지 않으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app");
+  await ready(page);
+  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
+  const envelope = stage.getByRole("button", { name: "우체통에 후미의 소식이 와 있어요" });
+  await expect(envelope).toBeInViewport();
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await envelope.click();
+  await expect(envelope).toHaveCount(0);
+  const said = await stage.locator("p[aria-live=polite]").textContent();
+  expect(Object.values(messages.ko.news.items)).toContain(said);
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).getByRole("button", { name: "우체통에 후미의 소식이 와 있어요" })).toHaveCount(0);
 });
 
 test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 머리줄에 가려진다", async ({ page }) => {

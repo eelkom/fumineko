@@ -69,6 +69,8 @@ export const profileSchema = z.extend(recordMetaSchema, {
   notesOff: z.optional(z.boolean()),
   /** 1년 배달을 끈 경우만 true. 없으면 받는다 */
   yearLettersOff: z.optional(z.boolean()),
+  /** 후미의 소식을 끈 경우만 true. 없으면 받는다 */
+  newsOff: z.optional(z.boolean()),
   /** 사용자가 지어 준 캐릭터 이름. 캐릭터마다 하나이고, 없으면 언어별 기본 이름을 쓴다. 개인 정보라 밖으로 보내지 않는다 */
   names: z.optional(z.partialRecord(z.enum(CHARACTERS), z.string().check(z.minLength(1), z.maxLength(PET_NAME_MAX * 2)))),
   /** 예전 환영 한 장을 넘긴 시각. 환영 장은 없어졌고, 이미 저장된 프로필을 읽으려고 남긴다 */
