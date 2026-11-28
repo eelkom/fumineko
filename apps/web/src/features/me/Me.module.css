@@ -324,3 +324,15 @@
 .play {
   margin-inline: calc(var(--app-gutter) * -1);
 }
+
+/* 기록 목록 아래 "예시 다시 보기": 밑줄 글 링크 */
+.textButton {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--size-tap);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

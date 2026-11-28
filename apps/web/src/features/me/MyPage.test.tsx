@@ -22,7 +22,8 @@ describe("AC-5 마이페이지 기록 목록", () => {
     const entries = [on(2026, 11, 22), { ...on(2026, 11, 24), note: "산책" }];
     renderMe(createMemoryRepository({ entries }), TODAY);
     const list = await screen.findByRole("region", { name: "보낸 봉투" });
-    const links = within(list).getAllByRole("link");
+    // 목록 아래 "예시 다시 보기" 링크는 기록이 아니라 세지 않는다
+    const links = within(within(list).getByRole("list")).getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/ko/app?date=2026-11-24", "/ko/app?date=2026-11-22"]);
     expect(links[0]?.textContent).toMatch(/11월 24일.*그럭저럭.*산책/);
     expect(links[1]?.textContent).toContain("우표만 붙여 보냈어요");
@@ -31,7 +32,8 @@ describe("AC-5 마이페이지 기록 목록", () => {
   it("AC-5 기록이 없으면 안내를 보인다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const list = await screen.findByRole("region", { name: "보낸 봉투" });
-    expect(within(list).queryAllByRole("link")).toEqual([]);
+    expect(within(list).queryByRole("list")).toBeNull();
+    expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual(["예시 다시 보기"]);
     expect(within(list).getByText(/최근 것부터 쌓여요/)).toBeTruthy();
   });
 });

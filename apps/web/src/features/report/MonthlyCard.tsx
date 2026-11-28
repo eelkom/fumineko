@@ -14,6 +14,7 @@ import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
 import { SkyAlley } from "@/features/pet/Alley";
 import { Chevron } from "./Chevron";
+import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 
 // 공유 시트와 카드 그리기는 첫 진입 번들에 넣지 않는다. 이 로더는 dynamic이 쓰고, 버튼에 손가락이 닿거나 초점이 오면
@@ -52,7 +53,9 @@ export function MonthlyCard() {
   const [picked, setPicked] = useState<LocalDate | null>(null);
   const [sharing, setSharing] = useState(false);
   const tShare = useTranslations("monthShare");
-  const shown = pickShownDay(report.days, picked, today);
+  // 달력 칸에만 일주일 예시를 겹친다(숫자는 report로 센다)
+  const days = useMemo(() => withSampleDays(report.days, entries), [report.days, entries]);
+  const shown = pickShownDay(days, picked, today);
   const todayEntry = report.days.find((d) => d.date === today);
   const seal = todayEntry?.state === "recorded" ? linkColor(todayEntry.mood) : null;
   const titleId = useId();
@@ -107,7 +110,7 @@ export function MonthlyCard() {
         <div className={styles.wallSkyBand} aria-hidden="true">
           <SkyAlley />
         </div>
-        <WallCalendar monthLabel={month} days={report.days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
+        <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
       </div>
       {moods.length > 0 && (
         <ul className={styles.legend} aria-label={t("legend", { month })}>

@@ -15,7 +15,8 @@ export interface GrowthEvent {
 /** 마디 목록이 바뀐 뒤 새로 생긴 마디가 있으면 반응할 거리를 만든다. 없으면 null */
 export function growthEvent(before: readonly Segment[], after: readonly Segment[], seq: number): GrowthEvent | null {
   const known = new Set(before.filter(isActive).map((s) => s.id));
-  const added = orderSegments(after).filter((s) => !known.has(s.id));
+  // 예시 마디는 자란 것이 아니다(다시 보기로 더해져도 반응하지 않는다)
+  const added = orderSegments(after).filter((s) => !known.has(s.id) && !s.isSample);
   const segment = added.at(-1);
   if (!segment) return null;
   const beforeCm = lengthCm(before);

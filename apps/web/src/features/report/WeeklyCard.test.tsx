@@ -38,11 +38,18 @@ const stamps = (root: HTMLElement) =>
 const arrived = () => createSegment(deps(15), { source: "gift" });
 
 describe("AC-1 이번 주 우표 줄", () => {
-  it("AC-1 일요일부터 오늘까지만 우표가 있고 아직 오지 않은 날은 없다. 예시만 있는 날은 쉬는 날이다", async () => {
-    renderReport(createMemoryRepository({ entries: [on(22, 5), on(23, 3), on(25, 4), on(24, 2, { isSample: true })], segments: [arrived()] }));
+  it("AC-1 일요일부터 오늘까지만 우표가 있고 아직 오지 않은 날은 없다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(22, 5), on(23, 3), on(25, 4)], segments: [arrived()] }));
     const root = await card();
     expect(within(root).getByText("WEEKLY 11.22 ~ 11.26")).toBeTruthy();
     expect(stamps(root)).toEqual(["11월 22일 일요일, 최고야", "11월 23일 월요일, 그럭저럭", "11월 24일 화요일, 쉬는 날", "11월 25일 수요일, 좋아", "11월 26일 목요일, 오늘, 아직 기록 전"]);
+  });
+
+  it("일주일 예시가 보이는 동안 예시 날은 그 기분 우표로 보이지만, 기록한 날 수에는 세지 않는다", async () => {
+    renderReport(createMemoryRepository({ entries: [on(22, 5), on(23, 3), on(25, 4), on(24, 2, { isSample: true })], segments: [arrived()] }));
+    const root = await card();
+    expect(stamps(root)[2]).toBe("11월 24일 화요일, 별로야");
+    expect(within(root).getByText("3일")).toBeTruthy();
   });
 });
 

@@ -17,6 +17,11 @@ describe("기록한 순간의 반응", () => {
     expect(growthEvent(gifts, [...gifts, seg], 1)).toMatchObject({ seq: 1, segment: { id: seg.id }, grewCm: 5, lengthCm: 15, crossed: [{ id: "pencil" }] });
   });
 
+  it("예시 마디가 더해지면(다시 보기) 자란 것이 아니라 반응하지 않는다", () => {
+    const sample = { ...createSegment(at(new Date(2026, 10, 23, 0)), { source: "daily_entry", mood: 4 }), isSample: true };
+    expect(growthEvent(gifts, [...gifts, sample], 1)).toBeNull();
+  });
+
   it("목표를 넘지 않으면 축하하지 않고, 무늬는 확률 없이 기분이 정한다", () => {
     const first = createSegment(at(new Date(2026, 10, 24, 21)), { source: "daily_entry", mood: 4 });
     const best = createSegment(at(new Date(2026, 10, 25, 21)), { source: "daily_entry", mood: 5 });

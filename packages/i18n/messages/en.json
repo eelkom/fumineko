@@ -495,5 +495,25 @@
       "c04": "Even the wind passed quietly today. I'm beside you.",
       "c05": "I'll stay here, watching one lit window."
     }
+  },
+  "sample": {
+    "notice": "The past week is an example. Your own record starts with your first envelope.",
+    "replayNotice": "You're looking at the example week.",
+    "fold": "Hide",
+    "replay": "See the example again",
+    "notes": {
+      "0": "The sunset on the way home was pretty",
+      "5": "A cup of hot cocoa"
+    },
+    "replies": {
+      "0": "Your envelope feels full. I'll fold it in safely.",
+      "1": "Thanks for coming by today.",
+      "2": "Your stamp is sparkling. Now I'm excited too.",
+      "3": "Some days are like that. Take your time, I'm right here.",
+      "4": "Just a stamp is plenty. Good to see you.",
+      "5": "Another full envelope. I'll fold this one in too."
+    },
+    "replyLabel": "Fumi's example reply",
+    "linkLabel": "Example segment {index}"
   }
 }

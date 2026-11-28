@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
-import { isActive, lengthCm, localDateToDate, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
+import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
 import { Alley, useSky } from "@/features/pet/Alley";
 import { Pet } from "@/features/pet/Pet";
 import { PART, partSelector } from "@/features/pet/parts";
@@ -57,6 +57,14 @@ export function PetStage({
   const segments = useAppStore((s) => s.segments);
   const entries = useAppStore((s) => s.entries);
   const links = useMemo(() => petLinks(segments, entries), [segments, entries]);
+  // 보조기기가 읽는 마디 이름. 예시 마디는 "예시"라고 따로 부르고, 몇 번째와 전체 수는 예시를 빼고 센다
+  const linkLabels = useMemo(() => {
+    const samples = new Set(segments.filter((s) => s.isSample).map((s) => s.id));
+    const total = links.filter((l) => !samples.has(l.id)).length;
+    let real = 0;
+    let sample = 0;
+    return links.map((l) => (samples.has(l.id) ? t("sample.linkLabel", { index: ++sample }) : t("today.linkLabel", { index: ++real, total })));
+  }, [links, segments, t]);
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   const character = LEAD;
   const companion = useCompanion();
@@ -100,6 +108,7 @@ export function PetStage({
   }, [focusSeq]);
 
   const selected = segments.find((s) => s.id === selectedId);
+  const sampleOn = useAppStore((s) => s.sample?.on);
   const today = useAppStore((s) => s.today);
   const sky = useSky();
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
@@ -122,7 +131,7 @@ export function PetStage({
             mood={happy ? "happy" : null}
             selectedId={selectedId}
             onSelect={pick}
-            linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
+            linkLabel={(i) => linkLabels[i] ?? ""}
           />
         </div>
         {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
@@ -156,7 +165,7 @@ export function PetStage({
         </p>
       </div>
       <div className={styles.detail} aria-live="polite">
-        {selected && !isTodayEntryLink && <LinkDetailText detail={linkDetail(selected, entries)} />}
+        {selected && !isTodayEntryLink && <LinkDetailText detail={linkDetail(selected, entries, sampleOn)} />}
       </div>
     </section>
   );
@@ -193,7 +202,22 @@ function LinkDetailText({ detail }: { detail: ReturnType<typeof linkDetail> }) {
       <p>
         <b className={styles.detailDate}>{date}</b> {title}
         {detail.kind === "entry" && detail.note && <span className={styles.note}>{detail.note}</span>}
+        {detail.kind === "entry" && detail.sampleDay !== undefined && <SampleDayText day={detail.sampleDay} />}
       </p>
+    </>
+  );
+}
+
+/** 예시 마디의 한 줄(있는 날만)과 후미의 예시 답장. 문구는 레코드가 아니라 번역에 있다 */
+function SampleDayText({ day }: { day: number }) {
+  const t = useTranslations("sample");
+  return (
+    <>
+      {SAMPLE_WEEK[day]?.note && <span className={styles.note}>{t(`notes.${day}`)}</span>}
+      <span className={styles.sampleReply}>
+        <span className={styles.srOnly}>{t("replyLabel")} </span>
+        {t(`replies.${day}`)}
+      </span>
     </>
   );
 }

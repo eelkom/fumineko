@@ -6,10 +6,16 @@ const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면"
 const weekly = (page: Page) => page.getByRole("article", { name: /부터 오늘까지$/ });
 const monthly = (page: Page) => page.getByRole("article", { name: /월의 후미$/ });
 
-async function recordToday(page: Page, mood: string) {
+async function recordToday(page: Page, mood: string, { read = true } = {}) {
   await page.getByRole("radio", { name: mood }).check();
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
+  if (!read) return;
+  // 답장 시트를 폈다가 닫는다. 첫 봉투 날이면 닫는 순간 일주일 예시가 걷혀 달력에는 실기록만 남는다
+  await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: /의 답장$/ })).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog", { name: /의 답장$/ })).toHaveCount(0);
 }
 
 test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아보기로 오가도 저장소를 다시 열지 않는다", async ({ page }) => {
@@ -89,7 +95,7 @@ test("AC-8 돌아보기는 기록 전후와 주간에서 axe 위반이 없고, �
 test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
-  await recordToday(page, "좋아");
+  await recordToday(page, "좋아", { read: false });
   await page.getByRole("button", { name: /답장이 왔어요/ }).click();
   await page.getByRole("button", { name: "간직하기" }).click();
   await expect(page.getByRole("button", { name: "간직했어요" })).toBeVisible();
