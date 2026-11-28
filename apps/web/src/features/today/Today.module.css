@@ -87,14 +87,15 @@
   margin-inline: calc(var(--app-gutter) * -1);
 }
 .print {
+  /* 캐릭터 배율. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
+  --pet-scale: 1;
   position: relative;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
   overflow-x: clip;
 }
 .stage {
   /* 무대: 높이 240, 땅은 아래에서 30. 캐릭터는 1배로 오른쪽(우체통 옆)에 붙고 긴 몸은 왼쪽으로 스크롤한다.
-     뒤의 골목 그림(.alley)이 하늘과 땅을 그리므로 무대 자체는 비어 있다 */
-  --pet-scale: 1;
+     뒤의 골목 그림(.alley)이 하늘과 땅을 그리므로 무대 자체는 비어 있다. 배율(--pet-scale)은 감싼 .print에서 정한다 */
   position: relative;
   display: flex;
   height: var(--stage-height);
