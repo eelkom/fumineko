@@ -186,6 +186,12 @@
   outline-offset: 2px;
 }
 
+.keptHint {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
 .error {
   margin: 0;
   font-size: var(--font-size-label);

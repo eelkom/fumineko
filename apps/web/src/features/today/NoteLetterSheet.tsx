@@ -129,6 +129,9 @@ export default function NoteLetterSheet(props: NoteLetterSheetProps) {
               {t("note.give")}
             </button>
           </div>
+          <p className={styles.keptHint} role="status">
+            {kept ? t("note.keptHint") : ""}
+          </p>
           {keepFailed && (
             <p className={styles.error} role="alert">
               {t("today.saveFailed")}

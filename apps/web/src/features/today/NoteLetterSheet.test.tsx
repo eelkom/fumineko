@@ -64,6 +64,7 @@ describe("편지 시트", () => {
     const kept = await renderSheet({ kept: true });
     expect(within(kept).getByText("간직함")).toBeTruthy();
     expect(within(kept).getByRole("button", { name: "간직했어요" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(kept).getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeTruthy();
   });
 
   it("AC-5 친구에게 건네기를 누르면 같은 시트가 엽서 보내기 화면이 되고, ←는 편지로, X는 시트를 닫는다", async () => {

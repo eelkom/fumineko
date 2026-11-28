@@ -212,3 +212,46 @@
   grid-template-columns: 1fr 1fr;
   gap: var(--space-2);
 }
+
+/* 제목 옆 작은 글(간직한 장 수) */
+.headingNote {
+  margin-left: var(--space-2);
+  font-size: var(--font-size-caption);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+/* 받은 답장: 옆으로 넘기는 크림색 쪽지 카드 줄. 화면 끝까지 넘긴다 */
+.replies {
+  display: flex;
+  gap: var(--space-2);
+  margin: 0 calc(var(--app-gutter) * -1);
+  padding: 0 var(--app-gutter) var(--space-2);
+  overflow-x: auto;
+  list-style: none;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: var(--app-gutter);
+}
+/* 간직한 답장이 수백 장이어도 화면 밖 카드는 그리지 않는다. 카드 폭은 고정이고 높이는 두세 줄 답장에 가깝게 잡는다 */
+.reply {
+  content-visibility: auto;
+  contain-intrinsic-size: auto calc(var(--space-12) * 4.5) auto 120px;
+  flex: none;
+  width: calc(var(--space-12) * 4.5);
+  padding: var(--space-4);
+  background: var(--color-cream);
+  border: var(--hairline-width) solid var(--color-line);
+  scroll-snap-align: start;
+}
+.reply time {
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-3);
+}
+.reply p {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-body);
+  font-weight: 600;
+  line-height: 1.5;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
