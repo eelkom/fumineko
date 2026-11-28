@@ -88,7 +88,7 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} />
+      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetter && letter ? letter.entry.mood : null} friend={friend} crisisDay={showHelp} />
       {showHelp && <HelpCard />}
       {noteId && <NoteCard noteId={noteId} today={today} postmark={friend === "pote"} opened={noteOpened} onOpen={() => setOpenedOn(today)} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {noteId && noteOpened && <KeepSafeSlot notice={notice} />}

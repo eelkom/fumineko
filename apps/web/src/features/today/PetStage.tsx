@@ -1,8 +1,9 @@
 "use client";
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import { useEffect, useEffectEvent, useMemo, useRef, useState, type Ref } from "react";
-import { lengthCm, localDateToDate, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
+import { isActive, lengthCm, localDateToDate, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
+import { Alley, useSky } from "@/features/pet/Alley";
 import { Pet } from "@/features/pet/Pet";
 import { PART, partSelector } from "@/features/pet/parts";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
@@ -19,6 +20,8 @@ import { FriendTrace, isStageFriend } from "./FriendTrace";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
+/** 오늘 무대 높이의 정본. 골목 그림이 이 높이로 그려지고, CSS는 --stage-height로 받아 무대와 겹쳐 그리는 자리를 계산한다 */
+const STAGE_HEIGHT = 240;
 
 /**
  * 지금까지의 허리를 가로로 밀어 본다. 처음에는 머리(가장 최근 마디) 쪽을 보여 준다.
@@ -30,7 +33,22 @@ export interface DateFocus {
   seq: number;
 }
 
-export function PetStage({ growth, focus, letterMood = null, friend = null, ref }: { growth: GrowthEvent | null; focus: DateFocus | null; letterMood?: Mood | null; friend?: FriendId | null; ref?: Ref<HTMLElement> }) {
+export function PetStage({
+  growth,
+  focus,
+  letterMood = null,
+  friend = null,
+  crisisDay = false,
+  ref,
+}: {
+  growth: GrowthEvent | null;
+  focus: DateFocus | null;
+  letterMood?: Mood | null;
+  friend?: FriendId | null;
+  /** 위기 신호가 보인 날. 후미는 말풍선으로 말하지 않는다 */
+  crisisDay?: boolean;
+  ref?: Ref<HTMLElement>;
+}) {
   const t = useTranslations();
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
@@ -77,10 +95,19 @@ export function PetStage({ growth, focus, letterMood = null, friend = null, ref 
   }, [focusSeq]);
 
   const selected = segments.find((s) => s.id === selectedId);
+  const today = useAppStore((s) => s.today);
+  const sky = useSky();
+  const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
+  const bubble = bubbleFor({ crisisDay, sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
+  // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
+  const isTodayEntryLink = selected?.source === "daily_entry" && selected.earnedLocalDate === today;
 
   return (
     <section ref={ref} className={styles.stageWrap} aria-label={t("today.stage")}>
-      <div className={styles.print}>
+      <div className={styles.print} style={{ "--stage-height": `${STAGE_HEIGHT}px` } as CSSProperties}>
+        <div className={styles.alley}>
+          <Alley sky={sky} height={STAGE_HEIGHT} />
+        </div>
         <div ref={scroller} className={styles.stage}>
           <Pet
             links={links}
@@ -92,7 +119,17 @@ export function PetStage({ growth, focus, letterMood = null, friend = null, ref 
             linkLabel={(i, n) => t("today.linkLabel", { index: i + 1, total: n })}
           />
         </div>
-        {isStageFriend(friend) && <FriendTrace friend={friend} />}
+        {isStageFriend(friend) && (
+          <div className={styles.traceBox}>
+            <FriendTrace friend={friend} />
+          </div>
+        )}
+        {bubble && (
+          <p className={styles.bubble}>
+            {t(`today.bubble.${bubble}`)}
+            <BubbleTail />
+          </p>
+        )}
         {/* 1년 배달 날: 봉투가 꼬리 쪽(왼쪽 밖)에서 미끄러져 와 앞발 앞 바닥 띠 위에 멈춘다 */}
         {letterMood !== null && <Envelope className={styles.letter} color={linkColor(letterMood)} />}
         <p className={styles.lengthCaption}>
@@ -105,9 +142,28 @@ export function PetStage({ growth, focus, letterMood = null, friend = null, ref 
         </p>
       </div>
       <div className={styles.detail} aria-live="polite">
-        {selected && <LinkDetailText detail={linkDetail(selected, entries)} />}
+        {selected && !isTodayEntryLink && <LinkDetailText detail={linkDetail(selected, entries)} />}
       </div>
     </section>
+  );
+}
+
+type Bubble = "welcome" | "before" | "after";
+
+/** 후미가 말풍선으로 할 말. 위기 신호가 보인 날은 말하지 않고, 처음 온 날(보낸 봉투 없음)은 인사, 오늘 보내기 전과 뒤는 다른 한 줄이다 */
+function bubbleFor({ crisisDay, sent, sentToday }: { crisisDay: boolean; sent: boolean; sentToday: boolean }): Bubble | null {
+  if (crisisDay) return null;
+  if (!sent) return "welcome";
+  return sentToday ? "after" : "before";
+}
+
+/** 말풍선 꼬리. 후미 머리 쪽(오른쪽 아래)을 가리키고, 밑동이 말풍선 테두리를 덮어 한 선으로 잇는다 */
+function BubbleTail() {
+  return (
+    <svg className={styles.bubbleTail} width="26" height="17" viewBox="0 0 26 17" aria-hidden="true">
+      <path d="M4 0 L24 15.5 L16 0" />
+      <rect x="4.6" y="-0.6" width="10.8" height="3.2" />
+    </svg>
   );
 }
 
