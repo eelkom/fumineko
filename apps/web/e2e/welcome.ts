@@ -1,8 +1,8 @@
 import { expect, type Page } from "@playwright/test";
 
 /**
- * 화면이 준비되기를 기다리고, 첫 방문이라 환영 한 장이 보이면 넘긴다.
- * 테스트마다 새 브라우저라 오늘 화면을 처음 열면 늘 환영 한 장이 먼저 나온다.
+ * 화면이 준비되기를 기다린다. 지금은 첫 방문에도 환영 장이 없어 바로 오늘 화면이지만,
+ * 시작하기 버튼이 있는 빌드에서도 같은 테스트가 돌도록 버튼이 보일 때만 누른다.
  */
 export async function ready(page: Page) {
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();

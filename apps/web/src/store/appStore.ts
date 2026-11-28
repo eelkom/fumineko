@@ -1,7 +1,6 @@
 import {
   canAddDailyEntry,
   chooseCharacter as withCharacter,
-  completeWelcome as withWelcome,
   namePet as withPetName,
   currentProfile,
   DEFAULT_CHARACTER,
@@ -77,8 +76,6 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
-  /** 환영 한 장을 넘긴다 */
-  completeWelcome(): Promise<void>;
   /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
@@ -256,10 +253,6 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
 
       noteHomeScreenHintShown() {
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
-      },
-
-      completeWelcome() {
-        return writeProfile((p) => withWelcome(p, deps));
       },
 
       namePet(name) {
