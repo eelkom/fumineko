@@ -1,9 +1,8 @@
-import { currentCharacter, type CharacterId } from "@fumineko/domain";
+import { currentCompanion, DEFAULT_CHARACTER, type CharacterId, type FriendId } from "@fumineko/domain";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { CHARACTER_ART } from "./art/index";
 
-/** 함께 지내는 캐릭터. 고른 적이 없으면 후미 */
-export const useCharacter = (): CharacterId => useAppStore((s) => currentCharacter(s.profiles));
+/** 편지를 쓰고 서명하며 마디가 붙어 긴 몸으로 자라는 주인공. 짝꿍과 상관없이 늘 후미다 */
+export const LEAD: CharacterId = DEFAULT_CHARACTER;
 
-/** 함께 지내는 캐릭터의 털색. 캐릭터 그림 밖에서 그 캐릭터 몸의 일부(다리, 앞발)를 그릴 때 쓴다 */
-export const useCoatColor = (): string => CHARACTER_ART[useCharacter()].coat.base;
+/** 후미 곁(무대 담장 위)에 사는 짝꿍. 고르지 않았으면 null */
+export const useCompanion = (): FriendId | null => useAppStore((s) => currentCompanion(s.profiles));

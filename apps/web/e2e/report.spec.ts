@@ -90,9 +90,10 @@ test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드�
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아");
-  await page.getByRole("button", { name: /쪽지가 왔어요/ }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).click();
   await page.getByRole("button", { name: "간직하기" }).click();
   await expect(page.getByRole("button", { name: "간직했어요" })).toBeVisible();
+  await page.keyboard.press("Escape");
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
   await monthly(page).getByRole("button", { name: "카드로 공유" }).click();
   const sheet = page.getByRole("dialog", { name: /월 카드 공유$/ });

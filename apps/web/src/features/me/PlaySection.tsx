@@ -4,7 +4,7 @@ import type { Move } from "@fumineko/pet-geometry";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { PetPlay } from "@/features/pet/PetPlay";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
@@ -21,7 +21,7 @@ export function PlaySection() {
   const entries = useAppStore((s) => s.entries);
   const links = useMemo(() => petLinks(segments, entries), [segments, entries]);
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
-  const character = useCharacter();
+  const character = LEAD;
   const [move, setMove] = useState<Move | null>(null);
   const busy = move !== null;
   return (
@@ -29,7 +29,9 @@ export function PlaySection() {
       <h2 id="me-play" className={styles.heading}>
         {t("play")}
       </h2>
-      <PetPlay links={links} character={character} moodColor={moodColor} move={move} onMoveEnd={() => setMove(null)} />
+      <div className={styles.play}>
+        <PetPlay links={links} character={character} moodColor={moodColor} move={move} onMoveEnd={() => setMove(null)} />
+      </div>
       <div role="group" aria-label={t("movesLabel")} className={styles.moves}>
         {MOVES.map((m) => (
           <button

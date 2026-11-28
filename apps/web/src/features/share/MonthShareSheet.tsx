@@ -4,7 +4,7 @@ import { keptNotes, SHARE_SIZES, type Entry, type MonthlyReport, type ShareRatio
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
 import { CharacterFace } from "@/features/pet/CharacterFace";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { faceImage, fontVarOf } from "./cardCanvas";
 import { drawMonthCard, MONTH_CARD_NOTES, type MonthCardContent } from "./drawMonthCard";
 import { primaryFontFamily } from "./drawNoteCard";
@@ -31,7 +31,7 @@ const RATIOS = ["story", "feed"] as const satisfies readonly ShareRatio[];
 export default function MonthShareSheet({ report, entries, month, title, summary, notesOn, onClose }: MonthShareSheetProps) {
   const t = useTranslations();
   const locale = useLocale();
-  const character = useCharacter();
+  const character = LEAD;
   const dialog = useRef<HTMLDialogElement>(null);
   const face = useRef<HTMLDivElement>(null);
   const [ratio, setRatio] = useState<ShareRatio>("story");

@@ -4,7 +4,7 @@ import { lengthCm, MILESTONES, milestoneProgress, type Milestone } from "@fumine
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, type ReactNode } from "react";
 import { CharacterFace } from "@/features/pet/CharacterFace";
-import { useCharacter } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Road.module.css";
@@ -81,7 +81,7 @@ const THINGS: Record<Milestone["id"], { viewBox: string; body: ReactNode }> = {
 export function Road() {
   const t = useTranslations();
   const locale = useLocale();
-  const character = useCharacter();
+  const character = LEAD;
   const segments = useAppStore((s) => s.segments);
   const cm = useMemo(() => lengthCm(segments), [segments]);
   const { next, remainingCm } = milestoneProgress(cm);

@@ -12,6 +12,11 @@ html {
   scroll-padding-block: calc(var(--size-tap) * 2);
 }
 
+/* 후미의 말에 쓰는 손글씨는 일본어 화면에서 일본어 손글씨로 바꾼다 */
+:lang(ja) {
+  --font-family-hand: var(--font-family-hand-ja);
+}
+
 body {
   margin: 0;
   background: var(--color-bg);

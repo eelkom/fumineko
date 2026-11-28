@@ -14,7 +14,7 @@ export const PROFILE_ID = "00000000-0000-4000-8000-00000000b001";
 export const currentProfile = (profiles: readonly Profile[]): Profile | undefined =>
   profiles.find((p) => p.id === PROFILE_ID && p.deletedAt === undefined);
 
-/** 함께 지내는 캐릭터. 고른 적이 없으면 후미 */
+/** 고른 캐릭터. 고른 적이 없으면 후미. 친구면 짝꿍이다(currentCompanion) */
 export const currentCharacter = (profiles: readonly Profile[]): CharacterId => currentProfile(profiles)?.character ?? DEFAULT_CHARACTER;
 
 export const isCharacterId = (value: unknown): value is CharacterId => (CHARACTERS as readonly unknown[]).includes(value);

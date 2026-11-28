@@ -1,6 +1,6 @@
 "use client";
 
-import { notesEnabled, yearLettersEnabled } from "@fumineko/domain";
+import { notesEnabled, newsEnabled, yearLettersEnabled } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { reportError } from "@/platform/reportError";
@@ -22,7 +22,7 @@ function useSavedSwitch(saved: boolean, save: (on: boolean) => Promise<void>) {
   return [pending ?? saved, toggle] as const;
 }
 
-/** 설정: 오늘의 쪽지 받기, 1년 배달 받기, 언어 메뉴. 로그인을 쓸 수 없으면 기록이 저장되는 곳 안내도 여기 둔다(쓸 수 있으면 기록 지키기에 있다) */
+/** 설정: 오늘의 쪽지 받기, 1년 배달 받기, 후미의 소식 받기, 언어 메뉴. 로그인을 쓸 수 없으면 기록이 저장되는 곳 안내도 여기 둔다(쓸 수 있으면 기록 지키기에 있다) */
 export function SettingsSection() {
   const t = useTranslations();
   const savedNotes = useAppStore((s) => notesEnabled(s.profiles));
@@ -31,6 +31,9 @@ export function SettingsSection() {
   const saveLetters = useAppStore((s) => s.setYearLettersEnabled);
   const [notesOn, toggleNotes] = useSavedSwitch(savedNotes, saveNotes);
   const [lettersOn, toggleLetters] = useSavedSwitch(savedLetters, saveLetters);
+  const savedNews = useAppStore((s) => newsEnabled(s.profiles));
+  const saveNews = useAppStore((s) => s.setNewsEnabled);
+  const [newsOn, toggleNews] = useSavedSwitch(savedNews, saveNews);
   // 로그인을 쓸 수 있으면 기록이 있는 곳 안내는 기록 지키기에 있다
   const showBrowserOnly = !useCanLogin();
   return (
@@ -56,6 +59,18 @@ export function SettingsSection() {
       </label>
       <p id="me-letters-hint" className={styles.muted}>
         {t("me.yearLettersHint")}
+      </p>
+      <label className={styles.toggle}>
+        <input
+          type="checkbox"
+          checked={newsOn}
+          aria-describedby="me-news-hint"
+          onChange={(e) => toggleNews(e.target.checked)}
+        />
+        {t("me.news")}
+      </label>
+      <p id="me-news-hint" className={styles.muted}>
+        {t("me.newsHint")}
       </p>
       <LanguageMenu />
       {showBrowserOnly && <p className={styles.muted}>{t("app.browserOnly")}</p>}

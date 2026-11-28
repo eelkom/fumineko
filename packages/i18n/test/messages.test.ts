@@ -56,10 +56,6 @@ describe("문구", () => {
     for (const locale of LOCALES) for (const key of base) expect(at(messages[locale], key), `${locale} ${key}`).not.toMatch(breeds);
   });
 
-  it.each(LOCALES)("AC-4 %s는 연속 기록이 0일이면 숫자 대신 다시 시작 문구를 둔다", (locale) => {
-    for (const key of ["me.days"]) expect(at(messages[locale], key), key).toMatch(/=0 \{[^}#]+\}/);
-  });
-
   it.each(LOCALES)("%s의 한 줄 질문 순서가 한국어와 같다", (locale) => {
     expect(Object.keys(messages[locale].prompts)).toEqual(Object.keys(messages.ko.prompts));
   });

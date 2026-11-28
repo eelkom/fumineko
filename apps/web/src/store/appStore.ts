@@ -27,7 +27,9 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  requestAppNotice as withAppNotice,
   setYearLettersEnabled as withYearLetters,
+  setNewsEnabled as withNews,
   type Segment,
   type TimerSession,
 } from "@fumineko/domain";
@@ -63,11 +65,13 @@ export interface AppState {
   editEntry(id: string, input: { mood: Mood; note?: string; yearLetter?: boolean }): Promise<EditEntryResult>;
   /** 그날 받은 쪽지를 간직하거나 푼다. 다른 탭이 지운 기록이면 not_found */
   keepNote(id: string, kept: boolean): Promise<EditEntryResult>;
-  /** 함께 지낼 캐릭터를 바꾼다. 프로필 레코드만 쓰고 마디와 기록은 그대로다 */
+  /** 짝꿍을 고른다(후미를 고르면 짝꿍이 없다). 프로필 레코드만 쓰고 마디와 기록은 그대로다 */
   chooseCharacter(character: CharacterId): Promise<void>;
   /** 오늘의 쪽지를 켜거나 끈다 */
   setNotesEnabled(enabled: boolean): Promise<void>;
   setYearLettersEnabled(enabled: boolean): Promise<void>;
+  /** 후미의 소식을 켜거나 끈다 */
+  setNewsEnabled(enabled: boolean): Promise<void>;
   /** "오늘은 쉬기"를 누른다. 오늘 기록이 없으면 오늘은 쉬는 날이고 마디는 자라지 않는다 */
   restToday(): Promise<void>;
   /** 쉬기를 거둔다("기록하기"). 오늘 화면에 기분 칸이 다시 나온다 */
@@ -78,7 +82,9 @@ export interface AppState {
   closeLoginPrompt(): Promise<void>;
   /** 오늘 홈 화면 안내가 보였다. 다시 오지 않는다 */
   noteHomeScreenHintShown(): Promise<void>;
-  /** 지금 캐릭터의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
+  /** "앱 나오면 알려 주세요"를 신청한다. 저장한 뒤 처음 신청했을 때만 분석에 남긴다(의향을 잰다) */
+  requestAppNotice(): Promise<void>;
+  /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
   namePet(name: string | null): Promise<void>;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
@@ -256,6 +262,10 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         return writeProfile((p) => withYearLetters(p, enabled, deps));
       },
 
+      setNewsEnabled(enabled) {
+        return writeProfile((p) => withNews(p, enabled, deps));
+      },
+
       restToday() {
         return writeProfile((p) => withRest(p, get().today, deps));
       },
@@ -282,8 +292,18 @@ export function createAppStore(repo: WebRepository, deps: DomainDeps, analytics:
         return writeProfile((p) => withHomeScreenHintShown(p, get().today, deps));
       },
 
+      async requestAppNotice() {
+        let first = false;
+        await writeProfile((p) => {
+          first = p?.appNoticeOn === undefined;
+          return withAppNotice(p, get().today, deps);
+        });
+        if (first) analytics.track("app_notice_requested", {});
+      },
+
       namePet(name) {
-        return writeProfile((p) => withPetName(p, p?.character ?? DEFAULT_CHARACTER, name, deps));
+        // 이름 칸은 편지를 쓰는 후미의 이름을 짓는다(짝꿍을 골랐어도)
+        return writeProfile((p) => withPetName(p, DEFAULT_CHARACTER, name, deps));
       },
 
       refreshToday() {
