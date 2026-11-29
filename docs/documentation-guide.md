@@ -32,7 +32,7 @@
 - 분석 이벤트 타입: `packages/analytics/src/events.ts`
 - 결제 엔타이틀먼트 타입: `src/billing/`
 
-친구 방문·허리 기차처럼 서버가 필요해지면 그때 OpenAPI를 도입한다.
+친구 기능처럼 서버가 필요해지면 그때 OpenAPI를 도입한다.
 
 ## 기능 개발 흐름 (가벼운 스펙 주도 개발)
 
