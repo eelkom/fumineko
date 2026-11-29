@@ -3,6 +3,7 @@ import { use, type ReactNode } from "react";
 import { AccountDialogs } from "@/features/account/AccountDialogs";
 import { BottomNav } from "@/features/nav/BottomNav";
 import { WebVitals } from "@/platform/analytics/WebVitals";
+import { AppHomeLegalLinks } from "@/shared/LegalLinks";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import styles from "./layout.module.css";
 
@@ -20,6 +21,7 @@ export default function AppLayout({ children, params }: { children: ReactNode; p
           {children}
           <AccountDialogs />
         </AppStoreProvider>
+        <AppHomeLegalLinks />
       </main>
       <BottomNav />
     </div>

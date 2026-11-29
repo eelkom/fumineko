@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { ready } from "./welcome";
 
 const PAGES = [
   { path: "/terms", ko: "이용약관", en: "Terms of Service", ja: "利用規約" },
@@ -31,4 +32,22 @@ test("AC-2 처리방침의 문의 메일은 contact@fumineko.com이고 상호는
   await page.goto("/ko/privacy");
   await expect(page.getByRole("link", { name: "contact@fumineko.com" }).first()).toHaveAttribute("href", "mailto:contact@fumineko.com");
   await expect(page.getByText("사업자 등록 뒤 적습니다").first()).toBeVisible();
+});
+
+test("AC-4 웹 앱 첫 화면은 서버 HTML부터 처리방침과 약관 링크를 담고, 후미 탭은 세 페이지로 간다", async ({ page, request }) => {
+  const html = await (await request.get("/ko/app")).text();
+  expect(html).toContain('href="/ko/privacy"');
+  expect(html).toContain('href="/ko/terms"');
+
+  await page.goto("/ko/app");
+  await ready(page);
+  const home = page.getByRole("navigation", { name: "약관과 개인정보" });
+  await expect(home.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/ko/privacy");
+  await expect(home.getByRole("link", { name: "이용약관" })).toHaveAttribute("href", "/ko/terms");
+
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const me = page.getByRole("navigation", { name: "약관과 개인정보" });
+  await expect(me.getByRole("link")).toHaveCount(3);
+  await expect(me.getByRole("link", { name: "계정 삭제 안내" })).toHaveAttribute("href", "/ko/account/delete");
 });
