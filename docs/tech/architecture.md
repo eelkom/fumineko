@@ -15,7 +15,7 @@
 | `infra/supabase/` | Supabase(서울, [ADR 0011](adr/0011-supabase-seoul-single-project.md)) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 Google에 iOS만 Apple을 더한다([ADR 0012](adr/0012-app-login-google-apple.md)). 로그인 수단마다 계정은 따로다. LINE과 카카오는 보류. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
-| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터 이름이 정해지지 않아 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/features/pet`)에 두고 모바일은 Expo DOM으로 그 컴포넌트를 먼저 시험한다(ADR 0006) | 앱에 포함 | 있음 |
+| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/features/pet`)에 두고 모바일은 Expo DOM으로 그 컴포넌트를 먼저 시험한다(ADR 0006) | 앱에 포함 | 있음 |
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약 있음. 서버 API·결제는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
@@ -34,7 +34,7 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 | 사실 | 출처 | 쓰는 곳 | 동기화 방법 |
 | --- | --- | --- | --- |
 | 저장소 규칙 | `AGENTS.md` | 사람, AI 도구 | `CLAUDE.md`가 불러옴. 하위 `AGENTS.md`는 덧붙이기만 하고 같은 폴더 `CLAUDE.md`가 불러온다 |
-| 도메인 타입·규칙(마디, 길이, 스트릭, 타이머, 마일스톤) | `packages/domain` | mobile, web, server | 워크스페이스 import |
+| 도메인 타입·규칙(마디, 길이, 함께한 날, 쉬어 가기, 마일스톤) | `packages/domain` | mobile, web, server | 워크스페이스 import |
 | 네이티브가 쓰는 도메인 상수 | `packages/domain` | iOS 위젯(Swift), Android 모듈(Kotlin) | 생성 스크립트가 `Generated*.swift`·`Generated*.kt`를 만들고 커밋 |
 | API 계약 | `packages/contracts` (zod) | server, mobile, web | import. OpenAPI 문서는 생성물 |
 | 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | mobile, server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
@@ -73,12 +73,11 @@ flowchart LR
 | --- | --- |
 | 같은 규칙이 앱마다 다르게 구현됨 | 규칙은 `packages/domain` 순수 함수 하나. 앱은 호출만 한다 |
 | 네이티브 상수가 TS와 어긋남 | 생성 파일을 커밋하고 CI에서 `pnpm gen` 뒤 `git diff --exit-code` |
-| 자정·시간대·서머타임에서 스트릭이 깨짐 | `localDate` 유틸 하나. 도메인 테스트에 시간대별 속성 기반 테스트(fast-check) |
+| 자정·시간대·서머타임에서 하루 판정이 깨짐 | `localDate` 유틸 하나. 도메인 테스트에 시간대별 속성 기반 테스트(fast-check) |
 | 오래된 앱 버전이 새 서버와 맞지 않음 | API는 `/v1`처럼 버전을 붙이고 하위 호환을 지킨다. 서버가 최소 지원 앱 버전을 내려주고 앱이 업데이트를 안내한다 |
 | OTA 업데이트가 맞지 않는 네이티브 빌드에 들어감 | EAS Update `runtimeVersion`을 fingerprint 정책으로 둔다 |
 | 백업 복원 실패 | 백업 DTO에 `schemaVersion`. 버전별 파서와 마이그레이션 테스트 |
 | 한 앱 변경이 다른 앱을 깨뜨림 | Turborepo로 바뀐 패키지에 의존하는 앱의 typecheck·test를 모두 돌린다 |
-| 위험한 기능(가드) 장애 | 원격 설정 플래그로 끌 수 있게 한다 |
 
 TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 
@@ -90,9 +89,9 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 웹 스토어·통합 | Vitest, Testing Library, user-event | 스토어 액션, 기록·타이머·놀이 같은 화면 흐름 |
 | 웹 컴포넌트 카탈로그 | Storybook(a11y 애드온) | 캐릭터 컴포넌트부터. 시각 회귀는 화면이 안정된 뒤 |
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
-| 모바일 E2E | Maestro | 기록, 타이머, 페이월, 복원 |
-| 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·타이머·마이페이지 흐름, 두 탭 동시 기록 |
-| 네이티브 | XCTest, JUnit | 위젯 타임라인, 가드 모듈 |
+| 모바일 E2E | Maestro | 기록, 쉬어 가기, 페이월, 복원 |
+| 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·돌아보기·후미 탭 흐름, 두 탭 동시 기록 |
+| 네이티브 | XCTest, JUnit | 위젯 타임라인 |
 
 ## 개발 자동화
 

@@ -27,13 +27,13 @@
 ## 시간 (TIME)
 
 ### NFR-TIME-01  날짜 경계
-- 기준: "하루"는 기기 로컬 날짜다. 자정, 시간대 이동(해외여행), 서머타임 전환에서 하루 한 마디·연속 기록 판정이 틀리지 않는다.
-- 검증: `packages/domain/test/localDate.test.ts`(월말·윤일·연말, 서머타임 전환일 자정 앞뒤, fast-check 속성 테스트)가 CI에서 돈다. 시간대를 옮긴 뒤의 하루 한 마디·연속 기록 판정 테스트는 아직 없다. [검증 필요]
+- 기준: "하루"는 기기 로컬 날짜다. 자정, 시간대 이동(해외여행), 서머타임 전환에서 하루 한 마디·함께한 날 판정이 틀리지 않는다.
+- 검증: `packages/domain/test/localDate.test.ts`(월말·윤일·연말, 서머타임 전환일 자정 앞뒤, fast-check 속성 테스트)가 CI에서 돈다. 시간대를 옮긴 뒤의 하루 한 마디·함께한 날 판정 테스트는 아직 없다. [검증 필요]
 
 ## 오프라인 (OFFLINE)
 
 ### NFR-OFFLINE-01  네트워크 없이 핵심 루프
-- 기준: 기록, 마디 성장, 쉬어 가기, 스트릭은 네트워크 없이 전부 동작한다. 네트워크가 필요한 것은 백업·결제·친구 기능뿐이다.
+- 기준: 기록, 마디 성장, 쉬어 가기, 함께한 날은 네트워크 없이 전부 동작한다. 네트워크가 필요한 것은 백업·결제·친구 기능뿐이다.
 - 검증: 비행기 모드 E2E 시나리오. [검증 필요]
 
 ## 성능 (PERF)
@@ -47,8 +47,8 @@
 - 검증: 릴리즈 빌드 측정. [검증 필요]
 
 ### NFR-PERF-03  웹 앱 예산
-- 기준: 웹 앱 첫 진입의 JavaScript는 gzip 200KB 이하. 실사용 75퍼센타일에서 LCP 2.5초 이하, INP 200ms 이하. 마디 200개 캐릭터의 걷기·물결·앞구르기가 중급 모바일 브라우저에서 프레임 끊김 없이 돈다(목표 60fps).
-- 검증: JS 크기는 `pnpm --filter @fumineko/web build` 뒤 `pnpm --filter @fumineko/web size`가 웹 앱 화면(오늘, 리포트, 마이페이지)의 언어별 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 PostHog 대시보드에서 본다. PostHog·Sentry SDK는 첫 진입 뒤에 따로 받아 이 예산에 들지 않는다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
+- 기준: 웹 앱 첫 진입의 JavaScript는 gzip 200KB 이하. 실사용 75퍼센타일에서 LCP 2.5초 이하, INP 200ms 이하. 마디 200개 캐릭터의 걷기·파도·기지개·앞구르기가 중급 모바일 브라우저에서 프레임 끊김 없이 돈다(목표 60fps).
+- 검증: JS 크기는 `pnpm --filter @fumineko/web build` 뒤 `pnpm --filter @fumineko/web size`가 웹 앱 화면(오늘, 돌아보기, 후미 탭)의 언어별 경로마다 첫 진입 모듈 스크립트(`noModule` 제외)의 gzip 합을 재고 넘으면 실패한다(`apps/web/scripts/bundle-size.mjs`의 예산 상수가 이 기준과 같은지 테스트가 본다). LCP·INP는 웹 앱 레이아웃이 `next/web-vitals`로 모아 `web_vital` 이벤트로 남긴다(`apps/web/src/platform/analytics/vitals.test.ts`, 75퍼센타일은 PostHog 대시보드에서 본다. PostHog·Sentry SDK는 첫 진입 뒤에 따로 받아 이 예산에 들지 않는다), 프레임은 마디 200개 Storybook 상태로 성능 프로파일. [검증 필요]
 
 ## 안정성 (RELIABILITY)
 
@@ -67,7 +67,7 @@
 - 검증: `packages/analytics`의 `privacy.test.ts`가 이벤트 속성에 자유 문자열 종류와 본문·이름 같은 속성 이름이 없고, 타입을 우회해 끼운 문자열도 나가지 않음을 본다. 웹의 `apps/web/src/platform/analytics` 테스트가 표에 없는 속성이 PostHog로 가지 않고 SDK의 자동 수집이 꺼져 있음을, `apps/web/src/platform/sentry/options.test.ts`가 Sentry로 보내기 전에 사용자, 요청 본문·쿠키·헤더, 주소의 검색어, 누른 요소와 콘솔 기록을 빼는 것을 본다. 오류 메시지 자체에 본문을 넣지 않는 것은 `reportError`를 부르는 곳의 약속이라 테스트가 막지 못한다. [검증 필요]
 
 ### NFR-PRIVACY-02  최소 수집
-- 기준: 가입 없이 쓸 수 있고, 걸음·수면·스크린타임 권한은 해당 기능을 켤 때만 요청한다.
+- 기준: 가입 없이 쓸 수 있고, 알림 권한은 소식 알림을 켤 때만 요청한다.
 - 검증: 첫 실행 E2E에서 권한 요청이 없음을 확인. [검증 필요]
 
 ### NFR-PRIVACY-03  위기 신호 판정은 기기 안에서만

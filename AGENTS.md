@@ -8,8 +8,8 @@ Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 �
 
 ## 프로젝트
 
-기분 한 번 누르면 곁의 고양이 후미가 위로 쪽지를 건네는 쉬어 가는 일기 후미냥이(일본 ふみねこ, 영어 Fumineko). 기분 1탭과 한 줄 기록을 하면
-후미의 허리가 한 마디 자라고, 쉬어 가기·걸음·수면은 허리를 더 키우는 부스터다. 웹 앱으로 먼저 내고 iOS·Android가 뒤따르며 언어는 한·영·일이다.
+기분 우표를 붙인 봉투를 보내면 곁의 고양이 후미가 답장을 건네는 교환 편지 일기 후미냥이(일본 ふみねこ, 영어 Fumineko). 봉투를 보낸 날마다
+후미의 허리가 한 마디 자라고, 후미는 그 봉투를 1년 뒤 돌려준다. 웹 앱으로 먼저 내고 iOS·Android가 뒤따르며 언어는 한·영·일이다.
 
 ## 문서 지도
 
@@ -93,7 +93,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 4. **커밋 메시지**는 Conventional Commits를 따른다: 제목 `type(scope): 한국어 요약`, 본문 끝에 트레일러
    - 요약은 한국어 평서문("~한다"), 마침표 없이. 부연은 괄호가 아니라 `·`로 잇는다. 제목은 72자 안쪽, 넘치는 설명은 본문에.
    - type: `feat` `fix` `docs` `refactor` `style` `test` `chore` `perf` `build` `ci`
-   - scope는 FR 도메인 소문자(`entry` `timer` `streak` `billing` `guard` …)나 영역(`proto` `repo` `deps` `ci` `agents` `adr` `readme`)이다.
+   - scope는 FR 도메인 소문자(`entry` `note` `timer` `streak` `billing` …)나 영역(`proto` `repo` `deps` `ci` `agents` `adr` `readme`)이다.
    - 제목에는 번호를 쓰지 않는다. 이슈 번호는 `Refs:`, FR·NFR-ID는 `FR:` 트레일러로 본문 마지막 문단에 적는다.
      이슈가 있는 작업은 `Refs:` 필수(콜론을 붙인다. PR 본문의 `Refs #N`과 다르다), 기능·계약을 건드리면 `FR:`도 필수다. 예:
      ```
@@ -140,7 +140,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 작업이 닿는 영역 | 먼저 읽을 것 |
 | --- | --- |
 | 어떤 기능을 왜 만드는가 | `docs/product/requirements.md`의 해당 FR |
-| 길이·마디·스트릭·타이머 숫자와 규칙 | `packages/domain` |
+| 길이·마디·함께한 날·쉬어 가기 숫자와 규칙 | `packages/domain` |
 | 서버 API, 백업, 결제 상품 | `packages/contracts`, `docs/tech/architecture.md` |
 | 화면 문구 | `packages/i18n` |
 | 색·글꼴·간격 | `packages/tokens` |
@@ -157,7 +157,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 - 분석은 `track()`과 `EventMap`만 쓴다. 기록 본문·캐릭터 이름 같은 개인 정보는 보내지 않는다.
 - 날짜 판정은 기기 로컬 날짜(`localDate`, `YYYY-MM-DD`) 유틸로만 한다.
 - 허리 길이는 저장하지 않고 마디(Segment) 개수로 파생한다.
-- 예시 데이터(`isSample`)는 백업·분석·스트릭 판정에서 뺀다.
+- 예시 데이터(`isSample`)는 백업·분석·함께한 날 판정에서 뺀다.
 - 스키마를 바꾸면 마이그레이션·백업 버전·`docs/tech/data-model.md`를 함께 바꾼다.
 
 ## 함정: 어기면 사고
