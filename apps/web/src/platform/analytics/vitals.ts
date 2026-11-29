@@ -26,7 +26,7 @@ export function screenOf(pathname: string): VitalProps["screen"] | null {
 }
 
 /**
- * LCP와 INP만 web_vital 이벤트로 바꾼다. 웹 앱 밖(랜딩 등)에서 시작한 탐색의 지표, 그 밖의 지표, 모르는 값이면 null.
+ * LCP와 INP만 web_vital 이벤트로 바꾼다. 웹 앱 밖(쪽지 공유 링크 등)에서 시작한 탐색의 지표, 그 밖의 지표, 모르는 값이면 null.
  * 화면 안 이동을 따로 알리지 않는 브라우저에서는 처음 들어온 주소의 화면으로 센다.
  */
 export function toVitalEvent(metric: VitalMetric, pathname: string): VitalProps | null {

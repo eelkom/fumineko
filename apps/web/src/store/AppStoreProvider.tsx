@@ -101,11 +101,18 @@ function Notice({ messageKey }: { messageKey: "failed" | "updateReady" }) {
   );
 }
 
-/** 저장소를 읽는 동안. 날짜도 계산하지 않고 자리만 잡는다 */
+/**
+ * 저장소를 읽는 동안. 날짜도 계산하지 않고 자리만 잡는다.
+ * 서버가 그리는 화면도 이것이라, 자바스크립트 없이 읽는 검색 크롤러를 위해 서비스 이름과 한 줄 소개를 함께 둔다.
+ * 화면 제목(h1)은 화면이 맡으므로 제목으로 두지 않고, 화면이 그려지면 사라진다.
+ */
 function Skeleton() {
   const t = useTranslations("app");
+  const meta = useTranslations("meta");
   return (
     <div className={styles.skeleton} aria-busy="true">
+      <p className={styles.srOnly}>{meta("name")}</p>
+      <p className={styles.srOnly}>{meta("description")}</p>
       <span className={styles.srOnly}>{t("loading")}</span>
       <i className={styles.lineWide} />
       <i className={styles.stage} />

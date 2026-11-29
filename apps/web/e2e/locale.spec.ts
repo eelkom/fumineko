@@ -14,7 +14,7 @@ test.describe("AC-1 언어 없는 주소", () => {
     await page.goto("/app");
     await expect(page).toHaveURL(/\/ja\/app$/);
     await page.goto("/");
-    await expect(page).toHaveURL(/\/ja$/);
+    await expect(page).toHaveURL(/\/ja\/app$/);
     await context.close();
   });
 
@@ -66,28 +66,23 @@ test("AC-3 키보드로 언어를 고르면 그 언어로 옮기고 다음에도
   await expect(page).toHaveURL(/\/ja\/app$/);
 });
 
-test("AC-3 화면이 준비되기 전(자바스크립트 없이) 눌러도 고른 언어를 기억한다", async ({ browser }) => {
+test("AC-3 자바스크립트 없이 메뉴 링크 주소를 열어도 고른 언어를 기억한다", async ({ browser }) => {
   const context = await browser.newContext({ javaScriptEnabled: false });
   const page = await context.newPage();
-  await page.goto("/ko");
-  await page.getByRole("banner").getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en$/);
+  // 메뉴 링크가 가리키는 주소(LanguageMenu.test가 링크 주소를 본다). 메뉴는 브라우저에서만 그려져 주소로 연다
+  await page.goto("/en/app/me?remember");
+  await expect(page).toHaveURL(/\/en\/app\/me$/);
   expect(await remembered(context)).toBe("en");
   await context.close();
 });
 
-test("AC-3 언어 메뉴가 있는 두 화면에 axe 위반이 없다", async ({ page }) => {
-  for (const path of ["/ko", "/ko/app/me"]) {
-    await page.goto(path);
-    await ready(page);
-    expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
-  }
+test("AC-3 언어 메뉴가 있는 화면에 axe 위반이 없다", async ({ page }) => {
+  await page.goto("/ko/app/me");
+  await ready(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("AC-4 메뉴는 공개 페이지 머리말과 마이페이지 설정에 있고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
-  await page.goto("/ko");
-  await expect(page.getByRole("banner").getByRole("navigation", { name: "언어" })).toBeVisible();
-
+test("AC-4 메뉴는 후미 탭 설정에 있고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.getByRole("radio", { name: "좋아" }).check();

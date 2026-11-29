@@ -9,7 +9,7 @@ import styles from "./LanguageMenu.module.css";
 /**
  * 언어 메뉴. 같은 화면의 다른 언어 주소로 옮긴다.
  * 언어가 바뀌면 바깥 레이아웃부터 새로 그리므로 클라이언트 라우터 대신 보통 링크로 페이지를 새로 연다.
- * 링크의 표시(`?remember`)를 보고 proxy.ts가 고른 언어를 기억한다. 화면이 준비되기 전에 눌러도 같다.
+ * 링크의 표시(`?remember`)를 보고 proxy.ts가 고른 언어를 기억한다. 자바스크립트 없이 링크만 열어도 같다.
  */
 export function LanguageMenu() {
   const t = useTranslations("languageMenu");

@@ -9,11 +9,18 @@ import { alternatesFor, PUBLIC_PAGES, UNLISTED_PAGES } from "@/seo/publicPages";
 
 const LANG_DIR = fileURLToPath(new URL("../src/app/[lang]", import.meta.url));
 
-/** `[lang]` 아래 page 파일의 경로. 웹 앱(`app/`)과 없는 주소(`[...rest]`)는 공개 페이지가 아니다 */
+const isPage = (name: string) => /^page\.tsx?$/.test(name);
+
+/**
+ * `[lang]` 아래 page 파일의 경로. 없는 주소(`[...rest]`)는 공개 페이지가 아니다.
+ * 웹 앱(`app/`)은 첫 화면만 공개 페이지이고, 그 아래 화면은 개인 화면이다
+ */
 const pagePaths = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) => {
-    if (e.isDirectory()) return e.name === "app" || e.name.startsWith("[...") ? [] : pagePaths(join(dir, e.name));
-    return /^page\.tsx?$/.test(e.name) ? [relative(LANG_DIR, dir)] : [];
+    if (!e.isDirectory()) return isPage(e.name) ? [relative(LANG_DIR, dir)] : [];
+    if (e.name.startsWith("[...")) return [];
+    if (e.name === "app") return readdirSync(join(dir, e.name)).some(isPage) ? [relative(LANG_DIR, join(dir, e.name))] : [];
+    return pagePaths(join(dir, e.name));
   });
 
 describe("공개 페이지 목록", () => {
