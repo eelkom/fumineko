@@ -14,8 +14,8 @@ const location = (path: string, options?: Parameters<typeof request>[1]) => {
 };
 
 describe("AC-1 언어 없는 주소는 판별한 언어의 같은 경로로 보낸다", () => {
-  it("AC-1 루트와 웹 앱 경로, 쿼리까지 보존한다", () => {
-    expect(location("/", { language: "ja-JP" })).toMatchObject({ status: 307, to: "http://localhost/ja" });
+  it("AC-1 웹 앱 경로와 쿼리를 보존하고, 루트는 웹 앱 첫 화면으로 보낸다", () => {
+    expect(location("/", { language: "ja-JP" })).toMatchObject({ status: 307, to: "http://localhost/ja/app" });
     expect(location("/app", { language: "en-US" })).toMatchObject({ status: 307, to: "http://localhost/en/app" });
     expect(location("/app/report?week=1", { language: "ja" })).toMatchObject({ to: "http://localhost/ja/app/report?week=1" });
   });
@@ -54,11 +54,17 @@ describe("AC-3 언어 메뉴로 고른 언어를 서버가 기억한다", () => 
 
 describe("AC-2 언어가 붙은 주소는 그대로 연다", () => {
   it("AC-2 쿠키·브라우저 언어가 달라도 옮기지 않고 쿠키를 덮어쓰지 않는다", () => {
-    for (const path of ["/ko", "/ko/app", "/ja/app/report"]) {
+    for (const path of ["/ko/app", "/ja/app/report"]) {
       const result = location(path, { cookie: "en", language: "ja-JP" });
       expect(result.to, path).toBeNull();
       expect(result.setCookie ?? "", path).not.toMatch(/NEXT_LOCALE/);
     }
+  });
+
+  it("AC-2 언어만 있는 주소는 쿠키를 쓰지 않고 그 언어의 웹 앱 첫 화면으로 임시 이동한다", () => {
+    expect(location("/ja", { cookie: "en", language: "ko" })).toMatchObject({ status: 307, to: "http://localhost/ja/app", setCookie: null });
+    expect(location("/en?utm_source=x").to).toBe("http://localhost/en/app?utm_source=x");
+    expect(location("/KO", { cookie: "en" })).toMatchObject({ status: 307, to: "http://localhost/ko/app", setCookie: null });
   });
 
   it("AC-2 대소문자만 다른 언어는 판별하지 않고 바른 표기로 옮긴다", () => {

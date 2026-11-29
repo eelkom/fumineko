@@ -10,7 +10,7 @@ import { isSiteConfigured, siteUrl } from "@/seo/siteUrl";
 export default function sitemap(): MetadataRoute.Sitemap {
   if (!isSiteConfigured()) return [];
   const origin = siteUrl();
-  const absolute = (path: string) => `${origin}${path === "/" ? "" : path}`;
+  const absolute = (path: string) => `${origin}${path}`;
   return PUBLIC_PAGES.flatMap((page) =>
     LOCALES.map((lang) => {
       const { canonical, languages } = alternatesFor(lang, page);

@@ -7,7 +7,7 @@ export default function NotFound() {
   return (
     <main className={styles.column}>
       <h1 className={styles.brand}>{t("title")}</h1>
-      <Link href="/">{t("home")}</Link>
+      <Link href="/app">{t("home")}</Link>
     </main>
   );
 }

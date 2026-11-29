@@ -32,7 +32,7 @@ export default defineConfig({
   projects: [{ name: "chromium", use: { ...devices["Desktop Chrome"] } }, { name: "mobile", use: { ...devices["Pixel 7"] } }],
   webServer: {
     command: `pnpm next build && pnpm next start -p ${PORT}`,
-    url: `http://localhost:${PORT}/ko`,
+    url: `http://localhost:${PORT}/ko/app`,
     // E2E 빌드는 프로덕션 빌드라, 키가 있으면 실제 분석과 오류 수집으로 보낸다. 비워서 막는다.
     // 로그인 키도 비워 어느 폴더에서나 로그인 없는 화면(CI와 같다)을 시험한다
     env: {

@@ -21,16 +21,16 @@ describe("AC-2 sitemap.xml", () => {
   it("AC-2 공개 페이지를 세 언어 절대 주소로 내고, 항목마다 언어별 주소와 x-default를 단다", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
     const entries = sitemap();
-    expect(entries.map((e) => e.url)).toEqual(["https://example.com/ko", "https://example.com/en", "https://example.com/ja"]);
+    expect(entries.map((e) => e.url)).toEqual(["https://example.com/ko/app", "https://example.com/en/app", "https://example.com/ja/app"]);
     for (const e of entries) {
       expect(e.alternates?.languages).toEqual({
-        ko: "https://example.com/ko",
-        en: "https://example.com/en",
-        ja: "https://example.com/ja",
-        "x-default": "https://example.com",
+        ko: "https://example.com/ko/app",
+        en: "https://example.com/en/app",
+        ja: "https://example.com/ja/app",
+        "x-default": "https://example.com/app",
       });
     }
-    expect(JSON.stringify(entries)).not.toContain("/app");
+    expect(JSON.stringify(entries)).not.toContain("/app/");
   });
 
   it("AC-2 쪽지 링크 페이지는 sitemap에 없다", () => {

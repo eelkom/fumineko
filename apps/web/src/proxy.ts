@@ -15,13 +15,16 @@ const redirect = (url: URL) => {
   return response;
 };
 
-/** 언어가 붙은 주소는 그대로, 언어 없는 주소는 고른 언어나 브라우저 언어의 같은 경로로 보낸다(ADR 0008) */
+/**
+ * 언어가 붙은 주소는 그대로, 언어 없는 주소는 고른 언어나 브라우저 언어의 같은 경로로 보낸다(ADR 0008).
+ * 언어만 있는 주소(`/ko`)는 그 언어의 웹 앱 첫 화면(`/ko/app`)으로 보낸다.
+ */
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const firstSegment = pathname.split("/")[1] ?? "";
   const locale = firstSegment.toLowerCase();
   if (isLocale(locale) && request.nextUrl.searchParams.has(REMEMBER_PARAM)) {
-    // 언어 메뉴로 고른 언어. 화면이 준비되기 전에 눌러도 기억되도록 서버가 쿠키를 쓴다
+    // 언어 메뉴로 고른 언어. 링크만으로(자바스크립트 없이도) 기억되도록 서버가 쿠키를 쓴다
     const url = request.nextUrl.clone();
     url.searchParams.delete(REMEMBER_PARAM);
     const response = redirect(url);
@@ -33,12 +36,21 @@ export default function proxy(request: NextRequest) {
     });
     return response;
   }
+  // 별도 첫 페이지는 없고 웹 앱 첫 화면이 그 자리다. 나중에 소개 페이지를 둘 수 있어 임시 이동(307)으로 보낸다.
+  // `/KO`처럼 대소문자만 다른 주소도 한 번에 바른 표기의 첫 화면으로 보낸다
+  if (isLocale(locale) && pathname.toLowerCase() === `/${locale}`) {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${locale}/app`;
+    return redirect(url);
+  }
   // `/KO/app`처럼 대소문자만 다른 언어도 언어가 붙은 주소다. next-intl이 바른 표기로 옮긴다
   if (isLocale(locale)) return localized(request);
 
   const picked = pickLocale(request.cookies.get(LOCALE_COOKIE)?.value, request.headers.get("accept-language"));
   const url = request.nextUrl.clone();
-  url.pathname = `/${picked}${pathname === "/" ? "" : pathname}`;
+  // 루트는 한 번에 웹 앱 첫 화면으로 보낸다
+  const target = pathname === "/" ? "/app" : pathname;
+  url.pathname = `/${picked}${target}`;
   return redirect(url);
 }
 

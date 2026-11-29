@@ -8,8 +8,11 @@ if (isServerOnlyKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
   throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a server-only key (sb_secret_ or service_role). Use the publishable key (sb_publishable_).");
 }
 
-/** 웹 앱 경로. 기록은 개인 화면이라 검색에서 뺀다(robots.txt가 아니라 응답 헤더로). */
-export const APP_PATH = "/:lang/app/:path*";
+/**
+ * 웹 앱 첫 화면 아래 경로. 기록을 보는 개인 화면이라 검색에서 뺀다(robots.txt가 아니라 응답 헤더로).
+ * 첫 화면(`/:lang/app`)은 공개 첫 페이지 자리라 검색에 낸다. 서버가 그리는 첫 화면에는 기록이 없다(기록은 브라우저에 있다).
+ */
+export const APP_PATH = "/:lang/app/:path+";
 
 const config: NextConfig = {
   reactStrictMode: true,

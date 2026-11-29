@@ -2,9 +2,9 @@ import { LOCALES, type Locale } from "@fumineko/i18n/locales";
 
 /**
  * 검색에 내는 공개 페이지(언어를 뺀 경로). `[lang]` 아래 page를 더하면 여기나 `UNLISTED_PAGES`에 더한다(테스트가 페이지 파일과 대조한다).
- * 웹 앱(`/app` 아래)은 개인 화면이라 넣지 않는다.
+ * 별도 첫 페이지 없이 웹 앱 첫 화면(`/app`)이 그 자리다. 그 아래 화면(`/app/me` 등)은 개인 화면이라 넣지 않는다.
  */
-export const PUBLIC_PAGES = [""] as const;
+export const PUBLIC_PAGES = ["/app"] as const;
 export type PublicPage = (typeof PUBLIC_PAGES)[number];
 
 /**
@@ -22,7 +22,7 @@ export function alternatesFor(lang: Locale, page: PublicPage) {
     canonical: `/${lang}${page}`,
     languages: {
       ...Object.fromEntries(LOCALES.map((l) => [l, `/${l}${page}`])),
-      "x-default": page || "/",
+      "x-default": page,
     } as Record<Locale | "x-default", string>,
   };
 }

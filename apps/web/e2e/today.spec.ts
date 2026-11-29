@@ -46,9 +46,9 @@ test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에�
   await expect(tabA.getByText("허리 15cm")).toBeVisible();
 });
 
-test("AC-9 웹 앱은 noindex 헤더를 내고 공개 페이지는 내지 않는다", async ({ request }) => {
-  expect((await request.get("/ko/app")).headers()["x-robots-tag"]).toBe("noindex, nofollow");
-  expect((await request.get("/ko")).headers()["x-robots-tag"]).toBeUndefined();
+test("AC-9 웹 앱의 다른 화면은 noindex 헤더를 내고 첫 화면은 내지 않는다", async ({ request }) => {
+  expect((await request.get("/ko/app/report")).headers()["x-robots-tag"]).toBe("noindex, nofollow");
+  expect((await request.get("/ko/app")).headers()["x-robots-tag"]).toBeUndefined();
 });
 
 test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ page }) => {
