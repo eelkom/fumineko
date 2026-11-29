@@ -1,6 +1,6 @@
 # 0008. 웹은 언어 없는 주소에서만 언어를 판별하고, 언어 메뉴로 바꾼 선택을 기억한다
 
-- 상태: Accepted (2026-11-24)
+- 상태: Accepted (2026-11-24). 언어 메뉴의 공개 페이지 머리말 자리는 [ADR 0013](0013-web-first-screen-is-app.md)로 없어져 메뉴는 웹 앱 설정에만 있다
 - 관련: [ADR 0003](0003-web-nextjs-static.md)(남은 질문 "기본 언어를 루트에 둘지"를 이 결정이 닫음), [ADR 0007](0007-i18n-icu-next-intl.md)(언어 경로 위에 언어 없는 주소의 판별을 더함), `docs/product/requirements.md` FR-PLAT-03
 
 ## 맥락
