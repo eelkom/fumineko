@@ -1,0 +1,22 @@
+{
+  "name": "@fumineko/legal",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts",
+    "./versions": "./src/versions.ts"
+  },
+  "scripts": {
+    "gen": "node gen.mjs",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "eslint .",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "@fumineko/config": "workspace:*",
+    "eslint": "^9",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.1"
+  }
+}

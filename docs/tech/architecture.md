@@ -19,6 +19,7 @@
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약 있음. 서버 API·결제는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
+| `packages/legal` | 이용약관, 개인정보처리방침, 계정 삭제 안내 원문(ko 정본, en·ja 번역 마크다운)과 문서마다 판·시행일, 운영자 정보, 웹 주소. `pnpm gen`이 원문을 `generated/sources.ts`로 묶는다 | 앱에 포함 | 웹 있음 |
 | `packages/analytics` | 분석 이벤트 표와 `track`(`EventMap`). 속성은 정수, 참거짓, 정해진 값뿐이라 본문·이름을 담지 못한다. 웹 앱 활성화 퍼널 | 앱에 포함 | 있음 |
 | `packages/config` | 공용 tsconfig, 경계 ESLint 규칙 | 개발용 | 있음 |
 | `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |
@@ -40,6 +41,7 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 | 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | mobile, server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
 | 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일과 웹 오류 화면용 오류 문구(`generated/errorMessages.ts`)는 생성물. 웹 브라우저 코드는 진입점 대신 `/locales`·`/error-messages`만 가져온다 |
 | 디자인 토큰 | `packages/tokens` | mobile, web, iOS 위젯 | Style Dictionary로 TS·CSS·Swift 생성 |
+| 약관·처리방침 원문, 판과 시행일, 원문에 끼우는 운영자 정보와 그 빈자리 문장 | `packages/legal` | mobile, web | import. 원문 묶음(`generated/sources.ts`)은 생성물. 브라우저 코드는 원문을 싣지 않도록 `/versions`만 가져온다 |
 | 분석 이벤트 | `packages/analytics` | mobile, web, server | import |
 | 결정 기록 | `docs/tech/adr/` | 사람, AI 도구 | 문서 |
 
@@ -54,6 +56,7 @@ flowchart LR
   server[apps/server] --> contracts
   mobile --> i18n & tokens & analytics
   web --> i18n & tokens & analytics
+  mobile & web --> legal[packages/legal]
   mobile & web --> petgeo[packages/pet-geometry]
   contracts[packages/contracts] --> domain[packages/domain]
   analytics[packages/analytics] --> domain
@@ -62,7 +65,7 @@ flowchart LR
 - 앱은 패키지를 가져다 쓴다. 패키지는 앱을 가져오지 않는다. 앱끼리도 서로 가져오지 않는다.
 - `packages/domain`은 `zod` 말고는 의존하지 않는다. React Native·DOM·Node API를 쓰지 않는다.
 - 결제 SDK는 `apps/mobile/src/billing/` 안에서만 import한다.
-- `packages/pet-geometry`와 `packages/i18n`도 의존성이 없는 순수 TypeScript다.
+- `packages/pet-geometry`, `packages/i18n`, `packages/legal`도 의존성이 없는 순수 TypeScript다.
 - 이 규칙은 에디터와 CI에서 두 장치로 막는다.
   - ESLint(`@fumineko/config/eslint`): 앱은 `boundaries`, 패키지는 `packageBoundaries`. 패키지 `src`는 자기 `package.json`의 `dependencies`(하위 진입점 포함)와 상대 경로만, `test`는 `devDependencies`까지 가져온다. 동적 import는 패키지 `src`에서 쓰지 않는다. `/// <reference>`는 아래 `types: []`를 무력하게 하므로 쓰지 않는다.
   - 패키지 tsconfig(`@fumineko/config/tsconfig.package.json`): Node 전역 타입을 자동으로 넣지 않고(`types: []`), 패키지 폴더 밖 파일을 가져오면 실패한다(`rootDir`).
