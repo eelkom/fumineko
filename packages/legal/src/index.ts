@@ -10,6 +10,8 @@ export * from "./versions";
 export function legalMarkdown(doc: LegalDoc, locale: LegalLocale): string {
   return LEGAL_SOURCES[doc][locale].replace(/\{\{(\w+)\}\}/g, (whole, name: string) => {
     if (!(name in OPERATOR)) return whole;
+    // 문의 메일은 눌러서 바로 쓸 수 있게 링크로 넣는다
+    if (name === "contact") return `[${OPERATOR.contact}](mailto:${OPERATOR.contact})`;
     return OPERATOR[name as OperatorField] ?? OPERATOR_PENDING[locale];
   });
 }

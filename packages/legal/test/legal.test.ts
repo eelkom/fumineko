@@ -24,12 +24,22 @@ describe("원문", () => {
     expect(OPERATOR.businessNumber).toBeNull();
     expect(OPERATOR.contact).toBe("contact@fumineko.com");
     expect(legalMarkdown("terms", "ko")).toContain("사업자 등록 뒤 적습니다");
-    for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("contact@fumineko.com");
+    for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("[contact@fumineko.com](mailto:contact@fumineko.com)");
   });
 
   it.each(LEGAL_DOCS)("AC-1 %s의 번역은 정본과 같은 제목 구조다", (doc) => {
     const base = headings(LEGAL_SOURCES[doc].ko).map((h) => h.kind === "heading" && h.level);
     for (const locale of LEGAL_LOCALES) expect(headings(LEGAL_SOURCES[doc][locale]).map((h) => h.kind === "heading" && h.level), locale).toEqual(base);
+  });
+
+  it("AC-3 처리방침이 법이 정한 항목을 모두 담는다", () => {
+    const titles = headings(LEGAL_SOURCES.privacy.ko).map((h) => (h.kind === "heading" ? h.text : "")).join("\n");
+    const required = ["목적", "항목", "보유 기간", "파기", "제3자 제공", "위탁", "국외 이전", "권리", "만 14세 미만", "안전성 확보", "자동 수집", "보호책임자", "변경"];
+    for (const word of required) expect(titles, word).toContain(word);
+    // 위탁과 국외 이전 표는 이전 항목, 국가, 보관 위치, 보유 기간을 칸으로 가진다
+    const transfer = parseLegal(LEGAL_SOURCES.privacy.ko).find((b) => b.kind === "table" && JSON.stringify(b.head).includes("수탁자"));
+    expect(JSON.stringify(transfer?.kind === "table" && transfer.head)).toMatch(/수탁자\(국가\).*이전 항목.*보관 위치.*보유 기간/);
+    for (const vendor of ["Supabase", "Vercel", "PostHog", "Sentry", "Google", "Cloudflare"]) expect(LEGAL_SOURCES.privacy.ko, vendor).toContain(vendor);
   });
 
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {
