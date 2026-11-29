@@ -515,5 +515,16 @@
     },
     "replyLabel": "후미의 예시 답장",
     "linkLabel": "예시 마디 {index}"
+  },
+  "legal": {
+    "version": "버전 {version}",
+    "effective": "시행일 {date}",
+    "translation": "한국어판을 옮긴 번역이에요. 내용이 다르면 한국어판을 따라요.",
+    "original": "한국어판 보기",
+    "links": "약관과 개인정보",
+    "terms": "이용약관",
+    "privacy": "개인정보처리방침",
+    "accountDelete": "계정 삭제 안내",
+    "backToApp": "후미냥이로 돌아가기"
   }
 }

@@ -515,5 +515,16 @@
     },
     "replyLabel": "Fumi's example reply",
     "linkLabel": "Example segment {index}"
+  },
+  "legal": {
+    "version": "Version {version}",
+    "effective": "Effective {date}",
+    "translation": "This is a translation of the Korean version. If they differ, the Korean version prevails.",
+    "original": "Read the Korean version",
+    "links": "Terms and privacy",
+    "terms": "Terms of Service",
+    "privacy": "Privacy Policy",
+    "accountDelete": "Deleting your account",
+    "backToApp": "Back to Fumineko"
   }
 }

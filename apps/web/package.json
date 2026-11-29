@@ -20,6 +20,7 @@
     "@fumineko/contracts": "workspace:^",
     "@fumineko/domain": "workspace:^",
     "@fumineko/i18n": "workspace:^",
+    "@fumineko/legal": "workspace:^",
     "@fumineko/pet-geometry": "workspace:^",
     "@fumineko/tokens": "workspace:^",
     "@sentry/nextjs": "^11.18.0",

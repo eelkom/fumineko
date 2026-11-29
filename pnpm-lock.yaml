@@ -26,6 +26,9 @@ importers:
       '@fumineko/i18n':
         specifier: workspace:^
         version: link:../../packages/i18n
+      '@fumineko/legal':
+        specifier: workspace:^
+        version: link:../../packages/legal
       '@fumineko/pet-geometry':
         specifier: workspace:^
         version: link:../../packages/pet-geometry

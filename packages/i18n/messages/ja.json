@@ -515,5 +515,16 @@
     },
     "replyLabel": "ふみの見本の返事",
     "linkLabel": "見本の節 {index}"
+  },
+  "legal": {
+    "version": "バージョン {version}",
+    "effective": "施行日 {date}",
+    "translation": "韓国語版を訳したものです。内容が異なる場合は韓国語版に従います。",
+    "original": "韓国語版を見る",
+    "links": "規約と個人情報",
+    "terms": "利用規約",
+    "privacy": "プライバシーポリシー",
+    "accountDelete": "アカウントの削除について",
+    "backToApp": "ふみねこに戻る"
   }
 }

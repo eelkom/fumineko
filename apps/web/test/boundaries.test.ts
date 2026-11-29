@@ -52,6 +52,19 @@ const sdkMessages = async (code: string, filePath: string) => {
   return (result?.messages ?? []).filter((m) => m.ruleId === "no-restricted-imports").map((m) => m.message);
 };
 
+describe("화면 코드는 약관 원문 묶음을 가져오지 않는다", () => {
+  const LEGAL_ROOT = 'import { LEGAL_SOURCES } from "@fumineko/legal";\nexport const s = LEGAL_SOURCES;\n';
+
+  it("약관 패키지 진입점은 막고 /versions는 통과한다", async () => {
+    expect(await messages(LEGAL_ROOT, "src/shared/probe.tsx")).toHaveLength(1);
+    expect(await messages('import { LEGAL_PATHS } from "@fumineko/legal/versions";\nexport const p = LEGAL_PATHS;\n', "src/shared/probe.tsx")).toEqual([]);
+  });
+
+  it("약관 페이지를 그리는 서버 컴포넌트는 진입점을 가져온다", async () => {
+    expect(await messages(LEGAL_ROOT, "src/features/legal/LegalDocument.tsx")).toEqual([]);
+  });
+});
+
 describe("분석·오류 수집 SDK는 바깥 서비스 입구에서만 가져온다", () => {
   it.each([
     'import posthog from "posthog-js";',

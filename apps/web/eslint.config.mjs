@@ -4,7 +4,7 @@ import { defineConfig, globalIgnores } from "eslint/config";
 import { boundaries } from "@fumineko/config/eslint";
 
 /**
- * 문구 패키지 진입점은 세 언어 문구를 모두 불러온다. 화면 코드가 이것을 가져오면 브라우저 번들에 다 실리므로,
+ * 문구 패키지와 약관 패키지 진입점은 세 언어 문구나 원문을 모두 불러온다. 화면 코드가 이것을 가져오면 브라우저 번들에 다 실리므로,
  * 서버에서만 도는 파일과 테스트 밖에서는 막는다. 언어 목록은 /locales, 오류 문구는 /error-messages, 타입은 type import로 쓴다.
  * 공용 no-restricted-imports(경계 규칙)를 덮지 않도록 다른 규칙 이름을 쓴다.
  */
@@ -19,7 +19,8 @@ const SERVER_ONLY = [
 
 const noAllMessagesInBrowser = {
   files: ["src/**"],
-  ignores: [...SERVER_ONLY.map((s) => s.file), "**/*.test.*", "**/testUtils.*"],
+  // 약관 페이지를 그리는 서버 컴포넌트는 원문을 읽는다(async 서버 컴포넌트라 화면 코드가 가져올 수 없다)
+  ignores: [...SERVER_ONLY.map((s) => s.file), "src/features/legal/LegalDocument.tsx", "**/*.test.*", "**/testUtils.*"],
   rules: {
     "@typescript-eslint/no-restricted-imports": [
       "error",
@@ -29,6 +30,11 @@ const noAllMessagesInBrowser = {
             name: "@fumineko/i18n",
             allowTypeImports: true,
             message: "세 언어 문구가 브라우저 번들에 실린다. 화면 문구는 useTranslations, 언어 목록은 @fumineko/i18n/locales를 쓴다.",
+          },
+          {
+            name: "@fumineko/legal",
+            allowTypeImports: true,
+            message: "약관 원문이 브라우저 번들에 실린다. 판, 시행일, 경로는 @fumineko/legal/versions를 쓴다.",
           },
         ],
         // 진입점을 가져오도록 허용한 서버 전용 파일을 거쳐 들어오는 길도 막는다
