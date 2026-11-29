@@ -37,9 +37,16 @@ describe("원문", () => {
     const required = ["목적", "항목", "보유 기간", "파기", "제3자 제공", "위탁", "국외 이전", "권리", "만 14세 미만", "안전성 확보", "자동 수집", "보호책임자", "변경"];
     for (const word of required) expect(titles, word).toContain(word);
     // 위탁과 국외 이전 표는 이전 항목, 국가, 보관 위치, 보유 기간을 칸으로 가진다
-    const transfer = parseLegal(LEGAL_SOURCES.privacy.ko).find((b) => b.kind === "table" && JSON.stringify(b.head).includes("수탁자"));
-    expect(JSON.stringify(transfer?.kind === "table" && transfer.head)).toMatch(/수탁자\(국가\).*이전 항목.*보관 위치.*보유 기간/);
+    const transfer = parseLegal(LEGAL_SOURCES.privacy.ko).find((b) => b.kind === "table" && JSON.stringify(b.head).includes("처리를 맡은 곳"));
+    expect(JSON.stringify(transfer?.kind === "table" && transfer.head)).toMatch(/처리를 맡은 곳\(국가\).*이전 항목.*보관 위치.*보유 기간/);
+    // 국외 이전의 시기와 방법, 근거, 거부 방법과 효과, 파기 절차, 열람 청구를 받는 곳
+    for (const phrase of ["이전 시기와 방법", "제28조의8", "거부 방법과 그 효과", "파기 절차", "열람 청구"]) expect(LEGAL_SOURCES.privacy.ko, phrase).toContain(phrase);
     for (const vendor of ["Supabase", "Vercel", "PostHog", "Sentry", "Google", "Cloudflare"]) expect(LEGAL_SOURCES.privacy.ko, vendor).toContain(vendor);
+  });
+
+  it.each(["terms", "privacy"] as const)("AC-1 %s의 부칙에 판과 시행일이 상수에서 채워진다", (doc) => {
+    expect(legalMarkdown(doc, "ko")).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
+    expect(legalMarkdown(doc, "en")).toContain("| 1.0 | 2026-12-01 | First version |");
   });
 
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {
