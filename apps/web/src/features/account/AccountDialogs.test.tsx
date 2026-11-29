@@ -1,0 +1,67 @@
+import { createEntry } from "@fumineko/domain";
+import { cleanup, screen } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { clockAt } from "@/features/today/testUtils";
+import { createMemoryRepository } from "@/platform/storage";
+import { createAppStore } from "@/store/appStore";
+import { AppStoreProvider } from "@/store/AppStoreProvider";
+import { fakeSync } from "@/test/fakeSync";
+import { renderWithIntl } from "@/test/renderWithIntl";
+import { AccountDialogs } from "./AccountDialogs";
+
+vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app" }));
+
+const now = new Date(2026, 10, 29, 21);
+afterEach(cleanup);
+
+/** 처음 만든 계정으로 로그인해 돌아온 화면 */
+async function renderNewAccount() {
+  const entry = createEntry(clockAt(now), { mood: 3 });
+  const repo = createMemoryRepository({ entries: [entry] });
+  const store = createAppStore(repo, clockAt(now));
+  const { sync, calls } = fakeSync(store, repo, { id: "u1", email: "fumi@example.com" }, { consented: false, restore: true });
+  renderWithIntl(
+    <AppStoreProvider store={store} sync={sync}>
+      <AccountDialogs />
+    </AppStoreProvider>,
+  );
+  const dialog = await screen.findByRole("dialog", { name: "시작하기 전에 확인해 주세요" });
+  return { entry, repo, sync, calls, dialog, user: userEvent.setup() };
+}
+
+describe("처음 로그인할 때 동의 창", () => {
+  it("AC-5 만 14세 이상 확인과 이용약관 동의를 모두 켜야 동의할 수 있고, 약관과 처리방침을 새 탭에서 읽는다", async () => {
+    const { dialog, user } = await renderNewAccount();
+    const confirm = screen.getByRole<HTMLButtonElement>("button", { name: "동의하고 시작하기" });
+    expect(confirm.disabled).toBe(true);
+    await user.click(screen.getByRole("checkbox", { name: "만 14세 이상이에요" }));
+    expect(confirm.disabled).toBe(true);
+    await user.click(screen.getByRole("checkbox", { name: "이용약관에 동의해요" }));
+    expect(confirm.disabled).toBe(false);
+    expect(screen.getByRole("link", { name: "이용약관" }).getAttribute("href")).toBe("/ko/terms");
+    expect(screen.getByRole("link", { name: "개인정보처리방침" }).getAttribute("href")).toBe("/ko/privacy");
+    expect(screen.getByRole("link", { name: "개인정보처리방침" }).getAttribute("target")).toBe("_blank");
+    expect(dialog.textContent).toContain("이 기기의 기록을 계정에 올려");
+  });
+
+  it("AC-6 동의하면 판을 남기고 창이 닫히며 기록을 맞춘다", async () => {
+    const { calls, sync, user } = await renderNewAccount();
+    await user.click(screen.getByRole("checkbox", { name: "만 14세 이상이에요" }));
+    await user.click(screen.getByRole("checkbox", { name: "이용약관에 동의해요" }));
+    await user.click(screen.getByRole("button", { name: "동의하고 시작하기" }));
+    await vi.waitFor(() => expect(sync.getState().status).toBe("synced"));
+    expect(calls.consents).toEqual([{ terms: "1.0", privacy: "1.0", ageConfirmed: true }]);
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-7 동의하지 않으면 계정을 지우고 손님으로 돌아가며 기기 기록은 남는다", async () => {
+    const { calls, entry, repo, sync, user } = await renderNewAccount();
+    expect(screen.getByText(/방금 만든 계정을 지우고/)).toBeTruthy();
+    await user.click(screen.getByRole("button", { name: "동의하지 않아요" }));
+    await vi.waitFor(() => expect(sync.getState().status).toBe("guest"));
+    expect(calls.deleteAccount).toBe(1);
+    expect(calls.consents).toEqual([]);
+    expect(await repo.entries.getAll()).toEqual([entry]);
+  });
+});

@@ -1,4 +1,5 @@
 import type { Tracker } from "@fumineko/analytics";
+import { LEGAL_VERSIONS } from "@fumineko/legal/versions";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "@/platform/storage/mutex";
@@ -11,7 +12,7 @@ import type { runSync } from "./syncEngine";
 /** 로그인을 누른 곳: 쪽지 아래 권유, 마이페이지 */
 export type LoginScreen = "prompt" | "me";
 
-export type SyncStatus = "unavailable" | "guest" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
+export type SyncStatus = "unavailable" | "guest" | "needs_terms" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 
 export interface SyncViewState {
   status: SyncStatus;
@@ -27,6 +28,10 @@ export interface SyncViewState {
   authKnown: boolean;
   /** 로그인을 시작한다. Google로 보내고 끝나면 returnTo로 돌아온다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다) */
   signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
+  /** 약관에 동의(만 14세 이상 확인 포함)하고, 기기 기록 올리기까지 함께 동의한 것으로 동기화한다. 처음 로그인한 계정에 한 번 */
+  agreeTerms(choice: { ageConfirmed: boolean }): Promise<void>;
+  /** 약관에 동의하지 않는다. 방금 만든 계정을 지우고 기기 기록은 남긴다. 그사이 다른 탭에서 동의했으면 지우지 않고 동기화한다 */
+  declineTerms(): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
   consent(): Promise<void>;
   /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(기기 기록의 주인이 다른 계정일 때) */
@@ -45,6 +50,9 @@ export class UnsyncedError extends Error {
     super("unsynced records");
   }
 }
+
+/** 사람이 골라야 동기화가 이어지는 상태. 그동안 자동 동기화를 멈춘다 */
+const WAITING_FOR_PERSON: readonly SyncStatus[] = ["needs_terms", "needs_consent", "other_account"];
 
 /** 기록이 바뀐 뒤 이만큼 조용하면 올린다. 연달아 고칠 때 한 번만 보낸다 */
 export const SYNC_DEBOUNCE_MS = 1500;
@@ -140,6 +148,8 @@ export function createSyncController({
   let running = false;
   let again = false;
   let pendingConsent = false;
+  /** 이 탭에서 약관 동의 기록을 확인한 계정. 동의는 계정 기준이라 한 번 확인하면 이 탭에서는 다시 묻지 않는다 */
+  let termsConfirmedFor: string | null = null;
   let applying = false;
   let disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -186,14 +196,34 @@ export function createSyncController({
     view.setState({ status: "failed" });
   };
 
+  /**
+   * 약관에 동의하지 않은 계정(처음 만든 계정)은 기록을 맞추기 전에 동의를 받는다. 동의를 기다려야 하면 needs_terms로 두고 거짓을 돌려준다.
+   * 기기 기록의 주인이 다른 계정이면 그것부터 사람이 고르도록 묻지 않고 넘긴다(동기화가 other_account로 멈춘다).
+   * 그래야 동의하지 않아 계정을 지울 때 다른 계정의 기기 상태를 건드리지 않는다
+   */
+  async function ensureTermsAgreed(signedIn: AuthUser, legal: SupabaseServices["legal"], isCurrent: () => boolean) {
+    if (termsConfirmedFor === signedIn.id) return true;
+    const owner = (await repo.syncState.get())?.userId;
+    if (owner !== undefined && owner !== signedIn.id) return true;
+    const agreed = await legal.hasConsented();
+    if (!isCurrent() || user?.id !== signedIn.id) return false;
+    if (!agreed) {
+      view.setState({ status: "needs_terms" });
+      return false;
+    }
+    termsConfirmedFor = signedIn.id;
+    return true;
+  }
+
   async function syncOnce(consent: boolean) {
     if (!user || disposed) return;
-    const { sync: remote } = await ensureServices();
+    const { sync: remote, legal } = await ensureServices();
     const runSync = await loadEngine();
     const signedIn = user;
     const mine = generation;
     const isCurrent = () => mine === generation && !disposed;
     view.setState({ status: "syncing", email: signedIn.email });
+    if (!(await ensureTermsAgreed(signedIn, legal, isCurrent))) return;
     const outcome = await lock(async () => {
       // 줄을 서는 동안 로그아웃했거나 다른 사람이 되었으면 돌지 않는다
       if (!isCurrent() || user?.id !== signedIn.id) return null;
@@ -252,10 +282,10 @@ export function createSyncController({
     await store.getState().reload();
   };
 
-  /** 자동 동기화를 해도 되는가. 동의를 기다리거나 기기 기록의 주인이 다르면 사람이 고를 때까지 멈춘다 */
+  /** 자동 동기화를 해도 되는가. 약관이나 올리기 동의를 기다리거나 기기 기록의 주인이 다르면 사람이 고를 때까지 멈춘다 */
   const canAutoSync = () => {
     const status = view.getState().status;
-    return user !== null && !disposed && status !== "needs_consent" && status !== "other_account";
+    return user !== null && !disposed && !WAITING_FOR_PERSON.includes(status);
   };
 
   const view = createStore<SyncViewState>()(() => ({
@@ -274,6 +304,31 @@ export function createSyncController({
         loginAttempt.take();
         throw error;
       }
+    },
+    async agreeTerms({ ageConfirmed }) {
+      const signedIn = user;
+      if (!signedIn) return;
+      const s = await ensureServices();
+      await s.legal.record({ terms: LEGAL_VERSIONS.terms.version, privacy: LEGAL_VERSIONS.privacy.version, ageConfirmed });
+      // 기다리는 사이 로그아웃했거나 다른 사람이 되었으면 그 사람의 동의로 치지 않는다
+      if (user?.id !== signedIn.id) return;
+      termsConfirmedFor = signedIn.id;
+      // 동의 창이 기기 기록 올리기도 함께 알렸으므로 올리기 동의로 한 번에 맞춘다
+      analytics.track("sync_consented", {});
+      await runQueued(true);
+    },
+    async declineTerms() {
+      const signedIn = user;
+      if (!signedIn) return;
+      const s = await ensureServices();
+      // 두 탭에 창이 떠 있다가 다른 탭에서 동의했으면, 이미 동의하고 올린 계정을 지우지 않는다
+      if (await s.legal.hasConsented()) {
+        if (user?.id !== signedIn.id) return;
+        termsConfirmedFor = signedIn.id;
+        await runQueued();
+        return;
+      }
+      await view.getState().deleteAccount({ keepLocal: true });
     },
     async consent() {
       analytics.track("sync_consented", {});
@@ -302,10 +357,15 @@ export function createSyncController({
     },
     async deleteAccount({ keepLocal }) {
       const s = await ensureServices();
+      const deleted = user?.id;
       await s.auth.deleteAccount();
       setUser(null);
       analytics.track("account_deleted", { kept_local: keepLocal });
-      await exclusiveReset(() => (keepLocal ? repo.syncState.clear() : repo.clearAll()));
+      // 기기 기록을 남길 때 주인 표시는 지운 계정의 것일 때만 지운다(다른 계정의 기록을 주인 없는 기록으로 만들지 않는다)
+      await exclusiveReset(async () => {
+        if (!keepLocal) return repo.clearAll();
+        if ((await repo.syncState.get())?.userId === deleted) await repo.syncState.clear();
+      });
       becomeGuest();
     },
     syncNow: () => runQueued(),

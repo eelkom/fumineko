@@ -10,10 +10,10 @@ let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
-function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, hint = true, outcome = "synced" as "synced" | "needs_consent", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn() } = {}) {
+function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn() } = {}) {
   const repo = createMemoryRepository();
   const store = createAppStore(repo, deps);
-  const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: "needs_consent" }));
+  const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: outcome }));
   const listeners: ((u: AuthUser | null) => void)[] = [];
   const services: SupabaseServices = {
     auth: {
@@ -27,6 +27,7 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
       deleteAccount: vi.fn(async () => {}),
     },
     sync: { push: vi.fn(), pull: vi.fn() },
+    legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
   };
   const loadServices = vi.fn(async () => services);
   const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track } });
@@ -198,7 +199,7 @@ describe("동기화 시점", () => {
       lock: (fn) => fn(),
     });
     controller.getState().dispose();
-    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signInWithGoogle: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } });
+    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signInWithGoogle: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
     await vi.advanceTimersByTimeAsync(10);
     expect(onChange).not.toHaveBeenCalled();
     expect(engine).not.toHaveBeenCalled();
@@ -211,11 +212,90 @@ describe("동기화 시점", () => {
     const loadServices = vi
       .fn()
       .mockRejectedValueOnce(new Error("chunk"))
-      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } });
+      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
     await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("chunk");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
     expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+  });
+});
+
+describe("처음 로그인할 때 약관 동의", () => {
+  it("AC-5 동의 기록이 없는 계정이면 동기화하지 않고 동의를 기다린다", async () => {
+    const { engine, controller } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    expect(engine).not.toHaveBeenCalled();
+    expect(controller.getState().signedIn).toBe(true);
+  });
+
+  it("AC-5 동의를 기다리는 동안 기록이 바뀌어도 동기화하지 않는다", async () => {
+    const { engine, controller, store } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4 });
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it("AC-6 동의하면 약관 1.0과 처리방침 1.0을 남기고, 기기 기록 올리기까지 한 번에 동기화한다", async () => {
+    const { engine, controller, services } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    await controller.getState().agreeTerms({ ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.0", privacy: "1.0", ageConfirmed: true });
+    expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ userId: "u1", consent: true }));
+    expect(controller.getState().status).toBe("synced");
+  });
+
+  it("AC-6 동의한 뒤에는 다시 묻지 않는다", async () => {
+    const { controller, services } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    await controller.getState().agreeTerms({ ageConfirmed: true });
+    await controller.getState().syncNow();
+    expect(controller.getState().status).toBe("synced");
+    expect(services.legal.hasConsented).toHaveBeenCalledTimes(1);
+  });
+
+  it("AC-6 동의 기록이 있는 계정은 다른 기기에서도 묻지 않고 동기화한다", async () => {
+    const { engine, controller, services } = setup({ consented: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(engine).toHaveBeenCalledWith(expect.objectContaining({ consent: false }));
+    expect(services.legal.record).not.toHaveBeenCalled();
+  });
+
+  it("AC-6 동의하면 만 14세 이상 확인을 체크한 값 그대로 남긴다", async () => {
+    const { controller, services } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    await controller.getState().agreeTerms({ ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.0", privacy: "1.0", ageConfirmed: true });
+  });
+
+  it("AC-7 기기 기록의 주인이 다른 계정이면 약관보다 그것을 먼저 묻고, 그 기기의 주인 표시를 지우지 않는다", async () => {
+    const { repo, controller, services } = setup({ consented: false, outcome: "other_account" });
+    await repo.syncState.put({ userId: "someone-else", cursor: "5", known: {} });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    expect(services.legal.hasConsented).not.toHaveBeenCalled();
+    await controller.getState().deleteAccount({ keepLocal: true });
+    expect(await repo.syncState.get()).toEqual({ userId: "someone-else", cursor: "5", known: {} });
+  });
+
+  it("AC-7 다른 탭에서 이미 동의했으면 동의하지 않아요를 눌러도 계정을 지우지 않고 동기화한다", async () => {
+    const { controller, services } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    vi.mocked(services.legal.hasConsented).mockResolvedValue(true);
+    await controller.getState().declineTerms();
+    expect(services.auth.deleteAccount).not.toHaveBeenCalled();
+    expect(controller.getState().status).toBe("synced");
+  });
+
+  it("AC-7 동의하지 않으면 계정을 지우고 손님으로 돌아가며 기기 기록은 남는다", async () => {
+    const { repo, controller, services } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    const entry = createEntry(deps, { mood: 3 });
+    await repo.write({ entries: [entry] });
+    await controller.getState().declineTerms();
+    expect(services.auth.deleteAccount).toHaveBeenCalled();
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    expect(controller.getState().status).toBe("guest");
   });
 });
 
@@ -224,7 +304,7 @@ describe("로그인 시작", () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
     const signInWithGoogle = vi.fn(async () => {});
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
     expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
