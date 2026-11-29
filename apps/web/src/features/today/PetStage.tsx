@@ -124,15 +124,26 @@ export function PetStage({
           <Alley sky={sky} height={STAGE_HEIGHT} />
         </div>
         <div ref={scroller} className={styles.stage}>
-          <Pet
-            links={links}
-            character={character}
-            moodColor={moodColor}
-            mood={happy ? "happy" : null}
-            selectedId={selectedId}
-            onSelect={pick}
-            linkLabel={(i) => linkLabels[i] ?? ""}
-          />
+          {/* 말풍선은 후미 그림과 함께 무대 스크롤 안에 있어, 무대를 밀면 머리와 같이 움직인다 */}
+          <div className={styles.fumi}>
+            <Pet
+              links={links}
+              character={character}
+              moodColor={moodColor}
+              mood={happy ? "happy" : null}
+              selectedId={selectedId}
+              onSelect={pick}
+              linkLabel={(i) => linkLabels[i] ?? ""}
+            />
+            {(news.shown || bubble) && (
+              <div className={styles.bubbleSpot}>
+                <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
+                  {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
+                  <BubbleTail />
+                </p>
+              </div>
+            )}
+          </div>
         </div>
         {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
         {companion && (
@@ -147,12 +158,6 @@ export function PetStage({
         )}
         {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
-        {(news.shown || bubble) && (
-          <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
-            {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
-            <BubbleTail />
-          </p>
-        )}
         {/* 1년 배달 날: 봉투가 꼬리 쪽(왼쪽 밖)에서 미끄러져 와 앞발 앞 바닥 띠 위에 멈춘다 */}
         {letterMood !== null && <Envelope className={styles.letter} color={linkColor(letterMood)} />}
         <p className={styles.lengthCaption}>

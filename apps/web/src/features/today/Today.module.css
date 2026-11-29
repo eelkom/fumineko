@@ -89,7 +89,13 @@
 .print {
   /* 캐릭터 배율. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
   --pet-scale: 1;
+  /* 머리 오른쪽에 비워 두는 우체통 자리. 후미 그림, 말풍선 폭, 1년 배달 봉투가 함께 읽는다 */
+  --stage-end-gap: 68px;
+  /* 무대 위끝에서 후미 그림 위끝까지: 발바닥 자리(22)와 캐릭터 키(108)를 뺀 하늘 */
+  --stage-sky: calc(var(--stage-height) - 22px - 108px * var(--pet-scale));
   position: relative;
+  /* 말풍선이 무대 폭(cqw)을 기준으로 최대 폭을 정한다 */
+  container-type: inline-size;
   /* 무대 위에 겹치는 것(말풍선, 편지, 길이)의 z-index를 이 안에 가둔다. 스크롤할 때 위에 붙은 머리줄 밑으로 함께 들어간다 */
   isolation: isolate;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
@@ -105,19 +111,24 @@
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   /* 발바닥(그림 y=108)이 땅 아래 8px에 서도록 위를 띄운다 */
-  padding: calc(var(--stage-height) - 22px - 108px * var(--pet-scale)) 0 0;
+  padding: var(--stage-sky) 0 0;
 }
 .stage::-webkit-scrollbar {
   display: none;
 }
-.stage > svg {
+/* 후미 그림과 말풍선을 함께 담는 상자. 무대 높이에서 하늘을 뺀 만큼 늘어나 아래 끝이 무대 아래 끝이다 */
+.fumi {
+  position: relative;
   flex: none;
   margin-left: auto;
   /* 머리를 우체통 옆에 둔다. 스크롤 끝 여백은 padding이 아니라 마지막 항목의 margin이어야 스크롤 길이에 든다 */
-  margin-right: 68px;
+  margin-right: var(--stage-end-gap);
+}
+.fumi > svg {
+  display: block;
   width: auto;
   height: calc(130px * var(--pet-scale));
-  /* 말풍선과 1년 배달 봉투가 이 그림에 붙는다. 무대를 옆으로 밀면 브라우저가 붙은 것을 함께 옮긴다 */
+  /* 1년 배달 봉투가 이 그림에 붙는다. 무대를 옆으로 밀면 브라우저가 붙은 것을 함께 옮긴다 */
   anchor-name: --fumi;
 }
 
@@ -214,7 +225,7 @@
   position: absolute;
   /* 후미 그림 오른쪽 끝(머리)에서 82 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리(150)에 둔다 */
   right: 150px;
-  right: calc(anchor(right, 68px) + 82px);
+  right: calc(anchor(right, var(--stage-end-gap)) + 82px);
   /* 기본 앵커여야 브라우저가 무대 스크롤만큼 함께 옮긴다 */
   position-anchor: --fumi;
   top: calc(var(--stage-height) - 44px);
@@ -271,22 +282,32 @@
   display: block;
 }
 
-/* 후미의 말풍선: 머리 왼쪽 위 하늘에 한 줄. 아래 끝을 머리 높이에 맞춰 줄이 늘면 위로 자란다 */
-.bubble {
+/* 후미의 말풍선 자리: 머리 왼쪽 위 하늘. 위는 무대 위끝에서 띄우고(그림 위의 무대 여백만큼 올라간다) 아래는 머리 높이다.
+   말풍선은 이 칸 아래에 붙어 줄이 늘면 위로 자라고, 칸보다 길어지면 무대 위로 넘지 않고 아래(머리 쪽)로 자란다.
+   무대 스크롤 안에 있어 스크롤 상자가 자르는 무대 위끝을 넘지 않아야 한다 */
+.bubbleSpot {
   position: absolute;
-  /* 무대를 밀지 않았을 때 무대 오른쪽 끝에서 말풍선 오른쪽 끝까지(우체통 자리 68 + 머리에서 44) */
-  --bubble-rest-right: 112px;
-  /* 후미 그림 오른쪽 끝(머리)에서 44 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리에 둔다 */
-  right: var(--bubble-rest-right);
-  right: calc(anchor(right, 68px) + 44px);
-  /* 기본 앵커여야 브라우저가 무대 스크롤만큼 함께 옮긴다 */
-  position-anchor: --fumi;
+  /* 후미 그림 오른쪽 끝(머리)에서 44 왼쪽 */
+  --head-gap: 44px;
+  right: var(--head-gap);
+  /* 상자 위끝은 하늘 아래이므로 하늘만큼 올라가 무대 위끝에서 띄운다 */
+  top: calc(var(--space-2) - var(--stage-sky));
   /* 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린다 */
   bottom: calc(22px + 108px * var(--pet-scale) - 8px);
   z-index: 1;
-  /* 좁은 화면에서는 왼쪽 여백(--app-gutter)을 남기고 줄인다. 무대를 밀지 않았을 때의 자리 기준이다 */
-  max-width: min(230px, calc(100% - var(--bubble-rest-right) - var(--app-gutter)));
-  margin: 0;
+  /* 좁은 화면에서는 왼쪽 여백(--app-gutter)을 남기고 줄인다. 무대 폭(cqw)에서 오른쪽 자리(우체통 + 머리에서 띄운 거리)를 뺀다 */
+  width: min(230px, calc(100cqw - var(--stage-end-gap) - var(--head-gap) - var(--app-gutter)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  /* 말풍선 없는 하늘 부분은 무대를 누르고 미는 손가락을 가로채지 않는다 */
+  pointer-events: none;
+}
+.bubble {
+  position: relative;
+  /* 위쪽 auto 여백은 남는 자리만 채우고 모자라면 0이 되어, 말풍선이 칸 위로 넘지 않고 아래로 자란다 */
+  margin: auto 0 0;
+  pointer-events: auto;
   padding: var(--space-2) 14px;
   border: 2px solid var(--color-brown);
   border-radius: var(--radius-pill);
@@ -297,14 +318,19 @@
   font-weight: 700;
   line-height: 1.4;
   white-space: pre-line;
+  /* 마지막 줄에 한두 글자만 남지 않게 줄 길이를 고른다 */
+  text-wrap: pretty;
   word-break: keep-all;
   /* 끊을 곳이 없는 긴 낱말도 말풍선 밖으로 넘치지 않게 한다 */
   overflow-wrap: anywhere;
   color: var(--color-ink);
 }
-/* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따른다 */
+/* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따르고,
+   아는 브라우저는 구(文節) 경계에서 끊어 낱말이 두 줄로 갈라지지 않게 한다 */
 .bubble:lang(ja) {
+  /* 구 단위를 모르는 브라우저는 앞 줄의 normal을 쓴다 */
   word-break: normal;
+  word-break: auto-phrase;
 }
 .bubbleTail {
   position: absolute;

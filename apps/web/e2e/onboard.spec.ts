@@ -58,19 +58,23 @@ for (const [lang, greeting] of [
   ["en", /So glad you're here\. I'm Fumi\.\s*Send me a mood stamp, and I'll write you back\./],
   ["ja", /来てくれてうれしいな、ふみだよ。\s*気分の切手を送ってくれたら、きっとお返事書くね。/],
 ] as const) {
-  test(`AC-2 ${lang} 375px에서 첫 인사 말풍선이 무대 밖으로 넘치지 않는다`, async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 812 });
-    await page.goto(`/${lang}/app`);
-    const bubble = page.locator("section").first().getByText(greeting);
-    await expect(bubble).toBeVisible();
-    // 말풍선을 품은 무대 그림 상자(.print)와 비교한다
-    const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
-    const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
-    if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
-    expect(b.x).toBeGreaterThanOrEqual(s.x);
-    expect(b.y).toBeGreaterThanOrEqual(s.y);
-    expect(b.x + b.width).toBeLessThanOrEqual(s.x + s.width);
-    expect(b.y + b.height).toBeLessThanOrEqual(s.y + s.height);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(375);
-  });
+  // 375는 흔한 폰, 320은 가장 좁은 폰이다. ja·en 첫 인사는 머리 위 하늘보다 길어 아래로 자라는 경우라,
+  // 무대 위끝 검사가 "무대 위로 넘지 않는다"를 본다
+  for (const width of [375, 320]) {
+    test(`AC-2 ${lang} ${width}px에서 첫 인사 말풍선이 무대 밖으로 넘치지 않는다`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 812 });
+      await page.goto(`/${lang}/app`);
+      const bubble = page.locator("section").first().getByText(greeting);
+      await expect(bubble).toBeVisible();
+      // 말풍선을 품은 무대 그림 상자(.print)와 비교한다
+      const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+      const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
+      if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
+      expect(b.x).toBeGreaterThanOrEqual(s.x);
+      expect(b.y).toBeGreaterThanOrEqual(s.y);
+      expect(b.x + b.width).toBeLessThanOrEqual(s.x + s.width);
+      expect(b.y + b.height).toBeLessThanOrEqual(s.y + s.height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+    });
+  }
 }

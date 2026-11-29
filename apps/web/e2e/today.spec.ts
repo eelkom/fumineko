@@ -357,6 +357,22 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 
   expect(after.letter - before.letter).toBeCloseTo(after.head - before.head, 0);
 });
 
+test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await seedLongBody(page, 3);
+  await page.reload();
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(messages.ko.today.bubble.before);
+  await expect(bubble).toBeVisible();
+  const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+  const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
+  if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
+  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳
+  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
+});
+
 test("말풍선 AC-3 1년 배달 봉투가 미끄러져 오는 동안에도 무대의 가로 스크롤 길이가 늘지 않는다", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 375, height: 812 });
