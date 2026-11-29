@@ -1,5 +1,5 @@
 /** 공개하는 문서. 웹 주소는 `LEGAL_PATHS`다. 브라우저 코드는 원문 묶음을 싣지 않도록 `@fumineko/legal/versions`만 가져온다 */
-export const LEGAL_DOCS = ["account-delete"] as const;
+export const LEGAL_DOCS = ["terms", "account-delete"] as const;
 export type LegalDoc = (typeof LEGAL_DOCS)[number];
 
 /** 한국어가 정본이고 나머지는 번역이다 */
@@ -12,10 +12,12 @@ export const CANONICAL_LOCALE: LegalLocale = "ko";
  * 동의 기록에는 약관과 처리방침의 판이 함께 남는다. 판이 바뀌어도 다시 동의를 받지 않는다.
  */
 export const LEGAL_VERSIONS = {
+  terms: { version: "1.0", effectiveDate: "2026-12-01" },
   "account-delete": { version: "1.0", effectiveDate: "2026-12-01" },
 } as const satisfies Record<LegalDoc, { version: string; effectiveDate: string }>;
 
 /** 문서마다 웹 주소(언어를 뺀 경로). 웹 페이지와 앱의 링크가 함께 쓴다 */
 export const LEGAL_PATHS = {
+  terms: "/terms",
   "account-delete": "/account/delete",
 } as const satisfies Record<LegalDoc, string>;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { LEGAL_SOURCES } from "../generated/sources";
-import { LEGAL_DOCS, LEGAL_LOCALES, LEGAL_VERSIONS, legalMarkdown, parseLegal } from "../src";
+import { LEGAL_DOCS, LEGAL_LOCALES, LEGAL_VERSIONS, OPERATOR, legalMarkdown, parseLegal } from "../src";
 
 const all = LEGAL_DOCS.flatMap((doc) => LEGAL_LOCALES.map((locale) => [doc, locale] as const));
 const headings = (markdown: string) => parseLegal(markdown).filter((b) => b.kind === "heading");
@@ -17,6 +17,14 @@ describe("원문", () => {
 
   it.each(all)("AC-2 %s의 %s는 자리표시자를 모두 채운다", (doc, locale) => {
     expect(legalMarkdown(doc, locale)).not.toMatch(/\{\{|\}\}/);
+  });
+
+  it("AC-2 상호와 사업자등록번호는 등록 전이라 비어 있고, 문의 메일은 contact@fumineko.com이다", () => {
+    expect(OPERATOR.tradeName).toBeNull();
+    expect(OPERATOR.businessNumber).toBeNull();
+    expect(OPERATOR.contact).toBe("contact@fumineko.com");
+    expect(legalMarkdown("terms", "ko")).toContain("사업자 등록 뒤 적습니다");
+    for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("contact@fumineko.com");
   });
 
   it.each(LEGAL_DOCS)("AC-1 %s의 번역은 정본과 같은 제목 구조다", (doc) => {
