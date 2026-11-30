@@ -1,4 +1,4 @@
-import { ColorBg, ColorCream, ColorInk, ColorInk2, ColorInk3, ColorRest, ColorWallCap } from "@fumineko/tokens";
+import { ColorBg, ColorBrown, ColorCream, ColorGift, ColorInk, ColorInk2, ColorInk3, ColorPrimary, ColorPrimaryInk, ColorRest, ColorRestStamp, ColorWallCap } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 
 /** WCAG 2 상대 휘도와 대비 비율 */
@@ -21,8 +21,19 @@ describe("AC-4 토큰 글자색 대비", () => {
     ["ink-3 / cream (눈썹 라벨)", ColorInk3, ColorCream],
     ["ink / rest (쉬는 날 날짜)", ColorInk, ColorRest],
     ["ink-2 / wall-cap (담장 갓돌의 요일)", ColorInk2, ColorWallCap],
-    ["bg / ink (주 버튼·선택한 버튼)", ColorBg, ColorInk],
+    ["primary-ink / primary (주 버튼과 선택한 버튼의 갈색 면)", ColorPrimaryInk, ColorPrimary],
   ])("AC-4 %s 는 본문 대비 4.5:1 이상이다", (_, text, background) => {
     expect(contrast(text, background)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+describe("시각 B안 토큰", () => {
+  // 이슈가 정한 값을 그대로 고정한다. 토큰을 바꾸면 이 기대도 함께 바꾼다
+  it("AC-1 바탕은 종이색, 면과 선은 갈색 별칭이고 선물과 쉼 우표색이 있다", () => {
+    const upper = (hex: string) => hex.toUpperCase();
+    expect(upper(ColorBg)).toBe("#FCFAF6");
+    expect(ColorPrimary).toBe(ColorBrown);
+    expect(upper(ColorBrown)).toBe("#3A1D0E");
+    expect([upper(ColorGift), upper(ColorRestStamp)]).toEqual(["#D3B08A", "#C9BFB1"]);
   });
 });

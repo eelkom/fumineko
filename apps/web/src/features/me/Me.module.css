@@ -87,9 +87,9 @@
 }
 
 .move[aria-pressed="true"] {
-  border-color: var(--color-ink);
-  background: var(--color-ink);
-  color: var(--color-bg);
+  border-color: var(--color-primary);
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
 }
 
 .move[aria-disabled="true"]:not([aria-pressed="true"]) {
@@ -132,8 +132,8 @@
 }
 
 .character:has(:checked) {
-  border-color: var(--color-ink);
-  box-shadow: inset 0 0 0 1px var(--color-ink);
+  border-color: var(--color-primary);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
   font-weight: 700;
 }
 
@@ -163,10 +163,10 @@
   width: 20px;
   height: 20px;
   margin: 0;
-  accent-color: var(--color-ink);
+  accent-color: var(--color-primary);
 }
 
-/* 후미 탭 머리: 후미 얼굴과 이름, 함께한 날, 처음 만난 날, 짝꿍 */
+/* 후미 탭 소개: 후미 얼굴과 이름, 함께한 날, 처음 만난 날 */
 .profile {
   display: flex;
   align-items: center;
@@ -174,7 +174,7 @@
 }
 .profileName {
   margin: 0;
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-note);
   font-weight: 700;
 }
 .profileFacts {
@@ -254,7 +254,7 @@
 }
 .noticeButton {
   min-height: var(--size-button);
-  border: var(--hairline-width) solid var(--color-ink);
+  border: var(--hairline-width) solid var(--color-primary);
   background: var(--color-bg);
   color: var(--color-ink);
   font: inherit;

@@ -18,11 +18,11 @@
   transform-origin: bottom;
   animation: unfold 0.48s var(--motion-easing-decel) both;
 }
-/* 엽서 화면은 위 64px만 남기고 덮는 흰 시트다(월간 카드 공유와 같은 자리) */
+/* 엽서 화면은 위 64px만 남기고 덮는 종이 시트다(월간 카드 공유와 같은 자리) */
 .sheet[data-view="postcard"] {
   top: calc(var(--space-12) + var(--space-4));
   background: var(--color-bg);
-  border-top: 2px solid var(--color-ink);
+  border-top: 2px solid var(--color-primary);
 }
 /* 편지를 읽는 동안 무대의 후미가 보이도록 뒤를 어둡게 덮지 않는다 */
 .sheet::backdrop {
@@ -159,7 +159,7 @@
 .action,
 .primary {
   min-height: var(--size-button);
-  border: var(--hairline-width) solid var(--color-ink);
+  border: var(--hairline-width) solid var(--color-primary);
   font: inherit;
   font-size: var(--font-size-body);
   font-weight: 700;

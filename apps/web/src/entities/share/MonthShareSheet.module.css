@@ -1,4 +1,4 @@
-/* 월간 카드 공유 시트: 위 64를 남기고 덮는 흰 시트, 위에 굵은 검은 선 */
+/* 월간 카드 공유 시트: 위 64를 남기고 덮는 종이 시트, 위에 굵은 갈색 선 */
 .sheet {
   position: fixed;
   inset: 64px 0 0;
@@ -10,7 +10,7 @@
   padding: 0;
   overflow-y: auto;
   border: 0;
-  border-top: 2px solid var(--color-ink);
+  border-top: 2px solid var(--color-primary);
   background: var(--color-bg);
   color: var(--color-ink);
 }
@@ -49,7 +49,7 @@
   cursor: pointer;
 }
 
-/* 밑줄 탭: 고른 비율은 굵게 검은 밑줄 */
+/* 밑줄 탭: 고른 비율은 굵게 갈색 밑줄 */
 .tabs {
   display: flex;
   gap: var(--space-5);
@@ -70,7 +70,7 @@
 .tab[aria-selected="true"] {
   font-weight: 700;
   color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
 }
 
 /* 미리보기: 카드(360 기준)를 0.6배로 */
@@ -115,7 +115,7 @@
   flex: none;
   width: var(--size-switch-width);
   height: var(--size-switch-height);
-  border: 1.5px solid var(--color-ink);
+  border: 1.5px solid var(--color-primary);
   background: var(--color-bg);
 }
 .switchRow i::after {
@@ -125,11 +125,11 @@
   left: 2px;
   width: calc(var(--size-switch-height) - 7px);
   height: calc(var(--size-switch-height) - 7px);
-  background: var(--color-ink);
+  background: var(--color-primary);
   transition: transform var(--motion-duration-fast);
 }
 .switchRow[aria-checked="true"] i {
-  background: var(--color-ink);
+  background: var(--color-primary);
 }
 .switchRow[aria-checked="true"] i::after {
   background: var(--color-bg);
@@ -141,7 +141,7 @@
   color: var(--color-ink-2);
 }
 
-/* 아래 버튼 둘: 이미지 저장(테두리)과 공유하기(검정) */
+/* 아래 버튼 둘: 이미지 저장(테두리)과 공유하기(갈색 면) */
 .actions,
 .actionsSingle {
   display: grid;
@@ -167,12 +167,12 @@
   cursor: pointer;
 }
 .secondary {
-  border: var(--hairline-width) solid var(--color-ink);
+  border: var(--hairline-width) solid var(--color-primary);
   background: var(--color-bg);
   color: var(--color-ink);
 }
 .primary {
   border: 0;
   background: var(--color-primary);
-  color: var(--color-bg);
+  color: var(--color-primary-ink);
 }

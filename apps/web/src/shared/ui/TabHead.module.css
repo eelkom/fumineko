@@ -1,0 +1,13 @@
+/* 탭 머리: 오늘 화면 머리와 같은 붙는 줄과 갈색 머리선에 탭 이름 하나를 가운데 높이로 둔다 */
+.head {
+  composes: top from "./TopBar.module.css";
+  flex-direction: row;
+  align-items: center;
+  padding-top: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  line-height: 1.2;
+}

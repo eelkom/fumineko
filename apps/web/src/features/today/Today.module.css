@@ -1,5 +1,5 @@
 /*
- * 오늘 화면(에디토리얼 시안). 흰 바탕과 검은 글자, 색은 캐릭터와 기분 색이 맡는다.
+ * 오늘 화면(에디토리얼 시안). 종이 바탕과 검은 글자, 면과 선은 갈색, 색은 캐릭터와 기분 색이 맡는다.
  * 모서리는 각지고 구분은 헤어라인으로 하며, 숫자와 라벨은 라틴 글꼴과 넓은 자간으로 쓴다.
  */
 .screen {
@@ -39,7 +39,7 @@
 .dayToday b {
   font-weight: 700;
   color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
 }
 .dayButton {
   display: flex;

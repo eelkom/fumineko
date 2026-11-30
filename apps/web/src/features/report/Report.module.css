@@ -147,16 +147,10 @@
   white-space: nowrap;
 }
 
-/* 페이지 제목 아래 밑줄 탭(월간 / 주간). 고른 탭은 굵고 2px 밑줄, 아닌 탭은 옅다 */
-.pageTitle {
-  margin: 0;
-  font-size: var(--font-size-title);
-  font-weight: 700;
-}
+/* 탭 머리 아래 밑줄 탭(월간 / 주간). 고른 탭은 굵고 2px 밑줄, 아닌 탭은 옅다 */
 .tabs {
   display: flex;
   gap: var(--space-6);
-  margin-top: calc(var(--space-3) - var(--space-6));
   border-bottom: var(--hairline-width) solid var(--color-line);
 }
 .tab {
@@ -173,7 +167,7 @@
 .tab[aria-selected="true"] {
   font-weight: 700;
   color: var(--color-ink);
-  border-bottom-color: var(--color-ink);
+  border-bottom-color: var(--color-primary);
 }
 .tab:focus-visible {
   outline: 2px solid var(--color-ink);

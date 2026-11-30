@@ -1,4 +1,4 @@
-/* 단 폭을 꽉 채운 잉크 선으로 본문과 나눈다(에디토리얼 시안) */
+/* 단 폭을 꽉 채운 갈색 선으로 본문과 나눈다(에디토리얼 시안) */
 .top {
   position: sticky;
   top: 0;
@@ -11,7 +11,7 @@
   min-height: 72px;
   padding: var(--space-3) var(--app-gutter) 0;
   background: var(--color-bg);
-  border-bottom: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .brand {
