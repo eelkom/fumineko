@@ -1,5 +1,4 @@
 import { MOODS, type Mood, type NoteId } from "./constants";
-import { isCrisisDay } from "./crisis";
 import { addDays, weekdaySun0, type LocalDate } from "./localDate";
 import { latestEntryByDate, noteHistory } from "./note";
 import { isActive } from "./records";
@@ -49,7 +48,7 @@ export function arrivalDate(data: Pick<ReportData, "entries" | "segments">, toda
 /** 기록한 날, 쉬는 날, 후미가 오기 전, 아직 기록하지 않은 오늘, 앞으로 올 날 */
 export type DayState = "recorded" | "rested" | "before" | "today" | "future";
 
-/** 기록한 날은 늘 그날 기분이 있고, 쪽지는 위기 신호가 보인 날이면 없다(쪽지 대신 도움받을 곳 카드를 받는다) */
+/** 기록한 날은 늘 그날 기분이 있고, 쪽지는 쪽지를 끈 사람에게는 없다 */
 export type DayCell =
   | { date: LocalDate; state: "recorded"; mood: Mood; noteId?: NoteId }
   | { date: LocalDate; state: Exclude<DayState, "recorded"> };
@@ -65,7 +64,7 @@ export function dayCells(dates: readonly LocalDate[], data: ReportData, today: L
   return dates.map((date): DayCell => {
     const e = byDate.get(date);
     if (e) {
-      const noteId = isCrisisDay(data.entries, date) ? undefined : notes.get(date);
+      const noteId = notes.get(date);
       return noteId ? { date, state: "recorded", mood: e.mood, noteId } : { date, state: "recorded", mood: e.mood };
     }
     if (date > today) return { date, state: "future" };
@@ -93,7 +92,6 @@ export function weeklyReport(data: ReportData, today: LocalDate, weekOffset = 0)
   const { start, end: saturday } = weekRange(addDays(today, weekOffset * 7));
   const end = saturday > today ? today : saturday;
   const days = dayCells(datesBetween(start, end), data, today);
-  // 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 그 앞 쪽지를 끌어오지 않는다
   const last = days.filter((d) => d.state === "recorded").at(-1);
   return {
     start,

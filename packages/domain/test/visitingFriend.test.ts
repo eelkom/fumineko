@@ -27,8 +27,7 @@ describe("AC-2 친구 흔적은 하루에 하나, 정해진 규칙으로 남는�
     expect(picks).toEqual(["yuzu", "soba", "yuzu", "soba"]);
   });
 
-  it("AC-2 위기 신호가 보인 날과 예시 기록만 있는 날에는 흔적이 없다", () => {
-    expect(visitingFriend({ entries: [entry("2026-11-26", 1, { note: "죽고 싶어" })], segments: segs(3), character: "fumi" }, "2026-11-26")).toBeNull();
+  it("AC-2 예시 기록만 있는 날에는 흔적이 없다", () => {
     expect(visitingFriend({ entries: [entry("2026-11-26", 4, { isSample: true })], segments: segs(3), character: "fumi" }, "2026-11-26")).toBeNull();
   });
 

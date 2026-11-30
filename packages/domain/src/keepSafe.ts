@@ -1,5 +1,4 @@
 import { isLowMood } from "./constants";
-import { isCrisisDay } from "./crisis";
 import type { DomainDeps } from "./deps";
 import { addDays, type LocalDate } from "./localDate";
 import { latestEntryByDate } from "./note";
@@ -15,8 +14,8 @@ export const LOGIN_PROMPT_MAX = 3;
 /** 오늘 펼친 쪽지 아래에 오는 기록 지키기 안내. 하루에 하나만 온다 */
 export type KeepSafeNotice = "moveOut" | "login" | "homeScreen" | null;
 
-/** 기록 지키기 안내가 쉬는 까닭. 힘들어나 별로야를 고른 날, 위기 신호가 보인 날과 그다음 날 */
-export type KeepSafeQuiet = "hard_mood" | "crisis";
+/** 기록 지키기 안내가 쉬는 까닭. 힘들어나 별로야를 고른 날 */
+export type KeepSafeQuiet = "hard_mood";
 
 type NoticeInput = {
   entries: readonly Entry[];
@@ -37,9 +36,8 @@ function recordDayNumber(entries: readonly Entry[], today: LocalDate): number | 
   return days.has(today) ? days.size : null;
 }
 
-/** 오늘 안내가 쉬는가. 위기 신호는 그날과 그다음 날, 기분은 오늘 마지막 기록으로 본다 */
+/** 오늘 안내가 쉬는가. 기분은 오늘 마지막 기록으로 본다 */
 function quietReason(entries: readonly Entry[], today: LocalDate): KeepSafeQuiet | null {
-  if (isCrisisDay(entries, today) || isCrisisDay(entries, addDays(today, -1))) return "crisis";
   const mood = latestEntryByDate(entries).get(today)?.mood;
   return mood !== undefined && isLowMood(mood) ? "hard_mood" : null;
 }
@@ -73,7 +71,7 @@ function plainNotice(input: NoticeInput, day: number): KeepSafeNotice {
 
 /**
  * 오늘 기록 지키기 안내로 무엇을 보이나. 기록한 날에만 오고, 앞의 것이 오는 날은 뒤의 것이 다음 기록한 날로 밀린다.
- * - 쉬는 날: 힘들어나 별로야를 고른 날, 위기 신호가 보인 날과 그다음 날에는 아무것도 오지 않는다. 그날은 권유 횟수와 간격을 쓰지 않는다.
+ * - 쉬는 날: 힘들어나 별로야를 고른 날에는 아무것도 오지 않는다. 그날은 권유 횟수와 간격을 쓰지 않는다.
  * - 바깥 브라우저로 옮기기: 앱 안 브라우저에서 로그인하지 않은 사람에게 한 번. 그 창에서 Google 로그인이 되지 않으면(inAppLogin이 거짓)
  *   로그인 권유보다 먼저 오고, 되면 로그인 권유가 오지 않는 첫 기록한 날에 온다. 보인 날은 그날 내내 보인다.
  * - 로그인 권유: 로그인하지 않았고 로그인을 쓸 수 있을 때. 처음 기록한 날 오고, 보인 날로부터 정한 간격이 지난 뒤 기록한 날 다시 온다.

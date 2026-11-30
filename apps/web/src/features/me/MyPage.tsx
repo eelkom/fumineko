@@ -5,7 +5,6 @@ import { useTodayLabel } from "@/shared/useTodayLabel";
 import { AccountSection } from "./AccountSection";
 import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
-import { HelpSection } from "./HelpSection";
 import { LicensesSection } from "./LicensesSection";
 import { PlaySection } from "./PlaySection";
 import { ProfileHeader } from "./ProfileHeader";
@@ -25,10 +24,9 @@ export function MyPage() {
       <CharacterSection />
       <ReceivedRepliesSection />
       <EntryListSection />
-      <HelpSection />
       <AccountSection />
       <SettingsSection />
-      {/* 잠긴 우표첩은 가격과 함께 늘 진열하되, 힘든 밤에 찾는 받은 답장과 힘들 때 칸 바로 옆에는 두지 않는다 */}
+      {/* 잠긴 우표첩은 가격과 함께 늘 진열하되, 힘든 밤에 찾는 받은 답장 바로 옆에는 두지 않는다 */}
       <StampBookSection />
       <LicensesSection />
     </div>
