@@ -38,7 +38,7 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 | `apps/server` | 백업·친구 기능·결제 검증 API |
 | `apps/prototype` | 정적 HTML 프로토타입 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수. 플랫폼 의존 없음 |
-| `packages/contracts` · `i18n` · `tokens` · `analytics` · `config` | API·결제 상품, 문구, 디자인 토큰, 분석 이벤트, 공용 설정 |
+| `packages/contracts` · `i18n` · `legal` · `tokens` · `analytics` · `config` | API·결제 상품, 문구, 약관·처리방침 원문, 디자인 토큰, 분석 이벤트, 공용 설정 |
 | `infra/` | 서버 인프라(Terraform). 서버가 생길 때 만든다 |
 | `docs/` · `scripts/` · `.claude/skills/` | 문서, 저장소 도구, 공용 작업 절차 |
 
@@ -142,6 +142,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 길이·마디·함께한 날·쉬어 가기 숫자와 규칙 | `packages/domain` |
 | 서버 API, 백업, 결제 상품 | `packages/contracts`, `docs/tech/architecture.md` |
 | 화면 문구 | `packages/i18n` |
+| 약관, 개인정보처리방침, 동의 판 | `packages/legal` |
 | 색·글꼴·간격 | `packages/tokens` |
 | 분석 이벤트 | `packages/analytics` |
 | 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |

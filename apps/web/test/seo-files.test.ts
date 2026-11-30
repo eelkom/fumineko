@@ -20,7 +20,7 @@ describe("AC-2 robots.txt", () => {
 describe("AC-2 sitemap.xml", () => {
   it("AC-2 공개 페이지를 세 언어 절대 주소로 내고, 항목마다 언어별 주소와 x-default를 단다", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
-    const entries = sitemap();
+    const entries = sitemap().filter((e) => e.url.endsWith("/app"));
     expect(entries.map((e) => e.url)).toEqual(["https://example.com/ko/app", "https://example.com/en/app", "https://example.com/ja/app"]);
     for (const e of entries) {
       expect(e.alternates?.languages).toEqual({
@@ -30,7 +30,15 @@ describe("AC-2 sitemap.xml", () => {
         "x-default": "https://example.com/app",
       });
     }
-    expect(JSON.stringify(entries)).not.toContain("/app/");
+    expect(JSON.stringify(sitemap())).not.toContain("/app/");
+  });
+
+  it("AC-1 약관, 처리방침, 계정 삭제 안내를 세 언어로 낸다", () => {
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
+    const urls = sitemap().map((e) => e.url);
+    for (const lang of ["ko", "en", "ja"]) {
+      for (const page of ["/terms", "/privacy", "/account/delete"]) expect(urls).toContain(`https://example.com/${lang}${page}`);
+    }
   });
 
   it("AC-2 쪽지 링크 페이지는 sitemap에 없다", () => {
