@@ -1,3 +1,4 @@
+import { readdirSync } from "node:fs";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -49,10 +50,53 @@ const noAllMessagesInBrowser = {
   },
 };
 
+/**
+ * 층 방향: app → features → entities → store → platform → shared·i18n. 위 층은 아래 층을 모두 가져오고, 아래 층은 위 층을 가져오지 않는다.
+ * 기능끼리도 서로 가져오지 않는다. 여러 기능을 함께 그리는 통합 테스트가 있어 테스트·스토리·테스트 도구는 뺀다.
+ * 앞의 두 import 규칙을 덮지 않도록 import/no-restricted-paths를 쓴다.
+ */
+const FEATURES = readdirSync(new URL("./src/features", import.meta.url), { withFileTypes: true })
+  .filter((d) => d.isDirectory())
+  .map((d) => d.name);
+
+// seo는 라우팅이 쓰는 app 층이다
+const layerZone = (target, from, message) => ({
+  target: `./src/${target}`,
+  from: from.flatMap((f) => (f === "app" ? ["app", "seo"] : [f])).map((f) => `./src/${f}`),
+  message,
+});
+
+const layerDirection = {
+  files: ["src/**"],
+  ignores: ["**/*.test.*", "**/*.stories.*", "src/test/**"],
+  rules: {
+    "import/no-restricted-paths": [
+      "error",
+      {
+        zones: [
+          ...FEATURES.map((name) => ({
+            target: `./src/features/${name}`,
+            from: "./src/features",
+            except: [`./${name}`],
+            message: "기능끼리 가져오지 않는다. 여러 기능이 함께 쓰는 것은 entities나 shared로 옮긴다.",
+          })),
+          layerZone("entities", ["app", "features"], "entities는 features·app을 가져오지 않는다."),
+          layerZone("store", ["app", "features", "entities"], "store는 entities와 그 위 층을 가져오지 않는다."),
+          layerZone("platform", ["app", "features", "entities", "store"], "platform은 store와 그 위 층을 가져오지 않는다."),
+          ...["shared", "i18n"].map((bottom) =>
+            layerZone(bottom, ["app", "features", "entities", "store", "platform"], `${bottom}는 바닥 층이라 다른 층을 가져오지 않는다.`),
+          ),
+        ],
+      },
+    ],
+  },
+};
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
   ...boundaries,
   noAllMessagesInBrowser,
+  layerDirection,
   globalIgnores([".next/**", "next-env.d.ts"]),
 ]);

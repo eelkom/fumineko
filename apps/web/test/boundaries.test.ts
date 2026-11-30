@@ -82,3 +82,33 @@ describe("분석·오류 수집 SDK는 바깥 서비스 입구에서만 가져�
     },
   );
 });
+
+describe("웹 앱 층 방향", () => {
+  const layerMessages = async (code: string, filePath: string) => {
+    const [result] = await eslint.lintText(code, { filePath });
+    return (result?.messages ?? []).filter((m) => m.ruleId === "import/no-restricted-paths");
+  };
+  const importOf = (specifier: string) => `import * as m from "${specifier}";\nexport { m };\n`;
+
+  it("기능은 다른 기능을 가져오지 않고, 제 기능과 아래 층은 가져온다", async () => {
+    expect(await layerMessages(importOf("@/features/me/MyPage"), "src/features/today/probe.tsx")).toHaveLength(1);
+    expect(await layerMessages(importOf("../me/MyPage"), "src/features/today/probe.tsx")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/features/today/TodayScreen"), "src/features/today/probe.tsx")).toEqual([]);
+    expect(await layerMessages(importOf("@/entities/pet/Pet"), "src/features/today/probe.tsx")).toEqual([]);
+  });
+
+  it("아래 층은 위 층을 가져오지 않는다", async () => {
+    expect(await layerMessages(importOf("@/features/today/TodayScreen"), "src/entities/pet/probe.ts")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/entities/pet/Pet"), "src/store/probe.ts")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/store/AppStoreProvider"), "src/platform/probe.ts")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/store/AppStoreProvider"), "src/shared/lib/probe.ts")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/seo/siteUrl"), "src/shared/lib/probe.ts")).toHaveLength(1);
+    expect(await layerMessages(importOf("@/platform/analytics"), "src/i18n/probe.ts")).toHaveLength(1);
+  });
+
+  it("위 층은 아래 층을 건너뛰어 가져오고, 테스트는 층을 검사하지 않는다", async () => {
+    expect(await layerMessages(importOf("@/shared/lib/colors"), "src/features/today/probe.tsx")).toEqual([]);
+    expect(await layerMessages(importOf("@/platform/analytics"), "src/store/probe.ts")).toEqual([]);
+    expect(await layerMessages(importOf("@/features/me/MyPage"), "src/features/today/probe.test.tsx")).toEqual([]);
+  });
+});
