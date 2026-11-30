@@ -11,7 +11,7 @@
   min-height: 72px;
   padding: var(--space-3) var(--app-gutter) 0;
   background: var(--color-bg);
-  border-bottom: 2px solid var(--color-ink);
+  border-bottom: 2px solid var(--color-primary);
 }
 
 .brand {

@@ -1,7 +1,7 @@
 "use client";
 
-import { TopBar } from "@/shared/ui/TopBar";
-import { useTodayLabel } from "@/store/useTodayLabel";
+import { useTranslations } from "next-intl";
+import { TabHead } from "@/shared/ui/TabHead";
 import { AccountSection } from "./AccountSection";
 import { EntryListSection } from "./EntryListSection";
 import { PlaySection } from "./PlaySection";
@@ -14,10 +14,10 @@ import styles from "./Me.module.css";
 
 /** 마이페이지. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다 */
 export function MyPage() {
-  const todayLabel = useTodayLabel();
+  const t = useTranslations("nav");
   return (
     <div className={styles.page}>
-      <TopBar title={todayLabel} heading={false} />
+      <TabHead title={t("me")} />
       <ProfileHeader />
       <PlaySection />
       <ReceivedRepliesSection />

@@ -174,7 +174,7 @@
 }
 .profileName {
   margin: 0;
-  font-size: var(--font-size-title);
+  font-size: var(--font-size-note);
   font-weight: 700;
 }
 .profileFacts {
