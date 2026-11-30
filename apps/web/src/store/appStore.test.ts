@@ -443,13 +443,6 @@ describe("일주일 예시", () => {
     expect(store.getState().segments).toHaveLength(3);
   });
 
-  it("AC-4 위기 신호가 보여 답장 대신 도움 카드가 오는 첫 봉투는 보낸 순간 예시가 걷힌다", async () => {
-    const store = await open(createMemoryRepository());
-    await store.getState().addEntry({ mood: 1, note: "죽고 싶어" });
-    expect(store.getState().sample).toBeNull();
-    expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
-  });
-
   it("AC-4 쪽지를 끈 사람은 봉투를 보낸 순간 예시가 걷힌다", async () => {
     const store = await open(createMemoryRepository());
     await store.getState().setNotesEnabled(false);

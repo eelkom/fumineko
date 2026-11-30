@@ -33,7 +33,7 @@ stateDiagram-v2
   삭제확인 --> 손님: 서버 삭제 뒤 기기 기록을 남길지 고름
 ```
 
-- **권유(AC-1)**: 첫 기록을 저장한 날 오늘 화면 쪽지 아래 권유 한 줄과 [Google로 로그인] [괜찮아요]. 닫으면 그날은 다시 보이지 않고, 보인 날로부터 `LOGIN_PROMPT_INTERVAL_DAYS`(7일, domain 상수) 동안 안 오며, 보이는 날은 최대 `LOGIN_PROMPT_MAX`(3번). 닫지 않고 지나쳐도 매일 오지 않도록 보인 날로 센다. 힘든 날과 위기 날 건너뜀, 앱 안 브라우저 순서, 홈 화면 안내 날짜는 FR-BACKUP-02, FR-PLAT-03과 domain `keepSafeNotice`가 정본이다. 보인 날은 프로필 `loginPromptOn`, `homeScreenHintOn`, `moveOutHintOn`에 남긴다.
+- **권유(AC-1)**: 첫 기록을 저장한 날 오늘 화면 쪽지 아래 권유 한 줄과 [Google로 로그인] [괜찮아요]. 닫으면 그날은 다시 보이지 않고, 보인 날로부터 `LOGIN_PROMPT_INTERVAL_DAYS`(7일, domain 상수) 동안 안 오며, 보이는 날은 최대 `LOGIN_PROMPT_MAX`(3번). 닫지 않고 지나쳐도 매일 오지 않도록 보인 날로 센다. 힘든 날 건너뜀, 앱 안 브라우저 순서, 홈 화면 안내 날짜는 FR-BACKUP-02, FR-PLAT-03과 domain `keepSafeNotice`가 정본이다. 보인 날은 프로필 `loginPromptOn`, `homeScreenHintOn`, `moveOutHintOn`에 남긴다.
 - **늘 있는 길**: 쪽지 아래 권유가 쉬는 날에도 마이페이지 "기록 지키기"에서 언제든 로그인할 수 있다. 오늘 화면에는 저장 안내를 늘 붙여 두지 않는다(매일 쓰는 화면에 지워질 수 있다는 말이 늘 있으면 쓰기 전부터 불안해진다).
 - **마이페이지 "기록 지키기"**: 손님이면 로그인 버튼과 "이 브라우저에만 저장돼요", 로그인했으면 계정 표시(이메일 일부 가림), 마지막 동기화 시각, 로그아웃, 계정 삭제.
 - **인앱 브라우저(AC-2)**: 로그인을 누르면 "방법 보기: 앱 안 브라우저" 시트를 로그인 안내로 연다. 바깥 브라우저로 여는 길(LINE은 `openExternalBrowser=1`, Android는 `intent://` Chrome 링크, 그 밖에는 주소 복사)을 권하고, 아래 "여기서 로그인할게요"를 누르면 그 창에서 Google 로그인으로 간다. 바깥 브라우저는 강제하지 않는다.

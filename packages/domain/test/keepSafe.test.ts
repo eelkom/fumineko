@@ -86,7 +86,7 @@ describe("기록 지키기 안내 한 줄", () => {
   });
 });
 
-describe("힘든 날과 위기 날", () => {
+describe("힘든 날", () => {
   it("AC-2 힘들어와 별로야 날에는 첫날이라도 안내가 오지 않고, 다음 봉투 날 첫 권유가 온다", () => {
     for (const mood of [1, 2] as const) {
       const hard = [entry("2026-11-01", mood)];
@@ -118,22 +118,8 @@ describe("힘든 날과 위기 날", () => {
   });
 
   it("쉬는 날 판정은 기록 지키기 안내 밖에서도 같은 날을 돌려준다", () => {
-    const crisis = entry("2026-11-01", 3, { note: "죽고 싶어" });
-    expect(keepSafeQuiet([crisis], "2026-11-02")).toBe("crisis");
     expect(keepSafeQuiet([entry("2026-11-03", 2)], "2026-11-03")).toBe("hard_mood");
-    expect(keepSafeQuiet([crisis, entry("2026-11-03")], "2026-11-03")).toBeNull();
-  });
-
-  it("AC-3 위기 카드가 뜬 날과 그다음 날에는 로그인, 옮기기, 홈 화면 안내가 모두 오지 않는다", () => {
-    const crisis = entry("2026-11-01", 3, { note: "죽고 싶어" });
-    expect(notice([crisis], "2026-11-01")).toBeNull();
-    expect(skipped([crisis], "2026-11-01")).toBe("crisis");
-    expect(notice([crisis], "2026-11-01", [], { inApp: true })).toBeNull();
-    const next = [crisis, entry("2026-11-02")];
-    expect(notice(next, "2026-11-02")).toBeNull();
-    expect(skipped(next, "2026-11-02")).toBe("crisis");
-    expect(notice(next, "2026-11-02", [], { signedIn: true })).toBeNull();
-    expect(notice([...next, entry("2026-11-03")], "2026-11-03")).toBe("login");
+    expect(keepSafeQuiet([entry("2026-11-03")], "2026-11-03")).toBeNull();
   });
 });
 

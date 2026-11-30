@@ -271,37 +271,6 @@
     "nameSave": "Save name",
     "nameSkip": "Skip"
   },
-  "help": {
-    "label": "Places to reach out",
-    "fumi": "I'll stay close today.",
-    "guide": "You don't have to carry this alone. Here are places you can reach out to.",
-    "menu": "When things are hard",
-    "menuHint": "Places where someone can listen. You can come back here anytime.",
-    "onDevice": "Whether a note shows signs of a hard time is checked only on this device. Your note is not sent anywhere to be checked, and neither is the result.",
-    "nudge": "Hard days have been adding up lately. If you want someone to talk to, there are places here.",
-    "show": "See places to reach out",
-    "call": "Call {number}",
-    "text": "Text {number}",
-    "open": "Open site",
-    "lines": {
-      "kr109": {
-        "name": "Korea Suicide Prevention Line 109",
-        "hours": "24 hours, phone"
-      },
-      "jpYorisoi": {
-        "name": "Yorisoi Hotline (Japan)",
-        "hours": "24 hours, free call"
-      },
-      "us988": {
-        "name": "988 Suicide & Crisis Lifeline",
-        "hours": "24/7, call or text"
-      },
-      "findahelpline": {
-        "name": "Find A Helpline",
-        "hours": "Find a helpline in another country"
-      }
-    }
-  },
   "share": {
     "label": "Make a note card",
     "ratio": "Card shape",
@@ -488,12 +457,7 @@
       "n29": "The alley clock was five minutes late again today.",
       "n30": "I found an empty box and sat in it for a while.",
       "n31": "I listened to the rain from inside the postbox.",
-      "n32": "The alley friends sat in a row in the sun today.",
-      "c01": "Today I'll stay quietly by the postbox.",
-      "c02": "The alley is quiet. I'm right here.",
-      "c03": "I'll stay quietly up on the wall.",
-      "c04": "Even the wind passed quietly today. I'm beside you.",
-      "c05": "I'll stay here, watching one lit window."
+      "n32": "The alley friends sat in a row in the sun today."
     }
   },
   "sample": {

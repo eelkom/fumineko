@@ -21,7 +21,7 @@ export const CREATIVES = ["a", "b", "c", "none"] as const;
 
 /**
  * 분석 이벤트 표. 지금 부르는 곳이 있는 이벤트만 둔다. 이름과 속성은 snake_case.
- * 기분은 감정 정보이고 위기 신호와 가까워 보내지 않는다.
+ * 기분은 감정 정보라 보내지 않는다.
  */
 export const EVENTS = {
   /**
@@ -52,8 +52,8 @@ export const EVENTS = {
   milestone_reached: { milestone: oneOf(MILESTONES.map((m) => m.id)) },
   /** 오늘 화면에 로그인 권유 한 줄이 보였다(보인 날마다 한 번). 몇 번째 권유인지(1부터) */
   login_prompt_shown: { attempt: count },
-  /** 권유가 올 날이었지만 쉬었다(탭마다 그날 한 번). 힘든 기분 날인지 위기 신호 날인지 종류만 보낸다 */
-  login_prompt_skipped: { reason: oneOf(["hard_mood", "crisis"]) },
+  /** 권유가 올 날이었지만 쉬었다(탭마다 그날 한 번). 힘든 기분 날이라는 종류만 보낸다 */
+  login_prompt_skipped: { reason: oneOf(["hard_mood"]) },
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
   /** Google 로그인으로 보냈다. 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */

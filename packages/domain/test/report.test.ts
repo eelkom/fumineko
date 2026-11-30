@@ -59,13 +59,6 @@ describe("AC-3 칸 상태 다섯", () => {
     const deleted = { ...data, entries: [entry("2026-11-04", 3, { deletedAt: "2026-11-04T10:00:00.000Z" })] };
     expect(dayCells(["2026-11-04"], deleted, today)[0]?.state).toBe("rested");
   });
-
-  it("AC-3 위기 신호가 보인 날은 기록한 날이지만 쪽지가 없다", () => {
-    const crisis = { ...data, entries: [entry("2026-11-04", 1, { note: "죽고 싶어" })] };
-    const cell = dayCells(["2026-11-04"], crisis, today)[0];
-    expect(cell).toMatchObject({ state: "recorded", mood: 1 });
-    expect(cell).not.toHaveProperty("noteId");
-  });
 });
 
 describe("AC-1 주간 리포트", () => {
@@ -103,11 +96,6 @@ describe("AC-1 주간 리포트", () => {
 
   it("AC-3 가장 최근 쪽지는 이번 주 가장 늦게 기록한 날의 것", () => {
     expect(r.latestNote).toEqual({ date: "2027-01-01", noteId: noteFor(data.entries, "2027-01-01") });
-  });
-
-  it("AC-3 이번 주 가장 늦게 기록한 날이 위기 신호가 보인 날이면 앞 날 쪽지를 끌어오지 않는다", () => {
-    const crisis = { ...data, entries: [...data.entries, entry("2027-01-02", 1, { note: "자해" })] };
-    expect(weeklyReport(crisis, "2027-01-02")).toMatchObject({ recordedDays: 5, latestNote: null });
   });
 
   it("AC-5 기록이 없는 주는 0과 빈 쪽지이고, 오늘 앞 날은 후미가 오기 전이다", () => {
@@ -169,10 +157,5 @@ describe("월간 카드에 넣을 간직한 쪽지", () => {
     expect(third).toMatchObject({ date: "2026-11-03", line: "셋째 날" });
     const day = report.days.find((d) => d.date === "2026-11-03");
     expect(day?.state === "recorded" && third.noteId === day.noteId).toBe(true);
-  });
-
-  it("AC-2 쪽지가 없는 날(위기 신호 날)은 간직했어도 넣지 않는다", () => {
-    const entries = [entry("2026-11-03", 1, { noteKept: true, note: "죽고 싶어" })];
-    expect(keptNotes(monthlyReport(data(entries), "2026-11-26"), entries, 2)).toEqual([]);
   });
 });

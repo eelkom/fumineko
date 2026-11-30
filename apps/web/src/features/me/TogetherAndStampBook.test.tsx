@@ -145,7 +145,6 @@ describe("후미 우표첩", () => {
   it.each([
     ["오늘 봉투가 별로야", [createEntry(at(2026, 11, 28), { mood: 2 })]],
     ["오늘 봉투가 힘들어", [createEntry(at(2026, 11, 28), { mood: 1 })]],
-    ["최근 위기 신호", [createEntry(at(2026, 11, 20), { mood: 3, note: "죽고 싶어" }), createEntry(at(2026, 11, 28), { mood: 5 })]],
   ])("AC-6 %s면 신청 칸을 접고 진열과 무료 한 줄은 남긴다", async (_, entries) => {
     renderMe(createMemoryRepository({ entries }), TODAY);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
@@ -170,11 +169,10 @@ describe("후미 우표첩", () => {
     expect(document.body.textContent).not.toMatch(/결제|구매|구독하기/);
   });
 
-  it("AC-5 우표첩은 힘들 때 칸과 받은 답장 칸 바로 옆에 오지 않는다", async () => {
+  it("AC-5 우표첩은 받은 답장 칸 바로 옆에 오지 않는다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
     const neighbors = [book.previousElementSibling, book.nextElementSibling].map((el) => el?.getAttribute("aria-labelledby"));
-    expect(neighbors).not.toContain("me-help");
     expect(neighbors).not.toContain("me-replies");
   });
 });

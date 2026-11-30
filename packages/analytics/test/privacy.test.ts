@@ -7,7 +7,7 @@ type StringProps = {
   [N in keyof EventMap]: { [K in keyof EventMap[N]]: string extends EventMap[N][K] ? K : never }[keyof EventMap[N]];
 }[keyof EventMap];
 
-const FORBIDDEN = /note|text|body|name|mood|crisis|distress|risk|date|url|path|query|email|id$/i;
+const FORBIDDEN = /note|text|body|name|mood|distress|risk|date|url|path|query|email|id$/i;
 
 describe("AC-3 분석 이벤트에는 개인 정보가 실리지 않는다", () => {
   it("AC-3 이벤트 속성은 자유 문자열을 받지 않는다(타입)", () => {

@@ -49,7 +49,7 @@ describe("앱 알림 신청", () => {
   });
 });
 
-describe("AC-6 힘든 날과 위기 신호가 보인 기기에는 앱 알림 신청 칸을 접는다", () => {
+describe("AC-6 힘든 날에는 앱 알림 신청 칸을 접는다", () => {
   it("AC-6 오늘 마지막 봉투가 힘들어나 별로야면 접고, 그 밖의 기분이나 봉투가 없는 날에는 편다", () => {
     expect(canAskAppNotice([], "2026-11-28")).toBe(true);
     expect(canAskAppNotice([entry("2026-11-28", 3)], "2026-11-28")).toBe(true);
@@ -63,12 +63,6 @@ describe("AC-6 힘든 날과 위기 신호가 보인 기기에는 앱 알림 신
     const later = entry("2026-11-28", 4, { createdAt: "2026-11-28T09:00:00.000Z" });
     expect(canAskAppNotice([first, later], "2026-11-28")).toBe(true);
     expect(canAskAppNotice([later, { ...first, createdAt: "2026-11-28T10:00:00.000Z" }], "2026-11-28")).toBe(false);
-  });
-
-  it("AC-6 최근 30일 안에 위기 신호가 있으면 기분이 좋아도 접는다", () => {
-    const entries = [entry("2026-11-10", 3, { note: "죽고 싶다" }), entry("2026-11-28", 5)];
-    expect(canAskAppNotice(entries, "2026-11-28")).toBe(false);
-    expect(canAskAppNotice(entries, "2026-12-11")).toBe(true);
   });
 
   it("AC-6 예시 기록과 지운 기록은 보지 않는다", () => {

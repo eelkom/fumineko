@@ -1,4 +1,4 @@
-import { createEntry, createSegment, NEWS_CALM_IDS, NEWS_IDS, setNewsEnabled } from "@fumineko/domain";
+import { NEWS_IDS, setNewsEnabled } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -43,16 +43,6 @@ describe("후미의 소식", () => {
     expect(within(later).getAllByRole("button", { name: "우체통에 후미의 소식이 와 있어요" })).toHaveLength(1);
   });
 
-  it("AC-4 위기 신호가 보인 날에는 말풍선이 없고, 소식을 열면 곁에 있는 말만 보인다", async () => {
-    const deps = clockAt(evening);
-    const crisis = createEntry(deps, { mood: 1, note: "죽고 싶어" });
-    renderToday(createMemoryRepository({ entries: [crisis], segments: [createSegment(deps, { source: "daily_entry", refId: crisis.id, mood: 1 })] }), evening);
-    const root = await stage();
-    expect(root.querySelector("p[aria-live=polite]")).toBeNull();
-    await userEvent.setup().click(envelope(root)!);
-    expect(newsTexts(NEWS_CALM_IDS)).toContain(root.querySelector("p[aria-live=polite]")!.textContent);
-  });
-
   it("AC-5 설정에서 끄면 소식 봉투가 오지 않는다", async () => {
     renderToday(createMemoryRepository({ profiles: [setNewsEnabled(undefined, false, clockAt(evening))] }), evening);
     expect(envelope(await stage())).toBeNull();
@@ -60,8 +50,8 @@ describe("후미의 소식", () => {
 });
 
 describe("소식 문구", () => {
-  it.each(LOCALES)("AC-6 %s에 소식 풀과 곁에 있는 말이 모두 있고 남는 문구가 없다", (locale) => {
-    expect(Object.keys(messages[locale].news.items).sort()).toEqual([...NEWS_IDS, ...NEWS_CALM_IDS].sort());
+  it.each(LOCALES)("AC-6 %s에 소식 풀이 있고 남는 문구가 없다", (locale) => {
+    expect(Object.keys(messages[locale].news.items).sort()).toEqual([...NEWS_IDS].sort());
   });
 
   it.each(LOCALES)("AC-4 %s 소식에는 질문, 위로, 재촉이 없다", (locale) => {

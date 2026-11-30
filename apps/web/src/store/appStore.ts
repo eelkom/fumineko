@@ -12,7 +12,6 @@ import {
   keepNote as withNoteKept,
   repatternSegment,
   isActive,
-  isCrisisDay,
   notesEnabled,
   mergeRecords,
   mergeHandoff,
@@ -313,8 +312,8 @@ export function createAppStore(
           const before = get().segments;
           set((s) => ({ entries: mergeRecords(s.entries, [...entries, entry]), segments: mergeRecords(s.segments, [segment]), today, lastAddedSegmentId: segment.id }));
           trackEntry(analytics, [...entries, entry], entry, today, before, get().segments);
-          // 펼 답장이 없는 첫 봉투(쪽지를 끈 사람, 위기 신호가 보여 답장 대신 도움 카드가 오는 날)는 보낸 순간 예시를 걷는다
-          if (get().sample?.mode === "first" && (!notesEnabled(get().profiles) || isCrisisDay(get().entries, today))) dropSample();
+          // 펼 답장이 없는 첫 봉투(쪽지를 끈 사람)는 보낸 순간 예시를 걷는다
+          if (get().sample?.mode === "first" && !notesEnabled(get().profiles)) dropSample();
           return { ok: true, entry, segment };
         });
       },
