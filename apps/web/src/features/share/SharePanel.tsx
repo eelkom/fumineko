@@ -4,6 +4,7 @@ import { noteSharePath, type LocalDate, type Mood, type NoteId, type ShareRatio 
 import { ColorRest } from "@fumineko/tokens";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { analytics } from "@/platform/analytics";
 import { Alley, useSky } from "@/features/pet/Alley";
 import { CharacterFace } from "@/features/pet/CharacterFace";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
@@ -68,6 +69,11 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const note = t(`note.items.${noteId}`);
   const from = t("share.from", { name });
 
+  // 엽서 화면을 연 것(이 칸은 엽서 화면에서만 그려진다)
+  useEffect(() => {
+    analytics.track("share_opened", {});
+  }, []);
+
   // 보이던 미리보기는 새 카드가 나올 때까지 두고(저장 링크가 끊기지 않게), 떠날 때 지운다
   useEffect(() => () => URL.revokeObjectURL(shown.current), []);
 
@@ -108,15 +114,18 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
     if (!file) return;
     try {
       await navigator.share({ files: [file], url: link });
+      analytics.track("share_completed", { how: "file" });
     } catch (error) {
       // 공유 시트를 닫은 것은 실패가 아니다
       if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("failed");
     }
   };
+  const onSave = () => analytics.track("share_completed", { how: "save" });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
       setStatus("copied");
+      analytics.track("share_completed", { how: "copy" });
     } catch {
       setStatus("failed");
     }
@@ -187,7 +196,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
           </button>
         ) : (
           card && (
-            <a className={styles.primary} href={card.url} download={`note-${noteId}.png`}>
+            <a className={styles.primary} href={card.url} download={`note-${noteId}.png`} onClick={onSave}>
               {t("share.save")}
             </a>
           )
