@@ -19,10 +19,10 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
 const now = new Date(2026, 10, 27, 21);
 afterEach(cleanup);
 
-async function renderSignedIn(signedIn = true) {
+async function renderSignedIn(signedIn = true, options: Parameters<typeof fakeSync>[3] = {}) {
   const repo = createMemoryRepository({ entries: [createEntry(clockAt(now), { mood: 3 })] });
   const store = createAppStore(repo, clockAt(now));
-  const { sync, calls } = fakeSync(store, repo, signedIn ? { id: "u1", email: "fumi@example.com" } : null);
+  const { sync, calls } = fakeSync(store, repo, signedIn ? { id: "u1", email: "fumi@example.com" } : null, options);
   if (signedIn) sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com", syncedAt: "2026-11-27T12:05:00.000Z" });
   renderWithIntl(
     <AppStoreProvider store={store} sync={sync}>
@@ -47,34 +47,64 @@ describe("기록 지키기", () => {
     await vi.waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
   });
 
-  it("AC-10 로그인했으면 이메일 일부와 맞춘 시각, 로그아웃과 계정 지우기가 있다", async () => {
+  it("AC-6 로그인했으면 이메일 일부와 맞춘 시각, 로그아웃과 회원탈퇴, 회원탈퇴 안내 링크가 있다", async () => {
     const { section } = await renderSignedIn();
     expect(within(section).getByText("fu***@example.com 계정으로 로그인했어요")).toBeTruthy();
     expect(within(section).getByRole("status").textContent).toMatch(/기록을 맞췄어요/);
     expect(within(section).queryByText(/fumi@example.com/)).toBeNull();
+    expect(within(section).getByRole("button", { name: "로그아웃" })).toBeTruthy();
+    expect(within(section).getByRole("button", { name: "회원탈퇴" })).toBeTruthy();
+    expect(within(section).getByRole("link", { name: "회원탈퇴 안내" })).toHaveProperty("pathname", "/ko/account/delete");
   });
 
-  it("AC-7 계정을 지울 때 기기 기록을 남길지 고르고, 남기지 않으면 기기 기록도 사라진다", async () => {
+  it("AC-3 회원탈퇴는 확인 창에서 기기 기록을 남길지 고르고, 남기지 않으면 기기 기록도 사라진다", async () => {
     const { section, user, repo, calls, sync } = await renderSignedIn();
-    await user.click(within(section).getByRole("button", { name: "계정 지우기" }));
-    const dialog = await screen.findByRole("dialog", { name: "계정을 지울까요?" });
+    await user.click(within(section).getByRole("button", { name: "회원탈퇴" }));
+    expect(calls.deleteAccount).toBe(0);
+    const dialog = await screen.findByRole("dialog", { name: "회원탈퇴할까요?" });
     const keep = within(dialog).getByRole("checkbox", { name: "이 기기의 기록은 남기기" }) as HTMLInputElement;
     expect(keep.checked).toBe(true);
     await user.click(keep);
-    await user.click(within(dialog).getByRole("button", { name: "계정 지우기" }));
+    await user.click(within(dialog).getByRole("button", { name: "회원탈퇴" }));
     await vi.waitFor(() => expect(calls.deleteAccount).toBe(1));
     await vi.waitFor(() => expect(sync.getState().status).toBe("guest"));
     expect(await repo.entries.getAll()).toEqual([]);
   });
 
-  it("로그아웃은 기기 기록을 남길지 고르고, 남기면 기록이 그대로다", async () => {
+  it("AC-1 로그아웃은 묻지 않고 바로 하고, 기기 기록은 그대로다", async () => {
     const { section, user, repo, calls } = await renderSignedIn();
     await user.click(within(section).getByRole("button", { name: "로그아웃" }));
-    const dialog = await screen.findByRole("dialog", { name: "로그아웃할까요?" });
-    await user.click(within(dialog).getByRole("button", { name: "기록 남기고 로그아웃" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByText(/기록 지우고/)).toBeNull();
     await vi.waitFor(() => expect(calls.signOut).toBe(1));
     expect((await repo.entries.getAll()).length).toBe(1);
     expect(await screen.findByRole("button", { name: "Google로 로그인" })).toBeTruthy();
+  });
+
+  it("AC-2 로그아웃이 되지 않아 로그인 상태가 남으면 계정 칸에 한 줄로 알린다", async () => {
+    const { section, user, sync } = await renderSignedIn();
+    sync.setState({ signOut: async () => Promise.reject(new Error("offline")) });
+    await user.click(within(section).getByRole("button", { name: "로그아웃" }));
+    expect((await within(section).findByRole("alert")).textContent).toBe("로그아웃하지 못했어요. 잠시 뒤 다시 해 주세요.");
+  });
+
+  it("AC-2 서버에 로그아웃을 알리지 못해도(오프라인) 이 기기에서는 로그아웃되고 기록은 그대로다", async () => {
+    const { section, user, repo } = await renderSignedIn(true, { signOutFails: true });
+    await user.click(within(section).getByRole("button", { name: "로그아웃" }));
+    expect(await screen.findByRole("button", { name: "Google로 로그인" })).toBeTruthy();
+    expect((await repo.entries.getAll()).length).toBe(1);
+  });
+
+  it("AC-6 설정 아래 약관과 정책 묶음에서 이용약관, 개인정보처리방침, 오픈소스 라이선스로 간다", async () => {
+    await renderSignedIn();
+    const policies = screen.getByRole("region", { name: "약관과 정책" });
+    const links = within(policies).getAllByRole("link");
+    expect(links.map((a) => [a.textContent, (a as HTMLAnchorElement).pathname])).toEqual([
+      ["이용약관", "/ko/terms"],
+      ["개인정보처리방침", "/ko/privacy"],
+      ["오픈소스 라이선스", "/ko/licenses"],
+    ]);
+    expect(screen.getByRole("region", { name: "설정" }).compareDocumentPosition(policies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("동기화에 실패하면 기록이 기기에 있다고 알리고 다시 맞추기가 있다", async () => {

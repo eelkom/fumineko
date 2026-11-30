@@ -20,8 +20,8 @@ const SERVER_ONLY = [
 
 const noAllMessagesInBrowser = {
   files: ["src/**"],
-  // 약관 페이지를 그리는 서버 컴포넌트는 원문을 읽는다(async 서버 컴포넌트라 화면 코드가 가져올 수 없다)
-  ignores: [...SERVER_ONLY.map((s) => s.file), "src/features/legal/LegalDocument.tsx", "**/*.test.*", "**/testUtils.*"],
+  // 약관 쪽 페이지를 그리는 서버 컴포넌트는 원문과 문구를 읽는다(async 서버 컴포넌트라 화면 코드가 가져올 수 없다)
+  ignores: [...SERVER_ONLY.map((s) => s.file), "src/features/legal/LegalDocument.tsx", "src/features/legal/LicensesDocument.tsx", "**/*.test.*", "**/testUtils.*"],
   rules: {
     "@typescript-eslint/no-restricted-imports": [
       "error",

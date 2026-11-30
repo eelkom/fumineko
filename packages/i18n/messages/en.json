@@ -182,8 +182,6 @@
     "replies": "Kept replies",
     "repliesCount": "{n} kept",
     "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
-    "licenses": "Open source notices",
-    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1.",
     "companionNone": "Just {name}",
     "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}",
     "together": "<b>{n, plural, one {# day} other {# days}}</b> together",
@@ -390,16 +388,9 @@
       "synced": "Synced at {time}",
       "failed": "Couldn't sync. Your records are still on this device.",
       "retry": "Try again",
-      "signOut": "Sign out",
+      "signOut": "Log out",
+      "signOutFailed": "Couldn't log out. Please try again in a moment.",
       "delete": "Delete account"
-    },
-    "signOut": {
-      "title": "Sign out?",
-      "lead": "Choose what to do with the records on this device. Your account keeps its records.",
-      "keep": "Keep records and sign out",
-      "clear": "Remove records and sign out",
-      "cancel": "Cancel",
-      "unsynced": "Some records aren't in your account yet, so nothing was removed. Please try again once you're online."
     },
     "delete": {
       "title": "Delete your account?",
@@ -413,13 +404,13 @@
       "title": "Save your records to your account?",
       "lead": "Records on this device go to your account so you can pick them up on other devices. Sample records stay behind.",
       "agree": "Save",
-      "cancel": "Don't save and sign out"
+      "cancel": "Don't save and log out"
     },
     "otherAccount": {
       "title": "These records belong to another account",
       "lead": "The records on this device are from another account you signed in with before, so we won't mix them.",
       "replace": "Remove them and get this account's records",
-      "signOut": "Sign out"
+      "signOut": "Log out"
     },
     "failedAction": "Something went wrong. Please try again in a moment.",
     "terms": {
@@ -499,6 +490,9 @@
     "terms": "Terms of Service",
     "privacy": "Privacy Policy",
     "accountDelete": "Deleting your account",
-    "backToApp": "Back to Fumineko"
+    "backToApp": "Back to Fumineko",
+    "licenses": "Open source licenses",
+    "policies": "Terms and policies",
+    "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1."
   }
 }

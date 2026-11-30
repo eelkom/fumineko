@@ -182,8 +182,6 @@
     "replies": "받은 답장",
     "repliesCount": "간직한 {n}장",
     "repliesEmpty": "마음에 드는 {name}의 답장을 간직하면 여기 모여요.",
-    "licenses": "오픈소스 고지",
-    "licensesFonts": "이 사이트는 아래 글꼴을 SIL Open Font License 1.1에 따라 함께 내려 줘요.",
     "companionNone": "{name}만",
     "companionReplies": "답장 {n}통 물어 옴",
     "together": "함께한 날 <b>{n}일</b>",
@@ -391,23 +389,16 @@
       "failed": "기록을 맞추지 못했어요. 기록은 이 기기에 그대로 있어요.",
       "retry": "다시 맞추기",
       "signOut": "로그아웃",
-      "delete": "계정 지우기"
-    },
-    "signOut": {
-      "title": "로그아웃할까요?",
-      "lead": "이 기기에 있는 기록을 어떻게 할지 골라 주세요. 계정의 기록은 그대로예요.",
-      "keep": "기록 남기고 로그아웃",
-      "clear": "기록 지우고 로그아웃",
-      "cancel": "취소",
-      "unsynced": "아직 계정에 올리지 못한 기록이 있어 지우지 않았어요. 연결된 뒤 다시 해 주세요."
+      "signOutFailed": "로그아웃하지 못했어요. 잠시 뒤 다시 해 주세요.",
+      "delete": "회원탈퇴"
     },
     "delete": {
-      "title": "계정을 지울까요?",
+      "title": "회원탈퇴할까요?",
       "lead": "계정에 올린 기록과 로그인 정보가 바로 지워지고 되돌릴 수 없어요.",
       "keepLocal": "이 기기의 기록은 남기기",
-      "confirm": "계정 지우기",
+      "confirm": "회원탈퇴",
       "cancel": "취소",
-      "failed": "계정을 지우지 못했어요. 잠시 뒤 다시 해 주세요."
+      "failed": "회원탈퇴하지 못했어요. 잠시 뒤 다시 해 주세요."
     },
     "consent": {
       "title": "기록을 계정에 올릴까요?",
@@ -498,7 +489,10 @@
     "links": "약관과 개인정보",
     "terms": "이용약관",
     "privacy": "개인정보처리방침",
-    "accountDelete": "계정 삭제 안내",
-    "backToApp": "후미냥이로 돌아가기"
+    "accountDelete": "회원탈퇴 안내",
+    "backToApp": "후미냥이로 돌아가기",
+    "licenses": "오픈소스 라이선스",
+    "policies": "약관과 정책",
+    "licensesFonts": "이 사이트는 아래 글꼴을 SIL Open Font License 1.1에 따라 함께 내려 줘요."
   }
 }

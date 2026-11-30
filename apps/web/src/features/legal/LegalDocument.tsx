@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { alternatesFor } from "@/seo/publicPages";
-import { LEGAL_LINK_LABEL, LEGAL_LINK_ORDER } from "@/shared/lib/legalLinkOrder";
+import { LEGAL_LINK_LABEL, LEGAL_PAGE_LINKS, legalHref, type LegalLink } from "@/shared/lib/legalLinkOrder";
 import styles from "./LegalDocument.module.css";
 
 type Params = Promise<{ lang: string }>;
@@ -68,15 +68,23 @@ export async function LegalDocument({ doc, params }: { doc: LegalDoc; params: Pa
           <Block key={i} block={block} href={href} section={section} />
         ))}
       </article>
-      <nav className={styles.nav} aria-label={t("links")}>
-        {LEGAL_LINK_ORDER.filter((other) => other !== doc).map((other) => (
-          <a key={other} href={href(LEGAL_PATHS[other])}>
-            {t(LEGAL_LINK_LABEL[other])}
-          </a>
-        ))}
-        <a href={href("/app")}>{t("backToApp")}</a>
-      </nav>
+      <LegalNav current={doc} lang={lang} />
     </main>
+  );
+}
+
+/** 약관 쪽 페이지 아래의 다른 페이지 링크와 웹 앱으로 돌아가는 링크 */
+export async function LegalNav({ current, lang }: { current: LegalLink; lang: string }) {
+  const t = await getTranslations("legal");
+  return (
+    <nav className={styles.nav} aria-label={t("links")}>
+      {LEGAL_PAGE_LINKS.filter((other) => other !== current).map((other) => (
+        <a key={other} href={legalHref(lang, other)}>
+          {t(LEGAL_LINK_LABEL[other])}
+        </a>
+      ))}
+      <a href={`/${lang}/app`}>{t("backToApp")}</a>
+    </nav>
   );
 }
 

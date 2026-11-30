@@ -5,9 +5,9 @@ import { useState } from "react";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";
+import { legalHref } from "@/shared/lib/legalLinkOrder";
 import { useBusyAction } from "@/shared/lib/useBusyAction";
 import { useStartLogin } from "@/store/useStartLogin";
-import { UnsyncedError } from "@/store/syncController";
 import { useSignedIn, useSync } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 
@@ -27,7 +27,7 @@ export function maskEmail(email: string): string {
 
 /**
  * 기록 지키기. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 Google 로그인,
- * 로그인했으면 계정(이메일 일부), 마지막으로 맞춘 시각, 로그아웃, 계정 지우기가 있다.
+ * 로그인했으면 계정(이메일 일부), 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴와 회원탈퇴 안내 링크가 있다.
  * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 그리지 않는다(기록이 있는 곳 안내는 설정에 있다).
  */
 export function AccountSection() {
@@ -60,14 +60,22 @@ function Guest() {
   );
 }
 
+/**
+ * 로그아웃은 기기 기록을 남기고 묻지 않고 바로 한다. 서버에 알리지 못해도 이 기기에서는 로그아웃되므로,
+ * 알림은 로그인 상태가 그대로 남을 때만 보인다. 되돌릴 수 없는 회원탈퇴만 확인 창을 거친다
+ */
 function SignedIn() {
   const t = useTranslations("account.me");
+  const tLegal = useTranslations("legal");
   const locale = useLocale();
   const email = useSync((s) => s.email);
   const status = useSync((s) => s.status);
   const syncedAt = useSync((s) => s.syncedAt);
   const syncNow = useSync((s) => s.syncNow);
-  const [dialog, setDialog] = useState<"signOut" | "delete" | null>(null);
+  const signOut = useSync((s) => s.signOut);
+  const signOutAction = useBusyAction();
+  const onSignOut = signOut ? () => signOut({ keepLocal: true }) : null;
+  const [deleting, setDeleting] = useState(false);
   return (
     <>
       {email && <p>{t("signedInAs", { email: maskEmail(email) })}</p>}
@@ -82,36 +90,28 @@ function SignedIn() {
         </button>
       )}
       <div className={styles.accountActions}>
-        <button type="button" className={dialogStyles.secondary} onClick={() => setDialog("signOut")}>
+        <button
+          type="button"
+          className={dialogStyles.secondary}
+          disabled={signOutAction.busy}
+          onClick={() => signOutAction.run(onSignOut)}
+        >
           {t("signOut")}
         </button>
-        <button type="button" className={dialogStyles.secondary} onClick={() => setDialog("delete")}>
+        <button type="button" className={dialogStyles.secondary} onClick={() => setDeleting(true)}>
           {t("delete")}
         </button>
       </div>
-      {dialog === "signOut" && <SignOutDialog onClose={() => setDialog(null)} />}
-      {dialog === "delete" && <DeleteDialog onClose={() => setDialog(null)} />}
+      {signOutAction.error != null && (
+        <p className={styles.muted} role="alert">
+          {t("signOutFailed")}
+        </p>
+      )}
+      <a className={styles.accountLink} href={legalHref(locale, "account-delete")}>
+        {tLegal("accountDelete")}
+      </a>
+      {deleting && <DeleteDialog onClose={() => setDeleting(false)} />}
     </>
-  );
-}
-
-function SignOutDialog({ onClose }: { onClose: () => void }) {
-  const t = useTranslations("account");
-  const signOut = useSync((s) => s.signOut);
-  const { busy, error, run } = useBusyAction(onClose);
-  const message = error instanceof UnsyncedError ? t("signOut.unsynced") : error ? t("failedAction") : null;
-  return (
-    <Dialog title={t("signOut.title")} lead={t("signOut.lead")} error={message} onClose={onClose}>
-      <button type="button" className={dialogStyles.primary} disabled={busy} onClick={() => run(signOut && (() => signOut({ keepLocal: true })))}>
-        {t("signOut.keep")}
-      </button>
-      <button type="button" className={dialogStyles.secondary} disabled={busy} onClick={() => run(signOut && (() => signOut({ keepLocal: false })))}>
-        {t("signOut.clear")}
-      </button>
-      <button type="button" className={dialogStyles.secondary} onClick={onClose}>
-        {t("signOut.cancel")}
-      </button>
-    </Dialog>
   );
 }
 

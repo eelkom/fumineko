@@ -1,12 +1,13 @@
 import { LOCALES, type Locale } from "@fumineko/i18n/locales";
 import { LEGAL_PATHS } from "@fumineko/legal/versions";
+import { LICENSES_PATH } from "@/shared/lib/legalLinkOrder";
 
 /**
  * 검색에 내는 공개 페이지(언어를 뺀 경로). `[lang]` 아래 page를 더하면 여기나 `UNLISTED_PAGES`에 더한다(테스트가 페이지 파일과 대조한다).
  * 별도 첫 페이지 없이 웹 앱 첫 화면(`/app`)이 그 자리다. 그 아래 화면(`/app/me` 등)은 개인 화면이라 넣지 않는다.
- * 약관, 처리방침, 계정 삭제 안내 경로는 `@fumineko/legal`의 `LEGAL_PATHS`가 정한다.
+ * 약관, 처리방침, 회원탈퇴 안내 경로는 `@fumineko/legal`의 `LEGAL_PATHS`가 정하고, 오픈소스 라이선스는 웹에만 있다.
  */
-export const PUBLIC_PAGES = ["/app", LEGAL_PATHS.terms, LEGAL_PATHS.privacy, LEGAL_PATHS["account-delete"]] as const;
+export const PUBLIC_PAGES = ["/app", LEGAL_PATHS.terms, LEGAL_PATHS.privacy, LEGAL_PATHS["account-delete"], LICENSES_PATH] as const;
 export type PublicPage = (typeof PUBLIC_PAGES)[number];
 
 /**

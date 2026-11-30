@@ -27,7 +27,7 @@ See the [Privacy Policy](/privacy) for details.
 
 ## Good to know
 
-- Signing out does not delete your account. The account and its records stay.
+- Logging out does not delete your account. The account and its records stay.
 - Records left on other devices or browsers must be deleted there. Deleting that browser's site data deletes them too.
 - If you sign in again with the same Google account after deleting, you start with a new, empty account.
 - You can disconnect Fumineko in the list of connected apps in your Google account settings.
