@@ -1,11 +1,14 @@
 "use client";
 
-import { localDateToDate, shouldAskName, type LocalDate, type NoteId } from "@fumineko/domain";
+import { entryCreatedProps } from "@fumineko/analytics";
+import { localDateToDate, shouldAskName, type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
 import { useCompanion } from "@/features/pet/useCharacter";
 import { useCharacterName, useCompanionName } from "@/features/pet/useCharacterName";
+import { analytics } from "@/platform/analytics";
+import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
 import { linkColor } from "@/shared/colors";
 import { endsWithConsonant } from "@/shared/koParticle";
@@ -17,6 +20,24 @@ import styles from "./NoteCard.module.css";
 
 // 편지 시트는 답장을 펼 때 불러 첫 진입 번들에 넣지 않는다
 const NoteLetterSheet = dynamic(() => import("./NoteLetterSheet"), { ssr: false });
+
+/** 답장을 연 봉투를 적어 두는 기기 기억 키 */
+const replyKey = (entryId: string) => `reply-opened:${entryId}`;
+
+/** 이 탭에서 연 봉투. 기기 기억이 막힌 브라우저에서도 탭 안에서는 한 번이 되게 한다 */
+const openedHere = new Set<string>();
+
+/**
+ * 봉투마다 한 번, 답장 시트를 처음 열 때 남긴다. 예시 봉투는 남기지 않는다.
+ * 답장은 봉투를 쓴 날의 오늘 화면에서 열리므로 recorded_days는 그 봉투가 몇 번째 날의 것인지와 같다(1이면 첫 봉투)
+ */
+function trackReplyOpenedOnce(entries: readonly Entry[], entry: Entry, today: LocalDate) {
+  const props = entryCreatedProps(entries, entry, today);
+  if (!props || openedHere.has(entry.id) || recall(replyKey(entry.id)) !== null) return;
+  openedHere.add(entry.id);
+  remember(replyKey(entry.id), "1");
+  analytics.track("reply_opened", { recorded_days: props.recorded_days });
+}
 
 /** 시트가 무대에 붙지 못할 만큼 화면이 낮으면 이 비율보다 위로 오지 않는다 */
 const SHEET_TOP_MAX = 0.55;
@@ -66,6 +87,7 @@ export function NoteCard(props: {
 
   const openSheet = (view: LetterView) => {
     setKeepFailed(false);
+    if (entry) trackReplyOpenedOnce(entries, entry, today);
     // 편지는 무대 아래 끝에서 멈춘다. 무대가 화면 위로 지나갔으면 먼저 데려와 시트 위로 후미가 보이게 한다.
     // 엽서 화면은 위 64px만 남기고 덮으므로 무대를 데려오지 않는다
     const el = view === "letter" ? stage.current : null;

@@ -43,6 +43,8 @@ import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
 import { requestPersistence, type Durability } from "@/platform/storage/persistence";
 import type { WebRepository } from "@/platform/storage/types";
+import { NO_UTM, type Utm } from "@/platform/analytics/utm";
+import { daysSinceFirst, VISIT_KEY } from "./visit";
 
 export type AddEntryResult = { ok: true; entry: Entry; segment: Segment } | { ok: false; reason: "already_today" };
 export type EditEntryResult = { ok: true; entry: Entry } | { ok: false; reason: "not_found" };
@@ -116,11 +118,16 @@ const NO_ANALYTICS: Pick<Tracker, "track"> = { track: () => {} };
 /**
  * 이 탭을 어떻게 열었나. 앱 안 브라우저인지, 이어받기 링크로 왔는지(linked), 그 링크에서 읽은 봉투(망가졌으면 null)
  */
-export type Arrival = { inApp: boolean; linked: boolean; handoff: Handoff | null };
+export type Arrival = { inApp: boolean; linked: boolean; handoff: Handoff | null; utm?: Utm };
 const DIRECT: Arrival = { inApp: false, linked: false, handoff: null };
 
+
 /** 스토어 선택. sampleWeek면 처음 연 사람에게 일주일 예시를 보인다(웹 앱만 켠다. 테스트와 Storybook은 기본으로 끈다) */
-export type AppStoreOptions = { sampleWeek?: boolean };
+export type AppStoreOptions = {
+  sampleWeek?: boolean;
+  /** 방문을 남긴 날을 적어 두는 곳. 없으면(테스트와 Storybook) 방문 이벤트를 남기지 않는다 */
+  visitMemory?: { recall(key: string): string | null; remember(key: string, value: string): void };
+};
 
 /** 예시가 아닌 봉투가 하나라도 있는가. 없으면 처음 연 사람이라 예시를 보인다 */
 const hasRealEntry = (entries: readonly Entry[]) => entries.some((e) => isActive(e) && !e.isSample);
@@ -135,7 +142,7 @@ export function createAppStore(
   deps: DomainDeps,
   analytics: Pick<Tracker, "track"> = NO_ANALYTICS,
   arrival: Arrival = DIRECT,
-  { sampleWeek = false }: AppStoreOptions = {},
+  { sampleWeek = false, visitMemory }: AppStoreOptions = {},
 ) {
   const now = () => toLocalDate(deps.now());
 
@@ -153,6 +160,16 @@ export function createAppStore(
     const readAll = async () => {
       const [entries, segments, timers, profiles] = await Promise.all([repo.entries.getAll(), repo.segments.getAll(), repo.timers.getAll(), repo.profiles.getAll()]);
       return { entries, segments, timers, profiles };
+    };
+
+    // 기기 로컬 날짜가 바뀐 뒤 처음 열 때마다 한 번. 첫 방문 뒤 지난 날수만 남긴다
+    // 기기 기억이 막힌 브라우저(앱 안 브라우저 등)에서도 이 탭에서는 하루 한 번이 되게 탭 안에도 적어 둔다
+    let visitedOn: LocalDate | null = null;
+    const trackVisit = (today: LocalDate, segments: readonly Segment[]) => {
+      if (!visitMemory || visitedOn === today || visitMemory.recall(VISIT_KEY) === today) return;
+      visitedOn = today;
+      visitMemory.remember(VISIT_KEY, today);
+      analytics.track("app_visited", { days_since_first: daysSinceFirst(segments, today) });
     };
 
     const start = async () => {
@@ -178,7 +195,11 @@ export function createAppStore(
           set({ sample: { mode: "first", on: today } });
         }
         set({ ...data, ...withSample(data), today, status: "ready" });
-        if (firstOpened) analytics.track("app_first_opened", { in_app: arrival.inApp, src: arrival.linked ? "handoff" : "direct" });
+        if (firstOpened) {
+          const src = arrival.linked ? "handoff" : "direct";
+          analytics.track("app_first_opened", { in_app: arrival.inApp, src, ...(arrival.utm ?? NO_UTM) });
+        }
+        trackVisit(today, data.segments);
         if (arrival.linked) analytics.track("handoff_received", { added });
         unsubscribe = repo.subscribe(() => void get().reload());
         void requestPersistence().then((durability) => set({ durability }));
@@ -390,7 +411,9 @@ export function createAppStore(
 
       refreshToday() {
         const today = now();
-        if (today !== get().today) set({ today });
+        if (today === get().today) return;
+        set({ today });
+        trackVisit(today, get().segments);
       },
     };
   });

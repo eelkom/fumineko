@@ -65,6 +65,13 @@ describe("이어받기 링크", () => {
     expect(link.hash).toBe("#h=%7B%22v%22%3A1%7D");
   });
 
+  it("AC-2 주소의 UTM은 링크에 이어 가고 다른 쿼리는 버린다(봉투와 UTM만 담긴다)", () => {
+    const withUtm = "https://example.com/ko/app?date=2026-11-01&utm_source=instagram&utm_content=b&utm_medium=paid&utm_campaign=x&utm_term=y#top";
+    const link = new URL(handoffLink(withUtm, "ko", "abc"));
+    expect(Object.fromEntries(link.searchParams)).toEqual({ utm_source: "instagram", utm_content: "b" });
+    expect(link.hash).toBe("#h=abc");
+  });
+
   it("AC-3 Android 앱 안 브라우저의 Chrome 주소와 LINE 주소는 # 뒤를 그대로 들고 간다", () => {
     const link = "https://example.com/ko/app#h=abc";
     expect(outsideBrowserUrl("Mozilla/5.0 (Linux; Android 14; wv) Instagram 300", link)?.url).toBe(
