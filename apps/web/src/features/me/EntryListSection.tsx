@@ -4,9 +4,10 @@ import { localDateToDate } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
-import { appPath, todayOnDatePath } from "@/shared/appPaths";
+import { todayOnDatePath } from "@/shared/appPaths";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
+import { SampleReplayLink } from "./SampleReplayLink";
 import { entriesNewestFirst } from "./selectors";
 import styles from "./Me.module.css";
 
@@ -44,19 +45,5 @@ export function EntryListSection() {
       )}
       <SampleReplayLink />
     </section>
-  );
-}
-
-/** 일주일 예시를 오늘 화면에서 다시 본다. 오늘 화면으로 가는 링크이고 누를 때 예시를 켠다. 예시가 이미 보이는 동안에는 없다 */
-function SampleReplayLink() {
-  const t = useTranslations("sample");
-  const locale = useLocale();
-  const shown = useAppStore((s) => s.sample !== null);
-  const showSample = useAppStore((s) => s.showSample);
-  if (shown) return null;
-  return (
-    <Link href={appPath(locale, "/app")} className={styles.textButton} onClick={showSample}>
-      {t("replay")}
-    </Link>
   );
 }
