@@ -18,7 +18,7 @@ import styles from "./Report.module.css";
 
 // 공유 시트와 카드 그리기는 첫 진입 번들에 넣지 않는다. 이 로더는 dynamic이 쓰고, 버튼에 손가락이 닿거나 초점이 오면
 // 미리 불러(같은 모듈이라 한 번만 내려받는다) 누를 때 늦지 않게 한다
-const preloadMonthShareSheet = () => import("@/features/share/MonthShareSheet");
+const preloadMonthShareSheet = () => import("@/entities/share/MonthShareSheet");
 const MonthShareSheet = dynamic(preloadMonthShareSheet, { ssr: false });
 
 const ShareIcon = () => (

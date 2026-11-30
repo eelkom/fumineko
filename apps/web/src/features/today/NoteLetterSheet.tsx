@@ -9,7 +9,7 @@ import { NamePrompt } from "./NamePrompt";
 import styles from "./NoteLetterSheet.module.css";
 
 // 카드를 그리는 코드는 엽서 화면으로 넘어갈 때 불러 편지만 읽는 사람에게 싣지 않는다
-const SharePanel = dynamic(() => import("@/features/share/SharePanel"), { ssr: false });
+const SharePanel = dynamic(() => import("@/entities/share/SharePanel"), { ssr: false });
 
 export type LetterView = "letter" | "postcard";
 
