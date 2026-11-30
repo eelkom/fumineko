@@ -2,14 +2,14 @@
  * 생성 파일. packages/tokens/src/tokens.json을 고치고 pnpm gen을 다시 돌린다.
  */
 
-export const ColorBg = "#ffffff";
+export const ColorBg = "#fcfaf6"; // 화면 바탕 종이색
 export const ColorSurround = "#efeeea"; // 넓은 화면에서 한 단 화면 바깥
 export const ColorLine = "#e6e6e6"; // 헤어라인
 export const ColorInk = "#111111";
 export const ColorInk2 = "#555555";
-export const ColorInk3 = "#6e6e6e"; // 흰 바탕 5.1:1, 크림 위 4.7:1
-export const ColorPrimary = "#111111";
-export const ColorPrimaryInk = "#ffffff";
+export const ColorInk3 = "#6e6e6e"; // 종이색 바탕 4.9:1, 크림 위 4.7:1
+export const ColorPrimary = "#3a1d0e"; // 면과 선: 주 버튼, 머리선, 고른 밑줄, 테두리 버튼, 스위치, 내비 지금 탭
+export const ColorPrimaryInk = "#fcfaf6"; // 갈색 면 위 글자
 export const ColorMood1 = "#a9a5c2"; // 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다
 export const ColorMood2 = "#9cc3dc"; // 별로야
 export const ColorMood3 = "#9acfae"; // 그럭저럭
@@ -19,6 +19,8 @@ export const ColorFocus = "#4a6c8c";
 export const ColorCream = "#f7f4ef"; // 쪽지와 회상 카드, 달력 담장 바탕
 export const ColorRest = "#eae3d9"; // 쉬는 날 우표 바탕
 export const ColorRestMark = "#7d7266"; // 쉬는 날 달 선
+export const ColorRestStamp = "#c9bfb1"; // 쉼 우표 바탕. 흰 달 무늬
+export const ColorGift = "#d3b08a"; // 선물 우표 크래프트색. 흰 선 리본
 export const ColorFold = "#d9d3c8"; // 크림 위 접힘선
 export const ColorBrown = "#3a1d0e"; // 후미 선, 담장 외곽선, 지나온 길 사물 선
 export const ColorCollar = "#d9534a"; // 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다
