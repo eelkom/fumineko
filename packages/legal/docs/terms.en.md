@@ -22,7 +22,6 @@ These Terms set out the conditions and procedures for using Fumineko (the "Servi
 1. The Service is a journaling service: you send an envelope with a mood stamp, and a character replies.
 2. The Service can be used without signing in. In that case, records are stored only on the user's device.
 3. The Service is free. If paid features are introduced, their conditions will be set separately and these Terms will be updated.
-4. The Service does not replace medical care, counseling or treatment and promises no effect. If you are struggling a lot or in danger, please don't carry it alone; reach out to a professional organization. You can find where to reach out under "When things are hard" in the Service.
 
 ## Article 5 Accounts
 
