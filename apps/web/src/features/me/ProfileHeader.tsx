@@ -3,9 +3,9 @@
 import { daysTogether, firstMetOn, localDateToDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { CharacterFace } from "@/features/pet/CharacterFace";
-import { LEAD } from "@/features/pet/useCharacter";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { CharacterFace } from "@/entities/pet/CharacterFace";
+import { LEAD } from "@/entities/pet/useCharacter";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

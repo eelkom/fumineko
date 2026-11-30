@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 
 const SRC = fileURLToPath(new URL("../src", import.meta.url));
 // 캐릭터 그림은 털·눈·그림자처럼 그림 자체의 색을 직접 쓴다
-const ILLUSTRATION = ["features/pet/Pet.module.css"];
+const ILLUSTRATION = ["entities/pet/Pet.module.css"];
 
 const cssFiles = (dir: string): string[] =>
   readdirSync(dir, { withFileTypes: true }).flatMap((e) =>

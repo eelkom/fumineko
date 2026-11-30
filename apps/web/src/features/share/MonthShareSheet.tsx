@@ -3,8 +3,8 @@
 import { keptNotes, SHARE_SIZES, type Entry, type MonthlyReport, type ShareRatio } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo, useRef, useState, type KeyboardEvent, type MouseEvent } from "react";
-import { CharacterFace } from "@/features/pet/CharacterFace";
-import { LEAD } from "@/features/pet/useCharacter";
+import { CharacterFace } from "@/entities/pet/CharacterFace";
+import { LEAD } from "@/entities/pet/useCharacter";
 import { faceImage, fontVarOf } from "./cardCanvas";
 import { drawMonthCard, MONTH_CARD_NOTES, type MonthCardContent } from "./drawMonthCard";
 import { primaryFontFamily } from "./drawNoteCard";

@@ -3,7 +3,7 @@
 import { currentProfile } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
 import styles from "@/shared/keepSafe/KeepSafe.module.css";
 import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";

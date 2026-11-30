@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
 import styles from "@/shared/keepSafe/KeepSafe.module.css";
 

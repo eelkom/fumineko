@@ -3,7 +3,7 @@
 import type { Entry, LocalDate } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { linkColor } from "@/shared/colors";
 import { endsWithConsonant } from "@/shared/koParticle";
 import { Envelope } from "./Envelope";

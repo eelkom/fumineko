@@ -1,6 +1,6 @@
 import { MOOD_PATTERNS, type DayCell } from "@fumineko/domain";
 import { FRAME } from "@fumineko/pet-geometry";
-import { Motif } from "@/features/pet/art";
+import { Motif } from "@/entities/pet/art";
 import { linkColor } from "@/shared/colors";
 import styles from "./DayStamp.module.css";
 

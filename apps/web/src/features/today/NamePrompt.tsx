@@ -3,7 +3,7 @@
 import { PET_NAME_MAX } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useState, type FormEvent } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./NamePrompt.module.css";

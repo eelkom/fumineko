@@ -3,7 +3,7 @@
 import { noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { useReducedMotion } from "@/features/pet/useReducedMotion";
+import { useReducedMotion } from "@/entities/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";

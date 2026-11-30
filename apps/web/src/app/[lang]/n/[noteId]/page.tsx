@@ -2,7 +2,7 @@ import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId } from "@fumineko/domain";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
-import { CharacterFace } from "@/features/pet/CharacterFace";
+import { CharacterFace } from "@/entities/pet/CharacterFace";
 import { Link } from "@/i18n/navigation";
 import styles from "./page.module.css";
 

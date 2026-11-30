@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { Dialog, dialogStyles } from "@/shared/Dialog";
 import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";
 import { useBusyAction } from "@/shared/useBusyAction";

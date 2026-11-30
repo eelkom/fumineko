@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { useState } from "react";
-import { useSignLine } from "@/features/pet/useSignLine";
+import { useSignLine } from "@/entities/pet/useSignLine";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import noteStyles from "./NoteCard.module.css";
