@@ -42,8 +42,8 @@ test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들�
 });
 
 test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(클레 원)로 그린다", async ({ page }) => {
-  await recordAndShare(page, "ja", "いいね", "ポストに入れる", /返事が届きました/, "友だちに渡す");
-  const preview = page.getByRole("img", { name: /手紙カードのプレビュー/ });
+  await recordAndShare(page, "ja", "いい感じ", "ポストに入れる", /返事が届きました/, "友だちに渡す");
+  const preview = page.getByRole("img", { name: /返事カードのプレビュー/ });
   await expect(preview).toHaveAttribute("data-font", "--font-klee-one");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
