@@ -1,12 +1,11 @@
 "use client";
 
-import { LegalLinks } from "@/shared/ui/LegalLinks";
 import { TopBar } from "@/shared/ui/TopBar";
 import { useTodayLabel } from "@/store/useTodayLabel";
 import { AccountSection } from "./AccountSection";
 import { EntryListSection } from "./EntryListSection";
-import { LicensesSection } from "./LicensesSection";
 import { PlaySection } from "./PlaySection";
+import { PolicySection } from "./PolicySection";
 import { ProfileHeader } from "./ProfileHeader";
 import { ReceivedRepliesSection } from "./ReceivedRepliesSection";
 import { SettingsSection } from "./SettingsSection";
@@ -25,10 +24,9 @@ export function MyPage() {
       <EntryListSection />
       <AccountSection />
       <SettingsSection />
+      <PolicySection />
       {/* 잠긴 우표첩은 가격과 함께 늘 진열하되, 힘든 밤에 찾는 받은 답장 바로 옆에는 두지 않는다 */}
       <StampBookSection />
-      <LicensesSection />
-      <LegalLinks />
     </div>
   );
 }

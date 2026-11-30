@@ -5,7 +5,7 @@ import { ready } from "./welcome";
 const PAGES = [
   { path: "/terms", ko: "이용약관", en: "Terms of Service", ja: "利用規約" },
   { path: "/privacy", ko: "개인정보처리방침", en: "Privacy Policy", ja: "プライバシーポリシー" },
-  { path: "/account/delete", ko: "계정 삭제 안내", en: "Deleting your account", ja: "アカウントの削除について" },
+  { path: "/account/delete", ko: "회원탈퇴 안내", en: "Deleting your account", ja: "退会について" },
 ] as const;
 
 for (const doc of PAGES) {
@@ -34,20 +34,31 @@ test("AC-2 처리방침의 문의 메일은 contact@fumineko.com이고 상호는
   await expect(page.getByText("사업자 등록 뒤 적습니다").first()).toBeVisible();
 });
 
-test("AC-4 웹 앱 첫 화면은 서버 HTML부터 처리방침과 약관 링크를 담고, 후미 탭은 세 페이지로 간다", async ({ page, request }) => {
+test("AC-5 AC-6 웹 앱 첫 화면에는 약관 링크가 없고, 후미 탭 약관과 정책 묶음이 세 페이지로 간다", async ({ page, request }) => {
   const html = await (await request.get("/ko/app")).text();
-  expect(html).toContain('href="/ko/privacy"');
-  expect(html).toContain('href="/ko/terms"');
+  expect(html).not.toContain('href="/ko/privacy"');
+  expect(html).not.toContain('href="/ko/terms"');
 
   await page.goto("/ko/app");
   await ready(page);
-  const home = page.getByRole("navigation", { name: "약관과 개인정보" });
-  await expect(home.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/ko/privacy");
-  await expect(home.getByRole("link", { name: "이용약관" })).toHaveAttribute("href", "/ko/terms");
+  await expect(page.locator('a[href="/ko/privacy"], a[href="/ko/terms"]')).toHaveCount(0);
 
   await page.goto("/ko/app/me");
   await ready(page);
-  const me = page.getByRole("navigation", { name: "약관과 개인정보" });
-  await expect(me.getByRole("link")).toHaveCount(3);
-  await expect(me.getByRole("link", { name: "계정 삭제 안내" })).toHaveAttribute("href", "/ko/account/delete");
+  const policies = page.getByRole("region", { name: "약관과 정책" });
+  await expect(policies.getByRole("link")).toHaveCount(3);
+  await expect(policies.getByRole("link", { name: "이용약관" })).toHaveAttribute("href", "/ko/terms");
+  await expect(policies.getByRole("link", { name: "개인정보처리방침" })).toHaveAttribute("href", "/ko/privacy");
+  await expect(policies.getByRole("link", { name: "오픈소스 라이선스" })).toHaveAttribute("href", "/ko/licenses");
+});
+
+test("AC-7 오픈소스 라이선스가 세 언어로 로그인 없이 열리고 글꼴과 SIL OFL 1.1 표기가 있다", async ({ page }) => {
+  for (const [lang, title] of [["ko", "오픈소스 라이선스"], ["en", "Open source licenses"], ["ja", "オープンソースライセンス"]] as const) {
+    await page.goto(`/${lang}/licenses`);
+    await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
+    for (const name of ["Gaegu", "Klee One", "Noto Sans KR", "Noto Sans JP", "Inter Tight"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
+    await expect(page.getByRole("link", { name: "SIL Open Font License 1.1" })).toHaveAttribute("href", "https://openfontlicense.org");
+  }
+  await page.goto("/ko/licenses");
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

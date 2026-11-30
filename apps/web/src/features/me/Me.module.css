@@ -312,24 +312,19 @@
   overflow-wrap: anywhere;
 }
 
-/* 맨 아래 오픈소스 고지: 접힌 한 줄, 펴면 글꼴과 저작권 표기 */
-.licenses {
+/* 약관과 정책 묶음과 회원탈퇴 안내: 작은 글 링크 */
+.policyLinks {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.policyLinks a,
+.accountLink {
+  min-height: var(--size-tap);
+  display: inline-flex;
+  align-items: center;
   font-size: var(--font-size-caption);
   color: var(--color-ink-2);
-}
-.licenses summary {
-  min-height: var(--size-tap);
-  display: flex;
-  align-items: center;
-  cursor: pointer;
-}
-.licenses ul {
-  margin: var(--space-2) 0;
-  padding-left: var(--space-4);
-  overflow-wrap: anywhere;
-}
-.licenses a {
-  color: var(--color-ink);
 }
 
 /* 고른 짝꿍 칸 아래 작은 글: 물어 온 답장 수 */

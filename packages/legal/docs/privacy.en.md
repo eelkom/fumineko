@@ -62,7 +62,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 ## 6. Your rights and how to exercise them
 
 1. You may at any time ask to see, correct or delete your personal information, or to stop its processing.
-2. You can sign out or delete your account from the Fumi tab in the Service. Deleting your account immediately destroys the account and your synced records. See [Deleting your account](/account/delete) for how.
+2. You can log out or delete your account from the Fumi tab in the Service. Deleting your account immediately destroys the account and your synced records. See [Deleting your account](/account/delete) for how.
 3. Send any other request to {{contact}}. We will handle it within 10 days after confirming your identity.
 4. You may also make a request through an agent. We will then confirm the authorization.
 
