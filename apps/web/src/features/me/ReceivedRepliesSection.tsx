@@ -3,7 +3,7 @@
 import { keptReplies, localDateToDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

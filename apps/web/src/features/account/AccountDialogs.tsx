@@ -3,8 +3,8 @@
 import { LEGAL_PATHS } from "@fumineko/legal/versions";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
-import { Dialog, dialogStyles } from "@/shared/Dialog";
-import { useBusyAction } from "@/shared/useBusyAction";
+import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
+import { useBusyAction } from "@/shared/lib/useBusyAction";
 import { useSync } from "@/store/AppStoreProvider";
 import styles from "./AccountDialogs.module.css";
 

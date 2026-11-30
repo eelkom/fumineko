@@ -1,6 +1,5 @@
-import type { DayCell, Entry } from "@fumineko/domain";
+import { withSampleDays, type DayCell, type Entry } from "../src";
 import { describe, expect, it } from "vitest";
-import { withSampleDays } from "./sampleDays";
 
 const meta = (id: string) => ({ id, createdAt: "2026-11-21T00:00:00.000Z", updatedAt: "2026-11-21T00:00:00.000Z" });
 const sample = (localDate: string, mood: Entry["mood"]): Entry => ({ ...meta(`s-${localDate}`), localDate, mood, isSample: true });

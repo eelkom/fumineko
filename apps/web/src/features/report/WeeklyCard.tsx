@@ -1,21 +1,20 @@
 "use client";
 
-import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
-import { useRestedOn } from "@/shared/useRestToday";
+import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, withSampleDays, type DayCell, type WeeklyReport } from "@fumineko/domain";
+import { useRestedOn } from "@/store/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-import { Pet } from "@/features/pet/Pet";
-import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { SkyAlley } from "@/features/pet/Alley";
-import { LEAD } from "@/features/pet/useCharacter";
-import { formatLength } from "@/shared/formatLength";
+import { Pet } from "@/entities/pet/Pet";
+import { latestMoodColor, petLinks } from "@/entities/pet/links";
+import { SkyAlley } from "@/entities/pet/Alley";
+import { LEAD } from "@/entities/pet/useCharacter";
+import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
-import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
-import { useSignLine } from "@/features/pet/useSignLine";
+import { useSignLine } from "@/entities/pet/useSignLine";
 
 /** 눈썹 라벨에 쓰는 짧은 날짜(11.25) */
 const shortDate = (date: string) => `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`;

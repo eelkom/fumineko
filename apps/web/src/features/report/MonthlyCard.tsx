@@ -1,25 +1,24 @@
 "use client";
 
-import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, type LocalDate } from "@fumineko/domain";
-import { useRestedOn } from "@/shared/useRestToday";
+import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
+import { useRestedOn } from "@/store/useRestToday";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
-import { linkColor } from "@/shared/colors";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayDetail } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
-import { SkyAlley } from "@/features/pet/Alley";
+import { SkyAlley } from "@/entities/pet/Alley";
 import { Chevron } from "./Chevron";
-import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 
 // 공유 시트와 카드 그리기는 첫 진입 번들에 넣지 않는다. 이 로더는 dynamic이 쓰고, 버튼에 손가락이 닿거나 초점이 오면
 // 미리 불러(같은 모듈이라 한 번만 내려받는다) 누를 때 늦지 않게 한다
-const preloadMonthShareSheet = () => import("@/features/share/MonthShareSheet");
+const preloadMonthShareSheet = () => import("@/entities/share/MonthShareSheet");
 const MonthShareSheet = dynamic(preloadMonthShareSheet, { ssr: false });
 
 const ShareIcon = () => (

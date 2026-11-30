@@ -2,11 +2,11 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
-import { Dialog, dialogStyles } from "@/shared/Dialog";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";
-import { useBusyAction } from "@/shared/useBusyAction";
-import { useStartLogin } from "@/shared/useStartLogin";
+import { useBusyAction } from "@/shared/lib/useBusyAction";
+import { useStartLogin } from "@/store/useStartLogin";
 import { UnsyncedError } from "@/store/syncController";
 import { useSignedIn, useSync } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";

@@ -5,7 +5,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
 import { alternatesFor } from "@/seo/publicPages";
-import { LEGAL_LINK_LABEL, LEGAL_LINK_ORDER } from "@/shared/legalLinkOrder";
+import { LEGAL_LINK_LABEL, LEGAL_LINK_ORDER } from "@/shared/lib/legalLinkOrder";
 import styles from "./LegalDocument.module.css";
 
 type Params = Promise<{ lang: string }>;

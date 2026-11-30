@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { fakeSync } from "@/test/fakeSync";
-import { clockAt, renderToday } from "./testUtils";
+import { renderToday } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 const evening = new Date(2026, 10, 24, 21);
 /** 앱 안 브라우저에서 처음 기록한 날은 옮기기 안내가 오므로, 그 전날 한 번 기록한 저장소 */

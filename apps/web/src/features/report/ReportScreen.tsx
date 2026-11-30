@@ -1,11 +1,11 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useTodayLabel } from "@/shared/useTodayLabel";
+import { useTodayLabel } from "@/store/useTodayLabel";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
-import { readReportView, REPORT_VIEW_PARAM, type ReportView } from "@/shared/appPaths";
-import { TopBar } from "@/shared/TopBar";
+import { readReportView, REPORT_VIEW_PARAM, type ReportView } from "@/shared/lib/appPaths";
+import { TopBar } from "@/shared/ui/TopBar";
 import { MonthlyCard } from "./MonthlyCard";
 import { WeeklyCard } from "./WeeklyCard";
 import styles from "./Report.module.css";

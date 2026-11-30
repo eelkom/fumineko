@@ -4,11 +4,11 @@ import { createTranslator } from "next-intl";
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { Road } from "./Road";
+import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
 

@@ -1,9 +1,9 @@
 import type { WebRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
-import { clockAt } from "@/features/today/testUtils";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MyPage } from "./MyPage";
+import { clockAt } from "@/test/clock";
 
 /** 저장소를 주입한 마이페이지 */
 export function renderMe(repo: WebRepository, now: Date) {

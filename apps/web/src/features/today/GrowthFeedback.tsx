@@ -4,7 +4,7 @@ import { MILESTONES, type Milestone } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { formatLength } from "@/shared/formatLength";
+import { formatLength } from "@/shared/lib/formatLength";
 import { growthNotice, type GrowthEvent } from "./growthEvent";
 import styles from "./GrowthFeedback.module.css";
 

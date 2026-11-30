@@ -6,7 +6,7 @@ import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import NoteLetterSheet, { type NoteLetterSheetProps } from "./NoteLetterSheet";
-import { clockAt } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
 

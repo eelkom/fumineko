@@ -7,7 +7,6 @@ import { join } from "node:path";
 import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clockAt } from "@/features/today/testUtils";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
@@ -16,6 +15,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { MyPage } from "./MyPage";
 import { STAMP_WISH } from "./StampBookSection";
 import { renderMe } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
 afterEach(cleanup);

@@ -3,9 +3,9 @@
 import type { Move } from "@fumineko/pet-geometry";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
-import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { LEAD } from "@/features/pet/useCharacter";
-import { PetPlay } from "@/features/pet/PetPlay";
+import { latestMoodColor, petLinks } from "@/entities/pet/links";
+import { LEAD } from "@/entities/pet/useCharacter";
+import { PetPlay } from "@/entities/pet/PetPlay";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

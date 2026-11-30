@@ -1,10 +1,10 @@
 "use client";
 
 import { isActive, type Entry, type Mood } from "@fumineko/domain";
-import { useIsRestingToday } from "@/shared/useRestToday";
+import { useIsRestingToday } from "@/store/useRestToday";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EditEntryForm } from "./EditEntryForm";
 import { NewEntryForm } from "./NewEntryForm";

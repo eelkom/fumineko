@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseCharacter, createEntry, createSegment, namePet, softDelete } from "@fumineko/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
-import { clockAt, renderToday } from "./testUtils";
+import { renderToday } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 const opened: WebRepository[] = [];
 afterEach(() => {

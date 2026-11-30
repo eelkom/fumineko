@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { appPath, type AppScreen } from "@/shared/appPaths";
+import { appPath, type AppScreen } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다

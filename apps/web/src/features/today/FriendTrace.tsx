@@ -2,8 +2,8 @@
 
 import type { FriendId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { EAR_IN, INK } from "@/features/pet/art/common";
-import { YUZU_COAT } from "@/features/pet/art/yuzu";
+import { EAR_IN, INK } from "@/entities/pet/art/common";
+import { YUZU_COAT } from "@/entities/pet/art/yuzu";
 import styles from "./Today.module.css";
 
 // 친구 흔적의 자리. 길이 캡션(왼쪽 16)과 겹치지 않게 무대 가운데 쪽에 둔다

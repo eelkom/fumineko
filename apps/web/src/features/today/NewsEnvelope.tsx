@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import styles from "./Today.module.css";
 
 /** 오늘 무대 우체통 투입구에 와 있는 후미의 소식 봉투. 누르면 onOpen(말풍선이 소식이 되고 그날 다시 오지 않는다) */

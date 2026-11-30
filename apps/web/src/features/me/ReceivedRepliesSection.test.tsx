@@ -2,8 +2,8 @@ import { addDays, createEntry, setNotesEnabled, type DomainDeps, type Entry } fr
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { renderMe } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
 afterEach(cleanup);

@@ -5,11 +5,11 @@ import { shouldAskName, type Entry, type LocalDate, type NoteId } from "@fuminek
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { analytics } from "@/platform/analytics";
 import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import type { LetterView } from "./NoteLetterSheet";
 import { entryOn } from "./selectors";

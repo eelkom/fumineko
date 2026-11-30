@@ -5,7 +5,6 @@ import { NextIntlClientProvider } from "next-intl";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
@@ -13,6 +12,7 @@ import { fakeSync } from "@/test/fakeSync";
 import { AccountDialogs } from "@/features/account/AccountDialogs";
 import { maskEmail } from "./AccountSection";
 import { MyPage } from "./MyPage";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
 

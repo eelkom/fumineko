@@ -4,11 +4,11 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MonthlyCard } from "./MonthlyCard";
+import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
 

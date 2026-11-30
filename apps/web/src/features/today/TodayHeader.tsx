@@ -3,11 +3,11 @@
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { localDateToDate, type LocalDate } from "@fumineko/domain";
-import { useRestedOn } from "@/shared/useRestToday";
+import { useRestedOn } from "@/store/useRestToday";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { linkColor } from "@/shared/colors";
-import { TopBar } from "@/shared/TopBar";
-import { useTodayLabel } from "@/shared/useTodayLabel";
+import { linkColor } from "@/shared/lib/colors";
+import { TopBar } from "@/shared/ui/TopBar";
+import { useTodayLabel } from "@/store/useTodayLabel";
 import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 

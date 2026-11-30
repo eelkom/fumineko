@@ -3,8 +3,8 @@
 import type { Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
-import { useReducedMotion } from "@/features/pet/useReducedMotion";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { useReducedMotion } from "@/entities/pet/useReducedMotion";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryFields } from "./EntryFields";

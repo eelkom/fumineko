@@ -3,8 +3,8 @@
 import { addDays, localDateToDate, weekdaySun0, type CharacterId, type DayCell, type LocalDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
-import { CHARACTER_ART, GOLD } from "@/features/pet/art/index";
-import { LEAD } from "@/features/pet/useCharacter";
+import { CHARACTER_ART, GOLD } from "@/entities/pet/art/index";
+import { LEAD } from "@/entities/pet/useCharacter";
 import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
 import { Legs } from "./WallLegs";

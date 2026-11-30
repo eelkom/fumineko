@@ -3,9 +3,9 @@
 import { lengthCm, MILESTONES, milestoneProgress, type Milestone } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, type ReactNode } from "react";
-import { CharacterFace } from "@/features/pet/CharacterFace";
-import { LEAD } from "@/features/pet/useCharacter";
-import { formatLength } from "@/shared/formatLength";
+import { CharacterFace } from "@/entities/pet/CharacterFace";
+import { LEAD } from "@/entities/pet/useCharacter";
+import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Road.module.css";
 

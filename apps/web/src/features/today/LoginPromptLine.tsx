@@ -3,11 +3,11 @@
 import { currentProfile } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
-import { useCharacterName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
 import styles from "@/shared/keepSafe/KeepSafe.module.css";
 import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";
-import { useStartLogin } from "@/shared/useStartLogin";
+import { useStartLogin } from "@/store/useStartLogin";
 import { useAppStore } from "@/store/AppStoreProvider";
 
 const report = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));

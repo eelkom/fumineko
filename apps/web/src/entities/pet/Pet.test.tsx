@@ -143,7 +143,7 @@ describe("후미와 친구 캐릭터", () => {
   });
 
   it("AC-5 표정은 평소와 기쁨뿐이고 슬픈 표정 규칙이 없다", () => {
-    const css = readFileSync("src/features/pet/Pet.module.css", "utf8");
+    const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
     expect(css).not.toMatch(/\.sad\b/);
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" mood="happy" />);
     expect(container.firstElementChild!.getAttribute("class")).toMatch(/happy/);

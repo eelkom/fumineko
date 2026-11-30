@@ -4,11 +4,11 @@ import { cleanup, fireEvent, screen } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { ReportScreen } from "./ReportScreen";
+import { clockAt } from "@/test/clock";
 
 const search = vi.hoisted(() => ({ current: "" }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.current) }));
