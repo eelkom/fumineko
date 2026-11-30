@@ -47,7 +47,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Processor (country) | Task | Items transferred | Storage location | Retention |
 | --- | --- | --- | --- | --- |
 | Supabase, Inc. (USA) | Sign-in, storing and syncing records | Sign-in information, synced records, consent records, access logs (IP address) | Republic of Korea (Seoul) | Until you delete your account |
-| Vercel Inc. (USA) | Hosting the web service | Access logs | USA and elsewhere | Per the processor's policy |
+| Vercel Inc. (USA) | Hosting the web service | Access logs | USA and elsewhere | About 1 hour |
 | PostHog, Inc. (USA) | Usage analytics | Screen usage, browser and device type, IP address | USA | 1 year |
 | Functional Software, Inc. (Sentry, USA) | Error collection | Error information, browser and device type | USA | 30 days |
 | Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
