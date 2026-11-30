@@ -6,9 +6,10 @@
 | [product/requirements.md](product/requirements.md) | 기능 요구사항(`FR-<도메인>-NN`). 기능의 정본 |
 | [product/strategy.md](product/strategy.md) | 종합 전략 보고서의 핵심 결정 |
 | [ops/accounts-and-secrets.md](ops/accounts-and-secrets.md) | 환경, 외부 서비스 계정, 비밀 값의 위치, 서버 인프라 규칙 |
+| [design/design-system.md](design/design-system.md) · [design/ia-flows.md](design/ia-flows.md) | 화면 디자인 기준과 화면 흐름. Figma 확정 시안을 가리킨다 |
 | [tech/architecture.md](tech/architecture.md) | 모노레포 구성, 단일 출처 표, 의존 방향, 안정성 장치 |
 | [tech/data-model.md](tech/data-model.md) | 저장 데이터 모델의 의도(필드는 `packages/domain` 스키마가 정본) |
 | [specs/](specs/) | 큰 기능의 스펙. 001 웹 앱 |
-| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처, 0002 모바일 Expo(React Native), 0003 웹 Next.js 정적 생성(0004가 대체), 0004 웹 앱을 Next.js로 웹 먼저, 0005 로그인·동기화는 Supabase로 시작, 0006 웹 앱 상태와 웹·앱을 같게 하는 기준, 0007 문구는 ICU 메시지와 next-intl, 0008 웹은 언어 없는 주소에서만 언어를 판별, 0009 쪽지 공유 링크는 쪽지 id만 담는 정적 페이지, 0010 웹 로그인은 Google OAuth, 0011 Supabase는 서울 한 프로젝트, 0012 앱 로그인 수단, 0013 웹의 첫 페이지는 웹 앱 첫 화면, 0014 웹 앱 코드의 층과 import 방향 |
+| [tech/adr/](tech/adr/) | 아키텍처 결정 기록. 0001 모노레포와 단일 출처, 0002 모바일 Expo(React Native), 0003 웹 Next.js 정적 생성(0004가 대체), 0004 웹 앱을 Next.js로 웹 먼저, 0005 로그인·동기화는 Supabase로 시작, 0006 웹 앱 상태와 웹·앱을 같게 하는 기준, 0007 문구는 ICU 메시지와 next-intl, 0008 웹은 언어 없는 주소에서만 언어를 판별, 0009 쪽지 공유 링크는 쪽지 id만 담는 정적 페이지, 0010 웹 로그인은 Google OAuth, 0011 Supabase는 서울 한 프로젝트, 0012 앱 로그인 수단, 0013 웹의 첫 페이지는 웹 앱 첫 화면, 0014 웹 앱 코드의 층과 import 방향, 0015 화면 디자인 기준은 docs/design에 둔다 |
 
 새 문서를 만들면 이 표에 한 줄을 더한다.

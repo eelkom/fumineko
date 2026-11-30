@@ -19,6 +19,7 @@ Claude Code는 `AGENTS.md`를 직접 읽지 않으므로 `AGENTS.md`를 두는 �
 | `REVIEW.md` | PR 리뷰 기준과 우선순위 | 리뷰의 기준 |
 | `packages/domain` | 도메인 타입·규칙·상수 | **숫자와 규칙의 정본** |
 | `packages/contracts` | 서버 API·결제 상품 | **인터페이스의 정본** |
+| `docs/design/` | 화면 디자인 기준(시각, 우표, 후미 몸, 표정, 무대, 창 종류, 모션)과 화면 흐름. Figma 노드를 가리킨다 | **화면 모양의 정본.** 어떻게 보이고 움직이는가 |
 | `docs/tech/architecture.md` | 모노레포 구성, 단일 출처 표, 의존 방향, 환경 | 구조의 정본 |
 | `docs/tech/adr/` | 아키텍처 결정 기록 | 결정 시점의 기록 |
 | `docs/ops/accounts-and-secrets.md` | 외부 서비스 계정, 비밀 값의 위치 | 운영 설정의 기준. 값은 담지 않는다 |
@@ -143,6 +144,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 서버 API, 백업, 결제 상품 | `packages/contracts`, `docs/tech/architecture.md` |
 | 화면 문구 | `packages/i18n` |
 | 약관, 개인정보처리방침, 동의 판 | `packages/legal` |
+| 화면 디자인(배치, 우표, 후미 그림, 창 종류, 모션) | `docs/design/` |
 | 색·글꼴·간격 | `packages/tokens` |
 | 분석 이벤트 | `packages/analytics` |
 | 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |
