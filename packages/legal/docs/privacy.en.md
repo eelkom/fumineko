@@ -54,7 +54,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Google LLC (USA) | Sign-in, storing inquiry emails | Sign-in information, email address, content of your message | USA and elsewhere | Sign-in information until you delete your account; inquiries as in section 3, item 3 |
 
 1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service.
-2. Processors' privacy contacts: to be added after confirmation.
+2. Processors' privacy contacts: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog to be added after confirmation, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, Google https://support.google.com/policies?p=privpol_privts
 3. Analytics and error information do not contain your account identifier, email or record text.
 4. How to refuse and what happens: if you use the Service without signing in, no transfers for sign-in, sync or consent records take place, and your records stay only on your device. After you delete your account, no further transfers take place. Analytics and error collection are the minimum needed to run and fix the Service reliably, so there is no separate setting to turn them off; if you do not want them, you can stop using the Service.
 5. If a processor changes, we will update this policy and let you know.

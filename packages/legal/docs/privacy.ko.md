@@ -54,7 +54,7 @@
 | Google LLC(미국) | 로그인 수단, 문의 메일 보관 | 로그인 정보, 이메일 주소, 문의 내용 | 미국 등 | 로그인 정보는 계정을 지울 때까지, 문의는 3장 3항과 같음 |
 
 1. 이전 시기와 방법: 서비스를 쓰는 동안 그때그때 암호화된 네트워크로 보냅니다.
-2. 처리를 맡은 곳의 개인정보 문의처: 확인 뒤 적습니다.
+2. 처리를 맡은 곳의 개인정보 문의처: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog 확인 뒤 적습니다, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, Google https://support.google.com/policies?p=privpol_privts
 3. 분석과 오류 정보에는 계정 식별자, 이메일, 기록 본문을 담지 않습니다.
 4. 거부 방법과 그 효과: 로그인하지 않고 쓰면 로그인, 동기화, 동의 기록에 관한 이전은 일어나지 않고, 기록은 기기에만 남습니다. 계정을 지우면 그 뒤로는 이전하지 않습니다. 분석과 오류 수집은 서비스를 안정적으로 제공하고 고치는 데 필요한 최소한의 정보라 따로 끄는 설정은 없으며, 원하지 않으면 서비스 이용을 멈출 수 있습니다.
 5. 처리를 맡은 곳이 바뀌면 이 처리방침을 고쳐 알립니다.
