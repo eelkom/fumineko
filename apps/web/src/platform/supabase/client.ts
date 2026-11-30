@@ -50,6 +50,18 @@ export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseSe
         await client.auth.signOut({ scope: "local" });
       },
     },
+    legal: {
+      async hasConsented() {
+        // RLS로 자기 행만 보인다
+        const { data, error } = await client.from("legal_consents").select("id").limit(1);
+        throwIfError("consent read", error);
+        return (data ?? []).length > 0;
+      },
+      async record({ terms, privacy, ageConfirmed }) {
+        const { error } = await client.rpc("record_legal_consent", { terms_version: terms, privacy_version: privacy, age_confirmed: ageConfirmed });
+        throwIfError("consent", error);
+      },
+    },
     sync: {
       async push(records) {
         const { data, error } = await client.rpc("push_records", { records });

@@ -28,4 +28,12 @@ export interface SyncRepository {
   pull(cursor: string): Promise<PullPage>;
 }
 
-export type SupabaseServices = { auth: AuthService; sync: SyncRepository };
+/** 처음 로그인할 때 받는 약관 동의. 동의는 계정마다 한 번이다 */
+export interface LegalConsentRepository {
+  /** 이 계정에 동의 기록이 있는가 */
+  hasConsented(): Promise<boolean>;
+  /** 동의한 약관과 처리방침의 판, 만 14세 이상 확인을 남긴다. 확인이 거짓이면 서버가 받지 않고, 이미 동의한 계정이면 더 쓰지 않는다 */
+  record(consent: { terms: string; privacy: string; ageConfirmed: boolean }): Promise<void>;
+}
+
+export type SupabaseServices = { auth: AuthService; sync: SyncRepository; legal: LegalConsentRepository };

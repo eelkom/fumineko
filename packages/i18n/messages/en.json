@@ -421,7 +421,17 @@
       "replace": "Remove them and get this account's records",
       "signOut": "Sign out"
     },
-    "failedAction": "Something went wrong. Please try again in a moment."
+    "failedAction": "Something went wrong. Please try again in a moment.",
+    "terms": {
+      "title": "Before you start",
+      "lead": "This is a new account, so we ask just once. If you agree, the records on this device are saved to your account so you can pick them up on other devices.",
+      "age": "I am 14 or older",
+      "agree": "I agree to the <terms>Terms of Service</terms>",
+      "privacy": "Your personal information is handled as described in the <privacy>Privacy Policy</privacy>.",
+      "confirm": "Agree and start",
+      "decline": "I don't agree",
+      "declineNote": "If you don't agree, the account you just created is deleted and you go back to before signing in. The records on this device stay as they are."
+    }
   },
   "news": {
     "envelope": "News from {name} is waiting in the postbox",

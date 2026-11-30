@@ -1,0 +1,25 @@
+/* 약관 동의 창의 체크와 작은 안내 */
+.check {
+  min-height: var(--size-tap);
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-body);
+}
+
+.check input {
+  width: var(--space-5);
+  height: var(--space-5);
+  flex: none;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+.check a,
+.note a {
+  color: var(--color-ink);
+}
