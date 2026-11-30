@@ -28,7 +28,7 @@
 }
 
 .choice input {
-  accent-color: var(--color-ink);
+  accent-color: var(--color-primary);
 }
 
 .preview {
@@ -74,7 +74,7 @@
 }
 
 .secondary {
-  border: var(--hairline-width) solid var(--color-ink);
+  border: var(--hairline-width) solid var(--color-primary);
   background: none;
   color: var(--color-ink);
 }
