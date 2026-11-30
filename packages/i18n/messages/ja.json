@@ -6,7 +6,7 @@
   },
   "app": {
     "loading": "記録を読み込んでいます",
-    "failed": "記録を開けませんでした。再読み込みしてください。この端末の記録は消していません。",
+    "failed": "記録を開けませんでした。再読み込みしてください。この端末の記録は消えていません。",
     "browserOnly": "記録はこのブラウザにだけ保存されます。サイトデータを消すと一緒に消えます。",
     "updateReady": "新しいバージョンがあります。再読み込みすると続けられます。"
   },
@@ -48,12 +48,12 @@
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
     "burst": "+{length}",
-    "coach": "今日の気分に合う切手を一枚貼ってみて",
+    "coach": "きょうの気分に合う切手を一枚貼ってみてください",
     "promptGroup": "ひとことの質問",
     "morePrompts": "ほかの質問を見る",
     "promptPlaceholder": "{prompt}…",
     "bubble": {
-      "welcome": "来てくれてうれしいな、ふみだよ。\n気分の切手を送ってくれたら、きっとお返事書くね。",
+      "welcome": "来てくれてうれしいな。ぼく、ふみだよ。\n気分の切手を送ってくれたら、きっとお返事書くね。",
       "before": "ゆっくりでいいよ。ここにいるね。",
       "after": "封筒、ちゃんと届いたよ。"
     },
@@ -63,7 +63,7 @@
     "1": "しんどい",
     "2": "いまいち",
     "3": "まあまあ",
-    "4": "いいね",
+    "4": "いい感じ",
     "5": "さいこう"
   },
   "milestone": {
@@ -77,7 +77,7 @@
   "celebrate": {
     "reached": "胴が{length}になりました",
     "title": "{name}くらい長くなりました",
-    "next": "次は{name}({length})を目指そう",
+    "next": "次は{name}（{length}）を目指そう",
     "last": "もう海でいちばん長い",
     "continue": "のばし続ける"
   },
@@ -95,14 +95,14 @@
   },
   "prompts": {
     "oneWord": "ひとことだけ",
-    "laughed": "今日笑ったこと",
+    "laughed": "きょう笑ったこと",
     "thankful": "ありがとうと思った人",
-    "bestFood": "今日いちばんおいしかったもの",
-    "sky": "今日見た空",
-    "smallWin": "小さくできたこと",
+    "bestFood": "きょういちばんおいしかったもの",
+    "sky": "きょう見た空",
+    "smallWin": "小さくても、できたこと",
     "rest": "ほっとした時間",
     "toTomorrow": "明日の自分へ",
-    "heard": "今日聞いた言葉",
+    "heard": "きょう聞いた言葉",
     "weather": "きょうの天気",
     "body": "いまの体の調子"
   },
@@ -129,7 +129,7 @@
     "state": {
       "rested": "おやすみの日",
       "before": "出会う前",
-      "today": "今日、まだ記録前",
+      "today": "きょうはまだ記録していません",
       "future": "まだ来ていない日"
     },
     "recordedDays": "記録した日",
@@ -137,7 +137,7 @@
     "calendar": "{month}のカレンダー",
     "restedLine": "その日は郵便局もお休みだったよ。",
     "openDay": "その日の記録を見る",
-    "dayNote": "その日の手紙",
+    "dayNote": "その日の返事",
     "tabMonth": "月",
     "tabWeek": "週",
     "monthEyebrow": "MONTHLY FUMI",
@@ -150,14 +150,14 @@
     "weekEyebrow": "WEEKLY {start} ~ {end}",
     "prevWeek": "前の週を見る",
     "nextWeek": "次の週を見る",
-    "weekNow": "{start}からきょうまで",
+    "weekNow": "{start}から今日まで",
     "weekPast": "{start}から{end}まで",
     "latestEyebrow": "LATEST NOTE {date}",
     "latestEyebrowEmpty": "LATEST NOTE",
     "weekRestedNote": "今週は郵便局もゆっくり休んだよ。",
     "weekRested": "今週はゆっくり休みました。",
     "bodyNow": "いまの胴",
-    "stampToday": "きょう",
+    "stampToday": "今日",
     "stamps": "今週の切手",
     "weekWaiting": "今週はじめての手紙を待っています。"
   },
@@ -174,9 +174,9 @@
       "roll": "でんぐり返し"
     },
     "character": "あいぼう",
-    "characterHint": "{final, select, other {手紙はいつも{name}が書きます。あいぼうは{name}のそばの塀の上に住んで、返事をくわえてきます。かえても節と記録はそのままです。}}",
-    "notes": "きょうの手紙を受けとる",
-    "notesHint": "記録すると手紙が1通届きます。オフにしても記録と節はそのままです。",
+    "characterHint": "{final, select, other {返事はいつも{name}が書きます。あいぼうは{name}のそばの塀の上に住んで、その返事をくわえてきます。あいぼうを変えても節と記録はそのままです。}}",
+    "notes": "きょうの返事を受け取る",
+    "notesHint": "記録すると返事が1通届きます。オフにしても記録と節はそのままです。",
     "yearLetters": "1年後の配達を受け取る",
     "yearLettersHint": "1年前の今日に残した手紙が、封筒に入って戻ってきます。いつでも無料です。",
     "replies": "とっておいた返事",
@@ -186,7 +186,7 @@
     "licensesFonts": "このサイトは下のフォントを SIL Open Font License 1.1 にしたがって配信しています。",
     "companionNone": "{name}だけ",
     "companionReplies": "返事を{n}通くわえてきた",
-    "together": "いっしょの日 <b>{n}日</b>",
+    "together": "いっしょに過ごして <b>{n}日</b>",
     "firstMet": "はじめて会った日 {date}",
     "stampBook": "ふみの切手帳",
     "stampSeason": "{season}の切手",
@@ -197,10 +197,10 @@
     "stampFree": "プレゼント",
     "stampLocked": "ロック中",
     "stampBookHint": "{season}の切手一枚はみんなへのプレゼントです。ほかはアプリが出たら切手帳で集められます。",
-    "stampBookFree": "記録と返事はずっと無料です。飾りと振り返りはアプリで開きます。",
-    "appNoticePromise": "申し込むと、アプリが出る日に一度お知らせして、創立記念の切手を一枚お届けします。値段も先にお伝えします。",
+    "stampBookFree": "記録と返事はずっと無料です。飾りと振り返りはアプリで使えるようになります。",
+    "appNoticePromise": "申し込むと、アプリが出る日に一度お知らせして、はじまりの記念切手を一枚お届けします。値段も先にお伝えします。",
     "appNoticeWish": "いちばん楽しみなものをひとつ（選ばなくても大丈夫です）",
-    "appNotice": "アプリが出たら知らせて",
+    "appNotice": "アプリが出たらお知らせを受け取る",
     "appNoticeDone": "受け付けました。アプリが出たらお知らせします。",
     "seasons": {
       "spring": "春",
@@ -209,7 +209,7 @@
       "winter": "冬"
     },
     "news": "ふみのおたよりを受け取る",
-    "newsHint": "一日一回、ポストに路地のお話が届きます。読んでも節はそのままです。"
+    "newsHint": "1日1回、ポストに路地のお話が届きます。読んでも節はそのままです。"
   },
   "character": {
     "fumi": "ふみ",
@@ -219,7 +219,7 @@
   },
   "note": {
     "eyebrow": "TODAY'S NOTE",
-    "label": "きょうの手紙",
+    "label": "きょうの返事",
     "folded": "{name}から返事が届きました",
     "open": "タップしてひらく",
     "leadStamp": "切手だけでもうれしいよ。",
@@ -257,7 +257,7 @@
     "letter": "{name}からの返事",
     "reopen": "もう一度ひらく",
     "give": "友だちに渡す",
-    "keptStamp": "とっておき",
+    "keptStamp": "とっておいた",
     "postOffice": "ふみ郵便局",
     "nameSign": "名前をつける",
     "close": "閉じる",
@@ -265,52 +265,52 @@
     "foldedCompanion": "{final, select, other {{companion}が{name}の返事をくわえてきました}}"
   },
   "onboard": {
-    "nameTitle": "名前をつけることができます",
+    "nameTitle": "名前をつけられます",
     "nameHint": "{max}文字まで書けます。空のままなら、名前は{name}のままです。",
     "nameLabel": "新しい名前",
     "nameSave": "決める",
     "nameSkip": "スキップ"
   },
   "share": {
-    "label": "手紙カードをつくる",
+    "label": "返事カードをつくる",
     "ratio": "カードの形",
     "story": "ストーリー 9:16",
     "feed": "フィード 4:5",
     "withNote": "ひとことを入れる",
     "withMood": "気分を入れる",
-    "private": "ひとことと気分は、オンにしたときだけカードに入ります。リンクには手紙だけが入ります。",
+    "private": "ひとことと気分は、オンにしたときだけカードに入ります。リンクには返事だけが入ります。",
     "share": "シェアする",
     "save": "画像を保存",
     "copy": "リンクをコピー",
     "copied": "リンクをコピーしました",
-    "preview": "{name}の手紙カードのプレビュー",
-    "from": "{name}からの手紙",
+    "preview": "{name}の返事カードのプレビュー",
+    "from": "{name}からの返事",
     "start": "わたしもきょう記録する",
-    "pageIntro": "気分をひとつ押すと、そばでひとこと届けます",
+    "pageIntro": "気分をひとつ押すと、ふみがそっとひとこと届けます",
     "failed": "シェアできませんでした。画像の保存かリンクのコピーをお試しください。",
     "sheetTitle": "はがきで送る",
-    "back": "手紙にもどる"
+    "back": "返事にもどる"
   },
   "road": {
     "title": "これまでの道",
     "now": "いまの胴は{length}です。",
-    "next": "次に会うのは{id, select, pencil {えんぴつ} baguette {バゲット} sofa {ソファ} car {車} bus {バス} other {クジラ}}です。{remaining}先です。",
+    "next": "次に会うのは{id, select, pencil {えんぴつ} baguette {バゲット} sofa {ソファ} car {車} bus {バス} other {クジラ}}です。あと{remaining}です。",
     "done": "クジラより長くなりました。海でもいちばん長いです。",
     "label": "通りすぎたものと、いまの場所",
     "here": "いまここ"
   },
   "keepSafe": {
-    "line": "ホーム画面に置くと記録がより安全です",
-    "lineSignedIn": "ホーム画面に置くと、すぐに開けます",
+    "line": "ホーム画面に追加すると、記録が消えにくくなります",
+    "lineSignedIn": "ホーム画面に追加すると、すぐに開けます",
     "how": "方法を見る",
     "eyebrow": "HOME SCREEN",
     "title": "ホーム画面に{name}を置く",
-    "lead": "アプリのようにすぐ開けて、ブラウザのデータを消しても今日までの手紙が消えにくくなります。",
+    "lead": "アプリのようにすぐ開けて、ブラウザのデータを消してもきょうまでの手紙が消えにくくなります。",
     "close": "閉じる",
     "tabs": {
       "ios": "iPhone",
       "android": "Android",
-      "inApp": "アプリの中で開いた"
+      "inApp": "アプリ内ブラウザ"
     },
     "ios": {
       "s1": "Safariの下にある共有ボタン <share></share> を押します。",
@@ -339,8 +339,8 @@
     "loginHere": "ここでログインする",
     "moveOut": {
       "line": "この画面の手紙は、この画面の中にだけあります",
-      "where": "今日の手紙を持って、SafariかChromeへ移りましょう",
-      "blocked": "ここではログインが開けません。Chromeで開いてみますか？",
+      "where": "きょうの手紙を持って、SafariかChromeへ移りましょう",
+      "blocked": "ここではログイン画面を開けません。Chromeで開いてみますか？",
       "openChrome": "Chromeで開く",
       "openSafari": "Safariで開く",
       "openBrowser": "ブラウザで開く",
@@ -350,7 +350,7 @@
     }
   },
   "yearLetter": {
-    "eyebrow": "1年前のきょう",
+    "eyebrow": "1年前の今日",
     "label": "1年前の手紙",
     "title": "{final, select, other {{name}が1年前の手紙を届けてくれました}}",
     "fumi": "1年前にきみが預けたものだよ。ぼくは開けてないよ。",
@@ -361,14 +361,14 @@
   },
   "friendTrace": {
     "soba": "{name}の足あと",
-    "yuzu": "地面のうしろからのぞく{name}の耳の先",
+    "yuzu": "地面からのぞく{name}の耳の先",
     "pote": "{name}が押した消印 {date}"
   },
   "monthShare": {
     "open": "カードでシェア",
     "title": "{month}のカードをシェア",
     "withLine": "ひとことも入れる",
-    "hint": "{n, plural, =0 {しまった手紙がないので、カレンダーだけが入ります。} other {しまった手紙が#枚入ります。ひとことはオンにしたときだけ入ります。}}",
+    "hint": "{n, plural, =0 {とっておいた返事がないので、カレンダーだけが入ります。} other {とっておいた返事が#通入ります。ひとことはオンにしたときだけ入ります。}}",
     "preview": "{month}のカードのプレビュー",
     "close": "閉じる",
     "failed": "カードを作れませんでした。もう一度開いてください。",
@@ -379,17 +379,17 @@
       "line": "ログインしておくと、スマホを変えても1年後の手紙が届きます。",
       "lineAgain": "ログインしておくと、スマホを変えてもこれまでの手紙がそのまま残ります。",
       "login": "Googleでログイン",
-      "close": "大丈夫です"
+      "close": "あとで"
     },
     "me": {
-      "heading": "記録を守る",
+      "heading": "記録のバックアップ",
       "guest": "記録はこのブラウザにだけ保存されます。ログインすると、ほかの端末でも続きを見られます。",
       "signIn": "Googleでログイン",
       "signedInAs": "{email}でログイン中",
-      "syncing": "記録をそろえています",
-      "synced": "{time}に記録をそろえました",
-      "failed": "記録をそろえられませんでした。記録はこの端末にそのまま残っています。",
-      "retry": "もう一度そろえる",
+      "syncing": "記録を同期しています",
+      "synced": "{time}に記録を同期しました",
+      "failed": "記録を同期できませんでした。記録はこの端末にそのまま残っています。",
+      "retry": "もう一度同期する",
       "signOut": "ログアウト",
       "delete": "アカウントを削除"
     },
@@ -418,7 +418,7 @@
     "otherAccount": {
       "title": "別のアカウントの記録があります",
       "lead": "この端末の記録は、前にログインした別のアカウントのものなので混ぜません。",
-      "replace": "この端末の記録を消して、このアカウントの記録を受け取る",
+      "replace": "この端末の記録を消して切り替える",
       "signOut": "ログアウト"
     },
     "failedAction": "うまくいきませんでした。少し待ってからもう一度お試しください。"
@@ -471,11 +471,11 @@
     },
     "replies": {
       "0": "封筒がふっくらしてるね。大事にたたんでおくね。",
-      "1": "今日も来てくれてありがとう。",
+      "1": "きょうも来てくれてありがとう。",
       "2": "切手がきらきらしてるね。こっちまでうれしくなるよ。",
       "3": "そんな日もあるよね。ゆっくりでいいよ、ここにいるね。",
       "4": "切手だけでもうれしいよ。",
-      "5": "今日も封筒がふっくらだね。これも大事にたたんでおくね。"
+      "5": "きょうも封筒がふっくらだね。これも大事にたたんでおくね。"
     },
     "replyLabel": "ふみの見本の返事",
     "linkLabel": "見本の節 {index}"
