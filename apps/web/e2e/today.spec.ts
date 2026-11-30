@@ -109,6 +109,8 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await sheet.getByRole("button", { name: "친구에게 건네기" }).click();
   await expect(sheet.getByRole("heading", { name: "엽서로 보내기" })).toBeVisible();
+  // 미리보기가 그려져야 버튼 줄이 화면 아래 자리에 선다. 바쁜 환경에서는 그리기가 늦어 먼저 기다린다
+  await expect(sheet.getByRole("img", { name: /미리보기/ })).toBeVisible();
   const save = sheet.getByRole("button", { name: "링크 복사" });
   await expect(save).toBeInViewport({ ratio: 1 });
   const box = (await save.boundingBox())!;
@@ -158,7 +160,7 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
 test.describe("아이폰 Safari에서", () => {
   test.use({ userAgent: "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1", hasTouch: true });
 
-  test("AC-1 AC-3 AC-4 처음 기록한 날 펼친 쪽지는 첫 편지 약속이고, 둘째 기록한 날 안내 한 줄의 방법 보기 시트까지 axe 위반이 없다", async ({ page }) => {
+  test("AC-1 AC-3 AC-4 1년 배달이 화면에 없어 처음 기록한 날 펼친 쪽지도 약속이 아니고, 둘째 기록한 날 안내 한 줄의 방법 보기 시트까지 axe 위반이 없다", async ({ page }) => {
     const send = async () => {
       await page.getByRole("radio", { name: "좋아" }).check();
       await page.getByRole("button", { name: "후미에게 보내기" }).click();
@@ -170,7 +172,8 @@ test.describe("아이폰 Safari에서", () => {
     await page.goto("/ko/app");
     await ready(page);
     await send();
-    await expect(page.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
+    await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByRole("button", { name: "다시 펴 보기" })).toBeVisible();
+    await expect(page.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeHidden();
     // 홈 화면 안내는 둘째 기록한 날 온다
     await expect(page.getByText("홈 화면에 두면 기록이 더 안전해요")).toBeHidden();
     await page.clock.setFixedTime(new Date("2026-11-26T21:00:00+09:00"));
@@ -188,7 +191,8 @@ test.describe("아이폰 Safari에서", () => {
   });
 });
 
-test("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오고, 무대에 봉투가 놓이며, 열어도 axe 위반이 없다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오고, 무대에 봉투가 놓이며, 열어도 axe 위반이 없다", async ({ page }) => {
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
   await page.goto("/ko/app");
   await ready(page);
@@ -216,7 +220,8 @@ test("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오고, �
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지가 옆으로 밀리지 않고 axe 위반이 없다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지가 옆으로 밀리지 않고 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 800 });
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
   await page.goto("/ko/app");
@@ -305,7 +310,7 @@ const seedLongBody = (page: Page, n: number) =>
     db.close();
   }, n);
 
-test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 배달 봉투가 머리와 같은 거리만큼 움직인다", async ({ page }) => {
+test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선이 머리와 같은 거리만큼 움직이고, 1년 배달 봉투는 놓이지 않는다", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
@@ -316,9 +321,8 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
   const head = stage.locator('[data-mark="head"]').first();
   const bubble = stage.getByText(messages.ko.today.bubble.before);
-  const letter = stage.locator("svg[data-year-letter]");
   await expect(bubble).toBeVisible();
-  await expect(letter).toBeVisible();
+  await expect(stage.locator("svg[data-year-letter]")).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
   // 처음에는 무대가 머리 쪽 끝을 보여 준다
   await expect
@@ -330,14 +334,12 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 
       }),
     )
     .toBeLessThanOrEqual(1);
-  // 봉투는 제 크기(32×24)로 앞발 앞에 놓인다
-  expect((await letter.boundingBox())?.width).toBeCloseTo(32, 0);
-  // 말풍선과 봉투는 오른쪽 끝으로 자리를 잡으므로 오른쪽 끝을 잰다
+  // 말풍선은 오른쪽 끝으로 자리를 잡으므로 오른쪽 끝을 잰다
   const right = async (l: typeof head) => {
     const b = await l.boundingBox();
     return b ? b.x + b.width : NaN;
   };
-  const x = async () => ({ head: await right(head), bubble: await right(bubble), letter: await right(letter) });
+  const x = async () => ({ head: await right(head), bubble: await right(bubble) });
   const before = await x();
   // 옆으로 밀리는 무대(스크롤되는 요소)를 꼬리 쪽으로 200 민다
   const moved = await head.evaluate((el) => {
@@ -354,7 +356,6 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선과 1년 
   const after = await x();
   expect(after.head - before.head).toBeCloseTo(200, 0);
   expect(after.bubble - before.bubble).toBeCloseTo(after.head - before.head, 0);
-  expect(after.letter - before.letter).toBeCloseTo(after.head - before.head, 0);
 });
 
 test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async ({ page }) => {
@@ -373,7 +374,8 @@ test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async (
   expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
 });
 
-test("말풍선 AC-3 1년 배달 봉투가 미끄러져 오는 동안에도 무대의 가로 스크롤 길이가 늘지 않는다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("말풍선 AC-3 1년 배달 봉투가 미끄러져 오는 동안에도 무대의 가로 스크롤 길이가 늘지 않는다", async ({ page }) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));

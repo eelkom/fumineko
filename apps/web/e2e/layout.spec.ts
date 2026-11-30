@@ -1,4 +1,3 @@
-import type { CharacterId } from "@fumineko/domain";
 import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
@@ -13,22 +12,6 @@ const TOLERANCE = 1;
 
 const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
 const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
-
-/** 마이페이지에서 캐릭터를 고르고, 다시 열어도 그대로인지(저장이 끝났는지) 확인한다 */
-async function pick(page: Page, character: CharacterId) {
-  await page.goto("/ko/app/me");
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-  const radio = page.locator(`input[value="${character}"]`);
-  // 후미 탭이 길어 화면 아래 고정 내비가 칸을 덮을 수 있어, 좌표가 아니라 입력에 바로 누른다
-  await radio.evaluate((el: HTMLInputElement) => el.click());
-  // 누르는 즉시 체크가 보이므로, 다시 열어도 그대로일 때까지 기다려 저장 완료를 확인한다.
-  // 바쁜 환경(모바일 에뮬레이션)에서는 다시 연 화면이 저장소를 읽는 데 1초를 넘기기도 한다.
-  // 그래서 한 번에 5초까지 기다리고, 전체는 20초까지 다시 해 본다
-  await expect(async () => {
-    await page.reload();
-    await expect(page.locator(`input[value="${character}"]`)).toBeChecked({ timeout: 5000 });
-  }).toPass({ timeout: 20_000 });
-}
 
 /** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
 async function wallCenters(page: Page) {
@@ -56,32 +39,27 @@ async function wallCenters(page: Page) {
   );
 }
 
-// 담장 위 얼굴은 짝꿍과 상관없이 늘 후미다. 짝꿍이 없을 때와 있을 때를 본다
-for (const character of ["fumi", "pote"] as const satisfies readonly CharacterId[]) {
-  test(`AC-1 짝꿍 ${character}: 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다`, async ({ page }) => {
-    // 캐릭터 저장 확인(최대 20초)과 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
-    test.slow();
-    await page.clock.setFixedTime(WEEK[0]!.at);
-    await page.goto("/ko/app");
-    await ready(page);
-    await pick(page, character);
-    for (const width of WIDTHS) {
-      await page.setViewportSize({ width, height: 900 });
-      for (const day of WEEK) {
-        await page.clock.setFixedTime(day.at);
-        await page.goto("/ko/app/report");
-        await expect(page.locator(HEAD_BOX).first()).toBeVisible();
-        // 짝꿍을 골라도 후미의 달력이다
-        await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
-        const c = await wallCenters(page);
-        const where = `${character} ${width}px ${day.label}`;
-        expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);
-        expect(Math.abs(c.head - c.neck), `${where} 머리`).toBeLessThanOrEqual(TOLERANCE);
-        expect(Math.abs(c.legs - c.column), `${where} 다리`).toBeLessThanOrEqual(TOLERANCE);
-      }
+test("AC-1 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다", async ({ page }) => {
+  // 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
+  test.slow();
+  await page.clock.setFixedTime(WEEK[0]!.at);
+  await page.goto("/ko/app");
+  await ready(page);
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const day of WEEK) {
+      await page.clock.setFixedTime(day.at);
+      await page.goto("/ko/app/report");
+      await expect(page.locator(HEAD_BOX).first()).toBeVisible();
+      await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
+      const c = await wallCenters(page);
+      const where = `${width}px ${day.label}`;
+      expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);
+      expect(Math.abs(c.head - c.neck), `${where} 머리`).toBeLessThanOrEqual(TOLERANCE);
+      expect(Math.abs(c.legs - c.column), `${where} 다리`).toBeLessThanOrEqual(TOLERANCE);
     }
-  });
-}
+  }
+});
 
 test("AC-1 주간 작은 무대에서 캐릭터가 위아래로 잘리지 않는다", async ({ page }) => {
   await page.goto("/ko/app");

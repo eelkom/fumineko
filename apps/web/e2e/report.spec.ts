@@ -11,7 +11,7 @@ async function recordToday(page: Page, mood: string, { read = true } = {}) {
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
   if (!read) return;
-  // 답장 시트를 폈다가 닫는다. 첫 봉투 날이면 닫는 순간 일주일 예시가 걷혀 달력에는 실기록만 남는다
+  // 답장 시트를 폈다가 닫는다
   await page.getByRole("button", { name: /답장이 왔어요/ }).click();
   await expect(page.getByRole("dialog", { name: /의 답장$/ })).toBeVisible();
   await page.keyboard.press("Escape");
