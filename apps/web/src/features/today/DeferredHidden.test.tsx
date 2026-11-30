@@ -4,7 +4,8 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderMe } from "@/features/me/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt, renderToday } from "./testUtils";
+import { clockAt } from "@/test/clock";
+import { renderToday } from "./testUtils";
 
 // 후미 탭의 언어 메뉴가 지금 주소를 읽는다
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));

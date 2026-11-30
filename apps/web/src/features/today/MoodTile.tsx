@@ -1,7 +1,7 @@
 import { FRAME } from "@fumineko/pet-geometry";
 import { MOOD_PATTERNS, type Mood } from "@fumineko/domain";
 import { Motif } from "@/entities/pet/art";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import styles from "./EntryPanel.module.css";
 
 /** 기분 칸은 그날 마디가 입을 천 조각이다: 기분 색 위에 흰 무늬 */

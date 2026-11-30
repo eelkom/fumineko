@@ -11,7 +11,7 @@ import { latestMoodColor, petLinks } from "@/entities/pet/links";
 import { Pet } from "@/entities/pet/Pet";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { cardSize, drawNoteCard, pictureRect, POSTCARD, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 import { faceImage, fontVarOf, handVarOf, paperRecolor, svgImage } from "./cardCanvas";

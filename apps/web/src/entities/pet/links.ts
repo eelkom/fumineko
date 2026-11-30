@@ -1,5 +1,5 @@
 import { activeEntriesById, orderSegments, type Entry, type Segment } from "@fumineko/domain";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import type { PetLink } from "./Pet";
 
 /**

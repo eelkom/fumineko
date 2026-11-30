@@ -3,7 +3,7 @@
 import { LEGAL_PATHS, type LegalDoc } from "@fumineko/legal/versions";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
-import { LEGAL_LINK_LABEL, LEGAL_LINK_ORDER } from "./legalLinkOrder";
+import { LEGAL_LINK_LABEL, LEGAL_LINK_ORDER } from "@/shared/lib/legalLinkOrder";
 import styles from "./LegalLinks.module.css";
 
 /**

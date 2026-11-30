@@ -4,7 +4,7 @@ import { notesEnabled, newsEnabled } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { reportError } from "@/platform/reportError";
-import { LanguageMenu } from "@/shared/LanguageMenu";
+import { LanguageMenu } from "@/shared/ui/LanguageMenu";
 import { useAppStore, useCanLogin } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

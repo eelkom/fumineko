@@ -3,7 +3,7 @@
 import type { DayCell, LocalDate } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { todayOnDatePath } from "@/shared/appPaths";
+import { todayOnDatePath } from "@/shared/lib/appPaths";
 import styles from "./Report.module.css";
 import { useSignLine } from "@/entities/pet/useSignLine";
 

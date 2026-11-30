@@ -5,12 +5,13 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { MonthlyCard } from "@/features/report/MonthlyCard";
 import { WeeklyCard } from "@/features/report/WeeklyCard";
 import { renderMe } from "@/features/me/testUtils";
-import { clockAt, renderToday } from "@/features/today/testUtils";
+import { renderToday } from "@/features/today/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
-import { playScale, PLAY_SCALE } from "./PetPlay";
+import { playScale, PLAY_SCALE } from "@/entities/pet/PetPlay";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me", useSearchParams: () => new URLSearchParams() }));
 afterEach(() => {

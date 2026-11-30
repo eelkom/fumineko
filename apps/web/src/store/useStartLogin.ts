@@ -2,7 +2,7 @@ import { useState } from "react";
 import { reportError } from "@/platform/reportError";
 import { useSync } from "@/store/AppStoreProvider";
 import type { LoginScreen } from "@/store/syncController";
-import { currentKeepSafeWay } from "./keepSafe/keepSafe";
+import { currentKeepSafeWay } from "@/shared/keepSafe/keepSafe";
 
 /**
  * 로그인 버튼이 부르는 것. 보통 브라우저는 Google로 보내고, 끝나면 지금 화면으로 돌아온다.

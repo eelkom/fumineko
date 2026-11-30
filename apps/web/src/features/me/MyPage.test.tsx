@@ -3,8 +3,8 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt } from "@/features/today/testUtils";
 import { renderMe } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
 

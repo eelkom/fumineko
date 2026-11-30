@@ -4,7 +4,8 @@ import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { clockAt, renderToday } from "./testUtils";
+import { renderToday } from "./testUtils";
+import { clockAt } from "@/test/clock";
 
 afterEach(() => {
   cleanup();

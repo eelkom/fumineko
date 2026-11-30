@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Pet, type PetProps } from "./Pet";
 import { PetPlay } from "./PetPlay";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { sampleLinks } from "./fixtures";
 
 const meta = {

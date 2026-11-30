@@ -7,7 +7,7 @@ import { CharacterFace } from "@/entities/pet/CharacterFace";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { reportError } from "@/platform/reportError";
-import { endsWithConsonant } from "@/shared/koParticle";
+import { endsWithConsonant } from "@/shared/lib/koParticle";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

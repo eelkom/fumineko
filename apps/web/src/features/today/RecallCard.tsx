@@ -2,7 +2,7 @@
 
 import type { LocalDate, pickRecall } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import styles from "./RecallCard.module.css";
 
 /**

@@ -2,7 +2,7 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
-import { appPath } from "@/shared/appPaths";
+import { appPath } from "@/shared/lib/appPaths";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Me.module.css";
 

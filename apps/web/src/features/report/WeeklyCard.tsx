@@ -1,14 +1,14 @@
 "use client";
 
 import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, withSampleDays, type DayCell, type WeeklyReport } from "@fumineko/domain";
-import { useRestedOn } from "@/shared/useRestToday";
+import { useRestedOn } from "@/store/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
 import { Pet } from "@/entities/pet/Pet";
 import { latestMoodColor, petLinks } from "@/entities/pet/links";
 import { SkyAlley } from "@/entities/pet/Alley";
 import { LEAD } from "@/entities/pet/useCharacter";
-import { formatLength } from "@/shared/formatLength";
+import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";

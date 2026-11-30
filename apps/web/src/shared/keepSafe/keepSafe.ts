@@ -1,4 +1,4 @@
-import { appPath } from "@/shared/appPaths";
+import { appPath } from "@/shared/lib/appPaths";
 
 /** 홈 화면에 두는 방법 시트의 탭. 기기에 맞는 탭을 먼저 연다 */
 export const KEEP_SAFE_WAYS = ["ios", "android", "inApp"] as const;

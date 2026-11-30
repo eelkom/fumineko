@@ -2,11 +2,11 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import NoteLetterSheet from "@/features/today/NoteLetterSheet";
-import { clockAt } from "@/features/today/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
+import { clockAt } from "@/test/clock";
 
 const track = vi.hoisted(() => vi.fn());
 vi.mock("@/platform/analytics", () => ({ analytics: { track } }));

@@ -1,7 +1,7 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { DATE_PARAM, readDateParam } from "@/shared/appPaths";
+import { DATE_PARAM, readDateParam } from "@/shared/lib/appPaths";
 import { TodayScreen } from "./TodayScreen";
 
 /**

@@ -4,7 +4,7 @@ import type { LocalDate, Mood, NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { NamePrompt } from "./NamePrompt";
 import styles from "./NoteLetterSheet.module.css";
 

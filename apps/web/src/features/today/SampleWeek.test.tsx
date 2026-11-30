@@ -7,8 +7,8 @@ import { ReportScreen } from "@/features/report/ReportScreen";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
-import { clockAt } from "./testUtils";
 import { TodayScreen } from "./TodayScreen";
+import { clockAt } from "@/test/clock";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app", useSearchParams: () => new URLSearchParams() }));
 afterEach(cleanup);

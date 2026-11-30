@@ -1,12 +1,12 @@
 "use client";
 
 import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
-import { useRestedOn } from "@/shared/useRestToday";
+import { useRestedOn } from "@/store/useRestToday";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayDetail } from "./DayDetail";
 import { pickShownDay } from "./pickDay";

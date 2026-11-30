@@ -1,6 +1,6 @@
 import type { PatternId, Rarity } from "@fumineko/domain";
 import { FRAME } from "@fumineko/pet-geometry";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import { GOLD, INK } from "./art/common";
 
 /** 마디 무늬. 캐릭터 몸은 `art/`에 캐릭터마다 있고, 마디 무늬는 넷이 함께 쓴다. */

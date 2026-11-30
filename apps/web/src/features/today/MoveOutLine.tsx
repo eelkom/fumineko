@@ -5,7 +5,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useState } from "react";
 import { analytics } from "@/platform/analytics";
 import { reportError } from "@/platform/reportError";
-import { appPath } from "@/shared/appPaths";
+import { appPath } from "@/shared/lib/appPaths";
 import { handoffLink, outsideBrowserUrl, safariUrl } from "@/shared/keepSafe/keepSafe";
 import styles from "@/shared/keepSafe/KeepSafe.module.css";
 import { useAppStore } from "@/store/AppStoreProvider";

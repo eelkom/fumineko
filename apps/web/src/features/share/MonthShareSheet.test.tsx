@@ -2,12 +2,12 @@ import { createEntry, createSegment, monthlyReport, setNotesEnabled, type Domain
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clockAt } from "@/features/today/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import MonthShareSheet from "./MonthShareSheet";
+import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
 let n = 0;

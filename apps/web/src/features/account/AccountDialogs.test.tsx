@@ -2,7 +2,7 @@ import { createEntry } from "@fumineko/domain";
 import { cleanup, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { clockAt } from "@/features/today/testUtils";
+import { clockAt } from "@/test/clock";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";

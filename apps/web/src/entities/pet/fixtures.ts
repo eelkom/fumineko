@@ -1,6 +1,6 @@
 import type { Mood } from "@fumineko/domain";
 import { EPIC_PATTERNS, MOOD_PATTERNS } from "@fumineko/domain";
-import { linkColor } from "@/shared/colors";
+import { linkColor } from "@/shared/lib/colors";
 import type { PetLink } from "./Pet";
 
 /** 스토리·테스트용 허리. 선물 두 마디 뒤에 기분이 돌아가며 이어진다 */

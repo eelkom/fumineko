@@ -1,8 +1,8 @@
 "use client";
 
-import { LegalLinks } from "@/shared/LegalLinks";
-import { TopBar } from "@/shared/TopBar";
-import { useTodayLabel } from "@/shared/useTodayLabel";
+import { LegalLinks } from "@/shared/ui/LegalLinks";
+import { TopBar } from "@/shared/ui/TopBar";
+import { useTodayLabel } from "@/store/useTodayLabel";
 import { AccountSection } from "./AccountSection";
 import { EntryListSection } from "./EntryListSection";
 import { LicensesSection } from "./LicensesSection";
