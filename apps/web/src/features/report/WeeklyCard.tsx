@@ -1,6 +1,6 @@
 "use client";
 
-import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
+import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, withSampleDays, type DayCell, type WeeklyReport } from "@fumineko/domain";
 import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
@@ -12,7 +12,6 @@ import { formatLength } from "@/shared/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayStamp } from "./DayStamp";
 import { useDayLabel } from "./useDayLabel";
-import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 import { Chevron } from "./Chevron";
 import { useSignLine } from "@/entities/pet/useSignLine";

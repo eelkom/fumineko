@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, it } from "vitest";
-import { entrySchema, mergeRecords, newMeta, recordMetaSchema, softDelete, touch } from "../src";
+import { activeEntriesById, countedEntries, entrySchema, mergeRecords, newMeta, recordMetaSchema, softDelete, touch } from "../src";
 import { entry, fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 메타", () => {
@@ -48,5 +48,20 @@ describe("AC-2 레코드 메타", () => {
         return ab.length <= 1;
       }),
     );
+  });
+});
+
+describe("화면이 세는 기록", () => {
+  const live = entry("2026-11-20");
+  const removed = entry("2026-11-21", 3, { deletedAt: "2026-11-22T00:00:00.000Z" });
+  const sample = entry("2026-11-22", 4, { isSample: true });
+
+  it("지운 기록과 예시 기록을 빼고 센다", () => {
+    expect(countedEntries([live, removed, sample])).toEqual([live]);
+  });
+
+  it("id로 찾을 때는 지운 기록만 빼고 예시 기록은 남긴다", () => {
+    const byId = activeEntriesById([live, removed, sample]);
+    expect([...byId.keys()].sort()).toEqual([live.id, sample.id].sort());
   });
 });

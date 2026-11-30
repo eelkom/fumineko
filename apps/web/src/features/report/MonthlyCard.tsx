@@ -1,6 +1,6 @@
 "use client";
 
-import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, type LocalDate } from "@fumineko/domain";
+import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
 import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -14,7 +14,6 @@ import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
 import { SkyAlley } from "@/entities/pet/Alley";
 import { Chevron } from "./Chevron";
-import { withSampleDays } from "@/shared/sampleDays";
 import styles from "./Report.module.css";
 
 // 공유 시트와 카드 그리기는 첫 진입 번들에 넣지 않는다. 이 로더는 dynamic이 쓰고, 버튼에 손가락이 닿거나 초점이 오면
