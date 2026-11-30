@@ -1,6 +1,8 @@
 import type { Handoff } from "@fumineko/domain";
 import { useEffect, useState } from "react";
 import { analytics } from "@/platform/analytics";
+import { readUtm, type Utm } from "@/platform/analytics/utm";
+import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
 import { clearHandoffHash, currentKeepSafeWay, readHandoffText } from "@/shared/keepSafe/keepSafe";
 import { createAppStore, type AppStore } from "./appStore";
@@ -8,7 +10,7 @@ import { startDayWatch } from "./dayWatch";
 import { browserDeps } from "./deps";
 import { createSyncController, type SyncController } from "./syncController";
 
-let arrival: { inApp: boolean; linked: boolean; handoff: Promise<Handoff | null> } | null = null;
+let arrival: { inApp: boolean; linked: boolean; handoff: Promise<Handoff | null>; utm: Utm } | null = null;
 
 /**
  * 이 탭을 어떻게 열었나. 이어받기 링크로 왔으면 주소의 # 뒤 봉투를 읽는다(봉투는 이 기기 저장소에만 쓴다).
@@ -27,14 +29,14 @@ function readArrival() {
             reportError(error instanceof Error ? error : new Error(String(error)));
             return null;
           });
-  arrival = { inApp: currentKeepSafeWay() === "inApp", linked: text !== null, handoff };
+  arrival = { inApp: currentKeepSafeWay() === "inApp", linked: text !== null, handoff, utm: readUtm(location.search) };
   return arrival;
 }
 
 /** 저장소를 연 뒤에야 주소의 봉투를 지운다(열지 못하면 새로 고쳐 다시 받을 수 있게). 다시 붙은 스토어가 봉투를 또 받지 않게 비운다 */
 function consumeArrival() {
   clearHandoffHash();
-  if (arrival) arrival = { inApp: arrival.inApp, linked: false, handoff: Promise.resolve(null) };
+  if (arrival) arrival = { inApp: arrival.inApp, linked: false, handoff: Promise.resolve(null), utm: arrival.utm };
 }
 
 export type StorePhase = "opening" | "open" | "blocked" | "failed";
@@ -51,13 +53,13 @@ export function useIndexedDbStore(): { store: AppStore | null; sync: SyncControl
   useEffect(() => {
     let cancelled = false;
     let cleanup = () => {};
-    const { inApp, linked, handoff } = readArrival();
+    const { inApp, linked, handoff, utm } = readArrival();
     // 저장소와 기록 검증(zod)은 첫 진입 JS 예산 밖에서 불러온다. 화면은 그동안 불러오는 중을 보인다
     import("@/platform/storage/indexedDb")
       .then(({ DB_NAME, openIndexedDbRepository }) => Promise.all([openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") }), handoff]))
       .then(([repo, received]) => {
         if (cancelled) return repo.close();
-        const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received }, { sampleWeek: true });
+        const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received, utm }, { sampleWeek: true, visitMemory: { recall, remember } });
         const stopDay = startDayWatch(next);
         const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics });
         cleanup = () => {

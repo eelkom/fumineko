@@ -11,7 +11,7 @@ const skippedOn = new Set<string>();
 
 /**
  * 오늘 쪽지 아래 기록 지키기 안내(규칙은 domain keepSafeNotice)와, 로그인하러 갔다가 막혀 돌아온 앱 안 브라우저의 Chrome 안내.
- * 쉬는 날(힘든 기분, 위기 신호) 때문에 권유가 오지 않은 날은, 쪽지를 펴 권유가 올 자리를 본 손님에게만 까닭 종류를 분석에 남긴다.
+ * 쉬는 날(힘든 기분) 때문에 권유가 오지 않은 날은, 쪽지를 펴 권유가 올 자리를 본 손님에게만 까닭 종류를 분석에 남긴다.
  */
 export function useKeepSafe(noteOpened: boolean): { notice: KeepSafeNotice; loginBlocked: boolean } {
   const entries = useAppStore((s) => s.entries);

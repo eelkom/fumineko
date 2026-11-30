@@ -97,7 +97,7 @@ export function WeeklyCard() {
   );
 }
 
-/** 가장 최근 쪽지. 한 주 내내 쉬었으면 후미의 말로 채우고, 쪽지가 없는 날(위기 신호)뿐이면 그리지 않는다 */
+/** 가장 최근 쪽지. 한 주 내내 쉬었으면 후미의 말로 채우고, 쪽지가 없는 날(쪽지를 끈 사람)뿐이면 그리지 않는다 */
 function LatestNote({ note, restedAll }: { note: WeeklyReport["latestNote"]; restedAll: boolean }) {
   const t = useTranslations();
   const signLine = useSignLine();

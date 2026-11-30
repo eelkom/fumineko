@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { visitingFriend, softDelete } from "../src";
+import { dayCells, noteFor, visitingFriend, softDelete } from "../src";
 import { entry, segment } from "./fixtures";
 
 // 전날까지 받은 마디 n개. 오늘 친구는 n + 1(오늘 기록 마디)로 정해진다
@@ -27,8 +27,7 @@ describe("AC-2 친구 흔적은 하루에 하나, 정해진 규칙으로 남는�
     expect(picks).toEqual(["yuzu", "soba", "yuzu", "soba"]);
   });
 
-  it("AC-2 위기 신호가 보인 날과 예시 기록만 있는 날에는 흔적이 없다", () => {
-    expect(visitingFriend({ entries: [entry("2026-11-26", 1, { note: "죽고 싶어" })], segments: segs(3), character: "fumi" }, "2026-11-26")).toBeNull();
+  it("AC-2 예시 기록만 있는 날에는 흔적이 없다", () => {
     expect(visitingFriend({ entries: [entry("2026-11-26", 4, { isSample: true })], segments: segs(3), character: "fumi" }, "2026-11-26")).toBeNull();
   });
 
@@ -43,5 +42,17 @@ describe("AC-2 친구 흔적은 하루에 하나, 정해진 규칙으로 남는�
     const today = [entry("2026-11-26", 4)];
     const picks = [2, 3, 4, 5].map((n) => visitingFriend({ entries: today, segments: segs(n), character: "fumi", notesOn: false }, "2026-11-26"));
     expect(picks).toEqual(["yuzu", "soba", "yuzu", "soba"]);
+  });
+});
+
+describe("AC-2 한 줄 본문은 동작을 가르지 않는다", () => {
+  it("AC-2 같은 기분이면 본문이 달라도 쪽지, 친구 흔적, 칸 상태가 같다", () => {
+    const plain = [entry("2026-11-26", 1, { note: "붕어빵 샀다" })];
+    const heavy = [entry("2026-11-26", 1, { note: "자해" })];
+    const data = (entries: typeof plain) => ({ entries, segments: segs(3), character: "fumi" as const });
+    expect(visitingFriend(data(heavy), "2026-11-26")).toBe(visitingFriend(data(plain), "2026-11-26"));
+    expect(noteFor(heavy, "2026-11-26")).toBe(noteFor(plain, "2026-11-26"));
+    const cells = (entries: typeof plain) => dayCells(["2026-11-26"], { ...data(entries), timers: [] }, "2026-11-26");
+    expect(cells(heavy)).toEqual(cells(plain));
   });
 });

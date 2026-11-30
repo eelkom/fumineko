@@ -105,7 +105,7 @@ describe("AC-6 지난주", () => {
   });
 });
 
-describe("쉬는 날이 없는 주와 위기 신호", () => {
+describe("쉬는 날이 없는 주", () => {
   it("AC-5 막 온 주(후미가 오기 전 날과 오늘뿐)는 푹 쉬었다고 하지 않고 첫 편지를 기다리며, 지난주로 가지 않는다", async () => {
     renderReport(createMemoryRepository({ segments: [createSegment(deps(26), { source: "gift" })] }));
     const root = await card();
@@ -114,12 +114,6 @@ describe("쉬는 날이 없는 주와 위기 신호", () => {
     expect(within(root).getByText("이번 주 첫 편지를 기다려요.")).toBeTruthy();
     expect(within(root).queryByRole("button", { name: "지난주 보기" })).toBeNull();
     expect(root.textContent).not.toMatch(/(^|\D)0일/);
-  });
-
-  it("AC-3 가장 늦게 기록한 날이 위기 신호가 보인 날이면 쪽지 상자를 그리지 않는다", async () => {
-    const crisis = { ...createEntry(deps(25), { mood: 1, note: "자해" }) };
-    renderReport(createMemoryRepository({ entries: [on(22, 5), crisis], segments: [arrived()] }));
-    expect(within(await card()).queryByText(/LATEST NOTE/)).toBeNull();
   });
 
   it("짝꿍 AC-1 짝꿍을 골라도 주간 작은 무대의 긴 몸은 후미다", async () => {

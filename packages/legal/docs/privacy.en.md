@@ -24,23 +24,25 @@ The Operator processes personal information only for the purposes below. If a pu
 | Collected automatically | Access logs (IP address, access time, browser and device type), error information, screen usage | While you use the Service |
 | Inquiries | Email address and the content of your message | When you email us |
 
-We do not send personal records such as the text of your lines, character names or your email to analytics. Whether a line shows signs that you are having a hard time is checked only on your device, and neither the text nor the result is sent off the device for that check.
+We do not send personal records such as the text of your lines, character names or your email to analytics.
 
 ## 3. Retention and destruction
 
 1. Account information, synced records and consent records are kept until you delete your account, and are destroyed as soon as you do.
-2. Analytics events are deleted by the processor 1 year after collection, and error information after 30 days.
-3. Inquiry emails are deleted 1 year after we finish responding.
-4. If a law requires us to keep something, we keep it separately for that period.
-5. Electronic files are deleted so they cannot be restored. We keep no personal information on paper.
+2. Analytics events are destroyed by the processor 1 year after collection, and error information after 30 days.
+3. Inquiry emails are destroyed 1 year after we finish responding.
+4. Information a law requires us to keep is stored separately from other personal information only for that period and destroyed when it ends. The Service currently keeps no such information.
+5. Destruction procedure: when a retention period ends or a purpose is achieved, we destroy the information without delay. Electronic files are deleted so they cannot be restored. We keep no personal information on paper.
 
 ## 4. Provision to third parties
 
 The Operator does not provide your personal information to third parties, except where a law allows it or an investigative authority requests it through a legal procedure.
 
+Sharing sends a card image or note link you made on your device straight to the app you choose. The Operator does not receive or relay it, and a note link contains only the note's number.
+
 ## 5. Processors and transfers abroad
 
-The Operator entrusts processing to the companies below. Some of them process or store information outside Korea. Information is sent over the network while you use the Service.
+The Operator entrusts processing to the companies below. Some of them process or store information outside Korea. These transfers entrust processing needed to perform our agreement with you, under Article 28-8(1)(3) of the Personal Information Protection Act, and are disclosed in this policy.
 
 | Processor (country) | Task | Items transferred | Storage location | Retention |
 | --- | --- | --- | --- | --- |
@@ -48,21 +50,25 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Vercel Inc. (USA) | Hosting the web service | Access logs | USA and elsewhere | Per the processor's policy |
 | PostHog, Inc. (USA) | Usage analytics | Screen usage, browser and device type, IP address | USA | 1 year |
 | Functional Software, Inc. (Sentry, USA) | Error collection | Error information, browser and device type | USA | 30 days |
-| Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Deleted once forwarded |
+| Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
 | Google LLC (USA) | Sign-in, storing inquiry emails | Sign-in information, email address, content of your message | USA and elsewhere | Sign-in information until you delete your account; inquiries as in section 3, item 3 |
 
-Analytics and error information do not contain your account identifier, email or record text. If you do not want your information transferred abroad, you can use the Service without signing in or delete your account. Analytics and error collection still happen while you use the Service. If a processor changes, we will update this policy and let you know.
+1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service.
+2. Processors' privacy contacts: to be added after confirmation.
+3. Analytics and error information do not contain your account identifier, email or record text.
+4. How to refuse and what happens: if you use the Service without signing in, no transfers for sign-in, sync or consent records take place, and your records stay only on your device. After you delete your account, no further transfers take place. Analytics and error collection are the minimum needed to run and fix the Service reliably, so there is no separate setting to turn them off; if you do not want them, you can stop using the Service.
+5. If a processor changes, we will update this policy and let you know.
 
 ## 6. Your rights and how to exercise them
 
 1. You may at any time ask to see, correct or delete your personal information, or to stop its processing.
-2. You can sign out or delete your account from the Fumi tab in the Service. Deleting your account immediately deletes the account and your synced records. See [Deleting your account](/account/delete) for how.
+2. You can sign out or delete your account from the Fumi tab in the Service. Deleting your account immediately destroys the account and your synced records. See [Deleting your account](/account/delete) for how.
 3. Send any other request to {{contact}}. We will handle it within 10 days after confirming your identity.
 4. You may also make a request through an agent. We will then confirm the authorization.
 
 ## 7. Children under 14
 
-The Service does not create accounts for children under 14. We ask you to confirm that you are 14 or older when you first sign in. Anyone may use the Service on a device without signing in. If we learn that we have processed personal information of a child under 14, we delete it at once.
+The Service does not create accounts for children under 14. We ask you to confirm that you are 14 or older when you first sign in. Anyone may use the Service on a device without signing in. In that case we do not ask your age, the only information that reaches the Operator is what section 2 lists as collected automatically, and we do not use it to identify anyone. If we learn that we have processed account information of a child under 14, we destroy it at once.
 
 ## 8. Security measures
 
@@ -70,6 +76,8 @@ The Service does not create accounts for children under 14. We ask you to confir
 2. The database is locked down so that each user can read and write only their own records.
 3. Administrator access and secret keys are used only by the Operator and are not put in the Service's code.
 4. We keep the information we process to a minimum and keep personal records out of analytics.
+5. Administrative measures: only the Operator can access personal information, and access rights are kept to what is needed.
+6. Oversight of processors: we check each company's terms and security standards to make sure it uses the information only for the task entrusted and handles it safely, and review them again when they change.
 
 ## 9. Automatic collection
 
@@ -89,7 +97,7 @@ The Service makes no automated decisions that significantly affect your rights o
 | Privacy officer | {{representative}} (Operator) |
 | Contact | {{contact}} |
 
-For counseling or remedies regarding a privacy infringement, you may contact the following Korean authorities.
+The privacy officer also receives requests to see your personal information. For counseling or remedies regarding a privacy infringement, you may contact the following Korean authorities.
 
 - Personal Information Infringement Report Center: privacy.kisa.or.kr, 118 (in Korea)
 - Personal Information Dispute Mediation Committee: www.kopico.go.kr, 1833-6972
@@ -99,3 +107,11 @@ For counseling or remedies regarding a privacy infringement, you may contact the
 ## 12. Changes to this policy
 
 When we change this policy, we post the new version on this page 7 days before it takes effect, or 30 days before if the change is unfavorable to you or significant. If we need to process personal information beyond the scope you agreed to, we will tell you separately and ask for your consent. Previous versions are available on request at {{contact}}.
+
+## Addendum
+
+This policy takes effect on {{effectiveDate}}.
+
+| Version | Effective date | Changes |
+| --- | --- | --- |
+| {{version}} | {{effectiveDate}} | First version |

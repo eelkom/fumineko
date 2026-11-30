@@ -140,15 +140,6 @@ describe("후미가 사는 골목과 말풍선", () => {
     expect(await within(stage()).findByText("봉투 잘 받았어.")).toBeTruthy();
   });
 
-  it("AC-4 위기 신호가 보인 날은 말풍선이 없다", async () => {
-    const deps = clockAt(new Date(2026, 10, 28, 8));
-    const entry = createEntry(deps, { mood: 1, note: "죽고 싶어" });
-    renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 1 })] }), new Date(2026, 10, 28, 9));
-    // 위기 날로 판정됐다는 전제(도움받을 곳 카드)를 먼저 확인한다
-    expect(await screen.findByRole("region", { name: "힘들 때 연락할 곳" })).toBeTruthy();
-    for (const line of ["봉투 잘 받았어.", "천천히 해. 여기 있을게.", /와 줘서 반가워/]) expect(within(stage()).queryByText(line)).toBeNull();
-  });
-
   it("AC-5 오늘 마디를 골라도 무대 아래에 같은 기록을 한 번 더 보이지 않고, 지난 마디는 보인다", async () => {
     const before = clockAt(new Date(2026, 10, 27, 21));
     const old = createEntry(before, { mood: 2, note: "비가 왔다" });

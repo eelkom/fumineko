@@ -41,15 +41,12 @@ export function PetStage({
   focus,
   letterMood = null,
   friend = null,
-  crisisDay = false,
   ref,
 }: {
   growth: GrowthEvent | null;
   focus: DateFocus | null;
   letterMood?: Mood | null;
   friend?: FriendId | null;
-  /** 위기 신호가 보인 날. 후미는 말풍선으로 말하지 않는다 */
-  crisisDay?: boolean;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations();
@@ -113,7 +110,7 @@ export function PetStage({
   const sky = useSky();
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
   const news = useNews();
-  const bubble = bubbleFor({ crisisDay, sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
+  const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
   const isTodayEntryLink = selected?.source === "daily_entry" && selected.earnedLocalDate === today;
 
@@ -135,14 +132,12 @@ export function PetStage({
               onSelect={pick}
               linkLabel={(i) => linkLabels[i] ?? ""}
             />
-            {(news.shown || bubble) && (
-              <div className={styles.bubbleSpot}>
-                <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
-                  {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
-                  <BubbleTail />
-                </p>
-              </div>
-            )}
+            <div className={styles.bubbleSpot}>
+              <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
+                {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
+                <BubbleTail />
+              </p>
+            </div>
           </div>
         </div>
         {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
@@ -178,9 +173,8 @@ export function PetStage({
 
 type Bubble = "welcome" | "before" | "after";
 
-/** 후미가 말풍선으로 할 말. 위기 신호가 보인 날은 말하지 않고, 처음 온 날(보낸 봉투 없음)은 인사, 오늘 보내기 전과 뒤는 다른 한 줄이다 */
-function bubbleFor({ crisisDay, sent, sentToday }: { crisisDay: boolean; sent: boolean; sentToday: boolean }): Bubble | null {
-  if (crisisDay) return null;
+/** 후미가 말풍선으로 할 말. 처음 온 날(보낸 봉투 없음)은 인사, 오늘 보내기 전과 뒤는 다른 한 줄이다 */
+function bubbleFor({ sent, sentToday }: { sent: boolean; sentToday: boolean }): Bubble {
   if (!sent) return "welcome";
   return sentToday ? "after" : "before";
 }
