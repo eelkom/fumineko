@@ -100,12 +100,4 @@ describe("1년 배달 날", () => {
     await new Promise((r) => requestAnimationFrame(r));
     expect(document.activeElement).not.toBe(document.body);
   });
-
-  it("위기 신호가 보인 날에는 편지가 오지 않는다", async () => {
-    const year = lastYear(new Date(2025, 10, 26, 21), 4, { note: "붕어빵" });
-    const crisis = lastYear(new Date(2026, 10, 26, 8), 1, { note: "죽고 싶어" });
-    renderToday(repoWith(year, crisis), today);
-    await screen.findByRole("region", { name: "힘들 때 연락할 곳" });
-    expect(letterRegion()).toBeNull();
-  });
 });

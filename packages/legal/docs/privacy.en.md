@@ -24,7 +24,7 @@ The Operator processes personal information only for the purposes below. If a pu
 | Collected automatically | Access logs (IP address, access time, browser and device type), error information, screen usage | While you use the Service |
 | Inquiries | Email address and the content of your message | When you email us |
 
-We do not send personal records such as the text of your lines, character names or your email to analytics. Whether a line shows signs that you are having a hard time is checked only on your device, and neither the text nor the result is sent off the device for that check.
+We do not send personal records such as the text of your lines, character names or your email to analytics.
 
 ## 3. Retention and destruction
 

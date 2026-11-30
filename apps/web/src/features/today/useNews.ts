@@ -15,12 +15,11 @@ const OPENED_KEY = "news-opened";
  */
 export function useNews(): { waiting: boolean; id: NewsId; shown: boolean; open: () => void } {
   const today = useAppStore((s) => s.today);
-  const entries = useAppStore((s) => s.entries);
   const on = useAppStore((s) => newsEnabled(s.profiles));
   const [openedOn, setOpenedOn] = useState(() => recall(OPENED_KEY));
   // 이 화면에서 막 연 소식만 말풍선에 보인다. 새로 고치면 평소 말풍선으로 돌아간다
   const [shownOn, setShownOn] = useState<string | null>(null);
-  const id = useMemo(() => newsFor(entries, today), [entries, today]);
+  const id = useMemo(() => newsFor(today), [today]);
   const open = () => {
     remember(OPENED_KEY, today);
     setOpenedOn(today);

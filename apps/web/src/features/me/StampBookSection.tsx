@@ -31,7 +31,7 @@ const LOCKED_ITEMS = STAMP_BOOK_SHELF.filter((item): item is LockedItem => !isFr
 
 /**
  * 잠긴 후미 우표첩 진열. 이번 계절 우표는 모두에게 열려 있고 나머지는 잠긴 채 늘 보인다.
- * 웹에는 결제도 가격도 없고 "앱 나오면 알려 주세요" 신청만 받는다. 힘든 날과 위기 신호가 보인 기기에서는 신청 칸을 접는다
+ * 웹에는 결제도 가격도 없고 "앱 나오면 알려 주세요" 신청만 받는다. 힘든 날에는 신청 칸을 접는다
  */
 export function StampBookSection() {
   const t = useTranslations();

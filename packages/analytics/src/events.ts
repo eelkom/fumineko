@@ -13,13 +13,33 @@ const oneOf = <const V extends readonly string[]>(values: V) => ({ kind: "oneOf"
 /** web-vitals가 알려 주는 탐색 종류 */
 export const NAVIGATION_TYPES = ["navigate", "reload", "back-forward", "back-forward-cache", "prerender", "restore", "soft-navigation"] as const;
 
+/** 유입 채널. 광고와 SNS의 UTM 출처를 이 목록으로 접는다(목록 밖은 other, 출처가 없으면 direct) */
+export const CHANNELS = ["instagram", "tiktok", "youtube", "threads", "other", "direct"] as const;
+
+/** 광고 소재 구분. UTM 소재 값이 a, b, c가 아니면 none */
+export const CREATIVES = ["a", "b", "c", "none"] as const;
+
 /**
  * 분석 이벤트 표. 지금 부르는 곳이 있는 이벤트만 둔다. 이름과 속성은 snake_case.
- * 기분은 감정 정보이고 위기 신호와 가까워 보내지 않는다.
+ * 기분은 감정 정보라 보내지 않는다.
  */
 export const EVENTS = {
-  /** 처음 열어 선물 마디를 받았다. 앱 안 브라우저에서 열었는지와, 이어받기 링크로 왔는지(src) */
-  app_first_opened: { in_app: bool, src: oneOf(["direct", "handoff"]) },
+  /**
+   * 처음 열어 선물 마디를 받았다. 앱 안 브라우저에서 열었는지와, 이어받기 링크로 왔는지(src).
+   * channel과 creative는 주소의 UTM에서 읽은 처음 들어온 채널과 소재다(이어받기 링크도 UTM을 이어 간다)
+   */
+  app_first_opened: { in_app: bool, src: oneOf(["direct", "handoff"]), channel: oneOf(CHANNELS), creative: oneOf(CREATIVES) },
+  /**
+   * 기기 로컬 날짜가 바뀐 뒤 처음 열었다(하루 한 번). 첫 방문 뒤 지난 날수만 보낸다(0이 첫 방문 날).
+   * 사람을 알아보는 식별자가 없어서, 날수별 방문 수와 app_first_opened 수의 비로 D1, D7, 3일 내 재방문을 읽는다
+   */
+  app_visited: { days_since_first: count },
+  /** 후미의 답장(쪽지)을 처음 열었다(봉투마다 한 번). recorded_days가 1이면 첫 봉투의 답장이다 */
+  reply_opened: { recorded_days: count },
+  /** 엽서 공유 화면을 열었다 */
+  share_opened: {},
+  /** 공유를 마쳤다. 공유 시트로 보냈는지(file), 이미지를 저장했는지(save), 링크를 복사했는지(copy) */
+  share_completed: { how: oneOf(["file", "save", "copy"]) },
   /** 앱 안 브라우저에서 바깥 브라우저로 옮기기 안내가 보였다(탭마다 그날 한 번) */
   handoff_shown: {},
   /** 옮기기 안내에서 고른 길 */
@@ -32,8 +52,8 @@ export const EVENTS = {
   milestone_reached: { milestone: oneOf(MILESTONES.map((m) => m.id)) },
   /** 오늘 화면에 로그인 권유 한 줄이 보였다(보인 날마다 한 번). 몇 번째 권유인지(1부터) */
   login_prompt_shown: { attempt: count },
-  /** 권유가 올 날이었지만 쉬었다(탭마다 그날 한 번). 힘든 기분 날인지 위기 신호 날인지 종류만 보낸다 */
-  login_prompt_skipped: { reason: oneOf(["hard_mood", "crisis"]) },
+  /** 권유가 올 날이었지만 쉬었다(탭마다 그날 한 번). 힘든 기분 날이라는 종류만 보낸다 */
+  login_prompt_skipped: { reason: oneOf(["hard_mood"]) },
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
   /** Google 로그인으로 보냈다. 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */

@@ -62,12 +62,23 @@ export const safariUrl = (href: string): string => `x-safari-${href}`;
 /** 이어받기 봉투를 담는 # 뒤 이름 */
 const HANDOFF_HASH = "#h=";
 
+/** 이어받기 링크가 이어 가는 UTM. 처음 들어온 채널과 소재(분석의 channel, creative)만 읽는 데 쓴다 */
+const CARRIED_UTM = ["utm_source", "utm_content"] as const;
+
 /**
  * 오늘 봉투를 들고 가는 이어받기 링크. 봉투는 # 뒤에만 담아 서버로 가지 않고, 오늘 화면을 연다.
+ * 처음 들어온 채널이 바깥 브라우저에서도 이어지도록 주소의 utm_source와 utm_content는 그대로 달고, 다른 쿼리는 버린다.
  * encoded는 domain encodeHandoff가 만든 글자다.
  */
 export function handoffLink(href: string, locale: string, encoded: string): string {
-  return `${new URL(href).origin}${appPath(locale, "/app")}${HANDOFF_HASH}${encoded}`;
+  const from = new URL(href);
+  const carried = new URLSearchParams();
+  for (const name of CARRIED_UTM) {
+    const value = from.searchParams.get(name);
+    if (value) carried.set(name, value);
+  }
+  const search = carried.size ? `?${carried}` : "";
+  return `${from.origin}${appPath(locale, "/app")}${search}${HANDOFF_HASH}${encoded}`;
 }
 
 /** 주소에 이어받기 봉투가 있으면 그 글자, 없으면 null. 주소는 그대로 둔다(봉투를 저장한 뒤 clearHandoffHash로 지운다) */
