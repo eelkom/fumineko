@@ -5,7 +5,6 @@ import { useTodayLabel } from "@/shared/useTodayLabel";
 import { useSearchParams } from "next/navigation";
 import { useId, useRef, useState, type KeyboardEvent } from "react";
 import { readReportView, REPORT_VIEW_PARAM, type ReportView } from "@/shared/appPaths";
-import { SampleNotice } from "@/shared/SampleNotice";
 import { TopBar } from "@/shared/TopBar";
 import { MonthlyCard } from "./MonthlyCard";
 import { WeeklyCard } from "./WeeklyCard";
@@ -64,7 +63,6 @@ export function ReportScreen() {
     <div className={styles.page}>
       <TopBar title={todayLabel} heading={false} />
       <h1 className={styles.pageTitle}>{t("title")}</h1>
-      <SampleNotice />
       <div role="tablist" aria-label={t("title")} className={styles.tabs} onKeyDown={onKeyDown}>
         {VIEWS.map((v, i) => (
           <button

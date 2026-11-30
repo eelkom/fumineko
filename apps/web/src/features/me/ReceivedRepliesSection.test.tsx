@@ -24,7 +24,8 @@ describe("받은 답장", () => {
     const list = await section();
     const items = within(list).getAllByRole("listitem");
     expect(items.map((li) => li.querySelector("time")?.textContent)).toEqual(["2026년 11월 24일", "2026년 11월 20일"]);
-    expect(items[1]?.querySelector("p")?.textContent).toBe("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.");
+    // 1년 배달이 화면에 없어 첫날 쪽지도 약속 문구가 아니다
+    expect(items[1]?.querySelector("p")?.textContent).not.toContain("1년 뒤");
     expect(within(list).getByText("간직한 2장")).toBeTruthy();
     expect(list.textContent).not.toContain("골목 산책");
   });

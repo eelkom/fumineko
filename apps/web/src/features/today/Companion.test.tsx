@@ -8,7 +8,8 @@ afterEach(cleanup);
 const evening = new Date(2026, 10, 26, 21);
 const stage = () => screen.findByRole("region", { name: "지금까지 자란 허리" });
 
-describe("무대의 짝꿍", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("무대의 짝꿍", () => {
   it("AC-2 짝꿍이 없으면 무대에는 긴 몸의 후미만 있다", async () => {
     renderToday(createMemoryRepository(), evening);
     const root = await stage();

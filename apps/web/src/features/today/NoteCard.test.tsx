@@ -68,7 +68,9 @@ describe("오늘의 답장과 편지 시트", () => {
     const user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     const sheet = await letterSheet();
-    await waitFor(() => expect(document.activeElement).toBe(within(sheet).getByText(/첫 편지 잘 받았어/, { selector: "p" })));
+    // 시트가 열리면 초점은 답장 본문 문단에 온다
+    const text = within(sheet).getByText("우표만 와도 반가워.").parentElement!;
+    await waitFor(() => expect(document.activeElement).toBe(text));
     await closeSheet(user);
     const region = noteRegion()!;
     expect(within(region).getAllByRole("button").map((b) => b.textContent)).toEqual(["다시 펴 보기", "친구에게 건네기"]);
@@ -94,7 +96,8 @@ describe("오늘의 답장과 편지 시트", () => {
     expect(noteRegion()!.hasAttribute("data-arrived")).toBe(false);
   });
 
-  it("AC-5 힘들어를 고를 때만 1년 뒤 받기가 꺼진 채 보이고, 켜고 남기면 기록에 남는다", async () => {
+  // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+  it.skip("AC-5 힘들어를 고를 때만 1년 뒤 받기가 꺼진 채 보이고, 켜고 남기면 기록에 남는다", async () => {
     const repo = createMemoryRepository();
     renderToday(repo, evening);
     const user = userEvent.setup();
@@ -136,13 +139,15 @@ describe("오늘의 답장과 편지 시트", () => {
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     const sheet = await letterSheet();
-    const text = within(sheet).getByText(/첫 편지 잘 받았어/, { selector: "p" });
+    const text = within(sheet).getByText("봉투가 도톰하네. 잘 접어 둘게.").parentElement!;
+    expect(text.tagName).toBe("P");
     expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 접어 둘게.");
-    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 접어 둘게\. 첫 편지 잘 받았어/);
+    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 접어 둘게\. \S/);
     expect(sheet.textContent).not.toContain("새 산책 코스");
   });
 
-  it.each([
+  // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+  it.skip.each([
     ["soba", "소바가 후미의 답장을 물어 왔어요"],
     ["pote", "포테가 후미의 답장을 물어 왔어요"],
     ["yuzu", "유즈가 후미의 답장을 물어 왔어요"],
@@ -152,7 +157,8 @@ describe("오늘의 답장과 편지 시트", () => {
     expect(await screen.findByRole("button", { name: new RegExp(`^${folded}`) })).toBeTruthy();
   });
 
-  it("짝꿍 AC-3 AC-5 짝꿍에게 지어 준 이름 끝 받침에 맞춰 조사를 고르고, 서명은 후미다", async () => {
+  // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+  it.skip("짝꿍 AC-3 AC-5 짝꿍에게 지어 준 이름 끝 받침에 맞춰 조사를 고르고, 서명은 후미다", async () => {
     const deps = clockAt(evening);
     const profile = namePet(namePet(chooseCharacter(undefined, "pote", deps), "pote", "콩떡", deps), "fumi", "나비", deps);
     renderToday(createMemoryRepository({ profiles: [profile] }), evening);
@@ -174,13 +180,13 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
   };
   const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
 
-  it("AC-1 AC-3 AC-4 처음 기록한 날 쪽지는 약속 문구이고, 둘째 기록한 날 홈 화면 안내 한 줄이 오며 방법 보기는 이 기기 탭으로 시트를 열고 닫는다", async () => {
+  it("AC-1 AC-3 AC-4 1년 배달이 화면에 없어 처음 기록한 날 쪽지도 약속 문구가 아니고, 둘째 기록한 날 홈 화면 안내 한 줄이 오며 방법 보기는 이 기기 탭으로 시트를 열고 닫는다", async () => {
     asBrowser(iphone);
     renderToday(createMemoryRepository(), evening);
     let user = await record("그럭저럭");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
-    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
     expect(screen.queryByText(homeLine)).toBeNull();
 
     cleanup();
@@ -231,7 +237,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
-    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
     expect(screen.queryByRole("button", { name: "방법 보기" })).toBeNull();
   });
 
@@ -251,7 +257,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     const user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
-    expect(within(noteRegion()!).getByText(firstText)).toBeTruthy();
+    expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
     expect(screen.queryByText(homeLine)).toBeNull();
   });
 });

@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
-import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type FriendId, type LocalDate, type Mood } from "@fumineko/domain";
+import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type LocalDate } from "@fumineko/domain";
 import { Alley, useSky } from "@/features/pet/Alley";
 import { Pet } from "@/features/pet/Pet";
 import { PART, partSelector } from "@/features/pet/parts";
@@ -12,12 +12,9 @@ import { formatLength } from "@/shared/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/colors";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
-import { LEAD, useCompanion } from "@/features/pet/useCharacter";
-import { useCompanionName } from "@/features/pet/useCharacterName";
+import { LEAD } from "@/features/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
-import { Envelope } from "./Envelope";
-import { FriendTrace, isStageFriend } from "./FriendTrace";
 import { NewsEnvelope } from "./NewsEnvelope";
 import { useNews } from "./useNews";
 import styles from "./Today.module.css";
@@ -39,14 +36,10 @@ export interface DateFocus {
 export function PetStage({
   growth,
   focus,
-  letterMood = null,
-  friend = null,
   ref,
 }: {
   growth: GrowthEvent | null;
   focus: DateFocus | null;
-  letterMood?: Mood | null;
-  friend?: FriendId | null;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations();
@@ -64,8 +57,6 @@ export function PetStage({
   }, [links, segments, t]);
   const moodColor = useMemo(() => latestMoodColor(segments, entries), [segments, entries]);
   const character = LEAD;
-  const companion = useCompanion();
-  const companionName = useCompanionName(companion);
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
@@ -140,21 +131,8 @@ export function PetStage({
             </div>
           </div>
         </div>
-        {/* 짝꿍: 마디 없는 보통 몸으로 왼쪽 담장 갓돌 위에 앉아 있다. 누르는 곳이 아니다 */}
-        {companion && (
-          <div className={styles.companion} data-companion={companion} role="img" aria-label={t("today.companion", { name: companionName ?? "" })}>
-            <Pet links={[]} character={companion} moodColor={moodColor} />
-          </div>
-        )}
-        {isStageFriend(friend) && (
-          <div className={styles.traceBox}>
-            <FriendTrace friend={friend} />
-          </div>
-        )}
         {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
-        {/* 1년 배달 날: 봉투가 꼬리 쪽(왼쪽 밖)에서 미끄러져 와 앞발 앞 바닥 띠 위에 멈춘다 */}
-        {letterMood !== null && <Envelope className={styles.letter} color={linkColor(letterMood)} />}
         <p className={styles.lengthCaption}>
           {t("today.length", { length: formatLength(lengthCm(segments), locale) })}
           {growth && (

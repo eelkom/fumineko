@@ -113,7 +113,8 @@ test("AC-7 오늘·마이페이지에 axe 위반이 없다", async ({ page }) =>
   }
 });
 
-test("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 담장 위에 포테가 앉고 긴 몸은 후미이며, 새로 고침 뒤에도 남는다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 담장 위에 포테가 앉고 긴 몸은 후미이며, 새로 고침 뒤에도 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.goto("/ko/app/me");
@@ -160,7 +161,8 @@ test("받은 답장 AC-1 AC-4 편지 시트에서 간직한 답장이 후미 탭
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
   const replies = page.getByRole("region", { name: /^받은 답장/ });
   await expect(replies.getByRole("listitem")).toHaveCount(1);
-  await expect(replies.getByText("첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.")).toBeVisible();
+  // 1년 배달이 화면에 없어 첫날 쪽지도 약속 문구가 아니다
+  await expect(replies.getByRole("listitem")).not.toContainText("1년 뒤");
   await expect(replies).not.toContainText("붕어빵");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

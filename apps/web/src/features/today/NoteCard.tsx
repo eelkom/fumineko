@@ -1,19 +1,16 @@
 "use client";
 
 import { entryCreatedProps } from "@fumineko/analytics";
-import { localDateToDate, shouldAskName, type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
-import { useFormatter, useTranslations } from "next-intl";
+import { shouldAskName, type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
+import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
-import { useCompanion } from "@/features/pet/useCharacter";
-import { useCharacterName, useCompanionName } from "@/features/pet/useCharacterName";
+import { useCharacterName } from "@/features/pet/useCharacterName";
 import { analytics } from "@/platform/analytics";
 import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
 import { linkColor } from "@/shared/colors";
-import { endsWithConsonant } from "@/shared/koParticle";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { PotePostmark } from "./FriendTrace";
 import type { LetterView } from "./NoteLetterSheet";
 import { entryOn } from "./selectors";
 import styles from "./NoteCard.module.css";
@@ -54,18 +51,12 @@ export function NoteCard(props: {
   opened: boolean;
   onOpen: () => void;
   arrivedSeq: number;
-  postmark?: boolean;
   /** 시트가 멈출 무대. 아래 끝에 시트 위 끝을 맞춘다 */
   stage: RefObject<HTMLElement | null>;
 }) {
-  const { noteId, today, opened, onOpen, arrivedSeq, postmark = false, stage } = props;
+  const { noteId, today, opened, onOpen, arrivedSeq, stage } = props;
   const t = useTranslations("note");
-  const tFriend = useTranslations("friendTrace");
-  const tChar = useTranslations("character");
-  const format = useFormatter();
   const name = useCharacterName();
-  const companion = useCompanion();
-  const companionName = useCompanionName(companion);
   const askName = useAppStore((s) => shouldAskName(s.profiles));
   const box = useRef<HTMLDivElement>(null);
   const reopenRef = useRef<HTMLButtonElement>(null);
@@ -79,7 +70,6 @@ export function NoteCard(props: {
   const entry = useMemo(() => entryOn(entries, today), [entries, today]);
   // 소인 안의 날짜(월.일)
   const day = `${today.slice(5, 7)}.${today.slice(8)}`;
-  const date = format.dateTime(localDateToDate(today), { month: "long", day: "numeric" });
 
   useEffect(() => {
     if (arrivedSeq) box.current?.scrollIntoView?.({ block: "nearest" });
@@ -146,7 +136,6 @@ export function NoteCard(props: {
           <div className={styles.opened}>
             <p className={styles.text}>{t(`items.${noteId}`)}</p>
             <div className={styles.signRow}>
-              {postmark && <PotePostmark day={day} label={tFriend("pote", { name: tChar("pote"), date })} />}
               <p className={styles.sign}>{t("sign", { name })}</p>
             </div>
             {entry && (
@@ -163,10 +152,7 @@ export function NoteCard(props: {
         ) : (
           <button type="button" className={styles.folded} onClick={() => openSheet("letter")}>
             <span className={styles.foldedText}>
-              {/* 짝꿍이 있으면 짝꿍이 후미의 답장을 물어 온다. 한국어 조사는 짝꿍 이름 끝 받침으로 고른다 */}
-              {companionName
-                ? t("foldedCompanion", { companion: companionName, name, final: endsWithConsonant(companionName) ? "consonant" : "other" })
-                : t("folded", { name })}
+              {t("folded", { name })}
             </span>
             <span className={styles.hint}>{t("open")}</span>
           </button>

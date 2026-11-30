@@ -18,7 +18,8 @@ const stored = (page: Page) =>
     return { entries: await count("entries"), segments: await count("segments") };
   });
 
-test("AC-1 AC-2 AC-3 첫 방문은 예시 일주일과 표시 줄이 보이고, 저장소에는 선물 마디만 있으며 axe 위반이 없다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("AC-1 AC-2 AC-3 첫 방문은 예시 일주일과 표시 줄이 보이고, 저장소에는 선물 마디만 있으며 axe 위반이 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
@@ -30,7 +31,8 @@ test("AC-1 AC-2 AC-3 첫 방문은 예시 일주일과 표시 줄이 보이고, 
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("AC-4 첫 봉투를 보내고 첫 답장 시트를 닫으면 예시가 걷히고, 다시 열어도 돌아오지 않는다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("AC-4 첫 봉투를 보내고 첫 답장 시트를 닫으면 예시가 걷히고, 다시 열어도 돌아오지 않는다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.getByRole("radio", { name: "좋아" }).check();
@@ -51,7 +53,8 @@ test("AC-4 첫 봉투를 보내고 첫 답장 시트를 닫으면 예시가 걷�
   await expect(page.getByText(/지난 일주일은 예시예요/)).toHaveCount(0);
 });
 
-test("AC-5 후미 탭의 예시 다시 보기로 오늘 화면에 예시가 돌아오고, 접기로 걷힌다", async ({ page }) => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+test.skip("AC-5 후미 탭의 예시 다시 보기로 오늘 화면에 예시가 돌아오고, 접기로 걷힌다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.getByRole("radio", { name: "그럭저럭" }).check();

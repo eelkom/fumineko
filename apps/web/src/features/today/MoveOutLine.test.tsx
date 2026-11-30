@@ -14,7 +14,8 @@ const instaIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Appl
 const instaAndroid = "Mozilla/5.0 (Linux; Android 15; Pixel 9; wv) AppleWebKit/537.36 Version/4.0 Chrome/131.0 Mobile Safari/537.36 Instagram 300.0";
 const safari = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1";
 const moveLine = "이 창에 남긴 편지는 이 창에만 있어요";
-const loginLine = "로그인해 두면 폰을 바꿔도 1년 뒤 편지를 받을 수 있어요.";
+// 1년 배달이 화면에 없어 첫 권유도 지금까지의 편지를 말한다
+const loginLine = "로그인해 두면 폰을 바꿔도 지금까지의 편지가 그대로 남아요.";
 
 afterEach(() => {
   cleanup();

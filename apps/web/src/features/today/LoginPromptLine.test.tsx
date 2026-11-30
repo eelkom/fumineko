@@ -14,7 +14,8 @@ const recordedYesterday = () => {
   return createMemoryRepository({ entries: [first], segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })] });
 };
 const iphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1";
-const loginLine = "로그인해 두면 폰을 바꿔도 1년 뒤 편지를 받을 수 있어요.";
+// 1년 배달이 화면에 없어 첫 권유도 지금까지의 편지를 말한다
+const loginLine = "로그인해 두면 폰을 바꿔도 지금까지의 편지가 그대로 남아요.";
 const againLine = "로그인해 두면 폰을 바꿔도 지금까지의 편지가 그대로 남아요.";
 const homeLine = "홈 화면에 두면 기록이 더 안전해요";
 
@@ -38,7 +39,7 @@ async function recordAndOpen(mood = "좋아") {
 }
 
 describe("로그인 권유 한 줄", () => {
-  it("AC-1 AC-8 처음 기록하고 쪽지를 펴면 1년 뒤 편지 로그인 권유가 저장 위치 줄 없이 오고 홈 화면 안내는 오지 않으며, 괜찮아요를 누르면 사라진다", async () => {
+  it("AC-1 AC-8 처음 기록하고 쪽지를 펴면 로그인 권유가 저장 위치 줄 없이 오고 홈 화면 안내는 오지 않으며, 괜찮아요를 누르면 사라진다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
     const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
@@ -63,7 +64,6 @@ describe("로그인 권유 한 줄", () => {
     renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
     await recordAndOpen();
     expect(await screen.findByText(againLine)).toBeTruthy();
-    expect(screen.queryByText(loginLine)).toBeNull();
   });
 
   it("AC-2 처음 기록한 날이라도 힘들어를 고르면 권유가 오지 않는다", async () => {

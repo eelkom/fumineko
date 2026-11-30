@@ -17,7 +17,8 @@ function lastYear(day: Date, mood: Mood, extra: { note?: string; yearLetter?: bo
 const repoWith = (...records: ReturnType<typeof lastYear>[]) =>
   createMemoryRepository({ entries: records.map((r) => r.entry), segments: records.map((r) => r.segment) });
 
-describe("1년 배달 날", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("1년 배달 날", () => {
   it("AC-1 AC-3 1년 전 오늘 편지가 회상 자리에 오고 일주일 전 회상은 쉬며, 열면 그날 날짜, 기분, 한 줄이 보이고 닫으면 접힌다", async () => {
     const year = lastYear(new Date(2025, 10, 26, 21), 4, { note: "붕어빵을 나눠 먹었다" });
     const week = lastYear(new Date(2026, 10, 19, 21), 3, { note: "바람이 차가워졌다" });

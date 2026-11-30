@@ -1,6 +1,6 @@
 "use client";
 
-import { currentProfile, loginPromptAttempt } from "@fumineko/domain";
+import { currentProfile } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
@@ -19,8 +19,6 @@ const report = (error: unknown) => reportError(error instanceof Error ? error : 
 export function LoginPromptLine() {
   const t = useTranslations("account.prompt");
   const shownToday = useAppStore((s) => currentProfile(s.profiles)?.loginPromptOn === s.today);
-  // 첫 권유는 1년 뒤 편지를, 두 번째부터는 지금까지의 편지를 말한다
-  const isFirstAttempt = useAppStore((s) => loginPromptAttempt(currentProfile(s.profiles), s.today) === 1);
   const noteShown = useAppStore((s) => s.noteLoginPromptShown);
   const close = useAppStore((s) => s.closeLoginPrompt);
   const { start, inAppSheet, closeInAppSheet, continueHere } = useStartLogin("prompt");
@@ -32,7 +30,8 @@ export function LoginPromptLine() {
 
   return (
     <div className={styles.stack}>
-      <p className={styles.lineText}>{isFirstAttempt ? t("line") : t("lineAgain")}</p>
+      {/* 1년 배달이 화면에 없어 첫 권유도 1년 뒤 편지가 아니라 지금까지의 편지를 말한다 */}
+      <p className={styles.lineText}>{t("lineAgain")}</p>
       <div className={styles.stackActions}>
         <button type="button" className={styles.how} onClick={start}>
           {t("login")}

@@ -30,7 +30,8 @@ async function recordToday() {
   return user;
 }
 
-describe("AC-2 친구 흔적", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("AC-2 친구 흔적", () => {
   it("AC-2 기록 전에는 흔적이 없고, 기록하면 마디 수가 고른 친구 하나가 남는다(소바는 무대 발자국)", async () => {
     // 전날까지 마디 2개 + 1 = 3 → 3 % 3 = 0 → 소바
     renderToday(createMemoryRepository(pastDays(2)), evening);

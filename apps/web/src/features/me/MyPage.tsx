@@ -4,7 +4,6 @@ import { LegalLinks } from "@/shared/LegalLinks";
 import { TopBar } from "@/shared/TopBar";
 import { useTodayLabel } from "@/shared/useTodayLabel";
 import { AccountSection } from "./AccountSection";
-import { CharacterSection } from "./CharacterSection";
 import { EntryListSection } from "./EntryListSection";
 import { LicensesSection } from "./LicensesSection";
 import { PlaySection } from "./PlaySection";
@@ -22,7 +21,6 @@ export function MyPage() {
       <TopBar title={todayLabel} heading={false} />
       <ProfileHeader />
       <PlaySection />
-      <CharacterSection />
       <ReceivedRepliesSection />
       <EntryListSection />
       <AccountSection />

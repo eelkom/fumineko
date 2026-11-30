@@ -121,7 +121,7 @@ export type Arrival = { inApp: boolean; linked: boolean; handoff: Handoff | null
 const DIRECT: Arrival = { inApp: false, linked: false, handoff: null };
 
 
-/** 스토어 선택. sampleWeek면 처음 연 사람에게 일주일 예시를 보인다(웹 앱만 켠다. 테스트와 Storybook은 기본으로 끈다) */
+/** 스토어 선택. sampleWeek면 처음 연 사람에게 일주일 예시를 보인다(기본으로 꺼져 있고 지금은 웹 앱도 켜지 않는다) */
 export type AppStoreOptions = {
   sampleWeek?: boolean;
   /** 방문을 남긴 날을 적어 두는 곳. 없으면(테스트와 Storybook) 방문 이벤트를 남기지 않는다 */
