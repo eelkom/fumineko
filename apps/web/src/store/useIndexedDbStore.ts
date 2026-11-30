@@ -59,7 +59,7 @@ export function useIndexedDbStore(): { store: AppStore | null; sync: SyncControl
       .then(({ DB_NAME, openIndexedDbRepository }) => Promise.all([openIndexedDbRepository(DB_NAME, { onBlocking: () => setPhase("blocked") }), handoff]))
       .then(([repo, received]) => {
         if (cancelled) return repo.close();
-        const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received, utm }, { sampleWeek: true, visitMemory: { recall, remember } });
+        const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received, utm }, { visitMemory: { recall, remember } });
         const stopDay = startDayWatch(next);
         const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics });
         cleanup = () => {

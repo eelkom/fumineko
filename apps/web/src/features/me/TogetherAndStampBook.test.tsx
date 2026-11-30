@@ -44,13 +44,13 @@ function renderIn(locale: "ko" | "en" | "ja", repo: WebRepository) {
 }
 
 describe("후미 탭 머리: 함께한 날", () => {
-  it("AC-1 맨 위에 후미 얼굴과 이름, 함께한 날 n일, 처음 만난 날, 짝꿍이 보인다", async () => {
+  it("AC-1 맨 위에 후미 얼굴과 이름, 함께한 날 n일, 처음 만난 날이 보이고, 짝꿍을 골라 두었어도 짝꿍 줄은 없다", async () => {
     const entries = [createEntry(at(2026, 11, 20), { mood: 3 }), createEntry(at(2026, 11, 25), { mood: 4 }), createEntry(at(2026, 11, 26), { mood: 5 })];
     const segments = [createSegment(at(2026, 11, 6), { source: "gift" })];
     renderMe(createMemoryRepository({ entries, segments, profiles: [chooseCharacter(undefined, "yuzu", clockAt(TODAY))] }), TODAY);
     const head = (await screen.findByRole("heading", { level: 1 })).closest("header")!;
     expect(within(head).getByRole("heading", { level: 1 }).textContent).toBe("후미");
-    expect(within(head).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["함께한 날 3일", "처음 만난 날 11월 6일", "짝꿍 유즈"]);
+    expect(within(head).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["함께한 날 3일", "처음 만난 날 11월 6일"]);
   });
 
   it("AC-2 연속 일수와 가장 길었던 일수가 화면 어디에도 없다", async () => {

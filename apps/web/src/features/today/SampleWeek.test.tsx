@@ -23,7 +23,8 @@ function render(repo: WebRepository, screenEl: keyof typeof SCREENS = "today") {
 }
 const stage = () => screen.getByRole("region", { name: "지금까지 자란 허리" });
 
-describe("일주일 예시", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("일주일 예시", () => {
   it("AC-1 AC-2 AC-3 처음 열면 예시 표시 줄이 있고, 허리에 예시 마디가 이어지지만 길이 숫자는 선물 마디만 센다", async () => {
     render(createMemoryRepository());
     expect(await screen.findByText("지난 일주일은 예시예요. 첫 봉투부터 내 기록이 쌓여요.")).toBeTruthy();

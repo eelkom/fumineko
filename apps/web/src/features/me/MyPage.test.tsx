@@ -33,7 +33,7 @@ describe("AC-5 마이페이지 기록 목록", () => {
     renderMe(createMemoryRepository(), TODAY);
     const list = await screen.findByRole("region", { name: "보낸 봉투" });
     expect(within(list).queryByRole("list")).toBeNull();
-    expect(within(list).getAllByRole("link").map((a) => a.textContent)).toEqual(["예시 다시 보기"]);
+    expect(within(list).queryAllByRole("link")).toEqual([]);
     expect(within(list).getByText(/최근 것부터 쌓여요/)).toBeTruthy();
   });
 });
@@ -48,7 +48,8 @@ describe("AC-6 마이페이지 설정", () => {
   });
 });
 
-describe("짝꿍", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("짝꿍", () => {
   it("AC-4 처음에는 후미만이 골라져 있고, 포테를 짝꿍으로 고르면 놀기 무대는 후미 그대로이며 마디와 기록도 그대로다", async () => {
     const repo = createMemoryRepository({ entries: [on(2026, 11, 24)] });
     const store = renderMe(repo, TODAY);
@@ -106,7 +107,8 @@ describe("오늘의 쪽지 설정", () => {
   });
 });
 
-describe("1년 배달 설정", () => {
+// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
+describe.skip("1년 배달 설정", () => {
   it("AC-4 설정에서 1년 배달을 끄고 켤 수 있고, 다시 열어도 그대로다", async () => {
     const repo = createMemoryRepository();
     const store = renderMe(repo, TODAY);

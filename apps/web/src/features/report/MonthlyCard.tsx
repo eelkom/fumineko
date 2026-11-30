@@ -1,6 +1,6 @@
 "use client";
 
-import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, yearLettersEnabled, type LocalDate } from "@fumineko/domain";
+import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, type LocalDate } from "@fumineko/domain";
 import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -44,12 +44,12 @@ export function MonthlyCard() {
   const timers = useAppStore((s) => s.timers);
   const today = useAppStore((s) => s.today);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
-  const yearLetters = useAppStore((s) => yearLettersEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
   const shownMonth = addMonths(today, offset);
   // 오늘 "오늘은 쉬기"를 눌렀으면 오늘 칸도 쉬는 날이다
   const restedOn = useRestedOn();
-  const report = useMemo(() => monthlyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, shownMonth), [entries, segments, timers, yearLetters, restedOn, today, shownMonth]);
+  // 1년 배달이 화면에 없으므로 오늘 화면처럼 첫날 쪽지도 약속이 아닌 쪽지로 고른다
+  const report = useMemo(() => monthlyReport({ entries, segments, timers, yearLetters: false, ...(restedOn ? { restedOn } : {}) }, today, shownMonth), [entries, segments, timers, restedOn, today, shownMonth]);
   const [picked, setPicked] = useState<LocalDate | null>(null);
   const [sharing, setSharing] = useState(false);
   const tShare = useTranslations("monthShare");

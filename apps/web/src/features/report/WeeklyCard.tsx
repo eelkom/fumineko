@@ -1,6 +1,6 @@
 "use client";
 
-import { arrivalDate, lengthCm, localDateToDate, notesEnabled, yearLettersEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
+import { arrivalDate, lengthCm, localDateToDate, notesEnabled, weeklyReport, type DayCell, type WeeklyReport } from "@fumineko/domain";
 import { useRestedOn } from "@/shared/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
@@ -33,11 +33,11 @@ export function WeeklyCard() {
   const timers = useAppStore((s) => s.timers);
   const today = useAppStore((s) => s.today);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
-  const yearLetters = useAppStore((s) => yearLettersEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
   // 오늘 "오늘은 쉬기"를 눌렀으면 오늘 칸도 쉬는 날이다
   const restedOn = useRestedOn();
-  const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters, ...(restedOn ? { restedOn } : {}) }, today, offset), [entries, segments, timers, yearLetters, restedOn, today, offset]);
+  // 1년 배달이 화면에 없으므로 오늘 화면처럼 첫날 쪽지도 약속이 아닌 쪽지로 고른다
+  const report = useMemo(() => weeklyReport({ entries, segments, timers, yearLetters: false, ...(restedOn ? { restedOn } : {}) }, today, offset), [entries, segments, timers, restedOn, today, offset]);
   const cm = useMemo(() => lengthCm(segments), [segments]);
   // 칸 모양에만 일주일 예시를 겹친다. 기록 일수와 문구는 실기록(report.days)으로 정한다
   const stampDays = useMemo(() => withSampleDays(report.days, entries), [report.days, entries]);

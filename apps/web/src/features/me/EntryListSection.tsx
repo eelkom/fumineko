@@ -7,7 +7,6 @@ import { useMemo } from "react";
 import { todayOnDatePath } from "@/shared/appPaths";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { SampleReplayLink } from "./SampleReplayLink";
 import { entriesNewestFirst } from "./selectors";
 import styles from "./Me.module.css";
 
@@ -43,7 +42,6 @@ export function EntryListSection() {
           ))}
         </ol>
       )}
-      <SampleReplayLink />
     </section>
   );
 }

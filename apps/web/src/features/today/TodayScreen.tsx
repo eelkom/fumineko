@@ -1,11 +1,9 @@
 "use client";
 
-import { visitingFriend, yearLetterFor, yearLettersEnabled, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
+import { noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
 import { useIsRestingToday } from "@/shared/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { LEAD, useCompanion } from "@/features/pet/useCharacter";
 import { useReducedMotion } from "@/features/pet/useReducedMotion";
-import { SampleNotice } from "@/shared/SampleNotice";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
@@ -20,7 +18,6 @@ import { RecallCard } from "./RecallCard";
 import { entryOn } from "./selectors";
 import { TodayHeader } from "./TodayHeader";
 import { useKeepSafe } from "./useKeepSafe";
-import { YearLetterCard } from "./YearLetterCard";
 import styles from "./Today.module.css";
 
 /**
@@ -48,22 +45,14 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const recordedToday = useMemo(() => entryOn(entries, today) !== undefined, [entries, today]);
   // 회상은 오늘 기분을 고르기 전에만 보인다. 고른 날짜를 들고 있어 날이 바뀌면 다시 보인다
   const [pickedOn, setPickedOn] = useState<LocalDate | null>(null);
-  // 1년 배달이 오는 날은 회상을 쉬고 그 자리를 봉투 카드가 쓴다. 1년에 한 번이라 기분을 고르거나 기록해도 남고,
-  // 나중에 열기나 닫기로 접은 날짜만 들고 있다(저장하지 않아 그날 다시 열면 다시 온다)
-  const lettersOn = useAppStore((s) => yearLettersEnabled(s.profiles));
-  const letter = useMemo(() => (lettersOn ? yearLetterFor(entries, today) : null), [lettersOn, entries, today]);
-  const [letterDoneOn, setLetterDoneOn] = useState<LocalDate | null>(null);
-  const showLetterSlot = letter !== null && letterDoneOn !== today;
-  // 편지가 오는 날은 카드를 접은 뒤에도 회상을 쉰다
-  const recallSlotTaken = letter !== null;
   // 쉬기를 누른 오늘도 회상을 쉰다
   const resting = useIsRestingToday();
-  const showRecall = recall !== null && !recallSlotTaken && !recordedToday && !resting && pickedOn !== today;
+  const showRecall = recall !== null && !recordedToday && !resting && pickedOn !== today;
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
-  // 1년 배달을 끈 사람에게는 첫날에도 1년 뒤 약속을 하지 않는다
-  const noteId = useMemo(() => (notesOn ? noteFor(entries, today, { promise: lettersOn }) : null), [notesOn, entries, today, lettersOn]);
+  // 1년 배달이 화면에 없으므로 첫날에도 1년 뒤 약속을 하지 않는다
+  const noteId = useMemo(() => (notesOn ? noteFor(entries, today, { promise: false }) : null), [notesOn, entries, today]);
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
   const { mine, small } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
@@ -78,25 +67,17 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   // 막혀 돌아온 화면은 쪽지를 펴기 전까지 Chrome 안내를 보이고, 쪽지를 펴면 그날의 안내 자리로 돌아간다
   const showBlocked = loginBlocked && !noteOpened;
   const showKeepSafe = noteId !== null && noteOpened;
-  // 오늘 기록한 뒤 들른 친구 하나. 짝꿍이 있으면 짝꿍을 빼고, 없으면 세 친구 가운데 고른다(후미를 넘기면 아무도 빠지지 않는다).
-  // 흔적은 저장하지 않고 그날 화면에만 있어, 짝꿍을 바꾸면 그날 흔적도 새 짝꿍을 뺀 친구로 다시 고른다.
-  // 소바와 유즈는 무대에, 포테는 펼친 쪽지 서명 옆에 흔적을 남긴다
-  const companion = useCompanion();
-  const besideFumi = companion ?? LEAD;
-  const friend = useMemo(() => visitingFriend({ entries, segments, character: besideFumi, notesOn }, today), [entries, segments, besideFumi, notesOn, today]);
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다
   const canCelebrate = noteId === null || noteOpened || mine?.segment.source !== "daily_entry";
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} letterMood={showLetterSlot && letter ? letter.entry.mood : null} friend={friend} />
-      <SampleNotice />
-      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} postmark={friend === "pote"} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      <PetStage ref={stage} growth={growth} focus={focus} />
+      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {showKeepSafe && <KeepSafeSlot notice={notice} />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       <EntryPanel onMood={() => setPickedOn(today)} />
-      {showLetterSlot && letter && <YearLetterCard date={letter.date} entry={letter.entry} onDismiss={() => setLetterDoneOn(today)} />}
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>

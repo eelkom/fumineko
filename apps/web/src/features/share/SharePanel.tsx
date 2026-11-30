@@ -9,7 +9,7 @@ import { Alley, useSky } from "@/features/pet/Alley";
 import { CharacterFace } from "@/features/pet/CharacterFace";
 import { latestMoodColor, petLinks } from "@/features/pet/links";
 import { Pet } from "@/features/pet/Pet";
-import { LEAD, useCompanion } from "@/features/pet/useCharacter";
+import { LEAD } from "@/features/pet/useCharacter";
 import { useCharacterName } from "@/features/pet/useCharacterName";
 import { linkColor } from "@/shared/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -47,7 +47,6 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const locale = useLocale();
   const name = useCharacterName();
   const character = LEAD;
-  const companion = useCompanion();
   const [ratio, setRatio] = useState<ShareRatio>("story");
   const [withLine, setWithLine] = useState(false);
   const [withMood, setWithMood] = useState(false);
@@ -105,7 +104,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
       cancelled = true;
     };
     // 골목 높이와 하늘, 허리가 바뀌면 숨긴 그림이 다시 그려진 뒤 카드도 다시 그린다
-  }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor, companion]);
+  }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor]);
 
   const file = card ? new File([card.blob], `note-${noteId}.png`, { type: "image/png" }) : null;
   const canShareFile = file !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
@@ -180,11 +179,6 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
         <div data-part="pet">
           <Pet links={links} character={character} moodColor={sealColor} />
         </div>
-        {companion && (
-          <div data-part="companion">
-            <Pet links={[]} character={companion} moodColor={sealColor} />
-          </div>
-        )}
       </div>
       <p className={styles.caption} role="status">
         {status === "copied" ? t("share.copied") : status === "failed" ? t("share.failed") : ""}

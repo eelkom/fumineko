@@ -1,6 +1,6 @@
 "use client";
 
-import { keptReplies, localDateToDate, yearLettersEnabled } from "@fumineko/domain";
+import { keptReplies, localDateToDate } from "@fumineko/domain";
 import { useFormatter, useTranslations } from "next-intl";
 import { useMemo } from "react";
 import { useCharacterName } from "@/features/pet/useCharacterName";
@@ -16,8 +16,8 @@ export function ReceivedRepliesSection() {
   const format = useFormatter();
   const name = useCharacterName();
   const entries = useAppStore((s) => s.entries);
-  const promise = useAppStore((s) => yearLettersEnabled(s.profiles));
-  const replies = useMemo(() => keptReplies(entries, { promise }), [entries, promise]);
+  // 1년 배달이 화면에 없으므로 오늘 화면처럼 첫날 쪽지도 약속이 아닌 쪽지로 고른다
+  const replies = useMemo(() => keptReplies(entries, { promise: false }), [entries]);
   return (
     <section className={styles.section} aria-labelledby="me-replies">
       <h2 id="me-replies" className={styles.heading}>

@@ -6,7 +6,6 @@ import { useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryFields } from "./EntryFields";
 import { useEntrySubmit } from "./useEntrySubmit";
-import { YearLetterToggle } from "./YearLetterToggle";
 import styles from "./EntryPanel.module.css";
 
 /**
@@ -18,13 +17,12 @@ export function EditEntryForm({ entry, onDone }: { entry: Entry; onDone: () => v
   const editEntry = useAppStore((s) => s.editEntry);
   const [mood, setMood] = useState<Mood>(entry.mood);
   const [note, setNote] = useState(entry.note ?? "");
-  const [yearLetter, setYearLetter] = useState(entry.yearLetter === true);
-  const { pending, failed, submit } = useEntrySubmit(() => editEntry(entry.id, { mood, note, yearLetter }), onDone, ["not_found"]);
+  // 1년 배달 선택은 묻지 않고 기록에 있던 선택을 그대로 넘긴다(힘들어가 아니게 고치면 도메인이 남기지 않는다)
+  const { pending, failed, submit } = useEntrySubmit(() => editEntry(entry.id, { mood, note, yearLetter: entry.yearLetter === true }), onDone, ["not_found"]);
 
   return (
     <form className={styles.form} onSubmit={submit}>
       <EntryFields title={t("today.editTitle")} coach={false} mood={mood} onMood={setMood} note={note} onNote={setNote} />
-      <YearLetterToggle mood={mood} on={yearLetter} onChange={setYearLetter} />
       <button type="submit" className={styles.primary} disabled={pending}>
         {pending ? t("today.saving") : t("today.save")}
       </button>
