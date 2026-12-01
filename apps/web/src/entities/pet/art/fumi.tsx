@@ -82,10 +82,10 @@ export const fumi: CharacterArt = {
   waist: [57, 85],
   faceBox: "22 -2 70 66",
   headCenter: [54, 40],
-  Face: () => (
+  Face: ({ expression } = {}) => (
     <>
       <Head ol />
-      <Head ol={false} />
+      <Head ol={false} expression={expression} />
     </>
   ),
   Rear: ({ ol }) => (

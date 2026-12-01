@@ -1,36 +1,15 @@
-.dialog {
-  width: min(320px, calc(100% - var(--space-8)));
-  padding: var(--space-8) var(--space-6) var(--space-5);
-  border: 0;
-  text-align: center;
-  background: var(--color-bg);
-  color: var(--color-ink);
-  animation: rise var(--motion-duration-bump) var(--motion-easing-spring);
-}
-.dialog::backdrop {
-  background: var(--color-scrim);
-}
-.dialog p {
-  margin: 0;
+/* 축하 창의 지금 허리. 창 틀은 shared/ui/Dialog */
+.reached {
+  font-size: var(--font-size-label);
   color: var(--color-ink-2);
 }
-.dialog h2 {
-  margin: var(--space-2) 0 var(--space-1);
-  font-size: var(--font-size-title);
-  font-weight: 700;
-  text-wrap: balance;
+
+/* 축하 창이 열릴 때 커지며 나타난다 */
+.pop {
+  animation: rise var(--motion-duration-bump) var(--motion-easing-spring);
 }
-.primary {
-  width: 100%;
-  margin-top: var(--space-4);
-  min-height: var(--size-tap);
-  border: 0;
-  padding: var(--space-4);
-  font-size: var(--font-size-body);
-  font-weight: 600;
-  color: var(--color-primary-ink);
-  background: var(--color-primary);
-  cursor: pointer;
+@keyframes rise {
+  from { transform: scale(0.6); opacity: 0; }
 }
 
 .srOnly {
@@ -40,8 +19,4 @@
   overflow: hidden;
   clip-path: inset(50%);
   white-space: nowrap;
-}
-
-@keyframes rise {
-  from { transform: scale(0.6); opacity: 0; }
 }

@@ -26,8 +26,8 @@ export interface CharacterArt {
   Rear(props: ArtProps): ReactNode;
   /** 앞몸(가슴, 앞다리, 머리, 소품) */
   Front(props: ArtProps): ReactNode;
-  /** 고르기 칸에 쓰는 얼굴. 두 층을 함께 그린다 */
-  Face(): ReactNode;
+  /** 고르기 칸에 쓰는 얼굴. 두 층을 함께 그린다. 표정은 후미만 바꿔 그린다 */
+  Face(props?: { expression?: Expression | undefined }): ReactNode;
   /** Face를 담는 viewBox */
   faceBox: string;
   /** Face 좌표에서 머리 원의 가운데(x, y). 소바는 주둥이까지 합친 머리 가운데. 머리만 따로 목 위에 얹는 곳(월간 담장)이 이 점을 목 위 자리에 맞춘다 */

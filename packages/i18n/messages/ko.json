@@ -87,11 +87,10 @@
     "whale": "고래"
   },
   "celebrate": {
-    "reached": "허리가 {length}가 됐어요",
+    "reached": "허리 {length}",
     "title": "{name}만큼 길어졌어요",
-    "next": "다음은 {name}({length})까지 가 봐요",
     "last": "이제 바다에서도 제일 길어요",
-    "continue": "계속 늘리기"
+    "thanks": "고마워"
   },
   "pattern": {
     "ribbon": "리본",
@@ -305,7 +304,6 @@
     "line": "홈 화면에 두면 기록이 더 안전해요",
     "lineSignedIn": "홈 화면에 두면 바로 열려요",
     "how": "방법 보기",
-    "eyebrow": "HOME SCREEN",
     "title": "홈 화면에 {name} 두기",
     "lead": "앱처럼 바로 열리고, 브라우저 기록을 지워도 오늘까지의 편지가 덜 사라져요.",
     "close": "닫기",

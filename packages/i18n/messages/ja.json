@@ -87,11 +87,10 @@
     "whale": "クジラ"
   },
   "celebrate": {
-    "reached": "胴が{length}になりました",
+    "reached": "胴 {length}",
     "title": "{name}くらい長くなりました",
-    "next": "次は{name}（{length}）を目指そう",
     "last": "もう海でいちばん長い",
-    "continue": "のばし続ける"
+    "thanks": "ありがとう"
   },
   "pattern": {
     "ribbon": "リボン",
@@ -305,7 +304,6 @@
     "line": "ホーム画面に追加すると、記録が消えにくくなります",
     "lineSignedIn": "ホーム画面に追加すると、すぐに開けます",
     "how": "方法を見る",
-    "eyebrow": "HOME SCREEN",
     "title": "ホーム画面に{name}を置く",
     "lead": "アプリのようにすぐ開けて、ブラウザのデータを消してもきょうまでの手紙が消えにくくなります。",
     "close": "閉じる",

@@ -39,10 +39,20 @@ describe("기록한 순간의 반응", () => {
     expect(screen.queryByRole("dialog", { name: "버스만큼 길어졌어요" })).toBeNull();
     await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
     const dialog = await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" });
-    expect(within(dialog).getByText("허리가 12m가 됐어요")).toBeTruthy();
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
-    await user.click(within(dialog).getByRole("button", { name: "계속 늘리기" }));
+    await user.click(within(dialog).getByRole("button", { name: "고마워" }));
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("AC-6 큰 목표 축하는 최고야 얼굴, 지금 허리, 다음 목표까지 남은 길이 한 줄, 고마워 버튼 하나다", async () => {
+    renderToday(createMemoryRepository({ ...nearBus(), profiles: [setNotesEnabled(undefined, false, clockAt(evening))] }), evening);
+    await recordMood("힘들어");
+    const dialog = await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" });
+    expect(dialog.querySelector("[data-expression]")?.getAttribute("data-expression")).toBe("great");
+    expect(within(dialog).getByText("허리 12m")).toBeTruthy();
+    // 고래(25m)까지 13m 남았다
+    expect(within(dialog).getByText("다음에 만날 건 고래예요. 13m 앞이에요.")).toBeTruthy();
+    expect(within(dialog).getAllByRole("button").map((b) => b.textContent)).toEqual(["고마워"]);
   });
 
   it("AC-6 쪽지를 껐으면 큰 목표 축하 창이 바로 열린다", async () => {

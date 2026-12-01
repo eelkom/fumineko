@@ -87,11 +87,10 @@
     "whale": "a whale"
   },
   "celebrate": {
-    "reached": "The body is now {length}",
+    "reached": "Body {length}",
     "title": "As long as {name}!",
-    "next": "Next up: {name} ({length})",
     "last": "Now the longest in the whole sea",
-    "continue": "Keep growing"
+    "thanks": "Thank you"
   },
   "pattern": {
     "ribbon": "Ribbon",
@@ -305,7 +304,6 @@
     "line": "Your records are safer on your home screen",
     "lineSignedIn": "On your home screen, it opens right away",
     "how": "Show me how",
-    "eyebrow": "HOME SCREEN",
     "title": "Put {name} on your home screen",
     "lead": "It opens like an app, and your letters so far are less likely to disappear when browser data is cleared.",
     "close": "Close",
