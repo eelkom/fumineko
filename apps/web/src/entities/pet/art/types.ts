@@ -17,6 +17,8 @@ export interface ArtProps {
 export interface CharacterArt {
   coat: Coat;
   ground: number;
+  /** 허리 띠의 위아래 y. 엉덩이와 가슴 윤곽에 맞춰 이음에 턱이 없게 한다 */
+  waist: readonly [top: number, bottom: number];
   /** 뒷몸(꼬리, 뒷다리, 엉덩이) */
   Rear(props: ArtProps): ReactNode;
   /** 앞몸(가슴, 앞다리, 머리, 소품) */

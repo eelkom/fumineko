@@ -1,4 +1,4 @@
-import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, seamIndices, SETTLE_MS } from "@fumineko/pet-geometry";
+import { FRAME, frontX, linkLayout, REDUCED_MOVE_MS, SETTLE_MS, waistJoints, waistPath } from "@fumineko/pet-geometry";
 import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
@@ -25,16 +25,15 @@ afterEach(() => {
 });
 
 describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
-  it("AC-7 마디 몸통·이음선·앞몸 자리가 계산 결과와 같다", () => {
+  it("AC-7 허리 윤곽·이음매·우표·앞몸 자리가 계산 결과와 같다", () => {
     const links = sampleLinks(9);
     const { container } = render(<Pet links={links} moodColor="red" />);
     const fill = container.querySelector("[data-layer=fill]")!;
-    const rects = [...fill.querySelectorAll(partSelector(PART.link))];
-    expect(rects.map((r) => [Number(r.getAttribute("x")), Number(r.getAttribute("width"))])).toEqual(
-      linkLayout(9).map(({ x, w }) => [x - FRAME.linkOverlap, w + FRAME.linkOverlap * 2]),
-    );
-    const seams = [...fill.querySelectorAll(partSelector(PART.seam))].map((l) => Number((l as SVGElement).dataset.k));
-    expect(seams).toEqual(seamIndices(links.map((l) => l.source)));
+    expect(fill.querySelector(partSelector(PART.waist))!.getAttribute("d")).toBe(waistPath(waistJoints(9), 57, 85));
+    const seams = [...fill.querySelectorAll(partSelector(PART.seam))].map((l) => Number(l.getAttribute("x1")));
+    expect(seams).toEqual(waistJoints(9));
+    const stamps = [...fill.querySelectorAll(partSelector(PART.pattern))].map((g) => g.getAttribute("transform"));
+    expect(stamps).toEqual(linkLayout(9).map(({ x }) => `translate(${x} 0)`));
     expect(fill.querySelector(partSelector(PART.front))!.getAttribute("transform")).toBe(`translate(${frontX(9 * FRAME.linkW)} 0)`);
   });
 
@@ -53,20 +52,21 @@ describe("AC-7 캐릭터 그림은 pet-geometry 배치를 따른다", () => {
 });
 
 describe("마디가 늘 때", () => {
-  const lastWidth = (container: HTMLElement) =>
-    [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)].at(-1)!.getAttribute("width");
+  const waistOf = (container: HTMLElement) => container.querySelector(`[data-layer=fill] ${partSelector(PART.waist)}`)!.getAttribute("d");
+  const lastStamp = (container: HTMLElement) => [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)].at(-1)!.getAttribute("transform");
 
   it("이전 길이에서 스프링으로 자라기 시작한다", () => {
     const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
     rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
-    expect(lastWidth(container)).toBe("0");
+    expect(waistOf(container)).toBe(waistPath(waistJoints(4, 3 * FRAME.linkW), 57, 85));
+    expect(lastStamp(container)).toMatch(/scale\(0\.000 1\)$/);
   });
 
   it("동작 줄이기면 바로 다 자란다", () => {
     mockReducedMotion(true);
     const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
     rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
-    expect(lastWidth(container)).toBe(String(FRAME.linkW + FRAME.linkOverlap * 2));
+    expect(waistOf(container)).toBe(waistPath(waistJoints(4), 57, 85));
   });
 });
 
@@ -115,8 +115,9 @@ describe("후미와 친구 캐릭터", () => {
 
   it("AC-1 캐릭터를 주지 않으면 후미이고 알아보는 표시 넷이 보인다", () => {
     const { container } = render(<Pet links={sampleLinks(3)} moodColor="var(--color-mood-4)" />);
-    // 마디 허리
-    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);
+    // 한 몸 허리에 마디 우표 셋
+    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.waist)}`)).toHaveLength(1);
+    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
     // 이마 세 줄 무늬는 한 획에 세 줄이다
     const stripes = mark(container, MARK.stripes);
     expect(stripes).toHaveLength(1);
@@ -131,13 +132,13 @@ describe("후미와 친구 캐릭터", () => {
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
     for (const m of FUMI_ONLY) expect(mark(container, m), m).toHaveLength(0);
     expect(mark(container, MARK.head).length).toBeGreaterThan(0);
-    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)).toHaveLength(3);
+    expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
   });
 
   it.each(CHARACTERS)("AC-2 %s도 마디 배치가 같고 발이 같은 바닥에 선다", (c) => {
     const { container } = render(<Pet character={c} links={sampleLinks(4)} moodColor="red" />);
-    const rects = [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.link)}`)];
-    expect(rects.map((r) => Number(r.getAttribute("x")))).toEqual(linkLayout(4).map(({ x }) => x - FRAME.linkOverlap));
+    const stamps = [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)];
+    expect(stamps.map((g) => g.getAttribute("transform"))).toEqual(linkLayout(4).map(({ x }) => `translate(${x} 0)`));
     const drop = container.querySelector("[data-layer=fill]")!.getAttribute("transform");
     expect(drop).toMatch(/^translate\(0 \d+\)$/);
   });
@@ -150,19 +151,67 @@ describe("후미와 친구 캐릭터", () => {
   });
 });
 
-describe("FR-REWARD-01 무대의 기록 마디는 우표다", () => {
-  const stamps = (container: HTMLElement) => [...container.querySelectorAll(`${partSelector(PART.pattern)} rect[stroke-dasharray]`)];
+describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 우표다", () => {
+  const fill = (c: HTMLElement) => c.querySelector("[data-layer=fill]")!;
 
-  it("각진 모서리에 그 캐릭터 털색 점선 톱니를 두르고, 선물 마디에는 우표가 없다", () => {
-    const links = sampleLinks(4);
-    const { container } = render(<Pet links={links} moodColor="red" character="fumi" />);
-    const found = stamps(container);
-    expect(found).toHaveLength(links.filter((l) => l.source !== "gift").length);
-    for (const r of found) {
-      expect([r.getAttribute("rx"), r.getAttribute("stroke"), r.getAttribute("stroke-width"), r.getAttribute("stroke-dasharray"), r.getAttribute("stroke-linecap")]).toEqual([null, "#DAD5CD", "2", "0 3.4", "round"]);
-    }
-    cleanup();
-    const pote = render(<Pet links={links} moodColor="red" character="pote" />);
-    expect(stamps(pote.container).map((r) => r.getAttribute("stroke"))).toEqual(found.map(() => "#E7A15E"));
+  it("AC-4 허리는 엉덩이와 가슴 윤곽(y 57~85)에 맞춘 한 몸이고, 외곽선 층도 같은 윤곽이다", () => {
+    const { container } = render(<Pet links={sampleLinks(4)} moodColor="red" />);
+    const waists = [...container.querySelectorAll(partSelector(PART.waist))].map((p) => p.getAttribute("d"));
+    expect(waists).toEqual([waistPath(waistJoints(4), 57, 85), waistPath(waistJoints(4), 57, 85)]);
+  });
+
+  it("AC-4 이음매마다 갈색 30%, 굵기 1.6 주름선이 있다(뒷몸과 앞몸 이음 포함)", () => {
+    const { container } = render(<Pet links={sampleLinks(4)} moodColor="red" />);
+    const seams = [...fill(container).querySelectorAll(partSelector(PART.seam))];
+    expect(seams).toHaveLength(5);
+    for (const l of seams) expect([l.getAttribute("stroke"), l.getAttribute("stroke-opacity"), l.getAttribute("stroke-width")]).toEqual(["#3A1D0E", "0.3", "1.6"]);
+  });
+
+  it("AC-4 마디 가운데에 35×21.6 M 우표가 붙고, 선물 마디는 크래프트색 선물 우표, 기록 마디는 그날 기분 우표다", () => {
+    const links = sampleLinks(6);
+    const { container } = render(<Pet links={links} moodColor="red" />);
+    const stamps = [...fill(container).querySelectorAll(`${partSelector(PART.pattern)} [data-stamp]`)];
+    expect(stamps.map((g) => [g.getAttribute("data-stamp"), g.getAttribute("data-size")])).toEqual([
+      ["gift", "M"],
+      ["1", "M"],
+      ["2", "M"],
+      ["3", "M"],
+      ["4", "M"],
+      ["5", "M"],
+    ]);
+    const ground = stamps[0]!.querySelector("rect")!;
+    expect(ground.getAttribute("fill")).toBe("var(--color-gift)");
+    expect([ground.getAttribute("x"), ground.getAttribute("y"), ground.getAttribute("width"), ground.getAttribute("height")]).toEqual(["2.5", "60.2", "35", "21.6"]);
+  });
+
+  it("AC-2 AC-4 예전에 받은 선물 마디 두 개는 선물 우표 두 장과 그 사이 주름선으로 보인다", () => {
+    const { container } = render(<Pet links={sampleLinks(3, { oldGifts: true })} moodColor="red" />);
+    const kinds = [...fill(container).querySelectorAll(`${partSelector(PART.pattern)} [data-stamp]`)].map((g) => g.getAttribute("data-stamp"));
+    expect(kinds).toEqual(["gift", "gift", "1"]);
+    expect(fill(container).querySelectorAll(partSelector(PART.seam))).toHaveLength(4);
+  });
+
+  it("AC-4 우표 종류에 없는 집중 마디는 같은 틀에 집중 색과 지그재그로, 예전 특별 무늬는 받은 그대로 그린다", () => {
+    const links = sampleLinks(9, { epicAt: 2 });
+    const { container } = render(<Pet links={links} moodColor="red" />);
+    const at = (k: number) => fill(container).querySelector(partSelector(PART.pattern, k))!;
+    const focus = links.findIndex((l) => l.source === "focus_timer");
+    expect(at(focus).querySelector("[data-stamp-frame=M] rect")!.getAttribute("fill")).toBe("var(--color-focus)");
+    expect(at(focus).querySelector("[data-stamp]")).toBeNull();
+    const epic = links.findIndex((l) => l.rarity === "epic");
+    expect(at(epic).querySelector("[data-stamp-frame]")).toBeNull();
+    expect(at(epic).children.length).toBeGreaterThan(0);
+  });
+
+  it("AC-4 기록이 지워져 기분을 모르는 기록 마디도 무늬로 그날 기분 우표를 고른다", () => {
+    const links = [{ id: "orphan", source: "daily_entry" as const, patternId: "hearts" as const, rarity: "common" as const }];
+    const { container } = render(<Pet links={links} moodColor="red" />);
+    expect(fill(container).querySelector(`${partSelector(PART.pattern)} [data-stamp]`)!.getAttribute("data-stamp")).toBe("5");
+  });
+
+  it.each(CHARACTERS)("AC-4 %s도 같은 몸 그리기를 쓴다(띠는 그 캐릭터의 엉덩이와 가슴 윤곽에 맞춘다)", (c) => {
+    const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
+    expect(fill(container).querySelectorAll(partSelector(PART.waist))).toHaveLength(1);
+    expect(fill(container).querySelectorAll(`${partSelector(PART.pattern)} [data-stamp]`)).toHaveLength(3);
   });
 });

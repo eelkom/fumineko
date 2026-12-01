@@ -77,6 +77,7 @@ export function BellShape() {
 export const yuzu: CharacterArt = {
   coat: C,
   ground: G,
+  waist: [58, 84],
   faceBox: "22 -9 70 70",
   headCenter: [54, 37.5],
   Face: () => (

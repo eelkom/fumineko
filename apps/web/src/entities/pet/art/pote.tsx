@@ -74,6 +74,7 @@ function BandanaShape() {
 export const pote: CharacterArt = {
   coat: C,
   ground: G,
+  waist: [57, 85],
   faceBox: "24 -4 66 66",
   headCenter: [54, 38],
   Neckwear: { behindHead: true, draw: () => <BandanaShape /> },

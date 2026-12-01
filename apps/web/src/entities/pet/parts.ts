@@ -4,8 +4,7 @@
  * 모양(보이기·숨기기)은 CSS 클래스가 맡고, 이 이름은 찾기에만 쓴다.
  */
 export const PART = {
-  link: "link",
-  bridge: "bridge",
+  waist: "waist",
   seam: "seam",
   patterns: "patterns",
   pattern: "pattern",

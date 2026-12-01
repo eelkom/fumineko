@@ -38,7 +38,7 @@ export const frontX = (bodyLen: number, tempLinks = 0): number => FRAME.rearW + 
 
 export const petWidth = (bodyLen: number, tempLinks = 0): number => frontX(bodyLen, tempLinks) + FRAME.frontW;
 
-/** i번째와 그 앞 마디가 둘 다 선물이면 이음선 없이 한 덩이로 잇는다. */
+/** i번째와 그 앞 마디가 둘 다 선물이면 한 선물 덩이다(예전에 선물 마디 두 개를 받은 사람). 고르면 덩이째 강조한다. */
 export const giftJoint = (sources: readonly LinkSource[], i: number): boolean =>
   i > 0 && sources[i - 1] === "gift" && sources[i] === "gift";
 
@@ -88,13 +88,6 @@ export function waistPath(joints: readonly number[], top: number, bottom: number
   return [`M${f(left)} ${top}`, ...upper, `L${f(right)} ${top} L${f(right)} ${bottom}`, ...lower, `L${f(left)} ${bottom} Z`].join(" ");
 }
 
-/** 이음선을 그을 마디 번호(그 마디의 왼쪽 경계) */
-export function seamIndices(sources: readonly LinkSource[]): number[] {
-  const out: number[] = [];
-  for (let i = 1; i < sources.length; i++) if (!giftJoint(sources, i)) out.push(i);
-  return out;
-}
-
 /** 마디를 골랐을 때 강조할 범위. 선물 마디는 이어진 선물 덩이 전체다. */
 export function selectionSpan(sources: readonly LinkSource[], i: number): { from: number; to: number } {
   let from = i;
@@ -108,6 +101,3 @@ export function selectionSpan(sources: readonly LinkSource[], i: number): { from
 
 /** 무늬를 숨기는 폭 */
 export const PATTERN_MIN_W = 8;
-
-/** 이음매 주름선을 숨기는 폭. 아주 좁은 마디에서는 선이 겹쳐 보인다 */
-export const SEAM_MIN_W = 6;

@@ -22,9 +22,9 @@ describe.skip("무대의 짝꿍", () => {
     renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, companion, clockAt(evening))] }), evening);
     const root = await stage();
     const lead = root.querySelector(":scope svg[data-character=fumi]");
-    expect(lead?.querySelectorAll("[data-part=link]").length).toBeGreaterThan(0);
+    expect(lead?.querySelectorAll("[data-part=pattern]").length).toBeGreaterThan(0);
     const box = root.querySelector(`[data-companion=${companion}]`)!;
-    expect(box.querySelector(`svg[data-character=${companion}]`)?.querySelectorAll("[data-part=link]")).toHaveLength(0);
+    expect(box.querySelector(`svg[data-character=${companion}]`)?.querySelectorAll("[data-part=pattern]")).toHaveLength(0);
     expect(within(root).queryAllByRole("button", { name: /짝꿍/ })).toEqual([]);
   });
 
