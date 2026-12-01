@@ -73,6 +73,20 @@ describe("설정 AC-4 계정 묶음", () => {
     expect(await repo.entries.getAll()).toEqual([]);
   });
 
+  it("AC-2 회원탈퇴 확인 창은 안전한 쪽(취소)이 위에 있는 주 버튼이고, 취소하면 아무것도 지우지 않는다", async () => {
+    const { section, user, calls } = await renderSignedIn();
+    await user.click(within(section).getByRole("button", { name: "회원탈퇴" }));
+    const dialog = await screen.findByRole("dialog", { name: "회원탈퇴할까요?" });
+    const buttons = within(dialog).getAllByRole("button");
+    expect(buttons.map((b) => [b.textContent, b.className])).toEqual([
+      ["취소", "primary"],
+      ["회원탈퇴", "secondary"],
+    ]);
+    await user.click(buttons[0]!);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(calls.deleteAccount).toBe(0);
+  });
+
   it("AC-1 로그아웃은 묻지 않고 바로 하고, 기기 기록은 그대로다", async () => {
     const { section, user, repo, calls } = await renderSignedIn();
     await user.click(within(section).getByRole("button", { name: "로그아웃" }));

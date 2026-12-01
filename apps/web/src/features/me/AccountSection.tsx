@@ -129,16 +129,17 @@ function DeleteDialog({ onClose }: { onClose: () => void }) {
   const [keepLocal, setKeepLocal] = useState(true);
   const { busy, error, run } = useBusyAction(onClose);
   return (
-    <Dialog title={t("delete.title")} lead={t("delete.lead")} error={error ? t("delete.failed") : null} onClose={onClose}>
+    <Dialog title={t("delete.title")} lead={t("delete.lead")} error={error ? t("delete.failed") : null} onClose={busy ? undefined : onClose}>
       <label className={styles.toggle}>
         <input type="checkbox" checked={keepLocal} onChange={(e) => setKeepLocal(e.target.checked)} />
         {t("delete.keepLocal")}
       </label>
-      <button type="button" className={dialogStyles.primary} disabled={busy} onClick={() => run(deleteAccount && (() => deleteAccount({ keepLocal })))}>
-        {t("delete.confirm")}
-      </button>
-      <button type="button" className={dialogStyles.secondary} onClick={onClose}>
+      {/* 되돌릴 수 없는 일이라 안전한 쪽(취소)이 주 버튼이다 */}
+      <button type="button" className={dialogStyles.primary} disabled={busy} onClick={onClose}>
         {t("delete.cancel")}
+      </button>
+      <button type="button" className={dialogStyles.secondary} disabled={busy} onClick={() => run(deleteAccount && (() => deleteAccount({ keepLocal })))}>
+        {t("delete.confirm")}
       </button>
     </Dialog>
   );
