@@ -139,7 +139,8 @@ export function PetStage({
   const news = useNews();
   const sentToday = realEntries.some((e) => e.localDate === today);
   const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday });
-  const change = changeFor({ milestone, sentToday, resting: face.resting });
+  // 작은 목표는 그날 생긴 마디로 넘었을 때만 오늘 변화다. 자정을 넘긴 화면은 다시 그날의 문장으로 돌아간다
+  const change = changeFor({ milestone: growth?.segment.earnedLocalDate === today ? milestone : null, sentToday, resting: face.resting });
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
   const expression = expressionFor({ ...face, delivering: happy && face.delivering, bigMilestone: happy && face.bigMilestone, sky });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다

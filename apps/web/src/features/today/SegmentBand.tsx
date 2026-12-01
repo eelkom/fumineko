@@ -1,7 +1,7 @@
 "use client";
 
 import { useTranslations } from "next-intl";
-import { memo, type KeyboardEvent, type MouseEvent } from "react";
+import { memo, useState, type KeyboardEvent, type MouseEvent } from "react";
 import type { PetLink } from "@/entities/pet/Pet";
 import { SvgStampFrame } from "@/entities/stamp/Stamp";
 import { linkColor } from "@/shared/lib/colors";
@@ -21,24 +21,31 @@ const BAND_MAX = 120;
  */
 export function SegmentBand({ links, view, onGo }: { links: readonly PetLink[]; view: StageView | null; onGo: (index: number) => void }) {
   const t = useTranslations("today");
+  // 키보드로 마지막에 간 칸. 무대 끝에 닿아 보이는 범위가 더 바뀌지 않아도 한 칸씩 끝까지 간다
+  const [cursor, setCursor] = useState<number | null>(null);
   const n = links.length;
   if (n === 0) return null;
   const width = n * PITCH - (PITCH - CELL);
   // 무대를 재기 전에는 처음 그리는 자리(머리 쪽 마지막 칸)가 보인다고 둔다
   const shown = view ?? { first: n - 1, last: n - 1 };
-  const middle = Math.round((shown.first + shown.last) / 2);
+  // 손으로 무대를 밀어 키보드로 간 칸이 보이지 않게 되면 보이는 가운데부터 다시 센다
+  const at = cursor !== null && cursor >= shown.first && cursor <= shown.last && cursor < n ? cursor : Math.round((shown.first + shown.last) / 2);
+  const go = (index: number) => {
+    const to = Math.min(n - 1, Math.max(0, index));
+    setCursor(to);
+    onGo(to);
+  };
 
   const onClick = (e: MouseEvent<HTMLDivElement>) => {
     const box = e.currentTarget.getBoundingClientRect();
-    const at = Math.floor(((e.clientX - box.left) / box.width) * n);
-    onGo(Math.min(n - 1, Math.max(0, at)));
+    go(Math.floor(((e.clientX - box.left) / box.width) * n));
   };
   const onKeyDown = (e: KeyboardEvent<HTMLDivElement>) => {
-    const step: Record<string, number> = { ArrowLeft: middle - 1, ArrowDown: middle - 1, ArrowRight: middle + 1, ArrowUp: middle + 1, Home: 0, End: n - 1 };
+    const step: Record<string, number> = { ArrowLeft: at - 1, ArrowDown: at - 1, ArrowRight: at + 1, ArrowUp: at + 1, Home: 0, End: n - 1 };
     const to = step[e.key];
     if (to === undefined) return;
     e.preventDefault();
-    onGo(Math.min(n - 1, Math.max(0, to)));
+    go(to);
   };
 
   return (
@@ -49,13 +56,12 @@ export function SegmentBand({ links, view, onGo }: { links: readonly PetLink[]; 
       aria-label={t("band")}
       aria-valuemin={1}
       aria-valuemax={n}
-      aria-valuenow={middle + 1}
+      aria-valuenow={at + 1}
       aria-valuetext={t("bandValue", { first: shown.first + 1, last: shown.last + 1, total: n })}
       onClick={onClick}
       onKeyDown={onKeyDown}
-      style={{ width: Math.min(width, BAND_MAX) }}
     >
-      <svg width="100%" height={HEIGHT + 4} viewBox={`-1 -2 ${width + 2} ${HEIGHT + 4}`} preserveAspectRatio="none" aria-hidden="true">
+      <svg style={{ width: Math.min(width, BAND_MAX) }} height={HEIGHT + 4} viewBox={`-1 -2 ${width + 2} ${HEIGHT + 4}`} preserveAspectRatio="none" aria-hidden="true">
         <BandCells links={links} />
         <rect
           className={styles.bandView}

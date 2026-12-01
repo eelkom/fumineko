@@ -119,6 +119,10 @@ test("무대 AC-3 지나온 마디 띠를 누르면 무대가 그 자리로 가�
   // 키보드 End로 머리 쪽 마디로 돌아간다
   await band.press("End");
   await expect(band).toHaveAttribute("aria-valuetext", /30번째 마디가 보여요$/);
+  await expect(band).toHaveAttribute("aria-valuenow", "30");
+  // 끝에서 한 칸씩 돌아오면 값도 한 칸씩 바뀐다
+  await band.press("ArrowLeft");
+  await expect(band).toHaveAttribute("aria-valuenow", "29");
 });
 
 test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 AC-4 말풍선은 크림, 갈색 2px, 모서리 18, 폭 240 이하로 액자 가장자리 16 안에 있다", async ({ page }) => {
