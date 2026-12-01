@@ -11,18 +11,17 @@
 | preview | 내부 테스트(TestFlight 내부, Play 내부 테스트) | `후미냥이 Preview`, `.preview` | 스토어 샌드박스 | 개발 프로젝트 |
 | production | 스토어 출시 | `후미냥이`, 접미사 없음 | 실결제 | 운영 프로젝트 |
 
-세 환경은 Expo `app.config.ts`와 EAS 빌드 프로필 `development`·`preview`·`production`으로 나눈다. 접미사가 달라서 한 기기에 함께 설치된다.
+세 환경은 Capacitor 설정(`capacitor.config.ts`)과 네이티브 빌드 구성(iOS scheme·configuration, Android product flavor) `development`·`preview`·`production`으로 나눈다. 접미사가 달라서 한 기기에 함께 설치된다.
 
 ## 계정
 
 | 서비스 | 무엇에 쓰나 | 비밀 값의 위치 | 상태 |
 | --- | --- | --- | --- |
-| Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품, Family Controls 권한 신청 | App Store Connect API 키(`.p8`)는 EAS 자격 증명 | 예정 |
-| Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON은 EAS 자격 증명 | 예정 |
-| Expo · EAS | 빌드, 스토어 제출, OTA 업데이트 | EAS Secrets(환경별) | 예정 |
-| RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 앱 설정, 비밀 키는 EAS Secrets | 예정 |
-| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
-| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), EAS Secrets(모바일, 예정) | 웹 있음(아래 "분석과 오류 수집") |
+| Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품 | App Store Connect API 키(`.p8`)와 서명 인증서는 GitHub Environments | 예정 |
+| Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON과 업로드 키(`.jks`)는 GitHub Environments | 예정 |
+| RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 웹 빌드 환경 변수(앱 빌드는 GitHub Environments), 비밀 키는 서버 환경 변수 | 예정 |
+| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), 앱 빌드는 웹 앱용 정적 빌드에 같은 키를 GitHub Environments에서 넣는다(예정) | 웹 있음(아래 "분석과 오류 수집") |
+| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 웹 앱용 정적 빌드에 같은 키를 GitHub Environments에서 넣는다(예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
 | OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. 앱은 출시 때 Google(iOS·Android 클라이언트)과 Apple(iOS)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |

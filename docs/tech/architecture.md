@@ -1,21 +1,21 @@
 # 아키텍처
 
 한 저장소(pnpm 워크스페이스 + Turborepo)에서 앱마다 따로 빌드·배포하고, 앱들이 함께 쓰는 사실은 `packages/`에 한 번만 둔다.
-결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0002](adr/0002-mobile-expo-react-native.md)(모바일 스택), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화), [ADR 0010](adr/0010-login-google-oauth-tokyo.md)(로그인 수단·리전), [ADR 0011](adr/0011-supabase-seoul-single-project.md)(Supabase 리전), [ADR 0012](adr/0012-app-login-google-apple.md)(앱 로그인 수단), [ADR 0006](adr/0006-web-app-state-and-parity.md)(웹 앱 상태, 웹·앱을 같게 하는 기준), [ADR 0007](adr/0007-i18n-icu-next-intl.md)(문구), [ADR 0013](adr/0013-web-first-screen-is-app.md)(웹 첫 페이지)에 있다. 웹 앱 작업 범위와 순서는 [스펙 001](../specs/001-web-app/spec.md).
+결정 배경은 [ADR 0001](adr/0001-monorepo-and-ssot.md)(모노레포), [ADR 0016](adr/0016-mobile-capacitor-wraps-web-app.md)(모바일 스택, [ADR 0002](adr/0002-mobile-expo-react-native.md)를 대체), [ADR 0003](adr/0003-web-nextjs-static.md)(웹 공개 페이지), [ADR 0004](adr/0004-web-app-nextjs-first.md)(웹 앱, 웹 먼저), [ADR 0005](adr/0005-auth-sync-supabase-first.md)(로그인·동기화), [ADR 0010](adr/0010-login-google-oauth-tokyo.md)(로그인 수단·리전), [ADR 0011](adr/0011-supabase-seoul-single-project.md)(Supabase 리전), [ADR 0012](adr/0012-app-login-google-apple.md)(앱 로그인 수단), [ADR 0006](adr/0006-web-app-state-and-parity.md)(웹 앱 상태, 웹·앱을 같게 하는 기준), [ADR 0007](adr/0007-i18n-icu-next-intl.md)(문구), [ADR 0013](adr/0013-web-first-screen-is-app.md)(웹 첫 페이지)에 있다. 웹 앱 작업 범위와 순서는 [스펙 001](../specs/001-web-app/spec.md).
 
 ## 구성
 
 | 경로 | 무엇 | 배포 | 상태 |
 | --- | --- | --- | --- |
-| `apps/mobile` | Expo 앱 하나로 iOS·Android를 함께 만든다 | EAS Build·스토어, JS는 EAS Update | 예정 |
-| `apps/mobile/targets/` | iOS 위젯·Live Activity (SwiftUI) | 앱과 함께 | 예정 |
-| `apps/mobile/modules/` | Expo 네이티브 모듈. iOS(Swift)·Android(Kotlin) 구현이 갈리는 기능 | 앱과 함께 | 예정 |
-| `apps/web` | Next.js 앱 하나. 공개 페이지(약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009). 별도 랜딩 없이 언어 주소 `/{lang}`은 웹 앱 첫 화면 `/{lang}/app`으로 가고 그 첫 화면만 검색에 낸다(ADR 0013). `/app` 아래 웹 앱(오늘·돌아보기·후미 탭)은 클라이언트 화면과 브라우저 저장. `src`는 `app` → `features` → `entities` → `store` → `platform` → `shared`·`i18n` 방향으로만 가져온다(ADR 0014, ESLint가 막는다). 모바일보다 먼저 만든다 | Vercel | 웹 앱 있음 |
+| `apps/mobile` | Capacitor 앱 하나로 iOS·Android를 함께 만든다. 화면은 `apps/web`의 앱용 정적 빌드를 `webDir`로 받아 앱 안에 묶는다(원격 주소를 띄우지 않는다). 빌드 결과물을 받는 것이고 import가 아니다 | Xcode·Gradle 빌드, 스토어 | 예정 |
+| `apps/mobile/ios`·`android` | 커밋하는 네이티브 프로젝트. 홈 화면 위젯(iOS SwiftUI WidgetKit, Android Kotlin Glance) 포함 | 앱과 함께 | 예정 |
+| `apps/mobile/plugins/` | 이 저장소가 쓰는 Capacitor 플러그인(iOS 탭 바, 위젯 데이터 넘기기). `<기능>/{ios,android}`. 웹은 `registerPlugin`으로 이름만 불러 `apps/mobile`을 import하지 않는다 | 앱과 함께 | 예정 |
+| `apps/web` | Next.js 앱 하나. 공개 페이지(약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009). 별도 랜딩 없이 언어 주소 `/{lang}`은 웹 앱 첫 화면 `/{lang}/app`으로 가고 그 첫 화면만 검색에 낸다(ADR 0013). `/app` 아래 웹 앱(오늘·돌아보기·후미 탭)은 클라이언트 화면과 브라우저 저장이고, 같은 화면이 모바일 앱 화면이다(ADR 0016). 웹과 앱이 갈리는 동작(로그인, 결제, 알림, 위젯 갱신)은 `src/platform`에서만 고른다. `src`는 `app` → `features` → `entities` → `store` → `platform` → `shared`·`i18n` 방향으로만 가져온다(ADR 0014, ESLint가 막는다). 모바일보다 먼저 만든다 | Vercel | 웹 앱 있음 |
 | `apps/server` | 백업·친구 기능·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울, [ADR 0011](adr/0011-supabase-seoul-single-project.md)) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 Google에 iOS만 Apple을 더한다([ADR 0012](adr/0012-app-login-google-apple.md)). 로그인 수단마다 계정은 따로다. LINE과 카카오는 보류. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
-| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/entities/pet`)에 두고 모바일은 Expo DOM으로 그 컴포넌트를 먼저 시험한다(ADR 0006) | 앱에 포함 | 있음 |
+| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/entities/pet`)에 두고 모바일 앱도 그 컴포넌트를 그대로 쓴다(ADR 0016) | 앱에 포함 | 있음 |
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약 있음. 서버 API·결제는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
@@ -26,7 +26,7 @@
 
 환경은 development·preview·production 셋이다. 앱 이름·번들 ID·결제·분석 키를 환경마다 나누는 방법과 비밀 값의 위치는 `docs/ops/accounts-and-secrets.md`에 있다.
 
-iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다른 부분만 `targets/`와 `modules/<기능>/{ios,android}`에 둔다.
+iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다른 부분만 `apps/mobile`의 `ios/`·`android/`와 `plugins/<기능>/{ios,android}`에 둔다.
 
 ## 단일 출처(SSOT) 표
 
@@ -38,7 +38,7 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 | 도메인 타입·규칙(마디, 길이, 함께한 날, 쉬어 가기, 마일스톤) | `packages/domain` | mobile, web, server | 워크스페이스 import |
 | 네이티브가 쓰는 도메인 상수 | `packages/domain` | iOS 위젯(Swift), Android 모듈(Kotlin) | 생성 스크립트가 `Generated*.swift`·`Generated*.kt`를 만들고 커밋 |
 | API 계약 | `packages/contracts` (zod) | server, mobile, web | import. OpenAPI 문서는 생성물 |
-| 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | mobile, server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
+| 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | web(앱 빌드 포함), server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
 | 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일과 웹 오류 화면용 오류 문구(`generated/errorMessages.ts`)는 생성물. 웹 브라우저 코드는 진입점 대신 `/locales`·`/error-messages`만 가져온다 |
 | 디자인 토큰 | `packages/tokens` | mobile, web, iOS 위젯 | Style Dictionary로 TS·CSS·Swift 생성 |
 | 약관·처리방침 원문, 판과 시행일, 원문에 끼우는 운영자 정보와 그 빈자리 문장 | `packages/legal` | mobile, web | import. 원문 묶음(`generated/sources.ts`)은 생성물. 브라우저 코드는 원문을 싣지 않도록 `/versions`만 가져온다 |
@@ -51,20 +51,19 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 
 ```mermaid
 flowchart LR
-  mobile[apps/mobile] --> contracts
+  mobile[apps/mobile] -. 앱용 웹 빌드 결과물 .-> web
   web[apps/web] --> contracts
   server[apps/server] --> contracts
-  mobile --> i18n & tokens & analytics
   web --> i18n & tokens & analytics
-  mobile & web --> legal[packages/legal]
-  mobile & web --> petgeo[packages/pet-geometry]
+  web --> legal[packages/legal]
+  web --> petgeo[packages/pet-geometry]
   contracts[packages/contracts] --> domain[packages/domain]
   analytics[packages/analytics] --> domain
 ```
 
-- 앱은 패키지를 가져다 쓴다. 패키지는 앱을 가져오지 않는다. 앱끼리도 서로 가져오지 않는다.
-- `packages/domain`은 `zod` 말고는 의존하지 않는다. React Native·DOM·Node API를 쓰지 않는다.
-- 결제 SDK는 `apps/mobile/src/billing/` 안에서만 import한다.
+- 앱은 패키지를 가져다 쓴다. 패키지는 앱을 가져오지 않는다. 앱끼리도 서로 가져오지 않는다. `apps/mobile`이 `apps/web`의 빌드 결과물을 앱 안에 복사하는 것은 import가 아니다.
+- `packages/domain`은 `zod` 말고는 의존하지 않는다. DOM·Node API를 쓰지 않는다.
+- 결제 SDK는 `apps/web/src/platform/billing/` 안에서만, Capacitor 플러그인은 `apps/web/src/platform/` 안에서만 import한다.
 - `packages/pet-geometry`, `packages/i18n`, `packages/legal`도 의존성이 없는 순수 TypeScript다.
 - 이 규칙은 에디터와 CI에서 두 장치로 막는다.
   - ESLint(`@fumineko/config/eslint`): 앱은 `boundaries`, 패키지는 `packageBoundaries`. 패키지 `src`는 자기 `package.json`의 `dependencies`(하위 진입점 포함)와 상대 경로만, `test`는 `devDependencies`까지 가져온다. 동적 import는 패키지 `src`에서 쓰지 않는다. `/// <reference>`는 아래 `types: []`를 무력하게 하므로 쓰지 않는다.
@@ -78,7 +77,7 @@ flowchart LR
 | 네이티브 상수가 TS와 어긋남 | 생성 파일을 커밋하고 CI에서 `pnpm gen` 뒤 `git diff --exit-code` |
 | 자정·시간대·서머타임에서 하루 판정이 깨짐 | `localDate` 유틸 하나. 도메인 테스트에 시간대별 속성 기반 테스트(fast-check) |
 | 오래된 앱 버전이 새 서버와 맞지 않음 | API는 `/v1`처럼 버전을 붙이고 하위 호환을 지킨다. 서버가 최소 지원 앱 버전을 내려주고 앱이 업데이트를 안내한다 |
-| OTA 업데이트가 맞지 않는 네이티브 빌드에 들어감 | EAS Update `runtimeVersion`을 fingerprint 정책으로 둔다 |
+| 웹 빌드 업데이트가 맞지 않는 네이티브 빌드에 들어감 | 첫 출시는 웹 빌드를 앱에 묶어 스토어 업데이트로만 낸다. 라이브 업데이트를 들일 때 웹 빌드에 필요한 네이티브 빌드 버전을 붙여 같은 버전에만 내보낸다 |
 | 백업 복원 실패 | 백업 DTO에 `schemaVersion`. 버전별 파서와 마이그레이션 테스트 |
 | 한 앱 변경이 다른 앱을 깨뜨림 | Turborepo로 바뀐 패키지에 의존하는 앱의 typecheck·test를 모두 돌린다 |
 
@@ -92,9 +91,9 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 웹 스토어·통합 | Vitest, Testing Library, user-event | 스토어 액션, 기록·타이머·놀이 같은 화면 흐름 |
 | 웹 컴포넌트 카탈로그 | Storybook(a11y 애드온) | 캐릭터 컴포넌트부터. 시각 회귀는 화면이 안정된 뒤 |
 | 계약 | Vitest | 서버 응답이 `packages/contracts` 스키마를 통과하는지 |
-| 모바일 E2E | Maestro | 기록, 쉬어 가기, 페이월, 복원 |
+| 모바일 E2E | Maestro | 기록, 쉬어 가기, 페이월, 복원(웹 E2E가 화면 흐름을 맡고, 앱에서는 네이티브 연결을 본다) |
 | 웹 E2E | Playwright, axe | 공개 페이지, 웹 앱의 기록·돌아보기·후미 탭 흐름, 두 탭 동시 기록 |
-| 네이티브 | XCTest, JUnit | 위젯 타임라인 |
+| 네이티브 | XCTest, JUnit | 위젯 타임라인, 자체 플러그인 |
 
 ## 개발 자동화
 
@@ -111,10 +110,10 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 웹 번들 크기 검사 | `pnpm --filter @fumineko/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR과 main 푸시에서 돌린다 | 있음 |
 | 의존 방향 검사 | 위 "의존 방향"의 ESLint 경계 규칙과 패키지 tsconfig. CI의 `turbo run lint typecheck`가 돌린다 | 있음 |
 | 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code`와 새 파일이 없는지 | 있음 |
-| 의존성 업데이트 | Renovate. Expo SDK 묶음(`expo`, `expo-*`, `react`, `react-native`)은 자동 업데이트를 끄고 `npx expo install --fix`와 `expo-doctor`로 직접 올린다. 나머지는 주 1회 묶음 PR | 앱 생성 |
-| EAS Update | runtimeVersion은 `appVersion` 정책(Expo 권장, fingerprint 정책은 실험 단계). 채널은 `preview`·`production` | 모바일 첫 빌드 |
-| EAS Workflows | fingerprint로 네이티브 변경을 감지해 OTA 가능 여부를 가른다. repack은 preview 빌드에만 쓴다(프로덕션 비권장). `ios/`·`android/`를 커밋하지 않는 CNG가 전제 | 모바일 첫 빌드 |
-| 모바일 E2E | Maestro로 핵심 흐름 1~2개. EAS의 Maestro job은 알파라 출시 관문으로 쓰지 않는다 | 첫 내부 테스트 |
+| 의존성 업데이트 | Renovate. Capacitor 묶음(`@capacitor/*`)은 메이저 판을 함께 올리고 `npx cap sync` 뒤 두 플랫폼 빌드로 확인한다. 나머지는 주 1회 묶음 PR | 앱 생성 |
+| 모바일 빌드·제출 | GitHub Actions에서 웹 앱용 정적 빌드, `npx cap sync`, Xcode·Gradle 빌드, TestFlight·Play 내부 테스트 업로드 | 모바일 첫 빌드 |
+| 라이브 업데이트 | 웹 빌드만 내려받아 바꾸는 장치. 출시 뒤 고칠 일이 잦아지면 들이고, 같은 네이티브 빌드에만 내보낸다(NFR-REL-02) | 출시 뒤 필요할 때 |
+| 모바일 E2E | Maestro로 핵심 흐름 1~2개 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
 | 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
 | 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹 있음, 모바일은 앱 생성 |
@@ -123,11 +122,11 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |
 
 도입하지 않는 것: merge queue(혼자 개발이라 불필요), llms.txt(코딩 에이전트에는 `AGENTS.md`가 표준).
-TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`·`analytics`)의 타입검사에만 쓴다. 웹은 Next.js와 Expo 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@fumineko/config`)도 TypeScript 6에 묶는다.
+TypeScript 7(네이티브 컴파일러)은 플랫폼에 묶이지 않은 패키지(`packages/domain`·`pet-geometry`·`i18n`·`analytics`)의 타입검사에만 쓴다. 웹은 Next.js 기본 템플릿을 따라 TypeScript 6이고, `@typescript-eslint/parser`가 TS 7을 지원하지 않아 공용 ESLint 설정(`@fumineko/config`)도 TypeScript 6에 묶는다.
 
 ## CI와 릴리즈
 
 - GitHub Actions 워크플로는 저장소 전체 검사(`ci.yml`)와 PR 검사(`pr.yml`) 둘이다. 앱별로 나누지 않고 PR은 Turborepo 영향 범위(`--affected`)로 필요한 패키지만 돈다. main 푸시는 낡은 base로 병합된 PR이나 대기 중 취소된 실행이 남긴 실패를 놓치지 않도록 전체를 돈다. 앱마다 다른 단계(모바일 빌드, 서버 배포)가 생기면 그때 앱별 워크플로를 더한다.
 - 릴리즈는 앱마다 따로 태그한다: `mobile@1.2.0`, `web@2026.12.01`, `server@0.3.0`.
-- 비밀 값은 앱별 환경(EAS Secrets, 호스팅 환경 변수, GitHub Environments)에 두고 저장소에 커밋하지 않는다.
+- 비밀 값은 앱별 환경(호스팅 환경 변수, GitHub Environments)에 두고 저장소에 커밋하지 않는다.
 - 비공개 저장소의 무료 플랜은 브랜치 보호를 강제하지 못한다. PR 규칙은 `AGENTS.md`로 지키고, 플랜이 바뀌면 필수 검사를 건다.
