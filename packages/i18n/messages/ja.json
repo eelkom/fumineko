@@ -46,6 +46,12 @@
     "linkLabel": "{total}節のうち{index}番目",
     "stage": "ここまでのびた胴",
     "closeDetail": "この日を閉じる",
+    "change": {
+      "before": "切手一枚でひと節",
+      "rest": "今日はひと休み",
+      "after": "今日ひと節のびました",
+      "milestone": "{name}くらい長くなりました"
+    },
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
     "burst": "+{length}",

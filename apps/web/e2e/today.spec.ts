@@ -69,14 +69,14 @@ test("AC-11 오늘 화면은 기록 전후로 axe 위반이 없다", async ({ pa
   expect(after.violations).toEqual([]);
 });
 
-test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC-5 작은 목표는 창 없이 한 줄로만 알린다", async ({ page }) => {
+test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC-5 작은 목표는 창 없이 캡션 한 줄로만 알린다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "좋아");
   const note = page.getByRole("button", { name: /후미의 답장이 왔어요/ });
   await expect(note).toBeInViewport({ ratio: 1 });
-  await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByText("연필만큼 길어졌어요", { exact: true })).toBeVisible();
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await note.click();
   await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
@@ -95,7 +95,8 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래
   await expect(sheet).toBeVisible();
   await expect(page.getByRole("region", { name: "지금까지 자란 허리" })).toBeInViewport();
   const stageBottom = (await page.getByRole("region", { name: "지금까지 자란 허리" }).boundingBox())!;
-  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(stageBottom.y + stageBottom.height));
+  // 무대 아래 끝에서 멈추되 화면 높이의 55%(SHEET_TOP_MAX)보다 내려가지 않는다. 캡션이 액자 아래에 붙어 375×812에서는 상한에서 멈춘다
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(Math.min(stageBottom.y + stageBottom.height, 812 * 0.55)));
   await expect(sheet.locator("p[tabindex]")).toBeFocused();
   // 후미의 말(답장)은 손글씨, 버튼 같은 화면 글은 기존 글꼴이다
   const fonts = await sheet.evaluate((el) => {
@@ -153,7 +154,7 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
   await ready(page);
   await record(page, "좋아");
-  await expect(page.getByText("허리가 연필만큼 길어졌어요")).toBeVisible();
+  await expect(page.getByText("연필만큼 길어졌어요", { exact: true })).toBeVisible();
   await expect(page.getByRole("region", { name: "오늘의 쪽지" })).toHaveCount(0);
 });
 
@@ -370,8 +371,8 @@ test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async (
   const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
   if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
-  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳
-  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
+  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳. 무대 상자는 액자 접힘선(1)까지 잰다
+  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8 + 1, 0);
 });
 
 // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다

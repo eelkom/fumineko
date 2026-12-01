@@ -2,13 +2,12 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
-import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type LocalDate } from "@fumineko/domain";
+import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type LocalDate, type Milestone } from "@fumineko/domain";
 import { Alley, useSky } from "@/entities/pet/Alley";
 import { expressionFor, type ExpressionMoment } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { PART, partSelector } from "@/entities/pet/parts";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
-import { Stamp } from "@/entities/stamp/Stamp";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "@/shared/lib/formatLength";
 import type { GrowthEvent } from "./growthEvent";
@@ -18,6 +17,7 @@ import { LEAD } from "@/entities/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { NewsEnvelope } from "./NewsEnvelope";
+import { StageCaption, type TodayChange } from "./StageCaption";
 import { useNews } from "./useNews";
 import styles from "./Today.module.css";
 
@@ -42,12 +42,15 @@ export function PetStage({
   growth,
   focus,
   face,
+  milestone,
   ref,
 }: {
   growth: GrowthEvent | null;
   focus: DateFocus | null;
   /** 후미 얼굴을 정하는 오늘의 때. 쪽지 건넴과 큰 목표는 기뻐하는 동안에만 얼굴이 되고, 하늘은 무대가 안다 */
   face: Omit<ExpressionMoment, "sky">;
+  /** 이 탭에서 막 보낸 기록으로 넘은 작은 목표. 캡션의 오늘 변화 문장이 알린다 */
+  milestone: Milestone | null;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations();
@@ -130,7 +133,9 @@ export function PetStage({
   const sky = useSky();
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
   const news = useNews();
-  const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
+  const sentToday = realEntries.some((e) => e.localDate === today);
+  const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday });
+  const change: TodayChange = milestone ? { kind: "milestone", milestone } : { kind: sentToday ? "after" : face.resting ? "rest" : "before" };
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
   const expression = expressionFor({ ...face, delivering: happy && face.delivering, bigMilestone: happy && face.bigMilestone, sky });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
@@ -165,16 +170,18 @@ export function PetStage({
         </div>
         {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
-        <p className={styles.lengthCaption}>
-          <Stamp kind="gift" size="M" className={styles.captionStamp} />
-          {t("today.length", { length: formatLength(lengthCm(segments), locale) })}
-          {growth && (
+      </div>
+      <StageCaption
+        length={t("today.length", { length: formatLength(lengthCm(segments), locale) })}
+        burst={
+          growth && (
             <span key={growth.seq} className={styles.plus} aria-hidden="true">
               {t("today.burst", { length: formatLength(growth.grewCm, locale) })}
             </span>
-          )}
-        </p>
-      </div>
+          )
+        }
+        change={change}
+      />
       <div className={styles.detail} aria-live="polite">
         {selected && !isTodayEntryLink && (
           <>

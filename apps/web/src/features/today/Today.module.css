@@ -73,14 +73,13 @@
   border: 1px dashed var(--color-ink-3);
 }
 
-/* 캐릭터는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
+/* 무대는 종이 화면 안의 각진 액자다. 화면 여백(16) 안에 들고, 아래에 캡션 한 줄이 붙는다 */
 .stageWrap {
-  /* 시안: 7일 줄 아래 12, 무대 아래 24 */
+  /* 시안: 7일 줄 아래 12, 캡션 아래 24 */
   margin-top: calc(var(--space-3) - var(--space-5));
   margin-bottom: calc(var(--space-6) - var(--space-5));
   display: flex;
   flex-direction: column;
-  margin-inline: calc(var(--app-gutter) * -1);
 }
 .print {
   /* 캐릭터 배율. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
@@ -96,6 +95,18 @@
   isolation: isolate;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
   overflow-x: clip;
+  /* 액자: 모서리 없이 접힘선 한 줄 */
+  border: var(--hairline-width) solid var(--color-fold);
+}
+/* 액자 안쪽 위에 지는 그늘 18px. 그림 위에 얹지만 누르는 것을 가로채지 않는다 */
+.print::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 18px;
+  z-index: 3;
+  background: linear-gradient(color-mix(in srgb, var(--color-ink) 18%, transparent), transparent);
+  pointer-events: none;
 }
 .stage {
   /* 무대: 높이 240, 땅은 아래에서 30. 캐릭터는 1배로 오른쪽(우체통 옆)에 붙고 긴 몸은 왼쪽으로 스크롤한다.
@@ -201,31 +212,50 @@
   white-space: nowrap;
 }
 
-/* 무대 바닥 띠 왼쪽의 길이 캡션. 기록 전후로 자리가 바뀌지 않는다 */
-.lengthCaption {
-  position: absolute;
-  left: var(--app-gutter);
-  bottom: var(--space-2);
-  z-index: 1;
+/* 액자 아래 캡션 한 줄: 왼쪽 길이와 오늘 변화 문장, 오른쪽 지나온 마디 띠. 기록 전후로 자리가 바뀌지 않는다 */
+.caption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 28px;
+  margin-top: 10px;
+}
+.captionText {
+  flex: 1;
+  min-width: 0;
   display: flex;
   align-items: baseline;
-  gap: 6px;
+  gap: var(--space-2);
   margin: 0;
   font-size: var(--font-size-caption);
-  font-weight: 600;
-  color: var(--color-ink);
-  pointer-events: none;
+  color: var(--color-ink-3);
 }
 /* 캡션 앞 아이콘은 후미 몸 맨 앞의 선물 우표다 */
 .captionStamp {
+  flex: none;
   align-self: center;
   width: 16px;
   height: 20px;
 }
+.captionLength {
+  flex: none;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  color: var(--color-ink);
+}
+/* 오늘 변화 문장. 좁으면 한 줄 안에서 말줄임한다 */
+.captionChange {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
 /* 마디가 늘면 캡션 옆에 늘어난 만큼이 잠깐 떴다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
 .plus {
+  flex: none;
   font-family: var(--font-family-latin);
   font-weight: 700;
+  color: var(--color-ink);
   opacity: 0;
   animation: plus 2.5s ease both;
 }

@@ -46,6 +46,12 @@
     "linkLabel": "Segment {index} of {total}",
     "stage": "The body so far",
     "closeDetail": "Close this day",
+    "change": {
+      "before": "One stamp, one segment",
+      "rest": "Resting today",
+      "after": "Grew one segment today",
+      "milestone": "As long as {name} now"
+    },
     "giftLink": "A welcome gift from the day you met",
     "focusLink": "A segment grown by focusing",
     "burst": "+{length}",
