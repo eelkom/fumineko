@@ -200,7 +200,10 @@
       "winter": "겨울"
     },
     "news": "후미의 소식 받기",
-    "newsHint": "하루 한 번 우체통에 골목 이야기가 와요. 읽어도 마디는 그대로예요."
+    "newsHint": "하루 한 번 우체통에 골목 이야기가 와요. 읽어도 마디는 그대로예요.",
+    "records": "내 기록",
+    "entriesCount": "{n}통",
+    "entryDay": "{day}일 {weekday}"
   },
   "character": {
     "fumi": "후미",

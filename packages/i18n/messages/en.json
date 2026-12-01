@@ -200,7 +200,10 @@
       "winter": "Winter"
     },
     "news": "Get news from Fumi",
-    "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments."
+    "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments.",
+    "records": "My records",
+    "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
+    "entryDay": "{weekday} {day}"
   },
   "character": {
     "fumi": "Fumi",

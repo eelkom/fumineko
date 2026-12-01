@@ -200,7 +200,10 @@
       "winter": "冬"
     },
     "news": "ふみのおたよりを受け取る",
-    "newsHint": "1日1回、ポストに路地のお話が届きます。読んでも節はそのままです。"
+    "newsHint": "1日1回、ポストに路地のお話が届きます。読んでも節はそのままです。",
+    "records": "わたしの記録",
+    "entriesCount": "{n}通",
+    "entryDay": "{day}日 {weekday}"
   },
   "character": {
     "fumi": "ふみ",
