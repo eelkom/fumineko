@@ -4,6 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@fumineko/domain";
 import { readFileSync } from "node:fs";
+import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
 import { PetPlay } from "./PetPlay";
@@ -143,7 +144,7 @@ describe("후미와 친구 캐릭터", () => {
     expect(drop).toMatch(/^translate\(0 \d+\)$/);
   });
 
-  it("AC-5 표정은 평소와 기쁨뿐이고 슬픈 표정 규칙이 없다", () => {
+  it("AC-5 기뻐하는 몸짓이 있고 슬픈 몸짓 규칙이 없다", () => {
     const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
     expect(css).not.toMatch(/\.sad\b/);
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" mood="happy" />);
@@ -213,5 +214,41 @@ describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
     expect(fill(container).querySelectorAll(partSelector(PART.waist))).toHaveLength(1);
     expect(fill(container).querySelectorAll(`${partSelector(PART.pattern)} [data-stamp]`)).toHaveLength(3);
+  });
+});
+
+describe("FR-DOG-03 후미 표정 아홉 가지", () => {
+  const face = (c: HTMLElement) => c.querySelector("[data-layer=fill] [data-expression]");
+
+  it("AC-1 표정마다 다른 얼굴을 그리고, 주지 않으면 기본 얼굴이다", () => {
+    const drawn = EXPRESSIONS.map((expression) => {
+      const { container, unmount } = render(<Pet links={sampleLinks(2)} moodColor="red" expression={expression} />);
+      const el = face(container);
+      expect(el?.getAttribute("data-expression")).toBe(expression);
+      const html = el!.innerHTML;
+      unmount();
+      return html;
+    });
+    expect(new Set(drawn).size).toBe(EXPRESSIONS.length);
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
+    expect(face(container)?.getAttribute("data-expression")).toBe("base");
+  });
+
+  it("AC-1 얼굴은 채움 층에만 있고 외곽선 층에는 없다", () => {
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" expression="sleep" />);
+    expect(container.querySelectorAll("[data-expression]")).toHaveLength(1);
+  });
+
+  it.each(CHARACTERS.filter((c) => c !== "fumi"))("친구 %s는 표정을 받아도 기본 얼굴 그대로다", (character) => {
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" character={character} expression="great" />);
+    expect(face(container)).toBeNull();
+  });
+
+  it("AC-3 새 얼굴은 motion.duration.face(120ms) 동안 나타나고, 동작 줄이기면 애니메이션이 꺼져 바로 바뀐다", () => {
+    const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
+    expect(css).toMatch(/\.face \{\s*animation: face-in var\(--motion-duration-face\)/);
+    const tokens = readFileSync("../../packages/tokens/generated/tokens.css", "utf8");
+    expect(tokens).toMatch(/--motion-duration-face: 0\.12s;/);
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.pet,\s*\.pet \* \{\s*animation: none !important;/);
   });
 });

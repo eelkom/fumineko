@@ -41,11 +41,12 @@ export const FACE = "translate(67 0) scale(.9 1) translate(-62 0)";
 /** 정면 머리의 바깥 자리 */
 export const HEAD_SHIFT = "translate(-8 2)";
 
-export function Blush({ a, b, y }: { a: number; b: number; y: number }) {
+/** 볼 홍조. 기쁜 얼굴(최고야, 답장)은 더 짙다 */
+export function Blush({ a, b, y, opacity = 0.6 }: { a: number; b: number; y: number; opacity?: number }) {
   return (
     <>
-      <ellipse fill={BLUSH} opacity=".6" cx={a} cy={y} rx="3.6" ry="2.2" />
-      <ellipse fill={BLUSH} opacity=".6" cx={b} cy={y} rx="3.6" ry="2.2" />
+      <ellipse fill={BLUSH} opacity={opacity} cx={a} cy={y} rx="3.6" ry="2.2" />
+      <ellipse fill={BLUSH} opacity={opacity} cx={b} cy={y} rx="3.6" ry="2.2" />
     </>
   );
 }
@@ -104,3 +105,4 @@ export function HeadAt({ at, children }: { at: string; children: ReactNode }) {
     </g>
   );
 }
+

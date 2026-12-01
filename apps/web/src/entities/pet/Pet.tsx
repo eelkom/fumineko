@@ -4,6 +4,7 @@ import { FRAME, frontX, linkX, linkLayout, pinchedJoints, selectionSpan, springS
 import { DEFAULT_CHARACTER, type CharacterId, type Mood, type PatternId, type Rarity } from "@fumineko/domain";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LinkStamp } from "./art";
+import type { Expression } from "./expression";
 import { INK, paint } from "./art/common";
 import { CHARACTER_ART } from "./art/index";
 import { PART, partSelector } from "./parts";
@@ -28,8 +29,10 @@ export interface PetProps {
   character?: CharacterId | undefined;
   /** 가장 최근 기록의 기분 색. 후미의 봉투 봉인과 소바의 목도리가 받는다 */
   moodColor: string;
-  /** 표정은 평소와 기쁨뿐이다. 슬퍼하거나 시무룩한 표정은 없다 */
+  /** 기뻐하는 몸짓(뜀, 빠른 꼬리, 꾹꾹이). 얼굴은 expression이 정한다 */
   mood?: "happy" | null;
+  /** 얼굴 표정(아홉 가지 중 하나). 주지 않으면 기본 얼굴. 후미만 바꿔 그린다 */
+  expression?: Expression;
   selectedId?: string | null;
   /** 주면 마디를 누르고 화살표로 옮겨 다닐 수 있다 */
   onSelect?: (id: string) => void;
@@ -53,7 +56,7 @@ const SEAM = { opacity: 0.3, width: 1.6, inset: 6 } as const;
  * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
-  const { links, character = DEFAULT_CHARACTER, moodColor, mood = null, selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, className } = props;
+  const { links, character = DEFAULT_CHARACTER, moodColor, mood = null, expression = "base", selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, className } = props;
   const n = links.length;
   const sources = links.map((l) => l.source);
   const bodyLen = n * linkW;
@@ -135,7 +138,7 @@ export function Pet(props: PetProps) {
         {bodies(true)}
         {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
         <g data-part={PART.front} transform={fx}>
-          <Front ol moodColor={moodColor} clipId={clipId} />
+          <Front ol moodColor={moodColor} clipId={clipId} expression={expression} />
         </g>
       </g>
       <g data-layer="fill" transform={drop}>
@@ -171,7 +174,7 @@ export function Pet(props: PetProps) {
           {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
         </g>
         <g data-part={PART.front} transform={fx}>
-          <Front ol={false} moodColor={moodColor} clipId={clipId} />
+          <Front ol={false} moodColor={moodColor} clipId={clipId} expression={expression} />
         </g>
       </g>
       {span && (

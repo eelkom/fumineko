@@ -1,6 +1,8 @@
 import { MARK } from "../parts";
 import styles from "../Pet.module.css";
-import { BIG, Blush, DotEyes, EAR_IN, FACE, GOLD, HEAD_SHIFT, HeadAt, INK, Mouth, outlined, paint, paw, Shadow, Whiskers, type Coat } from "./common";
+import type { Expression } from "../expression";
+import { BIG, EAR_IN, FACE, GOLD, HEAD_SHIFT, HeadAt, INK, outlined, paint, paw, Shadow, Whiskers, type Coat } from "./common";
+import { FaceParts, type FaceSpot } from "./face";
 import type { CharacterArt } from "./types";
 
 /**
@@ -13,8 +15,9 @@ const COLLAR = "var(--color-collar)";
 const NECK = "M12 64 C16 58 26 54 38 53 C46 52.5 52 55 55 58 C51 66 43 72 33 73 C25 74 17 70 12 64 Z";
 const CHEST = "M-1 57 L22 57 C37 57 47 65 47 75 C47 83 39 88 28 88 L-1 85 Z";
 const AT = `translate(-3 8) ${BIG}`;
+const SPOT: FaceSpot = { eyes: [53, 71], eyeY: 37.5, mouthY: 46, blush: { a: 47, b: 77, y: 45 } };
 
-function Head({ ol }: { ol: boolean }) {
+function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expression | undefined }) {
   return (
     <g transform={HEAD_SHIFT}>
       <g transform="translate(3 0)">
@@ -31,10 +34,8 @@ function Head({ ol }: { ol: boolean }) {
       {!ol && (
         <g transform={FACE}>
           <path data-mark={MARK.stripes} d="M56 20.5 l1 5 M62 19.5 v5.5 M68 20.5 l-1 5" stroke={C.dark} strokeWidth="2" strokeLinecap="round" />
-          <Blush a={47} b={77} y={45} />
-          <Mouth y={46} />
+          <FaceParts expression={expression} spot={SPOT} />
           <path fill="#E88C8C" stroke={INK} strokeWidth="1" strokeLinejoin="round" d="M59.5 41.5 h5 l-2.5 3 Z" />
-          <DotEyes a={53} b={71} y0={36.5} />
           <Whiskers y={42} />
         </g>
       )}
@@ -99,7 +100,7 @@ export const fumi: CharacterArt = {
       <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, C.leg)} d={paw(22, 82, 12, G)} />
     </g>
   ),
-  Front: ({ ol, moodColor, clipId }) => (
+  Front: ({ ol, moodColor, clipId, expression }) => (
     <g className={styles.front}>
       {!ol && <Shadow cx={26} ground={G} />}
       <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, C.far)} d={paw(9, 80, 11, G)} />
@@ -109,7 +110,7 @@ export const fumi: CharacterArt = {
       <path {...paint(ol, C.base)} d={NECK} />
       {!ol && <Collar clipId={clipId} />}
       <HeadAt at={AT}>
-        <Head ol={ol} />
+        <Head ol={ol} expression={expression} />
       </HeadAt>
       {!ol && <Envelope moodColor={moodColor} />}
     </g>
