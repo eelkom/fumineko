@@ -65,6 +65,7 @@
   --size-switch-height: 22px; /** 켜고 끄는 단추 높이 */
   --radius-control: 0px; /** 각진 모서리(에디토리얼 시안) */
   --radius-pill: 99px;
+  --radius-bubble: 18px; /** 후미의 말풍선 */
   --hairline-width: 1px;
   --motion-duration-face: 0.12s; /** 후미 표정이 바뀌는 시간 */
   --motion-duration-fast: 0.2s;

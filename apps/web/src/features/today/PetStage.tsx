@@ -212,12 +212,12 @@ function bubbleFor({ sent, sentToday }: { sent: boolean; sentToday: boolean }): 
   return sentToday ? "after" : "before";
 }
 
-/** 말풍선 꼬리. 후미 머리 쪽(오른쪽 아래)을 가리키고, 밑동이 말풍선 테두리를 덮어 한 선으로 잇는다 */
+/** 말풍선 꼬리. 후미의 입 쪽(오른쪽 아래)을 가리키고, 밑동이 말풍선 테두리를 덮어 한 선으로 잇는다 */
 function BubbleTail() {
   return (
-    <svg className={styles.bubbleTail} width="26" height="17" viewBox="0 0 26 17" aria-hidden="true">
-      <path d="M4 0 L24 15.5 L16 0" />
-      <rect x="4.6" y="-0.6" width="10.8" height="3.2" />
+    <svg className={styles.bubbleTail} width="22" height="20" viewBox="0 0 22 20" aria-hidden="true">
+      <path d="M3 0 L19 18.5 L13 0" />
+      <rect x="3.6" y="-0.6" width="8.8" height="3.2" />
     </svg>
   );
 }

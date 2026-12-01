@@ -120,3 +120,25 @@ test("무대 AC-3 지나온 마디 띠를 누르면 무대가 그 자리로 가�
   await band.press("End");
   await expect(band).toHaveAttribute("aria-valuetext", /30번째 마디가 보여요$/);
 });
+
+test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 AC-4 말풍선은 크림, 갈색 2px, 모서리 18, 폭 240 이하로 액자 가장자리 16 안에 있다", async ({ page }) => {
+  const { stage, bubble } = await openLongStage(page);
+  const frame = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+  const f = await frame.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { left: r.left, right: innerWidth - r.right, radius: s.borderTopLeftRadius, border: s.borderTopWidth };
+  });
+  expect(f).toEqual({ left: 16, right: 16, radius: "0px", border: "1px" });
+  const b = await bubble.evaluate((el) => {
+    const s = getComputedStyle(el);
+    const r = el.getBoundingClientRect();
+    return { radius: s.borderTopLeftRadius, border: s.borderTopWidth, width: r.width, left: r.left, right: r.right };
+  });
+  expect(b.radius).toBe("18px");
+  expect(b.border).toBe("2px");
+  expect(b.width).toBeLessThanOrEqual(240);
+  expect(b.left).toBeGreaterThanOrEqual(16 + 16);
+  expect(b.right).toBeLessThanOrEqual(WIDTH - 16 - 16);
+  await expect(stage).toBeVisible();
+});

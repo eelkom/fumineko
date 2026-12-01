@@ -17,6 +17,13 @@ const envelope = (root: HTMLElement) => within(root).queryByRole("button", { nam
 const newsTexts = (ids: readonly string[]) => ids.map((id) => messages.ko.news.items[id as keyof typeof messages.ko.news.items]);
 
 describe("후미의 소식", () => {
+  it("무대 AC-6 소식이 오면 우체통에서 봉투가 비스듬히 나와 있고 빨간 깃발이 선다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const button = envelope(await stage())!;
+    expect(button.querySelector('[data-news="envelope"]')?.getAttribute("transform")).toMatch(/^rotate\(-\d+/);
+    expect(button.querySelector('[data-news="flag"] path[fill="var(--color-collar)"]')).toBeTruthy();
+  });
+
   it("AC-1 봉투를 보내기 전에도, 보낸 뒤에도 우체통에 소식 봉투가 와 있다", async () => {
     renderToday(createMemoryRepository(), evening);
     expect(envelope(await stage())).toBeTruthy();
