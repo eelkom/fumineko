@@ -173,8 +173,8 @@ describe("월간 카드 공유", () => {
     renderReport(createMemoryRepository(seed()));
     const user = userEvent.setup();
     await user.click(within(await month()).getByRole("button", { name: "카드로 공유" }));
-    const sheet = await screen.findByRole("dialog", { name: "11월 카드 공유" });
-    expect(within(sheet).getByRole("tab", { name: "스토리 9:16" }).getAttribute("aria-selected")).toBe("true");
+    const sheet = await screen.findByRole("dialog", { name: "11월 카드로 공유" });
+    expect((within(sheet).getByRole("radio", { name: "스토리 9:16" }) as HTMLInputElement).checked).toBe(true);
     await user.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });

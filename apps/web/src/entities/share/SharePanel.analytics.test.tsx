@@ -61,7 +61,7 @@ describe("AC-5 공유 이벤트", () => {
     // userEvent.setup()가 클립보드를 자기 것으로 바꾸므로 연 뒤에 막는다
     vi.spyOn(navigator.clipboard, "writeText").mockRejectedValue(new Error("denied"));
     await user.click(within(sheet).getByRole("button", { name: /링크 복사/ }));
-    await within(sheet).findByText(/공유하지 못했어요/);
+    await within(sheet).findByText(/링크를 복사하지 못했어요/);
     expect(shareEvents()).toEqual([["share_opened", {}]]);
   });
 });
