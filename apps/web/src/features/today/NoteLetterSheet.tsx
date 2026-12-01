@@ -3,9 +3,11 @@
 import type { LocalDate, Mood, NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Stamp } from "@/entities/stamp/Stamp";
 import { NamePrompt } from "@/entities/pet/NamePrompt";
+import { shareStyles } from "@/entities/share/ShareFrame";
+import { Sheet } from "@/shared/ui/Sheet";
 import styles from "./NoteLetterSheet.module.css";
 
 // 카드를 그리는 코드는 엽서 화면으로 넘어갈 때 불러 편지만 읽는 사람에게 싣지 않는다
@@ -30,121 +32,87 @@ export interface NoteLetterSheetProps {
   keeping: boolean;
   keepFailed: boolean;
   onKeep: () => void;
-  /** 처음 보일 화면. 오늘 화면의 "친구에게 건네기"로 열면 엽서 화면이다 */
+  /** 처음 보일 화면. 오늘 화면의 "친구에게 건네기"로 열면 공유 화면이다 */
   initialView: LetterView;
-  /** 편지지가 멈출 높이(무대 아래 끝, 화면 위에서 px) */
+  /** 편지지 위 끝(화면 위에서 px). 무대 아래 끝이되 NoteCard의 SHEET_TOP_MAX보다 아래로 내려오지 않는다 */
   top: number;
   onClose: () => void;
 }
 
 /**
- * 후미의 답장을 펴는 편지 시트. 화면 아래에서 무대 아래 끝까지 올라와 펴지고(모션은 이것 하나), 위로 무대가 보인다.
- * 안에는 소인이 걸친 기분 우표, 답장 첫 문장과 답장, 서명, 간직하기와 친구에게 건네기만 둔다.
- * 건네기를 누르면 같은 시트가 엽서 보내기 화면이 되고 ←는 편지로, X와 Esc는 시트를 닫는다.
+ * 후미의 답장을 펴는 편지 시트. 공용 시트 틀에 크림 편지지 모양을 입혀 화면 아래에서 올라와 펴지고(모션은 이것 하나), 위로 무대가 보인다.
+ * 제목 줄에는 소인이 걸친 기분 우표와 X, 안에는 답장 첫 문장과 답장, 서명, 아래 고정 버튼은 주 버튼 간직하기와 친구에게 건네기다.
+ * 건네기를 누르면 같은 시트가 공유 창(제목 "친구에게 건네기")으로 바뀌고, X와 Esc는 시트를 닫는다.
  */
 export default function NoteLetterSheet(props: NoteLetterSheetProps) {
   const { noteId, mood, line, localDate, day, name, askName, kept, keeping, keepFailed, onKeep, initialView, top, onClose } = props;
   const t = useTranslations();
-  const dialog = useRef<HTMLDialogElement>(null);
   const text = useRef<HTMLParagraphElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<LetterView>(initialView);
   const [naming, setNaming] = useState(false);
   const nameId = useId();
 
-  useEffect(() => {
-    const el = dialog.current;
-    if (el && !el.open) el.showModal?.();
-  }, []);
   // 화면이 바뀌면 읽기 도구가 새 화면의 첫 글부터 읽도록 초점을 옮긴다
   useEffect(() => {
     (view === "letter" ? text.current : title.current)?.focus();
   }, [view]);
 
-  const close = () => dialog.current?.close();
-  const closeOnBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialog.current) close();
-  };
+  if (view === "postcard")
+    return (
+      <Sheet title={t("note.give")} titleRef={title} closeLabel={t("note.close")} onClose={onClose} className={shareStyles.sheet}>
+        <SharePanel noteId={noteId} localDate={localDate} line={line} mood={mood} />
+      </Sheet>
+    );
 
+  const stamps = (
+    <div className={styles.stampRow} data-part="stamp">
+      {kept && <span className={styles.keptStamp}>{t("note.keptStamp")}</span>}
+      <Postmark office={t("note.postOffice")} day={day} />
+      <Stamp kind={mood} size="L" className={styles.stamp} />
+    </div>
+  );
+  const actions = (
+    <div className={styles.actions}>
+      <button type="button" className={kept ? styles.kept : styles.primary} disabled={keeping} onClick={onKeep}>
+        {kept ? t("note.kept") : t("note.keep")}
+      </button>
+      <button type="button" className={styles.action} onClick={() => setView("postcard")}>
+        {t("note.give")}
+      </button>
+    </div>
+  );
   return (
-    <dialog
-      ref={dialog}
-      className={styles.sheet}
-      data-view={view}
-      style={view === "letter" ? { top } : undefined}
-      aria-label={t("note.letter", { name })}
-      onClose={onClose}
-      onClick={closeOnBackdrop}
-    >
-      <div className={styles.bar}>
-        {view === "postcard" ? (
-          <button type="button" className={styles.icon} aria-label={t("share.back")} onClick={() => setView("letter")}>
-            <svg width="18" height="18" viewBox="0 0 20 20" aria-hidden="true">
-              <path d="M12 4 L6 10 L12 16" fill="none" stroke="currentColor" strokeWidth="1.8" />
-            </svg>
+    <Sheet title={t("note.letter", { name })} titleHidden aside={stamps} closeLabel={t("note.close")} onClose={onClose} footer={actions} className={styles.letter} top={top}>
+      <div className={styles.paper}>
+        <p ref={text} tabIndex={-1} className={styles.text}>
+          {/* 첫 문장은 봉투 겉(한 줄이 있어 도톰한지)에만 답하고, 봉투를 읽었다고 하지 않는다 */}
+          <span className={styles.lead}>{line ? t("note.leadLine") : t("note.leadStamp")}</span>{" "}
+          {t(`note.items.${noteId}`)}
+        </p>
+        {askName ? (
+          <button type="button" className={styles.signButton} aria-expanded={naming} aria-controls={nameId} onClick={() => setNaming((on) => !on)}>
+            <span className={styles.signName}>{t("note.sign", { name })}</span>{" "}
+            <small>{t("note.nameSign")}</small>
           </button>
         ) : (
-          <span className={styles.icon} />
+          <p className={styles.sign}>{t("note.sign", { name })}</p>
         )}
-        {view === "postcard" && (
-          <h2 ref={title} tabIndex={-1} className={styles.barTitle}>
-            {t("share.sheetTitle")}
-          </h2>
+        {askName && naming && (
+          <div id={nameId}>
+            <NamePrompt />
+          </div>
         )}
-        <button type="button" className={styles.icon} aria-label={t("note.close")} onClick={close}>
-          <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
-            <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" />
-          </svg>
-        </button>
+        <p className={styles.keptHint} role="status">
+          {kept ? t("note.keptHint") : ""}
+        </p>
+        {keepFailed && (
+          <p className={styles.error} role="alert">
+            {t("today.saveFailed")}
+          </p>
+        )}
       </div>
-      {view === "letter" ? (
-        <div className={styles.paper}>
-          <div className={styles.stampRow} data-part="stamp">
-            {kept && <span className={styles.keptStamp}>{t("note.keptStamp")}</span>}
-            <Postmark office={t("note.postOffice")} day={day} />
-            <Stamp kind={mood} size="L" className={styles.stamp} />
-          </div>
-          <p ref={text} tabIndex={-1} className={styles.text}>
-            {/* 첫 문장은 봉투 겉(한 줄이 있어 도톰한지)에만 답하고, 봉투를 읽었다고 하지 않는다 */}
-            <span className={styles.lead}>{line ? t("note.leadLine") : t("note.leadStamp")}</span>{" "}
-            {t(`note.items.${noteId}`)}
-          </p>
-          {askName ? (
-            <button type="button" className={styles.signButton} aria-expanded={naming} aria-controls={nameId} onClick={() => setNaming((on) => !on)}>
-              <span className={styles.signName}>{t("note.sign", { name })}</span>{" "}
-              <small>{t("note.nameSign")}</small>
-            </button>
-          ) : (
-            <p className={styles.sign}>{t("note.sign", { name })}</p>
-          )}
-          {askName && naming && (
-            <div id={nameId}>
-              <NamePrompt />
-            </div>
-          )}
-          <div className={styles.actions}>
-            <button type="button" className={styles.action} aria-pressed={kept} disabled={keeping} onClick={onKeep}>
-              {kept ? t("note.kept") : t("note.keep")}
-            </button>
-            <button type="button" className={styles.primary} onClick={() => setView("postcard")}>
-              {t("note.give")}
-            </button>
-          </div>
-          <p className={styles.keptHint} role="status">
-            {kept ? t("note.keptHint") : ""}
-          </p>
-          {keepFailed && (
-            <p className={styles.error} role="alert">
-              {t("today.saveFailed")}
-            </p>
-          )}
-        </div>
-      ) : (
-        <div className={styles.postcard}>
-          <SharePanel noteId={noteId} localDate={localDate} line={line} mood={mood} />
-        </div>
-      )}
-    </dialog>
+    </Sheet>
   );
 }
 

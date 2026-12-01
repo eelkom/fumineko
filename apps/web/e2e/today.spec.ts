@@ -85,7 +85,7 @@ test("AC-4 375×812에서 기록 직후 쪽지가 스크롤 없이 보이고, AC
   await expect(page.getByRole("dialog")).toHaveCount(0);
 });
 
-test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래에서 멈추고, 엽서 화면 버튼 줄은 아래에 붙으며, Esc로 닫으면 초점이 다시 펴 보기로 온다", async ({ page }) => {
+test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 위 330에서 멈추고, 공유 창 버튼 줄은 아래에 붙으며, Esc로 닫으면 초점이 다시 펴 보기로 온다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -95,8 +95,12 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래
   await expect(sheet).toBeVisible();
   await expect(page.getByRole("region", { name: "지금까지 자란 허리" })).toBeInViewport();
   const stageBottom = (await page.getByRole("region", { name: "지금까지 자란 허리" }).boundingBox())!;
-  // 무대 아래 끝에서 멈추되 화면 높이의 55%(SHEET_TOP_MAX)보다 내려가지 않는다. 캡션이 액자 아래에 붙어 375×812에서는 상한에서 멈춘다
-  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(Math.min(stageBottom.y + stageBottom.height, 812 * 0.55)));
+  // 무대 아래 끝에서 멈추되 화면 높이의 330/812(SHEET_TOP_MAX)보다 내려가지 않는다. 375×812에서는 Figma 확정 쪽지 시트처럼 위 330이다
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBe(Math.round(Math.min(stageBottom.y + stageBottom.height, 330)));
+  // 아래 고정 버튼 줄은 주 버튼 간직하기가 먼저이고 화면 아래에 붙는다
+  const keep = sheet.getByRole("button", { name: "간직하기" });
+  await expect(keep).toBeInViewport({ ratio: 1 });
+  expect(812 - (await keep.boundingBox())!.y).toBeLessThan(110);
   await expect(sheet.locator("p[tabindex]")).toBeFocused();
   // 후미의 말(답장)은 손글씨, 버튼 같은 화면 글은 기존 글꼴이다
   const fonts = await sheet.evaluate((el) => {
@@ -109,19 +113,22 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 무대 아래
   expect(fonts.button).not.toBe(fonts.hand);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await sheet.getByRole("button", { name: "친구에게 건네기" }).click();
-  await expect(sheet.getByRole("heading", { name: "엽서로 보내기" })).toBeVisible();
+  // 같은 시트가 제목이 누른 버튼의 말인 공유 창이 된다
+  const share = page.getByRole("dialog", { name: "친구에게 건네기" });
+  await expect(share.getByRole("heading", { name: "친구에게 건네기" })).toBeVisible();
   // 미리보기가 그려져야 버튼 줄이 화면 아래 자리에 선다. 바쁜 환경에서는 그리기가 늦어 먼저 기다린다
-  await expect(sheet.getByRole("img", { name: /미리보기/ })).toBeVisible();
-  const save = sheet.getByRole("button", { name: "링크 복사" });
+  await expect(share.getByRole("img", { name: /미리보기/ })).toBeVisible();
+  const save = share.getByRole("button", { name: "링크 복사" });
   await expect(save).toBeInViewport({ ratio: 1 });
   const box = (await save.boundingBox())!;
-  expect(812 - (box.y + box.height)).toBeLessThan(24);
+  // 버튼 줄 아래 여백은 Figma 확정 공유 창처럼 24다
+  expect(812 - (box.y + box.height)).toBeLessThanOrEqual(24);
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog")).toHaveCount(0);
   await expect(page.getByRole("region", { name: "오늘의 쪽지" }).getByRole("button", { name: "다시 펴 보기" })).toBeFocused();
 });
 
-test("편지 시트 AC-1 낮은 화면에서는 시트가 화면 높이 55%보다 위로 오지 않고, 내려간 뒤 열면 무대를 먼저 데려온다", async ({ page }) => {
+test("편지 시트 AC-1 낮은 화면에서는 시트가 화면 높이 330/812보다 아래로 내려오지 않고, 내려간 뒤 열면 무대를 먼저 데려온다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 560 });
   await page.goto("/ko/app");
   await ready(page);
@@ -134,7 +141,7 @@ test("편지 시트 AC-1 낮은 화면에서는 시트가 화면 높이 55%보�
   const sheet = page.getByRole("dialog", { name: "후미의 답장" });
   await expect(sheet).toBeVisible();
   await expect(stage).toBeInViewport({ ratio: 1 });
-  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBeLessThanOrEqual(Math.round(560 * 0.55));
+  await expect.poll(async () => Math.round((await sheet.boundingBox())!.y)).toBeLessThanOrEqual(Math.round((560 * 330) / 812));
 });
 
 test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ page }) => {

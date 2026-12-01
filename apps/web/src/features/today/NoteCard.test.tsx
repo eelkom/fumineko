@@ -37,21 +37,20 @@ describe("오늘의 답장과 편지 시트", () => {
     const user = await record("별로야");
     await user.click(await screen.findByRole("button", { name: /^후미의 답장이 왔어요/ }));
     const sheet = await letterSheet();
-    expect(sheet.getAttribute("aria-label")).toBe("후미의 답장");
+    expect(within(sheet).getByRole("heading", { name: "후미의 답장" })).toBeTruthy();
     expect(within(noteRegion()!).getByRole("button", { name: /답장이 왔어요/ })).toBeTruthy();
     expect(sheet.style.top).toMatch(/px$/);
   });
 
-  it("AC-4 간직하면 간직함 도장이 찍히고 버튼이 채워지며, 다시 그려도 그대로이고 다시 누르면 풀린다", async () => {
+  it("AC-4 간직하면 간직함 도장이 찍히고 버튼이 테두리 버튼 간직했어요가 되며, 다시 그려도 그대로이고 다시 누르면 풀린다", async () => {
     const repo = createMemoryRepository();
     renderToday(repo, evening);
     const user = await record("좋아");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     const keep = within(await letterSheet()).getByRole("button", { name: "간직하기" });
-    expect(keep.getAttribute("aria-pressed")).toBe("false");
     await user.click(keep);
     const kept = await within(await letterSheet()).findByRole("button", { name: "간직했어요" });
-    expect(kept.getAttribute("aria-pressed")).toBe("true");
+    expect(kept.className).toBe("kept");
     expect(within(await letterSheet()).getByText("간직함")).toBeTruthy();
     expect((await repo.entries.getAll())[0]).toMatchObject({ noteKept: true });
 
@@ -79,7 +78,7 @@ describe("오늘의 답장과 편지 시트", () => {
     expect(within(region).queryByRole("region", { name: "쪽지 카드 만들기" })).toBeNull();
     await waitFor(() => expect(document.activeElement).toBe(within(region).getByRole("button", { name: "다시 펴 보기" })));
     await user.click(within(region).getByRole("button", { name: "친구에게 건네기" }));
-    expect(within(await letterSheet()).getByRole("heading", { name: "엽서로 보내기" })).toBeTruthy();
+    expect(await screen.findByRole("dialog", { name: "친구에게 건네기" })).toBeTruthy();
   });
 
   it("AC-6 이 탭에서 막 기록한 답장만 내려앉는 표시가 붙고, 시트를 닫은 뒤나 다시 그리면 붙지 않는다", async () => {

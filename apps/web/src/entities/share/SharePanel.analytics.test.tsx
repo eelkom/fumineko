@@ -44,7 +44,7 @@ async function openPostcard() {
   const user = userEvent.setup();
   expect(shareEvents()).toEqual([]);
   await user.click(within(sheet).getByRole("button", { name: "친구에게 건네기" }));
-  await within(sheet).findByRole("heading", { name: "엽서로 보내기" });
+  await within(sheet).findByRole("heading", { name: "친구에게 건네기" });
   return { sheet, user };
 }
 

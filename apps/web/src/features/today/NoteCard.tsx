@@ -36,8 +36,8 @@ function trackReplyOpenedOnce(entries: readonly Entry[], entry: Entry, today: Lo
   analytics.track("reply_opened", { recorded_days: props.recorded_days });
 }
 
-/** 시트가 무대에 붙지 못할 만큼 화면이 낮으면 이 비율보다 위로 오지 않는다 */
-const SHEET_TOP_MAX = 0.55;
+/** 편지 시트 위 끝은 화면 높이의 이 비율(375×812에서 330)보다 아래로 내려오지 않는다. 무대가 그보다 위에서 끝나면 무대 아래 끝에 붙는다 */
+const SHEET_TOP_MAX = 330 / 812;
 
 /**
  * 오늘의 답장. 카드 자체가 가운데 접힌 종이이고 오른쪽 접힘선 위에 그날 기분 색 봉인이 있다. 하루 기록을 마치면 접힌 답장이 오고,
@@ -79,7 +79,7 @@ export function NoteCard(props: {
     setKeepFailed(false);
     if (entry) trackReplyOpenedOnce(entries, entry, today);
     // 편지는 무대 아래 끝에서 멈춘다. 무대가 화면 위로 지나갔으면 먼저 데려와 시트 위로 후미가 보이게 한다.
-    // 엽서 화면은 위 64px만 남기고 덮으므로 무대를 데려오지 않는다
+    // 공유 화면은 보통 시트처럼 내용만큼 올라오므로 무대를 데려오지 않는다
     const el = view === "letter" ? stage.current : null;
     el?.scrollIntoView?.({ block: "nearest" });
     const bottom = el?.getBoundingClientRect().bottom ?? 0;
