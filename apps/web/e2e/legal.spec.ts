@@ -62,3 +62,38 @@ test("AC-7 오픈소스 라이선스가 세 언어로 로그인 없이 열리고
   await page.goto("/ko/licenses");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
+
+test("AC-7 약관 페이지는 머리에 설정으로 가는 뒤로와 제목이 있고, 목차 링크를 누르면 그 조로 간다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/terms");
+  // 머리는 main 안에 있어 banner 영역이 아니다
+  const head = page.locator("main > header").filter({ has: page.getByRole("heading", { level: 1, name: "이용약관" }) });
+  await expect(head.getByRole("link", { name: "뒤로" })).toHaveAttribute("href", "/ko/app/me/settings");
+
+  const toc = page.getByRole("navigation", { name: "목차" });
+  const items = toc.getByRole("link");
+  expect(await items.count()).toBeGreaterThan(3);
+  // 목차 항목의 글은 조 제목과 같다
+  const second = items.nth(1);
+  const name = (await second.textContent()) ?? "";
+  await second.click();
+  await expect(page).toHaveURL(/#s2$/);
+  const target = page.getByRole("heading", { level: 2, name, exact: true });
+  await expect(target).toHaveAttribute("id", "s2");
+  await expect(target).toBeInViewport();
+  // 붙어 있는 머리가 조 제목을 가리지 않는다
+  const [headBox, targetBox] = await Promise.all([head.boundingBox(), target.boundingBox()]);
+  expect(targetBox!.y).toBeGreaterThanOrEqual(headBox!.y + headBox!.height);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+
+  // 처리방침과 회원탈퇴 안내도 같은 목차가 있다
+  for (const path of ["/ko/privacy", "/ko/account/delete"]) {
+    await page.goto(path);
+    expect(await page.getByRole("navigation", { name: "목차" }).getByRole("link").count()).toBeGreaterThan(0);
+  }
+
+  // 조가 없는 오픈소스 라이선스는 머리만 있다
+  await page.goto("/ko/licenses");
+  await expect(page.getByRole("link", { name: "뒤로" })).toHaveAttribute("href", "/ko/app/me/settings");
+  await expect(page.getByRole("navigation", { name: "목차" })).toHaveCount(0);
+});

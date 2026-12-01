@@ -1,11 +1,12 @@
-/* 약관과 처리방침: 한 단으로 읽는 글 */
+/* 약관과 처리방침: 화면 이동 머리(뒤로와 제목) 아래 한 단으로 읽는 글 */
 .page {
+  --app-gutter: var(--space-4);
   max-width: var(--space-column);
   margin: 0 auto;
-  padding: var(--space-8) var(--space-4) var(--space-12);
+  padding: 0 var(--app-gutter) var(--space-12);
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-5);
 }
 
 .doc {
@@ -34,11 +35,6 @@
   border-bottom: var(--hairline-width) solid var(--color-line);
 }
 
-.title {
-  margin: 0;
-  font-size: var(--font-size-title);
-}
-
 .meta,
 .notice {
   font-size: var(--font-size-caption);
@@ -48,6 +44,33 @@
 .h2 {
   margin: var(--space-5) 0 0;
   font-size: var(--font-size-question);
+  /* 위에 붙은 머리(BackHead 높이 61) 아래에 조 제목이 보이게 */
+  scroll-margin-top: calc(61px + var(--space-3));
+}
+
+/* 목차: 크림 상자 안 조 이름 링크 */
+.toc {
+  padding: var(--space-3) var(--space-4);
+  background: var(--color-cream);
+  font-size: var(--font-size-chip);
+}
+.tocTitle {
+  margin: 0 0 var(--space-1);
+  font-size: var(--font-size-caption);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+.toc ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+/* 한 줄 전체가 누르는 곳이고 높이는 누르는 곳 최소 크기다 */
+.toc a {
+  display: flex;
+  align-items: center;
+  min-height: var(--size-tap);
+  color: var(--color-ink);
 }
 
 .h3 {
