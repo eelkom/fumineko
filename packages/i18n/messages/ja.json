@@ -46,6 +46,8 @@
     "linkLabel": "{total}節のうち{index}番目",
     "stage": "ここまでのびた胴",
     "closeDetail": "この日を閉じる",
+    "band": "これまでの節",
+    "bandValue": "{total}節のうち{first}~{last}節目が見えています",
     "change": {
       "before": "切手一枚でひと節",
       "rest": "今日はひと休み",

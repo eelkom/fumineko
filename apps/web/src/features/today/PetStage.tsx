@@ -17,7 +17,9 @@ import { LEAD } from "@/entities/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
 import { useSelectedSegment } from "./useSelectedSegment";
 import { NewsEnvelope } from "./NewsEnvelope";
+import { SegmentBand } from "./SegmentBand";
 import { StageCaption, type TodayChange } from "./StageCaption";
+import { useStageView } from "./useStageView";
 import { useNews } from "./useNews";
 import styles from "./Today.module.css";
 
@@ -77,6 +79,7 @@ export function PetStage({
   const happy = growthSeq !== calmSeq;
   const scroller = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLParagraphElement>(null);
+  const { view, moreLeft, goTo } = useStageView(scroller, links.length, reduced);
 
   // 처음 그릴 때는 머리 쪽을 보여 준다. 그 뒤로는 마디가 늘 때만 따라가고, 고치기나 다른 탭의 쓰기로는 움직이지 않는다
   useEffect(() => {
@@ -168,6 +171,8 @@ export function PetStage({
             </div>
           </div>
         </div>
+        {/* 허리가 무대보다 길어 꼬리 쪽에 더 있으면 왼쪽 가장자리를 흐린다 */}
+        <div className={styles.moreLeft} data-on={moreLeft} aria-hidden="true" />
         {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
       </div>
@@ -181,6 +186,7 @@ export function PetStage({
           )
         }
         change={change}
+        end={<SegmentBand links={links} view={view} onGo={goTo} />}
       />
       <div className={styles.detail} aria-live="polite">
         {selected && !isTodayEntryLink && (

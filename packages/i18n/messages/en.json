@@ -46,6 +46,8 @@
     "linkLabel": "Segment {index} of {total}",
     "stage": "The body so far",
     "closeDetail": "Close this day",
+    "band": "Segments so far",
+    "bandValue": "Showing segments {first} to {last} of {total}",
     "change": {
       "before": "One stamp, one segment",
       "rest": "Resting today",

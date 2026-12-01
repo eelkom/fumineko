@@ -101,3 +101,22 @@ test("회상 AC-2 그날 보기 닫기를 누르면 무대가 오늘 자리로 �
   await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
   await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
 });
+
+test("무대 AC-3 지나온 마디 띠를 누르면 무대가 그 자리로 가고 보이는 칸 테두리가 따라온다. 왼쪽에 더 있으면 가장자리가 흐리다", async ({ page }) => {
+  const { stage, head } = await openLongStage(page);
+  const band = stage.getByRole("slider", { name: ko.today.band });
+  const blur = stage.locator("[data-on]");
+  // 처음에는 머리 쪽이 보이고 꼬리 쪽에 더 있다
+  await expect(band).toHaveAttribute("aria-valuetext", /30번째 마디가 보여요$/);
+  await expect(blur).toHaveAttribute("data-on", "true");
+  // 띠 맨 왼쪽(꼬리 쪽 첫 칸)을 누른다
+  const box = await band.boundingBox();
+  if (!box) throw new Error("띠가 없다");
+  await page.mouse.click(box.x + 2, box.y + box.height / 2);
+  await expect.poll(async () => (await scroller(head)).evaluate((s) => s?.scrollLeft ?? NaN)).toBeLessThanOrEqual(1);
+  await expect(band).toHaveAttribute("aria-valuetext", /가운데 1~/);
+  await expect(blur).toHaveAttribute("data-on", "false");
+  // 키보드 End로 머리 쪽 마디로 돌아간다
+  await band.press("End");
+  await expect(band).toHaveAttribute("aria-valuetext", /30번째 마디가 보여요$/);
+});

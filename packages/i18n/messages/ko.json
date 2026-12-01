@@ -46,6 +46,8 @@
     "linkLabel": "{index}번째 마디, 전체 {total}개",
     "stage": "지금까지 자란 허리",
     "closeDetail": "그날 보기 닫기",
+    "band": "지나온 마디 띠",
+    "bandValue": "{total}개 가운데 {first}~{last}번째 마디가 보여요",
     "change": {
       "before": "우표 하나에 한 마디",
       "rest": "오늘은 쉬어 가요",
