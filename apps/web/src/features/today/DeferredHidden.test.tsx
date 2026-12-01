@@ -56,7 +56,7 @@ describe("보류한 기능은 화면에서만 빠진다", () => {
     expect(document.body.textContent).not.toContain("1년 뒤");
     // 엽서에는 후미만 그리고 짝꿍은 그리지 않는다
     await user.click(screen.getByRole("button", { name: "친구에게 건네기" }));
-    await screen.findByRole("heading", { name: "엽서로 보내기" });
+    await screen.findByRole("heading", { name: "친구에게 건네기" });
     await waitFor(() => expect(document.querySelector("[data-part=pet] svg")?.getAttribute("data-character")).toBe("fumi"));
     expect(document.querySelector("[data-part=companion]")).toBeNull();
   });
@@ -79,7 +79,7 @@ describe("보류한 기능은 화면에서만 빠진다", () => {
     renderToday(repo, evening);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "고치기" }));
-    await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "조금 나아졌다");
+    await user.type(await screen.findByRole("textbox", { name: "한 줄 기록" }), "조금 나아졌다");
     await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
     await screen.findByRole("button", { name: "고치기" });
     const entries = await repo.entries.getAll();

@@ -38,7 +38,6 @@
     "noteLabel": "One-line note",
     "leave": "Send to {name}",
     "save": "Save changes",
-    "cancelEdit": "Go back without changes",
     "saving": "Saving",
     "saveFailed": "Couldn't save. Your records are unchanged. Please try again.",
     "doneTitle": "Envelope sent today <aside>{mood}</aside>",
@@ -280,7 +279,6 @@
     "withNote": "Include my line",
     "withMood": "Include my mood",
     "private": "Your line and mood go on the card only if you turn them on. The link carries just the note.",
-    "share": "Share",
     "save": "Save image",
     "copy": "Copy link",
     "copied": "Link copied",
@@ -288,9 +286,8 @@
     "from": "A note from {name}",
     "start": "Log my day too",
     "pageIntro": "Tap your mood once, and a few kind words come your way",
-    "failed": "Couldn't share. Try saving the image or copying the link.",
-    "sheetTitle": "Send as a postcard",
-    "back": "Back to the letter"
+    "failed": "Couldn't copy the link. Please try again in a moment.",
+    "drawFailed": "Couldn't make the card. Please open it again."
   },
   "road": {
     "title": "The road so far",
@@ -366,13 +363,12 @@
   },
   "monthShare": {
     "open": "Share as a card",
-    "title": "Share your {month} card",
+    "title": "Share as a {month} card",
     "withLine": "Add my lines",
     "hint": "{n, plural, =0 {No kept notes yet, so only the calendar goes in.} one {# kept note goes in. Your lines go in only if you turn them on.} other {# kept notes go in. Your lines go in only if you turn them on.}}",
     "preview": "Preview of the {month} card",
     "close": "Close",
-    "failed": "Couldn't make the card. Please open it again.",
-    "shareFailed": "Couldn't share. Try saving the image instead."
+    "failed": "Couldn't make the card. Please open it again."
   },
   "account": {
     "prompt": {

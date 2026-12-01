@@ -26,20 +26,15 @@ function open(entries: Entry[], { notesOn = true, onClose = vi.fn() } = {}) {
 }
 
 describe("월간 카드 공유 시트", () => {
-  it("AC-4 스토리로 열리고 탭으로 피드를 고르며, 닫기와 시트 안 빈 곳 누르기를 가른다", async () => {
+  it("AC-4 스토리로 열리고 비율 세그먼트로 피드를 고르며, 닫기와 시트 안 빈 곳 누르기를 가른다", async () => {
     const onClose = open([kept(3)]);
     const user = userEvent.setup();
-    const sheet = await screen.findByRole("dialog", { name: "11월 카드 공유" });
-    expect(within(sheet).getByRole("tab", { name: "스토리 9:16" }).getAttribute("aria-selected")).toBe("true");
-    await user.click(within(sheet).getByRole("tab", { name: "피드 4:5" }));
-    expect(within(sheet).getByRole("tab", { name: "피드 4:5" }).getAttribute("aria-selected")).toBe("true");
-    // 방향키로 탭을 옮기고 고른 탭만 Tab 키로 닿는다
-    expect(within(sheet).getByRole("tab", { name: "스토리 9:16" }).tabIndex).toBe(-1);
-    within(sheet).getByRole("tab", { name: "피드 4:5" }).focus();
-    await user.keyboard("{ArrowLeft}");
-    expect(within(sheet).getByRole("tab", { name: "스토리 9:16" }).getAttribute("aria-selected")).toBe("true");
-    expect(document.activeElement).toBe(within(sheet).getByRole("tab", { name: "스토리 9:16" }));
-    await user.click(within(sheet).getByRole("heading"));
+    const sheet = await screen.findByRole("dialog", { name: "11월 카드로 공유" });
+    const ratio = within(sheet).getByRole("radiogroup", { name: "카드 비율" });
+    expect((within(ratio).getByRole("radio", { name: "스토리 9:16" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(ratio).getByRole("radio", { name: "피드 4:5" }));
+    expect((within(ratio).getByRole("radio", { name: "피드 4:5" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(sheet).getByRole("heading", { name: "11월 카드로 공유" }));
     expect(onClose).not.toHaveBeenCalled();
     await user.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(onClose).toHaveBeenCalledOnce();
@@ -50,7 +45,7 @@ describe("월간 카드 공유 시트", () => {
     const user = userEvent.setup();
     const sheet = await screen.findByRole("dialog");
     expect(within(sheet).getByText("간직한 쪽지 2장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeTruthy();
-    await user.click(within(sheet).getByRole("tab", { name: "피드 4:5" }));
+    await user.click(within(sheet).getByRole("radio", { name: "피드 4:5" }));
     expect(within(sheet).getByText("간직한 쪽지 1장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeTruthy();
   });
 

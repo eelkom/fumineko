@@ -28,7 +28,7 @@ async function hideArialFromCss(page: Page): Promise<() => number> {
 test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
   await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /답장이 왔어요/, "친구에게 건네기");
   const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
-  await expect(panel.getByRole("checkbox", { name: "기분 넣기" })).not.toBeChecked();
+  await expect(panel.getByRole("switch", { name: "기분 넣기" })).toHaveAttribute("aria-checked", "false");
   const preview = panel.getByRole("img", { name: /쪽지 카드 미리보기/ });
   await expect(preview).toHaveAttribute("data-ratio", "story");
   await expect(preview).toHaveAttribute("data-fits", "true");

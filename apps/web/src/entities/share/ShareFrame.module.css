@@ -1,0 +1,157 @@
+/* 공유 창 한 틀의 몸: 미리보기, 비율 세그먼트, 넣을 것 스위치, 안내, 아래에 붙은 버튼 줄. 디자인 기준 7절 */
+/* 공유 창을 담는 시트는 미리보기가 그려지기 전에도 시트 최대 높이로 서서 버튼 줄이 움직이지 않는다 */
+dialog.sheet {
+  height: calc(100% - var(--space-12));
+}
+.frame {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-3);
+}
+.previewBox {
+  display: flex;
+  justify-content: center;
+}
+.preview {
+  display: block;
+  width: 216px;
+  height: auto;
+  box-shadow: 0 0 0 var(--hairline-width) var(--color-line);
+}
+
+/* 비율 세그먼트: 갈색 테두리 두 칸, 고른 칸은 갈색 면 */
+.segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border: var(--hairline-width) solid var(--color-primary);
+}
+.segmentItem {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-tap);
+  font-size: var(--font-size-chip);
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.segmentItem input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: pointer;
+}
+.segmentItem:has(input:checked) {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 700;
+}
+.segmentItem:has(input:focus-visible) {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 넣을 것 스위치: 글과 오른쪽 네모 스위치 한 줄 */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  text-align: left;
+  cursor: pointer;
+}
+.switchRow i {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border: 1.5px solid var(--color-primary);
+  background: var(--color-bg);
+}
+.switchRow i::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--size-switch-height) - 7px);
+  height: calc(var(--size-switch-height) - 7px);
+  background: var(--color-primary);
+  transition: transform var(--motion-duration-fast);
+}
+.switchRow[aria-checked="true"] i {
+  background: var(--color-primary);
+}
+.switchRow[aria-checked="true"] i::after {
+  background: var(--color-bg);
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+}
+.switchRow:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.note {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-2);
+}
+
+/* 버튼 줄: 시트를 내려도 화면 아래에 붙어 있다. 주 버튼 이미지 저장이 왼쪽 */
+.actions {
+  position: sticky;
+  bottom: 0;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  gap: var(--space-2);
+  margin: auto calc(var(--space-6) * -1) calc(var(--space-6) * -1);
+  padding: var(--space-3) var(--space-6) var(--space-6);
+  background: var(--color-bg);
+  border-top: var(--hairline-width) solid var(--color-line);
+}
+.primary,
+.secondary {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: var(--size-button);
+  box-sizing: border-box;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
+}
+.primary {
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+.secondary {
+  border: var(--hairline-width) solid var(--color-primary);
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 캔버스에 넣을 그림을 그려 두는 자리. 보이지 않고 읽히지 않는다 */
+.hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}

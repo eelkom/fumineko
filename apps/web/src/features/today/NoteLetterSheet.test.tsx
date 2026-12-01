@@ -32,7 +32,7 @@ async function renderSheet(props: Partial<NoteLetterSheetProps> = {}) {
       <NoteLetterSheet {...base} {...props} />
     </AppStoreProvider>,
   );
-  return screen.findByRole("dialog", { name: "후미의 답장" });
+  return screen.findByRole("dialog");
 }
 
 describe("편지 시트", () => {
@@ -60,31 +60,36 @@ describe("편지 시트", () => {
     expect(text.firstElementChild?.textContent).toBe("우표만 와도 반가워.");
   });
 
-  it("AC-4 간직한 답장에는 간직함 도장이 찍히고 간직 버튼이 눌린 채 채워진다", async () => {
+  it("AC-3 아래 고정 버튼 줄의 주 버튼은 간직하기이고 건네기는 테두리 버튼이다", async () => {
+    const sheet = await renderSheet();
+    const keep = within(sheet).getByRole("button", { name: "간직하기" });
+    expect(keep.className).toBe("primary");
+    expect(within(sheet).getByRole("button", { name: "친구에게 건네기" }).className).toBe("action");
+    expect(keep.closest(".footer")).not.toBeNull();
+  });
+
+  it("AC-4 간직한 답장에는 간직함 도장이 찍히고 간직 버튼이 테두리 버튼 간직했어요가 된다", async () => {
     const kept = await renderSheet({ kept: true });
     expect(within(kept).getByText("간직함")).toBeTruthy();
-    expect(within(kept).getByRole("button", { name: "간직했어요" }).getAttribute("aria-pressed")).toBe("true");
+    expect(within(kept).getByRole("button", { name: "간직했어요" }).className).toBe("kept");
     expect(within(kept).getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeTruthy();
   });
 
-  it("AC-5 친구에게 건네기를 누르면 같은 시트가 엽서 보내기 화면이 되고, ←는 편지로, X는 시트를 닫는다", async () => {
+  it("AC-5 친구에게 건네기를 누르면 같은 시트가 제목이 친구에게 건네기인 공유 창이 되고, X는 시트를 닫는다", async () => {
     const onClose = vi.fn();
     const sheet = await renderSheet({ onClose });
     const user = userEvent.setup();
     await user.click(within(sheet).getByRole("button", { name: "친구에게 건네기" }));
     expect(screen.getAllByRole("dialog")).toEqual([sheet]);
-    expect(within(sheet).getByRole("heading", { name: "엽서로 보내기" })).toBe(document.activeElement);
+    expect(within(sheet).getByRole("heading", { name: "친구에게 건네기" })).toBe(document.activeElement);
     expect(within(sheet).queryByRole("button", { name: "간직하기" })).toBeNull();
-    await user.click(within(sheet).getByRole("button", { name: "편지로 돌아가기" }));
-    expect(within(sheet).getByRole("button", { name: "간직하기" })).toBeTruthy();
-    expect(document.activeElement?.tagName).toBe("P");
     await user.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("AC-5 오늘 화면의 건네기로 열면 처음부터 엽서 화면이다", async () => {
+  it("AC-5 오늘 화면의 건네기로 열면 처음부터 공유 창이다", async () => {
     const sheet = await renderSheet({ initialView: "postcard" });
-    expect(within(sheet).getByRole("heading", { name: "엽서로 보내기" })).toBeTruthy();
+    expect(within(sheet).getByRole("heading", { name: "친구에게 건네기" })).toBeTruthy();
     expect(sheet.style.top).toBe("");
   });
 

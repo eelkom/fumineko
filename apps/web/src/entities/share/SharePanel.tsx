@@ -3,7 +3,7 @@
 import { noteSharePath, type LocalDate, type Mood, type NoteId, type ShareRatio } from "@fumineko/domain";
 import { ColorRest } from "@fumineko/tokens";
 import { useLocale, useTranslations } from "next-intl";
-import { useEffect, useId, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { analytics } from "@/platform/analytics";
 import { Alley, useSky } from "@/entities/pet/Alley";
 import { CharacterFace } from "@/entities/pet/CharacterFace";
@@ -15,6 +15,7 @@ import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { cardSize, drawNoteCard, pictureRect, POSTCARD, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 import { faceImage, fontVarOf, handVarOf, paperRecolor, svgImage } from "./cardCanvas";
+import { ShareFrame, ShareSaveButton, shareStyles } from "./ShareFrame";
 import styles from "./SharePanel.module.css";
 
 export interface SharePanelProps {
@@ -38,9 +39,9 @@ interface ShownCard {
 }
 
 /**
- * 받은 쪽지를 카드로 만들어 공유하는 칸. 미리보기가 맨 위에 크게 오고, 보내는 버튼 줄은 스크롤해도 아래에 붙는다.
- * 카드는 이 기기에서 그리고, 한 줄과 기분은 켤 때만 넣는다.
- * 공유 링크에는 언어와 쪽지 id만 담는다(ADR 0009). 파일 공유가 되면 공유 시트로, 안 되면 이미지 저장과 링크 복사로 보낸다.
+ * 받은 쪽지를 카드로 만들어 공유하는 칸. 이달 카드와 같은 공유 창 틀(ShareFrame)에 미리보기, 비율, 넣을 것 스위치를 두고,
+ * 아래에 붙은 버튼 줄은 주 버튼 이미지 저장과 링크 복사다. 카드는 이 기기에서 그리고, 한 줄과 기분은 켤 때만 넣는다.
+ * 공유 링크에는 언어와 쪽지 id만 담는다(ADR 0009).
  */
 export default function SharePanel({ noteId, localDate, line, mood }: SharePanelProps) {
   const t = useTranslations();
@@ -52,7 +53,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const [withMood, setWithMood] = useState(false);
   const [card, setCard] = useState<ShownCard | null>(null);
   const shown = useRef<string>("");
-  const [status, setStatus] = useState<"" | "copied" | "failed">("");
+  const [status, setStatus] = useState<"" | "copied" | "failed" | "drawFailed">("");
   const face = useRef<HTMLDivElement>(null);
   const stage = useRef<HTMLDivElement>(null);
   const sky = useSky();
@@ -63,7 +64,6 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const pic = pictureRect(ratio);
   // 엽서 그림 면과 같은 비율의 골목. 폭은 오늘 무대 그림 폭이다
   const alleyHeight = Math.round((POSTCARD.stageWidth * pic.height) / pic.width);
-  const groupId = useId();
   const link = `${window.location.origin}${noteSharePath(locale, noteId)}`;
   const note = t(`note.items.${noteId}`);
   const from = t("share.from", { name });
@@ -91,14 +91,14 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
     })
       .then((made) => {
         if (cancelled) return;
-        if (!made) return setStatus("failed");
+        if (!made) return setStatus("drawFailed");
         const url = URL.createObjectURL(made.blob);
         URL.revokeObjectURL(shown.current);
         shown.current = url;
         setCard({ url, blob: made.blob, ratio, fits: made.fits, font: handVar, fontReady: made.fontReady });
       })
       .catch(() => {
-        if (!cancelled) setStatus("failed");
+        if (!cancelled) setStatus("drawFailed");
       });
     return () => {
       cancelled = true;
@@ -106,20 +106,6 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
     // 골목 높이와 하늘, 허리가 바뀌면 숨긴 그림이 다시 그려진 뒤 카드도 다시 그린다
   }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor]);
 
-  const file = card ? new File([card.blob], `note-${noteId}.png`, { type: "image/png" }) : null;
-  const canShareFile = file !== null && typeof navigator.canShare === "function" && navigator.canShare({ files: [file] });
-
-  const share = async () => {
-    if (!file) return;
-    try {
-      await navigator.share({ files: [file], url: link });
-      analytics.track("share_completed", { how: "file" });
-    } catch (error) {
-      // 공유 시트를 닫은 것은 실패가 아니다
-      if (!(error instanceof DOMException && error.name === "AbortError")) setStatus("failed");
-    }
-  };
-  const onSave = () => analytics.track("share_completed", { how: "save" });
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(link);
@@ -130,75 +116,62 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
     }
   };
 
+  const preview = card && (
+    // eslint-disable-next-line @next/next/no-img-element -- 기기에서 막 그린 blob 이미지라 최적화할 원본이 없다
+    <img
+      className={shareStyles.preview}
+      src={card.url}
+      alt={t("share.preview", { name })}
+      data-ratio={card.ratio}
+      data-fits={card.fits}
+      data-font={card.font}
+      data-font-ready={card.fontReady}
+    />
+  );
+  const switches = [
+    ...(line ? [{ label: t("share.withNote"), on: withLine, onToggle: () => setWithLine((on) => !on) }] : []),
+    { label: t("share.withMood"), on: withMood, onToggle: () => setWithMood((on) => !on) },
+  ];
+  const save = <ShareSaveButton card={card} fileName={`note-${noteId}.png`} onSaved={(how) => analytics.track("share_completed", { how })} />;
+  const notes = (
+    <>
+      <p className={shareStyles.note}>{t("share.private")}</p>
+      <p className={shareStyles.note} role="status">
+        {status === "" ? "" : t(`share.${status}`)}
+      </p>
+    </>
+  );
+
   return (
     <section className={styles.panel} aria-label={t("share.label")}>
-      {card && (
-        // eslint-disable-next-line @next/next/no-img-element -- 기기에서 막 그린 blob 이미지라 최적화할 원본이 없다
-        <img
-          className={styles.preview}
-          src={card.url}
-          alt={t("share.preview", { name })}
-          data-ratio={card.ratio}
-          data-fits={card.fits}
-          data-font={card.font}
-          data-font-ready={card.fontReady}
-        />
-      )}
-      <div role="radiogroup" aria-labelledby={groupId} className={styles.row}>
-        <span id={groupId} className={styles.caption}>
-          {t("share.ratio")}
-        </span>
-        {(["story", "feed"] as const).map((r) => (
-          <label key={r} className={styles.choice}>
-            <input type="radio" name={`${groupId}-ratio`} checked={ratio === r} onChange={() => setRatio(r)} />
-            {t(`share.${r}`)}
-          </label>
-        ))}
-      </div>
-      <div className={styles.row}>
-        {line && (
-          <label className={styles.choice}>
-            <input type="checkbox" checked={withLine} onChange={(e) => setWithLine(e.target.checked)} />
-            {t("share.withNote")}
-          </label>
-        )}
-        <label className={styles.choice}>
-          <input type="checkbox" checked={withMood} onChange={(e) => setWithMood(e.target.checked)} />
-          {t("share.withMood")}
-        </label>
-      </div>
-      <p className={styles.caption}>{t("share.private")}</p>
-      <div ref={face} className={styles.hidden} aria-hidden="true">
-        <CharacterFace character={character} size={160} />
-      </div>
-      {/* 엽서 그림 면에 옮길 골목과 지금 길이의 캐릭터. 화면의 무대를 읽지 않고 여기서 따로 그린다 */}
-      <div ref={stage} className={styles.hidden} aria-hidden="true">
-        <div data-part="alley">
-          <Alley sky={sky} height={alleyHeight} />
+      <ShareFrame
+        preview={preview}
+        ratio={ratio}
+        onRatio={setRatio}
+        switches={switches}
+        notes={notes}
+        actions={
+          <>
+            {save}
+            <button type="button" className={shareStyles.secondary} onClick={copy}>
+              {t("share.copy")}
+            </button>
+          </>
+        }
+      >
+        <div ref={face} className={shareStyles.hidden} aria-hidden="true">
+          <CharacterFace character={character} size={160} />
         </div>
-        <div data-part="pet">
-          <Pet links={links} character={character} moodColor={sealColor} />
+        {/* 엽서 그림 면에 옮길 골목과 지금 길이의 캐릭터. 화면의 무대를 읽지 않고 여기서 따로 그린다 */}
+        <div ref={stage} className={shareStyles.hidden} aria-hidden="true">
+          <div data-part="alley">
+            <Alley sky={sky} height={alleyHeight} />
+          </div>
+          <div data-part="pet">
+            <Pet links={links} character={character} moodColor={sealColor} />
+          </div>
         </div>
-      </div>
-      <p className={styles.caption} role="status">
-        {status === "copied" ? t("share.copied") : status === "failed" ? t("share.failed") : ""}
-      </p>
-      <div className={styles.actions}>
-        {canShareFile ? (
-          <button type="button" className={styles.primary} onClick={share}>
-            {t("share.share")}
-          </button>
-        ) : (
-          card && (
-            <a className={styles.primary} href={card.url} download={`note-${noteId}.png`} onClick={onSave}>
-              {t("share.save")}
-            </a>
-          )
-        )}
-        <button type="button" className={styles.secondary} onClick={copy}>
-          {t("share.copy")}
-        </button>
-      </div>
+      </ShareFrame>
     </section>
   );
 }
