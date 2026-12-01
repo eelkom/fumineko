@@ -45,6 +45,7 @@
     "grew": "The body grew {length}",
     "linkLabel": "Segment {index} of {total}",
     "stage": "The body so far",
+    "closeDetail": "Close this day",
     "giftLink": "A welcome gift from the day you met",
     "focusLink": "A segment grown by focusing",
     "burst": "+{length}",

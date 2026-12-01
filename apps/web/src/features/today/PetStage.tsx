@@ -22,13 +22,16 @@ import { useNews } from "./useNews";
 import styles from "./Today.module.css";
 
 const HAPPY_MS = 1300;
+/** 날짜로 갈 때 머리와 말풍선이 무대 가장자리에서 떨어져 있어야 하는 거리 */
+const EDGE = 16;
 /** 오늘 무대 높이의 정본. 골목 그림이 이 높이로 그려지고, CSS는 --stage-height로 받아 무대와 겹쳐 그리는 자리를 계산한다 */
 const STAGE_HEIGHT = 240;
 
 /**
  * 지금까지의 허리를 가로로 밀어 본다. 처음에는 머리(가장 최근 마디) 쪽을 보여 준다.
  * 마디가 늘면(growth) 머리 쪽으로 따라가고, 새 마디를 고르고, 잠깐 기뻐하며 머리 위로 자란 길이가 튀어 오른다.
- * 날짜로 가라는 요청(focus)이 오면 그날 마디를 골라 무대 가운데로 데려온다.
+ * 날짜로 가라는 요청(focus)이 오면 그날 마디를 고르고, 머리와 말풍선이 무대 안에 남는 데까지 그 마디 쪽으로 민다.
+ * 오늘 기분을 고르거나 쉬거나 그날 보기를 닫으면 고른 마디를 내려놓고 머리 쪽으로 돌아온다.
  */
 export interface DateFocus {
   date: LocalDate;
@@ -65,11 +68,12 @@ export function PetStage({
   const growthSeq = growth?.seq ?? 0;
   const focusSeq = focus?.seq ?? 0;
   const focusId = useMemo(() => (focus ? (segmentOnDate(segments, focus.date)?.id ?? null) : null), [focus, segments]);
-  const { selectedId, pick } = useSelectedSegment(growth, focusSeq, focusId);
+  const { selectedId, pick, clear } = useSelectedSegment(growth, focusSeq, focusId);
   const reduced = useReducedMotion();
   const [calmSeq, setCalmSeq] = useState(0);
   const happy = growthSeq !== calmSeq;
   const scroller = useRef<HTMLDivElement>(null);
+  const bubbleRef = useRef<HTMLParagraphElement>(null);
 
   // 처음 그릴 때는 머리 쪽을 보여 준다. 그 뒤로는 마디가 늘 때만 따라가고, 고치기나 다른 탭의 쓰기로는 움직이지 않는다
   useEffect(() => {
@@ -83,22 +87,42 @@ export function PetStage({
     return () => clearTimeout(timer);
   }, [growthSeq]);
 
-  // 날짜로 가면 그날 마디를 무대 가운데로 데려온다. 페이지 스크롤은 요청한 쪽(TodayScreen)이 한다.
-  // 요청이 올 때만 움직이고, 그때의 마디 목록·동작 줄이기 설정을 읽는다
+  // 날짜로 가면 그날 마디 쪽으로 민다. 머리와 말풍선이 무대 가장자리 EDGE 안에 남는 데까지만 밀어 둘이 잘리지 않는다.
+  // 페이지 스크롤은 요청한 쪽(TodayScreen)이 한다. 요청이 올 때만 움직이고, 그때의 마디 목록·동작 줄이기 설정을 읽는다
   const centerFocused = useEffectEvent(() => {
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
     if (!el || index < 0) return;
-    // 무대는 캐릭터를 줄여 그리므로 그림 좌표가 아니라 그려진 마디 우표의 실제 위치로 잰다(우표가 마디 자리를 대표한다)
+    // 무대는 캐릭터를 줄여 그리므로 그림 좌표가 아니라 그려진 우표와 머리, 말풍선의 실제 위치로 잰다(우표가 마디 자리를 대표한다)
     const link = el.querySelector(partSelector(PART.pattern, index));
     if (!link) return;
+    const origin = el.getBoundingClientRect().left - el.scrollLeft;
     const box = link.getBoundingClientRect();
-    const x = box.left - el.getBoundingClientRect().left + el.scrollLeft + box.width / 2;
-    el.scrollTo({ left: Math.max(0, x - el.clientWidth / 2), behavior: reduced ? "auto" : "smooth" });
+    const center = box.left - origin + box.width / 2 - el.clientWidth / 2;
+    const keep = [el.querySelector('[data-mark="head"]'), bubbleRef.current].flatMap((n) => (n ? [n.getBoundingClientRect()] : []));
+    const rightmost = Math.max(...keep.map((r) => r.right - origin));
+    const leftmost = Math.min(...keep.map((r) => r.left - origin));
+    const left = Math.min(Math.max(center, rightmost + EDGE - el.clientWidth), leftmost - EDGE);
+    el.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
   });
   useEffect(() => {
     if (focusSeq) centerFocused();
   }, [focusSeq]);
+
+  // 그날 보기를 닫으면 고른 마디를 내려놓고 머리 쪽(오늘 자리)으로 돌아온다
+  const goHome = () => {
+    clear();
+    scroller.current?.scrollTo({ left: scroller.current.scrollWidth, behavior: reduced ? "auto" : "smooth" });
+  };
+  // 오늘 기분을 고르거나 쉬기를 누르면 오늘 자리로 돌아온다. 처음 그릴 때(다른 화면에서 그날로 오라고 왔을 때)는 그대로 둔다
+  const returnHome = useEffectEvent(goHome);
+  const seen = useRef({ picked: face.picked, resting: face.resting });
+  useEffect(() => {
+    const before = seen.current;
+    seen.current = { picked: face.picked, resting: face.resting };
+    const pickedNow = face.picked !== null && face.picked !== before.picked;
+    if (pickedNow || (face.resting && !before.resting)) returnHome();
+  }, [face.picked, face.resting]);
 
   const selected = segments.find((s) => s.id === selectedId);
   const sampleOn = useAppStore((s) => s.sample?.on);
@@ -132,7 +156,7 @@ export function PetStage({
               linkLabel={(i) => linkLabels[i] ?? ""}
             />
             <div className={styles.bubbleSpot}>
-              <p className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
+              <p ref={bubbleRef} className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
                 {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
                 <BubbleTail />
               </p>
@@ -152,7 +176,16 @@ export function PetStage({
         </p>
       </div>
       <div className={styles.detail} aria-live="polite">
-        {selected && !isTodayEntryLink && <LinkDetailText detail={linkDetail(selected, entries, sampleOn)} />}
+        {selected && !isTodayEntryLink && (
+          <>
+            <LinkDetailText detail={linkDetail(selected, entries, sampleOn)} />
+            <button type="button" className={styles.detailClose} aria-label={t("today.closeDetail")} onClick={goHome}>
+              <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true">
+                <path d="M2 2 L12 12 M12 2 L2 12" />
+              </svg>
+            </button>
+          </>
+        )}
       </div>
     </section>
   );

@@ -45,6 +45,7 @@
     "grew": "허리가 {length} 자랐어요",
     "linkLabel": "{index}번째 마디, 전체 {total}개",
     "stage": "지금까지 자란 허리",
+    "closeDetail": "그날 보기 닫기",
     "giftLink": "처음 만난 날 받은 환영 선물",
     "focusLink": "집중으로 자란 마디",
     "burst": "+{length}",

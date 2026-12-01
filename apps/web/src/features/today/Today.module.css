@@ -151,6 +151,27 @@
 .detail b {
   color: var(--color-ink);
 }
+/* 그날 한 줄을 닫고 오늘 자리로 돌아가는 단추. 한 줄 오른쪽 끝에 붙는다 */
+.detailClose {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  margin: calc(var(--space-2) * -1) calc(var(--space-2) * -1) calc(var(--space-2) * -1) auto;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.detailClose path {
+  stroke: var(--color-ink-2);
+  stroke-width: 1.6;
+  stroke-linecap: round;
+}
+.detailClose:focus-visible {
+  outline: 2px solid var(--color-focus);
+}
 /* 날짜와 마디 이름 사이 간격 */
 .detailDate {
   margin-right: var(--space-1);

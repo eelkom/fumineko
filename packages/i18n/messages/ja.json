@@ -45,6 +45,7 @@
     "grew": "胴が{length}のびました",
     "linkLabel": "{total}節のうち{index}番目",
     "stage": "ここまでのびた胴",
+    "closeDetail": "この日を閉じる",
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
     "burst": "+{length}",

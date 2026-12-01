@@ -1,0 +1,103 @@
+import { messages } from "@fumineko/i18n";
+import { expect, test, type Locator, type Page } from "@playwright/test";
+import { ready } from "./welcome";
+
+const ko = messages.ko;
+const WIDTH = 375;
+
+/**
+ * 11월 1일부터 29일까지 매일 기록(좋아)과 그 마디를 넣는다. 11월 23일(오늘 11월 30일의 일주일 전)에는 회상에 뜰 한 줄이 있다.
+ * 머리 쪽으로 마디가 여럿 이어져 있어 그날 마디를 가운데로 데려오면 머리가 무대 밖으로 밀리는 길이다
+ */
+const seedDays = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction(["segments", "entries"], "readwrite");
+      for (let d = 1; d <= 29; d++) {
+        const date = `2026-11-${String(d).padStart(2, "0")}`;
+        const n = String(d).padStart(12, "0");
+        const at = `${date}T12:00:00.000Z`;
+        const entryId = `94100000-0000-4000-8000-${n}`;
+        tx.objectStore("entries").put({ id: entryId, createdAt: at, updatedAt: at, localDate: date, mood: 4, ...(d === 23 ? { note: "바람이 차가워졌다" } : {}) });
+        tx.objectStore("segments").put({ id: `94000000-0000-4000-8000-${n}`, createdAt: at, updatedAt: at, source: "daily_entry", refId: entryId, patternId: "stripe", rarity: "common", earnedLocalDate: date });
+      }
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  });
+
+/** 옆으로 밀리는 무대(후미 머리의 조상 가운데 가로 overflow가 auto인 것) */
+const scroller = (head: Locator) =>
+  head.evaluateHandle((el) => {
+    let s = el.parentElement;
+    while (s && getComputedStyle(s).overflowX !== "auto") s = s.parentElement;
+    return s;
+  });
+/** 무대에서 머리 쪽 끝까지 남은 거리 */
+const fromHeadEnd = async (head: Locator) => (await scroller(head)).evaluate((s) => (s ? s.scrollWidth - s.clientWidth - s.scrollLeft : NaN));
+
+async function openLongStage(page: Page) {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.setViewportSize({ width: WIDTH, height: 812 });
+  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await seedDays(page);
+  await page.reload();
+  await ready(page);
+  const stage = page.getByRole("region", { name: ko.today.stage });
+  const head = stage.locator('[data-mark="head"]').first();
+  const bubble = stage.getByText(ko.today.bubble.before);
+  await expect(bubble).toBeVisible();
+  await page.evaluate(() => document.fonts.ready);
+  await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
+  return { stage, head, bubble };
+}
+
+/** 상자가 화면 폭 안에 온전히 있는지 */
+async function inside(l: Locator) {
+  const b = await l.boundingBox();
+  if (!b) return `상자 없음`;
+  return b.x >= 0 && b.x + b.width <= WIDTH ? "안" : `밖 x=${Math.round(b.x)} 오른쪽=${Math.round(b.x + b.width)}`;
+}
+const twoFrames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
+
+test("회상 AC-1 열어 보기로 그날을 보여 줄 때도 후미 얼굴과 말풍선이 화면 안에 있고, AC-2 오늘은 쉬기를 누르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+  const { stage, head, bubble } = await openLongStage(page);
+  await page.getByRole("button", { name: /열어 보기/ }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+  await twoFrames(page);
+  expect(await inside(head), "머리").toBe("안");
+  expect(await inside(bubble), "말풍선").toBe("안");
+
+  await page.getByRole("button", { name: ko.today.rest }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
+  await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
+});
+
+test("회상 AC-2 그날을 본 뒤 오늘 기분을 고르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+  const { stage, head } = await openLongStage(page);
+  await page.getByRole("button", { name: /열어 보기/ }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+  // 무대를 꼬리 쪽 끝으로 밀어 둔다
+  await (await scroller(head)).evaluate((s) => s && (s.scrollLeft = 0));
+  await page.getByRole("radio", { name: ko.mood[3] }).check();
+  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
+  await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
+});
+
+test("회상 AC-2 그날 보기 닫기를 누르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+  const { stage, head } = await openLongStage(page);
+  await page.getByRole("button", { name: /열어 보기/ }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+  await (await scroller(head)).evaluate((s) => s && (s.scrollLeft = 0));
+  await stage.getByRole("button", { name: ko.today.closeDetail }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
+  await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
+});
