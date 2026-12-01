@@ -4,7 +4,7 @@ import { isActive, type Entry, type Mood } from "@fumineko/domain";
 import { useIsRestingToday } from "@/store/useRestToday";
 import { useTranslations } from "next-intl";
 import { useId, useMemo, useState } from "react";
-import { linkColor } from "@/shared/lib/colors";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EditEntryForm } from "./EditEntryForm";
 import { NewEntryForm } from "./NewEntryForm";
@@ -44,7 +44,7 @@ function DoneCard({ entry, onEdit }: { entry: Entry; onEdit: () => void }) {
         {t.rich("today.doneTitle", { mood: t(`mood.${entry.mood}`), aside: (chunks) => <span className={styles.moodName}>{chunks}</span> })}
       </h2>
       <div className={styles.doneRow}>
-        <i className={styles.doneMood} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />
+        <Stamp kind={entry.mood} size="M" className={styles.doneMood} />
         <p>{entry.note ?? t("today.noNote")}</p>
         <button type="button" className={styles.textButton} onClick={onEdit}>
           {t("today.edit")}

@@ -59,22 +59,18 @@
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
-.day i,
-.dayToday i {
-  width: 6px;
-  height: 6px;
+/* 날짜 띠 칸: 기분 우표, 쉼 우표. 오늘 기록 전에는 점선 빈 자리, 지난 빈 날은 자리만 둔다 */
+.dayStamp,
+.daySlot {
+  width: 20px;
+  height: 24px;
 }
-.moodDot {
-  border-radius: var(--radius-pill);
-  box-shadow: inset 0 0 0 1px var(--color-dot-ring);
+.daySlot {
+  display: block;
+  box-sizing: border-box;
 }
-/* 쉬는 날은 빈칸이 아니라 달 하나 */
-.moon {
-  width: 8px;
-  height: 8px;
-  fill: none;
-  stroke: var(--color-rest-mark);
-  stroke-width: 3;
+.dayToday .daySlot {
+  border: 1px dashed var(--color-ink-3);
 }
 
 /* 캐릭터는 제품 사진처럼 단 폭을 꽉 채운다(액자·그림자 없음) */
@@ -198,6 +194,12 @@
   font-weight: 600;
   color: var(--color-ink);
   pointer-events: none;
+}
+/* 캡션 앞 아이콘은 후미 몸 맨 앞의 선물 우표다 */
+.captionStamp {
+  align-self: center;
+  width: 16px;
+  height: 20px;
 }
 /* 마디가 늘면 캡션 옆에 늘어난 만큼이 잠깐 떴다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
 .plus {

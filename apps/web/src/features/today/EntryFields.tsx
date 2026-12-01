@@ -3,7 +3,7 @@
 import { MOODS, NOTE_MAX, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
-import { MoodTile } from "./MoodTile";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { NotePrompts } from "./NotePrompts";
 import styles from "./EntryPanel.module.css";
 
@@ -61,7 +61,7 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
                 setPrompt(null);
                 onMood(m);
               }} />
-            <MoodTile mood={m} />
+            <Stamp kind={m} size="L" className={styles.tile} />
             {t(`mood.${m}`)}
           </label>
         ))}

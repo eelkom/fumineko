@@ -74,10 +74,8 @@
   color: var(--color-brown);
 }
 .stamp {
-  width: var(--space-12);
-  height: calc(var(--space-12) + var(--space-4));
-  border: var(--space-1) dotted var(--color-bg);
-  outline: var(--hairline-width) solid var(--color-line);
+  width: 44px;
+  height: 56px;
 }
 .postmark {
   position: absolute;

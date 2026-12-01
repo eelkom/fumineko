@@ -19,11 +19,8 @@
   outline-offset: 2px;
 }
 .stamp {
-  flex: none;
   width: var(--space-5);
-  height: var(--space-5);
-  box-sizing: border-box;
-  border: 2px dotted var(--color-cream);
+  height: 24px;
 }
 .body {
   flex: 1;
