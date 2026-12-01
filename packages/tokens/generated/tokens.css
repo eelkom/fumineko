@@ -66,6 +66,7 @@
   --radius-control: 0px; /** 각진 모서리(에디토리얼 시안) */
   --radius-pill: 99px;
   --hairline-width: 1px;
+  --motion-duration-face: 0.12s; /** 후미 표정이 바뀌는 시간 */
   --motion-duration-fast: 0.2s;
   --motion-duration-bump: 0.5s;
   --motion-duration-progress: 0.8s;
