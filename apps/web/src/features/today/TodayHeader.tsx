@@ -14,10 +14,10 @@ import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
 /**
- * 오늘 화면 머리(워드마크, 날짜, 웹 언어 버튼)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 마디로 간다.
+ * 오늘 화면 머리(워드마크, 날짜, 웹 언어 버튼)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 시트가 열린다.
  * 띠 아래 한 줄은 7일 중 봉투를 보낸 날 수를 말하고, 하루도 없으면 숨는다(빠진 날을 세지 않는다).
  */
-export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) => void }) {
+export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => void }) {
   const t = useTranslations();
   const format = useFormatter();
   const todayLabel = useTodayLabel();
@@ -43,7 +43,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
           return (
             <li key={date} className={date === today ? styles.dayToday : styles.day} aria-current={date === today ? "date" : undefined}>
               {mood ? (
-                <button type="button" className={styles.dayButton} onClick={() => onFocusDate(date)}>
+                <button type="button" className={styles.dayButton} aria-haspopup="dialog" onClick={() => onOpenDay(date)}>
                   <DayFace label={label} weekday={weekday} day={d.getDate()} mood={mood} />
                 </button>
               ) : (

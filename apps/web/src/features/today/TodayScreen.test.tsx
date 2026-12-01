@@ -1,4 +1,4 @@
-import { createEntry, createSegment } from "@fumineko/domain";
+import { createEntry, createSegment, setNotesEnabled } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -50,7 +50,7 @@ describe("오늘 화면 위쪽", () => {
 });
 
 describe("최근 7일에서 그날로 가기", () => {
-  it("기록한 날을 누르면 그날 마디를 고르고, 기록 없는 날은 누를 수 없다", async () => {
+  it("AC-5 기록한 날을 누르면 그날 시트가 열리고 무대는 그날 마디를 고르며, 기록 없는 날은 누를 수 없다", async () => {
     const mon = clockAt(new Date(2026, 10, 23, 21));
     const sun = clockAt(new Date(2026, 10, 22, 21));
     const e1 = createEntry(sun, { mood: 5, note: "일요일 산책" });
@@ -65,23 +65,61 @@ describe("최근 7일에서 그날로 가기", () => {
     const week = await screen.findByRole("list", { name: "최근 7일" });
     expect(within(week).getAllByRole("button")).toHaveLength(2);
     await userEvent.click(within(week).getByRole("button", { name: /11월 22일.*최고야/ }));
-    expect(screen.getByText("일요일 산책").closest("p")?.textContent).toContain("최고야");
-    await userEvent.click(within(week).getByRole("button", { name: /11월 23일.*별로야/ }));
-    expect(screen.getByText("월요일 비")).toBeTruthy();
-    expect(screen.queryByText("일요일 산책")).toBeNull();
+    const sheet = await screen.findByRole("dialog", { name: "11월 22일 일요일" });
+    expect(within(sheet).getByText("일요일 산책").closest("p")?.textContent).toContain("최고야");
+    expect(within(sheet).getByText("그저께")).toBeTruthy();
+    // 무대 아래 그날 한 줄은 시트가 대신하고, 무대는 그날 마디를 고른다
+    expect(screen.getByRole("button", { pressed: true, name: /번째 마디/ })).toBeTruthy();
+    expect(screen.getAllByText("일요일 산책")).toHaveLength(1);
   });
-});
 
-describe("AC-5 다른 화면에서 그날로 오기", () => {
-  it("AC-5 처음 고를 날짜를 받으면 처음부터 그날 마디를 고른다", async () => {
+  it("AC-5 그날 시트는 전날과 다음 날로 하루씩 넘기고, 첫 기록 날과 오늘에서 막히며, 닫으면 무대가 오늘 자리로 돌아온다", async () => {
     const sun = clockAt(new Date(2026, 10, 22, 21));
     const e1 = createEntry(sun, { mood: 5, note: "일요일 산책" });
-    renderToday(
-      createMemoryRepository({ entries: [e1], segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 5 })] }),
-      new Date(2026, 10, 24, 9),
-      "2026-11-22",
-    );
-    expect((await screen.findByText("일요일 산책")).closest("p")?.textContent).toContain("최고야");
+    renderToday(createMemoryRepository({ entries: [e1], segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 5 })] }), new Date(2026, 10, 24, 9));
+    await userEvent.click(within(await screen.findByRole("list", { name: "최근 7일" })).getByRole("button", { name: /11월 22일/ }));
+    const sheet = await screen.findByRole("dialog");
+    const prev = within(sheet).getByRole("button", { name: /전날/ });
+    const next = within(sheet).getByRole("button", { name: /다음 날/ });
+    expect(prev.getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(prev);
+    expect(within(sheet).getByRole("heading", { name: "11월 22일 일요일" })).toBeTruthy();
+    await userEvent.click(next);
+    expect(within(sheet).getByRole("heading", { name: "11월 23일 월요일" })).toBeTruthy();
+    expect(within(sheet).getByText("그날은 우체국도 쉬었어.")).toBeTruthy();
+    await userEvent.click(next);
+    expect(within(sheet).getByRole("heading", { name: "11월 24일 화요일" })).toBeTruthy();
+    expect(within(sheet).getByText("오늘은 아직 봉투를 보내지 않았어요.")).toBeTruthy();
+    expect(next.getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("button", { pressed: true, name: /번째 마디/ })).toBeNull();
+  });
+
+  it("AC-5 오늘 기록한 날을 열어도 오늘 답장은 시트에 미리 보이지 않는다(오늘 화면의 접힌 쪽지로 처음 편다)", async () => {
+    const now = new Date(2026, 10, 24, 21);
+    const today = clockAt(now);
+    const entry = createEntry(today, { mood: 4, note: "오늘 한 줄" });
+    renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(today, { source: "daily_entry", refId: entry.id, mood: 4 })] }), now);
+    await userEvent.click(within(await screen.findByRole("list", { name: "최근 7일" })).getByRole("button", { name: /11월 24일/ }));
+    const sheet = await screen.findByRole("dialog", { name: "11월 24일 화요일" });
+    expect(within(sheet).getByText("오늘 한 줄")).toBeTruthy();
+    expect(within(sheet).queryByText("NOTE 11.24")).toBeNull();
+  });
+
+  it("AC-5 그날 받은 답장을 보이고, 쪽지를 껐으면 답장 칸이 없다", async () => {
+    const sun = clockAt(new Date(2026, 10, 22, 21));
+    const e1 = createEntry(sun, { mood: 4 });
+    const seed = { entries: [e1], segments: [createSegment(sun, { source: "daily_entry", refId: e1.id, mood: 4 })] };
+    renderToday(createMemoryRepository(seed), new Date(2026, 10, 24, 9));
+    await userEvent.click(within(await screen.findByRole("list", { name: "최근 7일" })).getByRole("button", { name: /11월 22일/ }));
+    const sheet = await screen.findByRole("dialog");
+    expect(within(sheet).getByText("NOTE 11.22")).toBeTruthy();
+    expect(within(sheet).getByText("우표만 붙여 보냈어요")).toBeTruthy();
+    cleanup();
+    renderToday(createMemoryRepository({ ...seed, profiles: [setNotesEnabled(undefined, false, sun)] }), new Date(2026, 10, 24, 9));
+    await userEvent.click(within(await screen.findByRole("list", { name: "최근 7일" })).getByRole("button", { name: /11월 22일/ }));
+    expect(within(await screen.findByRole("dialog")).queryByText("NOTE 11.22")).toBeNull();
   });
 });
 
@@ -99,9 +137,10 @@ describe("지난 오늘 회상", () => {
     const card = await screen.findByRole("button", { name: /한 달 전 오늘 좋아/ });
     expect(card.textContent).toContain("2월의 끝");
     await userEvent.click(card);
-    // 회상 카드와 마디 설명 두 곳에 보인다. 마디 설명은 그날 날짜와 함께 나온다
-    const detail = screen.getAllByText(/2월의 끝/).map((el) => el.closest("p")?.textContent ?? "");
-    expect(detail.some((text) => text.includes("2월 28일") && text.includes("좋아"))).toBe(true);
+    // 회상을 누르면 그날 시트가 열리고, 오늘에서 얼마 전인지를 회상과 같은 말로 적는다
+    const sheet = await screen.findByRole("dialog", { name: "2월 28일 토요일" });
+    expect(within(sheet).getByText("한 달 전 오늘")).toBeTruthy();
+    expect(within(sheet).getByText("2월의 끝").closest("p")?.textContent).toContain("좋아");
   });
 
   it("AC-4 오늘 기분을 고르면 회상 카드가 숨는다", async () => {

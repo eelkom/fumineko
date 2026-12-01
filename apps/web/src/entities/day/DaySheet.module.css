@@ -1,0 +1,98 @@
+/* 그날 시트의 몸: 그날 기분 우표와 한 줄, 그날 받은 답장. 틀은 공용 시트 */
+.body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  margin-top: var(--space-5);
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+/* 그날 우표는 L(Figma 확정 그날 시트 40×48) */
+.stamp {
+  flex: none;
+  width: 40px;
+  height: 48px;
+}
+.recordText {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.mood {
+  font-size: var(--font-size-label);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+
+/* 아직 보내지 않은 오늘: 점선 빈 자리 */
+.empty {
+  margin: 0;
+  padding: var(--space-4);
+  border: var(--hairline-width) dashed var(--color-line);
+  font-size: var(--font-size-body);
+  color: var(--color-ink-2);
+}
+
+/* 그날 받은 답장: 크림 종이 위 손글씨 */
+.note {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: var(--space-4);
+  background: var(--color-cream);
+  border: var(--hairline-width) solid var(--color-fold);
+}
+.eyebrow {
+  font-family: var(--font-family-latin);
+  font-size: var(--font-size-eyebrow);
+  letter-spacing: var(--font-tracking-label);
+  color: var(--color-ink-3);
+}
+.noteText {
+  margin: 0;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-title);
+  line-height: 1.4;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.sign {
+  align-self: flex-end;
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
+
+/* 전날과 다음 날: 테두리 버튼 둘. 넘길 수 없는 쪽은 자리를 지킨 채 흐려진다 */
+.steps {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+}
+.step {
+  min-height: var(--size-button);
+  border: var(--hairline-width) solid var(--color-primary);
+  background: var(--color-bg);
+  color: var(--color-ink);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.step[aria-disabled="true"] {
+  border-color: var(--color-line);
+  color: var(--color-ink-3);
+  cursor: default;
+}
+.step:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

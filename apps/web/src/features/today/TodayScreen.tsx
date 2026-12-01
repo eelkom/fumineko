@@ -2,7 +2,8 @@
 
 import { HARD_MOOD, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate, type Mood } from "@fumineko/domain";
 import { useIsRestingToday } from "@/store/useRestToday";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
+import { LazyDaySheet } from "@/entities/day/LazyDaySheet";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
@@ -21,23 +22,33 @@ import styles from "./Today.module.css";
 
 /**
  * 오늘 화면. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다.
- * initialFocusDate를 받으면(마이페이지 기록 목록에서 온 경우) 처음부터 그날 마디를 고른다.
+ * 날짜 띠나 회상을 누르면 그날 시트가 열리고, 무대는 그날 마디 쪽으로 밀린다. 시트에서 날을 넘기면 무대도 따라가고, 닫으면 오늘 자리로 돌아온다.
  */
-export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate | undefined } = {}) {
+export function TodayScreen() {
   const segments = useAppStore((s) => s.segments);
   const growth = useGrowthEvent(segments);
   // 그날로 가라는 요청. 같은 날을 다시 눌러도 다시 가도록 번호를 붙인다
-  const [focus, setFocus] = useState<DateFocus | null>(initialFocusDate ? { date: initialFocusDate, seq: 1 } : null);
+  const [focus, setFocus] = useState<DateFocus | null>(null);
+  // 그날 시트를 처음 연 날. 닫혀 있으면 null
+  const [sheetDay, setSheetDay] = useState<LocalDate | null>(null);
+  // 그날 시트를 닫으면 무대를 오늘 자리로 돌리라는 번호
+  const [homeSeq, setHomeSeq] = useState(0);
   const stage = useRef<HTMLElement>(null);
   const reduced = useReducedMotion();
   const focusDate = (date: LocalDate) => {
     setFocus((f) => ({ date, seq: (f?.seq ?? 0) + 1 }));
     stage.current?.scrollIntoView({ block: "center", behavior: reduced ? "auto" : "smooth" });
   };
-  // 처음부터 고를 날이 있으면 무대가 보이게 한 번 내린다(화면을 그린 뒤라 effect에서)
-  useEffect(() => {
-    if (initialFocusDate) stage.current?.scrollIntoView({ block: "center" });
-  }, [initialFocusDate]);
+  const openDaySheet = (date: LocalDate) => {
+    focusDate(date);
+    setSheetDay(date);
+  };
+  // 시트를 닫으면 무대가 그날 마디에 남지 않도록 고른 날을 지우고(같은 렌더에서 그날 한 줄이 비친다) 오늘 자리로 돌린다
+  const closeDaySheet = () => {
+    setSheetDay(null);
+    setFocus(null);
+    setHomeSeq((n) => n + 1);
+  };
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const recall = useMemo(() => pickRecall(entries, today), [entries, today]);
@@ -83,13 +94,14 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   };
   return (
     <div className={styles.screen}>
-      <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} />
+      <TodayHeader onOpenDay={openDaySheet} />
+      <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} homeSeq={homeSeq} detailHidden={sheetDay !== null} />
       {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {showKeepSafe && <KeepSafeSlot notice={notice} />}
       <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
-      {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
+      {showRecall && <RecallCard recall={recall} onOpenDay={openDaySheet} />}
+      {sheetDay && <LazyDaySheet initialDate={sheetDay} onDateChange={focusDate} onClose={closeDaySheet} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
   );

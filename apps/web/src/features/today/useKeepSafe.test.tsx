@@ -45,7 +45,7 @@ describe("쉬어 간 권유와 로그인한 사람의 안내", () => {
   it("AC-2 AC-7 힘든 날 쪽지를 펴면 건너뛴 권유를 까닭 종류만 한 번 남기고, 펴기 전에는 남기지 않는다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     const user = await send("힘들어");
     await screen.findByRole("button", { name: /답장이 왔어요/ });
     expect(track).not.toHaveBeenCalledWith("login_prompt_skipped", expect.anything());
@@ -57,7 +57,7 @@ describe("쉬어 간 권유와 로그인한 사람의 안내", () => {
   it("AC-6 로그인한 사람에게는 둘째 기록한 날 홈 화면에 두면 바로 열린다는 안내가 온다", async () => {
     asBrowser(iphone);
     const repo = recordedYesterday();
-    renderToday(repo, evening, undefined, (s) => {
+    renderToday(repo, evening, (s) => {
       const { sync } = fakeSync(s, repo);
       sync.setState({ status: "synced", signedIn: true, email: "a@example.com" });
       return sync;
@@ -71,7 +71,7 @@ describe("쉬어 간 권유와 로그인한 사람의 안내", () => {
   it("AC-3 AC-5 막혀 돌아온 Android 앱 안 브라우저라도 쉬는 날에는 Chrome 안내가 오지 않는다", async () => {
     asBrowser(instaAndroid);
     const repo = recordedYesterday();
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo, null, { loginFailed: true }).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo, null, { loginFailed: true }).sync);
     expect(await screen.findByText(/여기서는 열리지 않아요/)).toBeTruthy();
     await send("별로야");
     await vi.waitFor(() => expect(screen.queryByText(/여기서는 열리지 않아요/)).toBeNull());
