@@ -20,59 +20,7 @@
   outline-offset: -2px;
 }
 
-/* 언어 시트: 화면 아래에 붙는 종이 시트. 손잡이, 제목과 X, 언어 줄 */
-.sheet {
-  position: fixed;
-  inset: auto 0 0;
-  width: 100%;
-  max-width: var(--space-column);
-  max-height: calc(100% - var(--space-12));
-  margin: 0 auto;
-  padding: 0;
-  overflow-y: auto;
-  border: 0;
-  border-top: 2px solid var(--color-primary);
-  background: var(--color-bg);
-  color: var(--color-ink);
-}
-.sheet::backdrop {
-  background: var(--color-scrim);
-}
-.body {
-  display: flex;
-  flex-direction: column;
-  padding: var(--space-2) var(--space-6) var(--space-6);
-}
-.grip {
-  align-self: center;
-  width: 36px;
-  height: 4px;
-  margin-bottom: var(--space-4);
-  background: var(--color-line);
-}
-.head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-.title {
-  margin: 0;
-  font-size: var(--font-size-question);
-  font-weight: 700;
-}
-.close {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: var(--size-tap);
-  height: var(--size-tap);
-  margin-right: calc(var(--space-3) * -1);
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--color-ink);
-  cursor: pointer;
-}
+/* 언어 시트 안 언어 줄 */
 .list {
   margin: var(--space-3) 0 0;
   padding: 0;

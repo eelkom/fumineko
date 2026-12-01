@@ -3,6 +3,11 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
+import { createAppStore } from "@/store/appStore";
+import { AppStoreProvider } from "@/store/AppStoreProvider";
+import { fakeSync } from "@/test/fakeSync";
+import { renderWithIntl } from "@/test/renderWithIntl";
+import { MyPage } from "./MyPage";
 import { renderMe } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
@@ -98,5 +103,72 @@ describe.skip("1년 배달 설정", () => {
     cleanup();
     renderMe(repo, TODAY);
     expect(await screen.findByRole("checkbox", { name: "1년 배달 받기" })).toHaveProperty("checked", false);
+  });
+});
+
+describe("후미 탭 구성", () => {
+  it("AC-3 위에서부터 소개, 같이 놀기, 내 기록, 우표첩이다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    await screen.findByRole("region", { name: "후미 우표첩" });
+    expect(screen.getAllByRole("region").map((r) => r.querySelector("h2")?.textContent)).toEqual(["후미", "같이 놀기", "내 기록", "후미 우표첩"]);
+  });
+
+  it("AC-3 이름을 아직 정하지 않았으면 이름 지어 주기가 이름 칸 시트를 열고, 정하면 시트가 닫히고 그 이름이 된다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    const user = userEvent.setup();
+    await user.click(await screen.findByRole("button", { name: "이름 지어 주기" }));
+    const sheet = await screen.findByRole("dialog", { name: "이름 지어 주기" });
+    await user.type(within(sheet).getByRole("textbox"), "콩이");
+    await user.click(within(sheet).getByRole("button", { name: "정하기" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+    expect(screen.getByRole("heading", { level: 2, name: "콩이" })).toBeTruthy();
+    expect(screen.queryByRole("button", { name: "이름 지어 주기" })).toBeNull();
+  });
+});
+
+describe("로그인 전 한 줄", () => {
+  const LINE = "기록이 이 브라우저에만 있어요";
+  const renderWithSync = (state: "guest" | "signedIn" | "unknown") => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clockAt(TODAY));
+    const { sync, calls } = fakeSync(store, repo, state === "signedIn" ? { id: "u1", email: "fumi@example.com" } : null);
+    if (state === "signedIn") sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com" });
+    // 로그인한 흔적이 있어 세션을 읽는 중이면 손님인지 아직 모른다
+    if (state === "unknown") sync.setState({ authKnown: false });
+    renderWithIntl(
+      <AppStoreProvider store={store} sync={sync}>
+        <MyPage />
+      </AppStoreProvider>,
+    );
+    return calls;
+  };
+
+  it("AC-3 로그인하지 않았으면 소개와 같이 놀기 사이에 한 줄이 있고, 로그인하고 지키기가 로그인을 시작한다", async () => {
+    const calls = renderWithSync("guest");
+    const line = await screen.findByText(LINE);
+    const intro = screen.getByRole("region", { name: "후미" });
+    const play = screen.getByRole("region", { name: "같이 놀기" });
+    expect(intro.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(line.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await userEvent.click(screen.getByRole("button", { name: "로그인하고 지키기" }));
+    await waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
+  });
+
+  it("AC-3 로그인했으면 한 줄이 없다", async () => {
+    renderWithSync("signedIn");
+    await screen.findByRole("region", { name: "후미 우표첩" });
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it("AC-3 세션을 읽는 중이라 손님인지 모르면 한 줄을 보이지 않는다", async () => {
+    renderWithSync("unknown");
+    await screen.findByRole("region", { name: "후미 우표첩" });
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it("AC-3 로그인을 쓸 수 없는 곳에서는 한 줄이 없다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
+    await screen.findByRole("region", { name: "후미 우표첩" });
+    expect(screen.queryByText(LINE)).toBeNull();
   });
 });

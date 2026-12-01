@@ -51,7 +51,13 @@ describe("후미 탭 머리: 함께한 날", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("후미");
     const intro = screen.getByRole("region", { name: "후미" });
     expect(within(intro).getByRole("heading", { level: 2 }).textContent).toBe("후미");
-    expect(within(intro).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["함께한 날 3일", "처음 만난 날 11월 6일"]);
+    // AC-3 소개 아래 세 칸: 함께한 날, 처음 만난 날, 지금 허리(선물 한 장 5cm)
+    const cells = [...intro.querySelectorAll("dl > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
+    expect(cells).toEqual([
+      ["함께한 날", "3일"],
+      ["처음 만난 날", "11.6"],
+      ["지금 허리", "5cm"],
+    ]);
   });
 
   it("AC-2 연속 일수와 가장 길었던 일수가 화면 어디에도 없다", async () => {
@@ -63,12 +69,20 @@ describe("후미 탭 머리: 함께한 날", () => {
   });
 });
 
+/** 우표첩의 "앱 나오면 알려 주세요"로 출시 알림 시트를 연다 */
+async function openNoticeSheet(book: HTMLElement, user = userEvent.setup()) {
+  await user.click(within(book).getByRole("button", { name: "앱 나오면 알려 주세요" }));
+  return screen.findByRole("dialog", { name: "앱 나오면 알려 주세요" });
+}
+
 describe("후미 우표첩", () => {
   it("AC-3 이번 계절 우표만 열려 있고 나머지 넷은 잠겨 있다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
     const items = within(book).getAllByRole("list")[0]!.querySelectorAll(":scope > li");
     expect([...items].map((li) => li.textContent)).toEqual(["가을 우표선물", "다섯 기분 세트잠김", "지난 계절 우표잠김", "소인 고르기잠김", "계절 옷잠김"]);
+    // 머리 오른쪽은 열린 칸 수다
+    expect(within(book).getByText("1 / 5")).toBeTruthy();
     expect([...items].map((li) => li.hasAttribute("data-locked"))).toEqual([false, true, true, true, true]);
   });
 
@@ -91,16 +105,16 @@ describe("후미 우표첩", () => {
     for (const locale of ["ko", "en", "ja"] as const) expect(Object.keys(messages[locale].me).filter((k) => k.startsWith("stampBookPrice"))).toEqual([]);
   });
 
-  it("AC-3 신청 버튼 곁에 신청이 약속하는 것이 한 줄로 보인다", async () => {
+  it("AC-3 AC-5 신청 시트에 신청이 약속하는 것이 한 줄로 보인다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(within(book).getByText("신청하면 앱이 나오는 날 한 번 알려 드리고, 창립 우표를 하나 드려요. 가격도 먼저 알려 드릴게요.")).toBeTruthy();
+    const sheet = await openNoticeSheet(await screen.findByRole("region", { name: "후미 우표첩" }));
+    expect(within(sheet).getByText("신청하면 앱이 나오는 날 한 번 알려 드리고, 창립 우표를 하나 드려요. 가격도 먼저 알려 드릴게요.")).toBeTruthy();
   });
 
   it("AC-4 가장 기대하는 것은 잠긴 네 칸 중 하나이고 처음엔 아무것도 골라져 있지 않다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    const wish = within(book).getByRole("group", { name: "가장 기대하는 것 하나 (건너뛰어도 괜찮아요)" });
+    const sheet = await openNoticeSheet(await screen.findByRole("region", { name: "후미 우표첩" }));
+    const wish = within(sheet).getByRole("group", { name: "가장 기대하는 것 하나 (건너뛰어도 괜찮아요)" });
     const radios = within(wish).getAllByRole("radio");
     expect(radios.map((r) => r.getAttribute("aria-label") ?? r.closest("label")?.textContent)).toEqual(["다섯 기분 세트", "지난 계절 우표", "소인 고르기", "계절 옷"]);
     expect(radios.filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
@@ -117,9 +131,12 @@ describe("후미 우표첩", () => {
     const repo = createMemoryRepository();
     renderTracked(repo, tracked);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    await userEvent.setup().click(within(book).getByRole("button", { name: "앱 나오면 알려 주세요" }));
+    const user = userEvent.setup();
+    const sheet = await openNoticeSheet(book, user);
+    await user.click(within(sheet).getByRole("button", { name: "신청하기" }));
     expect(await within(book).findByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeTruthy();
-    expect(within(book).queryByRole("radio")).toBeNull();
+    // 신청하면 시트가 닫힌다
+    expect(screen.queryByRole("dialog")).toBeNull();
     await waitFor(async () => expect((await repo.profiles.getAll())[0]?.appNoticeOn).toBe("2026-11-28"));
     expect(tracked.filter(([name]) => name === "app_notice_requested")).toEqual([["app_notice_requested", { wish: "none" }]]);
     cleanup();
@@ -135,8 +152,9 @@ describe("후미 우표첩", () => {
     renderTracked(repo, tracked);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
     const user = userEvent.setup();
-    await user.click(within(book).getByRole("radio", { name: "소인 고르기" }));
-    await user.click(within(book).getByRole("button", { name: "앱 나오면 알려 주세요" }));
+    const sheet = await openNoticeSheet(book, user);
+    await user.click(within(sheet).getByRole("radio", { name: "소인 고르기" }));
+    await user.click(within(sheet).getByRole("button", { name: "신청하기" }));
     await within(book).findByText("신청했어요. 앱이 나오면 알려 드릴게요.");
     expect(tracked.filter(([name]) => name === "app_notice_requested")).toEqual([["app_notice_requested", { wish: "postmarks" }]]);
     const [profile] = await repo.profiles.getAll();

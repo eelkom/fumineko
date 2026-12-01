@@ -5,7 +5,7 @@ import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
 import { Stamp } from "@/entities/stamp/Stamp";
-import { NamePrompt } from "./NamePrompt";
+import { NamePrompt } from "@/entities/pet/NamePrompt";
 import styles from "./NoteLetterSheet.module.css";
 
 // 카드를 그리는 코드는 엽서 화면으로 넘어갈 때 불러 편지만 읽는 사람에게 싣지 않는다
