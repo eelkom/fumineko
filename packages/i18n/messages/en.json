@@ -45,6 +45,15 @@
     "grew": "The body grew {length}",
     "linkLabel": "Segment {index} of {total}",
     "stage": "The body so far",
+    "closeDetail": "Close this day",
+    "band": "Segments so far",
+    "bandValue": "Showing segments {first} to {last} of {total}",
+    "change": {
+      "before": "One stamp, one segment",
+      "rest": "Resting today",
+      "after": "Grew one segment today",
+      "milestone": "As long as {name} now"
+    },
     "giftLink": "A welcome gift from the day you met",
     "focusLink": "A segment grown by focusing",
     "burst": "+{length}",
@@ -225,7 +234,6 @@
     "sign": "From {name}",
     "keep": "Keep",
     "kept": "Kept",
-    "milestone": "Now as long as {name}",
     "items": {
       "first": "Got your first letter. A year from today, I'll bring it back to you.",
       "newMonth": "A new month. Let's start light.",

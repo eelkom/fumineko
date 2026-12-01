@@ -39,7 +39,7 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
     await waitFor(() => expect(c.querySelectorAll('input[name="mood"]')).toHaveLength(5));
     expect(stampsIn(c.querySelector('input[name="mood"]')?.closest("fieldset") ?? null)).toEqual(["1 L", "2 L", "3 L", "4 L", "5 L"]);
     expect(stampsIn(screen.getByRole("list", { name: "최근 7일" }))).toEqual(expect.arrayContaining(["3 M", "4 M"]));
-    expect(stampsIn(c.querySelector("[class*=lengthCaption]"))).toEqual(["gift M"]);
+    expect(stampsIn(c.querySelector("[class*=captionText]"))).toEqual(["gift M"]);
     // 오늘 기록 전 칸은 우표가 아니라 빈 자리다
     expect(stampsIn(c.querySelector("[aria-current=date]"))).toEqual([]);
     expect(c.querySelector("[aria-current=date] [class*=daySlot]")).not.toBeNull();

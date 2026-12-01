@@ -97,13 +97,6 @@
   text-align: right;
 }
 
-/* 작은 목표는 창 대신 쪽지 아래 한 줄로만 알린다 */
-.milestone {
-  margin: 0;
-  font-size: var(--font-size-label);
-  color: var(--color-ink-2);
-}
-
 /* 카드 안 맨 아래 한 줄을 반씩 나눈 다시 펴 보기와 친구에게 건네기 */
 .actions {
   display: grid;

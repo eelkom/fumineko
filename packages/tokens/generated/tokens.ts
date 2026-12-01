@@ -93,6 +93,7 @@ export const SizeSwitchWidth = "40px"; // 켜고 끄는 단추 폭
 export const SizeSwitchHeight = "22px"; // 켜고 끄는 단추 높이
 export const RadiusControl = "0px"; // 각진 모서리(에디토리얼 시안)
 export const RadiusPill = "99px";
+export const RadiusBubble = "18px"; // 후미의 말풍선
 export const HairlineWidth = "1px";
 export const MotionDurationFace = { value: 120, unit: "ms" }; // 후미 표정이 바뀌는 시간
 export const MotionDurationFast = { value: 200, unit: "ms" };

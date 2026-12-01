@@ -45,6 +45,15 @@
     "grew": "胴が{length}のびました",
     "linkLabel": "{total}節のうち{index}番目",
     "stage": "ここまでのびた胴",
+    "closeDetail": "この日を閉じる",
+    "band": "これまでの節",
+    "bandValue": "{total}節のうち{first}~{last}節目が見えています",
+    "change": {
+      "before": "切手一枚でひと節",
+      "rest": "今日はひと休み",
+      "after": "今日ひと節のびました",
+      "milestone": "{name}くらい長くなりました"
+    },
     "giftLink": "出会った日にもらったウェルカムギフト",
     "focusLink": "集中でのびた節",
     "burst": "+{length}",
@@ -225,7 +234,6 @@
     "sign": "{name}より",
     "keep": "とっておく",
     "kept": "とっておきました",
-    "milestone": "胴が{name}くらい長くなりました",
     "items": {
       "first": "はじめての手紙、ちゃんと受け取ったよ。1年後のきょう、また届けるね。",
       "newMonth": "新しい月だね。かるく始めよう。",

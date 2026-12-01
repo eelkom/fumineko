@@ -10,7 +10,6 @@ import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { KeepSafeLine } from "./KeepSafeLine";
 import { LoginPromptLine } from "./LoginPromptLine";
-import { MilestoneLine } from "./MilestoneLine";
 import { MoveOutLine } from "./MoveOutLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
@@ -85,11 +84,10 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} face={face} />
+      <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} />
       {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {showKeepSafe && <KeepSafeSlot notice={notice} />}
-      {small && <MilestoneLine key={mine?.seq} milestone={small} />}
       <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />

@@ -22,11 +22,11 @@ async function recordMood(mood: string) {
 }
 
 describe("기록한 순간의 반응", () => {
-  it("AC-5 작은 목표(연필)는 쪽지 아래 한 줄로만 알리고 창을 열지 않는다", async () => {
+  it("AC-5 작은 목표(연필)는 무대 캡션의 오늘 변화 문장으로만 알리고 창을 열지 않는다", async () => {
     renderToday(createMemoryRepository(), evening);
     await recordMood("좋아");
     expect(await screen.findByText("허리가 5cm 자랐어요")).toBeTruthy();
-    expect(await screen.findByText("허리가 연필만큼 길어졌어요")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "지금까지 자란 허리" })).getByText("연필만큼 길어졌어요")).toBeTruthy();
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

@@ -45,6 +45,15 @@
     "grew": "허리가 {length} 자랐어요",
     "linkLabel": "{index}번째 마디, 전체 {total}개",
     "stage": "지금까지 자란 허리",
+    "closeDetail": "그날 보기 닫기",
+    "band": "지나온 마디 띠",
+    "bandValue": "{total}개 가운데 {first}~{last}번째 마디가 보여요",
+    "change": {
+      "before": "우표 하나에 한 마디",
+      "rest": "오늘은 쉬어 가요",
+      "after": "오늘 한 마디 자랐어요",
+      "milestone": "{name}만큼 길어졌어요"
+    },
     "giftLink": "처음 만난 날 받은 환영 선물",
     "focusLink": "집중으로 자란 마디",
     "burst": "+{length}",
@@ -225,7 +234,6 @@
     "sign": "{name}",
     "keep": "간직하기",
     "kept": "간직했어요",
-    "milestone": "허리가 {name}만큼 길어졌어요",
     "items": {
       "first": "첫 편지 잘 받았어. 1년 뒤 오늘, 너한테 다시 갖다줄게.",
       "newMonth": "새 달이야. 가볍게 시작하자.",

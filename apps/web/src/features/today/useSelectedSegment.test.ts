@@ -31,4 +31,15 @@ describe("무대에서 고른 마디", () => {
     const { result } = renderHook(() => useSelectedSegment(null, 1, "seg-date"));
     expect(result.current.selectedId).toBe("seg-date");
   });
+
+  it("내려놓으면 고른 마디가 없고, 그 뒤 날짜 요청이 오면 다시 그날 마디를 고른다", () => {
+    const { result, rerender } = renderHook(({ focusSeq, focusId }) => useSelectedSegment(null, focusSeq, focusId), {
+      initialProps: { focusSeq: 1, focusId: "day-link" as string | null },
+    });
+    expect(result.current.selectedId).toBe("day-link");
+    act(() => result.current.clear());
+    expect(result.current.selectedId).toBeNull();
+    rerender({ focusSeq: 2, focusId: "day-link" });
+    expect(result.current.selectedId).toBe("day-link");
+  });
 });
