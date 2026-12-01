@@ -19,6 +19,7 @@ import { useSelectedSegment } from "./useSelectedSegment";
 import { NewsEnvelope } from "./NewsEnvelope";
 import { SegmentBand } from "./SegmentBand";
 import { StageCaption, type TodayChange } from "./StageCaption";
+import { focusScrollLeft, type Span } from "./stageScroll";
 import { useStageView } from "./useStageView";
 import { useNews } from "./useNews";
 import styles from "./Today.module.css";
@@ -103,13 +104,13 @@ export function PetStage({
     const link = el.querySelector(partSelector(PART.pattern, index));
     if (!link) return;
     const origin = el.getBoundingClientRect().left - el.scrollLeft;
-    const box = link.getBoundingClientRect();
-    const center = box.left - origin + box.width / 2 - el.clientWidth / 2;
-    const keep = [el.querySelector('[data-mark="head"]'), bubbleRef.current].flatMap((n) => (n ? [n.getBoundingClientRect()] : []));
-    const rightmost = Math.max(...keep.map((r) => r.right - origin));
-    const leftmost = Math.min(...keep.map((r) => r.left - origin));
-    const left = Math.min(Math.max(center, rightmost + EDGE - el.clientWidth), leftmost - EDGE);
-    el.scrollTo({ left: Math.max(0, left), behavior: reduced ? "auto" : "smooth" });
+    const span = (n: Element): Span => {
+      const r = n.getBoundingClientRect();
+      return { left: r.left - origin, right: r.right - origin };
+    };
+    const keep = [el.querySelector('[data-mark="head"]'), bubbleRef.current].flatMap((n) => (n ? [span(n)] : []));
+    const left = focusScrollLeft({ target: span(link), keep, width: el.clientWidth, edge: EDGE });
+    el.scrollTo({ left, behavior: reduced ? "auto" : "smooth" });
   });
   useEffect(() => {
     if (focusSeq) centerFocused();
@@ -138,7 +139,7 @@ export function PetStage({
   const news = useNews();
   const sentToday = realEntries.some((e) => e.localDate === today);
   const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday });
-  const change: TodayChange = milestone ? { kind: "milestone", milestone } : { kind: sentToday ? "after" : face.resting ? "rest" : "before" };
+  const change = changeFor({ milestone, sentToday, resting: face.resting });
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
   const expression = expressionFor({ ...face, delivering: happy && face.delivering, bigMilestone: happy && face.bigMilestone, sky });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
@@ -202,6 +203,14 @@ export function PetStage({
       </div>
     </section>
   );
+}
+
+/** 캡션의 오늘 변화 문장. 작은 목표를 넘은 기록 직후, 보낸 뒤, 쉬는 날, 보내기 전 순서로 앞의 것이 이긴다 */
+function changeFor({ milestone, sentToday, resting }: { milestone: Milestone | null; sentToday: boolean; resting: boolean }): TodayChange {
+  if (milestone) return { kind: "milestone", milestone };
+  if (sentToday) return { kind: "after" };
+  if (resting) return { kind: "rest" };
+  return { kind: "before" };
 }
 
 type Bubble = "welcome" | "before" | "after";

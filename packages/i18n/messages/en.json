@@ -234,7 +234,6 @@
     "sign": "From {name}",
     "keep": "Keep",
     "kept": "Kept",
-    "milestone": "Now as long as {name}",
     "items": {
       "first": "Got your first letter. A year from today, I'll bring it back to you.",
       "newMonth": "A new month. Let's start light.",

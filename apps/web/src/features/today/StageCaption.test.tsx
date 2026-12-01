@@ -9,7 +9,7 @@ afterEach(cleanup);
 const pencil = MILESTONES.find((m) => m.id === "pencil")!;
 const sentence = (change: TodayChange) => {
   renderWithIntl(<StageCaption length="허리 10cm" burst={null} change={change} />);
-  return screen.getByText("허리 10cm").nextElementSibling?.textContent;
+  return screen.getByText("허리 10cm").closest("p")?.lastElementChild?.textContent;
 };
 
 describe("무대 캡션의 오늘 변화 문장", () => {
