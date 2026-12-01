@@ -4,12 +4,12 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { appPath, type AppScreen } from "@/shared/lib/appPaths";
+import { appPath, isAppTab, type AppTab } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
 // 아이콘은 확정 시안 그대로다: 오늘은 해, 돌아보기는 우표, 후미는 고양이 얼굴
-const TABS: { key: "today" | "report" | "me"; path: AppScreen; icon: ReactNode }[] = [
+const TABS: { key: "today" | "report" | "me"; path: AppTab; icon: ReactNode }[] = [
   {
     key: "today",
     path: "/app",
@@ -43,12 +43,16 @@ const TABS: { key: "today" | "report" | "me"; path: AppScreen; icon: ReactNode }
   },
 ];
 
-/** 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다 */
+/**
+ * 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다.
+ * 탭 화면에서만 보이고, 화면 이동으로 연 화면(설정, 목록)은 머리의 뒤로 버튼으로 돌아가므로 내비를 두지 않는다.
+ */
 export function BottomNav() {
   const t = useTranslations("nav");
   const locale = useLocale();
   // [lang] 아래에서만 쓰이므로 첫 조각이 언어다
   const path = usePathname().replace(/^\/[^/]+/, "") || "/";
+  if (!isAppTab(path)) return null;
   return (
     <nav aria-label={t("label")} className={styles.nav}>
       <ul className={styles.list}>
