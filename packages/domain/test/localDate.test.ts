@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import * as z from "zod/mini";
-import { addDays, addMonths, isLocalDate, localDateSchema, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
+import { addDays, addMonths, daysBetween, isLocalDate, localDateSchema, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
 
 const date = fc
   .date({ min: new Date(Date.UTC(1970, 0, 1)), max: new Date(Date.UTC(2200, 0, 1)), noInvalidDate: true })
@@ -32,6 +32,22 @@ describe("localDate", () => {
     expect(addDays("2024-02-28", 1)).toBe("2024-02-29");
     expect(addDays("2024-03-01", -1)).toBe("2024-02-29");
     expect(addDays("2026-12-31", 1)).toBe("2027-01-01");
+  });
+
+  it("daysBetween은 두 날 사이의 날 수를 달력으로 세고, 거꾸로 세면 음수다", () => {
+    expect(daysBetween("2026-11-17", "2026-11-24")).toBe(7);
+    expect(daysBetween("2026-11-24", "2026-11-24")).toBe(0);
+    expect(daysBetween("2026-11-24", "2026-11-22")).toBe(-2);
+    expect(daysBetween("2024-02-28", "2024-03-01")).toBe(2);
+    expect(daysBetween("2026-12-31", "2027-01-01")).toBe(1);
+    // 서머타임이 있는 시간대에서도 하루는 하루다
+    env.TZ = "America/New_York";
+    expect(daysBetween("2026-03-07", "2026-03-09")).toBe(2);
+    fc.assert(
+      fc.property(date, fc.integer({ min: -800, max: 800 }), (d, n) => {
+        expect(daysBetween(d, addDays(d, n))).toBe(n);
+      }),
+    );
   });
 
   it("한 달 전·1년 전은 그 달의 말일을 넘지 않는다", () => {
