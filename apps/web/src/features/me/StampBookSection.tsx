@@ -2,9 +2,10 @@
 
 // 동기화 스키마(zod)까지 싣지 않도록 우표첩 진열표만 가져온다
 import { isFreeStampItem, STAMP_BOOK_SHELF, type StampBookItem } from "@fumineko/contracts/stampBook";
-import { appNoticeRequested, canAskAppNotice, seasonOf } from "@fumineko/domain";
+import { appNoticeRequested, canAskAppNotice, seasonOf, type Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useState } from "react";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { reportError } from "@/platform/reportError";
 import { useAppStore } from "@/store/AppStoreProvider";
 import type { AppNoticeWish } from "@/store/appStore";
@@ -27,6 +28,9 @@ export const STAMP_WISH: Record<LockedItem, Exclude<AppNoticeWish, "none">> = {
   seasonOutfits: "season_outfits",
 };
 
+/** 이번 계절 칸에 보이는 우표. 확정 디자인의 우표첩 첫 칸은 좋아 우표다 */
+const SEASON_STAMP_MOOD: Mood = 4;
+
 const LOCKED_ITEMS = STAMP_BOOK_SHELF.filter((item): item is LockedItem => !isFreeStampItem(item));
 
 /**
@@ -48,7 +52,13 @@ export function StampBookSection() {
           const locked = !isFreeStampItem(item);
           return (
             <li key={item} className={styles.shelfItem} data-locked={locked ? "" : undefined}>
-              <span className={styles.shelfStamp}>{locked && <Lock />}</span>
+              {locked ? (
+                <span className={styles.shelfLocked}>
+                  <Lock />
+                </span>
+              ) : (
+                <Stamp kind={SEASON_STAMP_MOOD} size="L" className={styles.shelfStamp} />
+              )}
               <span>{item === "season" ? t("me.stampSeason", { season }) : t(LABEL[item])}</span>
               <span className={styles.muted}>{locked ? t("me.stampLocked") : t("me.stampFree")}</span>
             </li>

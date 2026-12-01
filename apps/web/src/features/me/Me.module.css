@@ -53,11 +53,9 @@
   outline-offset: 2px;
 }
 
-.dot {
-  flex: none;
-  width: 12px;
-  height: 12px;
-  border-radius: var(--radius-control);
+.envelopeStamp {
+  width: 18px;
+  height: 22px;
 }
 
 .entryText {
@@ -210,21 +208,18 @@
   text-align: center;
   word-break: keep-all;
 }
-.shelfStamp {
+/* 열린 칸(이번 계절 우표)은 L 우표 한 장, 잠긴 칸은 테두리 칸에 자물쇠 */
+.shelfStamp,
+.shelfLocked {
+  width: 100%;
+  aspect-ratio: 58 / 70;
+}
+.shelfLocked {
   display: grid;
   place-items: center;
-  width: 100%;
-  aspect-ratio: 4 / 5;
-  border: var(--space-1) dotted var(--color-bg);
-  outline: var(--hairline-width) solid var(--color-line);
+  box-sizing: border-box;
+  border: var(--hairline-width) solid var(--color-line);
   color: var(--color-ink-2);
-}
-/* 열린 칸(이번 계절 우표)은 선물 우표 색, 잠긴 칸은 흐린 종이에 자물쇠 */
-.shelfItem:not([data-locked]) .shelfStamp {
-  background: var(--color-mood-4);
-}
-.shelfItem[data-locked] .shelfStamp {
-  opacity: 0.45;
 }
 .stampBookFree {
   margin: 0;

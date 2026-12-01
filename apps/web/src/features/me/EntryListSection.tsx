@@ -5,7 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
 import { todayOnDatePath } from "@/shared/lib/appPaths";
-import { linkColor } from "@/shared/lib/colors";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { entriesNewestFirst } from "./selectors";
 import styles from "./Me.module.css";
@@ -29,7 +29,7 @@ export function EntryListSection() {
           {entries.map((e) => (
             <li key={e.id} className={styles.entry}>
               <Link href={todayOnDatePath(locale, e.localDate)} className={styles.entryLink}>
-                <i className={styles.dot} style={{ background: linkColor(e.mood) }} aria-hidden="true" />
+                <Stamp kind={e.mood} size="M" className={styles.envelopeStamp} />
                 <span className={styles.entryText}>
                   <span className={styles.entryTitle}>
                     <b>{format.dateTime(localDateToDate(e.localDate), { month: "long", day: "numeric", weekday: "short" })}</b>
