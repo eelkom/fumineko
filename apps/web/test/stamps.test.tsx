@@ -3,6 +3,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { EnvelopesScreen } from "@/features/me/EnvelopesScreen";
 import { MyPage } from "@/features/me/MyPage";
 import { ReportScreen } from "@/features/report/ReportScreen";
 import { TodayScreen } from "@/features/today/TodayScreen";
@@ -17,7 +18,7 @@ afterEach(cleanup);
 
 let n = 0;
 const on = (d: number, mood: Mood) => createEntry({ now: () => new Date(2026, 10, d, 21), uuid: () => `53000000-0000-4000-8000-${String(++n).padStart(12, "0")}` } satisfies DomainDeps, { mood });
-const SCREENS = { today: TodayScreen, report: ReportScreen, me: MyPage };
+const SCREENS = { today: TodayScreen, report: ReportScreen, me: MyPage, envelopes: EnvelopesScreen };
 
 function renderScreen(name: keyof typeof SCREENS, entries: ReturnType<typeof on>[]) {
   const Screen = SCREENS[name];
@@ -58,11 +59,16 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
     expect(stampsIn(screen.getByRole("list", { name: /기분/ }))).toEqual(["3 S", "4 S"]);
   });
 
-  it("AC-2 후미 탭: 보낸 봉투 목록은 M, 우표첩 열린 칸은 기분 4 L", async () => {
+  it("AC-2 후미 탭 우표첩 열린 칸은 기분 4 L", async () => {
     renderScreen("me", [on(26, 3), on(27, 4)]);
-    await waitFor(() => expect(document.querySelector("#me-entries")).not.toBeNull());
-    expect(stampsIn(document.querySelector("#me-entries")?.parentElement ?? null)).toEqual(["4 M", "3 M"]);
+    await waitFor(() => expect(document.querySelector("#me-stamp-book")).not.toBeNull());
     expect(stampsIn(document.querySelector("#me-stamp-book")?.parentElement ?? null)).toEqual(["4 L"]);
+  });
+
+  it("AC-2 보낸 봉투 목록 화면은 M", async () => {
+    renderScreen("envelopes", [on(26, 3), on(27, 4)]);
+    const list = await screen.findByRole("list");
+    expect(stampsIn(list)).toEqual(["4 M", "3 M"]);
   });
 });
 

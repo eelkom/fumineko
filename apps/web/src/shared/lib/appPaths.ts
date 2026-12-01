@@ -7,7 +7,7 @@ import { isLocalDate, type LocalDate } from "@fumineko/domain";
 /** 하단 내비의 탭 화면 */
 export type AppTab = "/app" | "/app/report" | "/app/me";
 /** 후미 탭에서 화면 이동으로 여는 화면(하단 내비 없이 뒤로 버튼) */
-export type AppSubScreen = "/app/me/settings";
+export type AppSubScreen = "/app/me/settings" | "/app/me/replies" | "/app/me/envelopes";
 export type AppScreen = AppTab | AppSubScreen;
 export const APP_TABS: readonly AppTab[] = ["/app", "/app/report", "/app/me"];
 /** 언어를 뗀 경로가 하단 내비의 탭 화면인가 */

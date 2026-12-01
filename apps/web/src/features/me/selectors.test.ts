@@ -1,6 +1,6 @@
 import { createEntry, softDelete, type DomainDeps } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
-import { entriesNewestFirst } from "./selectors";
+import { entriesNewestFirst, groupByMonth } from "./selectors";
 
 let n = 0;
 const at = (d: Date): DomainDeps => ({ now: () => d, uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
@@ -13,5 +13,16 @@ describe("AC-5 기록 목록", () => {
     const sample = { ...createEntry(at(new Date(2026, 10, 23, 21)), { mood: 5, note: "예시" }), isSample: true };
     const gone = softDelete(createEntry(at(new Date(2026, 10, 22, 21)), { mood: 3, note: "지움" }), new Date(2026, 10, 22, 22));
     expect(entriesNewestFirst([old, morning, sample, gone, night]).map((e) => e.note)).toEqual(["밤", "아침", "오래전"]);
+  });
+});
+
+describe("보낸 봉투 달 묶음", () => {
+  it("AC-5 최근 것부터 놓인 순서를 지키며 달마다 묶고, 해가 바뀌어도 달을 가른다", () => {
+    const groups = groupByMonth([{ localDate: "2027-01-02" }, { localDate: "2026-12-31" }, { localDate: "2026-12-01" }, { localDate: "2026-11-30" }] as const);
+    expect(groups.map((g) => [g.month, g.items.map((i) => i.localDate)])).toEqual([
+      ["2027-01", ["2027-01-02"]],
+      ["2026-12", ["2026-12-31", "2026-12-01"]],
+      ["2026-11", ["2026-11-30"]],
+    ]);
   });
 });

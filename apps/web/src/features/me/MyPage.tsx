@@ -4,10 +4,9 @@ import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { appPath } from "@/shared/lib/appPaths";
 import { TabHead } from "@/shared/ui/TabHead";
-import { EntryListSection } from "./EntryListSection";
+import { MyRecordsSection } from "./MyRecordsSection";
 import { PlaySection } from "./PlaySection";
 import { ProfileHeader } from "./ProfileHeader";
-import { ReceivedRepliesSection } from "./ReceivedRepliesSection";
 import { StampBookSection } from "./StampBookSection";
 import styles from "./Me.module.css";
 
@@ -21,9 +20,8 @@ export function MyPage() {
       <TabHead title={t("me")} action={<SettingsLink href={appPath(locale, "/app/me/settings")} label={tSettings("title")} />} />
       <ProfileHeader />
       <PlaySection />
-      <ReceivedRepliesSection />
-      <EntryListSection />
-      {/* 잠긴 우표첩은 가격과 함께 늘 진열하되, 힘든 밤에 찾는 받은 답장 바로 옆에는 두지 않는다 */}
+      {/* 받은 답장은 따로 여는 화면이라 결제 안내가 없는 그 화면에서 읽고, 잠긴 우표첩은 탭 맨 아래에 늘 진열한다 */}
+      <MyRecordsSection />
       <StampBookSection />
     </div>
   );

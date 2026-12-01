@@ -31,3 +31,7 @@
   font-size: var(--font-size-question);
   font-weight: 700;
 }
+.aside {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
