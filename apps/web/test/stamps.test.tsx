@@ -62,7 +62,7 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
   it("AC-2 후미 탭 우표첩 열린 칸은 기분 4 L", async () => {
     renderScreen("me", [on(26, 3), on(27, 4)]);
     await waitFor(() => expect(document.querySelector("#me-stamp-book")).not.toBeNull());
-    expect(stampsIn(document.querySelector("#me-stamp-book")?.parentElement ?? null)).toEqual(["4 L"]);
+    expect(stampsIn(document.querySelector("#me-stamp-book")?.closest("section") ?? null)).toEqual(["4 L"]);
   });
 
   it("AC-2 보낸 봉투 목록 화면은 M", async () => {

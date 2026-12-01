@@ -178,8 +178,6 @@
     "repliesEmpty": "마음에 드는 {name}의 답장을 간직하면 여기 모여요.",
     "companionNone": "{name}만",
     "companionReplies": "답장 {n}통 물어 옴",
-    "together": "함께한 날 <b>{n}일</b>",
-    "firstMet": "처음 만난 날 {date}",
     "stampBook": "후미 우표첩",
     "stampSeason": "{season} 우표",
     "stampMoodSet": "다섯 기분 세트",
@@ -204,7 +202,17 @@
     "newsHint": "하루 한 번 우체통에 골목 이야기가 와요. 읽어도 마디는 그대로예요.",
     "records": "내 기록",
     "entriesCount": "{n}통",
-    "entryDay": "{day}일 {weekday}"
+    "entryDay": "{day}일 {weekday}",
+    "nameIt": "이름 지어 주기",
+    "togetherLabel": "함께한 날",
+    "daysValue": "{n}일",
+    "firstMetLabel": "처음 만난 날",
+    "firstMetValue": "{month}.{day}",
+    "lengthLabel": "지금 허리",
+    "guestLine": "기록이 이 브라우저에만 있어요",
+    "guestLogin": "로그인하고 지키기",
+    "stampBookCount": "{open} / {total}",
+    "appNoticeSubmit": "신청하기"
   },
   "character": {
     "fumi": "후미",

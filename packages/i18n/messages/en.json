@@ -178,8 +178,6 @@
     "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
     "companionNone": "Just {name}",
     "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}",
-    "together": "<b>{n, plural, one {# day} other {# days}}</b> together",
-    "firstMet": "First met {date}",
     "stampBook": "Fumi Stamp Book",
     "stampSeason": "{season} stamp",
     "stampMoodSet": "Five mood set",
@@ -204,7 +202,17 @@
     "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments.",
     "records": "My records",
     "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
-    "entryDay": "{weekday} {day}"
+    "entryDay": "{weekday} {day}",
+    "nameIt": "Give a name",
+    "togetherLabel": "Days together",
+    "daysValue": "{n, plural, one {# day} other {# days}}",
+    "firstMetLabel": "First met",
+    "firstMetValue": "{month}/{day}",
+    "lengthLabel": "Body now",
+    "guestLine": "Your records live only in this browser",
+    "guestLogin": "Sign in to keep them",
+    "stampBookCount": "{open} / {total}",
+    "appNoticeSubmit": "Sign up"
   },
   "character": {
     "fumi": "Fumi",

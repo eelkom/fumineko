@@ -178,8 +178,6 @@
     "repliesEmpty": "気に入った{name}からの返事をとっておくと、ここに集まります。",
     "companionNone": "{name}だけ",
     "companionReplies": "返事を{n}通くわえてきた",
-    "together": "いっしょに過ごして <b>{n}日</b>",
-    "firstMet": "はじめて会った日 {date}",
     "stampBook": "ふみの切手帳",
     "stampSeason": "{season}の切手",
     "stampMoodSet": "五つの気分セット",
@@ -204,7 +202,17 @@
     "newsHint": "1日1回、ポストに路地のお話が届きます。読んでも節はそのままです。",
     "records": "わたしの記録",
     "entriesCount": "{n}通",
-    "entryDay": "{day}日 {weekday}"
+    "entryDay": "{day}日 {weekday}",
+    "nameIt": "名前をつける",
+    "togetherLabel": "いっしょに過ごした日",
+    "daysValue": "{n}日",
+    "firstMetLabel": "はじめて会った日",
+    "firstMetValue": "{month}/{day}",
+    "lengthLabel": "いまの胴",
+    "guestLine": "記録はこのブラウザにだけあります",
+    "guestLogin": "ログインして守る",
+    "stampBookCount": "{open} / {total}",
+    "appNoticeSubmit": "申しこむ"
   },
   "character": {
     "fumi": "ふみ",

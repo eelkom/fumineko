@@ -51,7 +51,13 @@ describe("후미 탭 머리: 함께한 날", () => {
     expect((await screen.findByRole("heading", { level: 1 })).textContent).toBe("후미");
     const intro = screen.getByRole("region", { name: "후미" });
     expect(within(intro).getByRole("heading", { level: 2 }).textContent).toBe("후미");
-    expect(within(intro).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["함께한 날 3일", "처음 만난 날 11월 6일"]);
+    // AC-3 소개 아래 세 칸: 함께한 날, 처음 만난 날, 지금 허리(선물 한 장 5cm)
+    const cells = [...intro.querySelectorAll("dl > div")].map((d) => [d.querySelector("dt")?.textContent, d.querySelector("dd")?.textContent]);
+    expect(cells).toEqual([
+      ["함께한 날", "3일"],
+      ["처음 만난 날", "11.6"],
+      ["지금 허리", "5cm"],
+    ]);
   });
 
   it("AC-2 연속 일수와 가장 길었던 일수가 화면 어디에도 없다", async () => {

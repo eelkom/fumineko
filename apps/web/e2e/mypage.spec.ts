@@ -188,7 +188,9 @@ test("함께한 날 AC-1 AC-3 AC-4 후미 탭 맨 위에 함께한 날이 있고
   await record(page, "좋아");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
   await expect(page.getByRole("heading", { level: 1, name: "후미" })).toBeVisible();
-  await expect(page.getByRole("region", { name: "후미", exact: true })).toContainText("함께한 날 1일");
+  const intro = page.getByRole("region", { name: "후미", exact: true });
+  await expect(intro.getByRole("term")).toHaveText(["함께한 날", "처음 만난 날", "지금 허리"]);
+  await expect(intro.getByRole("definition").first()).toHaveText("1일");
   await expect(page.locator("body")).not.toContainText("연속 기록");
   const book = page.getByRole("region", { name: "후미 우표첩" });
   await expect(book).toContainText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.");
