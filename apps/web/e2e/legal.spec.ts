@@ -43,7 +43,7 @@ test("AC-5 AC-6 웹 앱 첫 화면에는 약관 링크가 없고, 후미 탭 약
   await ready(page);
   await expect(page.locator('a[href="/ko/privacy"], a[href="/ko/terms"]')).toHaveCount(0);
 
-  await page.goto("/ko/app/me");
+  await page.goto("/ko/app/me/settings");
   await ready(page);
   const policies = page.getByRole("region", { name: "약관과 정책" });
   await expect(policies.getByRole("link")).toHaveCount(3);

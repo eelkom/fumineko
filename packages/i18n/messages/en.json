@@ -157,7 +157,6 @@
   },
   "me": {
     "title": "My page",
-    "settings": "Settings",
     "entries": "Sent envelopes",
     "entriesEmpty": "Envelopes you send will appear here, newest first.",
     "play": "Play together",
@@ -373,17 +372,17 @@
       "close": "No thanks"
     },
     "me": {
-      "heading": "Keep your records",
       "guest": "Your records are saved only in this browser. Sign in to pick them up on other devices.",
       "signIn": "Sign in with Google",
-      "signedInAs": "Signed in as {email}",
       "syncing": "Syncing your records",
       "synced": "Synced at {time}",
       "failed": "Couldn't sync. Your records are still on this device.",
       "retry": "Try again",
       "signOut": "Log out",
       "signOutFailed": "Couldn't log out. Please try again in a moment.",
-      "delete": "Delete account"
+      "delete": "Delete account",
+      "google": "Google account",
+      "note": "Signing out happens right away. Before deleting your account, we show what will be removed and ask once more."
     },
     "delete": {
       "title": "Delete your account?",
@@ -487,5 +486,11 @@
     "licenses": "Open source licenses",
     "policies": "Terms and policies",
     "licensesFonts": "This site serves the fonts below under the SIL Open Font License 1.1."
+  },
+  "settings": {
+    "title": "Settings",
+    "back": "Back",
+    "account": "Account",
+    "notices": "Notifications"
   }
 }

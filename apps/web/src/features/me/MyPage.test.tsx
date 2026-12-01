@@ -1,4 +1,4 @@
-import { chooseCharacter, createEntry, currentCompanion, notesEnabled, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
+import { chooseCharacter, createEntry, currentCompanion, type DomainDeps, yearLettersEnabled } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -38,13 +38,14 @@ describe("AC-5 마이페이지 기록 목록", () => {
   });
 });
 
-describe("AC-6 마이페이지 설정", () => {
-  it("AC-6 설정에 지금 언어가 보이는 언어 행과 기록이 저장되는 곳 안내가 있다", async () => {
+describe("후미 탭 머리", () => {
+  it("AC-3 머리는 후미이고 오른쪽 톱니가 설정 화면으로 간다. 계정, 알림, 약관은 탭에 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    const settings = await screen.findByRole("region", { name: "설정" });
-    await userEvent.click(within(settings).getByRole("button", { name: "언어 한국어" }));
-    expect(within(await screen.findByRole("dialog", { name: "언어" })).getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/app/me?remember");
-    expect(within(settings).getByText(/이 브라우저에만/)).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "후미" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "설정" }).getAttribute("href")).toBe("/ko/app/me/settings");
+    expect(screen.queryByRole("region", { name: "계정" })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("region", { name: "약관과 정책" })).toBeNull();
   });
 });
 
@@ -90,20 +91,6 @@ describe.skip("짝꿍", () => {
     renderMe(createMemoryRepository(), TODAY);
     await screen.findByRole("group", { name: "짝꿍" });
     expect(document.body.textContent).not.toMatch(/닥스|코기|먼치킨|오리엔탈/);
-  });
-});
-
-describe("오늘의 쪽지 설정", () => {
-  it("AC-6 설정에서 쪽지를 끄고 켤 수 있고, 다시 열어도 그대로다", async () => {
-    const repo = createMemoryRepository();
-    const store = renderMe(repo, TODAY);
-    const toggle = await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" });
-    expect(toggle).toHaveProperty("checked", true);
-    await userEvent.setup().click(toggle);
-    await waitFor(() => expect(notesEnabled(store.getState().profiles)).toBe(false));
-    cleanup();
-    renderMe(repo, TODAY);
-    expect(await screen.findByRole("checkbox", { name: "오늘의 쪽지 받기" })).toHaveProperty("checked", false);
   });
 });
 

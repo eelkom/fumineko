@@ -11,10 +11,10 @@ import { renderWithIntl } from "@/test/renderWithIntl";
 import { fakeSync } from "@/test/fakeSync";
 import { AccountDialogs } from "@/features/account/AccountDialogs";
 import { maskEmail } from "./AccountSection";
-import { MyPage } from "./MyPage";
+import { SettingsScreen } from "./SettingsScreen";
 import { clockAt } from "@/test/clock";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me/settings" }));
 
 const now = new Date(2026, 10, 27, 21);
 afterEach(cleanup);
@@ -26,30 +26,32 @@ async function renderSignedIn(signedIn = true, options: Parameters<typeof fakeSy
   if (signedIn) sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com", syncedAt: "2026-11-27T12:05:00.000Z" });
   renderWithIntl(
     <AppStoreProvider store={store} sync={sync}>
-      <MyPage />
+      <SettingsScreen />
       <AccountDialogs />
     </AppStoreProvider>,
   );
-  const section = await screen.findByRole("region", { name: "기록 지키기" });
+  const section = await screen.findByRole("region", { name: "계정" });
   return { repo, sync, calls, section, user: userEvent.setup() };
 }
 
-describe("기록 지키기", () => {
+describe("설정 AC-4 계정 묶음", () => {
   it("이메일은 앞 두 글자와 도메인만 보인다", () => {
     expect(maskEmail("fumi@example.com")).toBe("fu***@example.com");
     expect(maskEmail("a@b.co")).toBe("a***@b.co");
   });
 
-  it("AC-10 로그인하지 않았으면 이 브라우저에만 있다는 안내와 Google 로그인이 있다", async () => {
+  it("AC-4 로그인하지 않았으면 이 브라우저에만 있다는 안내와 Google 로그인이 있다", async () => {
     const { section, user, calls } = await renderSignedIn(false);
     expect(within(section).getByText(/이 브라우저에만 저장돼요/)).toBeTruthy();
     await user.click(within(section).getByRole("button", { name: "Google로 로그인" }));
     await vi.waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
   });
 
-  it("AC-6 로그인했으면 이메일 일부와 맞춘 시각, 로그아웃과 회원탈퇴, 회원탈퇴 안내 링크가 있다", async () => {
+  it("AC-4 로그인했으면 Google 계정(이메일 일부)과 맞춘 시각, 로그아웃과 회원탈퇴, 회원탈퇴 안내 링크가 있다", async () => {
     const { section } = await renderSignedIn();
-    expect(within(section).getByText("fu***@example.com 계정으로 로그인했어요")).toBeTruthy();
+    const google = within(section).getAllByRole("listitem")[0]!;
+    expect(within(google).getByText("Google 계정")).toBeTruthy();
+    expect(within(google).getByText("fu***@example.com")).toBeTruthy();
     expect(within(section).getByRole("status").textContent).toMatch(/기록을 맞췄어요/);
     expect(within(section).queryByText(/fumi@example.com/)).toBeNull();
     expect(within(section).getByRole("button", { name: "로그아웃" })).toBeTruthy();
@@ -95,7 +97,7 @@ describe("기록 지키기", () => {
     expect((await repo.entries.getAll()).length).toBe(1);
   });
 
-  it("AC-6 설정 아래 약관과 정책 묶음에서 이용약관, 개인정보처리방침, 오픈소스 라이선스로 간다", async () => {
+  it("AC-4 맨 아래 약관과 정책 묶음에서 이용약관, 개인정보처리방침, 오픈소스 라이선스로 간다", async () => {
     await renderSignedIn();
     const policies = screen.getByRole("region", { name: "약관과 정책" });
     const links = within(policies).getAllByRole("link");
@@ -104,7 +106,7 @@ describe("기록 지키기", () => {
       ["개인정보처리방침", "/ko/privacy"],
       ["오픈소스 라이선스", "/ko/licenses"],
     ]);
-    expect(screen.getByRole("region", { name: "설정" }).compareDocumentPosition(policies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.getByRole("region", { name: "언어" }).compareDocumentPosition(policies) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
   it("동기화에 실패하면 기록이 기기에 있다고 알리고 다시 맞추기가 있다", async () => {
@@ -155,11 +157,11 @@ describe("맞춘 시각", () => {
     render(
       <NextIntlClientProvider locale="ko" messages={messages.ko} timeZone="UTC">
         <AppStoreProvider store={store} sync={sync}>
-          <MyPage />
+          <SettingsScreen />
         </AppStoreProvider>
       </NextIntlClientProvider>,
     );
-    const section = await screen.findByRole("region", { name: "기록 지키기" });
+    const section = await screen.findByRole("region", { name: "계정" });
     // 테스트는 한국 시간으로 돈다(vitest.config). UTC로 쓰면 오전 11:48이다
     expect(within(section).getByRole("status").textContent).toContain("오후 8:48");
   });

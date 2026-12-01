@@ -94,19 +94,25 @@ test("AC-5 기록 목록을 누르면 오늘 화면에서 그날 마디가 골�
   await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
 });
 
-test("AC-6 설정에 언어 메뉴와 저장 안내가 있고, 오늘 화면에는 언어 메뉴가 없다", async ({ page }) => {
+test("설정 AC-3 AC-4 후미 탭 톱니로 설정을 열면 하단 내비 없이 뒤로 버튼이 있고, 뒤로 가면 후미 탭이다", async ({ page }) => {
   await page.goto("/ko/app/me");
   await ready(page);
-  const settings = page.getByRole("region", { name: "설정" });
-  await expect(settings.getByRole("navigation", { name: "언어" })).toBeVisible();
-  await expect(settings.getByText(/이 브라우저에만/)).toBeVisible();
-  await page.goto("/ko/app");
-  await ready(page);
-  await expect(page.getByRole("navigation", { name: "언어" })).toHaveCount(0);
+  const gear = page.getByRole("link", { name: "설정" });
+  const box = await gear.boundingBox();
+  expect(box?.width).toBeGreaterThanOrEqual(44);
+  await gear.click();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/settings$/);
+  await expect(page.getByRole("heading", { level: 1, name: "설정" })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "주요 화면" })).toHaveCount(0);
+  await expect(page.getByRole("region", { name: "계정" }).getByText(/이 브라우저에만/)).toBeVisible();
+  await expect(page.getByRole("region", { name: "알림" }).getByRole("switch")).toHaveCount(2);
+  await page.getByRole("link", { name: "뒤로" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/me$/);
+  await expect(page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true })).toHaveAttribute("aria-current", "page");
 });
 
-test("AC-7 오늘·마이페이지에 axe 위반이 없다", async ({ page }) => {
-  for (const path of ["/ko/app", "/ko/app/me"]) {
+test("AC-7 오늘, 후미 탭, 설정에 axe 위반이 없다", async ({ page }) => {
+  for (const path of ["/ko/app", "/ko/app/me", "/ko/app/me/settings"]) {
     await page.goto(path);
     await ready(page);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);

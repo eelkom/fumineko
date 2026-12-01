@@ -1,0 +1,33 @@
+/* 화면 이동 머리: 시안 높이 61, 뒤로 44는 왼쪽 4, 제목 17 굵게. 위에 붙고 헤어라인으로 본문과 나눈다 */
+.head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  margin-inline: calc(var(--app-gutter) * -1);
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  min-height: 61px;
+  padding: 0 var(--app-gutter) 0 var(--space-1);
+  background: var(--color-bg);
+  border-bottom: var(--hairline-width) solid var(--color-line);
+}
+.back {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  color: var(--color-ink);
+}
+.back:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.title {
+  flex: 1;
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}

@@ -1,0 +1,174 @@
+/* 설정 화면: 머리 아래 24에서 묶음이 시작하고 묶음 사이는 32. 묶음은 작은 이름(12) 아래 줄들이다 */
+.page {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  margin-top: var(--space-2);
+}
+.group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.groupName {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  color: var(--color-ink-3);
+}
+.text {
+  margin: 0;
+  font-size: var(--font-size-chip);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+}
+.note {
+  margin: 0;
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+
+/* 줄: 높이 52, 아래 헤어라인. 이동하는 줄은 오른쪽 꺾쇠, 값이 있으면 꺾쇠 앞에 흐린 값 */
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: 52px;
+  padding: 0;
+  border: 0;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  text-align: start;
+  text-decoration: none;
+  cursor: pointer;
+}
+.row:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.row:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.value {
+  color: var(--color-ink-3);
+  font-size: var(--font-size-chip);
+}
+/* 꺾쇠는 그림이라 화면 읽기 이름에서 뺀다(대체 글 비움) */
+.go::after {
+  content: "›" / "";
+  margin-inline-start: var(--space-2);
+  color: var(--color-ink-3);
+}
+
+/* 주 버튼: 갈색 바탕, 높이 52 */
+.primary {
+  min-height: var(--size-button);
+  margin-top: var(--space-2);
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  cursor: pointer;
+}
+.primary:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+/* 켜고 끄는 줄: 왼쪽 이름과 설명, 오른쪽 네모 스위치(40×22) */
+.switchRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) 0;
+  border: 0;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  background: none;
+  font: inherit;
+  color: var(--color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+.switchRow:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.switchText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--font-size-body);
+}
+.switchHint {
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+.switch {
+  position: relative;
+  flex: none;
+  width: var(--size-switch-width);
+  height: var(--size-switch-height);
+  border: 1.5px solid var(--color-primary);
+  background: var(--color-bg);
+}
+.switch::after {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: calc(var(--size-switch-height) - 7px);
+  height: calc(var(--size-switch-height) - 7px);
+  background: var(--color-primary);
+  transition: transform var(--motion-duration-fast);
+}
+.switchRow[aria-checked="true"] .switch {
+  background: var(--color-primary);
+}
+.switchRow[aria-checked="true"] .switch::after {
+  background: var(--color-bg);
+  transform: translateX(calc(var(--size-switch-width) - var(--size-switch-height)));
+}
+
+/* 회원탈퇴 확인(계정 묶음이 여는 대화상자)의 기기 기록 남기기 */
+.toggle {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: var(--size-tap);
+  cursor: pointer;
+}
+.toggle input {
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  accent-color: var(--color-primary);
+}
+/* 값만 보이는 줄(Google 계정)은 누르지 않는다 */
+.static {
+  cursor: default;
+}
+/* 작은 글 링크(회원탈퇴 안내)도 누르는 영역은 44 */
+.noteLink {
+  composes: note;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: var(--size-tap);
+}

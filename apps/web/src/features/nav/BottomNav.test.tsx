@@ -34,4 +34,10 @@ describe("AC-1 웹 앱 하단 내비", () => {
     renderWithIntl(<BottomNav />);
     expect(screen.getByRole("link", { name: "돌아보기" }).getAttribute("aria-current")).toBe("page");
   });
+
+  it("화면 이동으로 연 화면(설정)에서는 내비를 두지 않는다", () => {
+    pathname.current = "/ko/app/me/settings";
+    renderWithIntl(<BottomNav />);
+    expect(screen.queryByRole("navigation", { name: "주요 화면" })).toBeNull();
+  });
 });

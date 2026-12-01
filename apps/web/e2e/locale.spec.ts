@@ -95,7 +95,7 @@ test("AC-3 언어 시트를 연 화면에 axe 위반이 없다", async ({ page }
   await expect(page.getByRole("button", { name: "언어 바꾸기, 지금 KO" })).toBeFocused();
 });
 
-test("AC-4 후미 탭 설정의 언어 행도 같은 시트를 열고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
+test("AC-4 설정 화면의 언어 행도 같은 시트를 열고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.getByRole("radio", { name: "좋아" }).check();
@@ -104,9 +104,11 @@ test("AC-4 후미 탭 설정의 언어 행도 같은 시트를 열고, 언어를
   await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
 
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
-  await page.getByRole("region", { name: "설정" }).getByRole("button", { name: "언어 한국어" }).click();
+  await page.getByRole("link", { name: "설정" }).click();
+  await page.getByRole("region", { name: "언어" }).getByRole("button", { name: "언어 한국어" }).click();
   await page.getByRole("dialog", { name: "언어" }).getByRole("link", { name: "English" }).click();
-  await expect(page).toHaveURL(/\/en\/app\/me$/);
+  await expect(page).toHaveURL(/\/en\/app\/me\/settings$/);
+  await page.getByRole("link", { name: "Back" }).click();
   await page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Today" }).click();
   await expect(page).toHaveURL(/\/en\/app$/);
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();

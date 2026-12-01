@@ -9,7 +9,7 @@ import { legalHref } from "@/shared/lib/legalLinkOrder";
 import { useBusyAction } from "@/shared/lib/useBusyAction";
 import { useStartLogin } from "@/store/useStartLogin";
 import { useSignedIn, useSync } from "@/store/AppStoreProvider";
-import styles from "./Me.module.css";
+import styles from "./Settings.module.css";
 
 /**
  * 시각을 보는 기기의 시간대로 쓴다. next-intl의 formatter는 서버가 넘긴 시간대(배포 서버는 UTC)를 쓰므로,
@@ -26,23 +26,28 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * 기록 지키기. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 Google 로그인,
- * 로그인했으면 계정(이메일 일부), 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴와 회원탈퇴 안내 링크가 있다.
- * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 그리지 않는다(기록이 있는 곳 안내는 설정에 있다).
+ * 설정의 계정 묶음. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 Google로 로그인 주 버튼,
+ * 로그인했으면 Google 계정(이메일 일부)과 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴, 회원탈퇴 안내 링크가 있다.
+ * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 기록이 이 브라우저에만 있다는 안내만 둔다.
  */
 export function AccountSection() {
   const t = useTranslations();
   const status = useSync((s) => s.status);
   const signedIn = useSignedIn();
-  if (status === null || status === "unavailable") return null;
   return (
-    <section className={styles.section} aria-labelledby="me-account">
-      <h2 id="me-account" className={styles.heading}>
-        {t("account.me.heading")}
+    <section className={styles.group} aria-labelledby="settings-account">
+      <h2 id="settings-account" className={styles.groupName}>
+        {t("settings.account")}
       </h2>
-      {signedIn ? <SignedIn /> : <Guest />}
+      <AccountBody canSync={status !== null && status !== "unavailable"} signedIn={signedIn} />
     </section>
   );
+}
+
+function AccountBody({ canSync, signedIn }: { canSync: boolean; signedIn: boolean }) {
+  const t = useTranslations("app");
+  if (!canSync) return <p className={styles.text}>{t("browserOnly")}</p>;
+  return signedIn ? <SignedIn /> : <Guest />;
 }
 
 function Guest() {
@@ -51,8 +56,8 @@ function Guest() {
   const name = useCharacterName();
   return (
     <>
-      <p className={styles.muted}>{t("guest")}</p>
-      <button type="button" className={dialogStyles.primary} onClick={start}>
+      <p className={styles.text}>{t("guest")}</p>
+      <button type="button" className={styles.primary} onClick={start}>
         {t("signIn")}
       </button>
       {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} onClose={closeInAppSheet} onLoginHere={continueHere} />}
@@ -78,8 +83,23 @@ function SignedIn() {
   const [deleting, setDeleting] = useState(false);
   return (
     <>
-      {email && <p>{t("signedInAs", { email: maskEmail(email) })}</p>}
-      <p className={styles.muted} role="status">
+      <ul className={styles.rows}>
+        <li className={`${styles.row} ${styles.static}`}>
+          {t("google")}
+          {email && <span className={styles.value}>{maskEmail(email)}</span>}
+        </li>
+        <li>
+          <button type="button" className={styles.row} disabled={signOutAction.busy} onClick={() => signOutAction.run(onSignOut)}>
+            {t("signOut")}
+          </button>
+        </li>
+        <li>
+          <button type="button" className={`${styles.row} ${styles.go}`} aria-haspopup="dialog" onClick={() => setDeleting(true)}>
+            {t("delete")}
+          </button>
+        </li>
+      </ul>
+      <p className={styles.note} role="status">
         {status === "syncing" && t("syncing")}
         {status === "synced" && syncedAt && t("synced", { time: deviceTime(locale, syncedAt) })}
         {status === "failed" && t("failed")}
@@ -89,25 +109,13 @@ function SignedIn() {
           {t("retry")}
         </button>
       )}
-      <div className={styles.accountActions}>
-        <button
-          type="button"
-          className={dialogStyles.secondary}
-          disabled={signOutAction.busy}
-          onClick={() => signOutAction.run(onSignOut)}
-        >
-          {t("signOut")}
-        </button>
-        <button type="button" className={dialogStyles.secondary} onClick={() => setDeleting(true)}>
-          {t("delete")}
-        </button>
-      </div>
       {signOutAction.error != null && (
-        <p className={styles.muted} role="alert">
+        <p className={styles.note} role="alert">
           {t("signOutFailed")}
         </p>
       )}
-      <a className={styles.accountLink} href={legalHref(locale, "account-delete")}>
+      <p className={styles.note}>{t("note")}</p>
+      <a className={styles.noteLink} href={legalHref(locale, "account-delete")}>
         {tLegal("accountDelete")}
       </a>
       {deleting && <DeleteDialog onClose={() => setDeleting(false)} />}

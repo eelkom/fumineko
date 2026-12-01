@@ -63,7 +63,7 @@ describe("보류한 기능은 화면에서만 빠진다", () => {
 
   it("AC-1 후미 탭에 짝꿍 고르기와 짝꿍 줄, 1년 배달 설정, 예시 다시 보기가 없다", async () => {
     renderMe(deferredRepo(), evening);
-    await screen.findByRole("region", { name: "설정" });
+    await screen.findByRole("region", { name: "같이 놀기" });
     expect(screen.queryByRole("group", { name: "짝꿍" })).toBeNull();
     expect(screen.queryByRole("radio", { name: /소바|포테|유즈/ })).toBeNull();
     expect(screen.queryByText(/짝꿍/)).toBeNull();
