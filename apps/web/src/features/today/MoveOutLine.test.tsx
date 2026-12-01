@@ -40,7 +40,7 @@ async function recordAndOpen(note?: string) {
 }
 const render = ({ loginFailed = false } = {}) => {
   const repo = createMemoryRepository();
-  return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo, null, { loginFailed }).sync);
+  return renderToday(repo, evening, (s) => fakeSync(s, repo, null, { loginFailed }).sync);
 };
 /** iPhone 앱 안 브라우저는 첫날 로그인 권유가 오므로, 어제 처음 기록하고 권유를 본 저장소 */
 const promptedYesterday = () => {
@@ -51,7 +51,7 @@ const promptedYesterday = () => {
     segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
     profiles: [markLoginPromptShown(undefined, "2026-11-23", deps)],
   });
-  return renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+  return renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
 };
 const carried = (href: string) => decodeHandoff(href.slice(href.indexOf("#h=") + 3).split("#Intent")[0]!);
 

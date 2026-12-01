@@ -68,23 +68,30 @@ async function inside(l: Locator) {
 }
 const twoFrames = (page: Page) => page.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
 
-test("회상 AC-1 열어 보기로 그날을 보여 줄 때도 후미 얼굴과 말풍선이 화면 안에 있고, AC-2 오늘은 쉬기를 누르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+test("회상 AC-1 열어 보기로 그날 시트를 열 때도 후미 얼굴과 말풍선이 화면 안에 있고, 시트를 닫으면 무대가 오늘 자리로 돌아온다", async ({ page }) => {
   const { stage, head, bubble } = await openLongStage(page);
   await page.getByRole("button", { name: /열어 보기/ }).click();
-  await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet.getByText("바람이 차가워졌다")).toBeVisible();
+  // 무대 아래 그날 한 줄은 그날 시트가 대신한다
+  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
   await twoFrames(page);
   expect(await inside(head), "머리").toBe("안");
   expect(await inside(bubble), "말풍선").toBe("안");
-
-  await page.getByRole("button", { name: ko.today.rest }).click();
-  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
   await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
 });
 
-test("회상 AC-2 그날을 본 뒤 오늘 기분을 고르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
-  const { stage, head } = await openLongStage(page);
-  await page.getByRole("button", { name: /열어 보기/ }).click();
+/** 무대에서 11월 23일 마디(선물 다음 23번째 기록)를 눌러 그날 한 줄을 연다 */
+async function pickDay23(page: Page, stage: Locator) {
+  await stage.getByRole("button", { name: /^24번째 마디/ }).click();
   await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+}
+
+test("무대 AC-2 마디를 눌러 그날 한 줄을 본 뒤 오늘 기분을 고르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+  const { stage, head } = await openLongStage(page);
+  await pickDay23(page, stage);
   // 무대를 꼬리 쪽 끝으로 밀어 둔다
   await (await scroller(head)).evaluate((s) => s && (s.scrollLeft = 0));
   await page.getByRole("radio", { name: ko.mood[3] }).check();
@@ -92,12 +99,16 @@ test("회상 AC-2 그날을 본 뒤 오늘 기분을 고르면 무대가 오늘 
   await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
 });
 
-test("회상 AC-2 그날 보기 닫기를 누르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
+test("무대 AC-2 그날 한 줄의 닫기나 오늘은 쉬기를 누르면 무대가 오늘 자리로 돌아오고 그날 한 줄이 사라진다", async ({ page }) => {
   const { stage, head } = await openLongStage(page);
-  await page.getByRole("button", { name: /열어 보기/ }).click();
-  await expect(stage.getByText("바람이 차가워졌다")).toBeVisible();
+  await pickDay23(page, stage);
   await (await scroller(head)).evaluate((s) => s && (s.scrollLeft = 0));
   await stage.getByRole("button", { name: ko.today.closeDetail }).click();
+  await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
+  await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
+
+  await pickDay23(page, stage);
+  await page.getByRole("button", { name: ko.today.rest }).click();
   await expect(stage.getByText("바람이 차가워졌다")).toHaveCount(0);
   await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);
 });

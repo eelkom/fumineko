@@ -38,6 +38,13 @@ export function addDays(d: LocalDate, n: number): LocalDate {
   return fromUtc(Date.UTC(y, m - 1, day + n));
 }
 
+/** from에서 to까지 달력으로 센 날 수. to가 앞이면 음수다. 시간대와 서머타임을 타지 않게 UTC 날짜로 센다 */
+export function daysBetween(from: LocalDate, to: LocalDate): number {
+  const [fy, fm, fd] = parts(from);
+  const [ty, tm, td] = parts(to);
+  return Math.round((Date.UTC(ty, tm - 1, td) - Date.UTC(fy, fm - 1, fd)) / 86_400_000);
+}
+
 /** 달을 옮기고, 그 달에 같은 날이 없으면 말일로 맞춘다(3월 31일의 한 달 전은 2월 말일). */
 export function addMonths(d: LocalDate, n: number): LocalDate {
   const [y, m, day] = parts(d);

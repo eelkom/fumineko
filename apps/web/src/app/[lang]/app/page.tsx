@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { hasLocale } from "next-intl";
 import { setRequestLocale } from "next-intl/server";
-import { Suspense, use } from "react";
+import { use } from "react";
 import { TodayRoute } from "@/features/today/TodayRoute";
 import { routing } from "@/i18n/routing";
 import { alternatesFor } from "@/seo/publicPages";
@@ -17,10 +17,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 /** 웹 앱의 오늘 화면이자 처음 온 사람의 첫 화면. 저장소와 내비는 웹 앱 레이아웃이 맡는다 */
 export default function AppHome({ params }: Props) {
   setRequestLocale(use(params).lang);
-  // 주소 쿼리를 읽는 부분만 브라우저에서 그려 화면은 계속 정적으로 만든다
-  return (
-    <Suspense>
-      <TodayRoute />
-    </Suspense>
-  );
+  return <TodayRoute />;
 }

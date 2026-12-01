@@ -43,7 +43,7 @@ describe("로그인 권유 한 줄", () => {
   it("AC-1 AC-8 처음 기록하고 쪽지를 펴면 로그인 권유가 저장 위치 줄 없이 오고 홈 화면 안내는 오지 않으며, 괜찮아요를 누르면 사라진다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
-    const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    const store = renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     const user = await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
     expect(screen.queryByText(/이 브라우저에만/)).toBeNull();
@@ -62,7 +62,7 @@ describe("로그인 권유 한 줄", () => {
       segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
       profiles: [markHomeScreenHintShown(markLoginPromptShown(undefined, "2026-11-10", deps), "2026-11-10", deps)],
     });
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await recordAndOpen();
     expect(await screen.findByText(againLine)).toBeTruthy();
   });
@@ -70,7 +70,7 @@ describe("로그인 권유 한 줄", () => {
   it("AC-2 처음 기록한 날이라도 힘들어를 고르면 권유가 오지 않는다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
-    const store = renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    const store = renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await recordAndOpen("힘들어");
     expect(screen.queryByText(loginLine)).toBeNull();
     expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
@@ -85,7 +85,7 @@ describe("로그인 권유 한 줄", () => {
       segments: [createSegment(deps, { source: "daily_entry", refId: first.id, mood: 4 })],
       profiles: [markLoginPromptShown(undefined, "2026-11-23", deps)],
     });
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await recordAndOpen();
     expect(await screen.findByText(homeLine)).toBeTruthy();
     expect(screen.queryByText(loginLine)).toBeNull();
@@ -95,7 +95,7 @@ describe("로그인 권유 한 줄", () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
-    renderToday(repo, evening, undefined, (s) => {
+    renderToday(repo, evening, (s) => {
       const made = fakeSync(s, repo);
       calls = made.calls;
       return made.sync;
@@ -110,7 +110,7 @@ describe("로그인 권유 한 줄", () => {
     asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Instagram 300.0");
     const repo = recordedYesterday();
     let calls: ReturnType<typeof fakeSync>["calls"] | undefined;
-    renderToday(repo, evening, undefined, (s) => {
+    renderToday(repo, evening, (s) => {
       const made = fakeSync(s, repo);
       calls = made.calls;
       return made.sync;
@@ -127,7 +127,7 @@ describe("로그인 권유 한 줄", () => {
   it("AC-2 LINE에서도 바로 옮기지 않고 시트를 열어 브라우저에서 열기 링크를 준다", async () => {
     asBrowser("Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Line/14.0.0");
     const repo = recordedYesterday();
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     const user = await recordAndOpen();
     await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
     const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 열어 볼까요?" });
@@ -141,7 +141,7 @@ describe("오늘 화면 저장 안내", () => {
   it("AC-1 로그인하지 않아도 오늘 화면에 상시 저장 안내 줄과 로그인 링크가 없다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();
-    renderToday(repo, evening, undefined, (s) => fakeSync(s, repo).sync);
+    renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await screen.findByRole("radio", { name: "좋아" });
     expect(screen.queryByText(/이 브라우저에만 저장돼요/)).toBeNull();
     expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();

@@ -498,5 +498,10 @@
     "title": "설정",
     "account": "계정",
     "notices": "알림"
+  },
+  "day": {
+    "prev": "전날",
+    "next": "다음 날",
+    "todayEmpty": "오늘은 아직 봉투를 보내지 않았어요."
   }
 }

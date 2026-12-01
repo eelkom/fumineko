@@ -498,5 +498,10 @@
     "title": "Settings",
     "account": "Account",
     "notices": "Notifications"
+  },
+  "day": {
+    "prev": "Previous day",
+    "next": "Next day",
+    "todayEmpty": "You haven't sent an envelope today yet."
   }
 }

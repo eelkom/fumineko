@@ -46,6 +46,8 @@ export function PetStage({
   focus,
   face,
   milestone,
+  homeSeq = 0,
+  detailHidden = false,
   ref,
 }: {
   growth: GrowthEvent | null;
@@ -54,6 +56,10 @@ export function PetStage({
   face: Omit<ExpressionMoment, "sky">;
   /** 이 탭에서 막 보낸 기록으로 넘은 작은 목표. 캡션의 오늘 변화 문장이 알린다 */
   milestone: Milestone | null;
+  /** 바뀔 때마다 고른 마디를 내려놓고 머리 쪽(오늘 자리)으로 돌아온다. 그날 시트를 닫을 때 쓴다 */
+  homeSeq?: number;
+  /** 그날 시트가 그날을 보이는 동안 무대 아래 그날 한 줄을 숨긴다 */
+  detailHidden?: boolean;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations();
@@ -121,8 +127,11 @@ export function PetStage({
     clear();
     scroller.current?.scrollTo({ left: scroller.current.scrollWidth, behavior: reduced ? "auto" : "smooth" });
   };
-  // 오늘 기분을 고르거나 쉬기를 누르면 오늘 자리로 돌아온다. 처음 그릴 때(다른 화면에서 그날로 오라고 왔을 때)는 그대로 둔다
+  // 그날 시트를 닫거나(homeSeq), 오늘 기분을 고르거나 쉬기를 누르면 오늘 자리로 돌아온다. homeSeq는 0에서 시작해 닫을 때만 오른다
   const returnHome = useEffectEvent(goHome);
+  useEffect(() => {
+    if (homeSeq) returnHome();
+  }, [homeSeq]);
   const seen = useRef({ picked: face.picked, resting: face.resting });
   useEffect(() => {
     const before = seen.current;
@@ -191,7 +200,7 @@ export function PetStage({
         end={<SegmentBand links={links} view={view} onGo={goTo} />}
       />
       <div className={styles.detail} aria-live="polite">
-        {selected && !isTodayEntryLink && (
+        {selected && !isTodayEntryLink && !detailHidden && (
           <>
             <LinkDetailText detail={linkDetail(selected, entries, sampleOn)} />
             <button type="button" className={styles.detailClose} aria-label={t("today.closeDetail")} onClick={goHome}>

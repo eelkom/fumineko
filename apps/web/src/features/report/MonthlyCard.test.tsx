@@ -1,6 +1,6 @@
 import { chooseCharacter, createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
@@ -89,13 +89,14 @@ describe("AC-2 담장 달력", () => {
 });
 
 describe("AC-5 고른 날 보기", () => {
-  it("AC-5 오늘이 비었으면 가장 최근 기록한 날이 골라져 그날 쪽지와 기록 링크가 보인다", async () => {
+  it("AC-5 오늘이 비었으면 가장 최근 기록한 날이 골라져 그날 쪽지가 보이고, 그날 기록 보기는 그날 시트를 연다", async () => {
     renderReport(createMemoryRepository(seed()));
     const root = await month();
     const day24 = within(root).getByRole("button", { name: "11월 24일 화요일, 최고야" });
     expect(day24.getAttribute("aria-pressed")).toBe("true");
     expect(within(root).getByText("NOTE 11.24")).toBeTruthy();
-    expect(within(root).getByRole("link", { name: "그날 기록 보기" }).getAttribute("href")).toBe("/ko/app?date=2026-11-24");
+    fireEvent.click(within(root).getByRole("button", { name: "그날 기록 보기" }));
+    expect(await screen.findByRole("dialog", { name: "11월 24일 화요일" })).toBeTruthy();
   });
 
   it("AC-5 쉬는 날을 누르면 후미의 짧은 말만 보이고 링크는 없다", async () => {

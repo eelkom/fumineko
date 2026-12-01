@@ -160,6 +160,11 @@
 }
 .dayLink {
   align-self: flex-start;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
   min-height: var(--size-tap);
   display: inline-flex;
   align-items: center;
