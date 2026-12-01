@@ -6,6 +6,7 @@ import { useFormatter, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { DayDetail } from "./DayDetail";
@@ -115,7 +116,7 @@ export function MonthlyCard() {
         <ul className={styles.legend} aria-label={t("legend", { month })}>
           {moods.map((m) => (
             <li key={m}>
-              <i style={{ background: linkColor(m) }} aria-hidden="true" />
+              <Stamp kind={m} size="S" className={styles.legendStamp} />
               {tMood(String(m))}
             </li>
           ))}

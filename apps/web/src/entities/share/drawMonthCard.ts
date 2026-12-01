@@ -1,5 +1,5 @@
 import { NOTE_MAX, SHARE_SIZES, wrapText, type DayCell, type Mood, type ShareRatio } from "@fumineko/domain";
-import { ColorBg, ColorBrown, ColorCream, ColorInk, ColorInk2, ColorInk3, ColorLine, ColorMood1, ColorMood2, ColorMood3, ColorMood4, ColorMood5, ColorRest, ColorWallFlower } from "@fumineko/tokens";
+import { ColorBg, ColorBrown, ColorCream, ColorInk, ColorInk2, ColorInk3, ColorLine, ColorMood1, ColorMood2, ColorMood3, ColorMood4, ColorMood5, ColorRestStamp, ColorStampMark, ColorWallFlower } from "@fumineko/tokens";
 
 export interface MonthCardContent {
   ratio: ShareRatio;
@@ -106,10 +106,10 @@ export function drawMonthCard(ctx: CanvasRenderingContext2D, c: MonthCardContent
     const x = padX + border + boxPad + (slot % 7) * (cell + gap);
     const top = y + border + boxPad + Math.floor(slot / 7) * (cell + gap);
     if (day.state === "recorded" || day.state === "rested") {
-      ctx.fillStyle = day.state === "recorded" ? MOOD_COLORS[day.mood] : ColorRest;
+      ctx.fillStyle = day.state === "recorded" ? MOOD_COLORS[day.mood] : ColorRestStamp;
       ctx.fillRect(x, top, cell, cell);
-      // 우표 톱니: 가장자리 흰 점선
-      ctx.strokeStyle = ColorBg;
+      // 우표: 화면의 우표와 같은 색과 흰 사각 점선. 칸이 작아 무늬 없이 그린다(S 우표처럼)
+      ctx.strokeStyle = ColorStampMark;
       ctx.lineWidth = 1.5 * S;
       ctx.setLineDash([1.5 * S, 1.5 * S]);
       ctx.strokeRect(x + 0.75 * S, top + 0.75 * S, cell - 1.5 * S, cell - 1.5 * S);

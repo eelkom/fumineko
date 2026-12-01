@@ -16,8 +16,7 @@
   --color-mood-5: #f1a19a; /** 최고야 */
   --color-focus: #4a6c8c;
   --color-cream: #f7f4ef; /** 쪽지와 회상 카드, 달력 담장 바탕 */
-  --color-rest: #eae3d9; /** 쉬는 날 우표 바탕 */
-  --color-rest-mark: #7d7266; /** 쉬는 날 달 선 */
+  --color-rest: #eae3d9; /** 월간 담장의 오늘 기록 전 봉인과 무대의 선물 마디 바탕 */
   --color-rest-stamp: #c9bfb1; /** 쉼 우표 바탕. 흰 달 무늬 */
   --color-gift: #d3b08a; /** 선물 우표 크래프트색. 흰 선 리본 */
   --color-stamp-mark: #ffffff; /** 우표 안쪽 사각 점선과 무늬 */

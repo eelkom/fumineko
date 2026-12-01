@@ -1,6 +1,6 @@
 import { ALL_NOTE_IDS, NOTE_MAX, PET_NAME_MAX, SHARE_SIZES, type DayCell } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
-import { ColorMood4, ColorRest } from "@fumineko/tokens";
+import { ColorMood4, ColorRestStamp } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { drawMonthCard, MONTH_CARD_NOTES, type MonthCardContent } from "./drawMonthCard";
 
@@ -66,7 +66,7 @@ describe("AC-2 AC-4 월간 카드", () => {
     drawMonthCard(ctx, base);
     expect(texts).toEqual(["NOVEMBER 2026", "11월의 후미", "편지 1통을 맡겼어요.", "NOTE 11.01", "오늘도 수고했어.", "FUMINEKO"]);
     expect(fills.filter((f) => f.color === ColorMood4)).toHaveLength(1);
-    expect(fills.filter((f) => f.color === ColorRest)).toHaveLength(1);
+    expect(fills.filter((f) => f.color === ColorRestStamp)).toHaveLength(1);
   });
 
   it("AC-3 한 줄은 넘겨 줄 때만 그린다", () => {
