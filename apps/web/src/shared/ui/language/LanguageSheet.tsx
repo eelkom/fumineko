@@ -4,7 +4,7 @@ import { LOCALE_NAMES, LOCALES } from "@fumineko/i18n/locales";
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import { REMEMBER_PARAM } from "@/i18n/cookie";
-import { Sheet } from "../Sheet";
+import { Sheet } from "@/shared/ui/Sheet";
 import styles from "./Language.module.css";
 
 /**
@@ -15,11 +15,12 @@ import styles from "./Language.module.css";
  */
 export default function LanguageSheet({ onClose }: { onClose: () => void }) {
   const t = useTranslations("languageMenu");
+  const tApp = useTranslations("app");
   const current = useLocale();
   // [lang] 아래에서만 쓰이므로 첫 조각이 언어다
   const rest = usePathname().replace(/^\/[^/]+/, "");
   return (
-    <Sheet title={t("label")} closeLabel={t("close")} onClose={onClose}>
+    <Sheet title={t("label")} closeLabel={tApp("close")} onClose={onClose}>
       <ul className={styles.list}>
         {LOCALES.map((locale) => (
           <li key={locale}>

@@ -2,7 +2,7 @@
 
 import { daysTogether, firstMetOn, lengthCm, localDateToDate, shouldAskName } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { CharacterFace } from "@/entities/pet/CharacterFace";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
@@ -23,7 +23,8 @@ export function ProfileHeader() {
   const nameId = useId();
   const entries = useAppStore((s) => s.entries);
   const segments = useAppStore((s) => s.segments);
-  const askName = useAppStore((s) => shouldAskName(s.profiles));
+  const canNameIt = useAppStore((s) => shouldAskName(s.profiles));
+  const nameHeading = useRef<HTMLHeadingElement>(null);
   const [naming, setNaming] = useState(false);
   const days = useMemo(() => daysTogether(entries), [entries]);
   const firstMet = useMemo(() => firstMetOn(segments), [segments]);
@@ -34,10 +35,11 @@ export function ProfileHeader() {
       <div className={styles.profile}>
         <CharacterFace character={LEAD} size={64} />
         <div className={styles.profileText}>
-          <h2 id={nameId} className={styles.profileName}>
+          {/* 이름을 정해 시트가 닫히면 초점이 이 이름으로 온다 */}
+          <h2 id={nameId} ref={nameHeading} tabIndex={-1} className={styles.profileName}>
             {name}
           </h2>
-          {askName && (
+          {canNameIt && (
             <button type="button" className={styles.nameButton} aria-haspopup="dialog" onClick={() => setNaming(true)}>
               {t("nameIt")}
             </button>
@@ -61,7 +63,7 @@ export function ProfileHeader() {
         </div>
       </dl>
       {/* 정하거나 건너뛰면 이름 칸이 끝나 시트도 닫힌다 */}
-      {naming && askName && <NameSheet onClose={() => setNaming(false)} />}
+      {naming && canNameIt && <NameSheet onClose={() => setNaming(false)} fallbackFocus={nameHeading} />}
     </section>
   );
 }

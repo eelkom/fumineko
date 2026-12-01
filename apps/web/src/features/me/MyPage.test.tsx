@@ -127,11 +127,14 @@ describe("후미 탭 구성", () => {
 });
 
 describe("로그인 전 한 줄", () => {
-  const renderWithSync = (signedIn: boolean) => {
+  const LINE = "기록이 이 브라우저에만 있어요";
+  const renderWithSync = (state: "guest" | "signedIn" | "unknown") => {
     const repo = createMemoryRepository();
     const store = createAppStore(repo, clockAt(TODAY));
-    const { sync, calls } = fakeSync(store, repo, signedIn ? { id: "u1", email: "fumi@example.com" } : null);
-    if (signedIn) sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com" });
+    const { sync, calls } = fakeSync(store, repo, state === "signedIn" ? { id: "u1", email: "fumi@example.com" } : null);
+    if (state === "signedIn") sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com" });
+    // 로그인한 흔적이 있어 세션을 읽는 중이면 손님인지 아직 모른다
+    if (state === "unknown") sync.setState({ authKnown: false });
     renderWithIntl(
       <AppStoreProvider store={store} sync={sync}>
         <MyPage />
@@ -140,20 +143,32 @@ describe("로그인 전 한 줄", () => {
     return calls;
   };
 
-  it("AC-3 로그인하지 않았으면 소개 아래 한 줄이 있고, 로그인하고 지키기가 로그인을 시작한다", async () => {
-    const calls = renderWithSync(false);
-    expect(await screen.findByText("기록이 이 브라우저에만 있어요")).toBeTruthy();
+  it("AC-3 로그인하지 않았으면 소개와 같이 놀기 사이에 한 줄이 있고, 로그인하고 지키기가 로그인을 시작한다", async () => {
+    const calls = renderWithSync("guest");
+    const line = await screen.findByText(LINE);
+    const intro = screen.getByRole("region", { name: "후미" });
+    const play = screen.getByRole("region", { name: "같이 놀기" });
+    expect(intro.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(line.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "로그인하고 지키기" }));
     await waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
   });
 
-  it("AC-3 로그인했거나 로그인을 쓸 수 없는 곳에서는 한 줄이 없다", async () => {
-    renderWithSync(true);
+  it("AC-3 로그인했으면 한 줄이 없다", async () => {
+    renderWithSync("signedIn");
     await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(screen.queryByText("기록이 이 브라우저에만 있어요")).toBeNull();
-    cleanup();
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it("AC-3 세션을 읽는 중이라 손님인지 모르면 한 줄을 보이지 않는다", async () => {
+    renderWithSync("unknown");
+    await screen.findByRole("region", { name: "후미 우표첩" });
+    expect(screen.queryByText(LINE)).toBeNull();
+  });
+
+  it("AC-3 로그인을 쓸 수 없는 곳에서는 한 줄이 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(screen.queryByText("기록이 이 브라우저에만 있어요")).toBeNull();
+    expect(screen.queryByText(LINE)).toBeNull();
   });
 });

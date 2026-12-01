@@ -181,7 +181,7 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("함께한 날 AC-1 AC-3 AC-4 후미 탭 맨 위에 함께한 날이 있고, 가격 없는 잠긴 우표첩에서 기대하는 것을 골라 앱 알림을 신청하면 새로 고쳐도 신청한 상태이며 axe 위반이 없다", async ({ page }) => {
+test("함께한 날 AC-1 AC-3 AC-4 AC-5 후미 탭 소개 세 칸이 있고, 가격 없는 잠긴 우표첩의 신청 시트에서 기대하는 것을 골라 앱 알림을 신청하면 새로 고쳐도 신청한 상태이며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -196,8 +196,13 @@ test("함께한 날 AC-1 AC-3 AC-4 후미 탭 맨 위에 함께한 날이 있고
   await expect(book).toContainText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.");
   await expect(book).not.toContainText("₩");
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await book.getByRole("radio", { name: "계절 옷" }).check();
   await book.getByRole("button", { name: "앱 나오면 알려 주세요" }).click();
+  const sheet = page.getByRole("dialog", { name: "앱 나오면 알려 주세요" });
+  await sheet.getByText("계절 옷").click();
+  await expect(sheet.getByRole("radio", { name: "계절 옷" })).toBeChecked();
+  expect((await new AxeBuilder({ page }).analyze()).violations, "신청 시트").toEqual([]);
+  await sheet.getByRole("button", { name: "신청하기" }).click();
+  await expect(sheet).toHaveCount(0);
   await expect(book.getByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeVisible();
   await page.reload();
   await ready(page);
