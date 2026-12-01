@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
 
-test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍선으로 인사하며 선물 마디 두 개가 있다", async ({ page }) => {
+test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍선으로 인사하며 선물 우표 한 장(5cm)이 있다", async ({ page }) => {
   await page.goto("/ko/app");
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
   const bubble = stage.getByText(/와 줘서 반가워, 나는 후미야\.\s*기분 우표를 보내 주면, 꼭 답장할게\./);
@@ -14,7 +14,7 @@ test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍
   if (!bubbleBox || !stageBox) throw new Error("말풍선이나 무대가 화면에 없다");
   expect(bubbleBox.y).toBeGreaterThanOrEqual(stageBox.y);
   expect(bubbleBox.y + bubbleBox.height).toBeLessThan(stageBox.y + stageBox.height - MIN_GAP_ABOVE_STAGE_BOTTOM);
-  await expect(stage.getByText("허리 10cm")).toBeVisible();
+  await expect(stage.getByText("허리 5cm")).toBeVisible();
   await expect(page.getByRole("button", { name: "시작하기" })).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });

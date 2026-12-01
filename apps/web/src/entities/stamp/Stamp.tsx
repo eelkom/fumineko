@@ -76,3 +76,46 @@ export function Stamp({ kind, size, className, markAt = "center", children }: St
     </span>
   );
 }
+
+/** 무늬 틀은 우표 폭의 112%이고 40:26 비율로 세로 가운데에 놓인다(Stamp.module.css의 .mark와 같다) */
+const MARK_SCALE = 1.12;
+
+interface SvgStampBox {
+  size: StampSize;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/**
+ * SVG 그림 안에 붙이는 우표 틀(색 면과 흰 사각 점선). 우표 종류에 없는 바탕(집중 마디)도 같은 틀에 그린다.
+ * 색은 속성에 토큰 변수로 써서 이미지로 저장할 때도 실제 색으로 바뀐다
+ */
+export function SvgStampFrame({ ground, size, x, y, width, height, children }: SvgStampBox & { ground: string; children?: ReactNode }) {
+  const dash = STAMP_DASH[size];
+  return (
+    <g data-stamp-frame={size}>
+      <rect x={x} y={y} width={width} height={height} fill={ground} />
+      <rect x={x + dash / 2} y={y + dash / 2} width={width - dash} height={height - dash} fill="none" stroke="var(--color-stamp-mark)" strokeWidth={dash} strokeDasharray={`${dash} ${dash}`} />
+      {children}
+    </g>
+  );
+}
+
+/** SVG 그림(후미 몸) 안에 붙이는 우표. 모양과 무늬는 Stamp와 같고 무늬는 가운데에 둔다 */
+export function SvgStamp({ kind, ...box }: SvgStampBox & { kind: StampKind }) {
+  const markW = box.width * MARK_SCALE;
+  const markH = (markW * 26) / 40;
+  return (
+    <g data-stamp={kind} data-size={box.size}>
+      <SvgStampFrame ground={GROUND[kind]} {...box}>
+        {box.size !== "S" && (
+          <svg x={box.x - (markW - box.width) / 2} y={box.y + (box.height - markH) / 2} width={markW} height={markH} viewBox="0 0 40 26" fill="var(--color-stamp-mark)">
+            {MARKS[kind]}
+          </svg>
+        )}
+      </SvgStampFrame>
+    </g>
+  );
+}

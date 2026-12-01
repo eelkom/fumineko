@@ -1,9 +1,9 @@
 "use client";
 
-import { FRAME, frontX, giftJoint, linkX, linkLayout, seamIndices, selectionSpan, springStep, STRUT, type LinkSource } from "@fumineko/pet-geometry";
-import { DEFAULT_CHARACTER, type CharacterId, type PatternId, type Rarity } from "@fumineko/domain";
+import { FRAME, frontX, linkX, linkLayout, pinchedJoints, selectionSpan, springStep, STRUT, WAIST, waistJoints, waistPath, type LinkSource } from "@fumineko/pet-geometry";
+import { DEFAULT_CHARACTER, type CharacterId, type Mood, type PatternId, type Rarity } from "@fumineko/domain";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
-import { LINK_BODY, LinkPattern } from "./art";
+import { LinkStamp } from "./art";
 import { INK, paint } from "./art/common";
 import { CHARACTER_ART } from "./art/index";
 import { PART, partSelector } from "./parts";
@@ -16,7 +16,9 @@ export interface PetLink {
   source: LinkSource;
   patternId: PatternId;
   rarity: Rarity;
-  /** 기록·집중 마디의 천 조각 색(CSS 색). 선물 마디는 없다 */
+  /** 기록 마디의 그날 기분. 마디 우표가 그 기분 우표다 */
+  mood?: Mood;
+  /** 기록·집중 마디의 바탕 색(CSS 색). 우표 종류에 없는 집중 마디가 쓴다. 선물 마디는 없다 */
   ground?: string;
 }
 
@@ -41,10 +43,13 @@ export interface PetProps {
   className?: string;
 }
 
-const { linkW, linkOverlap, bodyY, bodyH } = FRAME;
+const { linkW } = FRAME;
+/** 허리 이음매 주름선. 갈색 30%, 굵기 1.6이고 띠 위아래에서 6씩 들어온다 */
+const SEAM = { opacity: 0.3, width: 1.6, inset: 6 } as const;
 
 /**
- * 허리가 긴 캐릭터 한 마리. 마디 배치·이음선·선물 덩이·선택 범위는 `@fumineko/pet-geometry`가 정한다.
+ * 허리가 긴 캐릭터 한 마리. 허리는 엉덩이부터 가슴까지 한 몸이고 이음매마다 잘록하며 주름선이 있고,
+ * 마디 가운데에 그 마디의 M 우표가 붙는다. 마디 배치·허리 윤곽·선택 범위는 `@fumineko/pet-geometry`가 정한다.
  * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
@@ -57,7 +62,8 @@ export function Pet(props: PetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const shown = useRef(n);
   const [strut, setStrut] = useState(false);
-  const { coat: { base: coat }, ground, Rear, Front } = CHARACTER_ART[character];
+  const { coat: { base: coat }, ground, waist, Rear, Front } = CHARACTER_ART[character];
+  const [top, bottom] = waist;
   const clipId = `collar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // 다리 길이가 캐릭터마다 달라, 발이 FRAME.feetY에 닿도록 그린 층을 함께 내린다(누르는 영역은 그대로)
   const drop = `translate(0 ${FRAME.feetY - ground})`;
@@ -73,33 +79,31 @@ export function Pet(props: PetProps) {
       const next = springStep(s, n * linkW, (now - last) / 1000);
       last = now;
       s = next;
-      applyLayout(svg, n, next.pos, tempLinks);
+      applyLayout(svg, n, next.pos, tempLinks, waist);
       if (!next.done) raf = requestAnimationFrame(step);
     });
-    applyLayout(svg, n, s.pos, tempLinks);
+    applyLayout(svg, n, s.pos, tempLinks, waist);
     setStrut(true);
     const t = setTimeout(() => setStrut(false), STRUT.stepMs * STRUT.steps);
     return () => {
       cancelAnimationFrame(raf);
       clearTimeout(t);
-      applyLayout(svg, n, n * linkW, tempLinks);
+      applyLayout(svg, n, n * linkW, tempLinks, waist);
     };
-  }, [n, reduced, tempLinks]);
+  }, [n, reduced, tempLinks, waist]);
 
   const W = frontX(bodyLen, tempLinks) + FRAME.frontW;
   const fx = `translate(${frontX(bodyLen, tempLinks)} 0)`;
-  const tubeX = frontX(bodyLen) - linkOverlap;
-  const tubeW = tempLinks * linkW < 0.5 ? 0 : tempLinks * linkW + linkOverlap * 2;
+  const joints = waistJoints(n);
+  const pinched = pinchedJoints(joints);
+  const waistH = bottom - top;
+  // 집중 임시 관은 가슴 속으로 조금 들어가 이음에 틈이 없다
+  const tubeW = tempLinks * linkW < 0.5 ? 0 : tempLinks * linkW + WAIST.frontInset;
 
   const bodies = (ol: boolean): ReactNode => (
     <>
-      {at.map(({ x, w }, k) => (
-        <rect key={links[k]?.id} data-part={PART.link} data-k={k} className={styles.linkBody} {...LINK_BODY} x={x - linkOverlap} width={w + linkOverlap * 2} {...paint(ol, coat)} />
-      ))}
-      {at.map(({ x }, k) =>
-        giftJoint(sources, k) ? <rect key={`b${k}`} data-part={PART.bridge} className={styles.bridge} x={x - 8} y={bodyY} width="16" height={bodyH} {...paint(ol, coat)} /> : null,
-      )}
-      <rect y={bodyY} height={bodyH} rx={LINK_BODY.rx} x={tubeX} width={tubeW} {...paint(ol, coat)} />
+      <path data-part={PART.waist} className={styles.linkBody} d={waistPath(joints, top, bottom)} {...paint(ol, coat)} />
+      <rect y={top} height={waistH} x={frontX(bodyLen)} width={tubeW} {...paint(ol, coat)} />
     </>
   );
 
@@ -129,7 +133,7 @@ export function Pet(props: PetProps) {
       <g data-layer="outline" transform={drop}>
         <Rear ol moodColor={moodColor} clipId={clipId} />
         {bodies(true)}
-        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={bodyH + 4.6} strokeLinejoin="round" />}
+        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
         <g data-part={PART.front} transform={fx}>
           <Front ol moodColor={moodColor} clipId={clipId} />
         </g>
@@ -137,25 +141,34 @@ export function Pet(props: PetProps) {
       <g data-layer="fill" transform={drop}>
         <Rear ol={false} moodColor={moodColor} clipId={clipId} />
         {bodies(false)}
-        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={bodyH} strokeLinejoin="round" />}
+        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
         <g>
-          {seamIndices(sources).map((k) => {
-            const x = at[k]?.x ?? 0;
-            return <line key={k} data-part={PART.seam} data-k={k} className={styles.seam} x1={x} x2={x} y1={bodyY + 6} y2={bodyY + bodyH - 5} stroke={INK} strokeOpacity=".28" strokeWidth="1.6" strokeLinecap="round" />;
-          })}
+          {joints.map((x, k) => (
+            <line
+              key={k}
+              data-part={PART.seam}
+              data-k={k}
+              className={styles.seam}
+              x1={x}
+              x2={x}
+              y1={top + SEAM.inset}
+              y2={bottom - SEAM.inset}
+              stroke={INK}
+              strokeOpacity={SEAM.opacity}
+              strokeWidth={SEAM.width}
+              strokeLinecap="round"
+              style={pinched[k] ? undefined : { opacity: 0 }}
+            />
+          ))}
         </g>
         <g data-part={PART.patterns}>
-          {links.map((l, k) => {
-            // 선물 마디는 바탕 없이 털 위에 리본만 단다
-            const ground = l.source === "gift" ? null : (l.ground ?? null);
-            return (
-              <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
-                <LinkPattern patternId={l.patternId} rarity={l.rarity} ground={ground} continuesGift={giftJoint(sources, k)} edge={coat} />
-              </g>
-            );
-          })}
-          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={bodyH + 4.6} strokeLinejoin="round" />}
-          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={bodyH} strokeLinejoin="round" />}
+          {links.map((l, k) => (
+            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+              <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
+            </g>
+          ))}
+          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
+          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
         </g>
         <g data-part={PART.front} transform={fx}>
           <Front ol={false} moodColor={moodColor} clipId={clipId} />
@@ -165,9 +178,9 @@ export function Pet(props: PetProps) {
         <rect
           transform={drop}
           x={linkX(span.from) + 2}
-          y={bodyY + 2}
+          y={top + 2}
           width={(span.to - span.from + 1) * linkW - 4}
-          height={bodyH - 4}
+          height={waistH - 4}
           rx="7"
           fill="#fff"
           opacity=".28"
@@ -176,9 +189,9 @@ export function Pet(props: PetProps) {
       )}
       {tubeW > 0 && (
         <g pointerEvents="none" transform={drop}>
-          <rect x={frontX(bodyLen)} y={bodyY - 3} width={tempLinks * linkW} height={bodyH + 6} rx="3" fill="var(--color-canvas)" fillOpacity=".55" stroke="#fff" strokeOpacity=".8" strokeDasharray="4 4" />
+          <rect x={frontX(bodyLen)} y={top - 3} width={tempLinks * linkW} height={waistH + 6} rx="3" fill="var(--color-canvas)" fillOpacity=".55" stroke="#fff" strokeOpacity=".8" strokeDasharray="4 4" />
           {tempLinks * linkW > 26 && (
-            <text className={styles.tempText} x={frontX(bodyLen) + Math.max((tempLinks * linkW) / 2, tempLinks * linkW - 44)} y={bodyY - 10} textAnchor="middle">
+            <text className={styles.tempText} x={frontX(bodyLen) + Math.max((tempLinks * linkW) / 2, tempLinks * linkW - 44)} y={top - 10} textAnchor="middle">
               {tempLabel}
             </text>
           )}

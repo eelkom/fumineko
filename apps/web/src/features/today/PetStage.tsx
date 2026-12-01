@@ -85,8 +85,8 @@ export function PetStage({
     const el = scroller.current;
     const index = links.findIndex((l) => l.id === focusId);
     if (!el || index < 0) return;
-    // 무대는 캐릭터를 줄여 그리므로 그림 좌표가 아니라 그려진 마디의 실제 위치로 잰다
-    const link = el.querySelector(partSelector(PART.link, index));
+    // 무대는 캐릭터를 줄여 그리므로 그림 좌표가 아니라 그려진 마디 우표의 실제 위치로 잰다(우표가 마디 자리를 대표한다)
+    const link = el.querySelector(partSelector(PART.pattern, index));
     if (!link) return;
     const box = link.getBoundingClientRect();
     const x = box.left - el.getBoundingClientRect().left + el.scrollLeft + box.width / 2;

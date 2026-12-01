@@ -65,6 +65,7 @@ function ScarfShape({ moodColor }: { moodColor: string }) {
 export const soba: CharacterArt = {
   coat: C,
   ground: G,
+  waist: [57, 85],
   faceBox: "30 14 64 60",
   headCenter: [61.25, 39],
   // 앞몸에서는 목이 머리 왼쪽 뒤에 있어, 머리만 얹을 때는 띠를 턱 아래 목에 두르고 매듭 끝을 두 앞발 사이로 늘어뜨린다

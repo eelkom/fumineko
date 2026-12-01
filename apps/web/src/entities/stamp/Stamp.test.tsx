@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { STAMP_DASH, Stamp, type StampKind, type StampSize } from "./Stamp";
+import { STAMP_DASH, Stamp, SvgStamp, type StampKind, type StampSize } from "./Stamp";
 
 afterEach(cleanup);
 
@@ -55,5 +55,35 @@ describe("우표(Stamp)", () => {
       </Stamp>,
     );
     expect(container.querySelector("[data-stamp] b")?.textContent).toBe("30");
+  });
+});
+
+describe("SVG 그림 안의 우표(SvgStamp)", () => {
+  const svgStamp = (kind: StampKind, size: StampSize) => {
+    const { container } = render(
+      <svg>
+        <SvgStamp kind={kind} size={size} x={2.5} y={60.2} width={35} height={21.6} />
+      </svg>,
+    );
+    const el = container.querySelector<SVGGElement>("[data-stamp]");
+    if (!el) throw new Error("우표가 없다");
+    return el;
+  };
+
+  it.each(KINDS)("%s 우표는 Stamp와 같은 바탕 토큰이고, 안쪽에 흰 사각 점선(굵기·대시·간격이 같다)이 돈다", (kind) => {
+    const el = svgStamp(kind, "M");
+    const [ground, dash] = [...el.querySelectorAll("rect")];
+    expect(ground?.getAttribute("fill")).toBe(kind === "gift" ? "var(--color-gift)" : kind === "rest" ? "var(--color-rest-stamp)" : `var(--color-mood-${kind})`);
+    expect([ground?.getAttribute("width"), ground?.getAttribute("height")]).toEqual(["35", "21.6"]);
+    expect([dash?.getAttribute("stroke"), dash?.getAttribute("stroke-width"), dash?.getAttribute("stroke-dasharray")]).toEqual(["var(--color-stamp-mark)", "2", "2 2"]);
+  });
+
+  it("무늬는 Stamp와 같은 40×26 틀을 우표 폭의 112%로 가운데에 두고, S는 무늬가 없다", () => {
+    const mark = svgStamp(5, "M").querySelector("svg")!;
+    expect(mark.getAttribute("viewBox")).toBe("0 0 40 26");
+    expect(Number(mark.getAttribute("width"))).toBeCloseTo(35 * 1.12);
+    expect(Number(mark.getAttribute("x")) + Number(mark.getAttribute("width")) / 2).toBeCloseTo(2.5 + 35 / 2);
+    expect(Number(mark.getAttribute("y")) + Number(mark.getAttribute("height")) / 2).toBeCloseTo(60.2 + 21.6 / 2);
+    expect(svgStamp(5, "S").querySelector("svg")).toBeNull();
   });
 });

@@ -20,15 +20,14 @@ describe("캐릭터 무대 값", () => {
   it("마디는 선물, 기록(그날 기분 색), 집중(집중 색) 순으로 놓인다", () => {
     expect(petLinks(segments, entries).map((l) => [l.source, l.ground ?? null])).toEqual([
       ["gift", null],
-      ["gift", null],
       ["daily_entry", "var(--color-mood-2)"],
       ["daily_entry", "var(--color-mood-5)"],
       ["focus_timer", "var(--color-focus)"],
     ]);
   });
 
-  it("목도리는 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 마디 색(쉬는 날 색)이다", () => {
+  it("목도리와 봉인은 가장 최근 기록의 기분 색이고, 기록이 없으면 선물 우표 색이다", () => {
     expect(latestMoodColor(segments, entries)).toBe("var(--color-mood-5)");
-    expect(latestMoodColor(gifts, [])).toBe("var(--color-rest)");
+    expect(latestMoodColor(gifts, [])).toBe("var(--color-gift)");
   });
 });

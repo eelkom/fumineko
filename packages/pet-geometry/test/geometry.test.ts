@@ -12,12 +12,15 @@ import {
   linkWidths,
   MOVE_MS,
   moveEnvelope,
-  seamIndices,
   selectionSpan,
   springStep,
   stillFrame,
   type LinkSource,
   type Move,
+  pinchedJoints,
+  waistJoints,
+  waistPath,
+  WAIST,
 } from "../src";
 
 const firstPoint = (d: string) => d.match(/^M([\d.-]+) ([\d.-]+)/)!.slice(1).map(Number);
@@ -52,9 +55,35 @@ describe("AC-7 마디 배치", () => {
     );
   });
 
-  it("AC-7 선물 마디끼리는 이음선이 없고, 고르면 선물 덩이 전체가 강조된다", () => {
+  it("AC-4 허리 이음매는 뒷몸과 첫 마디 사이부터 앞몸 앞까지 마디 수 + 1개다", () => {
+    expect(waistJoints(3)).toEqual([60, 100, 140, 180]);
+    expect(waistJoints(3, 90)).toEqual([60, 100, 140, 150]);
+    expect(waistJoints(0)).toEqual([60]);
+  });
+
+  it("AC-4 허리는 엉덩이부터 가슴까지 한 윤곽이고 이음매마다 위아래가 약 3 잘록하다", () => {
+    const d = waistPath(waistJoints(2), 57, 85);
+    expect(d.match(/M/g)).toHaveLength(1);
+    expect(d.endsWith("Z")).toBe(true);
+    // 엉덩이 속 12, 가슴 속 5까지 들어간다
+    expect(d.startsWith(`M${60 - WAIST.rearInset} 57`)).toBe(true);
+    expect(d).toContain(`L${140 + WAIST.frontInset} 57 L${140 + WAIST.frontInset} 85`);
+    const curves = [...d.matchAll(/C[\d.]+ ([\d.]+) [\d.]+ ([\d.]+)/g)].map((m) => [Number(m[1]), Number(m[2])]);
+    // 이음매 셋이 위에서 셋, 아래에서 셋 잘록하다
+    expect(curves).toEqual([...Array(3).fill([60, 60]), ...Array(3).fill([82, 82])]);
+    expect(WAIST.pinch.depth).toBe(3);
+  });
+
+  it("AC-4 막 자라기 시작해 붙어 있는 이음매는 잘록함 하나로 그린다", () => {
+    const d = waistPath(waistJoints(3, 81), 57, 85);
+    expect(d.match(/C/g)).toHaveLength(2 * 3);
+    // 좁은 이음매가 잇달아 있어도 마지막으로 그린 잘록함에서 폭만큼 떨어진 것만 그린다
+    expect(waistPath([60, 66, 72, 100], 57, 85).match(/C/g)).toHaveLength(2 * 3);
+    expect(pinchedJoints([60, 66, 72, 100])).toEqual([true, false, true, true]);
+  });
+
+  it("AC-7 고르면 이어진 선물 덩이 전체가 강조된다", () => {
     const s: LinkSource[] = ["gift", "gift", "daily_entry", "gift", "focus_timer"];
-    expect(seamIndices(s)).toEqual([2, 3, 4]);
     expect(selectionSpan(s, 1)).toEqual({ from: 0, to: 1 });
     expect(selectionSpan(s, 0)).toEqual({ from: 0, to: 1 });
     expect(selectionSpan(s, 3)).toEqual({ from: 3, to: 3 });

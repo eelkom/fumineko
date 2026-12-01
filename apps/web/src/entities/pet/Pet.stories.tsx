@@ -20,8 +20,10 @@ const meta = {
 export default meta;
 type Story = StoryObj<typeof meta>;
 
-/** 처음 열었을 때: 선물 두 마디 */
-export const Gift: Story = { args: { links: sampleLinks(2), moodColor: linkColor("gift") } };
+/** 처음 열었을 때: 선물 우표 한 장 */
+export const Gift: Story = { args: { links: sampleLinks(1), moodColor: linkColor("gift") } };
+/** 예전에 선물 마디 두 개를 받은 사람: 선물 우표 두 장이 그대로 남는다 */
+export const OldGifts: Story = { args: { links: sampleLinks(4, { oldGifts: true }) } };
 export const Week: Story = {};
 export const Happy: Story = { args: { mood: "happy" } };
 /** 친구 셋. 몸과 소품만 다르고 마디 배치는 같다 */
@@ -36,13 +38,13 @@ function Lineup(args: PetProps) {
   return (
     <div style={{ display: "flex", gap: 8, alignItems: "flex-end", background: "linear-gradient(var(--color-canvas) 0 83%, var(--color-canvas-d) 83%)" }}>
       {CHARACTERS.map((c) => (
-        <Pet key={c} {...args} character={c} links={sampleLinks(2)} />
+        <Pet key={c} {...args} character={c} links={sampleLinks(1)} />
       ))}
     </div>
   );
 }
 export const AllGift: Story = { render: (args) => <Lineup {...args} /> };
-export const Selected: Story = { args: { selectedId: "gift-1", onSelect: () => {} } };
+export const Selected: Story = { args: { selectedId: "l-1", onSelect: () => {} } };
 export const FocusTimer: Story = { args: { tempLinks: 3.4, tempLabel: "+15cm" } };
 /** 웹 앱 성능 기준의 긴 허리: 마디 200개 */
 export const TwoHundredLinks: Story = { args: { links: sampleLinks(200, { rareEvery: 6, epicAt: 50 }) } };

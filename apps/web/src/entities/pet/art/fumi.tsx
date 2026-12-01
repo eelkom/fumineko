@@ -78,6 +78,7 @@ function Envelope({ moodColor }: { moodColor: string }) {
 export const fumi: CharacterArt = {
   coat: C,
   ground: G,
+  waist: [57, 85],
   faceBox: "22 -2 70 66",
   headCenter: [54, 40],
   Face: () => (

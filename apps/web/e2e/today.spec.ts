@@ -16,13 +16,13 @@ const record = async (page: Page, mood: string, note?: string) => {
 test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
-  await expect(page.getByText("허리 10cm")).toBeVisible();
+  await expect(page.getByText("허리 5cm")).toBeVisible();
   await record(page, "좋아", "새 산책 코스");
-  await expect(page.getByText("허리 15cm")).toBeVisible();
+  await expect(page.getByText("허리 10cm")).toBeVisible();
 
   await page.reload();
   await ready(page);
-  await expect(page.getByText("허리 15cm")).toBeVisible();
+  await expect(page.getByText("허리 10cm")).toBeVisible();
   await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });
@@ -37,13 +37,13 @@ test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에�
 
   await record(tabA, "최고야");
   await expect(tabB.getByRole("heading", { name: "오늘 보낸 봉투 최고야" })).toBeVisible();
-  await expect(tabB.getByText("허리 15cm")).toBeVisible();
+  await expect(tabB.getByText("허리 10cm")).toBeVisible();
 
   // 같은 날 두 번째 마디는 어느 탭에서도 생기지 않는다
   await tabB.reload();
   await ready(tabB);
-  await expect(tabB.getByText("허리 15cm")).toBeVisible();
-  await expect(tabA.getByText("허리 15cm")).toBeVisible();
+  await expect(tabB.getByText("허리 10cm")).toBeVisible();
+  await expect(tabA.getByText("허리 10cm")).toBeVisible();
 });
 
 test("AC-9 웹 앱의 다른 화면은 noindex 헤더를 내고 첫 화면은 내지 않는다", async ({ request }) => {

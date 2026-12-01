@@ -1,14 +1,15 @@
 /** 마디 하나의 길이(cm). 허리 길이는 마디 수 × 이 값으로만 파생한다. */
 export const SEGMENT_CM = 5;
 export const NOTE_MAX = 80;
-export const GIFT_SEGMENTS = 2;
+/** 새 사용자가 처음 받는 선물 마디 수. 예전에 두 개를 받은 사람의 마디는 그대로 남는다 */
+export const GIFT_SEGMENTS = 1;
 
 /**
  * 이름은 화면 문구라 `packages/i18n`이 id로 찾는다.
  * 작은 목표는 쪽지 아래 한 줄로만 알리고, 큰 목표만 화면을 덮는 축하 창을 연다.
  */
 export const MILESTONES = [
-  { id: "pencil", cm: 15, size: "small" },
+  { id: "pencil", cm: 10, size: "small" },
   { id: "baguette", cm: 65, size: "small" },
   { id: "sofa", cm: 200, size: "small" },
   { id: "car", cm: 450, size: "small" },

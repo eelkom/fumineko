@@ -14,7 +14,7 @@ describe("오늘 화면 위쪽", () => {
     expect(await screen.findByRole("heading", { name: "11월 24일 화요일" })).toBeTruthy();
     const week = screen.getByRole("list", { name: "최근 7일" });
     expect(within(week).getAllByRole("listitem")).toHaveLength(7);
-    expect(within(screen.getByRole("region", { name: "지금까지 자란 허리" })).getByText("허리 10cm")).toBeTruthy();
+    expect(within(screen.getByRole("region", { name: "지금까지 자란 허리" })).getByText("허리 5cm")).toBeTruthy();
     expect(screen.queryByText(/연속|오늘부터 시작|남았어요/)).toBeNull();
   });
 
@@ -118,7 +118,7 @@ describe("후미가 사는 골목과 말풍선", () => {
     vi.setSystemTime(new Date(2026, 10, 28, 21));
     try {
       renderToday(createMemoryRepository(), new Date(2026, 10, 28, 21));
-      await screen.findByText("허리 10cm");
+      await screen.findByText("허리 5cm");
       await waitFor(() => expect(stage().querySelector("svg[data-sky]")?.getAttribute("data-sky")).toBe("night"));
     } finally {
       vi.useRealTimers();

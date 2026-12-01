@@ -7,14 +7,13 @@ import type { PetLink } from "./Pet";
  * 모두 순수 함수라 컴포넌트는 useMemo로 감싸 부른다.
  */
 
-/** 허리에 놓일 마디. 기록 마디는 그날 기분 색, 집중 마디는 집중 색 천 조각을 단다 */
+/** 허리에 놓일 마디. 기록 마디는 그날 기분 우표, 선물 마디는 선물 우표, 집중 마디는 집중 색 우표를 단다 */
 export function petLinks(segments: readonly Segment[], entries: readonly Entry[]): PetLink[] {
   const byId = activeEntriesById(entries);
   return orderSegments(segments).map((s) => {
     const entry = s.refId ? byId.get(s.refId) : undefined;
-    // 선물 마디는 천 조각 없이 털 위에 리본만 단다
     const ground = s.source === "focus_timer" ? linkColor("focus") : entry ? linkColor(entry.mood) : undefined;
-    return { id: s.id, source: s.source, patternId: s.patternId, rarity: s.rarity, ...(ground ? { ground } : {}) };
+    return { id: s.id, source: s.source, patternId: s.patternId, rarity: s.rarity, ...(entry ? { mood: entry.mood } : {}), ...(ground ? { ground } : {}) };
   });
 }
 

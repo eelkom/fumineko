@@ -29,6 +29,6 @@ describe("AppStoreProvider", () => {
       </AppStoreProvider>,
     );
     expect(screen.getByText("기록을 불러오고 있어요")).toBeTruthy();
-    expect(await screen.findByText("마디 2 동기화 없음")).toBeTruthy();
+    expect(await screen.findByText("마디 1 동기화 없음")).toBeTruthy();
   });
 });

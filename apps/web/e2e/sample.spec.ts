@@ -24,10 +24,10 @@ test.skip("AC-1 AC-2 AC-3 첫 방문은 예시 일주일과 표시 줄이 보이
   await ready(page);
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
   await expect(page.getByText("지난 일주일은 예시예요. 첫 봉투부터 내 기록이 쌓여요.")).toBeVisible();
-  await expect(stage.getByText("허리 10cm")).toBeVisible();
+  await expect(stage.getByText("허리 5cm")).toBeVisible();
   await expect(stage.getByRole("button", { name: "예시 마디 6" })).toBeAttached();
-  await expect(stage.getByRole("button", { name: "2번째 마디, 전체 2개" })).toBeAttached();
-  expect(await stored(page)).toEqual({ entries: 0, segments: 2 });
+  await expect(stage.getByRole("button", { name: "1번째 마디, 전체 1개" })).toBeAttached();
+  expect(await stored(page)).toEqual({ entries: 0, segments: 1 });
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -45,11 +45,11 @@ test.skip("AC-4 첫 봉투를 보내고 첫 답장 시트를 닫으면 예시가
   await page.keyboard.press("Escape");
   await expect(page.getByText(/지난 일주일은 예시예요/)).toHaveCount(0);
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
-  await expect(stage.getByRole("button", { name: "3번째 마디, 전체 3개" })).toBeAttached();
-  expect(await stored(page)).toEqual({ entries: 1, segments: 3 });
+  await expect(stage.getByRole("button", { name: "2번째 마디, 전체 2개" })).toBeAttached();
+  expect(await stored(page)).toEqual({ entries: 1, segments: 2 });
   await page.reload();
   await ready(page);
-  await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).getByText("허리 15cm")).toBeVisible();
+  await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).getByText("허리 10cm")).toBeVisible();
   await expect(page.getByText(/지난 일주일은 예시예요/)).toHaveCount(0);
 });
 
@@ -66,7 +66,7 @@ test.skip("AC-5 후미 탭의 예시 다시 보기로 오늘 화면에 예시가
   await page.getByRole("link", { name: "예시 다시 보기" }).click();
   await expect(page).toHaveURL(/\/ko\/app$/);
   await expect(page.getByText("예시 일주일을 보고 있어요.")).toBeVisible();
-  expect(await stored(page)).toEqual({ entries: 1, segments: 3 });
+  expect(await stored(page)).toEqual({ entries: 1, segments: 2 });
   await page.getByRole("button", { name: "접기" }).click();
   await expect(page.getByText("예시 일주일을 보고 있어요.")).toHaveCount(0);
 });

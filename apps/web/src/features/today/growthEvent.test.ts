@@ -12,9 +12,9 @@ describe("기록한 순간의 반응", () => {
     expect(growthEvent(gifts, [...gifts], 1)).toBeNull();
   });
 
-  it("한 마디가 늘면 5cm 자랐고, 10cm에서 15cm로 연필을 넘는다", () => {
+  it("한 마디가 늘면 5cm 자랐고, 선물 우표 한 장(5cm)에서 10cm로 연필을 넘는다", () => {
     const seg = createSegment(at(new Date(2026, 10, 24, 21)), { source: "daily_entry", mood: 4 });
-    expect(growthEvent(gifts, [...gifts, seg], 1)).toMatchObject({ seq: 1, segment: { id: seg.id }, grewCm: 5, lengthCm: 15, crossed: [{ id: "pencil" }] });
+    expect(growthEvent(gifts, [...gifts, seg], 1)).toMatchObject({ seq: 1, segment: { id: seg.id }, grewCm: 5, lengthCm: 10, crossed: [{ id: "pencil" }] });
   });
 
   it("예시 마디가 더해지면(다시 보기) 자란 것이 아니라 반응하지 않는다", () => {
