@@ -1,11 +1,11 @@
 "use client";
 
-import { localDateToDate } from "@fumineko/domain";
+import { localDateToDate, type LocalDate } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 import { Stamp } from "@/entities/stamp/Stamp";
-import { appPath, todayOnDatePath } from "@/shared/lib/appPaths";
+import { LazyDaySheet } from "@/entities/day/LazyDaySheet";
+import { appPath } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { entriesNewestFirst, groupByMonth } from "./selectors";
@@ -21,6 +21,8 @@ export function EnvelopesScreen() {
   const locale = useLocale();
   const all = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
+  // 누른 날의 그날 시트. 닫혀 있으면 null
+  const [selectedDay, setSelectedDay] = useState<LocalDate | null>(null);
   const entries = useMemo(() => entriesNewestFirst(all), [all]);
   const months = useMemo(() => groupByMonth(entries), [entries]);
   // 올해가 아닌 달은 연도를 붙인다
@@ -46,12 +48,12 @@ export function EnvelopesScreen() {
                   const noteClass = e.note ? styles.envelopeNote : `${styles.envelopeNote} ${styles.noNote}`;
                   return (
                     <li key={e.id}>
-                      <Link href={todayOnDatePath(locale, e.localDate)} className={styles.envelope}>
+                      <button type="button" className={styles.envelope} aria-haspopup="dialog" onClick={() => setSelectedDay(e.localDate)}>
                         <Stamp kind={e.mood} size="M" className={styles.envelopeStamp} />
                         <span className={styles.envelopeDay}>{t("me.entryDay", { day: date.getDate(), weekday: format.dateTime(date, { weekday: "short" }) })}</span>
                         <span className={styles.srOnly}>{t(`mood.${e.mood}`)}</span>
                         <span className={noteClass}>{e.note ?? t("today.noNote")}</span>
-                      </Link>
+                      </button>
                     </li>
                   );
                 })}
@@ -60,6 +62,7 @@ export function EnvelopesScreen() {
           ))
         )}
       </div>
+      {selectedDay && <LazyDaySheet initialDate={selectedDay} onClose={() => setSelectedDay(null)} />}
     </>
   );
 }

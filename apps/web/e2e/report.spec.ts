@@ -56,7 +56,7 @@ test("AC-2 예전 주간 주소로 오면 월간이 열리고 탭이 없으며, 
   }
 });
 
-test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, 링크로 오늘 화면의 그날 마디가 골라진다", async ({ page }) => {
+test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, 그날 기록 보기가 그날 시트를 연다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "그럭저럭");
@@ -65,9 +65,8 @@ test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, �
   await expect(month.getByRole("button", { name: /, 그럭저럭$/ })).toHaveAttribute("aria-pressed", "true");
   await expect(month.getByText("편지 1통을 맡겼어요.")).toBeVisible();
   await expect(month.getByRole("figure")).toBeVisible();
-  await month.getByRole("link", { name: "그날 기록 보기" }).click();
-  await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
+  await month.getByRole("button", { name: "그날 기록 보기" }).click();
+  await expect(page.getByRole("dialog").getByRole("button", { name: /다음 날/ })).toHaveAttribute("aria-disabled", "true");
 });
 
 test("AC-8 돌아보기는 기록 전후로 axe 위반이 없다", async ({ page }) => {

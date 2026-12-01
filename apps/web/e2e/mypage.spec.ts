@@ -83,7 +83,7 @@ test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있�
   await expect(surf).not.toHaveAttribute("aria-disabled", "true");
 });
 
-test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 오늘 화면에서 그날 마디가 골라진다", async ({ page }) => {
+test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "최고야", "첫 기록");
@@ -92,12 +92,10 @@ test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를
   await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
   await expect(nav(page)).toHaveCount(0);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  const entry = page.getByRole("link", { name: /최고야.*첫 기록/ });
-  await entry.click();
-  await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
-  await expect(page.getByText("첫 기록", { exact: true }).first()).toBeVisible();
-  // 그날 마디가 골라져 있다(고른 마디만 눌린 상태)
-  await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
+  // 봉투를 누르면 그 자리에서 그날 시트가 열린다(다섯 곳은 day.spec.ts)
+  await page.getByRole("button", { name: /최고야.*첫 기록/ }).click();
+  await expect(page.getByRole("dialog").getByText("첫 기록", { exact: true })).toBeVisible();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
 });
 
 test("설정 AC-3 AC-4 후미 탭 톱니로 설정을 열면 하단 내비 없이 뒤로 버튼이 있고, 뒤로 가면 후미 탭이다", async ({ page }) => {
