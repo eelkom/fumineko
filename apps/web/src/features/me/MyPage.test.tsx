@@ -38,12 +38,14 @@ describe("AC-5 마이페이지 기록 목록", () => {
   });
 });
 
-describe("AC-6 마이페이지 설정", () => {
-  it("AC-6 언어 묶음에 지금 언어가 보이는 줄이 있고 누르면 언어 시트가 열린다", async () => {
+describe("후미 탭 머리", () => {
+  it("AC-3 머리는 후미이고 오른쪽 톱니가 설정 화면으로 간다. 계정, 알림, 약관은 탭에 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    const language = await screen.findByRole("region", { name: "언어" });
-    await userEvent.click(within(language).getByRole("button", { name: "언어 한국어" }));
-    expect(within(await screen.findByRole("dialog", { name: "언어" })).getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/app/me?remember");
+    expect(await screen.findByRole("heading", { level: 1, name: "후미" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "설정" }).getAttribute("href")).toBe("/ko/app/me/settings");
+    expect(screen.queryByRole("region", { name: "계정" })).toBeNull();
+    expect(screen.queryByRole("switch")).toBeNull();
+    expect(screen.queryByRole("region", { name: "약관과 정책" })).toBeNull();
   });
 });
 

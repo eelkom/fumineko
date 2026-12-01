@@ -141,16 +141,19 @@ test("AC-6 쪽지를 끄면 기록해도 쪽지가 오지 않는다", async ({ p
   // 오늘 화면을 먼저 열어 첫 방문 환영 한 장을 넘겨 둔다
   await page.goto("/ko/app");
   await ready(page);
-  await page.goto("/ko/app/me");
-  await ready(page);
-  await page.getByRole("checkbox", { name: "오늘의 쪽지 받기" }).uncheck();
-  // 저장이 끝나면 다른 화면으로 옮겨도 꺼진 채다. 그 뒤에 새로 고친다
-  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("checkbox", { name: "오늘의 쪽지 받기" })).not.toBeChecked();
+  await page.getByRole("link", { name: "설정" }).click();
+  const notes = page.getByRole("switch", { name: "오늘의 쪽지 받기" });
+  await notes.click();
+  await expect(notes).toHaveAttribute("aria-checked", "false");
+  // 저장이 끝나면 다른 화면으로 옮겨도 꺼진 채다. 그 뒤에 새로 고친다
+  await page.getByRole("link", { name: "뒤로" }).click();
+  await page.getByRole("link", { name: "설정" }).click();
+  await expect(notes).toHaveAttribute("aria-checked", "false");
   await page.reload();
   await ready(page);
-  await expect(page.getByRole("checkbox", { name: "오늘의 쪽지 받기" })).not.toBeChecked();
+  await expect(notes).toHaveAttribute("aria-checked", "false");
+  await page.getByRole("link", { name: "뒤로" }).click();
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "오늘" }).click();
   await ready(page);
   await record(page, "좋아");

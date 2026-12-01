@@ -309,3 +309,17 @@
   text-underline-offset: 3px;
 }
 
+/* 후미 탭 머리 오른쪽 톱니: 누르는 영역 44, 오른쪽 끝을 머리 여백에 맞춘다 */
+.gear {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  margin-right: calc(var(--space-3) * -1);
+  color: var(--color-ink);
+}
+.gear:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}

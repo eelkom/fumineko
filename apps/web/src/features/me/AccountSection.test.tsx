@@ -11,10 +11,10 @@ import { renderWithIntl } from "@/test/renderWithIntl";
 import { fakeSync } from "@/test/fakeSync";
 import { AccountDialogs } from "@/features/account/AccountDialogs";
 import { maskEmail } from "./AccountSection";
-import { MyPage } from "./MyPage";
+import { SettingsScreen } from "./SettingsScreen";
 import { clockAt } from "@/test/clock";
 
-vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me" }));
+vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me/settings" }));
 
 const now = new Date(2026, 10, 27, 21);
 afterEach(cleanup);
@@ -26,7 +26,7 @@ async function renderSignedIn(signedIn = true, options: Parameters<typeof fakeSy
   if (signedIn) sync.setState({ status: "synced", signedIn: true, email: "fumi@example.com", syncedAt: "2026-11-27T12:05:00.000Z" });
   renderWithIntl(
     <AppStoreProvider store={store} sync={sync}>
-      <MyPage />
+      <SettingsScreen />
       <AccountDialogs />
     </AppStoreProvider>,
   );
@@ -157,7 +157,7 @@ describe("맞춘 시각", () => {
     render(
       <NextIntlClientProvider locale="ko" messages={messages.ko} timeZone="UTC">
         <AppStoreProvider store={store} sync={sync}>
-          <MyPage />
+          <SettingsScreen />
         </AppStoreProvider>
       </NextIntlClientProvider>,
     );
