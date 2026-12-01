@@ -4,7 +4,7 @@ import type { LocalDate, Mood, NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useRef, useState, type MouseEvent } from "react";
-import { linkColor } from "@/shared/lib/colors";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { NamePrompt } from "./NamePrompt";
 import styles from "./NoteLetterSheet.module.css";
 
@@ -102,7 +102,7 @@ export default function NoteLetterSheet(props: NoteLetterSheetProps) {
           <div className={styles.stampRow} data-part="stamp">
             {kept && <span className={styles.keptStamp}>{t("note.keptStamp")}</span>}
             <Postmark office={t("note.postOffice")} day={day} />
-            <i className={styles.stamp} style={{ background: linkColor(mood) }} aria-hidden="true" />
+            <Stamp kind={mood} size="L" className={styles.stamp} />
           </div>
           <p ref={text} tabIndex={-1} className={styles.text}>
             {/* 첫 문장은 봉투 겉(한 줄이 있어 도톰한지)에만 답하고, 봉투를 읽었다고 하지 않는다 */}

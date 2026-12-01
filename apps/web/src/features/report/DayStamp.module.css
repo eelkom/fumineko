@@ -1,55 +1,33 @@
-/* 하루 우표. 월간 담장 블록과 주간 우표 줄이 함께 쓴다 */
-/* 우표: 40px, 크림 점선 톱니, 왼쪽 위 날짜, 아래쪽 흰 무늬 */
-.stamp,
-.rest {
-  position: relative;
+/* 하루 우표. 월간 담장 블록과 주간 우표 줄이 함께 쓴다. 우표 모양은 entities/stamp가 그리고 여기서는 크기와 날짜 숫자만 정한다 */
+/* 월간: 40px, 왼쪽 위 날짜. 무늬 자리는 Stamp의 markAt이 정한다 */
+.square {
   width: 40px;
   height: 40px;
-  box-sizing: border-box;
-  border: 3px dotted var(--color-cream);
 }
-.stamp b,
-.rest b {
+.day {
   position: absolute;
-  left: 2px;
-  top: 0;
+  left: 4px;
+  top: 2px;
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   line-height: 13px;
   font-weight: 600;
   color: var(--color-ink);
 }
-.stamp svg {
-  position: absolute;
-  left: 3px;
-  bottom: 1px;
-  width: 28px;
-  height: 28px;
-}
-.rest {
-  background: var(--color-rest);
-}
-.rest svg {
-  position: absolute;
-  left: 6px;
-  top: 15px;
-  width: 22px;
-  height: 17px;
-  fill: var(--color-rest-mark);
-}
 
 /* 날짜 숫자는 data-day로 그린다 */
-.stamp b::before,
-.rest b::before,
+.day::before,
 .today::before,
 .plain::before {
   content: attr(data-day);
 }
-.today,
-.plain {
+.floating {
   position: absolute;
   left: 5px;
   top: 3px;
+}
+.today,
+.plain {
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   line-height: 13px;
@@ -67,38 +45,17 @@
   color: var(--color-ink-3);
 }
 
-/* 주간: 가로로 긴 우표 44×28, 흰 점선 톱니, 왼쪽 가운데 날짜, 오른쪽 무늬 */
-.stamp.wide,
-.rest.wide {
+/* 주간: 가로로 긴 우표 44×28, 왼쪽 가운데 날짜, 오른쪽 무늬 */
+.wide {
   width: 44px;
   height: 28px;
-  border: 2px dotted var(--color-bg);
 }
-.stamp.wide b,
-.rest.wide b {
-  left: 4px;
+.wide .day {
+  left: 5px;
   top: 50%;
   transform: translateY(-50%);
   line-height: 1;
 }
-.stamp.wide svg {
-  left: auto;
-  right: 2px;
-  bottom: auto;
-  top: 50%;
-  width: 18px;
-  height: 18px;
-  transform: translateY(-50%);
-}
-.rest.wide svg {
-  left: auto;
-  right: 4px;
-  top: 50%;
-  width: 15px;
-  height: 12px;
-  transform: translateY(-50%);
-}
-.today.wide,
-.plain.wide {
+.inline {
   position: static;
 }

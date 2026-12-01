@@ -7,6 +7,7 @@ import { Alley, useSky } from "@/entities/pet/Alley";
 import { Pet } from "@/entities/pet/Pet";
 import { PART, partSelector } from "@/entities/pet/parts";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
+import { Stamp } from "@/entities/stamp/Stamp";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "@/shared/lib/formatLength";
 import type { GrowthEvent } from "./growthEvent";
@@ -134,6 +135,7 @@ export function PetStage({
         {/* 우체통에 와 있는 후미의 소식. 열면 말풍선이 그날 소식이 되고 봉투는 그날 다시 오지 않는다 */}
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
         <p className={styles.lengthCaption}>
+          <Stamp kind="gift" size="M" className={styles.captionStamp} />
           {t("today.length", { length: formatLength(lengthCm(segments), locale) })}
           {growth && (
             <span key={growth.seq} className={styles.plus} aria-hidden="true">

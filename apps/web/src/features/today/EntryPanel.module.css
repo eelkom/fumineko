@@ -54,19 +54,11 @@
   margin: 0;
   cursor: pointer;
 }
-/* 기분 칸은 우표다: 기분 색 바탕, 흰 무늬, 점선 톱니 가장자리 */
+/* 기분 칸은 L 우표 한 장이다 */
 .tile {
-  display: block;
   width: 100%;
   aspect-ratio: 1;
-  box-sizing: border-box;
-  border: 3px dotted var(--color-bg);
   transition: box-shadow var(--motion-duration-fast);
-}
-.tile svg {
-  display: block;
-  width: 100%;
-  height: 100%;
 }
 .mood:has(input:checked) {
   color: var(--color-ink);
@@ -195,9 +187,8 @@
   min-height: var(--size-tap);
 }
 .doneMood {
-  flex: none;
-  width: var(--space-3);
-  height: var(--space-3);
+  width: 18px;
+  height: 22px;
 }
 .doneRow p {
   flex: 1;

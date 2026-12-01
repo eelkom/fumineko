@@ -1,0 +1,78 @@
+import type { Mood } from "@fumineko/domain";
+import type { CSSProperties, ReactNode } from "react";
+import styles from "./Stamp.module.css";
+
+export type StampKind = Mood | "rest" | "gift";
+export type StampSize = "L" | "M" | "S";
+
+/** 크기마다 안쪽 사각 점선의 굵기(px). 대시 길이와 간격도 이 값이다. S는 작아서 무늬를 그리지 않는다 */
+export const STAMP_DASH: Record<StampSize, number> = { L: 3, M: 2, S: 1 };
+
+const GROUND: Record<StampKind, string> = {
+  1: "var(--color-mood-1)",
+  2: "var(--color-mood-2)",
+  3: "var(--color-mood-3)",
+  4: "var(--color-mood-4)",
+  5: "var(--color-mood-5)",
+  rest: "var(--color-rest-stamp)",
+  gift: "var(--color-gift)",
+};
+
+/** 무늬는 40×26 틀에 그린다(Figma 우표 컴포넌트의 무늬 틀). 선 무늬는 굵기 2, 나머지는 면이다 */
+const LINE = { fill: "none", stroke: "var(--color-stamp-mark)", strokeWidth: 2, strokeLinecap: "round" } as const;
+const MARKS: Record<StampKind, ReactNode> = {
+  1: <path {...LINE} d="M10 10.5C12.2 8.63 14.4 8.63 16.6 10.5C18.8 12.37 21 12.37 23.2 10.5C25.4 8.63 27.6 8.63 29.8 10.5M10 16.2C12.2 14.33 14.4 14.33 16.6 16.2C18.8 18.07 21 18.07 23.2 16.2C25.4 14.33 27.6 14.33 29.8 16.2" />,
+  2: (
+    <>
+      <circle cx="13.5" cy="9.8" r="2.5" />
+      <circle cx="26.5" cy="9.8" r="2.5" />
+      <circle cx="20" cy="17" r="2.5" />
+    </>
+  ),
+  3: (
+    <>
+      <rect x="10" y="8.4" width="20" height="3.2" rx="1.6" />
+      <rect x="10" y="14.6" width="20" height="3.2" rx="1.6" />
+    </>
+  ),
+  4: <path {...LINE} strokeLinejoin="round" d="M10.5 9.2L13.6 12.3L16.7 9.2L19.8 12.3L22.9 9.2L26 12.3L29.1 9.2M10.5 15.2L13.6 18.3L16.7 15.2L19.8 18.3L22.9 15.2L26 18.3L29.1 15.2" />,
+  5: <path d="M14.5 10.2C12.7 7.5 9.1 9.3 10.9 12L14.5 15.6L18.1 12C19.9 9.3 16.3 7.5 14.5 10.2ZM25.5 10.2C23.7 7.5 20.1 9.3 21.9 12L25.5 15.6L29.1 12C30.9 9.3 27.3 7.5 25.5 10.2Z" />,
+  rest: (
+    <path d="M23.4 16.4C22.17 16.92 20.79 16.97 19.53 16.54C18.27 16.1 17.21 15.21 16.56 14.04C15.92 12.88 15.72 11.51 16.03 10.21C16.33 8.91 17.1 7.76 18.2 7C17.5 7.3 16.88 7.73 16.36 8.29C15.85 8.84 15.45 9.5 15.21 10.21C14.96 10.93 14.87 11.68 14.93 12.44C15 13.19 15.22 13.92 15.59 14.58C15.95 15.25 16.45 15.82 17.06 16.28C17.66 16.73 18.35 17.06 19.09 17.23C19.83 17.4 20.59 17.42 21.33 17.27C22.08 17.13 22.78 16.83 23.4 16.4Z" />
+  ),
+  gift: (
+    <>
+      <path {...LINE} strokeWidth={1.9} strokeLinejoin="round" d="M20 12.6C17.6 8.6 12.6 8.2 12.8 11.6C13 14.6 17.4 14.4 20 12.6ZM20 12.6C22.4 8.6 27.4 8.2 27.2 11.6C27 14.6 22.6 14.4 20 12.6ZM19 13.6L16.4 18.6M21 13.6L23.6 18.6" />
+      <circle cx="20" cy="12.6" r="1.6" />
+    </>
+  ),
+};
+
+interface StampProps {
+  kind: StampKind;
+  size: StampSize;
+  /** 우표의 폭과 높이는 쓰는 곳의 클래스가 정한다 */
+  className?: string | undefined;
+  /** 무늬 자리. 날짜 숫자를 얹는 달력 칸은 아래, 주간 우표 줄은 오른쪽에 둔다 */
+  markAt?: "center" | "bottom" | "end";
+  /** 날짜 숫자처럼 우표 위에 얹는 것 */
+  children?: ReactNode;
+}
+
+/**
+ * 우표 하나. 색 면의 가장자리 안쪽에 흰 사각 점선이 돌고, L과 M은 가운데에 흰 무늬가 있다.
+ * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 꾸밈이라 이름은 쓰는 곳이 붙인다
+ */
+export function Stamp({ kind, size, className, markAt = "center", children }: StampProps) {
+  const style = { "--stamp-ground": GROUND[kind], "--stamp-dash": `${STAMP_DASH[size]}px` } as CSSProperties;
+  return (
+    <span className={className ? `${styles.stamp} ${className}` : styles.stamp} style={style} data-stamp={kind} data-size={size} aria-hidden="true">
+      {size !== "S" && (
+        <svg className={styles.mark} data-at={markAt} viewBox="0 0 40 26" fill="var(--color-stamp-mark)">
+          {MARKS[kind]}
+        </svg>
+      )}
+      {children}
+    </span>
+  );
+}

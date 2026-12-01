@@ -2,7 +2,7 @@
 
 import type { LocalDate, pickRecall } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { linkColor } from "@/shared/lib/colors";
+import { Stamp } from "@/entities/stamp/Stamp";
 import styles from "./RecallCard.module.css";
 
 /**
@@ -14,7 +14,7 @@ export function RecallCard({ recall, onFocusDate }: { recall: NonNullable<Return
   const { kind, date, entry } = recall;
   return (
     <button type="button" className={styles.recall} onClick={() => onFocusDate(date)}>
-      <i className={styles.stamp} style={{ background: linkColor(entry.mood) }} aria-hidden="true" />
+      <Stamp kind={entry.mood} size="M" className={styles.stamp} />
       <span className={styles.body}>
         <span className={styles.when}>
           {t.rich("recall.label", {
