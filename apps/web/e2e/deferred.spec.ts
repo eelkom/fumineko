@@ -21,10 +21,10 @@ test("AC-1 첫 방문에 일주일 예시가 없고, 힘들어를 골라도 1년
   await page.goto("/ko/app");
   await ready(page);
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
-  await expect(stage.getByRole("button", { name: "2번째 마디, 전체 2개" })).toBeAttached();
+  await expect(stage.getByRole("button", { name: "1번째 마디, 전체 1개" })).toBeAttached();
   await expect(page.getByText(/예시/)).toHaveCount(0);
   await expect(stage.locator("[data-companion]")).toHaveCount(0);
-  expect(await stored(page)).toEqual({ entries: 0, segments: 2 });
+  expect(await stored(page)).toEqual({ entries: 0, segments: 1 });
   await page.getByRole("radio", { name: "힘들어" }).check();
   await expect(page.getByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" })).toHaveCount(0);
   await page.goto("/ko/app/me");

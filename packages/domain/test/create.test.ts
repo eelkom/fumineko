@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { GIFT_SEGMENT_IDS, createEntry, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, keepNote, repatternSegment, segmentSchema, startTimer, timerSessionSchema } from "../src";
+import { GIFT_SEGMENT_IDS, GIFT_SEGMENTS, createEntry, lengthCm, createGiftSegments, createSegment, editEntry, endTimer, entrySchema, keepNote, repatternSegment, segmentSchema, startTimer, timerSessionSchema } from "../src";
 import { fixedDeps } from "./fixtures";
 
 describe("AC-2 레코드 만들기", () => {
@@ -13,8 +13,22 @@ describe("AC-2 레코드 만들기", () => {
 
     const s = createSegment(deps, { source: "daily_entry", refId: e.id, mood: 4 });
     expect(segmentSchema.parse(s)).toMatchObject({ patternId: "knit", rarity: "common", earnedLocalDate: "2026-11-24" });
-    expect(createGiftSegments(deps).map((g) => g.patternId)).toEqual(["ribbon", "ribbon"]);
-    expect(createGiftSegments(deps).map((g) => g.id)).toEqual([...GIFT_SEGMENT_IDS]);
+  });
+
+  it("AC-1 새 사용자의 선물은 선물 우표 한 장(마디 하나)이고, 첫 선물 id로 만든다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 24, 21, 0));
+    expect(GIFT_SEGMENTS).toBe(1);
+    const gifts = createGiftSegments(deps);
+    expect(gifts.map((g) => [g.id, g.source, g.patternId])).toEqual([[GIFT_SEGMENT_IDS[0], "gift", "ribbon"]]);
+  });
+
+  it("AC-2 예전에 받은 두 번째 선물 마디도 선물 id로 남아 길이에 그대로 센다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 20, 9, 0));
+    const [first] = createGiftSegments(deps);
+    const second = { ...first!, id: GIFT_SEGMENT_IDS[1] };
+    expect(GIFT_SEGMENT_IDS).toHaveLength(2);
+    expect(segmentSchema.parse(second)).toEqual(second);
+    expect(lengthCm([first!, second])).toBe(10);
   });
 
   it("AC-3 같은 기분이면 언제 만들어도 같은 무늬이고 희귀도는 늘 common이다", () => {

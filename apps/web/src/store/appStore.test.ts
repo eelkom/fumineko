@@ -1,5 +1,5 @@
 import "fake-indexeddb/auto";
-import { currentCharacter, GIFT_SEGMENT_IDS, handoffFor, softDelete, type DomainDeps } from "@fumineko/domain";
+import { createGiftSegments, currentCharacter, GIFT_SEGMENT_IDS, handoffFor, softDelete, type DomainDeps } from "@fumineko/domain";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "./appStore";
@@ -21,7 +21,7 @@ afterEach(() => {
 });
 
 describe("앱 스토어", () => {
-  it("처음 열면 선물 두 마디를 저장하고, 두 번 열어도 두 마디다", async () => {
+  it("AC-1 처음 열면 선물 우표 한 장(마디 하나)을 저장하고, 두 번 열어도 하나다", async () => {
     const repo = createMemoryRepository();
     const { deps } = clock(new Date(2026, 10, 24, 9));
     for (let i = 0; i < 2; i++) {
@@ -30,6 +30,17 @@ describe("앱 스토어", () => {
       await store.getState().init();
       expect(store.getState()).toMatchObject({ status: "ready", today: "2026-11-24" });
     }
+    expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([GIFT_SEGMENT_IDS[0]]);
+  });
+
+  it("AC-2 예전에 받은 선물 마디 두 개는 열어도 지우거나 새로 만들지 않고 그대로 둔다", async () => {
+    const { deps } = clock(new Date(2026, 10, 20, 9));
+    const [first] = createGiftSegments(deps);
+    const old = [first!, { ...first!, id: GIFT_SEGMENT_IDS[1] }];
+    const repo = createMemoryRepository({ segments: old });
+    const store = createAppStore(repo, clock(new Date(2026, 11, 1, 9)).deps);
+    await store.getState().init();
+    expect(store.getState().segments.map((s) => s.id)).toEqual([...GIFT_SEGMENT_IDS]);
     expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([...GIFT_SEGMENT_IDS]);
   });
 
@@ -40,11 +51,11 @@ describe("앱 스토어", () => {
     const first = await store.getState().addEntry({ mood: 4, note: "산책" });
     expect(first.ok).toBe(true);
     expect(store.getState().lastAddedSegmentId).toBe(first.ok ? first.segment.id : null);
-    expect(store.getState().segments).toHaveLength(3);
+    expect(store.getState().segments).toHaveLength(2);
     expect(await repo.entries.getAll()).toHaveLength(1);
-    expect(await repo.segments.getAll()).toHaveLength(3);
+    expect(await repo.segments.getAll()).toHaveLength(2);
     expect(await store.getState().addEntry({ mood: 1 })).toEqual({ ok: false, reason: "already_today" });
-    expect(await repo.segments.getAll()).toHaveLength(3);
+    expect(await repo.segments.getAll()).toHaveLength(2);
   });
 
   it("오늘 기록을 고치면 기분과 한 줄만 바뀌고 마디는 그대로다", async () => {
@@ -56,7 +67,7 @@ describe("앱 스토어", () => {
     await store.getState().editEntry(added.entry.id, { mood: 5, note: "개었다" });
     expect(store.getState().entries[0]).toMatchObject({ mood: 5, note: "개었다" });
     expect((await repo.entries.getAll())[0]).toMatchObject({ mood: 5, note: "개었다" });
-    expect(store.getState().segments).toHaveLength(3);
+    expect(store.getState().segments).toHaveLength(2);
   });
 
   it("AC-7 쪽지를 간직하면 저장소에 남고 풀면 빠진다. AC-5 힘들어 날 1년 뒤 받기를 켜면 기록에 남는다", async () => {
@@ -131,7 +142,7 @@ describe("앱 스토어", () => {
     repo.write = () => Promise.reject(new Error("quota"));
     await expect(store.getState().addEntry({ mood: 3 })).rejects.toThrow("quota");
     expect(store.getState().entries).toEqual([]);
-    expect(store.getState().segments).toHaveLength(2);
+    expect(store.getState().segments).toHaveLength(1);
   });
 
   it("AC-5 자정이 지나면 오늘이 바뀌고 다음 날 다시 기록할 수 있다", async () => {
@@ -173,8 +184,8 @@ describe("앱 스토어", () => {
     await vi.waitFor(() => expect(storeB.getState().entries).toHaveLength(1));
     // B는 A의 기록을 보고 같은 날 마디를 또 만들지 않는다
     expect(await storeB.getState().addEntry({ mood: 1 })).toEqual({ ok: false, reason: "already_today" });
-    expect(storeB.getState().segments).toHaveLength(3);
-    expect(storeA.getState().segments).toHaveLength(3);
+    expect(storeB.getState().segments).toHaveLength(2);
+    expect(storeA.getState().segments).toHaveLength(2);
   });
 
   it("AC-3 두 번 빠르게 눌러도 같은 날 마디는 하나만 생긴다", async () => {
@@ -183,7 +194,7 @@ describe("앱 스토어", () => {
     await store.getState().init();
     const [a, b] = await Promise.all([store.getState().addEntry({ mood: 4 }), store.getState().addEntry({ mood: 4 })]);
     expect([a.ok, b.ok].sort()).toEqual([false, true]);
-    expect(await repo.segments.getAll()).toHaveLength(3);
+    expect(await repo.segments.getAll()).toHaveLength(2);
   });
 
   it("init을 여러 번 불러도 한 번만 읽고 다른 탭 구독도 하나다", async () => {
@@ -416,7 +427,7 @@ describe("일주일 예시", () => {
     expect(store.getState().sample).toEqual({ mode: "first", on: "2026-11-28" });
     expect(sampleCount(store)).toEqual({ entries: 6, segments: 6 });
     expect(await repo.entries.getAll()).toEqual([]);
-    expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([...GIFT_SEGMENT_IDS]);
+    expect((await repo.segments.getAll()).map((s) => s.id)).toEqual([GIFT_SEGMENT_IDS[0]]);
   });
 
   it("AC-2 다른 탭 때문에 다시 읽어도 예시는 남고 여전히 저장소에 없다", async () => {
@@ -440,7 +451,7 @@ describe("일주일 예시", () => {
     store.getState().replySheetClosed();
     expect(store.getState().sample).toBeNull();
     expect(sampleCount(store)).toEqual({ entries: 0, segments: 0 });
-    expect(store.getState().segments).toHaveLength(3);
+    expect(store.getState().segments).toHaveLength(2);
   });
 
   it("AC-4 쪽지를 끈 사람은 봉투를 보낸 순간 예시가 걷힌다", async () => {

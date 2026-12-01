@@ -20,7 +20,6 @@ describe("캐릭터 무대 값", () => {
   it("마디는 선물, 기록(그날 기분 색), 집중(집중 색) 순으로 놓인다", () => {
     expect(petLinks(segments, entries).map((l) => [l.source, l.ground ?? null])).toEqual([
       ["gift", null],
-      ["gift", null],
       ["daily_entry", "var(--color-mood-2)"],
       ["daily_entry", "var(--color-mood-5)"],
       ["focus_timer", "var(--color-focus)"],

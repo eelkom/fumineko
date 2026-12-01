@@ -28,10 +28,10 @@ describe.skip("일주일 예시", () => {
   it("AC-1 AC-2 AC-3 처음 열면 예시 표시 줄이 있고, 허리에 예시 마디가 이어지지만 길이 숫자는 선물 마디만 센다", async () => {
     render(createMemoryRepository());
     expect(await screen.findByText("지난 일주일은 예시예요. 첫 봉투부터 내 기록이 쌓여요.")).toBeTruthy();
-    expect(within(stage()).getByText("허리 10cm")).toBeTruthy();
+    expect(within(stage()).getByText("허리 5cm")).toBeTruthy();
     // 보조기기에도 예시 마디는 예시라고 읽히고, 마디 수는 선물 마디만 센다
     expect(within(stage()).getByRole("button", { name: "예시 마디 6" })).toBeTruthy();
-    expect(within(stage()).getByRole("button", { name: "2번째 마디, 전체 2개" })).toBeTruthy();
+    expect(within(stage()).getByRole("button", { name: "2번째 마디, 전체 1개" })).toBeTruthy();
   });
 
   it("AC-3 돌아보기에도 예시 표시 줄이 있다", async () => {
@@ -59,7 +59,7 @@ describe.skip("일주일 예시", () => {
     await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(screen.queryByText(/지난 일주일은 예시예요/)).toBeNull();
     expect(store.getState().segments.some((s) => s.isSample)).toBe(false);
-    expect(within(stage()).getByText("허리 15cm")).toBeTruthy();
+    expect(within(stage()).getByText("허리 10cm")).toBeTruthy();
   });
 
   it("AC-5 후미 탭의 예시 다시 보기는 오늘 화면으로 가는 링크이고 누르면 예시를 다시 보인다. 예시가 보이는 동안에는 없다", async () => {

@@ -24,7 +24,7 @@ describe("오늘 기록", () => {
     await screen.findByRole("radio", { name: "좋아" });
     expect(screen.queryByRole("button", { name: "후미에게 보내기" })).toBeNull();
     expect(screen.queryByRole("textbox", { name: "한 줄 기록" })).toBeNull();
-    expect(links()).toBe(2);
+    expect(links()).toBe(1);
 
     await user.click(screen.getByRole("radio", { name: "좋아" }));
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "새 산책 코스");
@@ -32,8 +32,8 @@ describe("오늘 기록", () => {
 
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeTruthy();
     expect(screen.getByText("새 산책 코스", { selector: "p" })).toBeTruthy();
-    expect(links()).toBe(3);
-    expect(screen.getByText("허리 15cm")).toBeTruthy();
+    expect(links()).toBe(2);
+    expect(screen.getByText("허리 10cm")).toBeTruthy();
 
     // 새로고침: 같은 DB를 새로 열어 처음부터 그린다
     cleanup();
@@ -41,7 +41,7 @@ describe("오늘 기록", () => {
     opened.push(reopened);
     renderToday(reopened, evening);
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeTruthy();
-    expect(links()).toBe(3);
+    expect(links()).toBe(2);
   });
 
   it("오늘 기록을 고치면 기분과 한 줄이 바뀌고 마디는 늘지 않는다", async () => {
@@ -56,7 +56,7 @@ describe("오늘 기록", () => {
     await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "해가 났다");
     await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 최고야" })).toBeTruthy();
-    expect(links()).toBe(3);
+    expect(links()).toBe(2);
   });
 
   it("저장하지 못하면 고른 기분과 한 줄을 그대로 두고 다시 누르게 한다", async () => {
@@ -71,7 +71,7 @@ describe("오늘 기록", () => {
     expect(await screen.findByRole("alert")).toBeTruthy();
     expect((screen.getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement).value).toBe("남겨야 할 말");
     expect((screen.getByRole("radio", { name: "그럭저럭" }) as HTMLInputElement).checked).toBe(true);
-    expect(links()).toBe(2);
+    expect(links()).toBe(1);
   });
 
   it("AC-11 키보드만으로 기분을 고르고 기록한다", async () => {

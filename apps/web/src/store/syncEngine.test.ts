@@ -62,7 +62,7 @@ describe("동기화 엔진", () => {
     const sample = { ...createEntry(deps, { mood: 5 }), isSample: true as const };
     const profile = chooseCharacter(undefined, "soba", deps);
     const repo = createMemoryRepository({ entries: [real, sample], segments: createGiftSegments(deps), profiles: [profile] });
-    expect(await sync(repo, server.forUser("u1"), { consent: true })).toMatchObject({ status: "synced", pushed: 4 });
+    expect(await sync(repo, server.forUser("u1"), { consent: true })).toMatchObject({ status: "synced", pushed: 3 });
     const ids = server.rows("u1").map((r) => r.id);
     expect(ids).toContain(real.id);
     expect(ids).toContain(profile.id);

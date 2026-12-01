@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   GIFT_SEGMENT_IDS,
+  MILESTONES,
   canAddDailyEntry,
   computeStreak,
   focusMaxTempSegments,
@@ -22,11 +23,18 @@ describe("AC-1 도메인 규칙", () => {
   });
 
   it("AC-1 마일스톤 진행과 넘은 목표", () => {
-    expect(milestoneProgress(0)).toMatchObject({ next: { id: "pencil" }, prevCm: 0, remainingCm: 15, ratio: 0 });
-    expect(milestoneProgress(40)).toMatchObject({ next: { id: "baguette" }, prevCm: 15, remainingCm: 25, ratio: 0.5 });
+    expect(milestoneProgress(0)).toMatchObject({ next: { id: "pencil" }, prevCm: 0, remainingCm: 10, ratio: 0 });
+    expect(milestoneProgress(37.5)).toMatchObject({ next: { id: "baguette" }, prevCm: 10, remainingCm: 27.5, ratio: 0.5 });
     expect(milestoneProgress(2500)).toEqual({ next: null, prevCm: 2500, remainingCm: 0, ratio: 1 });
-    expect(milestonesCrossed(10, 70).map((m) => m.id)).toEqual(["pencil", "baguette"]);
-    expect(milestonesCrossed(15, 20)).toEqual([]);
+    expect(milestonesCrossed(5, 70).map((m) => m.id)).toEqual(["pencil", "baguette"]);
+    expect(milestonesCrossed(10, 20)).toEqual([]);
+  });
+
+  it("AC-3 첫 목표 연필은 10cm라 선물 우표 한 장 뒤 첫 기록에서 바로 연필을 넘는다", () => {
+    const gift = segment("2026-11-20", { source: "gift", id: GIFT_SEGMENT_IDS[0] });
+    const first = segment("2026-11-21");
+    expect(MILESTONES[0]).toMatchObject({ id: "pencil", cm: 10 });
+    expect(milestonesCrossed(lengthCm([gift]), lengthCm([gift, first])).map((m) => m.id)).toEqual(["pencil"]);
   });
 
   it("AC-1 스트릭: 어제까지 이어지면 지키고, 하루 비면 끊긴다", () => {
