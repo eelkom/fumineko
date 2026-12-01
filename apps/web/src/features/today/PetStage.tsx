@@ -4,6 +4,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
 import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type LocalDate } from "@fumineko/domain";
 import { Alley, useSky } from "@/entities/pet/Alley";
+import { expressionFor, type ExpressionMoment } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { PART, partSelector } from "@/entities/pet/parts";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
@@ -37,10 +38,13 @@ export interface DateFocus {
 export function PetStage({
   growth,
   focus,
+  face,
   ref,
 }: {
   growth: GrowthEvent | null;
   focus: DateFocus | null;
+  /** 후미 얼굴을 정하는 오늘의 때. 쪽지 건넴과 큰 목표는 기뻐하는 동안에만 얼굴이 되고, 하늘은 무대가 안다 */
+  face: Omit<ExpressionMoment, "sky">;
   ref?: Ref<HTMLElement>;
 }) {
   const t = useTranslations();
@@ -103,6 +107,8 @@ export function PetStage({
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
   const news = useNews();
   const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday: realEntries.some((e) => e.localDate === today) });
+  // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
+  const expression = expressionFor({ ...face, delivering: happy && face.delivering, bigMilestone: happy && face.bigMilestone, sky });
   // 오늘 마디는 아래 "오늘의 기록"이 같은 내용을 보이므로 지난 마디를 고를 때만 한 줄로 펼친다
   const isTodayEntryLink = selected?.source === "daily_entry" && selected.earnedLocalDate === today;
 
@@ -120,6 +126,7 @@ export function PetStage({
               character={character}
               moodColor={moodColor}
               mood={happy ? "happy" : null}
+              expression={expression}
               selectedId={selectedId}
               onSelect={pick}
               linkLabel={(i) => linkLabels[i] ?? ""}

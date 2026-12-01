@@ -16,7 +16,7 @@ import styles from "./EntryPanel.module.css";
  * 오늘 기록. 오늘 기록이 없으면 새 기록 폼(쉬기를 눌렀으면 같이 쉬자는 카드), 있으면 완료 카드, 고치는 중이면 고치기 폼.
  * 고른 기분과 한 줄은 각 폼의 지역 상태이고, 제출할 때만 스토어 액션을 부른다(ADR 0006).
  */
-export function EntryPanel({ onMood }: { onMood?: (mood: Mood) => void } = {}) {
+export function EntryPanel({ onMood }: { onMood?: (mood: Mood | null) => void } = {}) {
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const todays = useMemo(() => entryOn(entries, today), [entries, today]);

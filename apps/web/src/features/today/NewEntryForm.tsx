@@ -2,7 +2,7 @@
 
 import type { Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
 import { reportError } from "@/platform/reportError";
@@ -15,7 +15,7 @@ import styles from "./EntryPanel.module.css";
  * 오늘 후미에게 보내는 봉투. 기분 우표를 고르면 질문과 한 줄, 보내기 단추가 나타나고 보내기 단추가 하단 내비 위로 보이게 내려온다.
  * 다른 탭이 먼저 기록했으면(already_today) 스토어가 그 기록을 합쳐 완료 카드가 보이므로 이 폼은 따로 할 일이 없다.
  */
-export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boolean; onMood?: (mood: Mood) => void; focusMoods?: boolean }) {
+export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boolean; onMood?: (mood: Mood | null) => void; focusMoods?: boolean }) {
   const t = useTranslations();
   const fumi = useCharacterName();
   const addEntry = useAppStore((s) => s.addEntry);
@@ -39,6 +39,9 @@ export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boo
   useEffect(() => {
     if (focusMoods) form.current?.querySelector<HTMLInputElement>('input[type="radio"]')?.focus();
   }, [focusMoods]);
+  // 폼이 사라지면(보냄, 쉬기, 다른 탭의 기록) 고른 기분도 함께 사라진다. 다시 그려진 폼은 고른 기분 없이 시작한다
+  const leave = useEffectEvent(() => onMood?.(null));
+  useEffect(() => () => leave(), []);
   const { pending, failed, submit } = useEntrySubmit(() => {
     // 기분을 고르기 전에는 제출 자체를 막으므로(아래 onSubmit) 여기 오지 않는다
     if (!mood) throw new Error("mood not picked");
