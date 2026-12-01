@@ -1,6 +1,6 @@
 "use client";
 
-import { keptReplies, latestEntryByDate, localDateToDate } from "@fumineko/domain";
+import { latestEntryByDate, localDateToDate } from "@fumineko/domain";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useMemo } from "react";
@@ -9,6 +9,7 @@ import { Stamp } from "@/entities/stamp/Stamp";
 import { appPath, todayOnDatePath } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
+import { repliesOnScreen } from "./selectors";
 import styles from "./Records.module.css";
 
 /**
@@ -22,13 +23,12 @@ export function RepliesScreen() {
   const locale = useLocale();
   const name = useCharacterName();
   const entries = useAppStore((s) => s.entries);
-  // 1년 배달이 화면에 없으므로 오늘 화면처럼 첫날 쪽지도 약속이 아닌 쪽지로 고른다
-  const replies = useMemo(() => keptReplies(entries, { promise: false }), [entries]);
+  const replies = useMemo(() => repliesOnScreen(entries), [entries]);
   // 카드 왼쪽 우표는 그날 기분이다
   const byDate = useMemo(() => latestEntryByDate(entries), [entries]);
   return (
     <>
-      <BackHead title={t("me.replies")} backHref={appPath(locale, "/app/me")} backLabel={t("settings.back")} aside={replies.length > 0 ? t("me.repliesCount", { n: replies.length }) : undefined} />
+      <BackHead title={t("me.replies")} backHref={appPath(locale, "/app/me")} backLabel={t("app.back")} aside={replies.length > 0 ? t("me.repliesCount", { n: replies.length }) : undefined} />
       <div className={styles.page}>
         {replies.length === 0 ? (
           <p className={styles.empty}>{t("me.repliesEmpty", { name })}</p>
@@ -40,10 +40,10 @@ export function RepliesScreen() {
                 <li key={r.date}>
                   <Link href={todayOnDatePath(locale, r.date)} className={styles.reply}>
                     {mood !== undefined && <Stamp kind={mood} size="M" className={styles.replyStamp} />}
-                    <span className={styles.replyText}>
+                    <div className={styles.replyText}>
                       <time dateTime={r.date}>{format.dateTime(localDateToDate(r.date), { month: "long", day: "numeric", weekday: "long" })}</time>
                       <p>{t(`note.items.${r.noteId}`)}</p>
-                    </span>
+                    </div>
                   </Link>
                 </li>
               );

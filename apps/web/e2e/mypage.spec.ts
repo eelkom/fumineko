@@ -59,7 +59,9 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
 
   for (let i = 0; i < 2; i++) {
     await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-    await expect(page.getByRole("region", { name: "보낸 봉투" }).getByText("새 산책 코스")).toBeVisible();
+    await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: /보낸 봉투/ }).click();
+    await expect(page.getByText("새 산책 코스")).toBeVisible();
+    await page.getByRole("link", { name: "뒤로" }).click();
     await nav(page).getByRole("link", { name: "오늘" }).click();
     await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
   }
@@ -81,12 +83,16 @@ test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있�
   await expect(surf).not.toHaveAttribute("aria-disabled", "true");
 });
 
-test("AC-5 기록 목록을 누르면 오늘 화면에서 그날 마디가 골라진다", async ({ page }) => {
+test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 오늘 화면에서 그날 마디가 골라진다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "최고야", "첫 기록");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  const entry = page.getByRole("region", { name: "보낸 봉투" }).getByRole("link", { name: /최고야.*첫 기록/ });
+  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
+  await expect(nav(page)).toHaveCount(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  const entry = page.getByRole("link", { name: /최고야.*첫 기록/ });
   await entry.click();
   await expect(page).toHaveURL(/\/ko\/app\?date=\d{4}-\d{2}-\d{2}$/);
   await expect(page.getByText("첫 기록", { exact: true }).first()).toBeVisible();
@@ -154,7 +160,7 @@ test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 
   await expect(page.getByRole("group", { name: "짝꿍" }).getByRole("radio", { name: /포테/ })).toBeChecked();
 });
 
-test("받은 답장 AC-1 AC-4 편지 시트에서 간직한 답장이 후미 탭 받은 답장에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
+test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후미 탭 내 기록의 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -165,7 +171,9 @@ test("받은 답장 AC-1 AC-4 편지 시트에서 간직한 답장이 후미 탭
   await expect(sheet.getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
   await page.keyboard.press("Escape");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  const replies = page.getByRole("region", { name: /^받은 답장/ });
+  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "받은 답장 간직한 1장" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/replies$/);
+  const replies = page.getByRole("main");
   await expect(replies.getByRole("listitem")).toHaveCount(1);
   // 1년 배달이 화면에 없어 첫날 쪽지도 약속 문구가 아니다
   await expect(replies.getByRole("listitem")).not.toContainText("1년 뒤");

@@ -22,51 +22,6 @@
   font-size: var(--font-size-label);
 }
 
-.entries {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-/* 기록이 수백 개여도 화면 밖 줄은 그리지 않는다 */
-.entry {
-  content-visibility: auto;
-  /* 날짜·기분 줄과 한 줄 기록 줄을 합친 높이에 가깝게 잡아 스크롤 막대가 튀지 않게 한다 */
-  contain-intrinsic-size: auto 64px;
-  border-bottom: 1px solid var(--color-line);
-}
-
-.entryLink {
-  display: flex;
-  align-items: center;
-  gap: var(--space-3);
-  min-height: var(--size-tap);
-  padding: var(--space-3) 0;
-  color: var(--color-ink);
-  text-decoration: none;
-}
-
-.entryLink:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-.envelopeStamp {
-  width: 18px;
-  height: 22px;
-}
-
-.entryText {
-  line-height: 1.5;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  min-width: 0;
-  font-size: var(--font-size-label);
-}
-
 .moves {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -97,12 +52,6 @@
 .move:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
-}
-
-/* 날짜와 기분을 구분 기호 없이 간격으로 나눈다 */
-.entryTitle {
-  display: flex;
-  gap: var(--space-2);
 }
 
 /* 친구 고르기: 넷이 한 줄에 서고, 고른 칸은 잉크 테두리 */
@@ -242,49 +191,6 @@
   cursor: pointer;
 }
 
-/* 제목 옆 작은 글(간직한 장 수) */
-.headingNote {
-  margin-left: var(--space-2);
-  font-size: var(--font-size-caption);
-  font-weight: 400;
-  color: var(--color-ink-2);
-}
-
-/* 받은 답장: 옆으로 넘기는 크림색 쪽지 카드 줄. 화면 끝까지 넘긴다 */
-.replies {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0 calc(var(--app-gutter) * -1);
-  padding: 0 var(--app-gutter) var(--space-2);
-  overflow-x: auto;
-  list-style: none;
-  scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--app-gutter);
-}
-/* 간직한 답장이 수백 장이어도 화면 밖 카드는 그리지 않는다. 카드 폭은 고정이고 높이는 두세 줄 답장에 가깝게 잡는다 */
-.reply {
-  content-visibility: auto;
-  contain-intrinsic-size: auto calc(var(--space-12) * 4.5) auto 120px;
-  flex: none;
-  width: calc(var(--space-12) * 4.5);
-  padding: var(--space-4);
-  background: var(--color-cream);
-  border: var(--hairline-width) solid var(--color-line);
-  scroll-snap-align: start;
-}
-.reply time {
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-3);
-}
-.reply p {
-  margin: var(--space-2) 0 0;
-  font-size: var(--font-size-body);
-  font-weight: 600;
-  line-height: 1.5;
-  word-break: keep-all;
-  overflow-wrap: anywhere;
-}
-
 /* 고른 짝꿍 칸 아래 작은 글: 물어 온 답장 수 */
 .companionCount {
   font-size: var(--font-size-caption);
@@ -322,4 +228,35 @@
 .gear:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: -2px;
+}
+
+/* 내 기록 줄: 높이 52, 왼쪽 이름 15, 오른쪽 흐린 수와 꺾쇠, 아래 헤어라인 */
+.recordRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recordRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.recordRow:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.recordValue {
+  font-size: var(--font-size-chip);
+  color: var(--color-ink-3);
+}
+/* 꺾쇠는 그림이라 화면 읽기 이름에서 뺀다(대체 글 비움) */
+.recordValue::after {
+  content: "›" / "";
+  margin-inline-start: var(--space-2);
 }

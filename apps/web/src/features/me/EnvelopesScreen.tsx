@@ -25,29 +25,32 @@ export function EnvelopesScreen() {
   const months = useMemo(() => groupByMonth(entries), [entries]);
   // 올해가 아닌 달은 연도를 붙인다
   const monthLabel = (month: string) => {
-    const date = localDateToDate(`${month}-01`);
-    return format.dateTime(date, month.slice(0, 4) === today.slice(0, 4) ? { month: "long" } : { year: "numeric", month: "long" });
+    const isThisYear = month.slice(0, 4) === today.slice(0, 4);
+    return format.dateTime(localDateToDate(`${month}-01`), isThisYear ? { month: "long" } : { year: "numeric", month: "long" });
   };
   return (
     <>
-      <BackHead title={t("me.entries")} backHref={appPath(locale, "/app/me")} backLabel={t("settings.back")} aside={entries.length > 0 ? t("me.entriesCount", { n: entries.length }) : undefined} />
+      <BackHead title={t("me.entries")} backHref={appPath(locale, "/app/me")} backLabel={t("app.back")} aside={entries.length > 0 ? t("me.entriesCount", { n: entries.length }) : undefined} />
       <div className={styles.page}>
         {entries.length === 0 ? (
           <p className={styles.empty}>{t("me.entriesEmpty")}</p>
         ) : (
           months.map(({ month, items }) => (
-            <section key={month} aria-label={monthLabel(month)}>
-              <h2 className={styles.month}>{monthLabel(month)}</h2>
+            <section key={month} aria-labelledby={`envelopes-${month}`}>
+              <h2 id={`envelopes-${month}`} className={styles.month}>
+                {monthLabel(month)}
+              </h2>
               <ol className={styles.envelopes}>
                 {items.map((e) => {
                   const date = localDateToDate(e.localDate);
+                  const noteClass = e.note ? styles.envelopeNote : `${styles.envelopeNote} ${styles.noNote}`;
                   return (
                     <li key={e.id}>
                       <Link href={todayOnDatePath(locale, e.localDate)} className={styles.envelope}>
                         <Stamp kind={e.mood} size="M" className={styles.envelopeStamp} />
                         <span className={styles.envelopeDay}>{t("me.entryDay", { day: date.getDate(), weekday: format.dateTime(date, { weekday: "short" }) })}</span>
                         <span className={styles.srOnly}>{t(`mood.${e.mood}`)}</span>
-                        <span className={e.note ? styles.envelopeNote : `${styles.envelopeNote} ${styles.noNote}`}>{e.note ?? t("today.noNote")}</span>
+                        <span className={noteClass}>{e.note ?? t("today.noNote")}</span>
                       </Link>
                     </li>
                   );
