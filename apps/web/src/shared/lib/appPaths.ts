@@ -13,9 +13,3 @@ export const todayOnDatePath = (locale: string, date: LocalDate) => `${appPath(l
 /** 쿼리 값이 맞는 날짜일 때만 돌려준다 */
 export const readDateParam = (value: string | null): LocalDate | undefined =>
   value && isLocalDate(value) ? value : undefined;
-
-/** 돌아보기의 보기. 월간이 기본이고 주간은 `?view=week` */
-export type ReportView = "week" | "month";
-export const REPORT_VIEW_PARAM = "view";
-/** `week`가 아니면 모두 월간으로 본다 */
-export const readReportView = (value: string | null): ReportView => (value === "week" ? "week" : "month");

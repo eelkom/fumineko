@@ -7,6 +7,8 @@ import { routing } from "./i18n/routing";
 
 // 언어가 붙은 주소는 그대로 연다. 공유 링크 하나가 고른 언어를 지우지 않도록 routing에서 next-intl 쿠키를 꺼 두었다
 const localized = createMiddleware(routing);
+/** 예전 돌아보기 주간 보기의 쿼리 이름 */
+const REPORT_VIEW_PARAM = "view";
 
 /** 사람마다 다른 곳으로 보내는 응답이라 공유 캐시에 남기지 않는다 */
 const redirect = (url: URL) => {
@@ -41,6 +43,13 @@ export default function proxy(request: NextRequest) {
   if (isLocale(locale) && pathname.toLowerCase() === `/${locale}`) {
     const url = request.nextUrl.clone();
     url.pathname = `/${locale}/app`;
+    return redirect(url);
+  }
+  // 돌아보기는 월간 하나다. 예전 주간 주소(`?view=week`)는 보기만 떼어 월간으로 보낸다
+  const isOldWeekReport = isLocale(locale) && pathname === `/${locale}/app/report` && request.nextUrl.searchParams.get(REPORT_VIEW_PARAM) === "week";
+  if (isOldWeekReport) {
+    const url = request.nextUrl.clone();
+    url.searchParams.delete(REPORT_VIEW_PARAM);
     return redirect(url);
   }
   // `/KO/app`처럼 대소문자만 다른 언어도 언어가 붙은 주소다. next-intl이 바른 표기로 옮긴다

@@ -3,7 +3,6 @@ import { expect, test, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
-const weekly = (page: Page) => page.getByRole("article", { name: /부터 오늘까지$/ });
 const monthly = (page: Page) => page.getByRole("article", { name: /월의 후미$/ });
 
 async function recordToday(page: Page, mood: string, { read = true } = {}) {
@@ -43,16 +42,18 @@ test("AC-1 내비는 오늘, 돌아보기, 마이페이지 순서이고 돌아�
   expect(await page.evaluate(() => (window as unknown as { __opens: number }).__opens)).toBe(1);
 });
 
-test("AC-1 주간 탭에서 오늘 기록이 우표, 가장 최근 쪽지, 기록한 날 1일로 보인다", async ({ page }) => {
+test("AC-2 예전 주간 주소로 오면 월간이 열리고 탭이 없으며, 지난 달 다음 달 버튼은 누르는 영역이 44다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
-  await recordToday(page, "최고야");
-  await nav(page).getByRole("link", { name: "돌아보기" }).click();
-  await page.getByRole("tab", { name: "주간" }).click();
-  const card = weekly(page);
-  await expect(card.getByText(/^LATEST NOTE /)).toBeVisible();
-  await expect(card.getByRole("definition").first()).toHaveText("1일");
-  await expect(card.getByRole("img", { name: /, 최고야$/ })).toBeVisible();
+  await page.goto("/ko/app/report?view=week");
+  await expect(page).toHaveURL(/\/ko\/app\/report$/);
+  await expect(monthly(page)).toBeVisible();
+  await expect(page.getByRole("tablist")).toHaveCount(0);
+  for (const name of ["지난달 보기", "다음 달 보기"]) {
+    const box = await monthly(page).getByRole("button", { name }).boundingBox();
+    expect(box?.width, name).toBeGreaterThanOrEqual(44);
+    expect(box?.height, name).toBeGreaterThanOrEqual(44);
+  }
 });
 
 test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, 링크로 오늘 화면의 그날 마디가 골라진다", async ({ page }) => {
@@ -60,7 +61,6 @@ test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, �
   await ready(page);
   await recordToday(page, "그럭저럭");
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
-  await expect(page.getByRole("tab", { name: "월간" })).toHaveAttribute("aria-selected", "true");
   const month = monthly(page);
   await expect(month.getByRole("button", { name: /, 그럭저럭$/ })).toHaveAttribute("aria-pressed", "true");
   await expect(month.getByText("편지 1통을 맡겼어요.")).toBeVisible();
@@ -70,7 +70,7 @@ test("AC-5 월간은 처음에 오늘이 골라져 그날 쪽지가 보이고, �
   await expect(page.getByRole("button", { pressed: true, name: /번째 마디/ })).toHaveCount(1);
 });
 
-test("AC-8 돌아보기는 기록 전후와 주간에서 axe 위반이 없고, 탭을 바꾸면 주소의 보기만 바뀐다", async ({ page }) => {
+test("AC-8 돌아보기는 기록 전후로 axe 위반이 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await page.goto("/ko/app/report");
@@ -81,15 +81,6 @@ test("AC-8 돌아보기는 기록 전후와 주간에서 axe 위반이 없고, �
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
   await expect(monthly(page).getByText("편지 1통을 맡겼어요.")).toBeVisible();
   expect((await new AxeBuilder({ page }).analyze()).violations, "기록 뒤").toEqual([]);
-  await page.getByRole("tab", { name: "월간" }).focus();
-  await page.keyboard.press("ArrowRight");
-  await expect(page).toHaveURL(/\/ko\/app\/report\?view=week$/);
-  await expect(weekly(page)).toBeVisible();
-  expect((await new AxeBuilder({ page }).analyze()).violations, "주간").toEqual([]);
-  // 주간에서 내비의 돌아보기(월간 주소)를 누르면 보기도 월간으로 돌아온다
-  await nav(page).getByRole("link", { name: "돌아보기" }).click();
-  await expect(page).toHaveURL(/\/ko\/app\/report$/);
-  await expect(monthly(page)).toBeVisible();
 });
 
 test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {

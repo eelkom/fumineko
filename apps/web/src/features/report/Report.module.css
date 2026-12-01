@@ -4,29 +4,20 @@
   gap: var(--space-6);
 }
 
-.eyebrow {
-  display: flex;
-  gap: var(--space-2);
-  margin: 0;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  letter-spacing: var(--font-tracking-label);
-  text-transform: uppercase;
-  color: var(--color-ink-3);
-}
-
 .title {
   margin: 0;
   font-size: var(--font-size-title);
   font-weight: 700;
 }
 
-/* 월간 제목 줄: 제목 오른쪽에 공유 아이콘과 밑줄 텍스트 버튼 "카드로 공유" */
-.titleRow {
+/* 요약 줄: 맡긴 편지 수 오른쪽에 공유 아이콘과 밑줄 텍스트 버튼 "카드로 공유".
+   시안은 월 넘기기 줄 아래 16에 글이 오고, 줄 높이는 공유 버튼(44)이라 위 여백을 그만큼 줄인다 */
+.summaryRow {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-3);
+  margin-top: var(--space-1);
 }
 .shareOpen {
   flex: none;
@@ -43,42 +34,6 @@
   text-decoration: underline;
   text-underline-offset: 3px;
   cursor: pointer;
-}
-
-/* 작은 무대: 오늘 무대(375×172)를 단 폭으로 줄여 아래 120px만 보인다. 캐릭터는 0.78배로 오른쪽에 붙는다 */
-.mini {
-  --pet-scale: 0.777;
-  margin-top: var(--space-3);
-  display: flex;
-  align-items: flex-end;
-  /* 몸이 무대보다 길면 넘치는 쪽이 꼬리(왼쪽)가 되게 오른쪽에 붙인다 */
-  justify-content: flex-end;
-  height: calc(var(--space-12) * 2.5);
-  padding: 0 5px 3px 0;
-  overflow: hidden;
-  position: relative;
-  pointer-events: none;
-}
-.mini > svg {
-  position: relative;
-  flex: none;
-  width: auto;
-  height: calc(130px * var(--pet-scale));
-}
-/* 골목은 무대 아래에 붙여, 골목 땅(그림 아래에서 30)이 이 무대의 땅(아래에서 27)에 오게 3 내린다. 하늘 위쪽은 잘린다 */
-.weekAlley {
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -3px;
-}
-.weekAlley > svg {
-  display: block;
-}
-
-.weekday {
-  font-size: var(--font-size-eyebrow);
-  color: var(--color-ink-3);
 }
 
 .legend {
@@ -103,40 +58,6 @@
   height: 12px;
 }
 
-/* 숫자 두 칸: 위아래 선, 가운데 세로선, 라벨 12px, 숫자 28px */
-.facts {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  margin: var(--space-5) 0 0;
-  padding: 0;
-  border-top: var(--hairline-width) solid var(--color-line);
-  border-bottom: var(--hairline-width) solid var(--color-line);
-}
-.facts div {
-  padding: var(--space-3) 0;
-}
-.facts div + div {
-  padding-left: var(--space-4);
-  border-left: var(--hairline-width) solid var(--color-line);
-}
-.facts dt {
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-3);
-}
-.facts dd {
-  margin: 0;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-stat);
-  font-weight: 600;
-}
-/* 한 주 내내 쉬었으면 숫자 대신 말 한 줄 */
-.facts .restedValue {
-  font-family: var(--font-family-body);
-  font-size: var(--font-size-body);
-  font-weight: 500;
-  padding-top: var(--space-2);
-}
-
 .srOnly {
   position: absolute;
   width: 1px;
@@ -146,76 +67,53 @@
   white-space: nowrap;
 }
 
-/* 탭 머리 아래 밑줄 탭(월간 / 주간). 고른 탭은 굵고 2px 밑줄, 아닌 탭은 옅다 */
-.tabs {
-  display: flex;
-  gap: var(--space-6);
-  border-bottom: var(--hairline-width) solid var(--color-line);
-}
-.tab {
-  min-height: var(--size-tap);
-  margin-bottom: calc(var(--hairline-width) * -1);
-  padding: 0;
-  border: 0;
-  border-bottom: 2px solid transparent;
-  background: none;
-  font-size: var(--font-size-body);
-  color: var(--color-ink-3);
-  cursor: pointer;
-}
-.tab[aria-selected="true"] {
-  font-weight: 700;
-  color: var(--color-ink);
-  border-bottom-color: var(--color-primary);
-}
-.tab:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-}
-
-/* 월간: 바깥 카드 테두리 없이 눈썹, 제목, 요약, 담장, 범례, 고른 날 상자 */
+/* 월간: 바깥 카드 테두리 없이 월 넘기기 줄, 요약 줄, 담장, 범례, 고른 날 상자 */
 .month {
   display: flex;
   flex-direction: column;
-  /* 탭 아래 16px에서 시작한다(돌아보기 화면의 칸 사이 24px보다 좁다) */
-  margin-top: calc(var(--space-4) - var(--space-6));
-  /* 시안 간격: 눈썹 줄 바로 아래 제목, 요약 6, 담장 8, 범례 18, 고른 날 상자 16 */
+  /* 시안 간격: 탭 머리 아래 24, 요약 줄 16, 담장 8, 범례 18, 고른 날 상자 16 */
   gap: 0;
   /* 담장 아래 꼬리가 화면 밖으로 나가 가로 스크롤을 만들지 않게 자른다 */
   overflow-x: clip;
 }
 .monthHead {
-  /* 지난달 화살표가 없어도 줄 높이는 누르는 곳 높이로 둔다 */
   min-height: var(--size-tap);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: var(--space-2);
 }
+/* 지난 달, 다음 달: 헤어라인 테두리의 44 네모 둘, 사이 8 */
 .arrows {
+  flex: none;
   display: flex;
+  gap: var(--space-2);
 }
 .arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: var(--size-tap);
-  min-height: var(--size-tap);
+  width: var(--size-tap);
+  height: var(--size-tap);
   padding: 0;
-  border: 0;
+  border: var(--hairline-width) solid var(--color-line);
   background: none;
   color: var(--color-ink);
   cursor: pointer;
 }
-.arrow:disabled {
-  opacity: 0.3;
+.arrow[aria-disabled="true"] {
   cursor: default;
+}
+/* 막힌 버튼은 테두리 자리를 두고 꺾쇠만 흐리다 */
+.arrow[aria-disabled="true"] > svg {
+  opacity: 0.3;
 }
 .arrow:focus-visible {
   outline: 2px solid var(--color-ink);
   outline-offset: -2px;
 }
 .monthSum {
-  margin: calc(var(--space-2) - 2px) 0 var(--space-2);
+  margin: 0;
   font-size: var(--font-size-body);
   color: var(--color-ink-2);
 }
@@ -269,61 +167,6 @@
   color: var(--color-ink);
   text-decoration: underline;
   text-underline-offset: 3px;
-}
-
-/* 주간: 바깥 카드 없이 눈썹과 화살표, 제목, 가장 최근 쪽지, 작은 무대, 우표 줄, 숫자 둘 */
-.week {
-  margin-top: calc(var(--space-4) - var(--space-6));
-  display: flex;
-  flex-direction: column;
-  /* 시안 간격: 눈썹 줄 바로 아래 제목, 쪽지 16, 무대 12, 우표 줄 16, 숫자 20 */
-  gap: 0;
-}
-.weekTitle {
-  margin: 0;
-  font-size: var(--font-size-note);
-  font-weight: 700;
-}
-.latest {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--space-2) - 2px);
-  margin: var(--space-4) 0 0;
-  padding: var(--space-4);
-  border: var(--hairline-width) solid var(--color-line);
-  background: var(--color-cream);
-}
-.latest blockquote {
-  margin: 0;
-}
-/* 우표 줄: 왼쪽 정렬, 자리 46px, 아직 오지 않은 날은 없다 */
-.stamps {
-  display: grid;
-  grid-template-columns: repeat(7, 46px);
-  justify-content: space-between;
-  margin: var(--space-4) 0 0;
-  padding: 0;
-  list-style: none;
-}
-.stampDay {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: var(--space-1);
-  width: 46px;
-}
-.stampSlot {
-  position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 46px;
-  height: 34px;
-}
-.stampName {
-  font-size: var(--font-size-caption);
-  color: var(--color-ink-2);
-  white-space: nowrap;
 }
 
 /* 월간 담장 달력 뒤 하늘 띠: 오늘 무대 골목의 위쪽(하늘과 지붕선)만 보이고 아래로 갈수록 지워진다. 폭은 달력 카드 폭이다(시안 11) */
