@@ -83,17 +83,16 @@ fumineko/
 │  │  └─ streak.ts
 │  └─ analytics/src/events.ts       P0  이벤트 표 = 트래킹 플랜 본체
 ├─ apps/
-│  ├─ mobile/
-│  │  ├─ src/billing/               P0  BillingService 인터페이스 + RevenueCat 어댑터, products.ts
-│  │  ├─ src/i18n/{ko,en,ja}.json   P0
-│  │  ├─ src/design/tokens.json     P0  최소 세트
-│  │  └─ targets/ios-widget/            SwiftUI 위젯·Live Activity (+ 하위 AGENTS.md)
+│  ├─ mobile/                           웹 앱을 감싼 Capacitor 껍데기
+│  │  ├─ ios/ · android/                네이티브 프로젝트와 위젯
+│  │  └─ plugins/<기능>/                자체 플러그인 (iOS 탭 바 등)
 │  ├─ prototype/                        브라우저 인터랙션 프로토타입
-│  └─ web/                              웹 앱과 약관·공유 링크 (출시 전)
+│  └─ web/                              웹 앱과 약관·공유 링크. 모바일 앱 화면도 여기서
+│     └─ src/platform/billing/          BillingService 인터페이스 + 웹 결제·RevenueCat 어댑터
 └─ scripts/                             커밋 메시지 검사 등 저장소 도구
 ```
 
-도메인 규칙은 앱과 웹이 함께 쓰도록 `packages/domain`에 둔다. 플랫폼에 묶인 코드(결제, 분석, 위젯)는 `apps/mobile` 안에 둔다.
+도메인 규칙은 앱과 웹이 함께 쓰도록 `packages/domain`에 둔다. 웹과 앱이 갈리는 코드(결제, 로그인, 알림)는 `apps/web/src/platform`에, 네이티브 코드(위젯, 자체 플러그인)는 `apps/mobile` 안에 둔다.
 
 ## 남은 ADR 후보
 

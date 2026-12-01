@@ -1,6 +1,6 @@
 # 0002. 모바일은 Expo(React Native) 앱 하나로 만들고, 네이티브가 꼭 필요한 부분만 따로 쓴다
 
-- 상태: Accepted (2026-11-23)
+- 상태: Superseded by [ADR 0016](0016-mobile-capacitor-wraps-web-app.md) (2026-12-01)
 - 관련: [ADR 0001](0001-monorepo-and-ssot.md), `docs/tech/architecture.md`, `docs/product/strategy.md`
 
 ## 맥락

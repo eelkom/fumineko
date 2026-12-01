@@ -8,11 +8,11 @@ pnpm 워크스페이스 모노레포다. 규칙의 단일 출처는 [`AGENTS.md`
 
 | 경로 | 내용 |
 | --- | --- |
-| `apps/mobile` (예정) | Expo(React Native, TypeScript) 앱 |
+| `apps/mobile` (예정) | 웹 앱 화면을 감싼 Capacitor 앱(iOS·Android) |
 | `apps/prototype` | 브라우저 인터랙션 프로토타입 |
-| `apps/web` (예정) | 랜딩·약관과 웹 앱(Next.js) |
+| `apps/web` | 웹 앱과 약관·공유 링크(Next.js). 모바일 앱 화면도 여기서 나온다 |
 | `apps/server` (예정) | 백업·친구 기능·결제 검증 API |
-| `packages/*` (예정) | 앱들이 함께 쓰는 도메인·계약·문구·토큰·이벤트 ([구성](docs/tech/architecture.md)) |
+| `packages/*` | 앱들이 함께 쓰는 도메인·계약·문구·토큰·이벤트 ([구성](docs/tech/architecture.md)) |
 | `docs/` | 기획·디자인·기술 문서와 ADR ([문서 지도](docs/README.md)) |
 
 ## 시작하기
@@ -25,4 +25,4 @@ git config core.hooksPath .githooks
 
 ## 기술 스택
 
-React Native + Expo (TypeScript), Rive, Reanimated·Skia, SQLite(기기 우선 저장), RevenueCat(BillingService 인터페이스 뒤에 둠), SwiftUI 위젯·Live Activity.
+Next.js(TypeScript), Zustand, IndexedDB(기기 우선 저장), Supabase(로그인·동기화). 모바일은 Capacitor로 같은 웹 앱 화면을 감싸고, 위젯·탭 바는 SwiftUI·Kotlin, 결제는 RevenueCat(BillingService 인터페이스 뒤에 둠).
