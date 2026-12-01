@@ -4,8 +4,8 @@ import { notesEnabled, newsEnabled } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useRef, useState } from "react";
 import { reportError } from "@/platform/reportError";
-import { LanguageMenu } from "@/shared/ui/LanguageMenu";
 import { useAppStore, useCanLogin } from "@/store/AppStoreProvider";
+import { LanguageRow } from "./LanguageRow";
 import styles from "./Me.module.css";
 
 /** 저장하는 동안 누른 값을 먼저 보이고, 저장이 끝나면 저장된 값을 따른다(실패하면 되돌아간다). 빠르게 여러 번 눌렀으면 마지막 요청만 표시를 정리한다 */
@@ -22,7 +22,7 @@ function useSavedSwitch(saved: boolean, save: (on: boolean) => Promise<void>) {
   return [pending ?? saved, toggle] as const;
 }
 
-/** 설정: 오늘의 쪽지 받기, 후미의 소식 받기, 언어 메뉴. 로그인을 쓸 수 없으면 기록이 저장되는 곳 안내도 여기 둔다(쓸 수 있으면 기록 지키기에 있다) */
+/** 설정: 오늘의 쪽지 받기, 후미의 소식 받기, 언어 행(누르면 언어 시트). 로그인을 쓸 수 없으면 기록이 저장되는 곳 안내도 여기 둔다(쓸 수 있으면 기록 지키기에 있다) */
 export function SettingsSection() {
   const t = useTranslations();
   const savedNotes = useAppStore((s) => notesEnabled(s.profiles));
@@ -62,7 +62,7 @@ export function SettingsSection() {
       <p id="me-news-hint" className={styles.muted}>
         {t("me.newsHint")}
       </p>
-      <LanguageMenu />
+      <LanguageRow />
       {showBrowserOnly && <p className={styles.muted}>{t("app.browserOnly")}</p>}
     </section>
   );

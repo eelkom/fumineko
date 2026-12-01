@@ -30,6 +30,13 @@ describe("오늘 화면 값", () => {
     expect(lastSevenDays({ entries, segments, timers: [] }, "2026-11-25").at(-1)).toMatchObject({ date: "2026-11-25", mood: null, rested: false });
   });
 
+  it("보낸 날은 실제 기록만이고 예시 날은 기분 칸으로 그려도 세지 않는다", () => {
+    expect(lastSevenDays({ entries, segments, timers: [] }, "2026-11-24").filter((d) => d.sent).map((d) => d.date)).toEqual(["2026-11-23", "2026-11-24"]);
+    const sample = { ...record(new Date(2026, 10, 22, 21), 4).entry, isSample: true };
+    const days = lastSevenDays({ entries: [...entries, sample], segments, timers: [] }, "2026-11-24");
+    expect(days.find((d) => d.date === "2026-11-22")).toMatchObject({ mood: 4, sent: false });
+  });
+
   it("그날 기록은 지운 것과 예시를 빼고 가장 늦게 만든 것이다", () => {
     expect(entryOn([softDelete(tue.entry, new Date())], "2026-11-24")).toBeUndefined();
     expect(entryOn([{ ...tue.entry, isSample: true }], "2026-11-24")).toBeUndefined();

@@ -32,13 +32,16 @@ const WEEK_DAYS = 7;
  * 오늘로 끝나는 7일. 기록한 날은 기분을 달고, 쉬는 날 판정(후미가 온 뒤 기록하지 않은 지난 날)은
  * 돌아보기 달력과 같은 도메인 규칙(dayCells)을 쓴다.
  */
-export function lastSevenDays(data: ReportData, today: LocalDate): { date: LocalDate; mood: Mood | null; rested: boolean }[] {
+export function lastSevenDays(data: ReportData, today: LocalDate): { date: LocalDate; mood: Mood | null; rested: boolean; sent: boolean }[] {
   const dates = Array.from({ length: WEEK_DAYS }, (_, i) => addDays(today, i - (WEEK_DAYS - 1)));
-  // 일주일 예시가 보이는 동안은 예시 날도 기분 칸으로 그린다
-  return withSampleDays(dayCells(dates, data, today), data.entries).map((cell) => ({
+  const cells = dayCells(dates, data, today);
+  // 봉투를 보낸 날(sent)은 예시를 뺀 실제 기록만이다. 일주일 예시가 보이는 동안은 예시 날도 기분 칸(mood)으로 그린다
+  const sentDates = new Set(cells.filter((cell) => cell.state === "recorded").map((cell) => cell.date));
+  return withSampleDays(cells, data.entries).map((cell) => ({
     date: cell.date,
     mood: cell.state === "recorded" ? cell.mood : null,
     rested: cell.state === "rested",
+    sent: sentDates.has(cell.date),
   }));
 }
 

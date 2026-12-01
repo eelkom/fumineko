@@ -59,6 +59,19 @@
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+/* 띠 아래 한 줄: 7일 중 봉투를 보낸 날 수. 한 줄이 있으면 띠의 아래 선은 한 줄 아래로 간다 */
+.weekWithSum {
+  composes: week;
+  border-bottom: 0;
+}
+.weekSent {
+  /* 시안: 띠 칸 아래 10, 한 줄 아래 9 */
+  margin: calc(var(--space-5) * -1) 0 0;
+  padding: 0 0 var(--space-2);
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  font-size: var(--font-size-caption);
+  color: var(--color-ink-3);
+}
 /* 날짜 띠 칸: 기분 우표, 쉼 우표. 오늘 기록 전에는 점선 빈 자리, 지난 빈 날은 자리만 둔다 */
 .dayStamp,
 .daySlot {

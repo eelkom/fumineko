@@ -16,6 +16,15 @@ describe("오늘 화면 위쪽", () => {
     expect(within(week).getAllByRole("listitem")).toHaveLength(7);
     expect(within(screen.getByRole("region", { name: "지금까지 자란 허리" })).getByText("허리 5cm")).toBeTruthy();
     expect(screen.queryByText(/연속|오늘부터 시작|남았어요/)).toBeNull();
+    // 봉투를 보낸 날이 없으면 띠 아래 한 줄은 숨는다(빠진 날을 세지 않는다)
+    expect(screen.queryByText(/7일 중/)).toBeNull();
+  });
+
+  it("AC-6 머리 오른쪽 위에 지금 언어 표시가 있는 언어 버튼이 있다", async () => {
+    renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
+    const button = await screen.findByRole("button", { name: "언어 바꾸기, 지금 KO" });
+    expect(button.textContent).toBe("KO");
+    expect(button.getAttribute("aria-haspopup")).toBe("dialog");
   });
 
   it("AC-4 최근 7일에서 후미가 온 뒤 기록하지 않은 지난 날은 쉬는 날로 읽힌다", async () => {
@@ -27,6 +36,7 @@ describe("오늘 화면 위쪽", () => {
     expect(within(week).getByText("11월 22일 (일), 쉬는 날")).toBeTruthy();
     expect(within(week).queryByText("11월 20일 (금), 쉬는 날")).toBeNull();
     expect(within(week).getByText("11월 24일 (화)")).toBeTruthy();
+    expect(screen.getByText("7일 중 1일, 후미에게 봉투를 보냈어요")).toBeTruthy();
   });
 
   it("마디를 고르면 그날의 기분과 한 줄을 보인다", async () => {
