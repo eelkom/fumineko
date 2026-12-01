@@ -21,6 +21,7 @@ export const ColorRest = "#eae3d9"; // 쉬는 날 우표 바탕
 export const ColorRestMark = "#7d7266"; // 쉬는 날 달 선
 export const ColorRestStamp = "#c9bfb1"; // 쉼 우표 바탕. 흰 달 무늬
 export const ColorGift = "#d3b08a"; // 선물 우표 크래프트색. 흰 선 리본
+export const ColorStampMark = "#ffffff"; // 우표 안쪽 사각 점선과 무늬
 export const ColorFold = "#d9d3c8"; // 크림 위 접힘선
 export const ColorBrown = "#3a1d0e"; // 후미 선, 담장 외곽선, 지나온 길 사물 선
 export const ColorCollar = "#d9534a"; // 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다

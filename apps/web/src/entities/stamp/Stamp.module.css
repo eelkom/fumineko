@@ -1,0 +1,41 @@
+/*
+ * 우표: 색 면 안쪽 가장자리에 흰 사각 점선. 대시 길이, 간격, 굵기가 모두 --stamp-dash다.
+ * 네 변을 반복 그라디언트로 그려 브라우저마다 다른 dotted·dashed 모양을 피한다
+ */
+.stamp {
+  --stamp-mark: var(--color-stamp-mark);
+  position: relative;
+  display: block;
+  flex: none;
+  box-sizing: border-box;
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, var(--stamp-mark) 50%, transparent 0) top left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
+    linear-gradient(90deg, var(--stamp-mark) 50%, transparent 0) bottom left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
+    linear-gradient(180deg, var(--stamp-mark) 50%, transparent 0) top left / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
+    linear-gradient(180deg, var(--stamp-mark) 50%, transparent 0) top right / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
+    var(--stamp-ground);
+}
+
+/* 무늬 틀은 우표 폭의 112%, 40:26 비율로 세로 가운데에 놓인다 */
+.mark {
+  position: absolute;
+  left: -6%;
+  top: 50%;
+  width: 112%;
+  height: auto;
+  aspect-ratio: 40 / 26;
+  transform: translateY(-50%);
+}
+/* 날짜 숫자를 얹는 칸: 무늬를 아래쪽으로 */
+.mark[data-at="bottom"] {
+  top: auto;
+  bottom: -5%;
+  transform: none;
+}
+/* 가로로 긴 칸: 무늬를 오른쪽 끝에 작게 */
+.mark[data-at="end"] {
+  left: auto;
+  right: -8%;
+  width: 70%;
+}
