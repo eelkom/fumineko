@@ -38,6 +38,18 @@
   transform-origin: 50% 6%;
 }
 
+/* 표정이 바뀌면 새 얼굴이 나타난다. 동작 줄이기에서는 아래 규칙이 애니메이션을 꺼 바로 바뀐다 */
+.face {
+  animation: face-in var(--motion-duration-face) ease-out;
+}
+
+/* 기본 얼굴이 아닌 점 눈의 깜빡임. 기뻐할 때 눈을 가늘게 하는 .eye 규칙은 받지 않는다 */
+.blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: blink 5.5s infinite;
+}
+
 .tongue {
   opacity: 0;
   transition: opacity var(--motion-duration-fast);
@@ -94,6 +106,9 @@
   animation: strut 0.7s ease-in-out 2 reverse;
 }
 
+@keyframes face-in {
+  from { opacity: 0; }
+}
 @keyframes wag {
   0%, 55%, 100% { transform: rotate(0); }
   64% { transform: rotate(-14deg); }

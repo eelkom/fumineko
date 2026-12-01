@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/nextjs-vite";
 import { useState } from "react";
 import { Pet, type PetProps } from "./Pet";
 import { PetPlay } from "./PetPlay";
+import { EXPRESSIONS } from "./expression";
 import { linkColor } from "@/shared/lib/colors";
 import { sampleLinks } from "./fixtures";
 
@@ -44,6 +45,16 @@ function Lineup(args: PetProps) {
   );
 }
 export const AllGift: Story = { render: (args) => <Lineup {...args} /> };
+/** 후미 표정 아홉 가지(기본, 힘들어, 별로야, 그럭저럭, 좋아, 최고야, 답장, 쉬는 날, 잘 때). Figma 후미 얼굴 컴포넌트와 대조한다 */
+export const Expressions: Story = {
+  render: (args) => (
+    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+      {EXPRESSIONS.map((e) => (
+        <Pet key={e} {...args} links={sampleLinks(1)} expression={e} />
+      ))}
+    </div>
+  ),
+};
 export const Selected: Story = { args: { selectedId: "l-1", onSelect: () => {} } };
 export const FocusTimer: Story = { args: { tempLinks: 3.4, tempLabel: "+15cm" } };
 /** 웹 앱 성능 기준의 긴 허리: 마디 200개 */

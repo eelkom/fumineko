@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import type { Expression } from "../expression";
 import type { Coat } from "./common";
 
 export interface ArtProps {
@@ -8,6 +9,8 @@ export interface ArtProps {
   moodColor: string;
   /** 이 그림 안에서만 쓰는 clipPath id. 한 화면에 캐릭터가 여럿이어도 겹치지 않게 그리는 쪽이 준다 */
   clipId: string;
+  /** 앞몸 얼굴의 표정. 후미만 바꿔 그리고 친구 캐릭터는 기본 얼굴이다 */
+  expression?: Expression | undefined;
 }
 
 /**

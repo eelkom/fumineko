@@ -1,6 +1,6 @@
 "use client";
 
-import { noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate } from "@fumineko/domain";
+import { HARD_MOOD, noteFor, notesEnabled, pickRecall, type KeepSafeNotice, type LocalDate, type Mood } from "@fumineko/domain";
 import { useIsRestingToday } from "@/store/useRestToday";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
@@ -42,19 +42,21 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const entries = useAppStore((s) => s.entries);
   const today = useAppStore((s) => s.today);
   const recall = useMemo(() => pickRecall(entries, today), [entries, today]);
-  const recordedToday = useMemo(() => entryOn(entries, today) !== undefined, [entries, today]);
+  const todays = useMemo(() => entryOn(entries, today), [entries, today]);
+  const recordedToday = todays !== undefined;
   // 회상은 오늘 기분을 고르기 전에만 보인다. 고른 날짜를 들고 있어 날이 바뀌면 다시 보인다
-  const [pickedOn, setPickedOn] = useState<LocalDate | null>(null);
+  const [picked, setPicked] = useState<{ on: LocalDate; mood: Mood } | null>(null);
+  const pickedToday = picked?.on === today;
   // 쉬기를 누른 오늘도 회상을 쉰다
   const resting = useIsRestingToday();
-  const showRecall = recall !== null && !recordedToday && !resting && pickedOn !== today;
+  const showRecall = recall !== null && !recordedToday && !resting && !pickedToday;
   // 쪽지는 오늘 날짜에 펼친 것만 펼친 채로 둔다. 날짜가 바뀌면 새 쪽지는 접혀 온다
   const [openedOn, setOpenedOn] = useState<LocalDate | null>(null);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
   // 1년 배달이 화면에 없으므로 첫날에도 1년 뒤 약속을 하지 않는다
   const noteId = useMemo(() => (notesOn ? noteFor(entries, today, { promise: false }) : null), [notesOn, entries, today]);
   const lastAdded = useAppStore((s) => s.lastAddedSegmentId);
-  const { mine, small } = growthNotice(growth, lastAdded);
+  const { mine, small, big } = growthNotice(growth, lastAdded);
   const noteOpened = openedOn === today;
   // 답장 시트를 닫으면(쪽지가 펴진 채로 남는다) 스토어에 알린다. 처음 연 사람의 예시는 이때 말없이 걷힌다
   const replySheetClosed = useAppStore((s) => s.replySheetClosed);
@@ -69,15 +71,26 @@ export function TodayScreen({ initialFocusDate }: { initialFocusDate?: LocalDate
   const showKeepSafe = noteId !== null && noteOpened;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다
   const canCelebrate = noteId === null || noteOpened || mine?.segment.source !== "daily_entry";
+  // 후미 얼굴을 정하는 오늘의 때. 기분 얼굴은 새 기록 폼에서 고른 동안만이고, 쪽지 건넴과 큰 목표는 무대가 기뻐하는 순간에만 얼굴이 된다
+  const sentNow = mine?.segment.source === "daily_entry";
+  const delivered = sentNow && noteId !== null;
+  const pickingNow = pickedToday && !recordedToday && !resting;
+  const face = {
+    picked: pickingNow ? picked.mood : null,
+    delivering: delivered,
+    bigMilestone: sentNow && big !== null,
+    hardDay: todays?.mood === HARD_MOOD,
+    resting,
+  };
   return (
     <div className={styles.screen}>
       <TodayHeader onFocusDate={focusDate} />
-      <PetStage ref={stage} growth={growth} focus={focus} />
+      <PetStage ref={stage} growth={growth} focus={focus} face={face} />
       {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {showKeepSafe && <KeepSafeSlot notice={notice} />}
       {small && <MilestoneLine key={mine?.seq} milestone={small} />}
-      <EntryPanel onMood={() => setPickedOn(today)} />
+      <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
       {showRecall && <RecallCard recall={recall} onFocusDate={focusDate} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
     </div>
