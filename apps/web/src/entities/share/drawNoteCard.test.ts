@@ -113,9 +113,9 @@ describe("받은 답장 엽서", () => {
     expect(on.fills.map((f) => f.color)).not.toContain(ColorRest);
   });
 
-  it("AC-2 기분을 끄면 마디와 봉인의 기분 색(기분 다섯과 집중)을 종이색으로 바꾸고, 켜면 그대로 둔다", () => {
+  it("AC-2 기분을 끄면 마디와 봉인의 색(기분 다섯, 집중, 선물 우표)을 종이색으로 바꾸고, 켜면 그대로 둔다", () => {
     const off = paperRecolor(false, "#paper");
-    for (const name of ["--color-mood-1", "--color-mood-5", "--color-focus"]) expect(off(name)).toBe("#paper");
+    for (const name of ["--color-mood-1", "--color-mood-5", "--color-focus", "--color-gift"]) expect(off(name)).toBe("#paper");
     for (const name of ["--color-collar", "--color-rest", "--color-brown"]) expect(off(name)).toBeUndefined();
     expect(paperRecolor(true, "#paper")("--color-mood-4")).toBeUndefined();
   });

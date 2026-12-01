@@ -9,9 +9,9 @@ export const fontVarOf = (locale: string): string => (locale in FONT_VAR ? FONT_
 export const HAND_VAR = { ko: "--font-gaegu", ja: "--font-klee-one", en: "--font-gaegu" } as const;
 export const handVarOf = (locale: string): string => (locale in HAND_VAR ? HAND_VAR[locale as keyof typeof HAND_VAR] : HAND_VAR.ko);
 
-/** 기분을 끈 엽서는 마디와 봉인의 기분 색(기분 색, 집중 색)을 종이색으로 바꾼다. 켰으면 아무것도 바꾸지 않는다 */
+/** 기분을 끈 엽서는 마디 우표와 봉인의 색(기분 색, 집중 색, 선물 우표색)을 종이색으로 바꾼다. 켰으면 아무것도 바꾸지 않는다 */
 export function paperRecolor(withMood: boolean, paper: string): (name: string) => string | undefined {
-  const isMoodColor = (name: string) => name.startsWith("--color-mood-") || name === "--color-focus";
+  const isMoodColor = (name: string) => name.startsWith("--color-mood-") || name === "--color-focus" || name === "--color-gift";
   return (name) => (!withMood && isMoodColor(name) ? paper : undefined);
 }
 
