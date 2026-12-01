@@ -1,4 +1,5 @@
 .form,
+.editForm,
 .done {
   display: flex;
   flex-direction: column;

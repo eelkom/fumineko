@@ -40,6 +40,16 @@
   align-items: center;
   justify-content: space-between;
 }
+.heading {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.subtitle {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-2);
+}
 .title {
   margin: 0;
   font-size: var(--font-size-question);

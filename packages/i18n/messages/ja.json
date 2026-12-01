@@ -38,7 +38,6 @@
     "noteLabel": "ひとこと",
     "leave": "{name, select, other {ポストに入れる}}",
     "save": "直した記録を保存",
-    "cancelEdit": "直さずに戻る",
     "saving": "保存しています",
     "saveFailed": "保存できませんでした。記録はそのままです。もう一度押してください。",
     "doneTitle": "今日送った封筒 <aside>{mood}</aside>",

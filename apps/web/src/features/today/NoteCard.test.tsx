@@ -119,8 +119,9 @@ describe("오늘의 답장과 편지 시트", () => {
     renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 4 })] }), evening);
     const user = userEvent.setup();
     await user.click(await screen.findByRole("button", { name: "고치기" }));
-    await user.click(screen.getByRole("radio", { name: "힘들어" }));
-    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    await user.click(within(sheet).getByRole("radio", { name: "힘들어" }));
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
     await screen.findByRole("button", { name: "고치기" });
     expect(screen.getAllByRole("region", { name: "오늘의 쪽지" })).toHaveLength(1);
   });

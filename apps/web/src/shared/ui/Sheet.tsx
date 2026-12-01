@@ -14,6 +14,7 @@ export const DRAG_CLOSE = 80;
  */
 export function Sheet({
   title,
+  subtitle,
   closeLabel,
   onClose,
   children,
@@ -21,6 +22,8 @@ export function Sheet({
   fallbackFocus,
 }: {
   title: string;
+  /** 제목 아래 작은 한 줄(날짜 같은 것) */
+  subtitle?: string | undefined;
   closeLabel: string;
   onClose: () => void;
   children: ReactNode;
@@ -79,9 +82,12 @@ export function Sheet({
         <div className={styles.drag} data-part="drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag}>
           <span className={styles.grip} data-part="grip" aria-hidden="true" />
           <div className={styles.head}>
-            <h2 id={titleId} className={styles.title}>
-              {title}
-            </h2>
+            <div className={styles.heading}>
+              <h2 id={titleId} className={styles.title}>
+                {title}
+              </h2>
+              {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
+            </div>
             <button type="button" className={styles.close} aria-label={closeLabel} onClick={() => dialog.current?.close()}>
               <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" />

@@ -50,13 +50,30 @@ describe("오늘 기록", () => {
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
-    expect(screen.getByRole("heading", { name: "오늘 봉투 고치기" })).toBeTruthy();
-    expect((screen.getByRole("radio", { name: "별로야" }) as HTMLInputElement).checked).toBe(true);
-    await user.click(screen.getByRole("radio", { name: "최고야" }));
-    await user.type(screen.getByRole("textbox", { name: "한 줄 기록" }), "해가 났다");
-    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    expect(within(sheet).getByText("11월 24일")).toBeTruthy();
+    expect((within(sheet).getByRole("radio", { name: "별로야" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(sheet).getByRole("radio", { name: "최고야" }));
+    await user.type(within(sheet).getByRole("textbox", { name: "한 줄 기록" }), "해가 났다");
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 최고야" })).toBeTruthy();
     expect(links()).toBe(2);
+  });
+
+  it("AC-1 고치기는 날짜를 단 시트로 열리고, 고치지 않고 X로 닫으면 기록은 그대로이고 고치기 버튼으로 초점이 돌아온다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
+    const edit = await screen.findByRole("button", { name: "고치기" });
+    await user.click(edit);
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    await user.click(within(sheet).getByRole("radio", { name: "최고야" }));
+    await user.click(within(sheet).getByRole("button", { name: "닫기" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("heading", { name: "오늘 보낸 봉투 별로야" })).toBeTruthy();
+    expect(document.activeElement).toBe(edit);
   });
 
   it("저장하지 못하면 고른 기분과 한 줄을 그대로 두고 다시 누르게 한다", async () => {
@@ -171,7 +188,7 @@ describe("오늘 기록", () => {
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 그럭저럭" })).toBeTruthy();
     expect(screen.getByText("우표만 붙여 보냈어요", { selector: "p" })).toBeTruthy();
     await user.click(screen.getByRole("button", { name: "고치기" }));
-    expect(screen.getByRole("heading", { name: /^오늘 봉투 고치기/ })).toBeTruthy();
+    expect(await screen.findByRole("heading", { name: "오늘 봉투 고치기" })).toBeTruthy();
   });
 
   it("AC-1 보내기 버튼은 후미에게 지어 준 이름을 쓰고, 짝꿍을 골랐어도 후미에게 보낸다", async () => {
@@ -213,27 +230,29 @@ describe("오늘 기록", () => {
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
     store.setState({ editEntry: async () => ({ ok: false, reason: "not_found" }) });
-    await user.click(screen.getByRole("radio", { name: "최고야" }));
-    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
-    expect(await screen.findByRole("alert")).toBeTruthy();
-    expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(sheet).getByRole("radio", { name: "최고야" }));
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
+    expect(await within(sheet).findByRole("alert")).toBeTruthy();
+    expect((within(sheet).getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
   });
 
-  it("고치는 중에 다른 탭이 그 기록을 지우면 폼과 입력이 남고, 저장하면 찾지 못했다고 알린다", async () => {
+  it("고치는 중에 다른 탭이 그 기록을 지우면 시트와 입력이 남고, 저장하면 찾지 못했다고 알린다", async () => {
     const user = userEvent.setup();
     const repo = createMemoryRepository();
     const store = renderToday(repo, evening);
     await user.click(await screen.findByRole("radio", { name: "별로야" }));
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: "고치기" }));
-    await user.click(screen.getByRole("radio", { name: "최고야" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    await user.click(within(sheet).getByRole("radio", { name: "최고야" }));
     const [entry] = await repo.entries.getAll();
     await repo.write({ entries: [softDelete(entry!, new Date(2026, 10, 24, 22))] });
     await act(() => store.getState().reload());
-    expect((screen.getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
-    await user.click(screen.getByRole("button", { name: "고친 기록 저장" }));
-    expect(await screen.findByRole("alert")).toBeTruthy();
+    expect((within(sheet).getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
+    expect(await within(sheet).findByRole("alert")).toBeTruthy();
   });
 });
 

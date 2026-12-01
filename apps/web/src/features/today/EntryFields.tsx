@@ -9,6 +9,8 @@ import styles from "./EntryPanel.module.css";
 
 interface EntryFieldsProps {
   title: string;
+  /** 시트 제목이 이미 같은 말을 할 때 그룹 이름만 남기고 화면에서는 숨긴다 */
+  titleHidden?: boolean;
   /** 처음 온 사람에게 기분부터 고르라는 안내를 보일지 */
   coach: boolean;
   mood: Mood | null;
@@ -18,7 +20,7 @@ interface EntryFieldsProps {
 }
 
 /** 새 봉투와 고치기가 함께 쓰는 입력: 기분 우표 다섯 칸, 그리고 우표를 고른 뒤에만 보이는 질문과 한 줄 */
-export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
+export function EntryFields({ title, titleHidden = false, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
   const t = useTranslations();
   const noteId = useId();
   const coachId = useId();
@@ -37,19 +39,24 @@ export function EntryFields({ title, coach, mood, onMood, note, onNote }: EntryF
   return (
     <>
       <fieldset className={styles.moods} data-picked={mood !== null} aria-describedby={showCoach ? coachId : undefined}>
-        <legend>
-          <h2>
-            {title}
-            {mood !== null && (
-              <>
-                {/* 고른 칸은 라디오가 이미 알리므로 그룹 이름에는 넣지 않는다 */}
-                <span className={styles.moodName} aria-hidden="true">
-                  {t(`mood.${mood}`)}
-                </span>
-              </>
-            )}
-          </h2>
-        </legend>
+        {titleHidden ? (
+          // 시트 제목이 같은 말을 하므로 제목을 겹쳐 두지 않고 그룹 이름으로만 둔다
+          <legend className={styles.srOnly}>{title}</legend>
+        ) : (
+          <legend>
+            <h2>
+              {title}
+              {mood !== null && (
+                <>
+                  {/* 고른 칸은 라디오가 이미 알리므로 그룹 이름에는 넣지 않는다 */}
+                  <span className={styles.moodName} aria-hidden="true">
+                    {t(`mood.${mood}`)}
+                  </span>
+                </>
+              )}
+            </h2>
+          </legend>
+        )}
         {showCoach && (
           <p id={coachId} className={styles.coach}>
             {t("today.coach")}

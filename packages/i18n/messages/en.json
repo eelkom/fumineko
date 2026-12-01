@@ -38,7 +38,6 @@
     "noteLabel": "One-line note",
     "leave": "Send to {name}",
     "save": "Save changes",
-    "cancelEdit": "Go back without changes",
     "saving": "Saving",
     "saveFailed": "Couldn't save. Your records are unchanged. Please try again.",
     "doneTitle": "Envelope sent today <aside>{mood}</aside>",
