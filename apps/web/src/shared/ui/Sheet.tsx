@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
 import styles from "./Sheet.module.css";
 
 /** 이만큼(px) 넘게 끌어내려 놓으면 닫힌다 */
@@ -20,6 +20,11 @@ export function Sheet({
   children,
   footer,
   fallbackFocus,
+  titleHidden = false,
+  titleRef,
+  aside,
+  className,
+  top,
 }: {
   title: string;
   /** 제목 아래 작은 한 줄(날짜 같은 것) */
@@ -29,6 +34,16 @@ export function Sheet({
   children: ReactNode;
   footer?: ReactNode;
   fallbackFocus?: RefObject<HTMLElement | null>;
+  /** 제목을 화면에서 숨기고 창 이름으로만 둔다(편지처럼 제목 없이 보이는 시트) */
+  titleHidden?: boolean;
+  /** 내용이 바뀔 때 제목으로 초점을 옮기려면 받는다 */
+  titleRef?: Ref<HTMLHeadingElement>;
+  /** 제목 줄에서 X 왼쪽에 두는 것(편지의 우표와 소인) */
+  aside?: ReactNode;
+  /** 바탕색 같은 시트의 모양을 바꾸는 클래스 */
+  className?: string | undefined;
+  /** 시트 위 끝(화면 위에서 px). 주면 그 높이부터 화면 아래까지 덮는다 */
+  top?: number | undefined;
 }) {
   const dialog = useRef<HTMLDialogElement>(null);
   const titleId = useId();
@@ -77,17 +92,22 @@ export function Sheet({
   };
 
   return (
-    <dialog ref={dialog} className={styles.sheet} aria-labelledby={titleId} onClose={onClose} onClick={closeOnBackdrop}>
+    <dialog
+      ref={dialog}
+      className={className ? `${styles.sheet} ${className}` : styles.sheet}
+      style={top === undefined ? undefined : { top, height: "auto", maxHeight: "none" }}
+      aria-labelledby={titleId} onClose={onClose} onClick={closeOnBackdrop}>
       <div className={styles.body}>
         <div className={styles.drag} data-part="drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag}>
           <span className={styles.grip} data-part="grip" aria-hidden="true" />
           <div className={styles.head}>
             <div className={styles.heading}>
-              <h2 id={titleId} className={styles.title}>
+              <h2 ref={titleRef} id={titleId} tabIndex={titleRef ? -1 : undefined} className={titleHidden ? styles.srOnly : styles.title}>
                 {title}
               </h2>
               {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
             </div>
+            {aside}
             <button type="button" className={styles.close} aria-label={closeLabel} onClick={() => dialog.current?.close()}>
               <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" />

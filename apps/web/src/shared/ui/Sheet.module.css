@@ -10,8 +10,15 @@
   overflow-y: auto;
   border: 0;
   border-top: 2px solid var(--color-primary);
-  background: var(--color-bg);
+  /* 바탕색. 시트 모양을 바꾸는 클래스가 바꾸고, 아래 고정 버튼 줄도 같은 색을 쓴다 */
+  --sheet-bg: var(--color-bg);
+  background: var(--sheet-bg);
   color: var(--color-ink);
+}
+/* 내용이 시트보다 짧으면(위 끝을 정한 시트) 몸이 남은 높이를 채워 아래 고정 버튼이 맨 아래에 선다 */
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
 }
 .sheet::backdrop {
   background: var(--color-scrim);
@@ -19,6 +26,7 @@
 .body {
   display: flex;
   flex-direction: column;
+  flex: 1 0 auto;
   padding: var(--space-2) var(--space-6) var(--space-6);
 }
 /* 손잡이와 제목 줄. 여기서 끌어내리면 닫힌다(세로 스크롤 대신 끌기를 받는다) */
@@ -68,10 +76,23 @@
   color: var(--color-ink);
   cursor: pointer;
 }
+/* 아래 고정 버튼. 시트가 내용보다 크면(위 끝을 정한 시트) 맨 아래로 내려간다 */
 .footer {
   position: sticky;
   bottom: 0;
-  margin-top: var(--space-6);
-  padding-top: var(--space-2);
-  background: var(--color-bg);
+  margin-top: auto;
+  padding-top: var(--space-6);
+  background: var(--sheet-bg);
+}
+.title:focus,
+.srOnly:focus {
+  outline: none;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
