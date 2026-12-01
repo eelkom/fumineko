@@ -87,11 +87,10 @@
     "whale": "クジラ"
   },
   "celebrate": {
-    "reached": "胴が{length}になりました",
+    "reached": "胴 {length}",
     "title": "{name}くらい長くなりました",
-    "next": "次は{name}（{length}）を目指そう",
     "last": "もう海でいちばん長い",
-    "continue": "のばし続ける"
+    "thanks": "ありがとう"
   },
   "pattern": {
     "ribbon": "リボン",

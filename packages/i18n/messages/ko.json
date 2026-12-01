@@ -87,11 +87,10 @@
     "whale": "고래"
   },
   "celebrate": {
-    "reached": "허리가 {length}가 됐어요",
+    "reached": "허리 {length}",
     "title": "{name}만큼 길어졌어요",
-    "next": "다음은 {name}({length})까지 가 봐요",
     "last": "이제 바다에서도 제일 길어요",
-    "continue": "계속 늘리기"
+    "thanks": "고마워"
   },
   "pattern": {
     "ribbon": "리본",

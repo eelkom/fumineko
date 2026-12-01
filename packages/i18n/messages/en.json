@@ -87,11 +87,10 @@
     "whale": "a whale"
   },
   "celebrate": {
-    "reached": "The body is now {length}",
+    "reached": "Body {length}",
     "title": "As long as {name}!",
-    "next": "Next up: {name} ({length})",
     "last": "Now the longest in the whole sea",
-    "continue": "Keep growing"
+    "thanks": "Thank you"
   },
   "pattern": {
     "ribbon": "Ribbon",
