@@ -85,3 +85,15 @@ describe("AC-2 언어가 붙은 주소는 그대로 연다", () => {
     expect(matches("/sitemap.xml")).toBe(false);
   });
 });
+
+describe("예전 주간 주소는 월간으로 보낸다", () => {
+  it("AC-2 돌아보기의 `?view=week`는 보기만 뗀 돌아보기 주소로 보내고 다른 쿼리는 남긴다", () => {
+    expect(location("/ko/app/report?view=week")).toMatchObject({ status: 307, to: "http://localhost/ko/app/report" });
+    expect(location("/ja/app/report?view=week&x=1").to).toBe("http://localhost/ja/app/report?x=1");
+  });
+
+  it("AC-2 다른 화면의 view 쿼리와 다른 보기 값은 건드리지 않는다", () => {
+    expect(location("/ko/app/report?view=month").to).toBeNull();
+    expect(location("/ko/app?view=week").to).toBeNull();
+  });
+});

@@ -3,7 +3,6 @@ import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MonthlyCard } from "@/features/report/MonthlyCard";
-import { WeeklyCard } from "@/features/report/WeeklyCard";
 import { renderMe } from "@/features/me/testUtils";
 import { renderToday } from "@/features/today/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
@@ -30,21 +29,13 @@ const renderIn = (ui: ReactNode) =>
 const skies = (root: ParentNode) => [...root.querySelectorAll("svg[data-sky]")];
 const postboxes = (root: ParentNode) => root.querySelectorAll("[data-part=postbox]").length;
 
-describe("세 화면의 골목", () => {
+describe("화면마다 골목", () => {
   it("AC-1 AC-4 월간 담장 달력 뒤에 기기 시각의 하늘과 지붕선이 있고 우체통은 없다", async () => {
     atNight();
     renderIn(<MonthlyCard />);
     const month = await screen.findByRole("article", { name: "11월의 후미" });
     expect(skies(month).map((s) => s.getAttribute("data-sky"))).toEqual(["night"]);
     expect(postboxes(month)).toBe(0);
-  });
-
-  it("AC-2 AC-4 주간 작은 무대 뒤에 골목이 있고 우체통은 없다", async () => {
-    atNight();
-    renderIn(<WeeklyCard />);
-    const week = await screen.findByRole("article", { name: /오늘까지$/ });
-    expect(skies(week).map((s) => s.getAttribute("data-sky"))).toEqual(["night"]);
-    expect(postboxes(week)).toBe(0);
   });
 
   it("AC-2 AC-4 후미 탭 놀기 무대 뒤에 골목이 있고 우체통은 없다", async () => {

@@ -30,9 +30,9 @@ const ShareIcon = () => (
 );
 
 /**
- * 돌아보기 월간. "11월의 후미" 담장 달력과 그달 맡긴 편지 수 한 줄, 그달 나온 기분 이름, 고른 날의 쪽지.
- * 그달 기록이 있으면 제목 오른쪽 "카드로 공유"로 월간 카드 공유 시트를 연다.
- * 처음 열면 오늘을, 오늘이 비었으면 가장 최근 기록한 날을 고른다. 지난달은 화살표로 보고, 이번 달에서는 다음 달로 가지 않는다.
+ * 돌아보기 월간. "11월의 후미" 머리와 지난 달, 다음 달 버튼, 그달 맡긴 편지 수 한 줄, 담장 달력, 그달 나온 기분과 날 수, 고른 날의 쪽지.
+ * 그달 기록이 있으면 요약 줄 오른쪽 "카드로 공유"로 월간 카드 공유 시트를 연다.
+ * 처음 열면 오늘을, 오늘이 비었으면 가장 최근 기록한 날을 고른다. 후미가 온 달보다 앞으로, 이번 달보다 뒤로는 넘기지 않는다.
  */
 export function MonthlyCard() {
   const t = useTranslations("report");
@@ -68,35 +68,40 @@ export function MonthlyCard() {
   // 제목과 요약은 화면과 월간 카드가 같은 글을 쓴다
   const cardTitle = t("monthName", { month, name });
   const summary = t("letters", { n: report.recordedDays });
-  const moods = MOODS.filter((_, i) => (report.moodCounts[i] ?? 0) > 0);
+  // 범례: 그달 나온 기분과 그 기분의 날 수
+  const moods = MOODS.map((mood, i) => ({ mood, days: report.moodCounts[i] ?? 0 })).filter(({ days }) => days > 0);
   // 이번 달에서는 다음 달로 가지 않는다
   const canGoNext = offset < 0;
   const go = (next: number) => {
     setOffset(next);
     setPicked(null);
   };
+  // 막힌 버튼은 눌러도 그 달에 머문다
+  const goPrev = () => {
+    if (canGoPrev) go(offset - 1);
+  };
+  const goNext = () => {
+    if (canGoNext) go(offset + 1);
+  };
 
   return (
     <article className={styles.month} aria-labelledby={titleId}>
       <div className={styles.monthHead}>
-        <span className={styles.eyebrow}>{t("monthEyebrow")}</span>
-        <span className={styles.arrows}>
-          {canGoPrev && (
-            <button type="button" className={styles.arrow} aria-label={t("prevMonth")} onClick={() => go(offset - 1)}>
-              <Chevron to="prev" />
-            </button>
-          )}
-          {canGoNext && (
-            <button type="button" className={styles.arrow} aria-label={t("nextMonth")} onClick={() => go(offset + 1)}>
-              <Chevron to="next" />
-            </button>
-          )}
-        </span>
-      </div>
-      <div className={styles.titleRow}>
         <h2 id={titleId} className={styles.title}>
           {cardTitle}
         </h2>
+        {/* 끝 달에서도 두 버튼 자리를 지키고 막기만 한다. 누르던 버튼에서 초점이 빠지지 않게 disabled 대신 aria-disabled */}
+        <span className={styles.arrows}>
+          <button type="button" className={styles.arrow} aria-label={t("prevMonth")} aria-disabled={!canGoPrev} onClick={goPrev}>
+            <Chevron to="prev" />
+          </button>
+          <button type="button" className={styles.arrow} aria-label={t("nextMonth")} aria-disabled={!canGoNext} onClick={goNext}>
+            <Chevron to="next" />
+          </button>
+        </span>
+      </div>
+      <div className={styles.summaryRow}>
+        <p className={styles.monthSum}>{summary}</p>
         {report.recordedDays > 0 && (
           <button type="button" className={styles.shareOpen} aria-haspopup="dialog" onPointerDown={preloadMonthShareSheet} onFocus={preloadMonthShareSheet} onClick={() => setSharing(true)}>
             <ShareIcon />
@@ -104,7 +109,6 @@ export function MonthlyCard() {
           </button>
         )}
       </div>
-      <p className={styles.monthSum}>{summary}</p>
       {/* 담장 달력 뒤로 오늘 화면과 같은 하늘과 지붕선이 이어진다. 우체통은 오늘 화면에만 있다 */}
       <div className={styles.wallSky}>
         <div className={styles.wallSkyBand} aria-hidden="true">
@@ -114,10 +118,10 @@ export function MonthlyCard() {
       </div>
       {moods.length > 0 && (
         <ul className={styles.legend} aria-label={t("legend", { month })}>
-          {moods.map((m) => (
-            <li key={m}>
-              <Stamp kind={m} size="S" className={styles.legendStamp} />
-              {tMood(String(m))}
+          {moods.map(({ mood, days }) => (
+            <li key={mood}>
+              <Stamp kind={mood} size="S" className={styles.legendStamp} />
+              {t("legendItem", { mood: tMood(String(mood)), n: days })}
             </li>
           ))}
         </ul>

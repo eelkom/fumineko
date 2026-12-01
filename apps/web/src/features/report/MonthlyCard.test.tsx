@@ -75,12 +75,13 @@ describe("AC-2 담장 달력", () => {
     expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-mood-3)");
   });
 
-  it("AC-4 요약은 맡긴 편지 한 줄뿐이고, 범례는 그달 나온 기분 이름만 숫자 없이 보인다", async () => {
-    renderReport(createMemoryRepository(seed([on(3, 4), on(5, 1), on(24, 5), { ...on(6, 2), isSample: true }])));
+  it("AC-4 요약은 맡긴 편지 한 줄뿐이고, AC-2 범례는 그달 나온 기분과 그 기분의 날 수를 보인다", async () => {
+    renderReport(createMemoryRepository(seed([on(3, 4), on(5, 1), on(24, 5), on(25, 4), { ...on(6, 2), isSample: true }])));
     const root = await month();
-    expect(within(root).getByText("편지 3통을 맡겼어요.")).toBeTruthy();
+    expect(within(root).getByText("편지 4통을 맡겼어요.")).toBeTruthy();
     const legend = within(root).getByRole("list", { name: "11월에 나온 기분" });
-    expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["힘들어", "좋아", "최고야"]);
+    // 예시 날은 세지 않는다
+    expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["힘들어 1", "좋아 2", "최고야 1"]);
     // 길이는 아래 지나온 길만 말한다. 달력 부분에는 연속, 늘어난 길이, cm가 없다
     const calendarPart = root.textContent!.replace(within(root).getByRole("region", { name: "지나온 길" }).textContent!, "");
     expect(calendarPart).not.toMatch(/연속|늘어난|\d+cm/);
@@ -136,31 +137,39 @@ describe("AC-5 고른 날 보기", () => {
   });
 });
 
-describe("AC-6 지난달", () => {
+describe("AC-2 지난 달, 다음 달", () => {
   // 후미는 10월 20일에 왔다
   const october = () => ({ ...seed(), segments: [createSegment({ now: () => new Date(2026, 9, 20, 21), uuid: () => "60000000-0000-4000-8000-0000000000f0" }, { source: "gift" })] });
 
-  it("AC-6 화살표로 지난달을 보고, 이번 달에서는 다음 달 화살표가 없으며, 후미가 온 달보다 앞으로는 가지 않는다", async () => {
+  // 끝 달에서도 두 버튼은 자리를 지키고 막히기만 한다
+  const blocked = (root: HTMLElement, name: string) => within(root).getByRole("button", { name }).getAttribute("aria-disabled");
+
+  it("AC-2 지난 달 버튼으로 지난달을 보고, 이번 달에서는 다음 달 버튼이 막히며, 후미가 온 달보다 앞으로는 가지 않는다", async () => {
     renderReport(createMemoryRepository(october()));
     const root = await month();
-    expect(within(root).queryByRole("button", { name: "다음 달 보기" })).toBeNull();
+    expect(blocked(root, "다음 달 보기")).toBe("true");
+    await userEvent.click(within(root).getByRole("button", { name: "다음 달 보기" }));
+    expect(screen.getByRole("article", { name: "11월의 후미" })).toBe(root);
+    expect(screen.queryByRole("article", { name: "12월의 후미" })).toBeNull();
     await userEvent.click(within(root).getByRole("button", { name: "지난달 보기" }));
     const oct = await screen.findByRole("article", { name: "10월의 후미" });
     expect(labels(oct, "10월 달력")).toHaveLength(31);
     expect(within(oct).getByText("아직 맡긴 편지가 없어요.")).toBeTruthy();
-    expect(within(oct).queryByRole("button", { name: "지난달 보기" })).toBeNull();
+    expect(blocked(oct, "지난달 보기")).toBe("true");
+    await userEvent.click(within(oct).getByRole("button", { name: "지난달 보기" }));
+    expect(screen.getByRole("article", { name: "10월의 후미" })).toBeTruthy();
     await userEvent.click(within(oct).getByRole("button", { name: "다음 달 보기" }));
     expect(await month()).toBeTruthy();
   });
 
-  it("AC-6 후미가 이번 달에 왔으면 지난달 화살표가 없다", async () => {
+  it("AC-2 후미가 이번 달에 왔으면 지난 달 버튼도 막힌다", async () => {
     renderReport(createMemoryRepository(seed()));
-    expect(within(await month()).queryByRole("button", { name: "지난달 보기" })).toBeNull();
+    expect(blocked(await month(), "지난달 보기")).toBe("true");
   });
 });
 
 describe("월간 카드 공유", () => {
-  it("AC-1 기록이 있는 달은 제목 줄의 카드로 공유가 시트를 열고, 닫으면 닫힌다", async () => {
+  it("AC-1 기록이 있는 달은 요약 줄의 카드로 공유가 시트를 열고, 닫으면 닫힌다", async () => {
     renderReport(createMemoryRepository(seed()));
     const user = userEvent.setup();
     await user.click(within(await month()).getByRole("button", { name: "카드로 공유" }));
