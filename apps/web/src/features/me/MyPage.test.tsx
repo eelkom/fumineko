@@ -39,11 +39,11 @@ describe("AC-5 마이페이지 기록 목록", () => {
 });
 
 describe("AC-6 마이페이지 설정", () => {
-  it("AC-6 설정에 언어 메뉴와 기록이 저장되는 곳 안내가 있다", async () => {
+  it("AC-6 설정에 지금 언어가 보이는 언어 행과 기록이 저장되는 곳 안내가 있다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     const settings = await screen.findByRole("region", { name: "설정" });
-    expect(within(settings).getByRole("navigation", { name: "언어" })).toBeTruthy();
-    expect(within(settings).getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/app/me?remember");
+    await userEvent.click(within(settings).getByRole("button", { name: "언어 한국어" }));
+    expect(within(await screen.findByRole("dialog", { name: "언어" })).getByRole("link", { name: "English" }).getAttribute("href")).toBe("/en/app/me?remember");
     expect(within(settings).getByText(/이 브라우저에만/)).toBeTruthy();
   });
 });

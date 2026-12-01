@@ -164,6 +164,36 @@
   accent-color: var(--color-primary);
 }
 
+/* 값이 보이는 행(설정의 언어): 왼쪽 이름, 오른쪽 지금 값과 꺾쇠. 누르면 시트가 열린다 */
+.valueRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: var(--color-ink);
+  text-align: start;
+  cursor: pointer;
+}
+.valueRow:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+.value {
+  color: var(--color-ink-2);
+}
+/* 꺾쇠는 그림이라 화면 읽기 이름에서 뺀다(대체 글 비움) */
+.value::after {
+  content: "›" / "";
+  margin-inline-start: var(--space-2);
+  color: var(--color-ink-3);
+}
+
 /* 후미 탭 소개: 후미 얼굴과 이름, 함께한 날, 처음 만난 날 */
 .profile {
   display: flex;

@@ -14,6 +14,13 @@
   border-bottom: 2px solid var(--color-primary);
 }
 
+.action {
+  /* 시안: 오른쪽 8, 위 12 */
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--app-gutter) - var(--space-2));
+}
+
 .brand {
   margin: 0;
   font-family: var(--font-family-brand);

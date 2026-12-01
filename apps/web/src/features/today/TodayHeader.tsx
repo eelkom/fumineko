@@ -6,12 +6,17 @@ import { localDateToDate, type LocalDate, type Mood } from "@fumineko/domain";
 import { useRestedOn } from "@/store/useRestToday";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { Stamp } from "@/entities/stamp/Stamp";
+import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { LanguageButton } from "@/shared/ui/language/LanguageButton";
 import { TopBar } from "@/shared/ui/TopBar";
 import { useTodayLabel } from "@/store/useTodayLabel";
 import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
-/** 날짜가 맨 위에 오는 사진 일기형 머리말과 최근 7일 줄. 기록한 날을 누르면 그날 마디로 간다 */
+/**
+ * 오늘 화면 머리(워드마크, 날짜, 웹 언어 버튼)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 마디로 간다.
+ * 띠 아래 한 줄은 7일 중 봉투를 보낸 날 수를 말하고, 하루도 없으면 숨는다(빠진 날을 세지 않는다).
+ */
 export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) => void }) {
   const t = useTranslations();
   const format = useFormatter();
@@ -21,12 +26,15 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
   const segments = useAppStore((s) => s.segments);
   const timers = useAppStore((s) => s.timers);
   const restedOn = useRestedOn();
+  const name = useCharacterName();
   const days = useMemo(() => lastSevenDays({ entries, segments, timers, ...(restedOn ? { restedOn } : {}) }, today), [entries, segments, timers, restedOn, today]);
+
+  const sent = days.filter((d) => d.sent).length;
 
   return (
     <>
-      <TopBar title={todayLabel} />
-      <ol className={styles.week} aria-label={t("today.week")}>
+      <TopBar title={todayLabel} action={<LanguageButton />} />
+      <ol className={sent > 0 ? styles.weekWithSum : styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);
           const state = mood ? t(`mood.${mood}`) : rested ? t("report.state.rested") : null;
@@ -45,6 +53,7 @@ export function TodayHeader({ onFocusDate }: { onFocusDate: (date: LocalDate) =>
           );
         })}
       </ol>
+      {sent > 0 && <p className={styles.weekSent}>{t("today.weekSent", { count: sent, name })}</p>}
     </>
   );
 }
