@@ -7,7 +7,7 @@ import { routing } from "@/i18n/routing";
 import { alternatesFor } from "@/seo/publicPages";
 import { LICENSES_PATH } from "@/shared/lib/legalLinkOrder";
 import { FONT_NOTICES, OFL_URL } from "./fontNotices";
-import { LegalNav } from "./LegalDocument";
+import { LegalHead, LegalNav } from "./LegalDocument";
 import styles from "./LegalDocument.module.css";
 
 type Params = Promise<{ lang: string }>;
@@ -19,7 +19,7 @@ export async function licensesMetadata(params: Params): Promise<Metadata> {
   return { title: messages[lang].legal.licenses, alternates: alternatesFor(lang, LICENSES_PATH) };
 }
 
-/** 오픈소스 라이선스. 약관 페이지와 같은 틀로 로그인 없이 읽고 빌드 때 정적으로 만든다 */
+/** 오픈소스 라이선스. 약관 페이지와 같은 머리(뒤로와 제목)로 로그인 없이 읽고 빌드 때 정적으로 만든다. 조가 없어 목차는 없다 */
 export async function LicensesDocument({ params }: { params: Params }) {
   const { lang } = await params;
   if (!hasLocale(routing.locales, lang)) notFound();
@@ -27,10 +27,8 @@ export async function LicensesDocument({ params }: { params: Params }) {
   const t = await getTranslations("legal");
   return (
     <main className={styles.page}>
+      <LegalHead title={t("licenses")} lang={lang} />
       <article className={styles.doc}>
-        <header className={styles.header}>
-          <h1 className={styles.title}>{t("licenses")}</h1>
-        </header>
         <p>{t("licensesFonts")}</p>
         <ul className={styles.list}>
           {FONT_NOTICES.map((f) => (
