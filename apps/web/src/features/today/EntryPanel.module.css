@@ -63,7 +63,7 @@
     box-shadow var(--motion-duration-fast),
     scale var(--motion-duration-fast) var(--motion-easing-settle);
 }
-/* 누름 반응: 기분 우표는 다른 버튼보다 조금 더 준다(디자인 기준 9절 패턴 3) */
+/* 누름 반응: 기분 우표는 다른 버튼보다 조금 더 준다(디자인 기준 9절 패턴 2) */
 .mood:active .tile {
   scale: var(--motion-press-stamp);
   transition-duration: var(--motion-duration-instant);
@@ -244,7 +244,6 @@
   line-height: 1.4;
   color: var(--color-primary-ink);
   background: var(--color-primary);
-  animation: coach 1.6s ease-in-out infinite;
 }
 .coach::after {
   content: "";
@@ -282,10 +281,6 @@
 .promptMore {
   min-width: var(--size-tap);
   border-style: dashed;
-}
-
-@keyframes coach {
-  50% { transform: translateY(calc(var(--space-1) * -1)); }
 }
 
 /* 기분 칸 아래 오른쪽 "오늘은 쉬기". 다른 글자 버튼보다 한 단계 옅다 */

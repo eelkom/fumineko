@@ -7,7 +7,6 @@ import { appPath } from "@/shared/lib/appPaths";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { entriesNewestFirst, repliesOnScreen } from "./selectors";
 import styles from "./Me.module.css";
-import { SCREEN_LINK } from "@/shared/lib/screenMotion";
 
 /** 후미 탭 내 기록: 받은 답장(간직한 장 수)과 보낸 봉투(통 수) 줄. 누르면 그 목록 화면으로 간다 */
 export function MyRecordsSection() {
@@ -24,12 +23,12 @@ export function MyRecordsSection() {
       </h2>
       <ul className={styles.recordRows}>
         <li>
-          <Link href={appPath(locale, "/app/me/replies")} className={styles.recordRow} transitionTypes={SCREEN_LINK.push} data-press>
+          <Link href={appPath(locale, "/app/me/replies")} className={styles.recordRow} data-press>
             <span>{t("replies")}</span> <span className={styles.recordValue}>{t("repliesCount", { n: replies })}</span>
           </Link>
         </li>
         <li>
-          <Link href={appPath(locale, "/app/me/envelopes")} className={styles.recordRow} transitionTypes={SCREEN_LINK.push} data-press>
+          <Link href={appPath(locale, "/app/me/envelopes")} className={styles.recordRow} data-press>
             <span>{t("entries")}</span> <span className={styles.recordValue}>{t("entriesCount", { n: envelopes })}</span>
           </Link>
         </li>

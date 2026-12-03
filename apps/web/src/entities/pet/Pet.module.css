@@ -102,25 +102,6 @@
   animation: knead 0.27s ease-in-out 0.37s 2;
 }
 
-/* 새 마디 끝 우표: 마디가 다 자란 뒤(bump) 한 번 튀어 올랐다 내려앉는다(spring). 동작 줄이기면 튀지 않는다 */
-.happy [data-new] > *,
-.quiet [data-new] > * {
-  animation: stamp-bounce var(--motion-duration-bump) var(--motion-duration-bump);
-}
-@keyframes stamp-bounce {
-  0% {
-    translate: 0 0;
-    animation-timing-function: var(--motion-easing-decel);
-  }
-  30% {
-    translate: 0 calc(var(--motion-distance-rise) * -1);
-    animation-timing-function: var(--motion-easing-spring);
-  }
-  100% {
-    translate: 0 0;
-  }
-}
-
 /* 마디가 늘면 두 걸음 */
 .strut .legA {
   animation: strut 0.7s ease-in-out 2;

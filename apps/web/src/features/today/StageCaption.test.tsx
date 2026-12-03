@@ -8,7 +8,7 @@ afterEach(cleanup);
 
 const pencil = MILESTONES.find((m) => m.id === "pencil")!;
 const sentence = (change: TodayChange) => {
-  renderWithIntl(<StageCaption length="허리 10cm" burst={null} change={change} />);
+  renderWithIntl(<StageCaption length="허리 10cm" change={change} />);
   return screen.getByText("허리 10cm").closest("p")?.lastElementChild?.textContent;
 };
 

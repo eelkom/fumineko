@@ -6,7 +6,6 @@ import Link from "next/link";
 import { useState } from "react";
 import { LazyDaySheet } from "@/entities/day/LazyDaySheet";
 import { useSignLine } from "@/entities/pet/useSignLine";
-import { SCREEN_LINK } from "@/shared/lib/screenMotion";
 import styles from "./Report.module.css";
 
 /** 맡긴 편지가 없는 달의 후미의 말. 지금 달과 지난 달은 말이 다르고, sendHref가 있으면 카드 아랫줄에 오늘 화면으로 가는 링크를 둔다 */
@@ -91,7 +90,7 @@ function EmptyMonthNote({ month, tone, sendHref }: EmptyMonth) {
       <p className={styles.dayText}>{t(tone === "now" ? "emptyNow" : "emptyPast", { month })}</p>
       <div className={styles.dayFoot}>
         {sendHref && (
-          <Link href={sendHref} className={styles.dayLink} transitionTypes={SCREEN_LINK.tab} data-press>
+          <Link href={sendHref} className={styles.dayLink} data-press>
             {t("sendToday")}
           </Link>
         )}
