@@ -6,7 +6,7 @@ dialog.letter {
   /* 모션은 하나: 접힌 편지지가 아래에서 위로 펴진다(시트처럼 올라오지 않는다). 시간과 이징은 시트 열림과 같다 */
   --sheet-enter: 0 0;
   transform-origin: bottom;
-  animation: unfold var(--motion-duration-sheet) var(--motion-easing-settle) both;
+  animation: unfold var(--motion-duration-sheet) var(--motion-easing-decel) both;
 }
 /* 편지를 읽는 동안 무대의 후미가 보이도록 뒤를 어둡게 덮지 않는다 */
 dialog.letter::backdrop {

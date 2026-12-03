@@ -17,7 +17,6 @@ import { WallCalendar } from "./WallCalendar";
 import { SkyAlley } from "@/entities/pet/Alley";
 import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
-import type { Turn } from "@/shared/lib/turn";
 
 // 공유 시트와 카드 그리기는 첫 진입 번들에 넣지 않는다. 이 로더는 dynamic이 쓰고, 버튼에 손가락이 닿거나 초점이 오면
 // 미리 불러(같은 모듈이라 한 번만 내려받는다) 누를 때 늦지 않게 한다
@@ -67,8 +66,6 @@ export function MonthlyCard() {
   const today = useAppStore((s) => s.today);
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
   const [offset, setOffset] = useState(0);
-  // 마지막으로 넘긴 방향. 달력이 그 방향에서 밀려 들어온다
-  const [turn, setTurn] = useState<Turn>(null);
   const shownMonth = addMonths(today, offset);
   // 오늘 "오늘은 쉬기"를 눌렀으면 오늘 칸도 쉬는 날이다
   const restedOn = useRestedOn();
@@ -104,7 +101,6 @@ export function MonthlyCard() {
   const canSendToday = isThisMonth && todayEntry?.state === "today";
   const emptyMonth: EmptyMonth | null = showEmptyNote ? { month, tone: isThisMonth ? "now" : "past", sendHref: canSendToday ? appPath(locale, "/app") : null } : null;
   const go = (next: number) => {
-    setTurn(next > offset ? "next" : "prev");
     setOffset(next);
     setPicked(null);
   };
@@ -141,7 +137,7 @@ export function MonthlyCard() {
         <div className={styles.wallSkyBand} aria-hidden="true">
           <SkyAlley />
         </div>
-        <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} turn={turn} />
+        <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
       </div>
       {/* 기분이 하나도 없는 달은 줄 높이만 지킨다. 쉬어 간 날은 세지 않는다 */}
       {moods.length > 0 ? (

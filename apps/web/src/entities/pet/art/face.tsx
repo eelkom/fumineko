@@ -1,5 +1,6 @@
 import type { Expression } from "../expression";
 import styles from "../Pet.module.css";
+import { FaceChange } from "./FaceChange";
 import { Blush, DotEyes, INK, Mouth, Shine, TONGUE } from "./common";
 
 /** 얼굴 부위 자리. 눈 두 개의 가운데 x(a, b)와 눈 높이, 입 높이, 볼 홍조 자리. 입은 얼굴 가운데(x 62)에 둔다 */
@@ -44,12 +45,13 @@ function OpenMouth({ y, depth }: { y: number; depth: number }) {
 /**
  * 표정 하나의 눈, 입, 볼 홍조. 눈썹은 없다. 모양은 Figma 후미 얼굴 컴포넌트를 얼굴 좌표로 옮긴 값이다.
  * 표정이 바뀌면 새 얼굴이 motion.duration.face 동안 나타나고, 동작 줄이기면 바로 바뀐다.
+ * 처음 그릴 때(화면에 들어올 때)는 나타나는 움직임 없이 바로 보인다.
  */
 export function FaceParts({ expression, spot }: { expression: Expression; spot: FaceSpot }) {
   const { mouthY: y } = spot;
   const flushed = expression === "great" || expression === "reply";
   return (
-    <g key={expression} className={styles.face} data-expression={expression}>
+    <FaceChange expression={expression}>
       <Blush {...spot.blush} opacity={flushed ? 0.9 : 0.6} />
       {expression === "base" && (
         <>
@@ -107,7 +109,7 @@ export function FaceParts({ expression, spot }: { expression: Expression; spot: 
           <Zzz x={spot.eyes[1] + 22.7} y={spot.eyeY - 26.7} />
         </>
       )}
-    </g>
+    </FaceChange>
   );
 }
 

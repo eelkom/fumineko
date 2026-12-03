@@ -190,13 +190,6 @@ export function PetStage({
       <StageCaption
         grewKey={growth?.seq}
         length={t("today.length", { length: formatLength(lengthCm(segments), locale) })}
-        burst={
-          growth && (
-            <span key={growth.seq} className={styles.plus} aria-hidden="true">
-              {t("today.burst", { length: formatLength(growth.grewCm, locale) })}
-            </span>
-          )
-        }
         change={change}
         end={<SegmentBand links={links} view={view} onGo={goTo} />}
       />
