@@ -84,6 +84,21 @@ describe("기록 지키기 안내 한 줄", () => {
     const gone = softDelete(entry("2026-10-31"), new Date("2026-10-31T10:00:00.000Z"));
     expect(notice([sample, gone, entry("2026-11-01")], "2026-11-01")).toBe("login");
   });
+
+  it("AC-6 둘째로 기록한 날을 셀 때 예시, 지운 기록, 오늘보다 뒤 날짜 기록은 빼서 홈 화면 안내가 이르게 오지 않는다", () => {
+    const member = { signedIn: true };
+    const today = "2026-11-02";
+    expect(notice([entry("2026-11-01", 3, { isSample: true }), entry(today)], today, [], member)).toBeNull();
+    expect(notice([softDelete(entry("2026-11-01"), new Date("2026-11-01T10:00:00.000Z")), entry(today)], today, [], member)).toBeNull();
+    expect(notice([entry(today), entry("2026-11-03")], today, [], member)).toBeNull();
+    expect(notice([entry("2026-11-01"), entry(today)], today, [], member)).toBe("homeScreen");
+  });
+
+  it("오늘 기록이 예시나 지운 것뿐이면 오늘은 기록한 날이 아니라 안내가 오지 않는다", () => {
+    const today = "2026-11-01";
+    expect(notice([entry(today, 3, { isSample: true })], today)).toBeNull();
+    expect(notice([softDelete(entry(today), new Date("2026-11-01T10:00:00.000Z"))], today)).toBeNull();
+  });
 });
 
 describe("힘든 날", () => {

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dayCells, FIRST_NOTE, isRestingToday, NEW_MONTH_NOTE, noteHistory, profileSchema, restToday, unrestToday, type Profile } from "../src";
+import { dayCells, FIRST_NOTE, isRestingToday, NEW_MONTH_NOTE, noteHistory, profileSchema, restToday, softDelete, unrestToday, type Profile } from "../src";
 import { entry, fixedDeps } from "./fixtures";
 
 const TODAY = "2026-11-27";
@@ -18,6 +18,14 @@ describe("AC-1 오늘은 쉬기", () => {
     expect(isRestingToday(profiles, [], TODAY)).toBe(true);
     expect(isRestingToday(profiles, [], "2026-11-28")).toBe(false);
     expect(isRestingToday([], [], TODAY)).toBe(false);
+  });
+
+  it("AC-1 오늘 기록이 예시나 지운 것뿐이거나 다른 날 기록만 있으면 쉬는 날 그대로다", () => {
+    const { deps } = fixedDeps(new Date(2026, 10, 27, 21));
+    const profiles: Profile[] = [restToday(undefined, TODAY, deps)];
+    expect(isRestingToday(profiles, [entry(TODAY, 4, { isSample: true })], TODAY)).toBe(true);
+    expect(isRestingToday(profiles, [softDelete(entry(TODAY, 4), new Date(2026, 10, 27, 22))], TODAY)).toBe(true);
+    expect(isRestingToday(profiles, [entry("2026-11-26", 4)], TODAY)).toBe(true);
   });
 
   it("AC-1 달력과 7일 줄에서 쉬기를 누른 오늘은 쉬는 날 칸이다", () => {
