@@ -5,6 +5,8 @@
   margin: auto;
   padding: 0;
   overflow-y: auto;
+  /* 안에서 끝까지 스크롤해도 뒤 화면을 끌고 가지 않는다 */
+  overscroll-behavior: contain;
   border: 2px solid var(--color-primary);
   background: var(--color-cream);
   color: var(--color-ink);

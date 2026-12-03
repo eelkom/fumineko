@@ -8,6 +8,8 @@
   margin: 0 auto;
   padding: 0;
   overflow-y: auto;
+  /* 안에서 끝까지 스크롤해도 뒤 화면을 끌고 가지 않는다 */
+  overscroll-behavior: contain;
   border: 0;
   border-top: 2px solid var(--color-primary);
   /* 바탕색. 시트 모양을 바꾸는 클래스가 바꾸고, 아래 고정 버튼 줄도 같은 색을 쓴다 */
