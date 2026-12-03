@@ -91,6 +91,8 @@ Please send inquiries about the Service to {{contact}}.
 | Trade name | {{tradeName}} |
 | Representative | {{representative}} |
 | Business registration number | {{businessNumber}} |
+| Address | {{address}} |
+| Mail-order business report | Exempt as a simplified taxpayer under the Korean notice on exemption from mail-order business reporting |
 | Contact | {{contact}} |
 
 ## Addendum
@@ -99,4 +101,5 @@ These Terms take effect on {{effectiveDate}}.
 
 | Version | Effective date | Changes |
 | --- | --- | --- |
-| {{version}} | {{effectiveDate}} | First version |
+| 1.0 | 2026-12-01 | First version |
+| {{version}} | {{effectiveDate}} | Filled in business information and added the address and mail-order reporting exemption |
