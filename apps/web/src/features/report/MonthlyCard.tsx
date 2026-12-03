@@ -2,14 +2,15 @@
 
 import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
 import { useRestedOn } from "@/store/useRestToday";
-import { useFormatter, useTranslations } from "next-intl";
+import { useFormatter, useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useId, useMemo, useState } from "react";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { Stamp } from "@/entities/stamp/Stamp";
+import { appPath } from "@/shared/lib/appPaths";
 import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { DayDetail } from "./DayDetail";
+import { DayDetail, type EmptyMonth } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
@@ -30,9 +31,29 @@ const ShareIcon = () => (
   </svg>
 );
 
+/** 요약 줄 오른쪽 "카드로 공유". onOpen이 없으면(공유할 쪽지가 없는 달) 같은 자리에서 흐리게 막힌다 */
+function ShareOpenButton({ onOpen }: { onOpen: (() => void) | null }) {
+  const label = useTranslations("monthShare")("open");
+  if (onOpen === null) {
+    return (
+      <button type="button" className={styles.shareOpen} aria-disabled="true">
+        <ShareIcon />
+        {label}
+      </button>
+    );
+  }
+  return (
+    <button type="button" className={styles.shareOpen} aria-haspopup="dialog" onPointerDown={preloadMonthShareSheet} onFocus={preloadMonthShareSheet} onClick={onOpen}>
+      <ShareIcon />
+      {label}
+    </button>
+  );
+}
+
 /**
  * 돌아보기 월간. "11월의 후미" 머리와 지난 달, 다음 달 버튼, 그달 맡긴 편지 수 한 줄, 담장 달력, 그달 나온 기분과 날 수, 고른 날의 쪽지.
- * 그달 기록이 있으면 요약 줄 오른쪽 "카드로 공유"로 월간 카드 공유 시트를 연다.
+ * 요약 줄 오른쪽 "카드로 공유"는 그달 기록이 있으면 월간 카드 공유 시트를 열고, 없으면 같은 자리에서 흐리게 막힌다.
+ * 맡긴 편지가 없는 달도 줄의 자리가 같다. 범례 줄은 비운 채 높이를 지키고, 쪽지 자리에는 후미의 빈 달 말이 온다.
  * 처음 열면 오늘을, 오늘이 비었으면 가장 최근 기록한 날을 고른다. 후미가 온 달보다 앞으로, 이번 달보다 뒤로는 넘기지 않는다.
  */
 export function MonthlyCard() {
@@ -55,10 +76,12 @@ export function MonthlyCard() {
   const report = useMemo(() => monthlyReport({ entries, segments, timers, yearLetters: false, ...(restedOn ? { restedOn } : {}) }, today, shownMonth), [entries, segments, timers, restedOn, today, shownMonth]);
   const [picked, setPicked] = useState<LocalDate | null>(null);
   const [sharing, setSharing] = useState(false);
-  const tShare = useTranslations("monthShare");
   // 달력 칸에만 일주일 예시를 겹친다(숫자는 report로 센다)
   const days = useMemo(() => withSampleDays(report.days, entries), [report.days, entries]);
-  const shown = pickShownDay(days, picked, today);
+  // 맡긴 편지(예시 제외)가 없는 달. 달력에서 날을 고르기 전에는 쪽지 자리에 후미의 빈 달 말이 온다
+  const noLetters = report.recordedDays === 0;
+  const showEmptyNote = noLetters && picked === null;
+  const shown = showEmptyNote ? null : pickShownDay(days, picked, today);
   const todayEntry = report.days.find((d) => d.date === today);
   const seal = todayEntry?.state === "recorded" ? linkColor(todayEntry.mood) : null;
   const titleId = useId();
@@ -75,6 +98,11 @@ export function MonthlyCard() {
   const moods = MOODS.map((mood, i) => ({ mood, days: report.moodCounts[i] ?? 0 })).filter(({ days }) => days > 0);
   // 이번 달에서는 다음 달로 가지 않는다
   const canGoNext = offset < 0;
+  const locale = useLocale();
+  const isThisMonth = offset === 0;
+  // 오늘 봉투도 "오늘은 쉬기"도 아직일 때만 오늘 화면으로 안내한다
+  const canSendToday = isThisMonth && todayEntry?.state === "today";
+  const emptyMonth: EmptyMonth | null = showEmptyNote ? { month, tone: isThisMonth ? "now" : "past", sendHref: canSendToday ? appPath(locale, "/app") : null } : null;
   const go = (next: number) => {
     setTurn(next > offset ? "next" : "prev");
     setOffset(next);
@@ -104,14 +132,9 @@ export function MonthlyCard() {
           </button>
         </span>
       </div>
-      <div className={styles.summaryRow}>
+      <div className={styles.summaryRow} data-mark="summary">
         <p className={styles.monthSum}>{summary}</p>
-        {report.recordedDays > 0 && (
-          <button type="button" className={styles.shareOpen} aria-haspopup="dialog" onPointerDown={preloadMonthShareSheet} onFocus={preloadMonthShareSheet} onClick={() => setSharing(true)}>
-            <ShareIcon />
-            {tShare("open")}
-          </button>
-        )}
+        <ShareOpenButton onOpen={noLetters ? null : () => setSharing(true)} />
       </div>
       {/* 담장 달력 뒤로 오늘 화면과 같은 하늘과 지붕선이 이어진다. 우체통은 오늘 화면에만 있다 */}
       <div className={styles.wallSky}>
@@ -120,8 +143,9 @@ export function MonthlyCard() {
         </div>
         <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} turn={turn} />
       </div>
-      {moods.length > 0 && (
-        <ul className={styles.legend} aria-label={t("legend", { month })}>
+      {/* 기분이 하나도 없는 달은 줄 높이만 지킨다. 쉬어 간 날은 세지 않는다 */}
+      {moods.length > 0 ? (
+        <ul className={styles.legend} data-mark="legend" aria-label={t("legend", { month })}>
           {moods.map(({ mood, days }) => (
             <li key={mood}>
               <Stamp kind={mood} size="S" className={styles.legendStamp} />
@@ -129,8 +153,10 @@ export function MonthlyCard() {
             </li>
           ))}
         </ul>
+      ) : (
+        <div className={styles.legend} data-mark="legend" aria-hidden="true" />
       )}
-      <DayDetail cell={shown} notesOn={notesOn} />
+      <DayDetail cell={shown} notesOn={notesOn} emptyMonth={emptyMonth} />
       {sharing && (
         <MonthShareSheet
           report={report}

@@ -35,8 +35,14 @@
   text-underline-offset: 3px;
   cursor: pointer;
 }
+/* 공유할 쪽지가 없는 달: 같은 자리에서 흐리게 막힌다 */
+.shareOpen[aria-disabled="true"] {
+  cursor: default;
+  opacity: 0.3;
+}
 
 .legend {
+  --legend-stamp: 12px;
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-1) var(--space-3);
@@ -45,6 +51,8 @@
   list-style: none;
   font-size: var(--font-size-caption);
   color: var(--color-ink-2);
+  /* 기분이 없는 달에도 범례 한 줄 높이를 지킨다(항목 줄은 우표 S와 캡션 글자 중 큰 쪽) */
+  min-height: max(var(--legend-stamp), 1lh);
 }
 
 .legend li {
@@ -54,8 +62,8 @@
 }
 
 .legendStamp {
-  width: 12px;
-  height: 12px;
+  width: var(--legend-stamp);
+  height: var(--legend-stamp);
 }
 
 .srOnly {
@@ -101,11 +109,9 @@
   color: var(--color-ink);
   cursor: pointer;
 }
+/* 막힌 버튼은 자리를 지키고 테두리와 꺾쇠가 함께 흐리다(시안 불투명도 0.3) */
 .arrow[aria-disabled="true"] {
   cursor: default;
-}
-/* 막힌 버튼은 테두리 자리를 두고 꺾쇠만 흐리다 */
-.arrow[aria-disabled="true"] > svg {
   opacity: 0.3;
 }
 .arrow:focus-visible {
@@ -131,8 +137,10 @@
 .dayBox:empty {
   display: none;
 }
+/* 날짜("NOTE 11.25")와 달 이름("NOTE 12월")이 같은 줄 높이를 갖도록 높이를 정한다. 한글이 섞이면 대체 글꼴이 줄을 키운다 */
 .dayEyebrow {
   margin: 0;
+  height: 1lh;
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   letter-spacing: var(--font-tracking-label);
@@ -147,13 +155,15 @@
   font-weight: 700;
   line-height: 1.5;
 }
+/* 링크가 없는 줄도 링크 높이를 지키고, 서명은 늘 오른쪽이다 */
 .dayFoot {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  min-height: var(--size-tap);
 }
 .daySign {
-  margin: 0;
+  margin: 0 0 0 auto;
   font-size: var(--font-size-label);
   color: var(--color-ink-2);
   text-align: right;
