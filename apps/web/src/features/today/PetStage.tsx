@@ -168,7 +168,7 @@ export function PetStage({
               links={links}
               character={character}
               moodColor={moodColor}
-              mood={happy ? "happy" : null}
+              mood={happy ? (face.hardDay ? "quiet" : "happy") : null}
               expression={expression}
               selectedId={selectedId}
               onSelect={pick}
@@ -188,6 +188,7 @@ export function PetStage({
         {news.waiting && <NewsEnvelope onOpen={news.open} />}
       </div>
       <StageCaption
+        grewKey={growth?.seq}
         length={t("today.length", { length: formatLength(lengthCm(segments), locale) })}
         burst={
           growth && (

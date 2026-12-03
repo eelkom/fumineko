@@ -1,10 +1,13 @@
 import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { useState } from "react";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { DRAG_CLOSE, Sheet } from "./Sheet";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 /** 버튼으로 여닫는 시트. 닫히면 사라진다 */
 function Harness() {
@@ -87,5 +90,31 @@ describe("시트 공통 틀", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
     await userEvent.click(await open());
     expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("끄는 동안에는 따라가기 표시를 달고, 놓으면 뗀다(놓은 뒤 모션으로 돌아간다)", async () => {
+    render(<Harness />);
+    const sheet = await open();
+    pull(sheet, 40);
+    expect(sheet.hasAttribute("data-dragging")).toBe(true);
+    fireEvent.pointerUp(handleOf(sheet), { clientY: 440, pointerId: 1 });
+    expect(sheet.hasAttribute("data-dragging")).toBe(false);
+  });
+
+  it("닫을 때는 모달인 채로 내려가는 모션을 마친 뒤 닫고 치운다", async () => {
+    let finish!: () => void;
+    const finished = new Promise<void>((resolve) => (finish = resolve));
+    const closing = { finished, effect: { getComputedTiming: () => ({ endTime: 200 }) } } as unknown as Animation;
+    const endless = { finished: new Promise<void>(() => {}), effect: { getComputedTiming: () => ({ endTime: Infinity }) } } as unknown as Animation;
+    render(<Harness />);
+    const sheet = await open();
+    sheet.getAnimations = () => [closing, endless];
+    await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
+    expect(sheet.hasAttribute("data-closing")).toBe(true);
+    expect((sheet as HTMLDialogElement).open).toBe(true);
+    // 닫는 중에 다시 눌러도 한 번만 닫는다
+    await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
+    finish();
+    await vi.waitFor(() => expect(screen.queryByRole("dialog", { hidden: true })).toBeNull());
   });
 });

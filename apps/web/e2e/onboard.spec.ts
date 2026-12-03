@@ -1,5 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
+import { settle } from "./welcome";
 
 test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍선으로 인사하며 선물 우표 한 장(5cm)이 있다", async ({ page }) => {
   await page.goto("/ko/app");
@@ -16,6 +17,7 @@ test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍
   expect(bubbleBox.y + bubbleBox.height).toBeLessThan(stageBox.y + stageBox.height - MIN_GAP_ABOVE_STAGE_BOTTOM);
   await expect(stage.getByText("허리 5cm")).toBeVisible();
   await expect(page.getByRole("button", { name: "시작하기" })).toHaveCount(0);
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

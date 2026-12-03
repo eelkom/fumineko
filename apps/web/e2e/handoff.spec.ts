@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 const instagramIphone = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148 Instagram 300.0.0.0";
 const note = "골목 끝 붕어빵";
@@ -22,6 +22,7 @@ test("AC-2 AC-3 AC-4 AC-5 앱 안 브라우저의 첫 봉투를 이어받기 링
   await expect(line).toBeVisible();
   // E2E 빌드는 로그인이 없어 iPhone 앱 안 브라우저도 첫날 옮기기 안내가 온다(로그인이 있으면 첫날은 권유, 다음 날 옮기기)
   await expect(page.getByText(/^로그인해 두면/)).toBeHidden();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await line.scrollIntoViewIfNeeded();
   await page.screenshot({ path: testInfo.outputPath("move-out-375.png") });

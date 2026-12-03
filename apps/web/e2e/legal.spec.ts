@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 const PAGES = [
   { path: "/terms", ko: "이용약관", en: "Terms of Service", ja: "利用規約" },
@@ -15,6 +15,7 @@ for (const doc of PAGES) {
     await expect(page.getByText("버전 1.0")).toBeVisible();
     await expect(page.getByText("시행일 2026년 12월 1일")).toBeVisible();
     await expect(page.getByRole("link", { name: "한국어판 보기" })).toHaveCount(0);
+    await settle(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
     await page.goto(`/en${doc.path}`);
@@ -60,6 +61,7 @@ test("AC-7 오픈소스 라이선스가 세 언어로 로그인 없이 열리고
     await expect(page.getByRole("link", { name: "SIL Open Font License 1.1" })).toHaveAttribute("href", "https://openfontlicense.org");
   }
   await page.goto("/ko/licenses");
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -84,6 +86,7 @@ test("AC-7 약관 페이지는 머리에 설정으로 가는 뒤로와 제목이
   // 붙어 있는 머리가 조 제목을 가리지 않는다
   const [headBox, targetBox] = await Promise.all([head.boundingBox(), target.boundingBox()]);
   expect(targetBox!.y).toBeGreaterThanOrEqual(headBox!.y + headBox!.height);
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 
   // 처리방침과 회원탈퇴 안내도 같은 목차가 있다

@@ -11,18 +11,25 @@ export type TodayChange = { kind: "milestone"; milestone: Milestone } | { kind: 
 
 /**
  * 무대 액자 아래 캡션 한 줄. 왼쪽은 선물 우표, 지금 허리 길이, 오늘 변화 문장이고 오른쪽(end)에 지나온 마디 띠가 온다.
- * 길이를 문장으로 다시 말하지 않는다. 늘어난 만큼(burst)은 길이 옆에 잠깐 떴다 사라진다
+ * 길이를 문장으로 다시 말하지 않는다. 늘어난 만큼(burst)은 길이 옆에 잠깐 떴다 사라진다.
+ * 마디가 늘면(grewKey가 바뀌면) 길이 숫자가 올라오고 오늘 변화 문장이 같은 순간 나타난다(디자인 기준 9절 패턴 4)
  */
-export function StageCaption({ length, burst, change, end }: { length: string; burst: ReactNode; change: TodayChange; end?: ReactNode }) {
+export function StageCaption({ length, burst, change, end, grewKey }: { length: string; burst: ReactNode; change: TodayChange; end?: ReactNode; grewKey?: number | undefined }) {
+  // 마디가 한 번이라도 늘었을 때만(사건 번호는 1부터) 모션을 단다
+  const grew = grewKey !== undefined && grewKey > 0 ? "" : undefined;
   const t = useTranslations();
   const sentence = change.kind === "milestone" ? t("today.change.milestone", { name: t(`milestone.${change.milestone.id}`) }) : t(`today.change.${change.kind}`);
   return (
     <div className={styles.caption}>
       <p className={styles.captionText}>
         <Stamp kind="gift" size="M" className={styles.captionStamp} />
-        <b className={styles.captionLength}>{length}</b>
+        <b key={`length-${grewKey ?? 0}`} className={styles.captionLength} data-grew={grew}>
+          {length}
+        </b>
         {burst}
-        <span className={styles.captionChange}>{sentence}</span>
+        <span key={`change-${grewKey ?? 0}`} className={styles.captionChange} data-grew={grew}>
+          {sentence}
+        </span>
       </p>
       {end}
     </div>

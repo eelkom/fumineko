@@ -1,6 +1,7 @@
 "use client";
 
-import { FRAME, frontX, linkX, linkLayout, pinchedJoints, selectionSpan, springStep, STRUT, WAIST, waistJoints, waistPath, type LinkSource } from "@fumineko/pet-geometry";
+import { cubicBezier, FRAME, frontX, linkX, linkLayout, pinchedJoints, selectionSpan, STRUT, WAIST, waistJoints, waistPath, type LinkSource } from "@fumineko/pet-geometry";
+import { MotionDurationBump, MotionEasingSettle } from "@fumineko/tokens";
 import { DEFAULT_CHARACTER, type CharacterId, type Mood, type PatternId, type Rarity } from "@fumineko/domain";
 import { useId, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { LinkStamp } from "./art";
@@ -29,8 +30,11 @@ export interface PetProps {
   character?: CharacterId | undefined;
   /** 가장 최근 기록의 기분 색. 후미의 봉투 봉인과 소바의 목도리가 받는다 */
   moodColor: string;
-  /** 기뻐하는 몸짓(뜀, 빠른 꼬리, 꾹꾹이). 얼굴은 expression이 정한다 */
-  mood?: "happy" | null;
+  /**
+   * 마디가 막 늘었을 때의 몸짓. happy는 기뻐한다(뜀, 빠른 꼬리, 꾹꾹이), quiet는 힘든 날이라 차분히 꾹꾹이만 한다.
+   * 어느 쪽이든 가장 최근 마디 끝 우표가 다 자란 뒤 한 번 튄다. 얼굴은 expression이 정한다
+   */
+  mood?: "happy" | "quiet" | null;
   /** 얼굴 표정(아홉 가지 중 하나). 주지 않으면 기본 얼굴. 후미만 바꿔 그린다 */
   expression?: Expression;
   selectedId?: string | null;
@@ -47,13 +51,15 @@ export interface PetProps {
 }
 
 const { linkW } = FRAME;
+/** 새 마디가 자라는 이징. CSS 전환으로 그릴 수 없어 모션 토큰과 같은 곡선을 계산한다 */
+const GROW_EASING = cubicBezier(MotionEasingSettle);
 /** 허리 이음매 주름선. 갈색 30%, 굵기 1.6이고 띠 위아래에서 6씩 들어온다 */
 const SEAM = { opacity: 0.3, width: 1.6, inset: 6 } as const;
 
 /**
  * 허리가 긴 캐릭터 한 마리. 허리는 엉덩이부터 가슴까지 한 몸이고 이음매마다 잘록하며 주름선이 있고,
  * 마디 가운데에 그 마디의 M 우표가 붙는다. 마디 배치·허리 윤곽·선택 범위는 `@fumineko/pet-geometry`가 정한다.
- * 마디가 늘면 스프링으로 자라며 두 걸음 걷고, 동작 줄이기면 바로 자란다.
+ * 마디가 늘면 왼쪽부터 늘어나 내려앉으며(motion bump, settle) 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
   const { links, character = DEFAULT_CHARACTER, moodColor, mood = null, expression = "base", selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, className } = props;
@@ -76,16 +82,13 @@ export function Pet(props: PetProps) {
     const from = shown.current;
     shown.current = n;
     if (!svg || n <= from || reduced) return;
-    let s = { pos: from * linkW, vel: 0 };
-    let last = performance.now();
+    const start = performance.now();
+    const lengthAt = (now: number) => from * linkW + (n - from) * linkW * GROW_EASING(Math.min(1, (now - start) / MotionDurationBump.value));
     let raf = requestAnimationFrame(function step(now) {
-      const next = springStep(s, n * linkW, (now - last) / 1000);
-      last = now;
-      s = next;
-      applyLayout(svg, n, next.pos, tempLinks, waist);
-      if (!next.done) raf = requestAnimationFrame(step);
+      applyLayout(svg, n, lengthAt(now), tempLinks, waist);
+      if (now - start < MotionDurationBump.value) raf = requestAnimationFrame(step);
     });
-    applyLayout(svg, n, s.pos, tempLinks, waist);
+    applyLayout(svg, n, from * linkW, tempLinks, waist);
     setStrut(true);
     const t = setTimeout(() => setStrut(false), STRUT.stepMs * STRUT.steps);
     return () => {
@@ -166,7 +169,7 @@ export function Pet(props: PetProps) {
         </g>
         <g data-part={PART.patterns}>
           {links.map((l, k) => (
-            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+            <g key={l.id} data-part={PART.pattern} data-k={k} data-new={mood && k === n - 1 ? "" : undefined} transform={`translate(${at[k]?.x ?? 0} 0)`}>
               <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
             </g>
           ))}

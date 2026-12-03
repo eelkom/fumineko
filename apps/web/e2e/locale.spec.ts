@@ -1,7 +1,7 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type BrowserContext } from "@playwright/test";
 import { SITE_URL as BASE } from "../playwright.config";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 const localeCookie = async (context: BrowserContext) => (await context.cookies()).find((c) => c.name === "NEXT_LOCALE");
 const remembered = async (context: BrowserContext) => (await localeCookie(context))?.value;
@@ -88,6 +88,7 @@ test("AC-3 언어 시트를 연 화면에 axe 위반이 없다", async ({ page }
   await ready(page);
   await page.getByRole("button", { name: "언어 바꾸기, 지금 KO" }).click();
   await expect(page.getByRole("dialog", { name: "언어" })).toBeVisible();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // Esc로 닫으면 연 버튼으로 초점이 돌아온다
   await page.keyboard.press("Escape");

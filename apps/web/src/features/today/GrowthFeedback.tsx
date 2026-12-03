@@ -49,7 +49,7 @@ function Celebration({ event, reached, onClose }: { event: GrowthEvent; reached:
   );
   const lead = next ? t("road.next", { id: next.id, remaining: formatLength(next.cm - event.lengthCm, locale) }) : t("celebrate.last");
   return (
-    <Dialog title={t("celebrate.title", { name: t(`milestone.${reached.id}`) })} lead={lead} art={art} centered className={styles.pop} onClose={onClose}>
+    <Dialog title={t("celebrate.title", { name: t(`milestone.${reached.id}`) })} lead={lead} art={art} centered pop onClose={onClose}>
       <button type="button" className={dialogStyles.primary} autoFocus onClick={onClose}>
         {t("celebrate.thanks")}
       </button>

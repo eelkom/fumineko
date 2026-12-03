@@ -1,0 +1,25 @@
+/*
+ * 넘기기(디자인 기준 9절 패턴 7): 달력의 달이나 그날 시트의 날을 넘기면 새 내용이 누른 방향에서 slide만큼 밀려 들어온다.
+ * 넘길 때마다 새로 그려지도록(key) 내용에 붙이고, 방향은 data-turn(next, prev)으로 준다. 처음 그릴 때는 움직이지 않는다.
+ */
+.turn[data-turn] {
+  animation: turn var(--motion-duration-base) var(--motion-easing-standard) both;
+}
+.turn[data-turn="next"] {
+  --turn-x: var(--motion-distance-slide);
+}
+.turn[data-turn="prev"] {
+  --turn-x: calc(var(--motion-distance-slide) * -1);
+}
+@keyframes turn {
+  from {
+    opacity: 0;
+    translate: var(--turn-x) 0;
+  }
+}
+/* 동작 줄이기: 밀지 않고(거리 0) fast로 흐려졌다 나타나기만 한다(전역 줄이기보다 앞선다) */
+@media (prefers-reduced-motion: reduce) {
+  .turn[data-turn] {
+    animation-duration: var(--motion-duration-fast) !important;
+  }
+}

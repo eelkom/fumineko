@@ -4,14 +4,6 @@
   color: var(--color-ink-2);
 }
 
-/* 축하 창이 열릴 때 커지며 나타난다 */
-.pop {
-  animation: rise var(--motion-duration-bump) var(--motion-easing-spring);
-}
-@keyframes rise {
-  from { transform: scale(0.6); opacity: 0; }
-}
-
 .srOnly {
   position: absolute;
   width: 1px;

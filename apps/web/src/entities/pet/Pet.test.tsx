@@ -3,6 +3,7 @@ import { act, cleanup, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@fumineko/domain";
+import { MotionDurationBump } from "@fumineko/tokens";
 import { readFileSync } from "node:fs";
 import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
@@ -56,11 +57,36 @@ describe("마디가 늘 때", () => {
   const waistOf = (container: HTMLElement) => container.querySelector(`[data-layer=fill] ${partSelector(PART.waist)}`)!.getAttribute("d");
   const lastStamp = (container: HTMLElement) => [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)].at(-1)!.getAttribute("transform");
 
-  it("이전 길이에서 스프링으로 자라기 시작한다", () => {
+  it("이전 길이에서 자라기 시작한다", () => {
     const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
     rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
     expect(waistOf(container)).toBe(waistPath(waistJoints(4, 3 * FRAME.linkW), 57, 85));
     expect(lastStamp(container)).toMatch(/scale\(0\.000 1\)$/);
+  });
+
+  it("모션 토큰 bump 시간이 지나면 새 길이에 닿는다", () => {
+    vi.useFakeTimers({ toFake: ["requestAnimationFrame", "performance"] });
+    const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    rerender(<Pet links={sampleLinks(4)} moodColor="red" />);
+    act(() => vi.advanceTimersByTime(MotionDurationBump.value / 2));
+    expect(waistOf(container)).not.toBe(waistPath(waistJoints(4, 3 * FRAME.linkW), 57, 85));
+    act(() => vi.advanceTimersByTime(MotionDurationBump.value));
+    expect(waistOf(container)).toBe(waistPath(waistJoints(4), 57, 85));
+    vi.useRealTimers();
+  });
+
+  it("힘든 날(quiet)은 기뻐하는 몸짓 없이 꾹꾹이만 하고, 가장 최근 마디 끝 우표만 튀는 자리로 표시한다", () => {
+    const { container } = render(<Pet links={sampleLinks(3)} moodColor="red" mood="quiet" />);
+    const root = container.querySelector("svg")!;
+    expect(root.getAttribute("class")).toContain("quiet");
+    expect(root.getAttribute("class")).not.toContain("happy");
+    const fresh = [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)].map((g) => g.hasAttribute("data-new"));
+    expect(fresh).toEqual([false, false, true]);
+  });
+
+  it("마디가 늘지 않은 때는 튀는 자리를 표시하지 않는다", () => {
+    const { container } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    expect(container.querySelector("[data-new]")).toBeNull();
   });
 
   it("동작 줄이기면 바로 다 자란다", () => {
