@@ -108,3 +108,68 @@ test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드�
   expect(size).toEqual([1080, 1350]);
   await expect(sheet.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^fumineko-\d{4}-\d{2}\.png$/);
 });
+
+test.describe("맡긴 편지가 없는 달", () => {
+  // 후미는 11월 30일에 왔고 그날 편지를 맡겼다. 12월 3일에 열면 12월은 빈 달이다. 두 달 모두 5주라 달력 높이가 같다
+  const rows = async (page: Page, name: string) => {
+    const month = page.getByRole("article", { name: `${name}의 후미` });
+    await expect(month).toBeVisible();
+    await settle(page);
+    const box = async (l: ReturnType<Page["locator"]>) => {
+      const b = await l.boundingBox();
+      return { y: Math.round(b!.y), h: Math.round(b!.height) };
+    };
+    return {
+      head: await box(month.getByRole("heading", { level: 2 })),
+      summary: await box(month.locator('[data-mark="summary"]')),
+      calendar: await box(month.getByRole("list", { name: `${name} 달력` })),
+      legend: await box(month.locator('[data-mark="legend"]')),
+      // 쪽지 카드는 위끝과 머리표, 아랫줄 높이를 본다. 본문은 그날 쪽지 길이에 따라 줄 수가 달라진다
+      card: (await box(month.locator('[aria-live="polite"]'))).y,
+      cardEyebrow: (await box(month.getByText(/^NOTE /))).h,
+      cardFoot: (await box(month.getByText("후미가", { exact: true }).locator("xpath=.."))).h,
+    };
+  };
+
+  test("AC-2 AC-3 AC-4 AC-5 편지가 있는 달과 없는 달의 줄 위치와 높이가 같고, 빈 달은 공유가 막히고 후미의 말이 온다", async ({ page }) => {
+    await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
+    await page.goto("/ko/app");
+    await ready(page);
+    await recordToday(page, "좋아");
+    await page.clock.setFixedTime(new Date("2026-12-03T12:00:00+09:00"));
+    await page.goto("/ko/app/report");
+    const dec = await rows(page, "12월");
+    const month = page.getByRole("article", { name: "12월의 후미" });
+    await expect(month.getByText("아직 맡긴 편지가 없어요.")).toBeVisible();
+    await expect(month.getByRole("button", { name: "카드로 공유" })).toHaveAttribute("aria-disabled", "true");
+    await expect(month.getByText("NOTE 12월")).toBeVisible();
+    await expect(month.getByText("12월에도 봉투가 오면 잘 간직할게.")).toBeVisible();
+    await expect(month.locator('[data-mark="legend"]')).toBeEmpty();
+    await page.screenshot({ path: test.info().outputPath("empty-month.png"), fullPage: true });
+
+    await month.getByRole("button", { name: "지난달 보기" }).click();
+    const nov = await rows(page, "11월");
+    await page.screenshot({ path: test.info().outputPath("letter-month.png"), fullPage: true });
+    expect(dec).toEqual(nov);
+
+    // 오늘 봉투 보내기는 오늘 화면으로 간다
+    await page.getByRole("article", { name: "11월의 후미" }).getByRole("button", { name: "다음 달 보기" }).click();
+    await expect(page.getByRole("article", { name: "12월의 후미" })).toBeVisible();
+    await page.getByRole("link", { name: "오늘 봉투 보내기" }).click();
+    await expect(page).toHaveURL(/\/ko\/app$/);
+  });
+
+  test("달 넘기기 버튼은 누른 뒤에 초점 테두리가 남지 않는다", async ({ page }) => {
+    await page.goto("/ko/app/report");
+    const month = page.getByRole("article", { name: /월의 후미$/ });
+    await expect(month).toBeVisible();
+    const next = month.getByRole("button", { name: "다음 달 보기" });
+    // 막힌 버튼(aria-disabled)도 마우스로 누를 수 있다. Playwright는 막힌 것으로 보고 기다리므로 강제로 누른다
+    await next.click({ force: true });
+    expect(await next.evaluate((el) => [el.matches(":focus-visible"), getComputedStyle(el).outlineStyle])).toEqual([false, "none"]);
+    // 키보드 초점에는 테두리가 보인다
+    await page.keyboard.press("Shift+Tab");
+    await page.keyboard.press("Tab");
+    expect(await next.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
+  });
+});

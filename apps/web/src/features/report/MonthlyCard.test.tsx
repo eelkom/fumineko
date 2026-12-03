@@ -1,4 +1,4 @@
-import { chooseCharacter, createEntry, createSegment, noteFor, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, noteFor, restToday, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -180,8 +180,79 @@ describe("월간 카드 공유", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("AC-1 기록이 없는 달에는 카드로 공유가 없다", async () => {
+  it("AC-1 기록이 없는 달에는 카드로 공유가 막혀 시트를 열지 않는다", async () => {
     renderReport(createMemoryRepository({ entries: [], segments: [createSegment(at(3), { source: "gift" })] }));
-    expect(within(await month()).queryByRole("button", { name: "카드로 공유" })).toBeNull();
+    const share = within(await month()).getByRole("button", { name: "카드로 공유" });
+    expect(share.getAttribute("aria-disabled")).toBe("true");
+    expect(share.getAttribute("aria-haspopup")).toBeNull();
+  });
+});
+
+describe("맡긴 편지가 없는 달", () => {
+  // 2026-12-03 목요일. 후미는 10월 3일에 왔고 10월과 12월 1일에만 편지가 있다. 11월은 지난 빈 달이다
+  const DEC = new Date(2026, 11, 3, 9);
+  const day = (m: number, d: number, mood: Mood) => createEntry({ now: () => new Date(2026, m, d, 21), uuid: () => `61000000-0000-4000-8000-${String(++n).padStart(12, "0")}` }, { mood });
+  const arrivedOct = { segments: [createSegment({ now: () => new Date(2026, 9, 3, 21), uuid: () => `62000000-0000-4000-8000-${String(++n).padStart(12, "0")}` }, { source: "gift" })] };
+  function renderAt(repo: WebRepository) {
+    renderWithIntl(
+      <AppStoreProvider store={createAppStore(repo, clockAt(DEC))}>
+        <MonthlyCard />
+      </AppStoreProvider>,
+    );
+  }
+
+  it("AC-3 AC-5 요약 문장은 그대로 있고 카드로 공유는 같은 자리에서 막히며, 범례 줄은 비고 쉬어 간 날을 세지 않는다", async () => {
+    renderAt(createMemoryRepository({ entries: [day(9, 5, 4)], ...arrivedOct }));
+    const root = await screen.findByRole("article", { name: "12월의 후미" });
+    const summary = within(root).getByText("아직 맡긴 편지가 없어요.");
+    const share = within(root).getByRole("button", { name: "카드로 공유" });
+    // 요약 문장과 공유 버튼은 기록이 있는 달과 같은 줄에 나란히 있다
+    expect(share.parentElement).toBe(summary.parentElement);
+    expect(share.getAttribute("aria-disabled")).toBe("true");
+    await userEvent.click(share);
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(within(root).queryByRole("list", { name: "12월에 나온 기분" })).toBeNull();
+    expect(root.querySelector('[data-mark="legend"]')).not.toBeNull();
+    expect(root.textContent).not.toMatch(/쉬어 간 날|쉬는 날 \d/);
+  });
+
+  it("AC-4 지금 달이고 오늘 기록 전이면 빈 달 카드 아래 오늘 봉투 보내기가 오늘 화면으로 간다", async () => {
+    renderAt(createMemoryRepository({ entries: [day(9, 5, 4)], ...arrivedOct }));
+    const root = await screen.findByRole("article", { name: "12월의 후미" });
+    expect(within(root).getByText("NOTE 12월")).toBeTruthy();
+    expect(within(root).getByText("12월에도 봉투가 오면 잘 간직할게.")).toBeTruthy();
+    expect(within(root).getByText("후미가")).toBeTruthy();
+    expect(within(root).getByRole("link", { name: "오늘 봉투 보내기" }).getAttribute("href")).toBe("/ko/app");
+  });
+
+  it("AC-3 AC-4 예시 우표가 달력에 겹쳐도 빈 달이고, 쪽지를 꺼도 빈 달 카드가 보인다", async () => {
+    const sample = { ...day(11, 1, 2), isSample: true };
+    renderAt(createMemoryRepository({ entries: [day(9, 5, 4), sample], ...arrivedOct, profiles: [setNotesEnabled(undefined, false, clockAt(DEC))] }));
+    const root = await screen.findByRole("article", { name: "12월의 후미" });
+    expect(within(root).getByRole("button", { name: /^12월 1일 .*별로야$/ })).toBeTruthy();
+    expect(within(root).getByText("아직 맡긴 편지가 없어요.")).toBeTruthy();
+    expect(within(root).getByRole("button", { name: "카드로 공유" }).getAttribute("aria-disabled")).toBe("true");
+    expect(within(root).getByText("12월에도 봉투가 오면 잘 간직할게.")).toBeTruthy();
+  });
+
+  it("AC-4 오늘 쉬기를 눌렀으면 빈 달 카드에 링크가 없다", async () => {
+    renderAt(createMemoryRepository({ entries: [day(9, 5, 4)], ...arrivedOct, profiles: [restToday(undefined, "2026-12-03", clockAt(DEC))] }));
+    const root = await screen.findByRole("article", { name: "12월의 후미" });
+    expect(within(root).getByText("12월에도 봉투가 오면 잘 간직할게.")).toBeTruthy();
+    expect(within(root).queryByRole("link", { name: "오늘 봉투 보내기" })).toBeNull();
+  });
+
+  it("AC-4 지난 빈 달은 링크 없이 쉬어 간 달의 말이고, 쉬는 날을 누르면 그날의 말로 바뀐다", async () => {
+    renderAt(createMemoryRepository({ entries: [day(9, 5, 4), day(11, 1, 3)], ...arrivedOct }));
+    const root = await screen.findByRole("article", { name: "12월의 후미" });
+    fireEvent.click(within(root).getByRole("button", { name: "지난달 보기" }));
+    const nov = await screen.findByRole("article", { name: "11월의 후미" });
+    expect(within(nov).getByText("NOTE 11월")).toBeTruthy();
+    expect(within(nov).getByText("11월은 쉬어 간 달이었어.")).toBeTruthy();
+    expect(within(nov).queryByRole("link", { name: "오늘 봉투 보내기" })).toBeNull();
+    expect(within(nov).getByRole("button", { name: "카드로 공유" }).getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(within(nov).getByRole("button", { name: /^11월 10일 .*쉬는 날$/ }));
+    expect(within(nov).getByText("그날은 우체국도 쉬었어.")).toBeTruthy();
+    expect(within(nov).queryByText("11월은 쉬어 간 달이었어.")).toBeNull();
   });
 });
