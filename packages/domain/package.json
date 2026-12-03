@@ -17,6 +17,8 @@
   },
   "devDependencies": {
     "@fumineko/config": "workspace:*",
+    "@stryker-mutator/core": "^10.1.1",
+    "@stryker-mutator/vitest-runner": "^10.1.1",
     "eslint": "^9",
     "fast-check": "^4.11.0",
     "typescript": "^7.0.2",
