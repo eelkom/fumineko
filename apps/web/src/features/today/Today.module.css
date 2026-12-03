@@ -299,6 +299,32 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/*
+ * 마디 자람(디자인 기준 9절 패턴 4): 길이 숫자가 rise만큼 아래에서 올라오고(progress, soft-spring) 오늘 변화 문장이 fast로 나타난다.
+ * 동작 줄이기면 숫자는 바로 마지막 모습이고 문장만 fast로 나타난다(전역 줄이기보다 앞선다).
+ */
+.captionLength[data-grew] {
+  animation: length-rise var(--motion-duration-progress) var(--motion-easing-soft-spring) both;
+}
+.captionChange[data-grew] {
+  animation: change-in var(--motion-duration-fast) var(--motion-easing-decel) both;
+}
+@keyframes length-rise {
+  from {
+    translate: 0 var(--motion-distance-rise);
+  }
+}
+@keyframes change-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .captionChange[data-grew] {
+    animation-duration: var(--motion-duration-fast) !important;
+  }
+}
+
 /* 마디가 늘면 캡션 옆에 늘어난 만큼이 잠깐 떴다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
 .plus {
   flex: none;

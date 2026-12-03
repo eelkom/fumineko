@@ -75,6 +75,20 @@ describe("마디가 늘 때", () => {
     vi.useRealTimers();
   });
 
+  it("힘든 날(quiet)은 기뻐하는 몸짓 없이 꾹꾹이만 하고, 가장 최근 마디 끝 우표만 튀는 자리로 표시한다", () => {
+    const { container } = render(<Pet links={sampleLinks(3)} moodColor="red" mood="quiet" />);
+    const root = container.querySelector("svg")!;
+    expect(root.getAttribute("class")).toContain("quiet");
+    expect(root.getAttribute("class")).not.toContain("happy");
+    const fresh = [...container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)].map((g) => g.hasAttribute("data-new"));
+    expect(fresh).toEqual([false, false, true]);
+  });
+
+  it("마디가 늘지 않은 때는 튀는 자리를 표시하지 않는다", () => {
+    const { container } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    expect(container.querySelector("[data-new]")).toBeNull();
+  });
+
   it("동작 줄이기면 바로 다 자란다", () => {
     mockReducedMotion(true);
     const { container, rerender } = render(<Pet links={sampleLinks(3)} moodColor="red" />);

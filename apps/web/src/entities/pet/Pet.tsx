@@ -30,8 +30,11 @@ export interface PetProps {
   character?: CharacterId | undefined;
   /** 가장 최근 기록의 기분 색. 후미의 봉투 봉인과 소바의 목도리가 받는다 */
   moodColor: string;
-  /** 기뻐하는 몸짓(뜀, 빠른 꼬리, 꾹꾹이). 얼굴은 expression이 정한다 */
-  mood?: "happy" | null;
+  /**
+   * 마디가 막 늘었을 때의 몸짓. happy는 기뻐한다(뜀, 빠른 꼬리, 꾹꾹이), quiet는 힘든 날이라 차분히 꾹꾹이만 한다.
+   * 어느 쪽이든 가장 최근 마디 끝 우표가 다 자란 뒤 한 번 튄다. 얼굴은 expression이 정한다
+   */
+  mood?: "happy" | "quiet" | null;
   /** 얼굴 표정(아홉 가지 중 하나). 주지 않으면 기본 얼굴. 후미만 바꿔 그린다 */
   expression?: Expression;
   selectedId?: string | null;
@@ -166,7 +169,7 @@ export function Pet(props: PetProps) {
         </g>
         <g data-part={PART.patterns}>
           {links.map((l, k) => (
-            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+            <g key={l.id} data-part={PART.pattern} data-k={k} data-new={mood && k === n - 1 ? "" : undefined} transform={`translate(${at[k]?.x ?? 0} 0)`}>
               <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
             </g>
           ))}
