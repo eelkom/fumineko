@@ -53,6 +53,8 @@ export class UnsyncedError extends Error {
 
 /** 사람이 골라야 동기화가 이어지는 상태. 그동안 자동 동기화를 멈춘다 */
 const WAITING_FOR_PERSON: readonly SyncStatus[] = ["needs_terms", "needs_consent", "other_account"];
+/** 사람이 골라야 동기화가 이어지는가. 계정 창은 이 상태일 때 열린다 */
+export const isWaitingForPerson = (status: SyncStatus): boolean => WAITING_FOR_PERSON.includes(status);
 
 /** 기록이 바뀐 뒤 이만큼 조용하면 올린다. 연달아 고칠 때 한 번만 보낸다 */
 export const SYNC_DEBOUNCE_MS = 1500;
@@ -285,7 +287,7 @@ export function createSyncController({
   /** 자동 동기화를 해도 되는가. 약관이나 올리기 동의를 기다리거나 기기 기록의 주인이 다르면 사람이 고를 때까지 멈춘다 */
   const canAutoSync = () => {
     const status = view.getState().status;
-    return user !== null && !disposed && !WAITING_FOR_PERSON.includes(status);
+    return user !== null && !disposed && !isWaitingForPerson(status);
   };
 
   const view = createStore<SyncViewState>()(() => ({

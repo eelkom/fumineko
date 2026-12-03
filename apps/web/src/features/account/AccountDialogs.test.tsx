@@ -9,6 +9,7 @@ import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { fakeSync } from "@/test/fakeSync";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { AccountDialogs } from "./AccountDialogs";
+import { LazyAccountDialogs } from "./LazyAccountDialogs";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app" }));
 
@@ -63,5 +64,32 @@ describe("처음 로그인할 때 동의 창", () => {
     expect(calls.deleteAccount).toBe(1);
     expect(calls.consents).toEqual([]);
     expect(await repo.entries.getAll()).toEqual([entry]);
+  });
+});
+
+describe("레이아웃의 계정 창 입구", () => {
+  it("동기화가 사람을 기다리지 않으면 아무것도 그리지 않고, 기다리면 늦게 불러온 창을 연다", async () => {
+    const entry = createEntry(clockAt(now), { mood: 3 });
+    const repo = createMemoryRepository({ entries: [entry] });
+    const store = createAppStore(repo, clockAt(now));
+    const { sync } = fakeSync(store, repo, { id: "u1", email: "fumi@example.com" }, { consented: false, restore: true });
+    renderWithIntl(
+      <AppStoreProvider store={store} sync={sync}>
+        <LazyAccountDialogs />
+      </AppStoreProvider>,
+    );
+    expect(await screen.findByRole("dialog", { name: "시작하기 전에 확인해 주세요" })).toBeTruthy();
+  });
+
+  it("로그인하지 않았으면 창이 없다", async () => {
+    const store = createAppStore(createMemoryRepository(), clockAt(now));
+    renderWithIntl(
+      <AppStoreProvider store={store}>
+        <p>화면</p>
+        <LazyAccountDialogs />
+      </AppStoreProvider>,
+    );
+    await screen.findByText("화면");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

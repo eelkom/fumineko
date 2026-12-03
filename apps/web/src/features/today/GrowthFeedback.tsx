@@ -1,15 +1,17 @@
 "use client";
 
-import { MILESTONES, type Milestone } from "@fumineko/domain";
+import dynamic from "next/dynamic";
 import { useLocale, useTranslations } from "next-intl";
-import { useState } from "react";
-import { CharacterFace } from "@/entities/pet/CharacterFace";
-import { LEAD } from "@/entities/pet/useCharacter";
+import { useEffect, useState } from "react";
 import { useAppStore } from "@/store/AppStoreProvider";
+import { reportError } from "@/platform/reportError";
 import { formatLength } from "@/shared/lib/formatLength";
-import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import { growthNotice, type GrowthEvent } from "./growthEvent";
 import styles from "./GrowthFeedback.module.css";
+
+/** 큰 목표 축하 창. 드물게 열리므로 첫 진입 번들에 넣지 않고, 큰 목표를 넘은 순간(쪽지를 펴기 전) 미리 받아 둔다 */
+const loadCelebration = () => import("./Celebration");
+const Celebration = dynamic(loadCelebration, { ssr: false });
 
 /**
  * 마디가 늘었을 때의 알림. 화면 읽기에는 자란 길이를 알리고, 큰 목표(버스, 고래)를 넘으면 축하 창을 연다. 작은 목표는 쪽지 아래 한 줄이 맡는다.
@@ -25,6 +27,10 @@ export function GrowthFeedback({ growth, canCelebrate = true }: { growth: Growth
   const seq = growth?.seq ?? 0;
   const { mine, big } = growthNotice(growth, lastAdded);
   const celebrate = mine !== null && big !== null && canCelebrate && closed !== seq;
+  const reachedBig = mine !== null && big !== null;
+  useEffect(() => {
+    if (reachedBig) loadCelebration().catch((error: unknown) => reportError(error instanceof Error ? error : new Error(String(error))));
+  }, [reachedBig]);
 
   return (
     <>
@@ -33,26 +39,5 @@ export function GrowthFeedback({ growth, canCelebrate = true }: { growth: Growth
       </p>
       {celebrate && <Celebration key={mine.seq} event={mine} reached={big} onClose={() => setClosed(mine.seq)} />}
     </>
-  );
-}
-
-/** 큰 목표 축하 창. 후미의 최고야 얼굴, 지금 허리, 넘은 목표, 다음 목표 한 줄, "고마워" 하나 */
-function Celebration({ event, reached, onClose }: { event: GrowthEvent; reached: Milestone; onClose: () => void }) {
-  const t = useTranslations();
-  const locale = useLocale();
-  const next = MILESTONES[MILESTONES.findIndex((m) => m.id === reached.id) + 1];
-  const art = (
-    <>
-      <CharacterFace character={LEAD} size={72} expression="great" />
-      <span className={styles.reached}>{t("celebrate.reached", { length: formatLength(event.lengthCm, locale) })}</span>
-    </>
-  );
-  const lead = next ? t("road.next", { id: next.id, remaining: formatLength(next.cm - event.lengthCm, locale) }) : t("celebrate.last");
-  return (
-    <Dialog title={t("celebrate.title", { name: t(`milestone.${reached.id}`) })} lead={lead} art={art} centered pop onClose={onClose}>
-      <button type="button" className={dialogStyles.primary} autoFocus onClick={onClose}>
-        {t("celebrate.thanks")}
-      </button>
-    </Dialog>
   );
 }
