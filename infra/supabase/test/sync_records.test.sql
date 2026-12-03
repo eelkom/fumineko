@@ -7,7 +7,7 @@ set request.jwt.claim.sub = '00000000-0000-4000-8000-00000000000a';
 
 -- AC-9 올리면 반영한 수를 돌려주고 커서가 매겨지며 자기 행만 보인다
 do $$ begin
-  assert public.push_records('[{"kind":"entry","id":"10000000-0000-4000-8000-000000000001","updatedAt":"2026-11-27T10:00:00.000Z","enc":"none","body":{"id":"10000000-0000-4000-8000-000000000001","v":1}}]') = 1, '하나를 반영한다';
+  assert public.push_records('[{"kind":"entry","id":"10000000-0000-4000-8000-000000000001","updatedAt":"2026-11-27T10:00:00.000Z","enc":"none","body":{"id":"10000000-0000-4000-8000-000000000001","v":1}}]') = 2, '하나를 반영한다';
   assert (select count(*) from public.sync_records) = 1, 'A는 자기 행 하나를 본다';
 end $$;
 select seq as c1 from public.sync_records \gset

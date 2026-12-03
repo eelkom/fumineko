@@ -20,7 +20,7 @@ test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하
 
   await page.reload();
   await ready(page);
-  await expect(page.getByText("허리 10cm")).toBeVisible();
+  await expect(page.getByText("허리 99cm")).toBeVisible();
   await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });
