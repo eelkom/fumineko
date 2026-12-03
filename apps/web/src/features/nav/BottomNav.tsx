@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { appPath, isAppTab, type AppTab } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
-import { SCREEN_LINK } from "@/shared/lib/screenMotion";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
 // 아이콘은 확정 시안 그대로다: 오늘은 해, 돌아보기는 우표, 후미는 고양이 얼굴
@@ -59,7 +58,7 @@ export function BottomNav() {
       <ul className={styles.list}>
         {TABS.map((tab) => (
           <li key={tab.key}>
-            <Link href={appPath(locale, tab.path)} aria-current={path === tab.path ? "page" : undefined} className={styles.tab} transitionTypes={SCREEN_LINK.tab} data-press>
+            <Link href={appPath(locale, tab.path)} aria-current={path === tab.path ? "page" : undefined} className={styles.tab} data-press>
               <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
                 {tab.icon}
               </svg>

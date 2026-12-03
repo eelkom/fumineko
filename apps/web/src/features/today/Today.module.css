@@ -300,7 +300,7 @@
   white-space: nowrap;
 }
 /*
- * 마디 자람(디자인 기준 9절 패턴 4): 길이 숫자가 rise만큼 아래에서 올라오고(progress, soft-spring) 오늘 변화 문장이 fast로 나타난다.
+ * 마디 자람(디자인 기준 9절 패턴 3): 길이 숫자가 rise만큼 아래에서 올라오고(progress, soft-spring) 오늘 변화 문장이 fast로 나타난다.
  * 동작 줄이기면 숫자는 바로 마지막 모습이고 문장만 fast로 나타난다(전역 줄이기보다 앞선다).
  */
 .captionLength[data-grew] {
@@ -325,28 +325,6 @@
   }
 }
 
-/* 마디가 늘면 캡션 옆에 늘어난 만큼이 잠깐 떴다 사라진다. 동작 줄이기면 보이지 않고 화면 읽기 알림만 남는다 */
-.plus {
-  flex: none;
-  font-family: var(--font-family-latin);
-  font-weight: 700;
-  color: var(--color-ink);
-  opacity: 0;
-  animation: plus 2.5s ease both;
-}
-
-@keyframes plus {
-  0%, 40% { opacity: 0; transform: translateY(4px); }
-  50%, 90% { opacity: 1; transform: none; }
-  100% { opacity: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .plus {
-    display: none;
-  }
-}
-
 /* 1년 배달 봉투: 후미 앞발 앞, 바닥 띠 위에 선다. 꼬리 쪽(왼쪽 화면 밖)에서 몸을 따라 미끄러져 온다.
    자리는 무대 높이(--stage-height), 캐릭터 1배, 우체통 옆에 붙은 머리에 맞춘 값이라 무대를 바꾸면 함께 본다 */
 .letter {
@@ -359,7 +337,7 @@
   top: calc(var(--stage-height) - 44px);
   z-index: 1;
   pointer-events: none;
-  animation: letterSlide 1400ms var(--motion-easing-decel) both;
+  animation: letterSlide var(--motion-duration-sheet) var(--motion-easing-decel) both;
 }
 @keyframes letterSlide {
   from {

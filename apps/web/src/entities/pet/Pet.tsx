@@ -169,7 +169,7 @@ export function Pet(props: PetProps) {
         </g>
         <g data-part={PART.patterns}>
           {links.map((l, k) => (
-            <g key={l.id} data-part={PART.pattern} data-k={k} data-new={mood && k === n - 1 ? "" : undefined} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
               <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
             </g>
           ))}

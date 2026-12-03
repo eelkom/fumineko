@@ -10,8 +10,6 @@ import { isPickable } from "./pickDay";
 import { Legs } from "./WallLegs";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./WallCalendar.module.css";
-import turnStyles from "@/shared/ui/Turn.module.css";
-import type { Turn } from "@/shared/lib/turn";
 
 const WEEK_DAYS = 7;
 /** 이 요일(목요일)부터는 꼬리를 왼쪽으로 돌려 담장 밖으로 나가지 않게 한다 */
@@ -27,8 +25,6 @@ interface WallCalendarProps {
   /** 오늘의 봉인 색. 오늘 기록 전이면 null(빈 봉인) */
   seal: string | null;
   onPick: (date: LocalDate) => void;
-  /** 마지막으로 넘긴 방향. 달 칸들이 그 방향에서 밀려 들어온다 */
-  turn?: Turn;
 }
 
 /**
@@ -37,7 +33,7 @@ interface WallCalendarProps {
  * 기록한 날은 기분 우표, 쉬는 날은 달 우표, 오늘은 날짜 밑줄, 아직 오지 않은 날은 옅은 숫자, 1일 앞과 말일 뒤에 남는 블록은 꽃 블록이다.
  * 오늘이 주 끝 쪽(목요일부터)이면 꼬리를 왼쪽으로 돌려 담장 밖으로 나가지 않게 한다.
  */
-export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected, seal, onPick, turn = null }: WallCalendarProps) {
+export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected, seal, onPick }: WallCalendarProps) {
   const t = useTranslations("report");
   const format = useFormatter();
   const dayLabel = useDayLabel();
@@ -59,7 +55,7 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
           </span>
         ))}
       </div>
-      <ol key={days[0]?.date} className={`${styles.blocks} ${turnStyles.turn}`} data-turn={turn ?? undefined} aria-label={t("calendar", { month: monthLabel })}>
+      <ol key={days[0]?.date} className={styles.blocks} aria-label={t("calendar", { month: monthLabel })}>
         {Array.from({ length: leadingBlanks }, (_, i) => (
           <li key={`lead-${i}`} className={styles.flower} aria-hidden="true">
             {FLOWER}
