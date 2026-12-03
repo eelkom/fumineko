@@ -15,10 +15,11 @@ You can use Fumineko without signing in. If you created an account by signing in
 - Records uploaded to your account (mood stamps, lines on envelopes, segments, rest records, character names, settings)
 - Your record of agreeing to the Terms and the Privacy Policy
 
-This information is deleted as soon as you tap Delete account and cannot be restored. Records stored on your device stay or are deleted as you chose.
+This information is deleted from the Service as soon as you tap Delete account and cannot be restored. Copies left in backups are covered under "What remains" below. Records stored on your device stay or are deleted as you chose.
 
 ## What remains
 
+- Copies in backups: the encrypted backup made once a day to keep records from being lost still holds your account and records from before you left. The Service does not use it, and it is deleted within a day once 30 days have passed since the backup was made.
 - Analytics events and error information: they do not contain your account, and they are deleted when the processors' retention periods end (1 year for analytics, 30 days for errors).
 - Inquiry emails: if you sent one, it is deleted 1 year after we finish responding.
 - Information a law requires us to keep: stored separately only for that period. There is currently no such information.

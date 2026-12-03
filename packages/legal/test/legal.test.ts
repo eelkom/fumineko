@@ -63,6 +63,39 @@ describe("원문", () => {
     expect(legalMarkdown("privacy", "en")).toContain("| 1.0 | 2026-12-01 | First version |");
   });
 
+  it("AC-8 처리방침과 회원탈퇴 안내는 1.1이고, 부칙에 1.0과 1.1이 함께 있다", () => {
+    expect(LEGAL_VERSIONS.privacy).toEqual({ version: "1.1", effectiveDate: "2026-12-03" });
+    expect(LEGAL_VERSIONS["account-delete"]).toEqual({ version: "1.1", effectiveDate: "2026-12-03" });
+    const privacy = legalMarkdown("privacy", "ko");
+    expect(privacy).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
+    expect(privacy).toContain("| 1.1 | 2026-12-03 | 하루 한 번 만드는 암호화된 백업과 그 보관 기간, 처리를 맡은 곳(Cloudflare R2, GitHub)을 더함 |");
+    expect(legalMarkdown("privacy", "en")).toContain("| 1.1 | 2026-12-03 | Added the encrypted daily backup");
+    expect(legalMarkdown("privacy", "ja")).toContain("| 1.1 | 2026-12-03 | 1日1回作る暗号化したバックアップ");
+  });
+
+  it("AC-8 처리방침이 백업을 맡은 곳과 보관 기간을 위탁 표에 밝힌다", () => {
+    const rows = {
+      ko: ["| Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |", "| GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) |"],
+      en: ["| Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) |", "| 30 days from when the backup was made (then deleted within a day) |", "| GitHub, Inc. (USA) | Running the backup job (GitHub Actions) |"],
+      ja: ["| Cloudflare, Inc.（米国） | 暗号化したバックアップの保管（Cloudflare R2） |", "| バックアップを作った日から30日（過ぎると1日以内に削除） |", "| GitHub, Inc.（米国） | バックアップ作業の実行（GitHub Actions） |"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) for (const row of rows[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(row);
+    // 메일 전달은 그대로 Cloudflare가 맡는다
+    expect(LEGAL_SOURCES.privacy.ko).toContain("| Cloudflare, Inc.(미국) | 문의 메일 전달 |");
+  });
+
+  it("AC-8 계정을 지워도 백업에는 30일 동안 남았다가 지워진다고 처리방침과 회원탈퇴 안내에 적는다", () => {
+    const phrases = {
+      ko: { privacy: "그 백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다", delete: "백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다" },
+      en: { privacy: "deleted within a day once 30 days have passed since that backup was made", delete: "deleted within a day once 30 days have passed since the backup was made" },
+      ja: { privacy: "そのバックアップを作った日から30日が過ぎると、遅くとも1日以内に削除されます", delete: "バックアップを作った日から30日が過ぎると、遅くとも1日以内に削除されます" },
+    } as const;
+    for (const locale of LEGAL_LOCALES) {
+      expect(LEGAL_SOURCES.privacy[locale], locale).toContain(phrases[locale].privacy);
+      expect(LEGAL_SOURCES["account-delete"][locale], locale).toContain(phrases[locale].delete);
+    }
+  });
+
   it("AC-4 약관은 1.1이고 부칙에 1.0과 1.1이 함께 있다", () => {
     const terms = legalMarkdown("terms", "ko");
     expect(terms).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
