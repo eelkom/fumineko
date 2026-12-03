@@ -19,11 +19,25 @@ describe("원문", () => {
     expect(legalMarkdown(doc, locale)).not.toMatch(/\{\{|\}\}/);
   });
 
-  it("AC-2 상호와 사업자등록번호는 등록 전이라 비어 있고, 문의 메일은 contact@fumineko.com이다", () => {
-    expect(OPERATOR.tradeName).toBeNull();
-    expect(OPERATOR.businessNumber).toBeNull();
+  it("AC-2 운영자는 싱크런 랩스이고, 문의 메일은 contact@fumineko.com이다", () => {
+    expect(OPERATOR.tradeName.ko).toBe("싱크런 랩스");
+    expect(OPERATOR.businessNumber).toBe("656-09-03142");
     expect(OPERATOR.contact).toBe("contact@fumineko.com");
-    expect(legalMarkdown("terms", "ko")).toContain("사업자 등록 뒤 적습니다");
+    const terms = legalMarkdown("terms", "ko");
+    const businessRows = [
+      "| 상호 | 싱크런 랩스 |",
+      "| 대표자 | 이창목 |",
+      "| 사업자등록번호 | 656-09-03142 |",
+      "| 주소 | 경상북도 경산시 대학로8길 32 |",
+      "| 통신판매업 신고 | 간이과세자로서",
+    ];
+    for (const row of businessRows) expect(terms).toContain(row);
+    expect(legalMarkdown("terms", "en")).toContain("| Trade name | SyncRun Labs |");
+    expect(legalMarkdown("privacy", "ko")).toContain("| 보호책임자 | 이창목 (운영자) |");
+    // 등록 전에 쓰던 빈자리 문장이 어느 문서에도 남지 않는다
+    for (const [doc, locale] of all) {
+      expect(legalMarkdown(doc, locale)).not.toMatch(/사업자 등록 뒤|after business registration|事業者登録後/);
+    }
     for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("[contact@fumineko.com](mailto:contact@fumineko.com)");
   });
 
@@ -44,9 +58,17 @@ describe("원문", () => {
     for (const vendor of ["Supabase", "Vercel", "PostHog", "Sentry", "Google", "Cloudflare"]) expect(LEGAL_SOURCES.privacy.ko, vendor).toContain(vendor);
   });
 
-  it.each(["terms", "privacy"] as const)("AC-1 %s의 부칙에 판과 시행일이 상수에서 채워진다", (doc) => {
-    expect(legalMarkdown(doc, "ko")).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
-    expect(legalMarkdown(doc, "en")).toContain("| 1.0 | 2026-12-01 | First version |");
+  it("AC-1 처리방침의 부칙에 판과 시행일이 상수에서 채워진다", () => {
+    expect(legalMarkdown("privacy", "ko")).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
+    expect(legalMarkdown("privacy", "en")).toContain("| 1.0 | 2026-12-01 | First version |");
+  });
+
+  it("AC-4 약관은 1.1이고 부칙에 1.0과 1.1이 함께 있다", () => {
+    const terms = legalMarkdown("terms", "ko");
+    expect(terms).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
+    expect(terms).toContain("| 1.1 | 2026-12-03 | 사업자 정보를 채우고 주소와 통신판매업 신고 면제를 더함 |");
+    expect(legalMarkdown("terms", "en")).toContain("| 1.1 | 2026-12-03 |");
+    expect(legalMarkdown("terms", "ja")).toContain("| 1.1 | 2026-12-03 |");
   });
 
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {

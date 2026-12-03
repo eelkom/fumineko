@@ -1,21 +1,27 @@
 import type { LegalLocale } from "./versions";
 
+type Localized = Record<LegalLocale, string>;
+
 /**
- * 원문의 자리표시자(`{{이름}}`)에 들어가는 운영자 정보.
- * TODO(운영자): 개인사업자 등록 뒤 상호, 사업자등록번호, 대표자(개인정보 보호책임자) 이름을 넣는다. null인 동안 원문에는 "등록 뒤 적는다"는 문장이 들어간다.
+ * 원문의 자리표시자(`{{이름}}`)에 들어가는 운영자 정보. 언어마다 표기가 다른 값은 언어별로 둔다.
+ * 주소는 도로명과 건물번호까지만 쓰고 상세주소와 우편번호는 쓰지 않는다.
  */
 export const OPERATOR = {
-  tradeName: null,
-  businessNumber: null,
-  representative: null,
+  tradeName: { ko: "싱크런 랩스", en: "SyncRun Labs", ja: "SyncRun Labs" },
+  businessNumber: "656-09-03142",
+  representative: { ko: "이창목", en: "Changmok Lee", ja: "Changmok Lee" },
+  address: {
+    ko: "경상북도 경산시 대학로8길 32",
+    en: "32 Daehak-ro 8-gil, Gyeongsan-si, Gyeongsangbuk-do, Republic of Korea",
+    ja: "大韓民国 慶尚北道 慶山市 大学路8キル 32",
+  },
   contact: "contact@fumineko.com",
-} as const satisfies Record<string, string | null>;
+} as const satisfies Record<string, string | Localized>;
 
 export type OperatorField = keyof typeof OPERATOR;
 
-/** 아직 정하지 않은 운영자 정보 자리에 들어가는 문장 */
-export const OPERATOR_PENDING: Record<LegalLocale, string> = {
-  ko: "사업자 등록 뒤 적습니다",
-  en: "to be added after business registration",
-  ja: "事業者登録後に記載します",
-};
+/** 그 언어로 쓴 운영자 정보 */
+export function operatorValue(field: OperatorField, locale: LegalLocale): string {
+  const value = OPERATOR[field];
+  return typeof value === "string" ? value : value[locale];
+}

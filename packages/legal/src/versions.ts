@@ -12,7 +12,7 @@ export const CANONICAL_LOCALE: LegalLocale = "ko";
  * 동의 기록에는 약관과 처리방침의 판이 함께 남는다. 판이 바뀌어도 다시 동의를 받지 않는다.
  */
 export const LEGAL_VERSIONS = {
-  terms: { version: "1.0", effectiveDate: "2026-12-01" },
+  terms: { version: "1.1", effectiveDate: "2026-12-03" },
   privacy: { version: "1.0", effectiveDate: "2026-12-01" },
   "account-delete": { version: "1.0", effectiveDate: "2026-12-01" },
 } as const satisfies Record<LegalDoc, { version: string; effectiveDate: string }>;
