@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 const nav = (page: Page) => page.getByRole("navigation", { name: "주요 화면" });
 const record = async (page: Page, mood: string, note?: string) => {
@@ -91,6 +91,7 @@ test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를
   await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
   await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
   await expect(nav(page)).toHaveCount(0);
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // 봉투를 누르면 그 자리에서 그날 시트가 열린다(다섯 곳은 day.spec.ts)
   await page.getByRole("button", { name: /최고야.*첫 기록/ }).click();
@@ -119,6 +120,7 @@ test("AC-7 오늘, 후미 탭, 설정에 axe 위반이 없다", async ({ page })
   for (const path of ["/ko/app", "/ko/app/me", "/ko/app/me/settings"]) {
     await page.goto(path);
     await ready(page);
+    await settle(page);
     expect((await new AxeBuilder({ page }).analyze()).violations, path).toEqual([]);
   }
 });
@@ -143,6 +145,7 @@ test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 
   await expect(stage.getByRole("img", { name: "짝꿍 포테" })).toBeVisible();
   await expect(stage.locator("[data-companion] svg")).toHaveAttribute("data-character", "pote");
   await expect(stage.locator("svg[data-character]").first()).toHaveAttribute("data-character", "fumi");
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // 짝꿍이 답장을 물어 오고, 엽서에는 후미 얼굴과 담장 위 짝꿍이 그려진다
   await page.getByRole("radio", { name: "좋아" }).check();
@@ -176,6 +179,7 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후�
   // 1년 배달이 화면에 없어 첫날 쪽지도 약속 문구가 아니다
   await expect(replies.getByRole("listitem")).not.toContainText("1년 뒤");
   await expect(replies).not.toContainText("붕어빵");
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -193,11 +197,13 @@ test("함께한 날 AC-1 AC-3 AC-4 AC-5 후미 탭 소개 세 칸이 있고, 가
   const book = page.getByRole("region", { name: "후미 우표첩" });
   await expect(book).toContainText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.");
   await expect(book).not.toContainText("₩");
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await book.getByRole("button", { name: "앱 나오면 알려 주세요" }).click();
   const sheet = page.getByRole("dialog", { name: "앱 나오면 알려 주세요" });
   await sheet.getByText("계절 옷").click();
   await expect(sheet.getByRole("radio", { name: "계절 옷" })).toBeChecked();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations, "신청 시트").toEqual([]);
   await sheet.getByRole("button", { name: "신청하기" }).click();
   await expect(sheet).toHaveCount(0);

@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 /** 이 브라우저 저장소(IndexedDB)에 실제로 쓰인 기록과 마디 수 */
 const stored = (page: Page) =>
@@ -28,6 +28,7 @@ test.skip("AC-1 AC-2 AC-3 첫 방문은 예시 일주일과 표시 줄이 보이
   await expect(stage.getByRole("button", { name: "예시 마디 6" })).toBeAttached();
   await expect(stage.getByRole("button", { name: "1번째 마디, 전체 1개" })).toBeAttached();
   expect(await stored(page)).toEqual({ entries: 0, segments: 1 });
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 

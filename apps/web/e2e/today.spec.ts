@@ -1,11 +1,8 @@
 import AxeBuilder from "@axe-core/playwright";
 import { messages } from "@fumineko/i18n";
 import { expect, test, type Page } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
-/** 나타나는 애니메이션 도중에는 색이 섞여 보이므로, 접근성 검사 전에 끝나기를 기다린다(무한 반복 동작은 빼고) */
-const settle = (page: Page) =>
-  page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));
 const record = async (page: Page, mood: string, note?: string) => {
   await page.getByRole("radio", { name: mood }).check();
   if (note) await page.getByRole("textbox", { name: "한 줄 기록" }).fill(note);
@@ -111,6 +108,7 @@ test("편지 시트 AC-1 AC-5 AC-8 375×812에서 답장 시트가 위 330에서
   expect(fonts.hand).toContain("Gaegu");
   expect(fonts.text).toBe(fonts.hand);
   expect(fonts.button).not.toBe(fonts.hand);
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await sheet.getByRole("button", { name: "친구에게 건네기" }).click();
   // 같은 시트가 제목이 누른 버튼의 말인 공유 창이 된다
@@ -192,10 +190,12 @@ test.describe("아이폰 Safari에서", () => {
     await ready(page);
     await send();
     await expect(page.getByText("홈 화면에 두면 기록이 더 안전해요")).toBeVisible();
+    await settle(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.getByRole("button", { name: "방법 보기" }).click();
     const sheet = page.getByRole("dialog", { name: "홈 화면에 후미 두기" });
     await expect(sheet.getByRole("tab", { name: "iPhone" })).toHaveAttribute("aria-selected", "true");
+    await settle(page);
     expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
     await page.keyboard.press("Escape");
     await expect(sheet).toBeHidden();
@@ -225,9 +225,11 @@ test.skip("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오�
   const card = page.getByRole("region", { name: "1년 전 편지" });
   await expect(card.getByText("후미가 1년 전 편지를 갖다줬어요")).toBeVisible();
   await expect(page.getByRole("region", { name: "지금까지 자란 허리" }).locator("svg[data-year-letter]")).toBeVisible();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await card.getByRole("button", { name: "열어 보기" }).click();
   await expect(card.getByText("붕어빵을 나눠 먹었다")).toBeVisible();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -258,6 +260,7 @@ test.skip("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
   expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
@@ -268,6 +271,7 @@ test("후미의 소식 AC-1 AC-2 우체통의 소식 봉투를 열면 말풍선�
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
   const envelope = stage.getByRole("button", { name: "우체통에 후미의 소식이 와 있어요" });
   await expect(envelope).toBeInViewport();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await envelope.click();
   await expect(envelope).toHaveCount(0);

@@ -12,3 +12,7 @@ export async function ready(page: Page) {
     await expect(start).toBeHidden();
   }
 }
+
+/** 나타나는 모션 도중에는 색이 섞여 보이므로, 접근성 검사 전에 끝나기를 기다린다(무한 반복 동작은 빼고) */
+export const settle = (page: Page) =>
+  page.evaluate(() => Promise.allSettled(document.getAnimations().filter((a) => a.effect?.getTiming().iterations !== Infinity).map((a) => a.finished)));

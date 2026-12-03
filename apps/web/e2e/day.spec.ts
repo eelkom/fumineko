@@ -1,6 +1,6 @@
 import AxeBuilder from "@axe-core/playwright";
 import { expect, test, type Page } from "@playwright/test";
-import { ready } from "./welcome";
+import { ready, settle } from "./welcome";
 
 /**
  * 오늘은 2026년 11월 30일. 11월 22일부터 29일까지 매일 기록(좋아)을 넣고 마디를 붙인다.
@@ -63,6 +63,7 @@ test("AC-5 날짜 띠, 회상, 돌아보기 그날 기록 보기, 받은 답장,
   await expect(sheet.getByRole("heading", { name: "11월 24일 화요일" })).toBeVisible();
   await sheet.getByRole("button", { name: /전날/ }).click();
   await expect(sheet.getByText("일주일 전 오늘")).toBeVisible();
+  await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await expectDaySheet(page);
 
