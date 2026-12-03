@@ -70,11 +70,16 @@
     opacity: 0;
   }
 }
+/* 아래 여백에 홈 막대 자리(safe-area)를 더해 마지막 내용이 홈 막대에 가리지 않는다 */
 .body {
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
-  padding: var(--space-2) var(--space-6) var(--space-6);
+  padding: var(--space-2) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom));
+}
+/* 아래 고정 버튼이 있으면 그 줄이 홈 막대 자리를 맡는다 */
+.body:has(> .footer) {
+  padding-bottom: var(--space-6);
 }
 /* 손잡이와 제목 줄. 여기서 끌어내리면 닫힌다(세로 스크롤 대신 끌기를 받는다) */
 .drag {
@@ -129,6 +134,7 @@
   bottom: 0;
   margin-top: auto;
   padding-top: var(--space-6);
+  padding-bottom: env(safe-area-inset-bottom);
   background: var(--sheet-bg);
 }
 .title:focus,
