@@ -173,3 +173,32 @@ test.describe("맡긴 편지가 없는 달", () => {
     expect(await next.evaluate((el) => el.matches(":focus-visible"))).toBe(true);
   });
 });
+
+test.describe("카드에 옮기는 숨긴 그림", () => {
+  // 동작 줄이기를 끈 사람에게서만 드러난다. 표정이 나타나는 애니메이션 도중에 그리면 눈이 투명도 0으로 잡혀 빠진다
+  test.use({ reducedMotion: "no-preference" });
+  /** 시트 안에 카드용으로 숨겨 그린(1px) 그림에서 도는 애니메이션 수 */
+  const hiddenAnimations = (page: Page) =>
+    page.getByRole("dialog").evaluate((dialog) =>
+      [...dialog.querySelectorAll('div[aria-hidden="true"]')]
+        .filter((box) => box.getBoundingClientRect().width <= 1)
+        .flatMap((box) => [...box.querySelectorAll("*")].flatMap((el) => el.getAnimations()))
+        .map((a) => (a as CSSAnimation).animationName ?? "animation"),
+    );
+
+  test("엽서와 월간 카드에 옮기는 후미 얼굴과 무대는 움직이지 않는 그림이라 눈이 빠지지 않는다", async ({ page }) => {
+    await page.goto("/ko/app");
+    await ready(page);
+    await recordToday(page, "좋아", { read: false });
+    await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+    await page.getByRole("dialog").getByRole("button", { name: "친구에게 건네기" }).click();
+    await expect(page.getByRole("dialog").getByRole("img", { name: /미리보기$/ })).toBeVisible();
+    expect(await hiddenAnimations(page)).toEqual([]);
+    await page.keyboard.press("Escape");
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await nav(page).getByRole("link", { name: "돌아보기" }).click();
+    await monthly(page).getByRole("button", { name: "카드로 공유" }).click();
+    await expect(page.getByRole("dialog").getByRole("img", { name: /카드 미리보기$/ })).toBeVisible();
+    expect(await hiddenAnimations(page)).toEqual([]);
+  });
+});
