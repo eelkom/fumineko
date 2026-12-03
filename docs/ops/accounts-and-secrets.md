@@ -38,6 +38,13 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 공개 주소: `https://fumineko.com`. 프로젝트 도메인에 apex와 `www.fumineko.com`을 두고, www는 apex로 영구 리디렉트(308)한다. 처음 쓰던 `nobinobi-indol.vercel.app`도 production을 그대로 보여 주지만 밖에 알리지 않는다(기기 기록이 주소마다 따로 저장된다)
 - 환경 변수: production의 `NEXT_PUBLIC_SITE_URL`이 `https://fumineko.com`이라 robots.txt와 sitemap이 도메인을 가리키고 검색을 허용한다. 비어 있으면 검색을 막는다(`apps/web/.env.example`). 빌드 때 들어가는 값이라 바꾸면 다시 배포해야 반영된다
 
+### 배포 확인과 되돌리기
+
+- 어느 커밋이 나갔는가: production 배포는 `main` 병합 커밋 하나마다 하나이고, Vercel이 배포마다 커밋 SHA를 기록하고 그 커밋에 GitHub 상태 `Vercel`(배포 화면 링크)을 단다. `gh api repos/eelkom/fumineko/commits/<SHA>/status`가 `success`면 그 커밋의 배포가 끝난 것이다. 지금 공개 주소가 어느 배포인지는 Vercel 대시보드 Deployments의 Current 표시(또는 Vercel MCP `list_deployments`의 production 맨 위와 `githubCommitSha`)로 본다
+- 배포 뒤 확인: 병합한 세션이나 사람이 `https://fumineko.com/ko/app`이 200으로 열리고 바뀐 화면이 보이는지 본다. 기록은 브라우저에만 저장되므로 새 브라우저 창에서 기록해 봐도 다른 사용자의 기록에 닿지 않는다. 로그인해 동기화하는 확인은 운영 계정이 아닌 시험용 Google 계정으로만 한다
+- 웹 되돌리기: 대시보드 Deployments에서 Instant Rollback 또는 `vercel rollback`. 다시 빌드하지 않고 라우팅만 바꿔 몇 초 안에 돌아간다. Hobby 플랜은 바로 앞 production 배포로만 되돌릴 수 있다. 되돌린 뒤에는 `main`에 병합해도 production 도메인이 새 배포로 넘어가지 않으므로, 고친 커밋을 병합한 뒤 `vercel promote <배포>`나 대시보드 Promote로 되돌리기를 푼다. 그 전에 GitHub에서 원인 PR을 revert해 `main`과 공개 주소를 맞춘다
+- DB는 웹과 따로 되돌리지 않는다. 마이그레이션은 앞으로만 가고, 웹을 앞 배포로 돌려도 새 스키마에서 돌도록 마이그레이션을 쓴다(`infra/supabase/README.md` "되돌리기")
+
 ## 로그인
 
 웹 로그인은 Supabase Auth의 Google 공급자 하나다(ADR 0010, 0011). 브라우저가 PKCE로 Supabase에 로그인하고, Supabase가 Google과 주고받는다. Google 클라이언트 비밀 값은 Supabase 대시보드에만 있고 저장소와 Vercel에는 없다.

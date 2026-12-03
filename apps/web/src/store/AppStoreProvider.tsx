@@ -92,12 +92,19 @@ function ReadyGate({ children }: { children: ReactNode }) {
   return children;
 }
 
+/**
+ * 저장소를 열지 못했거나 새 버전에 저장소를 내줘야 할 때. 다시 시도는 새로고침 하나로 한다.
+ * 새로고침은 저장소를 처음부터 다시 열고(배포 뒤 저장소 코드 조각을 받지 못한 경우도 함께 풀린다) 기록을 지우거나 새로 쓰지 않는다.
+ */
 function Notice({ messageKey }: { messageKey: "failed" | "updateReady" }) {
   const t = useTranslations("app");
   return (
-    <p className={styles.notice} role="alert">
-      {t(messageKey)}
-    </p>
+    <div className={styles.notice} role="alert">
+      <p>{t(messageKey)}</p>
+      <button type="button" onClick={() => location.reload()}>
+        {t("reload")}
+      </button>
+    </div>
   );
 }
 
