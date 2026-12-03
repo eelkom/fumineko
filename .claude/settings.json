@@ -6,5 +6,8 @@
   },
   "enabledPlugins": {
     "frontend-fundamentals@toss": true
+  },
+  "permissions": {
+    "allow": ["Bash(gh pr merge:*)"]
   }
 }

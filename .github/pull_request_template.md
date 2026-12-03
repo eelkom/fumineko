@@ -45,8 +45,10 @@ TDD 대상 작업(domain 새 기능과 규칙 변경, server 로직, 버그 수�
 ## 코드 리뷰
 
 <!--
-코드가 바뀐 PR은 열기 전에 /code-review를 REVIEW.md 기준으로, 작성 세션이 아닌 맥락 없는 서브에이전트가 돌린다.
-프론트엔드 코드가 바뀌면 /frontend-fundamentals:review(토스 FF)와 vercel-react-best-practices 대조도 돌린다.
+코드가 바뀐 PR은 열기 전에 /code-review를 REVIEW.md 기준으로, 작성 세션이 아닌 code-reviewer 에이전트가 돌린다.
+표 위에 돌린 수준과 본 diff 줄(파일 수, 줄 수, base..head SHA)을 적는다. 리뷰 뒤 고쳤으면 다시 본 범위(그 head 이후 변경분)도 적는다.
+FF·Vercel은 AGENTS.md Git 규칙 7번의 변경 성격 표가 더하라고 할 때 돌리고, 아니면 "해당 없음"이라고 적는다.
+문서·설정만 바뀌어 /code-review를 생략했으면 그 판단을 한 줄로 적는다.
 돌린 리뷰마다 지적이 없어도 한 줄을 남긴다("지적 없음"). 문서만 바뀐 PR은 "해당 없음".
 -->
 
