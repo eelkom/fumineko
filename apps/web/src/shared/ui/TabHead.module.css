@@ -1,10 +1,9 @@
-/* 탭 머리: 오늘 화면 머리와 같은 붙는 줄과 갈색 머리선에 탭 이름 하나를 가운데 높이로 둔다 */
+/* 탭 머리: 오늘 화면 머리와 같은 붙는 줄과 갈색 머리선에 탭 이름을 왼쪽, 동작(톱니)을 같은 줄 오른쪽에 둔다 */
 .head {
-  composes: top from "./TopBar.module.css";
+  composes: bar from "./TopBar.module.css";
   flex-direction: row;
   align-items: center;
   justify-content: space-between;
-  padding-top: 0;
 }
 .title {
   margin: 0;
