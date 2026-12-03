@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
+import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
 import { appViewport } from "../viewport";
@@ -21,6 +22,7 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   return {
     metadataBase: new URL(siteUrl()),
     manifest: `/${lang}/manifest.webmanifest`,
+    icons: { icon: FAVICON, apple: APPLE_TOUCH_ICON },
     title: { default: t("name"), template: `%s | ${t("name")}` },
     description: t("description"),
   };

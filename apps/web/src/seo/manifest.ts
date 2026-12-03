@@ -2,6 +2,7 @@ import { messages } from "@fumineko/i18n";
 import type { Locale } from "@fumineko/i18n/locales";
 import { ColorBg } from "@fumineko/tokens";
 import type { MetadataRoute } from "next";
+import { APP_ICONS } from "./appIcons";
 
 /**
  * 언어마다 내는 웹 앱 매니페스트. 홈 화면에 추가하면 그 언어의 웹 앱으로 바로 연다.
@@ -21,6 +22,6 @@ export function manifestFor(lang: Locale): MetadataRoute.Manifest {
     display: "standalone",
     background_color: ColorBg,
     theme_color: ColorBg,
-    icons: [{ src: "/icon.svg", sizes: "any", type: "image/svg+xml" }],
+    icons: APP_ICONS,
   };
 }
