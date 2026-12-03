@@ -15,7 +15,7 @@
 | `infra/supabase/` | Supabase(서울, [ADR 0011](adr/0011-supabase-seoul-single-project.md)) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 Google에 iOS만 Apple을 더한다([ADR 0012](adr/0012-app-login-google-apple.md)). 로그인 수단마다 계정은 따로다. LINE과 카카오는 보류. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
-| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 스프링, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/entities/pet`)에 두고 모바일 앱도 그 컴포넌트를 그대로 쓴다(ADR 0016) | 앱에 포함 | 있음 |
+| `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 모션의 이징 곡선, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/entities/pet`)에 두고 모바일 앱도 그 컴포넌트를 그대로 쓴다(ADR 0016) | 앱에 포함 | 있음 |
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약 있음. 서버 API·결제는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |

@@ -60,7 +60,7 @@ export const FocusTimer: Story = { args: { tempLinks: 3.4, tempLabel: "+15cm" } 
 /** 웹 앱 성능 기준의 긴 허리: 마디 200개 */
 export const TwoHundredLinks: Story = { args: { links: sampleLinks(200, { rareEvery: 6, epicAt: 50 }) } };
 
-/** 누르면 마디가 하나씩 늘어 스프링으로 자란다 */
+/** 누르면 마디가 하나씩 늘어 내려앉으며 자란다 */
 function GrowDemo(args: PetProps) {
   const [n, setN] = useState(4);
   return (

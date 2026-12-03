@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import {
   BODY_CY,
   bendFrame,
+  cubicBezier,
   petWidth,
   FRAME,
   frontX,
@@ -13,7 +14,6 @@ import {
   MOVE_MS,
   moveEnvelope,
   selectionSpan,
-  springStep,
   stillFrame,
   type LinkSource,
   type Move,
@@ -90,15 +90,20 @@ describe("AC-7 마디 배치", () => {
     expect(selectionSpan(s, 2)).toEqual({ from: 2, to: 2 });
   });
 
-  it("AC-7 스프링은 목표 길이에 멈춘다", () => {
-    let s = { pos: 80, vel: 0, done: false };
-    let frames = 0;
-    while (!s.done && frames < 600) {
-      s = springStep(s, 120, 1 / 60);
-      frames++;
-    }
-    expect(s).toEqual({ pos: 120, vel: 0, done: true });
-    expect(frames).toBeLessThan(120);
+  it("이징 곡선은 0에서 시작해 1에서 끝나고, 직선 곡선은 시간과 같다", () => {
+    const linear = cubicBezier([0, 0, 1, 1]);
+    for (const t of [0, 0.25, 0.5, 0.75, 1]) expect(linear(t)).toBeCloseTo(t, 4);
+    const settle = cubicBezier([0.34, 1.12, 0.64, 1]);
+    expect(settle(0)).toBe(0);
+    expect(settle(1)).toBe(1);
+  });
+
+  it("내려앉기 이징(0.34, 1.12, 0.64, 1)은 목표를 5% 넘게 넘지 않고 넘었다 돌아온다", () => {
+    const settle = cubicBezier([0.34, 1.12, 0.64, 1]);
+    const samples = Array.from({ length: 201 }, (_, i) => settle(i / 200));
+    const peak = Math.max(...samples);
+    expect(peak).toBeGreaterThan(1);
+    expect(peak).toBeLessThanOrEqual(1.05);
   });
 });
 
