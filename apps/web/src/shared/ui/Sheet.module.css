@@ -21,13 +21,13 @@
   flex-direction: column;
 }
 /*
- * 시트 모션(디자인 기준 9절 패턴 2): 아래에서 올라와 내려앉고 뒤 막이 짙어진다.
+ * 시트 모션(디자인 기준 9절 패턴 1): 아래에서 올라오고 뒤 막이 짙어진다.
  * 닫을 때는 모달인 채로(data-closing) 빠르게 내려가고 막이 걷힌 뒤 닫힌다.
  * --sheet-enter는 올라오기 시작하는 자리다. 다른 모션을 쓰는 시트(편지)는 0으로 둔다.
  */
 .sheet {
   --sheet-enter: 0 100%;
-  transition: translate var(--motion-duration-sheet) var(--motion-easing-settle);
+  transition: translate var(--motion-duration-sheet) var(--motion-easing-decel);
 }
 @starting-style {
   .sheet[open] {

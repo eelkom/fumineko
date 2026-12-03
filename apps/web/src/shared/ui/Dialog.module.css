@@ -23,19 +23,8 @@
     opacity: 0;
   }
 }
-.pop[open] {
-  animation: pop var(--motion-duration-bump) var(--motion-easing-spring);
-}
-@keyframes pop {
-  from {
-    transform: scale(0.6);
-  }
-}
-/* 동작 줄이기: 커지지 않고 fast로 나타나기만 한다(전역 줄이기보다 앞선다) */
+/* 동작 줄이기: fast로 나타나기만 한다(전역 줄이기보다 앞선다) */
 @media (prefers-reduced-motion: reduce) {
-  .pop[open] {
-    animation: none;
-  }
   .dialog[open] {
     transition-duration: var(--motion-duration-fast) !important;
   }

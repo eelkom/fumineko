@@ -1,6 +1,0 @@
-/* 화면 내용을 한 덩어리로 옮기려고 감싼다. 웹 앱 본문 열(.main)의 세로 쌓기와 간격을 그대로 잇는다 */
-.screen {
-  display: flex;
-  flex-direction: column;
-  gap: inherit;
-}

@@ -5,9 +5,7 @@ import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { useSignLine } from "@/entities/pet/useSignLine";
 import { Stamp } from "@/entities/stamp/Stamp";
-import type { Turn } from "@/shared/lib/turn";
 import { Sheet } from "@/shared/ui/Sheet";
-import turnStyles from "@/shared/ui/Turn.module.css";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { useIsRestingToday } from "@/store/useRestToday";
 import styles from "./DaySheet.module.css";
@@ -53,8 +51,6 @@ export default function DaySheet({ initialDate, onDateChange, onClose }: { initi
   const notesOn = useAppStore((s) => notesEnabled(s.profiles));
   const resting = useIsRestingToday();
   const [date, setDate] = useState(initialDate);
-  // 마지막으로 넘긴 방향. 그날 내용이 그 방향에서 밀려 들어온다
-  const [turn, setTurn] = useState<Turn>(null);
   const first = useMemo(() => firstDay(entries, initialDate), [entries, initialDate]);
   const entry = useMemo(() => entryOn(entries, date), [entries, date]);
   const sampleDay = entry?.isSample && sampleOn !== undefined ? sampleDayIndex(entry, sampleOn) : undefined;
@@ -75,7 +71,6 @@ export default function DaySheet({ initialDate, onDateChange, onClose }: { initi
   const go = (step: 1 | -1) => {
     const next = addDays(date, step);
     if (next < first || next > today) return;
-    setTurn(step > 0 ? "next" : "prev");
     setDate(next);
     onDateChange?.(next);
   };
@@ -95,7 +90,7 @@ export default function DaySheet({ initialDate, onDateChange, onClose }: { initi
   return (
     <Sheet title={title} subtitle={ago} closeLabel={t("app.close")} onClose={onClose} footer={footer}>
       <div aria-live="polite">
-        <div key={date} className={`${styles.body} ${turnStyles.turn}`} data-turn={turn ?? undefined}>
+        <div key={date} className={styles.body}>
           {entry ? (
             <div className={styles.record}>
               <Stamp kind={entry.mood} size="L" className={styles.stamp} />
