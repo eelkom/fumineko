@@ -6,7 +6,7 @@ import { boundaries } from "@fumineko/config/eslint";
 
 /**
  * 문구 패키지와 약관 패키지 진입점은 세 언어 문구나 원문을 모두 불러온다. 화면 코드가 이것을 가져오면 브라우저 번들에 다 실리므로,
- * 서버에서만 도는 파일과 테스트 밖에서는 막는다. 언어 목록은 /locales, 오류 문구는 /error-messages, 타입은 type import로 쓴다.
+ * 서버에서만 도는 파일과 테스트·스토리(앱 번들에 실리지 않는다) 밖에서는 막는다. 언어 목록은 /locales, 오류 문구는 /error-messages, 타입은 type import로 쓴다.
  * 공용 no-restricted-imports(경계 규칙)를 덮지 않도록 다른 규칙 이름을 쓴다.
  */
 // 진입점을 가져와도 되는 곳: 서버에서만 도는 파일과 테스트 도구. 파일 경로와 import 경로를 한 곳에 둔다
@@ -21,7 +21,7 @@ const SERVER_ONLY = [
 const noAllMessagesInBrowser = {
   files: ["src/**"],
   // 약관 쪽 페이지를 그리는 서버 컴포넌트는 원문과 문구를 읽는다(async 서버 컴포넌트라 화면 코드가 가져올 수 없다)
-  ignores: [...SERVER_ONLY.map((s) => s.file), "src/features/legal/LegalDocument.tsx", "src/features/legal/LicensesDocument.tsx", "**/*.test.*", "**/testUtils.*"],
+  ignores: [...SERVER_ONLY.map((s) => s.file), "src/features/legal/LegalDocument.tsx", "src/features/legal/LicensesDocument.tsx", "**/*.test.*", "**/testUtils.*", "**/*.stories.*"],
   rules: {
     "@typescript-eslint/no-restricted-imports": [
       "error",
@@ -98,5 +98,5 @@ export default defineConfig([
   ...boundaries,
   noAllMessagesInBrowser,
   layerDirection,
-  globalIgnores([".next/**", "next-env.d.ts"]),
+  globalIgnores([".next/**", "storybook-static/**", "next-env.d.ts"]),
 ]);
