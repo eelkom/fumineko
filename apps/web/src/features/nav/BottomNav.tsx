@@ -1,12 +1,12 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { appPath, isAppTab, type AppTab } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
 import { useReadingDown } from "./useReadingDown";
+import { TabLink } from "./TabLink";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
 // 아이콘은 확정 시안 그대로다: 오늘은 해, 돌아보기는 우표, 후미는 고양이 얼굴
@@ -48,6 +48,7 @@ const TABS: { key: "today" | "report" | "me"; path: AppTab; icon: ReactNode }[] 
  * 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다.
  * 탭 화면에서만 보이고, 화면 이동으로 연 화면(설정, 목록)은 머리의 뒤로 버튼으로 돌아가므로 내비를 두지 않는다.
  * 아래로 읽어 내려가면 data-reading-down을 달고, 휴대폰 브라우저에서만 CSS가 그때 내비를 아래로 비킨다.
+ * 손가락 탭은 click을 기다리지 않고 옮겨, 스크롤이 멈추기 전에 눌러도 한 번에 넘어간다.
  */
 export function BottomNav() {
   const t = useTranslations("nav");
@@ -62,12 +63,12 @@ export function BottomNav() {
       <ul className={styles.list}>
         {TABS.map((tab) => (
           <li key={tab.key}>
-            <Link href={appPath(locale, tab.path)} aria-current={path === tab.path ? "page" : undefined} className={styles.tab} data-press>
+            <TabLink href={appPath(locale, tab.path)} current={path === tab.path} className={styles.tab}>
               <svg viewBox="0 0 24 24" aria-hidden="true" className={styles.icon}>
                 {tab.icon}
               </svg>
               {t(tab.key)}
-            </Link>
+            </TabLink>
           </li>
         ))}
       </ul>

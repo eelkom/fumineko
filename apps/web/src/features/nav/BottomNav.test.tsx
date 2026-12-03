@@ -1,16 +1,19 @@
 import { messages } from "@fumineko/i18n";
-import { act, cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, within } from "@testing-library/react";
 import { NextIntlClientProvider } from "next-intl";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { BottomNav } from "./BottomNav";
+import { TAP_SLOP } from "./TabLink";
 
 const pathname = vi.hoisted(() => ({ current: "/ko/app" }));
-vi.mock("next/navigation", () => ({ usePathname: () => pathname.current }));
+const push = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ usePathname: () => pathname.current, useRouter: () => ({ push }) }));
 
 afterEach(() => {
   cleanup();
+  push.mockClear();
   pathname.current = "/ko/app";
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -45,6 +48,63 @@ describe("AC-1 웹 앱 하단 내비", () => {
     pathname.current = "/ko/app/me/settings";
     renderWithIntl(<BottomNav />);
     expect(screen.queryByRole("navigation", { name: "주요 화면" })).toBeNull();
+  });
+});
+
+describe("스크롤이 멈추기 전에 눌러도 옮기는 탭", () => {
+  const at = (x: number, y: number) => [{ clientX: x, clientY: y }];
+  // 손가락으로 누르고 떼는 동안을 보낸다. touchend가 막혔는지(브라우저가 click을 만들지 않는지)를 돌려준다
+  const tapPrevented = (link: HTMLElement, moves: { x: number; y: number }[] = [], end = { x: 20, y: 20 }) => {
+    fireEvent.touchStart(link, { touches: at(20, 20) });
+    for (const m of moves) fireEvent.touchMove(link, { touches: at(m.x, m.y) });
+    return !fireEvent.touchEnd(link, { touches: [], changedTouches: at(end.x, end.y) });
+  };
+
+  it("AC-1 움직이지 않은 터치 탭은 click 없이 그 탭 주소로 옮긴다", () => {
+    renderWithIntl(<BottomNav />);
+    tapPrevented(screen.getByRole("link", { name: "돌아보기" }));
+    expect(push).toHaveBeenCalledExactlyOnceWith("/ko/app/report");
+  });
+
+  it(`AC-2 누른 자리에서 ${TAP_SLOP}px 안의 떨림은 탭으로 본다`, () => {
+    renderWithIntl(<BottomNav />);
+    tapPrevented(screen.getByRole("link", { name: "후미" }), [{ x: 26, y: 26 }], { x: 26, y: 26 });
+    expect(push).toHaveBeenCalledExactlyOnceWith("/ko/app/me");
+  });
+
+  it(`AC-2 ${TAP_SLOP}px 넘게 미끄러지면 되돌아와 떼도 옮기지 않고 click도 막지 않는다`, () => {
+    renderWithIntl(<BottomNav />);
+    const prevented = tapPrevented(screen.getByRole("link", { name: "돌아보기" }), [{ x: 20, y: 40 }]);
+    expect(push).not.toHaveBeenCalled();
+    expect(prevented).toBe(false);
+  });
+
+  it("AC-2 터치가 취소되거나 손가락이 둘이면 옮기지 않는다", () => {
+    renderWithIntl(<BottomNav />);
+    const link = screen.getByRole("link", { name: "돌아보기" });
+    fireEvent.touchStart(link, { touches: at(20, 20) });
+    fireEvent.touchCancel(link);
+    fireEvent.touchEnd(link, { changedTouches: at(20, 20) });
+    fireEvent.touchStart(link, { touches: [...at(20, 20), ...at(60, 20)] });
+    fireEvent.touchEnd(link, { touches: at(60, 20), changedTouches: at(20, 20) });
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("AC-3 터치로 옮기면 touchend를 막아 뒤따르는 click으로 다시 옮기지 않는다", () => {
+    renderWithIntl(<BottomNav />);
+    expect(tapPrevented(screen.getByRole("link", { name: "돌아보기" }))).toBe(true);
+  });
+
+  it("AC-4 터치 없이 온 click(마우스, 키보드)은 터치 처리를 타지 않는다", () => {
+    renderWithIntl(<BottomNav />);
+    fireEvent.click(screen.getByRole("link", { name: "돌아보기" }));
+    expect(push).not.toHaveBeenCalled();
+  });
+
+  it("지금 화면의 탭은 터치로 옮기지 않고 링크 기본 동작에 맡긴다", () => {
+    renderWithIntl(<BottomNav />);
+    expect(tapPrevented(screen.getByRole("link", { name: "오늘" }))).toBe(false);
+    expect(push).not.toHaveBeenCalled();
   });
 });
 
