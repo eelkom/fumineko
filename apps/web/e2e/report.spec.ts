@@ -202,3 +202,48 @@ test.describe("카드에 옮기는 숨긴 그림", () => {
     expect(await hiddenAnimations(page)).toEqual([]);
   });
 });
+
+test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 밀면 지난 달, 왼쪽으로 밀면 다음 달이고, 막힌 달에서는 그대로이며 옆으로 미는 동안 세로 스크롤은 잠기고 세로로 밀면 스크롤된다", async ({ page, isMobile }) => {
+  test.skip(!isMobile, "손가락 밀기는 터치 기기(mobile 프로젝트)에서 본다");
+  // 11월 30일에 왔고 12월 3일에 연다. 11월과 12월 사이만 넘길 수 있다
+  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "좋아");
+  await page.clock.setFixedTime(new Date("2026-12-03T12:00:00+09:00"));
+  await page.goto("/ko/app/report");
+  const cdp = await page.context().newCDPSession(page);
+  /** 달력 가운데에서 손가락 하나로 (dx, dy)만큼 민다 */
+  const drag = async (dx: number, dy: number) => {
+    const box = (await monthly(page).getByRole("list", { name: /월 달력$/ }).boundingBox())!;
+    const x = box.x + box.width / 2;
+    const y = box.y + box.height / 2;
+    const at = (t: number) => [{ x: x + dx * t, y: y + dy * t, id: 1 }];
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchStart", touchPoints: at(0) });
+    for (const t of [0.25, 0.5, 0.75, 1]) await cdp.send("Input.dispatchTouchEvent", { type: "touchMove", touchPoints: at(t) });
+    await cdp.send("Input.dispatchTouchEvent", { type: "touchEnd", touchPoints: [] });
+  };
+  await expect(page.getByRole("article", { name: "12월의 후미" })).toBeVisible();
+  await drag(120, 0);
+  await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
+  // 밀고 뗀 자리의 칸은 눌리지 않는다(고른 날이 그대로 11월 30일)
+  await expect(monthly(page).getByRole("button", { name: /11월 30일 .*좋아$/ })).toHaveAttribute("aria-pressed", "true");
+  // 후미가 오기 전 달로는 넘어가지 않는다
+  await drag(120, 0);
+  await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
+  await drag(-120, 0);
+  await expect(page.getByRole("article", { name: "12월의 후미" })).toBeVisible();
+  // 이번 달 뒤로는 넘어가지 않는다
+  await drag(-120, 0);
+  await expect(page.getByRole("article", { name: "12월의 후미" })).toBeVisible();
+  // 비스듬히 옆으로 밀면 달이 넘어가고 그동안 화면은 위아래로 움직이지 않는다
+  await page.evaluate(() => scrollTo(0, 0));
+  await drag(120, -60);
+  await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
+  expect(await page.evaluate(() => scrollY)).toBe(0);
+  // 세로로 밀면 달은 그대로이고 화면이 스크롤된다
+  const before = await page.evaluate(() => scrollY);
+  await drag(10, -200);
+  await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
+  await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
+});
