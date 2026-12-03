@@ -71,7 +71,7 @@ const base: NoteCardContent = {
   ratio: "story",
   note: "오늘도 수고했어.",
   from: "후미의 쪽지",
-  appName: "후미냥이",
+  appName: "후미냥",
   postmark: { office: "후미 우체국", date: "2026.11.28" },
   fontFamily: "UiFont",
   handFamily: "HandFont",
@@ -89,7 +89,7 @@ describe("받은 답장 엽서", () => {
   it("AC-3 AC-2 소인에 후미 우체국과 날짜가 있고, 길이 숫자는 없다", () => {
     const { ctx, texts } = fakeContext();
     drawNoteCard(ctx, base);
-    expect(texts.map((t) => t.text)).toEqual(["후미냥이", "후미 우체국", "2026.11.28", "오늘도 수고했어.", "후미의 쪽지", "후미냥이"]);
+    expect(texts.map((t) => t.text)).toEqual(["후미냥", "후미 우체국", "2026.11.28", "오늘도 수고했어.", "후미의 쪽지", "후미냥"]);
     expect(texts.some((t) => /\d+\s*(cm|m)\b/.test(t.text))).toBe(false);
   });
 
@@ -99,7 +99,7 @@ describe("받은 답장 엽서", () => {
     const fontOf = (text: string) => texts.find((t) => t.text === text)!.font;
     expect(fontOf("오늘도 수고했어.")).toContain("HandFont");
     expect(fontOf("후미의 쪽지")).toContain("HandFont");
-    for (const ui of ["후미 우체국", "2026.11.28", "후미냥이", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
+    for (const ui of ["후미 우체국", "2026.11.28", "후미냥", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
   });
 
   it("AC-2 우표 바탕은 넘긴 기분 색이고, 기분 색이 없으면 종이색이다", () => {

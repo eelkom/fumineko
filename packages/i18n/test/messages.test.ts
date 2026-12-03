@@ -40,7 +40,7 @@ describe("문구", () => {
 
   it("AC-2 AC-3 앱 이름과 친구 이름이 언어마다 정한 표기이고, 워드마크는 세 언어 모두 FUMINEKO다", () => {
     const expected = {
-      ko: { name: "후미냥이", character: { fumi: "후미", soba: "소바", pote: "포테", yuzu: "유즈" } },
+      ko: { name: "후미냥", character: { fumi: "후미", soba: "소바", pote: "포테", yuzu: "유즈" } },
       ja: { name: "ふみねこ", character: { fumi: "ふみ", soba: "そば", pote: "ぽて", yuzu: "ゆず" } },
       en: { name: "Fumineko", character: { fumi: "Fumi", soba: "Soba", pote: "Pote", yuzu: "Yuzu" } },
     } as const;
