@@ -1,17 +1,25 @@
-/* 단 폭을 꽉 채운 갈색 선으로 본문과 나눈다(에디토리얼 시안) */
-.top {
+/*
+ * 오늘 머리와 탭 머리가 함께 쓰는 붙는 줄. 단 폭을 꽉 채운 갈색 선으로 본문과 나눈다(에디토리얼 시안).
+ * 다른 파일이 composes로 가져가므로 방향, 정렬, 위 여백은 두지 않는다. 가져간 쪽이 같은 속성을 덮으면 CSS 파일이 실리는 순서에 따라 결과가 바뀐다
+ */
+.bar {
   position: sticky;
   top: 0;
   z-index: 1;
   margin-inline: calc(var(--app-gutter) * -1);
   display: flex;
-  flex-direction: column;
   gap: var(--space-1);
   /* 시안 높이 72. 제목이 두 줄이면(환영 화면) 늘어난다 */
   min-height: 72px;
-  padding: var(--space-3) var(--app-gutter) 0;
+  padding-inline: var(--app-gutter);
   background: var(--color-bg);
   border-bottom: 2px solid var(--color-primary);
+}
+
+.top {
+  composes: bar;
+  flex-direction: column;
+  padding-top: var(--space-3);
 }
 
 .action {

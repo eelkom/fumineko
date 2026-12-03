@@ -59,3 +59,36 @@ test("시각 B안 AC-2 AC-3 AC-4 종이 바탕에 갈색 면과 선, 각진 틀,
     expect(await css(h1.locator("xpath=ancestor::header"), "border-bottom-color")).toBe(BROWN);
   }
 });
+
+// 제목이 이 폭(머리 폭의 비율) 안에서 시작하면 왼쪽에 놓인 것이다. 가운데로 모이면 넘는다
+const LEFT_SHARE = 1 / 4;
+// 톱니와 제목의 세로 가운데 차이가 이 안이면 같은 줄이다
+const SAME_LINE_PX = 2;
+
+// 운영처럼 주소로 바로 열 때와 내비로 옮겨 갈 때 모두, CSS 파일이 실리는 순서와 상관없이 머리는 한 줄이다
+test("탭 머리는 제목이 왼쪽, 톱니가 같은 줄 오른쪽이다", async ({ page }) => {
+  const row = async (tab: string, hasGear: boolean) => {
+    const h1 = page.getByRole("heading", { level: 1, name: tab });
+    await expect(h1).toBeVisible();
+    const head = h1.locator("xpath=ancestor::header");
+    const [headBox, titleBox] = await Promise.all([head.boundingBox(), h1.boundingBox()]);
+    // 제목은 머리의 왼쪽 절반에서 시작한다(가운데로 모이지 않는다)
+    expect(titleBox!.x - headBox!.x, `${tab} 제목 왼쪽`).toBeLessThan(headBox!.width * LEFT_SHARE);
+    if (!hasGear) return;
+    const gearBox = await head.getByRole("link", { name: "설정" }).boundingBox();
+    // 톱니는 제목 오른쪽, 같은 줄(세로 가운데가 맞는다)이다
+    expect(gearBox!.x, `${tab} 톱니 오른쪽`).toBeGreaterThan(titleBox!.x + titleBox!.width);
+    expect(Math.abs(gearBox!.y + gearBox!.height / 2 - (titleBox!.y + titleBox!.height / 2)), `${tab} 같은 줄`).toBeLessThanOrEqual(SAME_LINE_PX);
+  };
+  for (const [path, tab, gear] of [["/ko/app/me", "후미", true], ["/ko/app/report", "돌아보기", false]] as const) {
+    await page.goto(path);
+    await row(tab, gear);
+  }
+  await page.goto("/ko/app");
+  await ready(page);
+  const nav = page.getByRole("navigation", { name: "주요 화면" });
+  for (const [tab, gear] of [["후미", true], ["돌아보기", false]] as const) {
+    await nav.getByRole("link", { name: tab, exact: true }).click();
+    await row(tab, gear);
+  }
+});
