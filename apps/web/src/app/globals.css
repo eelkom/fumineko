@@ -8,8 +8,6 @@
 
 html {
   color-scheme: light;
-  /* 화면 끝에서 고무줄처럼 튕기지 않는다. 아이폰 Safari는 바닥에서 튕기면 아래 도구 막대가 다시 나오며 화면이 한 번 더 들썩여 두 번 튕겨 보였다 */
-  overscroll-behavior-y: none;
   /* 키보드로 옮긴 초점이 위에 붙은 머리말이나 아래 내비 뒤로 숨지 않게 그 높이만큼 비켜 스크롤한다 */
   scroll-padding-block: calc(var(--size-tap) * 2);
 }
