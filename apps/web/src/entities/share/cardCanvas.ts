@@ -9,18 +9,11 @@ export const fontVarOf = (locale: string): string => (locale in FONT_VAR ? FONT_
 export const HAND_VAR = { ko: "--font-gaegu", ja: "--font-klee-one", en: "--font-gaegu" } as const;
 export const handVarOf = (locale: string): string => (locale in HAND_VAR ? HAND_VAR[locale as keyof typeof HAND_VAR] : HAND_VAR.ko);
 
-/** 기분을 끈 엽서는 마디 우표와 봉인의 색(기분 색, 집중 색, 선물 우표색)을 종이색으로 바꾼다. 켰으면 아무것도 바꾸지 않는다 */
-export function paperRecolor(withMood: boolean, paper: string): (name: string) => string | undefined {
-  const isMoodColor = (name: string) => name.startsWith("--color-mood-") || name === "--color-focus" || name === "--color-gift";
-  return (name) => (!withMood && isMoodColor(name) ? paper : undefined);
-}
-
 /**
  * 화면에 숨겨 그린 SVG를 캔버스에 넣을 이미지로. 이미지 안에서는 CSS(모듈 클래스, 변수)가 따라가지 않아,
  * 화면에서 숨겨 둔 부분(투명도 0, display none)은 사본에서 지우고, 색 변수(var(--…))는 지금 값으로 바꿔 넣는다.
- * recolor가 값을 주면 그 변수는 그 값으로 바꾼다(기분을 끈 엽서의 마디처럼)
  */
-export async function svgImage(svg: SVGSVGElement | null | undefined, recolor?: (name: string) => string | undefined): Promise<HTMLImageElement | undefined> {
+export async function svgImage(svg: SVGSVGElement | null | undefined): Promise<HTMLImageElement | undefined> {
   if (!svg) return undefined;
   const copy = svg.cloneNode(true) as SVGSVGElement;
   const shown = [svg, ...svg.querySelectorAll("*")];
@@ -33,7 +26,7 @@ export async function svgImage(svg: SVGSVGElement | null | undefined, recolor?: 
   const root = getComputedStyle(document.documentElement);
   const markup = new XMLSerializer()
     .serializeToString(copy)
-    .replace(/var\((--[\w-]+)\)/g, (_, name: string) => recolor?.(name) ?? (root.getPropertyValue(name).trim() || "transparent"));
+    .replace(/var\((--[\w-]+)\)/g, (_, name: string) => root.getPropertyValue(name).trim() || "transparent");
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
   try {

@@ -1,7 +1,6 @@
 "use client";
 
 import { noteSharePath, type LocalDate, type Mood, type NoteId, type ShareRatio } from "@fumineko/domain";
-import { ColorRest } from "@fumineko/tokens";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { analytics } from "@/platform/analytics";
@@ -14,7 +13,7 @@ import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { cardSize, drawNoteCard, pictureRect, POSTCARD, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
-import { faceImage, fontVarOf, handVarOf, paperRecolor, svgImage } from "./cardCanvas";
+import { faceImage, fontVarOf, handVarOf, svgImage } from "./cardCanvas";
 import { ShareFrame, ShareSaveButton, shareStyles } from "./ShareFrame";
 import styles from "./SharePanel.module.css";
 
@@ -50,7 +49,6 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const character = LEAD;
   const [ratio, setRatio] = useState<ShareRatio>("story");
   const [withLine, setWithLine] = useState(false);
-  const [withMood, setWithMood] = useState(false);
   const [card, setCard] = useState<ShownCard | null>(null);
   const shown = useRef<string>("");
   const [status, setStatus] = useState<"" | "copied" | "failed" | "drawFailed">("");
@@ -80,13 +78,13 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
     let cancelled = false;
     const fontVar = fontVarOf(locale);
     const handVar = handVarOf(locale);
-    void renderCard(fontVar, handVar, { face: face.current, stage: stage.current, withMood }, {
+    void renderCard(fontVar, handVar, { face: face.current, stage: stage.current }, {
       ratio,
       note,
       from,
       appName: t("meta.name"),
       line: withLine ? line : undefined,
-      moodColor: withMood ? resolveColor(linkColor(mood)) : undefined,
+      moodColor: resolveColor(linkColor(mood)),
       postmark: { office: t("note.postOffice"), date: postmarkDate(localDate) },
     })
       .then((made) => {
@@ -104,7 +102,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
       cancelled = true;
     };
     // 골목 높이와 하늘, 허리가 바뀌면 숨긴 그림이 다시 그려진 뒤 카드도 다시 그린다
-  }, [ratio, withLine, withMood, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor]);
+  }, [ratio, withLine, locale, note, localDate, from, line, mood, t, alleyHeight, sky, links, sealColor]);
 
   const copy = async () => {
     try {
@@ -128,10 +126,8 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
       data-font-ready={card.fontReady}
     />
   );
-  const switches = [
-    ...(line ? [{ label: t("share.withNote"), on: withLine, onToggle: () => setWithLine((on) => !on) }] : []),
-    { label: t("share.withMood"), on: withMood, onToggle: () => setWithMood((on) => !on) },
-  ];
+  // 기분은 늘 들어가고, 한 줄은 그날 적었을 때만 켜고 끌 수 있다
+  const switches = line ? [{ label: t("share.withNote"), on: withLine, onToggle: () => setWithLine((on) => !on) }] : [];
   const save = <ShareSaveButton card={card} fileName={`note-${noteId}.png`} onSaved={(how) => analytics.track("share_completed", { how })} />;
   const notes = (
     <>
@@ -179,12 +175,11 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
 /**
  * 엽서 한 장을 그려 PNG로 만든다. 언어 글꼴과 손글씨가 다 내려온 뒤에 그려야 글자 폭과 모양이 맞는다.
  * 그리기는 대체 글꼴까지 든 목록 전체로, 불러오기와 확인은 목록의 첫 글꼴로만 한다. 손글씨를 받지 못하면 언어 글꼴로 그린다.
- * 기분을 끄면 마디와 봉인의 기분 색을 종이색으로 바꿔 옮긴다
  */
 async function renderCard(
   fontVar: string,
   handVar: string,
-  boxes: { face: HTMLDivElement | null; stage: HTMLDivElement | null; withMood: boolean },
+  boxes: { face: HTMLDivElement | null; stage: HTMLDivElement | null },
   content: Omit<NoteCardContent, "fontFamily" | "handFamily" | "face" | "alley" | "pet" | "companion">,
 ) {
   const root = getComputedStyle(document.documentElement);
@@ -197,15 +192,14 @@ async function renderCard(
     document.fonts.load(noteFont, `${content.note}${content.from}`),
     document.fonts.load(`400 36px ${langFont}`, `${content.postmark.office}${content.appName}${content.line ?? ""}`),
   ]);
-  const recolor = paperRecolor(boxes.withMood, ColorRest);
   const alleySvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=alley] svg");
   const petSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=pet] svg");
   const companionSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=companion] svg");
   const [face, alley, petImage, companionImage] = await Promise.all([
     faceImage(boxes.face),
     svgImage(sized(alleySvg, POSTCARD.stageWidth)),
-    svgImage(petSvg, recolor),
-    svgImage(companionSvg, recolor),
+    svgImage(petSvg),
+    svgImage(companionSvg),
   ]);
   const asCard = (image: HTMLImageElement | undefined, svg: SVGSVGElement | null | undefined) =>
     image && svg ? { image, width: Number(svg.getAttribute("width")), height: Number(svg.getAttribute("height")) } : undefined;
