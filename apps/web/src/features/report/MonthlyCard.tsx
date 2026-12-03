@@ -14,6 +14,7 @@ import { DayDetail, type EmptyMonth } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
+import { useMonthSwipe } from "./useMonthSwipe";
 import { SkyAlley } from "@/entities/pet/Alley";
 import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
@@ -111,6 +112,8 @@ export function MonthlyCard() {
   const goNext = () => {
     if (canGoNext) go(offset + 1);
   };
+  // 담장 달력을 오른쪽으로 밀면 지난 달, 왼쪽으로 밀면 다음 달. 막힌 달에서는 버튼처럼 그 달에 머문다. 밀고 뗀 자리의 칸은 눌리지 않는다
+  const swipe = useMonthSwipe((to) => (to === "prev" ? goPrev() : goNext()));
 
   return (
     <article className={styles.month} aria-labelledby={titleId}>
@@ -133,7 +136,7 @@ export function MonthlyCard() {
         <ShareOpenButton onOpen={noLetters ? null : () => setSharing(true)} />
       </div>
       {/* 담장 달력 뒤로 오늘 화면과 같은 하늘과 지붕선이 이어진다. 우체통은 오늘 화면에만 있다 */}
-      <div className={styles.wallSky}>
+      <div className={styles.wallSky} {...swipe}>
         <div className={styles.wallSkyBand} aria-hidden="true">
           <SkyAlley />
         </div>
