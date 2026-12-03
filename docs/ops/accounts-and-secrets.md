@@ -26,7 +26,8 @@
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
 | OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. 앱은 출시 때 Google(iOS·Android 클라이언트)과 Apple(iOS)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
 | 도메인 · DNS | `fumineko.com`. 웹, 받는 메일, 나중에 유니버설 링크와 서버 | 등록과 DNS는 Cloudflare 대시보드. DNS 토큰이 생기면 GitHub Environments | 있음(아래 "도메인") |
-| GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`) | 있음 |
+| Cloudflare R2 | 운영 DB의 암호화된 백업 보관(버킷 `fumineko-db-backup`, 위치 힌트 APAC, 30일 수명 주기). 도메인과 같은 운영자 개인 계정 | 버킷 하나에 Object Read & Write인 API 토큰은 GitHub 저장소 비밀 값(`DB_BACKUP_*`). 백업을 푸는 age 개인 키는 운영자의 비밀번호 관리자와 오프라인 사본에만 | 예정(설정 순서는 `db-backup.md`) |
+| GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`, 예정). 백업 접속 문자열과 R2 키는 저장소 비밀 값, 백업 공개 키와 버킷 이름은 저장소 변수 | 있음 |
 
 ## 웹 호스팅
 
@@ -52,7 +53,8 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 ### Supabase
 
 - 조직 `eelkom`(무료 플랜), 프로젝트 `fumineko`, 리전 Northeast Asia (Seoul) `ap-northeast-2`. 프로젝트 주소(Project URL)는 대시보드 홈과 Settings → API Keys에 있다
-- 데이터베이스 비밀번호는 만든 사람의 비밀번호 관리자에만 있다. 잃으면 Settings → Database에서 새로 정한다
+- 데이터베이스 비밀번호는 만든 사람의 비밀번호 관리자에만 있다. 잃으면 Settings → Database에서 새로 정한다. 바꾸면 백업 접속 문자열(GitHub 저장소 비밀 값 `DB_BACKUP_DATABASE_URL`)도 바꾼다
+- 백업: 무료 플랜에 백업이 없어 GitHub Actions가 하루 한 번 떠서 R2에 둔다. 설정, 복원, 실패 대응은 [db-backup.md](db-backup.md)
 - Authentication → Sign In / Providers: Google만 켰다. Email은 껐다(매직 링크, OTP 포함). 익명 로그인은 껐다
 - Authentication → URL Configuration
   - Site URL: `https://fumineko.com`

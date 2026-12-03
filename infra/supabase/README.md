@@ -3,6 +3,7 @@
 웹 로그인과 기록 동기화의 서버 쪽이다(ADR 0005, 0010, 0011). 표준 Postgres만 쓰고, 표와 함수는 이 폴더의 SQL 마이그레이션으로만 만든다. 대시보드에서 손으로 바꾸지 않는다.
 
 - `migrations/`: 시각 순서로 적용하는 SQL. 같은 파일을 다시 돌려도 깨지지 않게 쓴다
+- `backup/`: 운영 DB 백업(`dump.sh`)과 복원 확인(`restore-check.sh`), 둘의 왕복 시험(`test.sh`, CI `db` job). 설정과 절차는 `docs/ops/db-backup.md`
 - `test/run.sh`: 임시 로컬 Postgres(Homebrew `postgresql`)에 Supabase의 `auth`만 흉내 내어 마이그레이션을 적용하고 `test/*.test.sql`을 돌린다. CI(`ci.yml`의 `db` job)도 PR과 main 푸시마다 러너의 PostgreSQL로 같은 스크립트를 돌린다
 
 ## 적용

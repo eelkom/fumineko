@@ -52,7 +52,7 @@ describe("처음 로그인할 때 동의 창", () => {
     await user.click(screen.getByRole("checkbox", { name: "이용약관에 동의해요" }));
     await user.click(screen.getByRole("button", { name: "동의하고 시작하기" }));
     await vi.waitFor(() => expect(sync.getState().status).toBe("synced"));
-    expect(calls.consents).toEqual([{ terms: "1.1", privacy: "1.0", ageConfirmed: true }]);
+    expect(calls.consents).toEqual([{ terms: "1.1", privacy: "1.1", ageConfirmed: true }]);
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

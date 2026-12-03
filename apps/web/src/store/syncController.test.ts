@@ -241,7 +241,7 @@ describe("처음 로그인할 때 약관 동의", () => {
     const { engine, controller, services } = setup({ consented: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
     await controller.getState().agreeTerms({ ageConfirmed: true });
-    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.0", ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.1", ageConfirmed: true });
     expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ userId: "u1", consent: true }));
     expect(controller.getState().status).toBe("synced");
   });
@@ -266,7 +266,7 @@ describe("처음 로그인할 때 약관 동의", () => {
     const { controller, services } = setup({ consented: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
     await controller.getState().agreeTerms({ ageConfirmed: true });
-    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.0", ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.1", ageConfirmed: true });
   });
 
   it("AC-7 기기 기록의 주인이 다른 계정이면 약관보다 그것을 먼저 묻고, 그 기기의 주인 표시를 지우지 않는다", async () => {

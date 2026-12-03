@@ -110,6 +110,11 @@ jobs:
         run: |
           bin="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
           PATH="$bin:$PATH" bash infra/supabase/test/run.sh
+      - name: 백업 왕복(덤프, 확인, 암호화, 풀기, 복원, 행 수)
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq age >/dev/null
+          bin="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          PATH="$bin:$PATH" bash infra/supabase/backup/test.sh
 
   # 웹 E2E는 핵심(@core 태그: 기록 저장과 새로고침 복원, 두 탭 동시 기록)만 필수다. 핵심이 실패하면 job이 붉어진다.
   # 나머지는 아직 비필수라 실패하거나 재시도로 겨우 통과해도 경고와 trace만 남긴다. 전체를 필수로 올리는 조건은 docs/tech/architecture.md "개발 자동화"

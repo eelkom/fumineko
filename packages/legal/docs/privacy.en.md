@@ -28,7 +28,7 @@ We do not send personal records such as the text of your lines, character names 
 
 ## 3. Retention and destruction
 
-1. Account information, synced records and consent records are kept until you delete your account, and are destroyed as soon as you do.
+1. Account information, synced records and consent records are kept until you delete your account, and are destroyed as soon as you do. To keep records from being lost, however, they remain in an encrypted backup made once a day and are deleted within a day once 30 days have passed since that backup was made. Backups are not used by the Service and are opened only to restore records after a database incident.
 2. Analytics events are destroyed by the processor 1 year after collection, and error information after 30 days.
 3. Inquiry emails are destroyed 1 year after we finish responding.
 4. Information a law requires us to keep is stored separately from other personal information only for that period and destroyed when it ends. The Service currently keeps no such information.
@@ -51,10 +51,12 @@ The Operator entrusts processing to the companies below. Some of them process or
 | PostHog, Inc. (USA) | Usage analytics | Screen usage, browser and device type, country-level location (the IP is not stored) | USA | 1 year |
 | Functional Software, Inc. (Sentry, USA) | Error collection | Error information, browser and device type (the IP is not stored) | USA | 30 days |
 | Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
+| Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) | Sign-in information, synced records, consent records | Asia-Pacific region and elsewhere | 30 days from when the backup was made (then deleted within a day) |
+| GitHub, Inc. (USA) | Running the backup job (GitHub Actions) | Sign-in information, synced records, consent records | USA and elsewhere | Destroyed as soon as the job ends |
 | Google LLC (USA) | Sign-in, storing inquiry emails | Sign-in information, email address, content of your message | USA and elsewhere | Sign-in information until you delete your account; inquiries as in section 3, item 3 |
 
-1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service.
-2. Processors' privacy contacts: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog to be added after confirmation, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, Google https://support.google.com/policies?p=privpol_privts
+1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service. A backup is made once a day, encrypted with a key only the Operator holds, and then sent to where it is stored.
+2. Processors' privacy contacts: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog to be added after confirmation, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, GitHub https://support.github.com/contact/privacy, Google https://support.google.com/policies?p=privpol_privts
 3. Analytics and error information do not contain your account identifier, email or record text. Your IP is used only to estimate a country-level location and is not stored.
 4. How to refuse and what happens: if you use the Service without signing in, no transfers for sign-in, sync or consent records take place, and your records stay only on your device. After you delete your account, no further transfers take place. Analytics and error collection are the minimum needed to run and fix the Service reliably, so there is no separate setting to turn them off; if you do not want them, you can stop using the Service.
 5. If a processor changes, we will update this policy and let you know.
@@ -62,7 +64,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 ## 6. Your rights and how to exercise them
 
 1. You may at any time ask to see, correct or delete your personal information, or to stop its processing.
-2. You can log out or delete your account from the Fumi tab in the Service. Deleting your account immediately destroys the account and your synced records. See [Deleting your account](/account/delete) for how.
+2. You can log out or delete your account from the Fumi tab in the Service. Deleting your account immediately destroys the account and your synced records. Copies left in backups already made are deleted under section 3, item 1. See [Deleting your account](/account/delete) for how.
 3. Send any other request to {{contact}}. We will handle it within 10 days after confirming your identity.
 4. You may also make a request through an agent. We will then confirm the authorization.
 
@@ -74,7 +76,7 @@ The Service does not create accounts for children under 14. We ask you to confir
 
 1. All transmissions are encrypted (HTTPS).
 2. The database is locked down so that each user can read and write only their own records.
-3. Administrator access and secret keys are used only by the Operator and are not put in the Service's code.
+3. Administrator access and secret keys are used only by the Operator and are not put in the Service's code. Backups are encrypted with a key only the Operator holds, the unencrypted copy exists only while the backup job runs and is deleted right after, and the place that stores backups cannot open them without that key.
 4. We keep the information we process to a minimum and keep personal records out of analytics.
 5. Administrative measures: only the Operator can access personal information, and access rights are kept to what is needed.
 6. Oversight of processors: we check each company's terms and security standards to make sure it uses the information only for the task entrusted and handles it safely, and review them again when they change.
@@ -114,4 +116,5 @@ This policy takes effect on {{effectiveDate}}.
 
 | Version | Effective date | Changes |
 | --- | --- | --- |
-| {{version}} | {{effectiveDate}} | First version |
+| 1.0 | 2026-12-01 | First version |
+| {{version}} | {{effectiveDate}} | Added the encrypted daily backup, its retention period and its processors (Cloudflare R2, GitHub) |
