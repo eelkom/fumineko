@@ -13,7 +13,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 const report = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));
 
 /**
- * 펼친 쪽지 아래에 오는 로그인 권유 한 줄. 첫 권유는 1년 뒤 편지를, 두 번째부터는 지금까지의 편지를 말하고, Google 로그인과 괜찮아요가 있다.
+ * 펼친 쪽지 아래(쪽지를 끈 사람은 쪽지 자리)에 오는 로그인 권유 한 줄. 1년 배달이 화면에 없어 첫 권유부터 지금까지의 편지를 말하고, Google 로그인과 괜찮아요가 있다.
  * 처음 보인 날을 프로필에 남겨 정한 간격 안에는 다시 오지 않는다. 괜찮아요를 누르면 그날은 다시 보이지 않는다.
  */
 export function LoginPromptLine() {
@@ -30,7 +30,6 @@ export function LoginPromptLine() {
 
   return (
     <div className={styles.stack}>
-      {/* 1년 배달이 화면에 없어 첫 권유도 1년 뒤 편지가 아니라 지금까지의 편지를 말한다 */}
       <p className={styles.lineText}>{t("lineAgain")}</p>
       <div className={styles.stackActions}>
         <button type="button" className={styles.how} onClick={start}>

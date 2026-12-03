@@ -3,15 +3,17 @@ import type { AuthUser } from "@/platform/supabase/types";
 import type { AppStore } from "@/store/appStore";
 import { createSyncController } from "@/store/syncController";
 
+type FakeSyncOptions = { loginFailed?: boolean; consented?: boolean; restore?: boolean; signOutFails?: boolean; sessionRead?: Promise<void> };
+
 /** 화면 테스트용 동기화. SDK 대신 가짜 로그인을 쓰고, 상태는 setState로 바꿔 화면을 본다 */
-export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | null = null, { loginFailed = false, consented = true, restore = false, signOutFails = false } = {}) {
+export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | null = null, { loginFailed = false, consented = true, restore = false, signOutFails = false, sessionRead }: FakeSyncOptions = {}) {
   const calls = { signInWithGoogle: [] as string[], signOut: 0, deleteAccount: 0, consents: [] as { terms: string; privacy: string; ageConfirmed: boolean }[] };
   const sync = createSyncController({
     store,
     repo,
     now: () => new Date(),
     config: { url: "https://example.supabase.co", key: "sb_publishable_test" },
-    // restore면 열 때 세션을 읽어 로그인한 상태로 시작한다(동의 창까지 실제 흐름으로 간다)
+    // restore면 열 때 세션을 읽어 로그인한 상태로 시작한다(동의 창까지 실제 흐름으로 간다). sessionRead가 있으면 그것이 끝날 때까지 세션을 읽는 중이다
     hint: () => restore,
     loginReturn: () => false,
     // loginFailed면 로그인하러 갔다가 로그인 없이 돌아온 화면이다
@@ -20,7 +22,10 @@ export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | 
     loadEngine: async () => async () => ({ status: "synced", pulled: 0, pushed: 0 }),
     loadServices: async () => ({
       auth: {
-        current: async () => user,
+        current: async () => {
+          await sessionRead;
+          return user;
+        },
         onChange: () => () => {},
         signInWithGoogle: async (to) => void calls.signInWithGoogle.push(to),
         signOut: async () => {
