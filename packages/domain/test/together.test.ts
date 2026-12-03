@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { appNoticeRequested, canAskAppNotice, daysTogether, firstMetOn, requestAppNotice, seasonOf, softDelete } from "../src";
+import { canShowAppNews, daysTogether, firstMetOn, seasonOf, softDelete } from "../src";
 import { entry, segment } from "./fixtures";
-
-const deps = { now: () => new Date("2026-11-28T12:00:00.000Z") };
 
 describe("함께한 날", () => {
   it("AC-1 봉투를 보낸 날 수를 센다. 같은 날 여러 번은 하루이고, 예시와 지운 기록은 세지 않는다", () => {
@@ -39,34 +37,24 @@ describe("이번 계절", () => {
   });
 });
 
-describe("앱 알림 신청", () => {
-  it("AC-4 신청하면 신청한 날이 남고, 다시 신청해도 처음 날이 그대로다", () => {
-    expect(appNoticeRequested([])).toBe(false);
-    const first = requestAppNotice(undefined, "2026-11-28", deps);
-    expect(first.appNoticeOn).toBe("2026-11-28");
-    expect(appNoticeRequested([first])).toBe(true);
-    expect(requestAppNotice(first, "2026-12-01", deps).appNoticeOn).toBe("2026-11-28");
-  });
-});
-
-describe("AC-6 힘든 날에는 앱 알림 신청 칸을 접는다", () => {
-  it("AC-6 오늘 마지막 봉투가 힘들어나 별로야면 접고, 그 밖의 기분이나 봉투가 없는 날에는 편다", () => {
-    expect(canAskAppNotice([], "2026-11-28")).toBe(true);
-    expect(canAskAppNotice([entry("2026-11-28", 3)], "2026-11-28")).toBe(true);
-    expect(canAskAppNotice([entry("2026-11-28", 1)], "2026-11-28")).toBe(false);
-    expect(canAskAppNotice([entry("2026-11-28", 2)], "2026-11-28")).toBe(false);
-    expect(canAskAppNotice([entry("2026-11-27", 1)], "2026-11-28")).toBe(true);
+describe("AC-5 힘든 날에는 앱 소식 공지 한 줄을 접는다", () => {
+  it("AC-5 오늘 마지막 봉투가 힘들어나 별로야면 접고, 그 밖의 기분이나 봉투가 없는 날에는 편다", () => {
+    expect(canShowAppNews([], "2026-11-28")).toBe(true);
+    expect(canShowAppNews([entry("2026-11-28", 3)], "2026-11-28")).toBe(true);
+    expect(canShowAppNews([entry("2026-11-28", 1)], "2026-11-28")).toBe(false);
+    expect(canShowAppNews([entry("2026-11-28", 2)], "2026-11-28")).toBe(false);
+    expect(canShowAppNews([entry("2026-11-27", 1)], "2026-11-28")).toBe(true);
   });
 
-  it("AC-6 같은 날 기분을 고쳐 보냈으면 마지막 봉투로 본다", () => {
+  it("AC-5 같은 날 기분을 고쳐 보냈으면 마지막 봉투로 본다", () => {
     const first = entry("2026-11-28", 1, { createdAt: "2026-11-28T01:00:00.000Z" });
     const later = entry("2026-11-28", 4, { createdAt: "2026-11-28T09:00:00.000Z" });
-    expect(canAskAppNotice([first, later], "2026-11-28")).toBe(true);
-    expect(canAskAppNotice([later, { ...first, createdAt: "2026-11-28T10:00:00.000Z" }], "2026-11-28")).toBe(false);
+    expect(canShowAppNews([first, later], "2026-11-28")).toBe(true);
+    expect(canShowAppNews([later, { ...first, createdAt: "2026-11-28T10:00:00.000Z" }], "2026-11-28")).toBe(false);
   });
 
-  it("AC-6 예시 기록과 지운 기록은 보지 않는다", () => {
-    expect(canAskAppNotice([entry("2026-11-28", 1, { isSample: true })], "2026-11-28")).toBe(true);
-    expect(canAskAppNotice([softDelete(entry("2026-11-28", 1), new Date("2026-11-28T10:00:00.000Z"))], "2026-11-28")).toBe(true);
+  it("AC-5 예시 기록과 지운 기록은 보지 않는다", () => {
+    expect(canShowAppNews([entry("2026-11-28", 1, { isSample: true })], "2026-11-28")).toBe(true);
+    expect(canShowAppNews([softDelete(entry("2026-11-28", 1), new Date("2026-11-28T10:00:00.000Z"))], "2026-11-28")).toBe(true);
   });
 });

@@ -1,19 +1,15 @@
 import { EVENTS } from "@fumineko/analytics";
-import { isFreeStampItem, STAMP_BOOK_SHELF } from "@fumineko/contracts/stampBook";
-import { chooseCharacter, createEntry, createSegment, requestAppNotice, type DomainDeps } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, type DomainDeps } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
-import { cleanup, render, screen, waitFor, within } from "@testing-library/react";
-import userEvent from "@testing-library/user-event";
+import { cleanup, render, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
-import { renderWithIntl } from "@/test/renderWithIntl";
 import { NextIntlClientProvider } from "next-intl";
 import { MyPage } from "./MyPage";
-import { STAMP_WISH } from "./StampBookSection";
 import { renderMe } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
@@ -23,15 +19,6 @@ afterEach(cleanup);
 let n = 0;
 const at = (y: number, m: number, d: number): DomainDeps => ({ now: () => new Date(y, m - 1, d, 21), uuid: () => `50000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const TODAY = new Date(2026, 10, 28, 9);
-
-function renderTracked(repo: WebRepository, tracked: unknown[][]) {
-  const store = createAppStore(repo, clockAt(TODAY), { track: (...args: unknown[]) => tracked.push(args) } as never);
-  renderWithIntl(
-    <AppStoreProvider store={store}>
-      <MyPage />
-    </AppStoreProvider>,
-  );
-}
 
 function renderIn(locale: "ko" | "en" | "ja", repo: WebRepository) {
   render(
@@ -69,12 +56,6 @@ describe("후미 탭 머리: 함께한 날", () => {
   });
 });
 
-/** 우표첩의 "앱 나오면 알려 주세요"로 출시 알림 시트를 연다 */
-async function openNoticeSheet(book: HTMLElement, user = userEvent.setup()) {
-  await user.click(within(book).getByRole("button", { name: "앱 나오면 알려 주세요" }));
-  return screen.findByRole("dialog", { name: "앱 나오면 알려 주세요" });
-}
-
 describe("후미 우표첩", () => {
   it("AC-3 이번 계절 우표만 열려 있고 나머지 넷은 잠겨 있다", async () => {
     renderMe(createMemoryRepository(), TODAY);
@@ -105,80 +86,36 @@ describe("후미 우표첩", () => {
     for (const locale of ["ko", "en", "ja"] as const) expect(Object.keys(messages[locale].me).filter((k) => k.startsWith("stampBookPrice"))).toEqual([]);
   });
 
-  it("AC-3 AC-5 신청 시트에 신청이 약속하는 것이 한 줄로 보인다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    const sheet = await openNoticeSheet(await screen.findByRole("region", { name: "후미 우표첩" }));
-    expect(within(sheet).getByText("신청하면 앱이 나오는 날 한 번 알려 드리고, 창립 우표를 하나 드려요. 가격도 먼저 알려 드릴게요.")).toBeTruthy();
-  });
-
-  it("AC-4 가장 기대하는 것은 잠긴 네 칸 중 하나이고 처음엔 아무것도 골라져 있지 않다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    const sheet = await openNoticeSheet(await screen.findByRole("region", { name: "후미 우표첩" }));
-    const wish = within(sheet).getByRole("group", { name: "가장 기대하는 것 하나 (건너뛰어도 괜찮아요)" });
-    const radios = within(wish).getAllByRole("radio");
-    expect(radios.map((r) => r.getAttribute("aria-label") ?? r.closest("label")?.textContent)).toEqual(["다섯 기분 세트", "지난 계절 우표", "소인 고르기", "계절 옷"]);
-    expect(radios.filter((r) => (r as HTMLInputElement).checked)).toEqual([]);
-  });
-
-  it("AC-5 이벤트의 기대하는 것 값은 잠긴 칸과 하나씩 맞는다", () => {
-    const locked = STAMP_BOOK_SHELF.filter((item) => !isFreeStampItem(item));
-    expect(Object.keys(STAMP_WISH).sort()).toEqual([...locked].sort());
-    expect([...Object.values(STAMP_WISH), "none"].sort()).toEqual([...EVENTS.app_notice_requested.wish.values].sort());
-  });
-
-  it("AC-4 AC-5 앱 나오면 알려 주세요를 누르면 신청이 저장되어 다시 열어도 신청한 상태이고, 고르지 않았으면 none으로 처음 한 번만 분석에 남는다", async () => {
-    const tracked: unknown[][] = [];
-    const repo = createMemoryRepository();
-    renderTracked(repo, tracked);
-    const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    const user = userEvent.setup();
-    const sheet = await openNoticeSheet(book, user);
-    await user.click(within(sheet).getByRole("button", { name: "신청하기" }));
-    expect(await within(book).findByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeTruthy();
-    // 신청하면 시트가 닫힌다
+  it.each([
+    ["ko", "후미 우표첩", "앱이 나오면 인스타그램으로 공지할게요. 조금만 기다려 주세요!"],
+    ["en", messages.en.me.stampBook, messages.en.me.appNews],
+    ["ja", messages.ja.me.stampBook, messages.ja.me.appNews],
+  ] as const)("AC-1 %s 우표첩 아래에는 신청 버튼과 시트 없이 인스타그램 공지 한 줄만 있다", async (locale, name, news) => {
+    renderIn(locale, createMemoryRepository());
+    const book = await screen.findByRole("region", { name });
+    expect(book.textContent).toContain(news);
+    expect(within(book).queryByRole("button")).toBeNull();
+    expect(within(book).queryByRole("radio")).toBeNull();
     expect(screen.queryByRole("dialog")).toBeNull();
-    await waitFor(async () => expect((await repo.profiles.getAll())[0]?.appNoticeOn).toBe("2026-11-28"));
-    expect(tracked.filter(([name]) => name === "app_notice_requested")).toEqual([["app_notice_requested", { wish: "none" }]]);
-    cleanup();
-    renderMe(repo, TODAY);
-    const again = await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(within(again).queryByRole("button", { name: "앱 나오면 알려 주세요" })).toBeNull();
-    expect(within(again).getByText("신청했어요. 앱이 나오면 알려 드릴게요.")).toBeTruthy();
   });
 
-  it("AC-5 고른 칸은 이벤트 속성으로만 남고 프로필에는 저장되지 않는다", async () => {
-    const tracked: unknown[][] = [];
-    const repo = createMemoryRepository();
-    renderTracked(repo, tracked);
+  it("AC-2 AC-4 창립 우표와 신청 약속 문구, 신청 번역 키, 신청 분석 이벤트가 없다", async () => {
+    renderMe(createMemoryRepository(), TODAY);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    const user = userEvent.setup();
-    const sheet = await openNoticeSheet(book, user);
-    await user.click(within(sheet).getByRole("radio", { name: "소인 고르기" }));
-    await user.click(within(sheet).getByRole("button", { name: "신청하기" }));
-    await within(book).findByText("신청했어요. 앱이 나오면 알려 드릴게요.");
-    expect(tracked.filter(([name]) => name === "app_notice_requested")).toEqual([["app_notice_requested", { wish: "postmarks" }]]);
-    const [profile] = await repo.profiles.getAll();
-    expect(JSON.stringify(profile)).not.toMatch(/postmarks|wish/);
+    expect(book.textContent).not.toMatch(/창립|신청/);
+    for (const locale of ["ko", "en", "ja"] as const) expect(Object.keys(messages[locale].me).filter((k) => k.startsWith("appNotice"))).toEqual([]);
+    expect(Object.keys(EVENTS)).not.toContain("app_notice_requested");
   });
 
   it.each([
     ["오늘 봉투가 별로야", [createEntry(at(2026, 11, 28), { mood: 2 })]],
     ["오늘 봉투가 힘들어", [createEntry(at(2026, 11, 28), { mood: 1 })]],
-  ])("AC-6 %s면 신청 칸을 접고 진열과 무료 한 줄은 남긴다", async (_, entries) => {
+  ])("AC-5 %s면 공지 한 줄을 접고 진열과 무료 한 줄은 남긴다", async (_, entries) => {
     renderMe(createMemoryRepository({ entries }), TODAY);
     const book = await screen.findByRole("region", { name: "후미 우표첩" });
     expect(within(book).getByText("다섯 기분 세트")).toBeTruthy();
     expect(within(book).getByText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.")).toBeTruthy();
-    expect(within(book).queryByRole("button")).toBeNull();
-    expect(within(book).queryByRole("radio")).toBeNull();
-    expect(book.textContent).not.toMatch(/신청/);
-  });
-
-  it("AC-6 이미 신청한 사람도 힘든 날에는 신청했어요 한 줄이 보이지 않는다", async () => {
-    const profiles = [requestAppNotice(undefined, "2026-11-20", clockAt(TODAY))];
-    renderMe(createMemoryRepository({ entries: [createEntry(at(2026, 11, 28), { mood: 1 })], profiles }), TODAY);
-    const book = await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(book.textContent).not.toMatch(/신청/);
+    expect(book.textContent).not.toMatch(/인스타그램/);
   });
 
   it("AC-5 후미 탭을 열어도 결제 창이나 결제 안내가 먼저 뜨지 않는다", async () => {

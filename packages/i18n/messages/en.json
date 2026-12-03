@@ -190,10 +190,7 @@
     "stampLocked": "Locked",
     "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
     "stampBookFree": "Writing and replies stay free. Decorating and looking back open up in the app.",
-    "appNoticePromise": "Sign up and we'll tell you once on the day the app comes out, give you a founding stamp, and share the price with you first.",
-    "appNoticeWish": "The one you look forward to most (you can skip this)",
-    "appNotice": "Tell me when the app is out",
-    "appNoticeDone": "Done. We will let you know when the app is out.",
+    "appNews": "We'll announce the app on Instagram when it's out. Stay tuned!",
     "seasons": {
       "spring": "Spring",
       "summer": "Summer",
@@ -213,8 +210,7 @@
     "lengthLabel": "Body now",
     "guestLine": "Your records live only in this browser",
     "guestLogin": "Sign in to keep them",
-    "stampBookCount": "{open} / {total}",
-    "appNoticeSubmit": "Sign up"
+    "stampBookCount": "{open} / {total}"
   },
   "character": {
     "fumi": "Fumi",

@@ -121,3 +121,12 @@ describe("AC-5 옛 친구 id로 저장된 프로필을 새 id로 옮긴다", () 
     expect(migrateLegacyCharacters({ id: "x" })).toEqual({ id: "x" });
   });
 });
+
+describe("예전 프로필 읽기", () => {
+  it("AC-3 예전에 저장한 앱 알림 신청 날짜가 있어도 읽히고, 그 값은 남기지 않는다", () => {
+    const p = chooseCharacter(undefined, "soba", at("2026-11-26T09:00:00.000Z"));
+    const parsed = profileSchema.parse({ ...p, appNoticeOn: "2026-11-28" });
+    expect(parsed).toEqual(p);
+    expect("appNoticeOn" in parsed).toBe(false);
+  });
+});
