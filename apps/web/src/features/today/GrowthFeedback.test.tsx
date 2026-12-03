@@ -1,14 +1,12 @@
 import { createEntry, createSegment, setNotesEnabled } from "@fumineko/domain";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
-// 축하 창은 늦게 불러온다. 앱은 큰 목표를 넘은 순간 미리 받아 두므로, 테스트도 모듈 변환을 먼저 끝내 창을 찾는 제한 시간에 섞지 않는다
-beforeAll(() => import("./Celebration"));
 const evening = new Date(2026, 10, 24, 21);
 /** 버스(12m) 바로 앞. 집중 마디 239개면 1195cm이고 한 번 기록하면 버스를 넘는다 */
 const nearBus = () => {
