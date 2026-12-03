@@ -16,6 +16,9 @@ describe("AC-1 1년 뒤 같은 날 편지가 온다", () => {
     const leap = entry("2028-02-29", 3);
     expect(yearLetterFor([leap], "2029-02-28")?.entry).toBe(leap);
     expect(yearLetterFor([leap], "2029-03-01")).toBeNull();
+    const feb28 = entry("2028-02-28", 4);
+    expect(yearLetterFor([leap, feb28], "2029-02-28")).toEqual({ date: "2028-02-29", entry: leap });
+    expect(yearLetterFor([feb28, leap], "2029-02-28")).toEqual({ date: "2028-02-29", entry: leap });
   });
 
   it("AC-1 그날 기록이 여럿이면 가장 늦은 기록이 오고, 예시와 지운 기록은 오지 않는다", () => {

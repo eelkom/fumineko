@@ -1,4 +1,6 @@
 import { readdirSync } from "node:fs";
+import { relative } from "node:path";
+import { fileURLToPath } from "node:url";
 import nextVitals from "eslint-config-next/core-web-vitals";
 import nextTs from "eslint-config-next/typescript";
 import { defineConfig, globalIgnores } from "eslint/config";
@@ -92,9 +94,34 @@ const layerDirection = {
   },
 };
 
+/**
+ * 층 방향 검사는 @/ 별칭을 tsconfig로 풀어야 한다. TypeScript 리졸버는 project를 주지 않으면 작업 폴더를 tsconfig 위치로 쓰는데,
+ * 경로에 괄호 같은 glob 문자가 있으면(예: nobinobi(노비노비)) 그 경로를 glob으로 찾다 아무것도 못 찾고 별칭을 풀지 못한다.
+ * 그러면 검사가 조용히 통과하므로, glob 문자가 없는 작업 폴더 기준 상대 경로로 tsconfig를 넘긴다(리졸버도 작업 폴더 기준으로 푼다).
+ */
+const TSCONFIG = relative(process.cwd(), fileURLToPath(new URL("./tsconfig.json", import.meta.url)));
+// 작업 폴더가 괄호 든 폴더보다 위면 상대 경로에도 glob 문자가 남는다. 조용히 통과하지 않도록 멈춘다
+if (/[*?[\]{}()!]/.test(TSCONFIG)) {
+  throw new Error(`ESLint를 저장소 안에서 돌린다. tsconfig 경로에 glob 문자가 있어 @/ 별칭을 풀 수 없다: ${TSCONFIG}`);
+}
+// next 설정의 리졸버 목록을 그대로 두고 TypeScript 리졸버에 project만 더한다
+const nextResolvers = nextVitals.find((c) => c.settings?.["import/resolver"])?.settings["import/resolver"] ?? {};
+const isTsResolver = (name) => name.includes("eslint-import-resolver-typescript");
+if (!Object.keys(nextResolvers).some(isTsResolver)) {
+  throw new Error("eslint-config-next에서 TypeScript 리졸버 설정을 찾지 못했다. 층 방향 검사의 리졸버 설정을 다시 맞춘다.");
+}
+const resolverWithProject = {
+  settings: {
+    "import/resolver": Object.fromEntries(
+      Object.entries(nextResolvers).map(([name, options]) => [name, isTsResolver(name) ? { ...options, project: TSCONFIG } : options]),
+    ),
+  },
+};
+
 export default defineConfig([
   ...nextVitals,
   ...nextTs,
+  resolverWithProject,
   ...boundaries,
   noAllMessagesInBrowser,
   layerDirection,
