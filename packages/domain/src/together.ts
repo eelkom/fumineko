@@ -1,10 +1,8 @@
 import { isLowMood } from "./constants";
-import type { DomainDeps } from "./deps";
 import type { LocalDate } from "./localDate";
 import { latestEntryByDate } from "./note";
-import { currentProfile, updateProfile } from "./profile";
 import { isActive } from "./records";
-import type { Entry, Profile, Segment } from "./schema";
+import type { Entry, Segment } from "./schema";
 
 /** 함께한 날: 봉투를 보낸 날 수. 쌓이기만 하고 쉰 날 때문에 줄지 않는다. 예시와 지운 기록은 세지 않는다 */
 export const daysTogether = (entries: readonly Entry[]): number => latestEntryByDate(entries).size;
@@ -28,20 +26,11 @@ export function seasonOf(date: LocalDate): Season {
   return "winter";
 }
 
-/** 앱이 나오면 알려 달라고 신청했는가 */
-export const appNoticeRequested = (profiles: readonly Profile[]): boolean => currentProfile(profiles)?.appNoticeOn !== undefined;
-
-/** 앱 알림을 신청한다. 신청한 날이 남고, 이미 신청했으면 처음 날 그대로다 */
-export function requestAppNotice(profile: Profile | undefined, today: LocalDate, deps: Pick<DomainDeps, "now">): Profile {
-  if (profile?.appNoticeOn !== undefined) return profile;
-  return updateProfile(profile, { appNoticeOn: today }, deps);
-}
-
 /**
- * 앱 알림 신청 칸을 펼쳐도 되는가. 결제 안내와 같은 조건으로, 오늘 마지막 봉투가 힘들어나 별로야인 날에는
+ * 우표첩 아래 앱 소식 공지 한 줄을 보여도 되는가. 결제 안내와 같은 조건으로, 오늘 마지막 봉투가 힘들어나 별로야인 날에는
  * 접는다. 예시와 지운 기록은 보지 않는다
  */
-export function canAskAppNotice(entries: readonly Entry[], today: LocalDate): boolean {
+export function canShowAppNews(entries: readonly Entry[], today: LocalDate): boolean {
   const todays = latestEntryByDate(entries).get(today);
   if (todays && isLowMood(todays.mood)) return false;
   return true;

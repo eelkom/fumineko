@@ -190,10 +190,7 @@
     "stampLocked": "ロック中",
     "stampBookHint": "{season}の切手一枚はみんなへのプレゼントです。ほかはアプリが出たら切手帳で集められます。",
     "stampBookFree": "記録と返事はずっと無料です。飾りと振り返りはアプリで使えるようになります。",
-    "appNoticePromise": "申し込むと、アプリが出る日に一度お知らせして、はじまりの記念切手を一枚お届けします。値段も先にお伝えします。",
-    "appNoticeWish": "いちばん楽しみなものをひとつ（選ばなくても大丈夫です）",
-    "appNotice": "アプリが出たらお知らせを受け取る",
-    "appNoticeDone": "受け付けました。アプリが出たらお知らせします。",
+    "appNews": "アプリが出たらインスタグラムでお知らせします。もう少し待っていてくださいね。",
     "seasons": {
       "spring": "春",
       "summer": "夏",
@@ -213,8 +210,7 @@
     "lengthLabel": "いまの胴",
     "guestLine": "記録はこのブラウザにだけあります",
     "guestLogin": "ログインして守る",
-    "stampBookCount": "{open} / {total}",
-    "appNoticeSubmit": "申しこむ"
+    "stampBookCount": "{open} / {total}"
   },
   "character": {
     "fumi": "ふみ",
