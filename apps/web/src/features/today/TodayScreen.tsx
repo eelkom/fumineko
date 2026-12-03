@@ -74,11 +74,14 @@ export function TodayScreen() {
     setOpenedOn(today);
     replySheetClosed();
   };
-  // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다
-  const { notice, loginBlocked } = useKeepSafe(noteOpened);
-  // 막혀 돌아온 화면은 쪽지를 펴기 전까지 Chrome 안내를 보이고, 쪽지를 펴면 그날의 안내 자리로 돌아간다
-  const showBlocked = loginBlocked && !noteOpened;
-  const showKeepSafe = noteId !== null && noteOpened;
+  // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다.
+  // 쪽지를 끈 사람은 펼 쪽지가 없어 봉투를 보낸 직후 쪽지 자리에 온다
+  const keepSafeReady = notesOn ? noteId !== null && noteOpened : true;
+  const { notice, loginBlocked } = useKeepSafe(keepSafeReady);
+  // 막혀 돌아온 화면은 쪽지를 펴기 전까지 Chrome 안내를 보이고, 쪽지를 펴면 그날의 안내 자리로 돌아간다. 쪽지를 끈 사람은 펼 쪽지가 없어 Chrome 안내가 남는다
+  const noteFlowDone = notesOn && noteOpened;
+  const showBlocked = loginBlocked && !noteFlowDone;
+  const showKeepSafe = keepSafeReady && !showBlocked;
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다
   const canCelebrate = noteId === null || noteOpened || mine?.segment.source !== "daily_entry";
   // 후미 얼굴을 정하는 오늘의 때. 기분 얼굴은 새 기록 폼에서 고른 동안만이고, 쪽지 건넴과 큰 목표는 무대가 기뻐하는 순간에만 얼굴이 된다
@@ -107,7 +110,7 @@ export function TodayScreen() {
   );
 }
 
-/** 펼친 쪽지 아래 기록 지키기 안내 자리. 하루에 하나만 온다 */
+/** 펼친 쪽지 아래(쪽지를 끈 사람은 쪽지 자리) 기록 지키기 안내 자리. 하루에 하나만 온다 */
 function KeepSafeSlot({ notice }: { notice: KeepSafeNotice }) {
   if (notice === "moveOut") return <MoveOutLine />;
   if (notice === "login") return <LoginPromptLine />;
