@@ -16,8 +16,16 @@
 .block { height: 120px; }
 
 .notice {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-4);
   margin: var(--space-6) 0;
   color: var(--color-ink-2);
+}
+
+.notice p {
+  margin: 0;
 }
 
 .srOnly {
