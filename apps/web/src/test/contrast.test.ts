@@ -34,6 +34,6 @@ describe("시각 B안 토큰", () => {
     expect(upper(ColorBg)).toBe("#FCFAF6");
     expect(ColorPrimary).toBe(ColorBrown);
     expect(upper(ColorBrown)).toBe("#3A1D0E");
-    expect([upper(ColorGift), upper(ColorRestStamp)]).toEqual(["#D3B08A", "#C9BFB1"]);
+    expect([upper(ColorGift), upper(ColorRestStamp)]).toEqual(["#D3B08A", "#CDBDA4"]);
   });
 });
