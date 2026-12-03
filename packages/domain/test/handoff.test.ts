@@ -18,6 +18,17 @@ describe("이어받기 링크에 담는 기록", () => {
     expect(handoffFor(records, today)).toEqual({ v: 1, entries: [mine], segments: [mySeg] });
   });
 
+  it("AC-4 오늘 기록을 가리켜도 지운 마디, 예시 마디, 기록이 아닌 마디는 담지 않고 기록 마디는 하나만 담는다", () => {
+    const mine = entry(today, 4);
+    const mySeg = withSegment(mine);
+    const others = [
+      softDelete(withSegment(mine), new Date()),
+      withSegment(mine, { isSample: true }),
+      withSegment(mine, { source: "focus_timer" }),
+    ];
+    expect(handoffFor({ entries: [mine], segments: [...others, mySeg, withSegment(mine)] }, today)?.segments).toEqual([mySeg]);
+  });
+
   it("AC-4 오늘 기록이 없거나 지웠으면 담을 것이 없다", () => {
     expect(handoffFor({ entries: [], segments: [] }, today)).toBeNull();
     const gone = softDelete(entry(today), new Date());
