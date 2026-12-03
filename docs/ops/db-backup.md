@@ -110,5 +110,5 @@ Supabase 무료 플랜에는 백업이 없어, GitHub Actions가 하루 한 번 
 
 | 날짜 | 한 일 | 서버 메이저 | 결과 |
 | --- | --- | --- | --- |
-| | 첫 실행 | | |
-| | 복원 연습 | | |
+| 2026-12-03 | 첫 실행(수동, Actions 실행 47098254112) | 17(pg_dump 17.12) | 성공. `daily/fumineko-20261203T114141Z.dump.age` 138,111바이트. 덤프 확인과 올린 크기 대조 통과, 실패 알림 이슈 없음 |
+| 2026-12-03 | 복원 연습(R2 대시보드에서 내려받아 `restore-check.sh`, 로컬 PostgreSQL 17.12) | 17 | 성공. pg_restore 오류 0. 행 수가 운영과 같다(`auth.users` 1, `auth.identities` 1, `public.sync_records` 11, `public.legal_consents` 1) |
