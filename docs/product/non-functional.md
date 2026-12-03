@@ -85,7 +85,7 @@
 
 ### NFR-A11Y-01  읽기와 누르기
 - 기준: 본문 글자 명도 대비 4.5:1 이상, 터치 영역 44×44pt 이상, 주요 조작에 스크린 리더 레이블이 있다. 동작 줄이기 설정이면 큰 애니메이션을 끈다.
-- 검증: 웹 접근성 검사 `apps/web/e2e/today.spec.ts`(axe, 로컬 `pnpm --filter @fumineko/web e2e`)와 Storybook a11y 애드온. CI에서는 비필수 E2E job이 돌려 실패해도 병합을 막지 않고 경고만 남긴다. 모바일 검사는 앱이 생기면 더한다. [검증 필요]
+- 검증: 웹 접근성 검사 `apps/web/e2e/today.spec.ts`(axe, 로컬 `pnpm --filter @fumineko/web e2e`)와 Storybook a11y 애드온(스토리를 열 때 패널로 보는 수동 검사). CI에서는 비필수 E2E job이 돌려 실패해도 병합을 막지 않고 경고만 남긴다. 모바일 검사는 앱이 생기면 더한다. [검증 필요]
 
 ## 현지화 (I18N)
 
