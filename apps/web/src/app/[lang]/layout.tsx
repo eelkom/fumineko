@@ -6,9 +6,12 @@ import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
 import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
+import { appViewport } from "../viewport";
 import "../globals.css";
 
 type Props = { children: ReactNode; params: Promise<{ lang: string }> };
+
+export const viewport = appViewport;
 
 export const generateStaticParams = () => routing.locales.map((lang) => ({ lang }));
 
