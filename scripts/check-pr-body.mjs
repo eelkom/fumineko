@@ -14,5 +14,5 @@ if (isDocsOnly(files)) {
   const errors = checkReviewColumn(pr.body);
   for (const error of errors) console.log(`::error title=PR 본문::${error}`);
   if (errors.length) process.exitCode = 1;
-  else console.log("수용 기준 표의 독립 리뷰 칸이 모두 채워져 있다");
+  else console.log("수용 기준 표의 독립 리뷰 칸이 모두 채워졌고 미해결 최종 판정이 없다");
 }
