@@ -79,6 +79,13 @@ git switch -c <type>/<짧은-영문-이름> origin/main
 ## 6. 검토한다
 
 - 관련 테스트와 검사를 돌리고 결과를 남긴다.
+- `packages/domain/src`의 규칙 파일(`schema.ts`·`index.ts`·`deps.ts`·`repository.ts` 밖)이 바뀌었으면 바뀐 파일에만 뮤테이션 테스트를 돌려 생존 목록을 리뷰어 입력으로 남긴다. 다른 무거운 실행이 없을 때 돌린다(`pgrep -fl 'vitest|playwright|next (dev|build)|stryker'`).
+  ```bash
+  files=$(git diff --name-only --diff-filter=AMR origin/main...HEAD -- 'packages/domain/src/*.ts' | grep -vE '^packages/domain/src/(schema|index|deps|repository)\.ts$' | sed 's#^packages/domain/##' | paste -sd, -)
+  pnpm --filter @fumineko/domain mutation --mutate "$files" > <스크래치>/mutation.log 2>&1
+  node scripts/report-mutation.mjs packages/domain/reports/mutation/mutation.json packages/domain/ > <스크래치>/mutation.md
+  ```
+  PR을 연 뒤에는 CI `mutation` job 요약이 같은 목록을 보여 준다.
 - 커밋 단위를 확인한다(`AGENTS.md` Git 규칙 8). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 그다음 모든 커밋이 혼자 통과하는지 돌린다.
   ```bash
   git rebase --autosquash origin/main
