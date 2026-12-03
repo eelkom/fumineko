@@ -65,3 +65,11 @@ describe("AC-5 공유 이벤트", () => {
     expect(shareEvents()).toEqual([["share_opened", {}]]);
   });
 });
+
+describe("기분은 늘 들어간다", () => {
+  it("엽서 화면에는 기분 스위치가 없다", async () => {
+    const { sheet } = await openPostcard();
+    expect(within(sheet).queryAllByRole("switch").map((s) => s.getAttribute("aria-label") ?? s.textContent)).not.toContainEqual(expect.stringContaining("기분"));
+    expect(within(sheet).getByText("한 줄은 켤 때만 카드에 들어가요. 링크에는 쪽지만 담겨요.")).toBeTruthy();
+  });
+});

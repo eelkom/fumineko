@@ -2,7 +2,6 @@ import { ALL_NOTE_IDS, NOTE_MAX, SHARE_SIZES } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { ColorCream, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
-import { paperRecolor } from "./cardCanvas";
 import { cardSize, drawNoteCard, pictureRect, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 
 describe("글꼴 목록에서 언어 글꼴만 꺼낸다", () => {
@@ -103,7 +102,7 @@ describe("받은 답장 엽서", () => {
     for (const ui of ["후미 우체국", "2026.11.28", "후미냥이", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
   });
 
-  it("AC-2 기분을 끄면 우표 바탕이 종이색, 켜면 기분 색이다", () => {
+  it("AC-2 우표 바탕은 넘긴 기분 색이고, 기분 색이 없으면 종이색이다", () => {
     const off = fakeContext();
     drawNoteCard(off.ctx, base);
     expect(off.fills.map((f) => f.color)).toContain(ColorRest);
@@ -111,13 +110,6 @@ describe("받은 답장 엽서", () => {
     drawNoteCard(on.ctx, { ...base, moodColor: "#f3cd6a" });
     expect(on.fills.map((f) => f.color)).toContain("#f3cd6a");
     expect(on.fills.map((f) => f.color)).not.toContain(ColorRest);
-  });
-
-  it("AC-2 기분을 끄면 마디와 봉인의 색(기분 다섯, 집중, 선물 우표)을 종이색으로 바꾸고, 켜면 그대로 둔다", () => {
-    const off = paperRecolor(false, "#paper");
-    for (const name of ["--color-mood-1", "--color-mood-5", "--color-focus", "--color-gift"]) expect(off(name)).toBe("#paper");
-    for (const name of ["--color-collar", "--color-rest", "--color-brown"]) expect(off(name)).toBeUndefined();
-    expect(paperRecolor(true, "#paper")("--color-mood-4")).toBeUndefined();
   });
 
   it("AC-3 소인 날짜는 언어와 상관없이 YYYY.MM.DD다", () => {
