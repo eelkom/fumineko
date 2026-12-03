@@ -2,7 +2,6 @@ import { ALL_NOTE_IDS, NOTE_MAX, SHARE_SIZES } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { ColorCream, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
-import { paperRecolor } from "./cardCanvas";
 import { cardSize, drawNoteCard, pictureRect, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 
 describe("글꼴 목록에서 언어 글꼴만 꺼낸다", () => {
@@ -72,7 +71,7 @@ const base: NoteCardContent = {
   ratio: "story",
   note: "오늘도 수고했어.",
   from: "후미의 쪽지",
-  appName: "후미냥이",
+  appName: "후미냥",
   postmark: { office: "후미 우체국", date: "2026.11.28" },
   fontFamily: "UiFont",
   handFamily: "HandFont",
@@ -90,7 +89,7 @@ describe("받은 답장 엽서", () => {
   it("AC-3 AC-2 소인에 후미 우체국과 날짜가 있고, 길이 숫자는 없다", () => {
     const { ctx, texts } = fakeContext();
     drawNoteCard(ctx, base);
-    expect(texts.map((t) => t.text)).toEqual(["후미냥이", "후미 우체국", "2026.11.28", "오늘도 수고했어.", "후미의 쪽지", "후미냥이"]);
+    expect(texts.map((t) => t.text)).toEqual(["후미냥", "후미 우체국", "2026.11.28", "오늘도 수고했어.", "후미의 쪽지", "후미냥"]);
     expect(texts.some((t) => /\d+\s*(cm|m)\b/.test(t.text))).toBe(false);
   });
 
@@ -100,10 +99,10 @@ describe("받은 답장 엽서", () => {
     const fontOf = (text: string) => texts.find((t) => t.text === text)!.font;
     expect(fontOf("오늘도 수고했어.")).toContain("HandFont");
     expect(fontOf("후미의 쪽지")).toContain("HandFont");
-    for (const ui of ["후미 우체국", "2026.11.28", "후미냥이", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
+    for (const ui of ["후미 우체국", "2026.11.28", "후미냥", "산책했다"]) expect(fontOf(ui)).toContain("UiFont");
   });
 
-  it("AC-2 기분을 끄면 우표 바탕이 종이색, 켜면 기분 색이다", () => {
+  it("AC-2 우표 바탕은 넘긴 기분 색이고, 기분 색이 없으면 종이색이다", () => {
     const off = fakeContext();
     drawNoteCard(off.ctx, base);
     expect(off.fills.map((f) => f.color)).toContain(ColorRest);
@@ -111,13 +110,6 @@ describe("받은 답장 엽서", () => {
     drawNoteCard(on.ctx, { ...base, moodColor: "#f3cd6a" });
     expect(on.fills.map((f) => f.color)).toContain("#f3cd6a");
     expect(on.fills.map((f) => f.color)).not.toContain(ColorRest);
-  });
-
-  it("AC-2 기분을 끄면 마디와 봉인의 색(기분 다섯, 집중, 선물 우표)을 종이색으로 바꾸고, 켜면 그대로 둔다", () => {
-    const off = paperRecolor(false, "#paper");
-    for (const name of ["--color-mood-1", "--color-mood-5", "--color-focus", "--color-gift"]) expect(off(name)).toBe("#paper");
-    for (const name of ["--color-collar", "--color-rest", "--color-brown"]) expect(off(name)).toBeUndefined();
-    expect(paperRecolor(true, "#paper")("--color-mood-4")).toBeUndefined();
   });
 
   it("AC-3 소인 날짜는 언어와 상관없이 YYYY.MM.DD다", () => {

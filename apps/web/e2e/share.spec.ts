@@ -1,5 +1,28 @@
-import { expect, test, type Page } from "@playwright/test";
+import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ready } from "./welcome";
+
+/** 좋아의 기분 색(--color-mood-4 #f3cd6a) */
+const GOOD_MOOD = [0xf3, 0xcd, 0x6a] as const;
+/** 색 비교 허용 오차(채널마다). 이미지 보간으로 생기는 작은 차이를 넘긴다 */
+const COLOR_TOLERANCE = 6;
+/** 마디 몇 개와 우표 하나가 그 색이면 넘는 픽셀 수. 기분 색이 빠진 엽서는 0에 가깝다 */
+const MOOD_AREA_MIN = 500;
+
+/** 미리보기 이미지에서 그 색에 가까운 픽셀 수 */
+const pixelsNear = (img: Locator, rgb: readonly [number, number, number]) =>
+  img.evaluate(
+    async (el: HTMLImageElement, [target, tolerance]) => {
+      await el.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: el.naturalWidth, height: el.naturalHeight });
+      const ctx = canvas.getContext("2d")!;
+      ctx.drawImage(el, 0, 0);
+      const data = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+      let n = 0;
+      for (let i = 0; i < data.length; i += 4) if ([0, 1, 2].every((c) => Math.abs(data[i + c]! - target[c]!) < tolerance)) n++;
+      return n;
+    },
+    [rgb, COLOR_TOLERANCE] as const,
+  );
 
 async function recordAndShare(page: Page, lang: string, moodName: string, recordName: string, noteName: RegExp, shareName: string) {
   await page.goto(`/${lang}/app`);
@@ -25,15 +48,18 @@ async function hideArialFromCss(page: Page): Promise<() => number> {
   return () => replaced;
 }
 
-test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들면 기본으로 한 줄과 기분이 빠지고, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
+test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들면 기본으로 한 줄은 빠지고 기분은 늘 들어가며, 두 비율 모두 쪽지가 카드 안에 든다", async ({ page }) => {
   await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /답장이 왔어요/, "친구에게 건네기");
   const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
-  await expect(panel.getByRole("switch", { name: "기분 넣기" })).toHaveAttribute("aria-checked", "false");
+  // 기분은 늘 들어가 끄는 스위치가 없다
+  await expect(panel.getByRole("switch", { name: "기분 넣기" })).toHaveCount(0);
   const preview = panel.getByRole("img", { name: /쪽지 카드 미리보기/ });
   await expect(preview).toHaveAttribute("data-ratio", "story");
   await expect(preview).toHaveAttribute("data-fits", "true");
   await expect(preview).toHaveAttribute("data-font", "--font-gaegu");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
+  // 마디와 오른쪽 위 우표가 좋아의 기분 색으로 그려진다
+  expect(await pixelsNear(preview, GOOD_MOOD)).toBeGreaterThan(MOOD_AREA_MIN);
   await panel.getByRole("radio", { name: "피드 4:5" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");

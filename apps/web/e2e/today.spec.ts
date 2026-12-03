@@ -10,7 +10,8 @@ const record = async (page: Page, mood: string, note?: string) => {
   await expect(page.getByRole("heading", { name: `오늘 보낸 봉투 ${mood}` })).toBeVisible();
 };
 
-test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하나 늘고 새로고침해도 남는다", async ({ page }) => {
+// 핵심 E2E(@core)는 CI에서 필수다. 기록 보존을 지키는 검사만 붙인다
+test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하나 늘고 새로고침해도 남는다", { tag: "@core" }, async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await expect(page.getByText("허리 5cm")).toBeVisible();
@@ -24,7 +25,7 @@ test("AC-3 기분을 고르고 후미에게 보내기를 누르면 마디가 하
   await expect(page.getByText("새 산책 코스", { exact: true })).toBeVisible();
 });
 
-test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에도 보이고 어느 쪽 기록도 사라지지 않는다", async ({ context }) => {
+test("AC-4 두 탭이 열려 있을 때 한쪽에서 기록하면 다른 탭에도 보이고 어느 쪽 기록도 사라지지 않는다", { tag: "@core" }, async ({ context }) => {
   const tabA = await context.newPage();
   const tabB = await context.newPage();
   await tabA.goto("/ko/app");

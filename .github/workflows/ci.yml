@@ -95,10 +95,24 @@ jobs:
       - if: ${{ !cancelled() }}
         run: node scripts/check-agent-docs.mjs
 
-  # 웹 E2E는 아직 비필수다. 실패하거나 재시도로 겨우 통과해도 job은 초록으로 끝나고 경고와 trace만 남긴다.
-  # 그래서 main 실패 알림의 needs에 넣지 않는다. 필수로 올리는 조건은 docs/tech/architecture.md "개발 자동화"
+  # 마이그레이션을 러너에 깔린 PostgreSQL의 임시 DB에 적용하고 SQL 테스트를 돌린다. 운영 DB에는 연결하지 않는다
+  db:
+    name: Supabase SQL 테스트
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 임시 PostgreSQL에서 마이그레이션 두 번 적용과 SQL 테스트
+        run: |
+          bin="$(ls -d /usr/lib/postgresql/*/bin | sort -V | tail -1)"
+          PATH="$bin:$PATH" bash infra/supabase/test/run.sh
+
+  # 웹 E2E는 핵심(@core 태그: 기록 저장과 새로고침 복원, 두 탭 동시 기록)만 필수다. 핵심이 실패하면 job이 붉어진다.
+  # 나머지는 아직 비필수라 실패하거나 재시도로 겨우 통과해도 경고와 trace만 남긴다. 전체를 필수로 올리는 조건은 docs/tech/architecture.md "개발 자동화"
   e2e:
-    name: 웹 E2E (비필수)
+    name: 웹 E2E (핵심 필수, 전체 비필수)
     needs: verify
     if: ${{ !cancelled() && needs.verify.outputs.web-affected == 'true' }}
     runs-on: ubuntu-latest
@@ -131,7 +145,14 @@ jobs:
         id: e2e
         continue-on-error: true
         timeout-minutes: 15
-        run: pnpm --filter @fumineko/web e2e
+        # 빌드를 한 번만 하려고 전체를 한 번에 돌리고, 핵심 판정은 다음 단계가 JSON 보고서로 한다
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: ${{ github.workspace }}/e2e-report.json
+        run: pnpm --filter @fumineko/web e2e --reporter=list,json
+      # 핵심 검사의 최종 결과(재시도 뒤)로 job을 가른다. 보고서가 없거나 핵심 검사가 돌지 않았어도 실패다
+      - name: 핵심 E2E (필수)
+        if: ${{ !cancelled() }}
+        run: node scripts/check-e2e-core.mjs e2e-report.json
       # trace는 실패한 시도에만 남는다(retain-on-failure). E2E가 통과했는데 trace가 있으면 재시도로 통과한 흔들림이다
       - name: 실패나 흔들림 알리기
         id: report
@@ -142,7 +163,7 @@ jobs:
           traces=$(find apps/web/test-results -name trace.zip 2>/dev/null | wc -l | tr -d ' ')
           echo "traces=$traces" >> "$GITHUB_OUTPUT"
           if [ "$OUTCOME" = failure ]; then
-            echo "::warning title=웹 E2E 실패::비필수라 병합을 막지 않는다. 로그와 e2e-trace 아티팩트를 보고 고친다"
+            echo "::warning title=웹 E2E 실패::실패한 E2E가 있다. 핵심이 실패했는지는 '핵심 E2E (필수)' 단계가 따로 알리고, 핵심 밖 실패만이면 병합을 막지 않는다. 로그와 e2e-trace 아티팩트를 보고 고친다"
           elif [ "$traces" != 0 ]; then
             echo "::warning title=웹 E2E 흔들림::실패한 시도 ${traces}개가 재시도로 통과했다. 다시 돌려 통과했다고 넘기지 말고 e2e-trace 아티팩트를 본다"
           fi
@@ -157,7 +178,7 @@ jobs:
   # main 푸시가 붉으면 이슈를 열어(이미 열려 있으면 댓글) 다음 세션이 보게 하고, 초록이 되면 닫는다
   notify-main:
     name: main 실패 알림
-    needs: [verify, repo-scripts]
+    needs: [verify, repo-scripts, db, e2e]
     if: ${{ !cancelled() && github.event_name == 'push' }}
     runs-on: ubuntu-latest
     permissions:
