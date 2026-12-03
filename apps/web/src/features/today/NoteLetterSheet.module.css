@@ -3,9 +3,10 @@ dialog.letter {
   --sheet-bg: var(--color-cream);
   border-top: 0;
   box-shadow: 0 calc(var(--space-2) * -1) var(--space-6) var(--color-shadow);
-  /* 모션은 하나: 접힌 편지지가 아래에서 위로 펴진다 */
+  /* 모션은 하나: 접힌 편지지가 아래에서 위로 펴진다(시트처럼 올라오지 않는다). 시간과 이징은 시트 열림과 같다 */
+  --sheet-enter: 0 0;
   transform-origin: bottom;
-  animation: unfold 0.48s var(--motion-easing-decel) both;
+  animation: unfold var(--motion-duration-sheet) var(--motion-easing-settle) both;
 }
 /* 편지를 읽는 동안 무대의 후미가 보이도록 뒤를 어둡게 덮지 않는다 */
 dialog.letter::backdrop {
@@ -166,7 +167,7 @@ dialog.letter::backdrop {
 }
 /* 동작 줄이기: 펴지는 움직임 없이 바로 놓인다 */
 @media (prefers-reduced-motion: reduce) {
-  .sheet {
+  dialog.letter {
     animation: none;
   }
 }

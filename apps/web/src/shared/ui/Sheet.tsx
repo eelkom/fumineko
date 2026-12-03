@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode, type Ref, type RefObject } from "react";
+import { useEffect, useId, useRef, type MouseEvent, type PointerEvent, type ReactNode, type SyntheticEvent, type Ref, type RefObject } from "react";
+import { afterMotion } from "./afterMotion";
 import styles from "./Sheet.module.css";
 
 /** 이만큼(px) 넘게 끌어내려 놓으면 닫힌다 */
@@ -11,6 +12,7 @@ export const DRAG_CLOSE = 80;
  * 열 때 모달로 띄우고(jsdom에는 showModal이 없을 수 있다), 닫기, Esc, 바깥 막을 누르면 닫히며, 닫혀 사라지면 연 버튼으로 초점이 돌아간다.
  * 할 일을 마쳐 연 버튼까지 사라지면 fallbackFocus로 초점을 옮긴다.
  * 손잡이와 제목 줄을 끌어내리면 시트가 따라 내려오고, DRAG_CLOSE를 넘겨 놓으면 닫힌다. 덜 끌면 제자리로 돌아간다.
+ * 닫을 때는 모달인 채로 내려가는 모션을 마친 뒤 닫는다(그동안 아래 화면은 누를 수 없다). onClose는 닫힌 뒤에 불린다.
  */
 export function Sheet({
   title,
@@ -60,9 +62,21 @@ export function Sheet({
     return () => (before?.isConnected ? before : fallbackFocus?.current)?.focus();
   }, [fallbackFocus]);
 
+  // 닫기 시작: 내려가는 모션(data-closing)을 마친 뒤 닫는다. 이미 닫는 중이면 다시 시작하지 않는다
+  const startClose = () => {
+    const el = dialog.current;
+    if (!el?.open || el.hasAttribute("data-closing")) return;
+    el.setAttribute("data-closing", "");
+    afterMotion(el, () => el.close());
+  };
+  // Esc도 같은 모션으로 닫는다
+  const closeOnCancel = (e: SyntheticEvent<HTMLDialogElement>) => {
+    e.preventDefault();
+    startClose();
+  };
   // 대화상자 자신이 받은 누름은 막을 누른 것이다(내용은 안쪽 .body가 다 덮는다)
   const closeOnBackdrop = (e: MouseEvent<HTMLDialogElement>) => {
-    if (e.target === dialog.current) dialog.current.close();
+    if (e.target === dialog.current) startClose();
   };
 
   const dragged = (e: PointerEvent) => Math.max(0, e.clientY - (dragFrom.current ?? e.clientY));
@@ -71,6 +85,7 @@ export function Sheet({
     if (e.button !== 0 || dragFrom.current !== null || (e.target as Element).closest("button")) return;
     dragFrom.current = e.clientY;
     dragPointer.current = e.pointerId;
+    dialog.current?.setAttribute("data-dragging", "");
     e.currentTarget.setPointerCapture?.(e.pointerId);
   };
   const moveDrag = (e: PointerEvent<HTMLDivElement>) => {
@@ -82,13 +97,14 @@ export function Sheet({
     if (e.pointerId !== dragPointer.current) return;
     dragFrom.current = null;
     dragPointer.current = null;
+    dialog.current?.removeAttribute("data-dragging");
     dialog.current?.style.removeProperty("translate");
   };
   const endDrag = (e: PointerEvent<HTMLDivElement>) => {
     if (dragFrom.current === null || e.pointerId !== dragPointer.current) return;
     const far = dragged(e) > DRAG_CLOSE;
     cancelDrag(e);
-    if (far) dialog.current?.close();
+    if (far) startClose();
   };
 
   return (
@@ -96,7 +112,7 @@ export function Sheet({
       ref={dialog}
       className={className ? `${styles.sheet} ${className}` : styles.sheet}
       style={top === undefined ? undefined : { top, height: "auto", maxHeight: "none" }}
-      aria-labelledby={titleId} onClose={onClose} onClick={closeOnBackdrop}>
+      aria-labelledby={titleId} onClose={onClose} onCancel={closeOnCancel} onClick={closeOnBackdrop}>
       <div className={styles.body}>
         <div className={styles.drag} data-part="drag" onPointerDown={startDrag} onPointerMove={moveDrag} onPointerUp={endDrag} onPointerCancel={cancelDrag}>
           <span className={styles.grip} data-part="grip" aria-hidden="true" />
@@ -108,7 +124,7 @@ export function Sheet({
               {subtitle && <p className={styles.subtitle}>{subtitle}</p>}
             </div>
             {aside}
-            <button type="button" className={styles.close} aria-label={closeLabel} onClick={() => dialog.current?.close()}>
+            <button type="button" className={styles.close} aria-label={closeLabel} onClick={startClose}>
               <svg width="16" height="16" viewBox="0 0 20 20" aria-hidden="true">
                 <path d="M4 4 L16 16 M16 4 L4 16" stroke="currentColor" strokeWidth="1.8" />
               </svg>

@@ -12,6 +12,34 @@
 .dialog::backdrop {
   background: var(--color-scrim);
 }
+/* 여는 모션: 막과 창이 fast로 나타난다. 축하 창(pop)은 창이 커지며 한 번 튄다 */
+.dialog[open],
+.dialog[open]::backdrop {
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-decel);
+}
+@starting-style {
+  .dialog[open],
+  .dialog[open]::backdrop {
+    opacity: 0;
+  }
+}
+.pop[open] {
+  animation: pop var(--motion-duration-bump) var(--motion-easing-spring);
+}
+@keyframes pop {
+  from {
+    transform: scale(0.6);
+  }
+}
+/* 동작 줄이기: 커지지 않고 fast로 나타나기만 한다(전역 줄이기보다 앞선다) */
+@media (prefers-reduced-motion: reduce) {
+  .pop[open] {
+    animation: none;
+  }
+  .dialog[open] {
+    transition-duration: var(--motion-duration-fast) !important;
+  }
+}
 .body {
   display: flex;
   flex-direction: column;
