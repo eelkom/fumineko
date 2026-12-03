@@ -59,7 +59,20 @@
 .tile {
   width: 100%;
   aspect-ratio: 1;
-  transition: box-shadow var(--motion-duration-fast);
+  transition:
+    box-shadow var(--motion-duration-fast),
+    scale var(--motion-duration-fast) var(--motion-easing-settle);
+}
+/* 누름 반응: 기분 우표는 다른 버튼보다 조금 더 준다(디자인 기준 9절 패턴 3) */
+.mood:active .tile {
+  scale: var(--motion-press-stamp);
+  transition-duration: var(--motion-duration-instant);
+  transition-timing-function: var(--motion-easing-decel);
+}
+@media (prefers-reduced-motion: reduce) {
+  .mood:active .tile {
+    opacity: var(--motion-press-dim);
+  }
 }
 .mood:has(input:checked) {
   color: var(--color-ink);

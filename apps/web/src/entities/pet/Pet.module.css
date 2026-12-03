@@ -58,6 +58,8 @@
 .hit {
   cursor: pointer;
   outline: none;
+  /* 공용 누름 반응(줄기)을 받지 않는다. SVG 좌표 원점 기준으로 줄면 마디 영역이 옆으로 밀려 누른 마디를 놓친다 */
+  scale: none;
 }
 
 .hit:focus-visible {
