@@ -203,6 +203,20 @@ describe("쪽지를 끈 사람과 로그인 확인 전의 기록 지키기 안�
     expect(screen.queryByText(loginLine)).toBeNull();
   });
 
+  it("AC-7 권유가 보인 뒤 같은 날 기분을 힘들어로 고쳐도 권유는 거두지 않는다", async () => {
+    asBrowser(iphone);
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
+    await recordAndOpen();
+    expect(await screen.findByText(loginLine)).toBeTruthy();
+    const sent = store.getState().entries[0];
+    if (!sent) throw new Error("기록이 없다");
+    await store.getState().editEntry(sent.id, { mood: 1 });
+    await vi.waitFor(() => expect(store.getState().entries[0]?.mood).toBe(1));
+    expect(screen.getByText(loginLine)).toBeTruthy();
+    expect(store.getState().profiles[0]?.loginPromptCount).toBe(1);
+  });
+
   it("AC-3 로그인 상태를 읽는 동안에는 쪽지를 펴도 안내가 오지 않고 횟수를 쓰지 않으며, 로그인했으면 끝내 오지 않는다", async () => {
     asBrowser(iphone);
     const repo = createMemoryRepository();

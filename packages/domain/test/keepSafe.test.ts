@@ -126,10 +126,21 @@ describe("힘든 날", () => {
     expect(skipped([entry("2026-11-01", 1)], "2026-11-01", [], { signedIn: true })).toBeNull();
   });
 
-  it("AC-2 그날 권유가 이미 보인 뒤 기분을 힘들어로 고치면 안내는 쉬지만 건너뛴 권유로 세지 않는다", () => {
-    const shown = [markLoginPromptShown(undefined, "2026-11-01", deps)];
-    expect(notice([entry("2026-11-01", 1)], "2026-11-01", shown)).toBeNull();
-    expect(skipped([entry("2026-11-01", 1)], "2026-11-01", shown)).toBeNull();
+  it("AC-7 그날 권유가 이미 보인 뒤 기분을 힘들어나 별로야로 고쳐도 권유는 그날 남고, 건너뛴 권유로 세지 않는다", () => {
+    const shown = markLoginPromptShown(undefined, "2026-11-01", deps);
+    for (const mood of [1, 2] as const) {
+      expect(notice([entry("2026-11-01", mood)], "2026-11-01", [shown])).toBe("login");
+      expect(skipped([entry("2026-11-01", mood)], "2026-11-01", [shown])).toBeNull();
+    }
+    // 닫은 날, 다음 날, 로그인한 뒤에는 남지 않는다
+    expect(notice([entry("2026-11-01", 1)], "2026-11-01", [closeLoginPrompt(shown, "2026-11-01", deps)])).toBeNull();
+    expect(notice([entry("2026-11-01"), entry("2026-11-02", 1)], "2026-11-02", [shown])).toBeNull();
+    expect(notice([entry("2026-11-01", 1)], "2026-11-01", [shown], { signedIn: true })).toBeNull();
+  });
+
+  it("AC-7 그날 보인 안내가 권유가 아니면 기분을 힘들어로 고칠 때 쉰다", () => {
+    const hinted = markHomeScreenHintShown(markLoginPromptShown(undefined, "2026-11-01", deps), "2026-11-02", deps);
+    expect(notice([entry("2026-11-01"), entry("2026-11-02", 1)], "2026-11-02", [hinted])).toBeNull();
   });
 
   it("쉬는 날 판정은 기록 지키기 안내 밖에서도 같은 날을 돌려준다", () => {
