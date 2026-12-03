@@ -1,0 +1,100 @@
+name: DB 백업
+
+# 운영 Supabase DB(public·auth 스키마)를 하루 한 번 떠서 age 공개 키로 암호화해 Cloudflare R2에 올린다.
+# 설정과 복원 절차는 docs/ops/db-backup.md. 워크플로에는 공개 키만 있어 백업을 풀 수 없다
+on:
+  schedule:
+    # 매일 03:17 KST(18:17 UTC). 정각은 예약 실행이 몰려 늦어진다
+    - cron: "17 18 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: db-backup
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    name: 덤프, 확인, 암호화, 올리기
+    # 공개 키 변수를 넣기 전(설정 전)이나 main이 아닌 브랜치에서 수동 실행하면 건너뛴다. 건너뛰면 알림 job도 돌지 않는다
+    if: ${{ vars.DB_BACKUP_AGE_RECIPIENT != '' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      DATABASE_URL: ${{ secrets.DB_BACKUP_DATABASE_URL }}
+      AGE_RECIPIENT: ${{ vars.DB_BACKUP_AGE_RECIPIENT }}
+      R2_BUCKET: ${{ vars.DB_BACKUP_R2_BUCKET }}
+      R2_ACCOUNT_ID: ${{ secrets.DB_BACKUP_R2_ACCOUNT_ID }}
+      AWS_ACCESS_KEY_ID: ${{ secrets.DB_BACKUP_R2_ACCESS_KEY_ID }}
+      AWS_SECRET_ACCESS_KEY: ${{ secrets.DB_BACKUP_R2_SECRET_ACCESS_KEY }}
+      AWS_DEFAULT_REGION: auto
+      # R2는 S3의 새 기본 체크섬 헤더를 모두 받지 않는다. 필요할 때만 보낸다
+      AWS_REQUEST_CHECKSUM_CALCULATION: when_required
+      AWS_RESPONSE_CHECKSUM_VALIDATION: when_required
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: 서버와 같은 메이저의 PostgreSQL 클라이언트와 age 설치
+        run: |
+          for name in DATABASE_URL R2_BUCKET R2_ACCOUNT_ID AWS_ACCESS_KEY_ID AWS_SECRET_ACCESS_KEY; do
+            if [ -z "${!name}" ]; then echo "::error::$name 값이 비었다. docs/ops/db-backup.md 설정 순서를 본다"; exit 1; fi
+          done
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq postgresql-common postgresql-client age >/dev/null
+          major="$(psql "$DATABASE_URL" -XAtc 'show server_version_num' | cut -c1-2)"
+          case "$major" in [1-9][0-9]) ;; *) echo "::error::서버 버전을 읽지 못했다"; exit 1 ;; esac
+          if ! apt-cache show "postgresql-client-$major" >/dev/null 2>&1; then
+            sudo /usr/share/postgresql-common/pgdg/apt.postgresql.org.sh -y >/dev/null
+          fi
+          sudo apt-get install -y -qq "postgresql-client-$major" >/dev/null
+          bin="/usr/lib/postgresql/$major/bin"
+          dump_major="$("$bin/pg_dump" --version | grep -oE '[0-9]+' | head -1)"
+          if [ "$dump_major" != "$major" ]; then echo "::error::pg_dump $dump_major와 서버 $major의 메이저가 다르다"; exit 1; fi
+          echo "$bin" >>"$GITHUB_PATH"
+          echo "서버 PostgreSQL 메이저: $major, $("$bin/pg_dump" --version)"
+      - name: 덤프, 확인, 암호화
+        run: bash infra/supabase/backup/dump.sh "$RUNNER_TEMP/backup.dump.age"
+      - name: R2에 올리고 크기 확인
+        run: |
+          endpoint="https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          key="daily/fumineko-$(date -u +%Y%m%dT%H%M%SZ).dump.age"
+          file="$RUNNER_TEMP/backup.dump.age"
+          aws s3 cp "$file" "s3://$R2_BUCKET/$key" --endpoint-url "$endpoint" --only-show-errors
+          size="$(aws s3api head-object --bucket "$R2_BUCKET" --key "$key" --endpoint-url "$endpoint" --query ContentLength --output text)"
+          if [ "$size" != "$(stat -c %s "$file")" ]; then echo "::error::올린 크기($size)가 파일과 다르다"; exit 1; fi
+          echo "올림: $key ($size 바이트)" | tee -a "$GITHUB_STEP_SUMMARY"
+          rm -f "$file"
+
+  # 백업이 실패하면 이슈를 열고(이미 열려 있으면 댓글) 성공하면 닫는다. ci.yml의 main 실패 알림과 같은 방식이다
+  notify:
+    name: 백업 실패 알림
+    needs: backup
+    if: ${{ !cancelled() && (needs.backup.result == 'success' || needs.backup.result == 'failure') }}
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+      RESULT: ${{ needs.backup.result }}
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - run: |
+          label=backup-red
+          open=$(gh issue list --label "$label" --state open --json number --jq '.[0].number // empty')
+          if [ "$RESULT" = failure ]; then
+            gh label create "$label" --color B60205 --description "운영 DB 백업 실패" 2>/dev/null || true
+            msg="$(date -u +%Y-%m-%dT%H:%MZ) 운영 DB 백업이 실패했다: $RUN_URL"
+            if [ -n "$open" ]; then
+              gh issue comment "$open" --body "$msg"
+            else
+              gh issue create --title "chore(db): 운영 DB 백업이 실패했다" --label "$label" --body "$msg
+
+          실행 로그에서 실패한 단계를 보고 docs/ops/db-backup.md \"실패했을 때\"를 따른다. 백업이 다시 성공하면 이 이슈는 저절로 닫힌다."
+            fi
+          elif [ -n "$open" ]; then
+            gh issue close "$open" --comment "운영 DB 백업이 다시 성공했다: $RUN_URL"
+          fi
