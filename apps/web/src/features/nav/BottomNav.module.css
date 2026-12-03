@@ -50,6 +50,8 @@
   font-size: var(--font-size-eyebrow);
   font-weight: 400;
   text-decoration: none;
+  /* 길게 눌러도 링크 미리보기를 띄우지 않는다. 앱 탭 바처럼 누르면 옮기기만 한다 */
+  -webkit-touch-callout: none;
 }
 
 .tab[aria-current="page"] {
