@@ -92,3 +92,12 @@ test("탭 머리는 제목이 왼쪽, 톱니가 같은 줄 오른쪽이다", asy
     await row(tab, gear);
   }
 });
+
+// 아이폰 Safari는 바닥에서 고무줄처럼 튕기면 아래 도구 막대가 다시 나오며 화면이 한 번 더 들썩인다. 문서 끝에서 튕기지 않게 한다
+test("화면 끝에서 위아래로 튕기지 않는다", async ({ page }) => {
+  for (const path of ["/ko/app", "/ko/app/report", "/ko/app/me"]) {
+    await page.goto(path);
+    await expect(page.getByRole("heading", { level: 1 }).first()).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overscrollBehaviorY), path).toBe("none");
+  }
+});
