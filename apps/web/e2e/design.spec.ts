@@ -102,42 +102,21 @@ test("화면 끝에서 고무줄처럼 튕긴다", async ({ page }) => {
   }
 });
 
-// 휴대폰 브라우저에서는 아래로 읽는 동안 내비가 비키고, 위로 올리면 돌아온다(움직임 줄이기라 바로 바뀐다).
-// 마우스로 쓰는 데스크톱 브라우저에서는 늘 그 자리에 있다
-test("휴대폰 브라우저에서 아래로 읽으면 내비가 비키고 위로 올리면 돌아온다", async ({ page }) => {
+// 하단 내비는 휴대폰 브라우저에서도 스크롤해도 비키지 않고 화면 아래 그 자리에 있다
+test("아래로 읽어 내려가도 내비는 화면 아래 그 자리에 있다", async ({ page }) => {
   await page.goto("/ko/app");
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   // 오늘 화면이 짧은 기기에서도 스크롤할 거리를 만든다
   await page.addStyleTag({ content: "body { min-height: 300vh; }" });
   const nav = page.getByRole("navigation", { name: "주요 화면" });
-  const below = () => nav.evaluate((el) => el.getBoundingClientRect().top >= window.innerHeight - 1);
-  const phone = await page.evaluate(() => matchMedia("(display-mode: browser) and (pointer: coarse)").matches);
-  // 손가락으로 미는 스크롤만 내비를 움직인다. 앱이 스스로 옮긴 스크롤로는 숨지 않는다
-  await page.evaluate(() => window.scrollTo(0, 400));
-  await expect(nav).not.toHaveAttribute("data-reading-down");
-  await page.evaluate(() => window.scrollTo(0, 0));
-  const swipe = (y: number) =>
-    page.evaluate((to) => {
-      window.dispatchEvent(new Event("touchstart"));
-      window.dispatchEvent(new Event("touchmove"));
-      window.scrollTo(0, to);
-    }, y);
-  await swipe(400);
-  await expect(nav).toHaveAttribute("data-reading-down", "true");
-  if (!phone) {
-    expect(await below()).toBe(false);
-    return;
-  }
-  await expect.poll(below).toBe(true);
-  expect(await nav.evaluate((el) => getComputedStyle(el).pointerEvents)).toBe("none");
-  // 움직임 줄이기에서는 전역 규칙이 전환을 거의 0으로 줄인다
-  expect(await nav.evaluate((el) => parseFloat(getComputedStyle(el).transitionDuration))).toBeLessThan(0.001);
-  await swipe(300);
-  await expect(nav).not.toHaveAttribute("data-reading-down");
-  await expect.poll(below).toBe(false);
-  // 숨은 내비에 키보드로 가면 보인다
-  await swipe(700);
-  await expect(nav).toHaveAttribute("data-reading-down", "true");
-  await nav.getByRole("link", { name: "오늘" }).focus();
-  await expect.poll(below).toBe(false);
+  const bottomGap = () => nav.evaluate((el) => Math.round(window.innerHeight - el.getBoundingClientRect().bottom));
+  const before = await bottomGap();
+  await page.evaluate(() => {
+    window.dispatchEvent(new Event("touchstart"));
+    window.dispatchEvent(new Event("touchmove"));
+    window.scrollTo(0, 700);
+  });
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+  expect(await bottomGap()).toBe(before);
+  await expect(nav.getByRole("link", { name: "오늘" })).toBeInViewport();
 });
