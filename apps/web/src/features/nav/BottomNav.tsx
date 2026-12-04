@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
 import { appPath, isAppTab, type AppTab } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
-import { useReadingDown } from "./useReadingDown";
 import { TabLink } from "./TabLink";
 
 // 같은 웹 앱 레이아웃 아래에서 옮기므로 저장소를 다시 열지 않는다
@@ -47,7 +46,7 @@ const TABS: { key: "today" | "report" | "me"; path: AppTab; icon: ReactNode }[] 
 /**
  * 웹 앱 아래의 내비. 지금 화면에 aria-current="page"를 단다.
  * 탭 화면에서만 보이고, 화면 이동으로 연 화면(설정, 목록)은 머리의 뒤로 버튼으로 돌아가므로 내비를 두지 않는다.
- * 아래로 읽어 내려가면 data-reading-down을 달고, 휴대폰 브라우저에서만 CSS가 그때 내비를 아래로 비킨다.
+ * 스크롤해도 화면 아래 그 자리에 있다.
  * 손가락 탭은 click을 기다리지 않고 옮겨, 스크롤이 멈추기 전에 눌러도 한 번에 넘어간다.
  */
 export function BottomNav() {
@@ -56,10 +55,9 @@ export function BottomNav() {
   // [lang] 아래에서만 쓰이므로 첫 조각이 언어다
   const path = usePathname().replace(/^\/[^/]+/, "") || "/";
   const isTabScreen = isAppTab(path);
-  const readingDown = useReadingDown(path, isTabScreen);
   if (!isTabScreen) return null;
   return (
-    <nav aria-label={t("label")} className={styles.nav} data-reading-down={readingDown || undefined}>
+    <nav aria-label={t("label")} className={styles.nav}>
       <ul className={styles.list}>
         {TABS.map((tab) => (
           <li key={tab.key}>

@@ -1,4 +1,4 @@
-/* 화면 아래에 붙는 내비. 넓은 화면에서도 단 폭에 맞추고, 아이폰 홈 막대 자리(safe-area)만큼 더 띄운다 */
+/* 화면 아래에 붙는 내비. 스크롤해도 비키지 않는다. 넓은 화면에서도 단 폭에 맞추고, 아이폰 홈 막대 자리(safe-area)만큼 더 띄운다 */
 .nav {
   position: fixed;
   inset: auto 0 0 0;
@@ -10,23 +10,6 @@
   padding-bottom: env(safe-area-inset-bottom);
   line-height: normal;
   letter-spacing: normal;
-  transition: transform var(--motion-duration-fast) var(--motion-easing-decel);
-}
-
-/* 휴대폰 브라우저로 볼 때만 아래로 읽는 동안 내비가 비킨다. 주소창이 함께 접혀 화면이 넓어진다.
-   홈 화면 웹 앱은 주소창이 없고, 마우스로 쓰는 데스크톱은 다시 꺼내기 번거로워 늘 그 자리에 둔다.
-   키보드로 내비 안에 가면 다시 보인다. 숨은 동안 손가락으로는 누를 수 없고, 접근성 트리에는 그대로 남는다 */
-@media (display-mode: browser) and (pointer: coarse) {
-  .nav[data-reading-down]:not(:focus-within) {
-    transform: translateY(100%);
-    pointer-events: none;
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .nav {
-    transition: none;
-  }
 }
 
 .list {

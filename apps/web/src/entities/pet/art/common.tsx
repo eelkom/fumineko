@@ -77,9 +77,12 @@ export function Whiskers({ y }: { y: number }) {
 export function Shine({ x, y, r }: { x: number; y: number; r: number }) {
   return <circle fill="#fff" cx={x + r * 0.38} cy={y - r * 0.38} r={r * 0.26} />;
 }
+/** 기본 표정의 점 눈 반지름. 점 눈은 어떤 표정에서도 이보다 작아지지 않아, 힘든 날에도 눈이 줄지 않고 모양과 자리로만 기분을 보인다 */
+export const BASE_EYE_R = 3.1;
+
 export function DotEyes({ a, b, y0 }: { a: number; b: number; y0: number }) {
   const y = y0 + 1;
-  const r = 3.1;
+  const r = BASE_EYE_R;
   return (
     <g className={styles.eye}>
       {[a, b].map((x) => (

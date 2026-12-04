@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { CHARACTERS } from "@fumineko/domain";
 import { MotionDurationBump } from "@fumineko/tokens";
 import { readFileSync } from "node:fs";
+import { INK } from "./art/common";
 import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
@@ -252,6 +253,21 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     expect(new Set(drawn).size).toBe(EXPRESSIONS.length);
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
     expect(face(container)?.getAttribute("data-expression")).toBe("base");
+  });
+
+  it("뜬 점 눈은 어떤 표정에서도 기본 얼굴의 눈보다 작지 않다", () => {
+    const eyeRadii = (expression: (typeof EXPRESSIONS)[number]) => {
+      const { container, unmount } = render(<Pet links={sampleLinks(2)} moodColor="red" expression={expression} />);
+      const radii = [...face(container)!.querySelectorAll(`circle[fill="${INK}"]`)].map((c) => Number(c.getAttribute("r")));
+      unmount();
+      return radii;
+    };
+    const [base] = eyeRadii("base");
+    for (const expression of EXPRESSIONS) {
+      for (const r of eyeRadii(expression)) expect(r, expression).toBeGreaterThanOrEqual(base!);
+    }
+    expect(eyeRadii("hard")).toHaveLength(2);
+    expect(eyeRadii("meh")).toHaveLength(2);
   });
 
   it("AC-1 얼굴은 채움 층에만 있고 외곽선 층에는 없다", () => {

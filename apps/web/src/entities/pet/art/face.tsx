@@ -1,7 +1,7 @@
 import type { Expression } from "../expression";
 import styles from "../Pet.module.css";
 import { FaceChange } from "./FaceChange";
-import { Blush, DotEyes, INK, Mouth, Shine, TONGUE } from "./common";
+import { BASE_EYE_R, Blush, DotEyes, INK, Mouth, Shine, TONGUE } from "./common";
 
 /** 얼굴 부위 자리. 눈 두 개의 가운데 x(a, b)와 눈 높이, 입 높이, 볼 홍조 자리. 입은 얼굴 가운데(x 62)에 둔다 */
 export interface FaceSpot {
@@ -14,8 +14,8 @@ export interface FaceSpot {
 const MID = 62;
 const line = (width: number) => ({ stroke: INK, strokeWidth: width, fill: "none", strokeLinecap: "round" as const, strokeLinejoin: "round" as const });
 
-/** 점 눈. dy만큼 내리고 r로 크기를 바꾼다. 반짝임이 없는 점 눈도 있다 */
-function Dots({ spot, r, dy = 0, shine = true }: { spot: FaceSpot; r: number; dy?: number; shine?: boolean }) {
+/** 점 눈. dy만큼 내리고 r로 크기를 키운다(BASE_EYE_R 이상). 반짝임이 없는 점 눈도 있다 */
+function Dots({ spot, r = BASE_EYE_R, dy = 0, shine = true }: { spot: FaceSpot; r?: number; dy?: number; shine?: boolean }) {
   const y = spot.eyeY + dy;
   return (
     <g className={styles.blink}>
@@ -62,13 +62,13 @@ export function FaceParts({ expression, spot }: { expression: Expression; spot: 
       {expression === "hard" && (
         <>
           <path {...line(1.5)} d={`M${MID - 3} ${y + 1.6} C${MID - 1} ${y + 0.4} ${MID + 1} ${y + 0.4} ${MID + 3} ${y + 1.6}`} />
-          <Dots spot={spot} r={2.7} dy={1.5} />
+          <Dots spot={spot} dy={1.5} />
         </>
       )}
       {expression === "meh" && (
         <>
           <path {...line(1.5)} d={`M${MID - 3.4} ${y + 0.8} H${MID + 3.4}`} />
-          <Dots spot={spot} r={2.6} shine={false} />
+          <Dots spot={spot} shine={false} />
         </>
       )}
       {expression === "okay" && (
