@@ -1,6 +1,6 @@
 # Privacy Policy
 
-The operator of Fumineko (the "Service") (trade name: {{tradeName}}, the "Operator") sets out this policy under the Personal Information Protection Act of Korea to protect users' personal information and to handle related concerns promptly.
+The operator of Fumineko (the "Service") (the "Operator") sets out this policy under the Personal Information Protection Act of Korea to protect users' personal information and to handle related concerns promptly.
 
 You can use the Service without signing in. If you do not sign in, your records stay only on your device (browser) and never reach the Operator.
 
@@ -96,7 +96,7 @@ The Service makes no automated decisions that significantly affect your rights o
 
 | Item | Details |
 | --- | --- |
-| Privacy officer | {{representative}} (Operator) |
+| Privacy officer | Privacy team |
 | Contact | {{contact}} |
 
 The privacy officer also receives requests to see your personal information. For counseling or remedies regarding a privacy infringement, you may contact the following Korean authorities.
@@ -116,5 +116,4 @@ This policy takes effect on {{effectiveDate}}.
 
 | Version | Effective date | Changes |
 | --- | --- | --- |
-| 1.0 | 2026-12-01 | First version |
-| {{version}} | {{effectiveDate}} | Added the encrypted daily backup, its retention period and its processors (Cloudflare R2, GitHub) |
+| {{version}} | {{effectiveDate}} | First version |

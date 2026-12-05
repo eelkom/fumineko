@@ -19,25 +19,18 @@ describe("원문", () => {
     expect(legalMarkdown(doc, locale)).not.toMatch(/\{\{|\}\}/);
   });
 
-  it("AC-2 운영자는 싱크런 랩스이고, 문의 메일은 contact@fumineko.com이다", () => {
-    expect(OPERATOR.tradeName.ko).toBe("싱크런 랩스");
-    expect(OPERATOR.businessNumber).toBe("656-09-03142");
+  it("AC-2 운영자는 이름 없이 운영자와 문의 메일로만 드러나고, 보호책임자는 담당으로 적는다", () => {
     expect(OPERATOR.contact).toBe("contact@fumineko.com");
-    const terms = legalMarkdown("terms", "ko");
-    const businessRows = [
-      "| 상호 | 싱크런 랩스 |",
-      "| 대표자 | 이창목 |",
-      "| 사업자등록번호 | 656-09-03142 |",
-      "| 주소 | 경상북도 경산시 대학로8길 32 |",
-      "| 통신판매업 신고 | 간이과세자로서",
-    ];
-    for (const row of businessRows) expect(terms).toContain(row);
-    expect(legalMarkdown("terms", "en")).toContain("| Trade name | SyncRun Labs |");
-    expect(legalMarkdown("privacy", "ko")).toContain("| 보호책임자 | 이창목 (운영자) |");
-    // 등록 전에 쓰던 빈자리 문장이 어느 문서에도 남지 않는다
+    // 사업자 정보는 코드에만 두고, 무료 웹 공개 동안 어느 문서에도 내보이지 않는다
+    const hidden = [OPERATOR.businessNumber, ...LEGAL_LOCALES.flatMap((l) => [OPERATOR.tradeName[l], OPERATOR.representative[l], OPERATOR.address[l]])];
     for (const [doc, locale] of all) {
-      expect(legalMarkdown(doc, locale)).not.toMatch(/사업자 등록 뒤|after business registration|事業者登録後/);
+      const text = legalMarkdown(doc, locale);
+      for (const value of hidden) expect(text, `${doc} ${locale}`).not.toContain(value);
+      expect(text, `${doc} ${locale}`).not.toMatch(/통신판매|Mail-order|通信販売|사업자등록번호|Business registration|事業者登録番号|사업자 등록 뒤|after business registration|事業者登録後/);
     }
+    expect(legalMarkdown("privacy", "ko")).toContain("| 보호책임자 | 개인정보 보호 담당 |");
+    expect(legalMarkdown("privacy", "en")).toContain("| Privacy officer | Privacy team |");
+    expect(legalMarkdown("privacy", "ja")).toContain("| 保護責任者 | 個人情報保護担当 |");
     for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("[contact@fumineko.com](mailto:contact@fumineko.com)");
   });
 
@@ -63,14 +56,14 @@ describe("원문", () => {
     expect(legalMarkdown("privacy", "en")).toContain("| 1.0 | 2026-12-01 | First version |");
   });
 
-  it("AC-8 처리방침과 회원탈퇴 안내는 1.1이고, 부칙에 1.0과 1.1이 함께 있다", () => {
-    expect(LEGAL_VERSIONS.privacy).toEqual({ version: "1.1", effectiveDate: "2026-12-03" });
-    expect(LEGAL_VERSIONS["account-delete"]).toEqual({ version: "1.1", effectiveDate: "2026-12-03" });
-    const privacy = legalMarkdown("privacy", "ko");
-    expect(privacy).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
-    expect(privacy).toContain("| 1.1 | 2026-12-03 | 하루 한 번 만드는 암호화된 백업과 그 보관 기간, 처리를 맡은 곳(Cloudflare R2, GitHub)을 더함 |");
-    expect(legalMarkdown("privacy", "en")).toContain("| 1.1 | 2026-12-03 | Added the encrypted daily backup");
-    expect(legalMarkdown("privacy", "ja")).toContain("| 1.1 | 2026-12-03 | 1日1回作る暗号化したバックアップ");
+  it("AC-3 세 문서는 1.0이고 처음 시행일을 쓰며, 약관과 처리방침의 부칙 판 표는 1.0 한 줄이다", () => {
+    for (const doc of LEGAL_DOCS) expect(LEGAL_VERSIONS[doc]).toEqual({ version: "1.0", effectiveDate: "2026-12-01" });
+    for (const doc of ["terms", "privacy"] as const) {
+      for (const locale of LEGAL_LOCALES) {
+        const table = parseLegal(legalMarkdown(doc, locale)).filter((b) => b.kind === "table").at(-1);
+        expect(table?.kind === "table" && table.rows.length, `${doc} ${locale}`).toBe(1);
+      }
+    }
   });
 
   it("AC-8 처리방침이 백업을 맡은 곳과 보관 기간을 위탁 표에 밝힌다", () => {
@@ -94,14 +87,6 @@ describe("원문", () => {
       expect(LEGAL_SOURCES.privacy[locale], locale).toContain(phrases[locale].privacy);
       expect(LEGAL_SOURCES["account-delete"][locale], locale).toContain(phrases[locale].delete);
     }
-  });
-
-  it("AC-4 약관은 1.1이고 부칙에 1.0과 1.1이 함께 있다", () => {
-    const terms = legalMarkdown("terms", "ko");
-    expect(terms).toContain("| 1.0 | 2026-12-01 | 처음 만듦 |");
-    expect(terms).toContain("| 1.1 | 2026-12-03 | 사업자 정보를 채우고 주소와 통신판매업 신고 면제를 더함 |");
-    expect(legalMarkdown("terms", "en")).toContain("| 1.1 | 2026-12-03 |");
-    expect(legalMarkdown("terms", "ja")).toContain("| 1.1 | 2026-12-03 |");
   });
 
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {

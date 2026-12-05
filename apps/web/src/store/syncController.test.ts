@@ -237,11 +237,11 @@ describe("처음 로그인할 때 약관 동의", () => {
     expect(engine).not.toHaveBeenCalled();
   });
 
-  it("AC-6 동의하면 지금 판(약관 1.1, 처리방침 1.0)을 남기고, 기기 기록 올리기까지 한 번에 동기화한다", async () => {
+  it("AC-6 동의하면 지금 판(약관 1.0, 처리방침 1.0)을 남기고, 기기 기록 올리기까지 한 번에 동기화한다", async () => {
     const { engine, controller, services } = setup({ consented: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
     await controller.getState().agreeTerms({ ageConfirmed: true });
-    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.1", ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.0", privacy: "1.0", ageConfirmed: true });
     expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ userId: "u1", consent: true }));
     expect(controller.getState().status).toBe("synced");
   });
@@ -266,7 +266,7 @@ describe("처음 로그인할 때 약관 동의", () => {
     const { controller, services } = setup({ consented: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
     await controller.getState().agreeTerms({ ageConfirmed: true });
-    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.1", privacy: "1.1", ageConfirmed: true });
+    expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.0", privacy: "1.0", ageConfirmed: true });
   });
 
   it("AC-7 기기 기록의 주인이 다른 계정이면 약관보다 그것을 먼저 묻고, 그 기기의 주인 표시를 지우지 않는다", async () => {

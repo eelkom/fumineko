@@ -2,7 +2,7 @@
 
 ## Article 1 Purpose
 
-These Terms set out the conditions and procedures for using Fumineko (the "Service") provided by the operator (trade name: {{tradeName}}, the "Operator"), and the rights and obligations of the Operator and users.
+These Terms set out the conditions and procedures for using Fumineko (the "Service") provided by its operator (the "Operator"), and the rights and obligations of the Operator and users.
 
 ## Article 2 Definitions
 
@@ -82,18 +82,9 @@ Users may not transfer their position or rights under these Terms to anyone else
 1. These Terms are governed by the laws of the Republic of Korea.
 2. If a dispute arises from the Service, the Operator and the user first negotiate in good faith, and if a lawsuit is needed it is brought before the court with jurisdiction under the Civil Procedure Act.
 
-## Article 16 Contact and business information
+## Article 16 Contact
 
 Please send inquiries about the Service to {{contact}}.
-
-| Item | Details |
-| --- | --- |
-| Trade name | {{tradeName}} |
-| Representative | {{representative}} |
-| Business registration number | {{businessNumber}} |
-| Address | {{address}} |
-| Mail-order business report | Exempt as a simplified taxpayer under the Korean notice on exemption from mail-order business reporting |
-| Contact | {{contact}} |
 
 ## Addendum
 
@@ -101,5 +92,4 @@ These Terms take effect on {{effectiveDate}}.
 
 | Version | Effective date | Changes |
 | --- | --- | --- |
-| 1.0 | 2026-12-01 | First version |
-| {{version}} | {{effectiveDate}} | Filled in business information and added the address and mail-order reporting exemption |
+| {{version}} | {{effectiveDate}} | First version |
