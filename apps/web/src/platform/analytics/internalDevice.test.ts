@@ -73,7 +73,23 @@ describe("내 기기 표시", () => {
 
   it("AC-6 운영자 계정 로그인으로 켜면 다음 방문에도 켜져 있다", () => {
     const memory = memoryStore();
-    openPage(memory, "").mark();
+    openPage(memory, "").markByAccount();
     expect(openPage(memory, "").isInternal()).toBe(true);
+  });
+
+  it("AC-3 ?internal=0으로 끈 브라우저는 운영자 계정으로 로그인해도 다시 켜지지 않는다", () => {
+    const memory = memoryStore();
+    const page = openPage(memory, "?internal=0");
+    page.markByAccount();
+    expect(page.isInternal()).toBe(false);
+    expect(openPage(memory, "").isInternal()).toBe(false);
+    openPage(memory, "?internal=1");
+    expect(openPage(memory, "").isInternal()).toBe(true);
+  });
+
+  it("AC-6 기기에 기억하지 못해도 로그인한 그 페이지 안에서는 켜진다", () => {
+    const page = openPage(blockedMemory, "");
+    page.markByAccount();
+    expect(page.isInternal()).toBe(true);
   });
 });

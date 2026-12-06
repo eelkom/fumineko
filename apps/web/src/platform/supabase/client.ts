@@ -12,8 +12,8 @@ function toUser(user: User | null | undefined): AuthUser | null {
 }
 
 /**
- * 운영자 계정인가. app_metadata는 사용자가 스스로 바꿀 수 없고 대시보드나 SQL로만 단다.
- * 운영자 계정으로 로그인한 브라우저는 분석에서 뺀다(로그아웃해도 남는다)
+ * 운영자 계정인가. 값은 대시보드나 SQL로만 단다. 브라우저에 저장된 세션을 고치면 자기 브라우저를 표시할 수 있지만,
+ * 그 결과는 자기 브라우저가 분석에서 빠지는 것뿐이다. 운영자 계정으로 로그인한 브라우저는 분석에서 뺀다(로그아웃해도 남는다)
  */
 export function isOperatorAccount(user: Pick<User, "app_metadata"> | null | undefined): boolean {
   return user?.app_metadata?.["internal"] === true;

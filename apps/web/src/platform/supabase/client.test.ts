@@ -51,3 +51,17 @@ describe("운영자 계정", () => {
     expect(listener.mock.calls).toEqual([[{ id: "u2" }], [{ id: "u1" }]]);
   });
 });
+
+describe("운영자 계정 로그인과 내 기기 표시", () => {
+  it("AC-6 운영자 세션을 읽은 브라우저는 실제로 내 기기가 된다", async () => {
+    const { createInternalDevice } = await import("@/platform/analytics/internalDevice");
+    const data = new Map<string, string>();
+    const device = createInternalDevice({ recall: (k) => data.get(k) ?? null, remember: (k, v) => void data.set(k, v) });
+    analytics.markInternalDevice.mockImplementation(() => device.markByAccount());
+    supabase.session = { user: { id: "u1", app_metadata: { internal: true } } };
+    expect(device.isInternal()).toBe(false);
+    await services().auth.current();
+    expect(device.isInternal()).toBe(true);
+    analytics.markInternalDevice.mockReset();
+  });
+});

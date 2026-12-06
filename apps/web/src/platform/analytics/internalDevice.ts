@@ -22,23 +22,22 @@ export function withoutInternalParam(href: string): string | null {
  * 표시는 이 기기에만 두고 어디로도 보내지 않는다. 기기에 기억하지 못해도 그 페이지 안에서는 지킨다.
  */
 export function createInternalDevice(memory: DeviceMemory) {
-  /** 이 페이지에서 주소로 정한 값. 기기가 기억하지 못할 때만 쓴다 */
+  /** 이 페이지에서 정한 값. 기기가 기억하지 못할 때만 쓴다 */
   let pageChoice: boolean | null = null;
+  const set = (on: boolean) => {
+    pageChoice = on;
+    memory.remember(INTERNAL_KEY, on ? "1" : "0");
+  };
   return {
     /** 주소 검색어를 읽어 표시를 켜거나 끈다. 1과 0 밖의 값은 무시한다 */
     applyParam(search: string): void {
       const value = new URLSearchParams(search).get(PARAM);
-      if (value === "1") {
-        this.mark();
-      } else if (value === "0") {
-        pageChoice = false;
-        memory.remember(INTERNAL_KEY, "0");
-      }
+      if (value === "1") set(true);
+      else if (value === "0") set(false);
     },
-    /** 표시를 켠다. 운영자 계정으로 로그인했을 때도 부른다 */
-    mark(): void {
-      pageChoice = true;
-      memory.remember(INTERNAL_KEY, "1");
+    /** 운영자 계정으로 로그인했을 때 켠다. ?internal=0으로 직접 끈 브라우저는 그대로 둔다 */
+    markByAccount(): void {
+      if (memory.recall(INTERNAL_KEY) !== "0" && pageChoice !== false) set(true);
     },
     /** 다른 탭에서 바꾼 것도 따르도록 부를 때마다 기기의 기억을 먼저 본다 */
     isInternal(): boolean {
