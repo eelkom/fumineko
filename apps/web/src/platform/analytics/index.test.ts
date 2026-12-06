@@ -87,4 +87,30 @@ describe("분석 입구", () => {
     await settle();
     expect(load).not.toHaveBeenCalled();
   });
+
+  it("내 기기 AC-1 표시가 있으면 SDK를 불러오지도 보내지도 않는다", async () => {
+    const { track, load, posthog } = setup({ isInternal: () => true });
+    track("login_completed", {});
+    track("entry_created", { recorded_days: 1, streak: 1, has_note: false });
+    await settle();
+    expect(load).not.toHaveBeenCalled();
+    expect(posthog.capture).not.toHaveBeenCalled();
+  });
+
+  it("내 기기 AC-3 표시가 꺼지면 다시 보낸다", async () => {
+    let internal = true;
+    const { track, posthog } = setup({ isInternal: () => internal });
+    track("login_completed", {});
+    internal = false;
+    track("share_opened", {});
+    await settle();
+    expect(posthog.capture.mock.calls).toEqual([["share_opened", {}]]);
+  });
+
+  it("내 기기 표시가 있으면 개발 서버의 콘솔에도 남기지 않는다", () => {
+    const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
+    const { track } = setup({ isDev: true, isInternal: () => true });
+    track("login_completed", {});
+    expect(debug).not.toHaveBeenCalled();
+  });
 });
