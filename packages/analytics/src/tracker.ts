@@ -27,10 +27,13 @@ export function sanitize(name: string, props: unknown): AnalyticsEvent | null {
   return { name, props: Object.fromEntries(entries) } as AnalyticsEvent;
 }
 
-/** 기기에 남긴 처음 채널과 소재를 다시 읽는다. 두 값이 모두 목록 안이면 그 값만, 아니면 null(고쳐 쓴 값이 나가지 않게) */
+/**
+ * 기기에 남긴 처음 채널, 소재, 페이지를 다시 읽는다. 모두 목록 안이면 그 값만, 아니면 null(고쳐 쓴 값이 나가지 않게).
+ * 처음 페이지를 남기기 전의 값은 페이지가 없으므로 앱(app)으로 읽는다
+ */
 export function parseFirstTouch(value: unknown): FirstTouch | null {
   if (typeof value !== "object" || value === null) return null;
-  const record = value as Record<string, unknown>;
+  const record: Record<string, unknown> = { first_page: "app", ...value };
   const keys = Object.keys(FIRST_TOUCH) as (keyof FirstTouch)[];
   if (!keys.every((key) => valid(FIRST_TOUCH[key], record[key]))) return null;
   return Object.fromEntries(keys.map((key) => [key, record[key]])) as FirstTouch;

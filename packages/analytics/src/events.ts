@@ -43,6 +43,10 @@ export const EVENTS = {
   share_opened: {},
   /** 공유를 마쳤다. 공유 시트로 보냈는지(file), 이미지를 저장했는지(save), 링크를 복사했는지(copy) */
   share_completed: { how: oneOf(["file", "save", "copy"]) },
+  /** 친구가 건넨 쪽지 링크(공유 쪽지 페이지)를 열었다(페이지를 불러올 때마다). 어떤 쪽지인지는 보내지 않는다 */
+  note_page_viewed: {},
+  /** 공유 쪽지 페이지에서 앱으로 들어가는 버튼을 눌렀다 */
+  note_page_started: {},
   /** 앱 안 브라우저에서 바깥 브라우저로 옮기기 안내가 보였다(탭마다 그날 한 번) */
   handoff_shown: {},
   /** 옮기기 안내에서 고른 길 */
@@ -81,11 +85,18 @@ export const EVENTS = {
   },
 } as const satisfies Record<string, Record<string, Field>>;
 
+/** 그 브라우저가 처음 연 페이지. 앱 화면(app)이거나 친구가 건넨 공유 쪽지 페이지(note)다 */
+export const FIRST_PAGES = ["app", "note"] as const;
+
 /**
- * 그 브라우저가 처음 들어온 채널과 소재. 첫 방문에 그 기기에 남기고, PostHog로 가는 모든 이벤트에 붙여 뒤 지표를 채널별로 나눠 본다.
+ * 그 브라우저가 처음 들어온 채널과 소재, 처음 연 페이지. 첫 방문에 그 기기에 남기고, PostHog로 가는 모든 이벤트에 붙여 뒤 지표를 채널별로 나눠 본다.
  * 이벤트 표와 같은 종류(정해진 값)만 쓴다
  */
-export const FIRST_TOUCH = { first_channel: oneOf(CHANNELS), first_creative: oneOf(CREATIVES) } as const satisfies Record<string, Field>;
+export const FIRST_TOUCH = {
+  first_channel: oneOf(CHANNELS),
+  first_creative: oneOf(CREATIVES),
+  first_page: oneOf(FIRST_PAGES),
+} as const satisfies Record<string, Field>;
 
 type FieldValue<F> = F extends { kind: "count" } ? number : F extends { kind: "bool" } ? boolean : F extends { values: readonly (infer V)[] } ? V : never;
 

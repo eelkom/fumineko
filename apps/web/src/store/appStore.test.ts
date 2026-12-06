@@ -251,10 +251,10 @@ describe("활성화 이벤트", () => {
     const events: { name: string; props: unknown }[] = [];
     const kept: unknown[] = [];
     const track = (name: string, props: unknown) => void events.push({ name, props });
-    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown, page: unknown) => void kept.push([utm, page]) } };
   };
 
-  it("AC-4 처음 열 때만 그날의 채널과 소재를 기기에 남긴다", async () => {
+  it("AC-4 처음 열 때만 그날의 채널과 소재를 앱에서 처음 연 것으로 기기에 남긴다", async () => {
     const repo = createMemoryRepository();
     const { deps } = clock(new Date(2026, 10, 24, 9));
     const first = recorder();
@@ -262,7 +262,7 @@ describe("활성화 이벤트", () => {
     await createAppStore(repo, deps, first.analytics, { inApp: false, linked: false, handoff: null, utm }).getState().init();
     const again = recorder();
     await createAppStore(repo, deps, again.analytics, { inApp: false, linked: false, handoff: null, utm }).getState().init();
-    expect(first.kept).toEqual([utm]);
+    expect(first.kept).toEqual([[utm, "app"]]);
     expect(again.kept).toEqual([]);
   });
 
@@ -353,7 +353,7 @@ describe("이어받기 링크로 연 바깥 브라우저", () => {
     const events: { name: string; props: unknown }[] = [];
     const kept: unknown[] = [];
     const track = (name: string, props: unknown) => void events.push({ name, props });
-    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown, page: unknown) => void kept.push([utm, page]) } };
   };
   const at = new Date(2026, 10, 28, 21);
   const sentFromInApp = async () => {
@@ -527,7 +527,7 @@ describe("재방문 이벤트", () => {
     const events: { name: string; props: unknown }[] = [];
     const kept: unknown[] = [];
     const track = (name: string, props: unknown) => void events.push({ name, props });
-    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown, page: unknown) => void kept.push([utm, page]) } };
   };
   const visits = (events: { name: string; props: unknown }[]) => events.filter((e) => e.name === "app_visited").map((e) => e.props);
 

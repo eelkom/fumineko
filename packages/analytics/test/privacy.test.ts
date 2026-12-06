@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { CHANNELS, CREATIVES, createTracker, EVENTS, FIRST_TOUCH, parseFirstTouch, type AnalyticsEvent, type EventMap, type FirstTouch } from "../src";
+import { CHANNELS, CREATIVES, createTracker, EVENTS, FIRST_PAGES, FIRST_TOUCH, parseFirstTouch, type AnalyticsEvent, type EventMap, type FirstTouch } from "../src";
 
 /** 어떤 이벤트의 어떤 속성이든 넓은 string을 받으면 그 속성 이름 */
 type StringProps = {
@@ -82,26 +82,38 @@ describe("AC-6 모든 이벤트에 붙는 처음 채널도 정해진 값만 싣�
     expectTypeOf<FirstTouch>().toEqualTypeOf<{
       readonly first_channel: "instagram" | "tiktok" | "youtube" | "threads" | "kakao" | "search" | "other" | "direct";
       readonly first_creative: "a" | "b" | "c" | "none";
+      readonly first_page: "app" | "note";
     }>();
   });
 
-  it("AC-6 기기에서 읽은 값은 두 값이 모두 목록 안일 때만 그 둘만 돌려준다", () => {
-    expect(parseFirstTouch({ first_channel: "kakao", first_creative: "none", note: "x" })).toEqual({ first_channel: "kakao", first_creative: "none" });
+  it("AC-6 기기에서 읽은 값은 모두 목록 안일 때만 그 값만 돌려주고, 처음 페이지가 없던 값은 앱으로 읽는다", () => {
+    const kept = { first_channel: "kakao", first_creative: "none", first_page: "note" };
+    expect(parseFirstTouch({ ...kept, note: "x" })).toEqual(kept);
+    expect(parseFirstTouch({ first_channel: "kakao", first_creative: "none" })).toEqual({ ...kept, first_page: "app" });
+    expect(parseFirstTouch({ ...kept, first_page: "/ko/n/c01" })).toBeNull();
     expect(parseFirstTouch({ first_channel: "instagram" })).toBeNull();
     expect(parseFirstTouch(null)).toBeNull();
     expect(parseFirstTouch("instagram")).toBeNull();
   });
 
   it("AC-6 목록 밖 문자열을 고쳐 써 두면 어떤 것이든 버린다", () => {
-    const listed = new Set<string>([...CHANNELS, ...CREATIVES]);
+    const listed = new Set<string>([...CHANNELS, ...CREATIVES, ...FIRST_PAGES]);
     fc.assert(
       fc.property(
         fc.string().filter((text) => !listed.has(text)),
         (text) => {
           expect(parseFirstTouch({ first_channel: text, first_creative: "a" })).toBeNull();
           expect(parseFirstTouch({ first_channel: "direct", first_creative: text })).toBeNull();
+          expect(parseFirstTouch({ first_channel: "direct", first_creative: "a", first_page: text })).toBeNull();
         },
       ),
     );
+  });
+});
+
+describe("공유 쪽지 AC-6 공유 쪽지 페이지 이벤트는 속성이 없다", () => {
+  it("공유 쪽지 AC-6 어떤 쪽지인지 담지 않는다", () => {
+    expect(EVENTS.note_page_viewed).toEqual({});
+    expect(EVENTS.note_page_started).toEqual({});
   });
 });

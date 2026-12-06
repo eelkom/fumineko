@@ -145,38 +145,38 @@ describe("AC-4 처음 채널은 모든 이벤트에 실린다", () => {
     return createFirstTouchMemory({ recall: (key) => store.get(key) ?? null, remember: (key, value) => void store.set(key, value) });
   };
 
-  it("AC-4 처음 연 날 남긴 채널과 소재가 그 뒤 모든 이벤트에 붙고, 새 식별자로 바꾼 뒤에도 그대로다", async () => {
+  it("AC-4 처음 연 페이지에서 남긴 채널, 소재, 페이지가 그 뒤 모든 이벤트에 붙고, 새 식별자로 바꾼 뒤에도 그대로다", async () => {
     const { track, reset, rememberFirstTouch, posthog } = setup({ firstTouch: device() });
-    rememberFirstTouch({ channel: "kakao", creative: "b" });
+    rememberFirstTouch({ channel: "kakao", creative: "b" }, "note");
     track("app_first_opened", { in_app: true, src: "direct", channel: "kakao", creative: "b" });
     track("login_completed", {});
     reset();
-    rememberFirstTouch({ channel: "search", creative: "none" });
+    rememberFirstTouch({ channel: "search", creative: "none" }, "app");
     track("app_visited", { days_since_first: 1 });
     await settle();
     const props = posthog.capture.mock.calls.map(([, sent]) => sent as Record<string, unknown>);
-    expect(props.map((p) => [p.first_channel, p.first_creative])).toEqual([
-      ["kakao", "b"],
-      ["kakao", "b"],
-      ["kakao", "b"],
+    expect(props.map((p) => [p.first_channel, p.first_creative, p.first_page])).toEqual([
+      ["kakao", "b", "note"],
+      ["kakao", "b", "note"],
+      ["kakao", "b", "note"],
     ]);
-    expect(props[1]).toEqual({ first_channel: "kakao", first_creative: "b" });
+    expect(props[1]).toEqual({ first_channel: "kakao", first_creative: "b", first_page: "note" });
   });
 
-  it("AC-4 남긴 값이 없는 브라우저의 이벤트에는 두 속성을 싣지 않는다", async () => {
+  it("AC-4 남긴 값이 없는 브라우저의 이벤트에는 처음 채널 속성을 싣지 않는다", async () => {
     const { track, posthog } = setup({ firstTouch: device() });
     track("login_completed", {});
     await settle();
     expect(posthog.capture).toHaveBeenCalledWith("login_completed", {});
   });
 
-  it("AC-4 보내면 안 되는 브라우저에서도 처음 채널은 기기에 남기만 하고 보내지 않는다", async () => {
+  it("AC-4 AC-5 보내면 안 되는 브라우저에서도 처음 채널은 기기에 남기만 하고 보내지 않는다", async () => {
     const firstTouch = device();
     const { track, rememberFirstTouch, load } = setup({ firstTouch, isAllowed: () => false });
-    rememberFirstTouch({ channel: "instagram", creative: "none" });
+    rememberFirstTouch({ channel: "instagram", creative: "none" }, "note");
     track("login_completed", {});
     await settle();
-    expect(firstTouch.load()).toEqual({ first_channel: "instagram", first_creative: "none" });
+    expect(firstTouch.load()).toEqual({ first_channel: "instagram", first_creative: "none", first_page: "note" });
     expect(load).not.toHaveBeenCalled();
   });
 });
