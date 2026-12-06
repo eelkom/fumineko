@@ -47,7 +47,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Processor (country) | Task | Items transferred | Storage location | Retention |
 | --- | --- | --- | --- | --- |
 | Supabase, Inc. (USA) | Sign-in, storing and syncing records | Sign-in information, synced records, consent records, access logs (IP address) | Republic of Korea (Seoul) | Until you delete your account |
-| Vercel Inc. (USA) | Hosting the web service | Access logs | USA and elsewhere | About 1 hour |
+| Vercel Inc. (USA) | Hosting the web service, visit statistics | Access logs, addresses of pages visited, referring site, browser and device type, country and city | USA and elsewhere | Access logs about 1 hour, visit statistics 1 month |
 | PostHog, Inc. (USA) | Usage analytics | Screen usage, browser and device type, country-level location (the IP is not stored) | USA | 1 year |
 | Functional Software, Inc. (Sentry, USA) | Error collection | Error information, browser and device type (the IP is not stored) | USA | 30 days |
 | Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
@@ -85,7 +85,7 @@ The Service does not create accounts for children under 14. We ask you to confir
 
 1. Records and settings are stored in your browser's storage (IndexedDB, localStorage). If you sign in, your sign-in state is also kept in browser storage, and the fact that you left to sign in is kept briefly in tab storage (sessionStorage).
 2. We use one cookie (NEXT_LOCALE) to remember the language you chose.
-3. Analytics leaves no identifier in cookies or browser storage and counts each new page load separately. Analytics and error collection use your IP only to estimate a country-level location and do not store it.
+3. Analytics leaves no identifier in cookies or browser storage and counts each new page load separately. Visit statistics also use no cookies and group the same visit for 24 hours only. Analytics and error collection use your IP only to estimate a country-level location and do not store it.
 4. You can delete or block cookies and site data in your browser settings. If you delete site data while signed out, the records on your device are deleted as well.
 
 ## 10. Automated decisions
