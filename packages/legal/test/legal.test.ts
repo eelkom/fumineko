@@ -86,6 +86,19 @@ describe("원문", () => {
     for (const locale of LEGAL_LOCALES) for (const text of says[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(text);
   });
 
+  it("이용 분석 AC-5 처리방침이 이용 분석의 목적, 항목, 보관, 계정 묶기, 끄는 방법, 저장소 식별자를 적고 판은 1.0이다", () => {
+    const says = {
+      ko: ["| PostHog, Inc.(미국) | 서비스 개선을 위한 이용 통계 분석 | 서비스 이용 기록, 기기 정보, 익명 기기 식별자,", "| 이용 기록 30일, 통계 1년 |", "그대로 보내지 않고 바꾼 값(가명)으로", "설정 화면의 개인정보 묶음에서 끌 수 있고", "익명 기기 식별자를 남겨 다시 방문하면 같은 이용자로 셉니다", "서비스 이용 기록, 익명 기기 식별자 |"],
+      en: ["| PostHog, Inc. (USA) | Usage statistics analysis to improve the Service | Service usage records, device information, anonymous device identifier,", "| Usage records 30 days, statistics 1 year |", "a pseudonymous value derived from the account identifier", "turn usage analytics off under Privacy in Settings", "so a return visit counts as the same user", "service usage records, anonymous device identifier |"],
+      ja: ["| PostHog, Inc.（米国） | サービス改善のための利用統計の分析 | サービスの利用記録、端末情報、匿名の端末識別子、", "| 利用記録30日、統計1年 |", "変換した値（仮名）", "設定画面の「プライバシー」でオフにでき", "再び訪れたときに同じ利用者として数えます", "サービスの利用記録、匿名の端末識別子 |"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) {
+      for (const text of says[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(text);
+      expect(LEGAL_SOURCES.privacy[locale], locale).not.toMatch(/따로 끄는 설정은 없으며|no separate setting to turn them off|個別にオフにする設定はありません。望まない/);
+    }
+    expect(LEGAL_VERSIONS.privacy.version).toBe("1.0");
+  });
+
   it("AC-8 계정을 지워도 백업에는 30일 동안 남았다가 지워진다고 처리방침과 회원탈퇴 안내에 적는다", () => {
     const phrases = {
       ko: { privacy: "그 백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다", delete: "백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다" },
