@@ -1,7 +1,9 @@
 import { createTracker, type Sink, type Tracker } from "@fumineko/analytics";
 import { chooseAnalytics, clearPostHogStorage, isAnalyticsAllowed } from "./consent";
 import { hasGpcOptOut } from "./gpc";
+import { firstTouch, type FirstTouchMemory } from "./firstTouch";
 import { thisDevice } from "./thisDevice";
+import type { Utm } from "./utm";
 import { createPostHogSink, DEFAULT_POSTHOG_HOST, loadPostHog, type LoadPostHog, type PostHogSink } from "./posthogSink";
 
 export { isAnalyticsChosen, subscribeAnalyticsChoice } from "./consent";
@@ -19,6 +21,8 @@ export interface AnalyticsEnv {
   load: LoadPostHog;
   /** 이 브라우저가 분석을 보내도 되는가. 기본은 GPC 신호만 본다(앱은 consent.ts의 판정 하나를 넘긴다) */
   isAllowed?: () => boolean;
+  /** 처음 들어온 채널을 남기는 곳. 있으면 PostHog로 가는 모든 이벤트에 그 값을 붙인다 */
+  firstTouch?: FirstTouchMemory;
 }
 
 /**
@@ -26,12 +30,19 @@ export interface AnalyticsEnv {
  * 그 밖(키가 없는 빌드, 서버에서 그릴 때)에는 아무 데도 보내지 않는다. GPC 신호가 있거나 보내면 안 되는 브라우저면 어디로도 보내지 않는다.
  * PostHog로 보내는 곳은 한 번만 만든다(SDK를 한 번만 불러온다). 계정 잇기와 새 식별자도 PostHog에만 가고 같은 판정을 따른다.
  */
-export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, load, isAllowed = () => !hasGpcOptOut() }: AnalyticsEnv): Analytics {
+export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, load, isAllowed = () => !hasGpcOptOut(), firstTouch }: AnalyticsEnv): Analytics {
   const onError = (error: unknown) => console.error("[analytics]", error);
   let posthog: PostHogSink | undefined;
   const posthogSink = (): PostHogSink | null => {
     if (!isBrowser() || isDev || !posthogKey) return null;
-    posthog ??= createPostHogSink({ key: posthogKey, host: posthogHost || DEFAULT_POSTHOG_HOST, load, onError, onDiscarded: clearPostHogStorage });
+    posthog ??= createPostHogSink({
+      key: posthogKey,
+      host: posthogHost || DEFAULT_POSTHOG_HOST,
+      load,
+      onError,
+      onDiscarded: clearPostHogStorage,
+      commonProps: () => firstTouch?.load() ?? {},
+    });
     return posthog;
   };
   const sink = (): Sink | null => {
@@ -57,6 +68,9 @@ export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, loa
     discardPending() {
       posthog?.discardPending();
     },
+    rememberFirstTouch(utm) {
+      firstTouch?.keep(utm);
+    },
   };
 }
 
@@ -67,6 +81,8 @@ export interface Analytics extends Tracker {
   reset(): void;
   /** 모아 둔 일을 버리고, 불러온 SDK가 있으면 새 식별자로 바꾼다. 보내지도 새로 불러오지도 않는다 */
   discardPending(): void;
+  /** 처음 연 날의 채널과 소재를 그 기기에 남긴다(이미 있으면 덮지 않는다). 분석을 끈 동안에도 남기고, 보낼 때만 판정을 따른다 */
+  rememberFirstTouch(utm: Utm): void;
 }
 
 /** 운영자 계정으로 로그인하면 로그인 입구가 부른다. ?internal=0으로 끈 브라우저는 그대로 둔다 */
@@ -83,6 +99,7 @@ export const analytics = createAnalytics({
   isBrowser: () => typeof window !== "undefined",
   load: loadPostHog,
   isAllowed: isAnalyticsAllowed,
+  firstTouch,
 });
 
 /** 계정에서 만든 익명 분석 식별자. 공개 접두어를 붙인 SHA-256이라 계정 식별자 원본은 보내지 않고, 같은 계정이면 어느 기기에서나 같다 */
