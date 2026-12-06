@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { toReportedUrl, toReportableEvent } from "./vercelEvent";
 
-const open = { isInternal: () => false, hasGpc: () => false };
+const open = () => true;
 const pageview = (url: string) => ({ type: "pageview" as const, url });
 
 describe("Vercel 방문 통계로 보내는 주소", () => {
@@ -20,9 +20,8 @@ describe("Vercel 방문 통계로 보내는 주소", () => {
     expect(toReportedUrl("https://fumineko.com/ko/app/me")).toBe("https://fumineko.com/ko/app/me");
   });
 
-  it("AC-4 내 기기 표시나 GPC 신호가 있으면 보내지 않는다", () => {
-    expect(toReportableEvent(pageview("https://fumineko.com/ko"), { ...open, isInternal: () => true })).toBeNull();
-    expect(toReportableEvent(pageview("https://fumineko.com/ko"), { ...open, hasGpc: () => true })).toBeNull();
+  it("AC-4 보내면 안 되는 브라우저(내 기기, GPC, 끄기)는 보내지 않는다", () => {
+    expect(toReportableEvent(pageview("https://fumineko.com/ko"), () => false)).toBeNull();
   });
 
   it("AC-1 표시가 없으면 주소만 다듬어 그대로 보낸다", () => {

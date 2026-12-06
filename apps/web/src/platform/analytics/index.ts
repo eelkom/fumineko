@@ -1,7 +1,8 @@
 import { createTracker, type Sink, type Tracker } from "@fumineko/analytics";
+import { chooseAnalytics, clearPostHogStorage, isAnalyticsAllowed } from "./consent";
 import { hasGpcOptOut } from "./gpc";
 import { thisDevice } from "./thisDevice";
-import { createPostHogSink, DEFAULT_POSTHOG_HOST, loadPostHog, type LoadPostHog } from "./posthogSink";
+import { createPostHogSink, DEFAULT_POSTHOG_HOST, loadPostHog, type LoadPostHog, type PostHogSink } from "./posthogSink";
 
 export { hasGpcOptOut } from "./gpc";
 
@@ -15,33 +16,56 @@ export interface AnalyticsEnv {
   isDev: boolean;
   isBrowser: () => boolean;
   load: LoadPostHog;
-  /** 운영자 본인의 기기라 분석에서 빼는가. 기본은 늘 거짓 */
-  isInternal?: () => boolean;
+  /** 이 브라우저가 분석을 보내도 되는가. 기본은 GPC 신호만 본다(앱은 consent.ts의 판정 하나를 넘긴다) */
+  isAllowed?: () => boolean;
 }
 
 /**
  * 보낼 곳을 고른다. 개발 서버에서는 콘솔(키가 있어도 실제 프로젝트에 섞지 않는다), 프로덕션 빌드의 브라우저에서 키가 있으면 PostHog,
- * 그 밖(키가 없는 빌드, 서버에서 그릴 때)에는 아무 데도 보내지 않는다. GPC 신호가 있거나 내 기기 표시가 있으면 어디로도 보내지 않는다.
- * PostHog로 보내는 곳은 한 번만 만든다(SDK를 한 번만 불러온다).
+ * 그 밖(키가 없는 빌드, 서버에서 그릴 때)에는 아무 데도 보내지 않는다. GPC 신호가 있거나 보내면 안 되는 브라우저면 어디로도 보내지 않는다.
+ * PostHog로 보내는 곳은 한 번만 만든다(SDK를 한 번만 불러온다). 계정 잇기와 새 식별자도 PostHog에만 가고 같은 판정을 따른다.
  */
-export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, load, isInternal = () => false }: AnalyticsEnv): Tracker {
+export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, load, isAllowed = () => !hasGpcOptOut() }: AnalyticsEnv): Analytics {
   const onError = (error: unknown) => console.error("[analytics]", error);
-  let posthog: Sink | undefined;
-  const sink = (): Sink | null => {
-    if (!isBrowser()) return null;
-    if (isDev) return devConsole;
-    if (!posthogKey) return null;
-    posthog ??= createPostHogSink({ key: posthogKey, host: posthogHost || DEFAULT_POSTHOG_HOST, load, onError });
+  let posthog: PostHogSink | undefined;
+  const posthogSink = (): PostHogSink | null => {
+    if (!isBrowser() || isDev || !posthogKey) return null;
+    posthog ??= createPostHogSink({ key: posthogKey, host: posthogHost || DEFAULT_POSTHOG_HOST, load, onError, onDiscarded: clearPostHogStorage });
     return posthog;
   };
-  return createTracker({
+  const sink = (): Sink | null => {
+    const useDevConsole = isBrowser() && isDev;
+    return useDevConsole ? devConsole : posthogSink();
+  };
+  const tracker = createTracker({
     sink,
-    isEnabled: () => !hasGpcOptOut() && !isInternal(),
+    isEnabled: isAllowed,
     onInvalid: (name) => {
       if (isDev) console.warn("[analytics] 표와 맞지 않아 버림:", name);
     },
     onError,
   });
+  return {
+    ...tracker,
+    identify(distinctId) {
+      if (isAllowed()) posthogSink()?.identify(distinctId);
+    },
+    reset() {
+      if (isAllowed()) posthogSink()?.reset();
+    },
+    discardPending() {
+      posthog?.discardPending();
+    },
+  };
+}
+
+export interface Analytics extends Tracker {
+  /** 이 브라우저를 계정의 익명 분석 식별자에 잇는다(PostHog만). SDK를 아직 불러오지 않았으면 이때 불러온다 */
+  identify(distinctId: string): void;
+  /** 새 익명 기기 식별자로 바꾼다(PostHog만). SDK를 아직 불러오지 않았으면 이때 불러온다 */
+  reset(): void;
+  /** 모아 둔 일을 버리고, 불러온 SDK가 있으면 새 식별자로 바꾼다. 보내지도 새로 불러오지도 않는다 */
+  discardPending(): void;
 }
 
 /** 운영자 계정으로 로그인하면 로그인 입구가 부른다. ?internal=0으로 끈 브라우저는 그대로 둔다 */
@@ -57,5 +81,31 @@ export const analytics = createAnalytics({
   isDev: process.env.NODE_ENV === "development",
   isBrowser: () => typeof window !== "undefined",
   load: loadPostHog,
-  isInternal: () => thisDevice.isInternal(),
+  isAllowed: isAnalyticsAllowed,
 });
+
+/** 계정에서 만든 익명 분석 식별자. 공개 접두어를 붙인 SHA-256이라 계정 식별자 원본은 보내지 않고, 같은 계정이면 어느 기기에서나 같다 */
+export async function accountAnalyticsId(userId: string): Promise<string> {
+  const digest = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(`fumineko:${userId}`));
+  return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
+}
+
+/**
+ * 로그인한 계정의 기기들을 한 사람으로 묶는다. 로그인 입구가 세션을 읽을 때마다 부르고, 같은 값이면 PostHog가 다시 잇지 않는다.
+ * 로그인한 사람은 이때 SDK를 불러온다(첫 화면을 그린 뒤 세션을 읽으므로 첫 진입 JS에는 싣지 않는다)
+ */
+export function identifyAccount(userId: string): void {
+  if (!isAnalyticsAllowed()) return;
+  accountAnalyticsId(userId).then(analytics.identify, (error: unknown) => console.error("[analytics]", error));
+}
+
+/** 로그아웃하면 새 익명 기기 식별자로 바꾼다 */
+export const resetAnalyticsIdentity = (): void => analytics.reset();
+
+/** 설정의 이용 분석 끄기와 켜기. 끄면 모아 둔 일을 버리고 저장된 익명 식별자를 지운다 */
+export function setAnalyticsOn(on: boolean): void {
+  chooseAnalytics(on);
+  if (on) return;
+  analytics.discardPending();
+  clearPostHogStorage();
+}
