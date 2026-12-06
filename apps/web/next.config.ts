@@ -14,7 +14,14 @@ if (isServerOnlyKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
  */
 export const APP_PATH = "/:lang/app/:path+";
 
+/**
+ * 웹에만 있는 경로는 파일 이름이 `*.web.tsx`다. 앱용 정적 빌드는 이 이름을 읽지 않는다.
+ * 없는 주소를 언어 레이아웃의 not-found로 보내는 `[...rest]`는 정적 내보내기가 만들 경로가 없어 빌드를 막으므로 여기 둔다
+ */
+const WEB_ONLY_EXTENSIONS = ["web.tsx"];
+
 const config: NextConfig = {
+  pageExtensions: [...WEB_ONLY_EXTENSIONS, "tsx", "ts"],
   reactStrictMode: true,
   /** `next dev`가 AGENTS.md에 영어 관리 블록을 써 넣지 않게 한다. 같은 안내는 apps/web/AGENTS.md에 있다. */
   agentRules: false,

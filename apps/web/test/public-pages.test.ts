@@ -9,7 +9,7 @@ import { alternatesFor, PUBLIC_PAGES, UNLISTED_PAGES } from "@/seo/publicPages";
 
 const LANG_DIR = fileURLToPath(new URL("../src/app/[lang]", import.meta.url));
 
-const isPage = (name: string) => /^page\.tsx?$/.test(name);
+const isPage = (name: string) => /^page(\.web)?\.tsx?$/.test(name);
 
 /**
  * `[lang]` 아래 page 파일의 경로. 없는 주소(`[...rest]`)는 공개 페이지가 아니다.
