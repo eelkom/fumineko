@@ -117,6 +117,8 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 - E2E(`pnpm --filter @fumineko/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
 - 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끄고 기기에 아무것도 저장하지 않는다. 대시보드 설정이 바뀌어도 코드가 막는다
 - IP는 코드로 막을 수 없어 대시보드에서 끈다: PostHog 프로젝트 설정의 "Discard client IP data", Sentry 프로젝트 설정의 "Prevent Storing of IP Addresses"
+- 운영자 본인의 브라우저는 분석에서 뺀다: 웹 앱 주소에 `?internal=1`을 붙여(예: `https://fumineko.com/ko/app?internal=1`) 기기와 브라우저마다 한 번 주소창에 직접 열면 그 브라우저는 이벤트를 보내지 않는다. `?internal=0`이면 다시 보낸다. 값은 읽은 뒤 주소에서 사라진다. 표시는 그 브라우저의 localStorage에만 있어 사이트 데이터를 지우면 다시 연다. 홈 화면에 설치한 웹 앱은 주소창이 없어 켤 수 없다. 운영자만 쓰는 수단이라 처리방침의 사용자 설정이 아니다
+- 운영자 계정으로 로그인한 브라우저도 같은 표시가 켜진다(인앱 브라우저처럼 주소창이 없을 때 쓴다). 표시는 Supabase SQL 편집기에서 운영자 계정에만 단다: `update auth.users set raw_app_meta_data = raw_app_meta_data || '{"internal": true}' where email = '<운영자 이메일>';`. 새 값은 다음 로그인이나 토큰 갱신(1시간 안) 뒤에 브라우저에 닿는다. 로그인 전에 이미 보낸 이벤트는 남고, `?internal=0`으로 끈 브라우저는 로그인해도 다시 켜지지 않는다(`?internal=1`로 켠다). Android 인앱 브라우저는 Google 로그인이 막힐 수 있어 그때는 링크로 `?internal=1`을 연다
 
 ## 규칙
 
