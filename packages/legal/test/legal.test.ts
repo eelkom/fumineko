@@ -77,6 +77,15 @@ describe("원문", () => {
     expect(LEGAL_SOURCES.privacy.ko).toContain("| Cloudflare, Inc.(미국) | 문의 메일 전달 |");
   });
 
+  it("Vercel 방문 통계 AC-5 처리방침이 방문 통계의 목적, 항목, 1개월 보관, 쿠키 없음을 적는다", () => {
+    const says = {
+      ko: ["웹 서비스 호스팅, 방문 통계 |", "방문한 화면 주소, 들어온 사이트", "방문 통계 1개월 |", "방문 통계도 쿠키를 쓰지 않고"],
+      en: ["Hosting the web service, visit statistics |", "addresses of pages visited, referring site", "visit statistics 1 month |", "Visit statistics also use no cookies"],
+      ja: ["ウェブサービスのホスティング、訪問統計 |", "訪問したページのアドレス、流入元のサイト", "訪問統計 1か月 |", "訪問統計もCookieを使わず"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) for (const text of says[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(text);
+  });
+
   it("AC-8 계정을 지워도 백업에는 30일 동안 남았다가 지워진다고 처리방침과 회원탈퇴 안내에 적는다", () => {
     const phrases = {
       ko: { privacy: "그 백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다", delete: "백업을 만든 날로부터 30일이 지나면 늦어도 하루 안에 지워집니다" },
