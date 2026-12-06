@@ -109,6 +109,44 @@ describe("AC-3 SDK가 붙이는 주소 속성", () => {
     expect(isCampaignKey(key)).toBe(expected);
   });
 
+  it("공유 쪽지 AC-1 SDK가 붙이는 현재 주소, 경로, 처음 값, 세션 첫 값에서 쪽지 번호를 접는다", () => {
+    const result = scrubCapture({
+      uuid: "u",
+      event: "note_page_viewed",
+      properties: {
+        $current_url: "https://fumineko.com/ko/n/c01?utm_source=kakao",
+        $pathname: "/ko/n/c01",
+        $session_entry_url: "https://fumineko.com/ja/n/first#x",
+        $session_entry_pathname: "/ja/n/first",
+        $referrer: "https://fumineko.com/ko/n/c01",
+        first_page: "note",
+      },
+      $set_once: { $initial_current_url: "https://fumineko.com/en/n/c01", $initial_pathname: "/en/n/c01?x=1" },
+    });
+    expect(JSON.stringify(result)).not.toMatch(/c01|first#|\/n\/first/);
+    expect(result?.properties).toMatchObject({
+      $current_url: "https://fumineko.com/ko/n/[id]",
+      $pathname: "/ko/n/[id]",
+      $session_entry_url: "https://fumineko.com/ja/n/[id]",
+      $session_entry_pathname: "/ja/n/[id]",
+      $referrer: "https://fumineko.com",
+      first_page: "note",
+    });
+    expect(result?.$set_once).toEqual({ $initial_current_url: "https://fumineko.com/en/n/[id]", $initial_pathname: "/en/n/[id]" });
+  });
+
+  it("공유 쪽지 AC-1 주소를 문장에 넣는 SDK의 속도 제한 경고는 보내지 않는다", () => {
+    const warning = { uuid: "u", event: "$$client_ingestion_warning", properties: { $$client_ingestion_warning_message: "rate limited on https://fumineko.com/ko/n/c01" } };
+    expect(scrubCapture(warning)).toBeNull();
+  });
+
+  it("공유 쪽지 AC-1 앱 화면의 경로는 그대로 둔다", () => {
+    expect(scrubCapture({ uuid: "u", event: "app_visited", properties: { $pathname: "/ko/app/me", $current_url: "https://fumineko.com/ko/app" } })?.properties).toEqual({
+      $pathname: "/ko/app/me",
+      $current_url: "https://fumineko.com/ko/app",
+    });
+  });
+
   it("보내지 않기로 한 이벤트(null)는 그대로 둔다", () => {
     expect(scrubCapture(null)).toBeNull();
   });

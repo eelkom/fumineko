@@ -1,8 +1,7 @@
+import { hideNoteId } from "./notePath";
+
 /** 남기는 검색어. 유입 채널과 소재를 읽는 UTM만 둔다 */
 const isKept = (name: string) => name.startsWith("utm_");
-
-/** 쪽지 공유 링크의 쪽지 번호 자리. 언어 다음 n 다음 한 칸 */
-const NOTE_PATH = /^(\/[^/]+\/n\/)[^/]+/;
 
 /**
  * Vercel 방문 통계로 보낼 주소. 검색어는 utm_*만 남기고 해시는 뗀다(로그인 코드 같은 값이 나가지 않게).
@@ -13,7 +12,7 @@ export function toReportedUrl(href: string): string {
   const kept = [...url.searchParams].filter(([name]) => isKept(name));
   url.search = new URLSearchParams(kept).toString();
   url.hash = "";
-  url.pathname = url.pathname.replace(NOTE_PATH, "$1[id]");
+  url.pathname = hideNoteId(url.pathname);
   return url.toString();
 }
 
