@@ -11,7 +11,10 @@ import { SettingsScreen } from "./SettingsScreen";
 
 vi.mock("next/navigation", () => ({ usePathname: () => "/ko/app/me/settings" }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  localStorage.clear();
+});
 
 /** 묶음(region)마다 그 이름 */
 const groupNames = () => screen.getAllByRole("region").map((region) => region.querySelector("h2")?.textContent);
@@ -36,7 +39,22 @@ describe("설정 화면", () => {
     renderSettings();
     expect(await screen.findByRole("heading", { level: 1, name: "설정" })).toBeTruthy();
     expect(screen.getByRole("link", { name: "뒤로" }).getAttribute("href")).toBe("/ko/app/me");
-    expect(groupNames()).toEqual(["계정", "알림", "언어", "약관과 정책"]);
+    expect(groupNames()).toEqual(["계정", "알림", "언어", "개인정보", "약관과 정책"]);
+  });
+
+  it("이용 분석 AC-3 개인정보 묶음의 이용 분석은 기본 켜짐이고, 끄면 기기에 남아 다시 열어도 꺼져 있고 저장된 익명 식별자가 지워진다", async () => {
+    localStorage.setItem("ph_phc_test_posthog", "{}");
+    renderSettings();
+    const privacy = await screen.findByRole("region", { name: "개인정보" });
+    expect(switchSummary(privacy)).toEqual([["true", "어떻게 쓰이는지 익명으로 세어 서비스를 고치는 데 써요. 기록 내용은 보내지 않아요."]]);
+    await userEvent.click(within(privacy).getByRole("switch", { name: "이용 분석" }));
+    expect(within(privacy).getByRole("switch", { name: "이용 분석" }).getAttribute("aria-checked")).toBe("false");
+    expect(localStorage.getItem("ph_phc_test_posthog")).toBeNull();
+    cleanup();
+    renderSettings();
+    expect((await screen.findByRole("switch", { name: "이용 분석" })).getAttribute("aria-checked")).toBe("false");
+    await userEvent.click(screen.getByRole("switch", { name: "이용 분석" }));
+    expect(screen.getByRole("switch", { name: "이용 분석" }).getAttribute("aria-checked")).toBe("true");
   });
 
   it("AC-4 로그인을 쓸 수 없는 곳에서는 계정 묶음이 기록이 이 브라우저에만 있다고 알린다", async () => {

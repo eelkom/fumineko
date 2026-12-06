@@ -496,7 +496,10 @@
   "settings": {
     "title": "設定",
     "account": "アカウント",
-    "notices": "お知らせ"
+    "notices": "お知らせ",
+    "privacy": "プライバシー",
+    "analytics": "利用分析",
+    "analyticsHint": "使われ方を匿名で数えて、サービスの改善に使います。記録の内容は送りません。"
   },
   "day": {
     "prev": "前の日",

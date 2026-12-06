@@ -4,6 +4,7 @@ import { hasGpcOptOut } from "./gpc";
 import { thisDevice } from "./thisDevice";
 import { createPostHogSink, DEFAULT_POSTHOG_HOST, loadPostHog, type LoadPostHog, type PostHogSink } from "./posthogSink";
 
+export { isAnalyticsChosen, subscribeAnalyticsChoice } from "./consent";
 export { hasGpcOptOut } from "./gpc";
 
 /** 개발 중 키가 없으면 콘솔에만 남긴다 */
