@@ -1,6 +1,6 @@
 # 0016. 모바일 앱은 웹 앱 화면을 Capacitor로 감싸 만들고, 네이티브가 꼭 필요한 부분만 Swift·Kotlin으로 쓴다
 
-- 상태: Accepted (2026-12-01)
+- 상태: "첫 출시의 네이티브 기능" 중 인앱 결제는 Superseded by [ADR 0018](0018-first-ios-release-free.md) (2026-12-06). 나머지는 Accepted (2026-12-01)
 - 관련: [ADR 0002](0002-mobile-expo-react-native.md)(이 결정이 대체), [ADR 0006](0006-web-app-state-and-parity.md)("웹과 앱을 같게 하는 기준" 절을 이 결정이 대체), [ADR 0004](0004-web-app-nextjs-first.md), [ADR 0012](0012-app-login-google-apple.md), [ADR 0014](0014-web-app-layers.md), `docs/tech/architecture.md`
 
 ## 맥락
