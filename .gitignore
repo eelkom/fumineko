@@ -43,6 +43,8 @@ pnpm-debug.log*
 
 # next.js
 .next
+# 앱용 정적 빌드(build:app)
+apps/web/out
 next-env.d.ts
 storybook-static
 playwright-report

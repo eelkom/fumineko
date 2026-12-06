@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
+    "build:app": "NEXT_PUBLIC_BUILD_TARGET=app next build && node scripts/app-export.mjs out",
     "size": "node scripts/check-bundle-size.mjs",
     "start": "next start",
     "lint": "eslint .",
