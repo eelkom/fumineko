@@ -57,6 +57,9 @@ if (typeof window !== "undefined") {
   if (cleaned) window.history.replaceState(window.history.state, "", cleaned);
 }
 
+/** 이 브라우저를 내 기기로 표시한다. 운영자 계정으로 로그인하면 로그인 입구가 부른다 */
+export const markInternalDevice = (): void => internalDevice.mark();
+
 /**
  * 분석의 단일 입구. 이벤트와 속성은 `@fumineko/analytics`의 표가 정하고, 표와 맞지 않으면 버린다.
  * 화면과 스토어는 이 track만 부른다. 키는 빌드 때 들어간다(`.env.example`).

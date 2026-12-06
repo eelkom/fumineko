@@ -1,5 +1,6 @@
 import { PULL_PAGE_SIZE } from "@fumineko/contracts";
 import { createClient, type User } from "@supabase/supabase-js";
+import { markInternalDevice } from "@/platform/analytics";
 import { reportError } from "@/platform/reportError";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
 import { rowsToPage, type PulledRow } from "./rows";
@@ -8,6 +9,18 @@ import type { AuthUser, SupabaseServices } from "./types";
 function toUser(user: User | null | undefined): AuthUser | null {
   if (!user) return null;
   return user.email ? { id: user.id, email: user.email } : { id: user.id };
+}
+
+/**
+ * 운영자 계정인가. app_metadata는 사용자가 스스로 바꿀 수 없고 대시보드나 SQL로만 단다.
+ * 운영자 계정으로 로그인한 브라우저는 분석에서 뺀다(로그아웃해도 남는다)
+ */
+export function isOperatorAccount(user: Pick<User, "app_metadata"> | null | undefined): boolean {
+  return user?.app_metadata?.["internal"] === true;
+}
+
+function noteOperator(user: User | null | undefined): void {
+  if (isOperatorAccount(user)) markInternalDevice();
 }
 
 /** 오류 문구와 세부에는 본문이 실릴 수 있어 종류(code)만 남긴다 */
@@ -29,10 +42,14 @@ export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseSe
       async current() {
         const { data, error } = await client.auth.getSession();
         throwIfError("session", error);
+        noteOperator(data.session?.user);
         return toUser(data.session?.user);
       },
       onChange(listener) {
-        const { data } = client.auth.onAuthStateChange((_event, session) => listener(toUser(session?.user)));
+        const { data } = client.auth.onAuthStateChange((_event, session) => {
+          noteOperator(session?.user);
+          listener(toUser(session?.user));
+        });
         return () => data.subscription.unsubscribe();
       },
       async signInWithGoogle(returnTo) {

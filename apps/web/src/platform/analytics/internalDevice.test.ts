@@ -70,4 +70,10 @@ describe("내 기기 표시", () => {
     expect(withoutInternalParam("https://fumineko.com/ko/app?utm_source=ig&internal=0#top")).toBe("/ko/app?utm_source=ig#top");
     expect(withoutInternalParam("https://fumineko.com/ko/app?utm_source=ig")).toBeNull();
   });
+
+  it("AC-6 운영자 계정 로그인으로 켜면 다음 방문에도 켜져 있다", () => {
+    const memory = memoryStore();
+    openPage(memory, "").mark();
+    expect(openPage(memory, "").isInternal()).toBe(true);
+  });
 });

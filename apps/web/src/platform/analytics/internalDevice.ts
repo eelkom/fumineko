@@ -29,12 +29,16 @@ export function createInternalDevice(memory: DeviceMemory) {
     applyParam(search: string): void {
       const value = new URLSearchParams(search).get(PARAM);
       if (value === "1") {
-        pageChoice = true;
-        memory.remember(INTERNAL_KEY, "1");
+        this.mark();
       } else if (value === "0") {
         pageChoice = false;
         memory.remember(INTERNAL_KEY, "0");
       }
+    },
+    /** 표시를 켠다. 운영자 계정으로 로그인했을 때도 부른다 */
+    mark(): void {
+      pageChoice = true;
+      memory.remember(INTERNAL_KEY, "1");
     },
     /** 다른 탭에서 바꾼 것도 따르도록 부를 때마다 기기의 기억을 먼저 본다 */
     isInternal(): boolean {
