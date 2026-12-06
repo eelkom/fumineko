@@ -68,7 +68,7 @@
 
 ### NFR-PRIVACY-01  기록 본문은 밖으로 나가지 않는다
 - 기준: 한 줄 기록, 기분 값, 캐릭터 이름은 분석·오류 수집·로그로 보내지 않는다. 동기화는 사용자가 로그인하고 명시 동의했을 때만 한다.
-- 검증: `packages/analytics`의 `privacy.test.ts`가 이벤트 속성에 자유 문자열 종류와 본문·이름 같은 속성 이름이 없고, 타입을 우회해 끼운 문자열도 나가지 않음을 본다. 웹의 `apps/web/src/platform/analytics` 테스트가 표에 없는 속성이 PostHog로 가지 않고 SDK의 자동 수집이 꺼져 있음을, `apps/web/src/platform/sentry/options.test.ts`가 Sentry로 보내기 전에 사용자, 요청 본문·쿠키·헤더, 주소의 검색어, 누른 요소와 콘솔 기록을 빼는 것을 본다. 오류 메시지 자체에 본문을 넣지 않는 것은 `reportError`를 부르는 곳의 약속이라 테스트가 막지 못한다. 주소의 UTM은 고정 목록(채널 여섯, 소재 넷)으로만 접어 보내고 목록 밖 값은 그대로 나가지 않음을 `apps/web/src/platform/analytics/utm.test.ts`가 본다. 재방문은 식별자 없이 첫 방문 뒤 지난 날수만 보낸다. [검증 필요]
+- 검증: `packages/analytics`의 `privacy.test.ts`가 이벤트 속성에 자유 문자열 종류와 본문·이름 같은 속성 이름이 없고, 타입을 우회해 끼운 문자열도 나가지 않음을 본다. 웹의 `apps/web/src/platform/analytics` 테스트가 표에 없는 속성이 PostHog로 가지 않고 SDK의 자동 수집이 꺼져 있음을, `apps/web/src/platform/sentry/options.test.ts`가 Sentry로 보내기 전에 사용자, 요청 본문·쿠키·헤더, 주소의 검색어, 누른 요소와 콘솔 기록을 빼는 것을 본다. 오류 메시지 자체에 본문을 넣지 않는 것은 `reportError`를 부르는 곳의 약속이라 테스트가 막지 못한다. 유입 채널은 주소의 UTM, 들어온 사이트, 앱 안 브라우저 종류를 고정 목록(채널 여덟, 소재 넷)으로만 접어 보내고, 판정에 쓴 주소와 사용자 에이전트 원문이나 목록 밖 값은 그대로 나가지 않음을 `apps/web/src/platform/analytics/utm.test.ts`가 본다. 모든 이벤트에 붙는 처음 채널(`first_*`)도 같은 목록 값만 싣는 것을 `privacy.test.ts`가, PostHog SDK가 주소의 캠페인 값(`utm_*`, 광고 클릭 식별자)과 들어온 검색 엔진 주소의 검색어 원문을 싣지 않는 것을 `posthog.test.ts`가 본다. 재방문은 익명 기기 식별자와 첫 방문 뒤 지난 날수로 센다. [검증 필요]
 
 ### NFR-PRIVACY-02  최소 수집
 - 기준: 가입 없이 쓸 수 있고, 알림 권한은 소식 알림을 켤 때만 요청한다. 분석은 쿠키 없이 익명 기기 식별자까지만 남기고, 설정에서 끄거나 GPC 신호를 보내면 보내지 않는다.
