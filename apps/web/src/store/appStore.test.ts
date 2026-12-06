@@ -249,8 +249,22 @@ describe("앱 스토어", () => {
 describe("활성화 이벤트", () => {
   const recorder = () => {
     const events: { name: string; props: unknown }[] = [];
-    return { events, analytics: { track: (name: string, props: unknown) => void events.push({ name, props }) } as never };
+    const kept: unknown[] = [];
+    const track = (name: string, props: unknown) => void events.push({ name, props });
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
   };
+
+  it("AC-4 처음 열 때만 그날의 채널과 소재를 기기에 남긴다", async () => {
+    const repo = createMemoryRepository();
+    const { deps } = clock(new Date(2026, 10, 24, 9));
+    const first = recorder();
+    const utm = { channel: "search", creative: "none" } as const;
+    await createAppStore(repo, deps, first.analytics, { inApp: false, linked: false, handoff: null, utm }).getState().init();
+    const again = recorder();
+    await createAppStore(repo, deps, again.analytics, { inApp: false, linked: false, handoff: null, utm }).getState().init();
+    expect(first.kept).toEqual([utm]);
+    expect(again.kept).toEqual([]);
+  });
 
   it("AC-3 처음 열 때만 첫 방문을 남기고, 다시 열면 남기지 않는다", async () => {
     const repo = createMemoryRepository();
@@ -337,7 +351,9 @@ describe("로그인 권유 표시", () => {
 describe("이어받기 링크로 연 바깥 브라우저", () => {
   const recorder = () => {
     const events: { name: string; props: unknown }[] = [];
-    return { events, analytics: { track: (name: string, props: unknown) => void events.push({ name, props }) } as never };
+    const kept: unknown[] = [];
+    const track = (name: string, props: unknown) => void events.push({ name, props });
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
   };
   const at = new Date(2026, 10, 28, 21);
   const sentFromInApp = async () => {
@@ -412,7 +428,7 @@ describe("이어받기 링크로 연 바깥 브라우저", () => {
 describe("일주일 예시", () => {
   const today = new Date(2026, 10, 28, 9);
   const open = async (repo: WebRepository, track = vi.fn()) => {
-    const store = createAppStore(repo, clock(today).deps, { track }, undefined, { sampleWeek: true });
+    const store = createAppStore(repo, clock(today).deps, { track, rememberFirstTouch: vi.fn() }, undefined, { sampleWeek: true });
     await store.getState().init();
     return store;
   };
@@ -509,7 +525,9 @@ describe("재방문 이벤트", () => {
   };
   const recorder = () => {
     const events: { name: string; props: unknown }[] = [];
-    return { events, analytics: { track: (name: string, props: unknown) => void events.push({ name, props }) } as never };
+    const kept: unknown[] = [];
+    const track = (name: string, props: unknown) => void events.push({ name, props });
+    return { events, kept, analytics: { track, rememberFirstTouch: (utm: unknown) => void kept.push(utm) } };
   };
   const visits = (events: { name: string; props: unknown }[]) => events.filter((e) => e.name === "app_visited").map((e) => e.props);
 

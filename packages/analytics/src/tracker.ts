@@ -1,4 +1,4 @@
-import { EVENTS, type AnalyticsEvent, type EventMap, type EventName, type Field } from "./events";
+import { EVENTS, FIRST_TOUCH, type AnalyticsEvent, type EventMap, type EventName, type Field, type FirstTouch } from "./events";
 
 /** 이벤트를 받아 바깥으로 보내는 곳(분석 서비스 어댑터, 개발 콘솔) */
 export type Sink = (event: AnalyticsEvent) => void;
@@ -25,6 +25,15 @@ export function sanitize(name: string, props: unknown): AnalyticsEvent | null {
     if (!field || !valid(field, value)) return null;
   }
   return { name, props: Object.fromEntries(entries) } as AnalyticsEvent;
+}
+
+/** 기기에 남긴 처음 채널과 소재를 다시 읽는다. 두 값이 모두 목록 안이면 그 값만, 아니면 null(고쳐 쓴 값이 나가지 않게) */
+export function parseFirstTouch(value: unknown): FirstTouch | null {
+  if (typeof value !== "object" || value === null) return null;
+  const record = value as Record<string, unknown>;
+  const keys = Object.keys(FIRST_TOUCH) as (keyof FirstTouch)[];
+  if (!keys.every((key) => valid(FIRST_TOUCH[key], record[key]))) return null;
+  return Object.fromEntries(keys.map((key) => [key, record[key]])) as FirstTouch;
 }
 
 export interface TrackerOptions {

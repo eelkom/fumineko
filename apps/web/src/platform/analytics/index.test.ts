@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { accountAnalyticsId, createAnalytics, hasGpcOptOut, type AnalyticsEnv } from "./index";
+import { createFirstTouchMemory } from "./firstTouch";
 import type { LoadPostHog } from "./posthogSink";
 
 const setup = (env: Partial<AnalyticsEnv> = {}) => {
@@ -135,6 +136,48 @@ describe("분석 입구", () => {
     discardPending();
     await settle();
     expect(posthog.capture).not.toHaveBeenCalled();
+  });
+});
+
+describe("AC-4 처음 채널은 모든 이벤트에 실린다", () => {
+  const device = () => {
+    const store = new Map<string, string>();
+    return createFirstTouchMemory({ recall: (key) => store.get(key) ?? null, remember: (key, value) => void store.set(key, value) });
+  };
+
+  it("AC-4 처음 연 날 남긴 채널과 소재가 그 뒤 모든 이벤트에 붙고, 새 식별자로 바꾼 뒤에도 그대로다", async () => {
+    const { track, reset, rememberFirstTouch, posthog } = setup({ firstTouch: device() });
+    rememberFirstTouch({ channel: "kakao", creative: "b" });
+    track("app_first_opened", { in_app: true, src: "direct", channel: "kakao", creative: "b" });
+    track("login_completed", {});
+    reset();
+    rememberFirstTouch({ channel: "search", creative: "none" });
+    track("app_visited", { days_since_first: 1 });
+    await settle();
+    const props = posthog.capture.mock.calls.map(([, sent]) => sent as Record<string, unknown>);
+    expect(props.map((p) => [p.first_channel, p.first_creative])).toEqual([
+      ["kakao", "b"],
+      ["kakao", "b"],
+      ["kakao", "b"],
+    ]);
+    expect(props[1]).toEqual({ first_channel: "kakao", first_creative: "b" });
+  });
+
+  it("AC-4 남긴 값이 없는 브라우저의 이벤트에는 두 속성을 싣지 않는다", async () => {
+    const { track, posthog } = setup({ firstTouch: device() });
+    track("login_completed", {});
+    await settle();
+    expect(posthog.capture).toHaveBeenCalledWith("login_completed", {});
+  });
+
+  it("AC-4 보내면 안 되는 브라우저에서도 처음 채널은 기기에 남기만 하고 보내지 않는다", async () => {
+    const firstTouch = device();
+    const { track, rememberFirstTouch, load } = setup({ firstTouch, isAllowed: () => false });
+    rememberFirstTouch({ channel: "instagram", creative: "none" });
+    track("login_completed", {});
+    await settle();
+    expect(firstTouch.load()).toEqual({ first_channel: "instagram", first_creative: "none" });
+    expect(load).not.toHaveBeenCalled();
   });
 });
 

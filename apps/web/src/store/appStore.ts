@@ -106,7 +106,10 @@ export interface AppState {
   refreshToday(): void;
 }
 
-const NO_ANALYTICS: Pick<Tracker, "track"> = { track: () => {} };
+/** 스토어가 쓰는 분석. 처음 연 날의 채널을 남기는 일도 함께 맡는다 */
+export type StoreAnalytics = Pick<Tracker, "track"> & { rememberFirstTouch(utm: Utm): void };
+
+const NO_ANALYTICS: StoreAnalytics = { track: () => {}, rememberFirstTouch: () => {} };
 
 /**
  * 이 탭을 어떻게 열었나. 앱 안 브라우저인지, 이어받기 링크로 왔는지(linked), 그 링크에서 읽은 봉투(망가졌으면 null)
@@ -133,7 +136,7 @@ const hasRealEntry = (entries: readonly Entry[]) => entries.some((e) => isActive
 export function createAppStore(
   repo: WebRepository,
   deps: DomainDeps,
-  analytics: Pick<Tracker, "track"> = NO_ANALYTICS,
+  analytics: StoreAnalytics = NO_ANALYTICS,
   arrival: Arrival = DIRECT,
   { sampleWeek = false, visitMemory }: AppStoreOptions = {},
 ) {
@@ -190,7 +193,9 @@ export function createAppStore(
         set({ ...data, ...withSample(data), today, status: "ready" });
         if (firstOpened) {
           const src = arrival.linked ? "handoff" : "direct";
-          analytics.track("app_first_opened", { in_app: arrival.inApp, src, ...(arrival.utm ?? NO_UTM) });
+          const utm = arrival.utm ?? NO_UTM;
+          analytics.rememberFirstTouch(utm);
+          analytics.track("app_first_opened", { in_app: arrival.inApp, src, ...utm });
         }
         trackVisit(today, data.segments);
         if (arrival.linked) analytics.track("handoff_received", { added });

@@ -1,7 +1,7 @@
 import type { Handoff } from "@fumineko/domain";
 import { useEffect, useState } from "react";
 import { analytics } from "@/platform/analytics";
-import { readUtm, type Utm } from "@/platform/analytics/utm";
+import { currentLanding, readChannel, type Utm } from "@/platform/analytics/utm";
 import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
 import { clearHandoffHash, currentKeepSafeWay, readHandoffText } from "@/shared/keepSafe/keepSafe";
@@ -29,7 +29,7 @@ function readArrival() {
             reportError(error instanceof Error ? error : new Error(String(error)));
             return null;
           });
-  arrival = { inApp: currentKeepSafeWay() === "inApp", linked: text !== null, handoff, utm: readUtm(location.search) };
+  arrival = { inApp: currentKeepSafeWay() === "inApp", linked: text !== null, handoff, utm: readChannel(currentLanding()) };
   return arrival;
 }
 

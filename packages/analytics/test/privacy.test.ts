@@ -1,6 +1,6 @@
 import fc from "fast-check";
 import { describe, expect, expectTypeOf, it } from "vitest";
-import { createTracker, EVENTS, type AnalyticsEvent, type EventMap } from "../src";
+import { CHANNELS, CREATIVES, createTracker, EVENTS, FIRST_TOUCH, parseFirstTouch, type AnalyticsEvent, type EventMap, type FirstTouch } from "../src";
 
 /** 어떤 이벤트의 어떤 속성이든 넓은 string을 받으면 그 속성 이름 */
 type StringProps = {
@@ -47,7 +47,7 @@ describe("AC-6 유입 측정에는 앱 안 브라우저 여부가 붙는다", ()
     expectTypeOf<EventMap["app_first_opened"]>().toEqualTypeOf<{
       readonly in_app: boolean;
       readonly src: "direct" | "handoff";
-      readonly channel: "instagram" | "tiktok" | "youtube" | "threads" | "other" | "direct";
+      readonly channel: "instagram" | "tiktok" | "youtube" | "threads" | "kakao" | "search" | "other" | "direct";
       readonly creative: "a" | "b" | "c" | "none";
     }>();
     const sent: AnalyticsEvent[] = [];
@@ -72,5 +72,36 @@ describe("AC-3 AC-4 AC-5 재방문, 답장 확인, 공유 이벤트는 정수, �
     expectTypeOf<EventMap["reply_opened"]>().toEqualTypeOf<{ readonly recorded_days: number }>();
     expectTypeOf<EventMap["share_completed"]>().toEqualTypeOf<{ readonly how: "file" | "save" | "copy" }>();
     expect(EVENTS.share_opened).toEqual({});
+  });
+});
+
+describe("AC-6 모든 이벤트에 붙는 처음 채널도 정해진 값만 싣는다", () => {
+  it("AC-6 처음 채널과 소재의 속성은 정해진 값 종류이고 금지된 이름이 없다", () => {
+    for (const field of Object.values(FIRST_TOUCH)) expect(field.kind).toBe("oneOf");
+    expect(Object.keys(FIRST_TOUCH).filter((k) => FORBIDDEN.test(k))).toEqual([]);
+    expectTypeOf<FirstTouch>().toEqualTypeOf<{
+      readonly first_channel: "instagram" | "tiktok" | "youtube" | "threads" | "kakao" | "search" | "other" | "direct";
+      readonly first_creative: "a" | "b" | "c" | "none";
+    }>();
+  });
+
+  it("AC-6 기기에서 읽은 값은 두 값이 모두 목록 안일 때만 그 둘만 돌려준다", () => {
+    expect(parseFirstTouch({ first_channel: "kakao", first_creative: "none", note: "x" })).toEqual({ first_channel: "kakao", first_creative: "none" });
+    expect(parseFirstTouch({ first_channel: "instagram" })).toBeNull();
+    expect(parseFirstTouch(null)).toBeNull();
+    expect(parseFirstTouch("instagram")).toBeNull();
+  });
+
+  it("AC-6 목록 밖 문자열을 고쳐 써 두면 어떤 것이든 버린다", () => {
+    const listed = new Set<string>([...CHANNELS, ...CREATIVES]);
+    fc.assert(
+      fc.property(
+        fc.string().filter((text) => !listed.has(text)),
+        (text) => {
+          expect(parseFirstTouch({ first_channel: text, first_creative: "a" })).toBeNull();
+          expect(parseFirstTouch({ first_channel: "direct", first_creative: text })).toBeNull();
+        },
+      ),
+    );
   });
 });

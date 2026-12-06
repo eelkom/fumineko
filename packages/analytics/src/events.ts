@@ -13,8 +13,11 @@ const oneOf = <const V extends readonly string[]>(values: V) => ({ kind: "oneOf"
 /** web-vitals가 알려 주는 탐색 종류 */
 export const NAVIGATION_TYPES = ["navigate", "reload", "back-forward", "back-forward-cache", "prerender", "restore", "soft-navigation"] as const;
 
-/** 유입 채널. 광고와 SNS의 UTM 출처를 이 목록으로 접는다(목록 밖은 other, 출처가 없으면 direct) */
-export const CHANNELS = ["instagram", "tiktok", "youtube", "threads", "other", "direct"] as const;
+/**
+ * 유입 채널. UTM 출처를 먼저 보고, 없으면 들어온 사이트, 그다음 앱 안 브라우저 종류로 이 목록에 접는다.
+ * search는 검색 엔진이고, 목록 밖 바깥 사이트는 other, 아무 단서가 없으면 direct다
+ */
+export const CHANNELS = ["instagram", "tiktok", "youtube", "threads", "kakao", "search", "other", "direct"] as const;
 
 /** 광고 소재 구분. UTM 소재 값이 a, b, c가 아니면 none */
 export const CREATIVES = ["a", "b", "c", "none"] as const;
@@ -78,9 +81,16 @@ export const EVENTS = {
   },
 } as const satisfies Record<string, Record<string, Field>>;
 
+/**
+ * 그 브라우저가 처음 들어온 채널과 소재. 첫 방문에 그 기기에 남기고, PostHog로 가는 모든 이벤트에 붙여 뒤 지표를 채널별로 나눠 본다.
+ * 이벤트 표와 같은 종류(정해진 값)만 쓴다
+ */
+export const FIRST_TOUCH = { first_channel: oneOf(CHANNELS), first_creative: oneOf(CREATIVES) } as const satisfies Record<string, Field>;
+
 type FieldValue<F> = F extends { kind: "count" } ? number : F extends { kind: "bool" } ? boolean : F extends { values: readonly (infer V)[] } ? V : never;
 
 export type EventName = keyof typeof EVENTS;
 type PropsOf<F> = [keyof F] extends [never] ? Record<string, never> : { [K in keyof F]: FieldValue<F[K]> };
 export type EventMap = { [N in EventName]: PropsOf<(typeof EVENTS)[N]> };
 export type AnalyticsEvent<N extends EventName = EventName> = { [M in N]: { name: M; props: EventMap[M] } }[N];
+export type FirstTouch = { [K in keyof typeof FIRST_TOUCH]: FieldValue<(typeof FIRST_TOUCH)[K]> };
