@@ -41,6 +41,15 @@ describe("AC-1 웹 앱 하단 내비", () => {
     expect(screen.getByRole("link", { name: "돌아보기" }).getAttribute("aria-current")).toBe("page");
   });
 
+  it.each([
+    ["/ko/app/", "오늘"],
+    ["/ko/app/me/", "후미"],
+  ])("앱 묶음처럼 주소 끝에 빗금이 붙어도(%s) 내비가 있고 그 탭에 aria-current를 단다", (path, name) => {
+    pathname.current = path;
+    renderWithIntl(<BottomNav />);
+    expect(screen.getByRole("link", { name }).getAttribute("aria-current")).toBe("page");
+  });
+
   it("화면 이동으로 연 화면(설정)에서는 내비를 두지 않는다", () => {
     pathname.current = "/ko/app/me/settings";
     renderWithIntl(<BottomNav />);
