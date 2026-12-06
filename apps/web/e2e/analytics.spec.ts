@@ -18,3 +18,15 @@ test("AC-3 분석 키와 오류 수집 DSN이 없으면 기록하고 화면을 �
   await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   expect(outside).toEqual([]);
 });
+
+test("공유 쪽지 AC-5 키가 없으면 공유 쪽지 페이지를 열고 앱으로 들어가도 이 사이트 밖으로 요청이 나가지 않는다", async ({ page }) => {
+  const outside: string[] = [];
+  page.on("request", (r) => {
+    if (!r.url().startsWith("data:") && new URL(r.url()).origin !== SITE_URL) outside.push(r.url());
+  });
+  await page.goto("/ko/n/c01");
+  await page.getByRole("link", { name: "나도 오늘 기록하기" }).click();
+  await expect(page).toHaveURL(/\/ko\/app$/);
+  await ready(page);
+  expect(outside).toEqual([]);
+});

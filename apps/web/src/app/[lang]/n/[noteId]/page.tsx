@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { CharacterFace } from "@/entities/pet/CharacterFace";
-import { Link } from "@/i18n/navigation";
+import { NotePageStartLink, NotePageView } from "@/entities/share/NotePageAnalytics";
 import styles from "./page.module.css";
 
 type Props = { params: Promise<{ lang: string; noteId: string }> };
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 /**
- * 공유한 쪽지 링크를 연 사람이 보는 페이지. 쪽지 글과 후미, 앱으로 들어가는 버튼뿐이다.
+ * 공유한 쪽지 링크를 연 사람이 보는 페이지. 쪽지 글과 후미, 앱으로 들어가는 버튼뿐이다. 연 것과 버튼을 누른 것은 이용 분석으로 센다.
  * 공유한 사람의 날짜, 한 줄, 기분, 지어 준 이름은 링크에 없어 이 페이지에도 없다(ADR 0009).
  */
 export default async function NoteSharePage({ params }: Props) {
@@ -44,9 +44,8 @@ export default async function NoteSharePage({ params }: Props) {
         <p className={styles.app}>{t("meta.name")}</p>
       </article>
       <p className={styles.intro}>{t("share.pageIntro")}</p>
-      <Link href="/app" className={styles.start}>
-        {t("share.start")}
-      </Link>
+      <NotePageStartLink className={styles.start}>{t("share.start")}</NotePageStartLink>
+      <NotePageView />
     </main>
   );
 }

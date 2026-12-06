@@ -107,7 +107,7 @@ export interface AppState {
 }
 
 /** 스토어가 쓰는 분석. 처음 연 날의 채널을 남기는 일도 함께 맡는다 */
-export type StoreAnalytics = Pick<Tracker, "track"> & { rememberFirstTouch(utm: Utm): void };
+export type StoreAnalytics = Pick<Tracker, "track"> & { rememberFirstTouch(utm: Utm, page: "app"): void };
 
 const NO_ANALYTICS: StoreAnalytics = { track: () => {}, rememberFirstTouch: () => {} };
 
@@ -194,7 +194,7 @@ export function createAppStore(
         if (firstOpened) {
           const src = arrival.linked ? "handoff" : "direct";
           const utm = arrival.utm ?? NO_UTM;
-          analytics.rememberFirstTouch(utm);
+          analytics.rememberFirstTouch(utm, "app");
           analytics.track("app_first_opened", { in_app: arrival.inApp, src, ...utm });
         }
         trackVisit(today, data.segments);

@@ -2,6 +2,7 @@
  * PostHog SDK와 설정. 첫 진입 JS에 싣지 않도록 posthogSink.ts가 첫 이벤트에서 이 모듈째 불러온다.
  */
 import posthog, { type CaptureResult, type PostHogConfig } from "posthog-js/dist/module.slim.no-external";
+import { hideNoteId } from "./notePath";
 
 /** 다른 사이트에서 온 주소(유입 경로)를 담는 속성 */
 const isReferrerKey = (key: string) => /referr/i.test(key);
@@ -25,12 +26,17 @@ export function isCampaignKey(key: string): boolean {
   return bare.startsWith("utm_") || RAW_CAMPAIGN_KEYS.has(bare);
 }
 
-/** 주소에서 검색어와 해시를 뗀다. 유입 경로는 사이트 이름(origin)만 남긴다. 주소가 아니면 그대로 */
+/**
+ * 주소에서 검색어와 해시를 떼고 쪽지 번호를 접는다. 유입 경로는 사이트 이름(origin)만 남긴다.
+ * SDK가 따로 싣는 경로($pathname, $initial_pathname 등)도 쪽지 번호를 접는다. 주소도 경로도 아니면 그대로
+ */
 export function stripUrl(key: string, value: unknown): unknown {
-  if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return value;
+  if (typeof value !== "string") return value;
+  if (value.startsWith("/")) return hideNoteId(value.split(/[?#]/)[0] ?? value);
+  if (!/^https?:\/\//i.test(value)) return value;
   try {
     const url = new URL(value);
-    return isReferrerKey(key) ? url.origin : url.origin + url.pathname;
+    return isReferrerKey(key) ? url.origin : url.origin + hideNoteId(url.pathname);
   } catch {
     return value;
   }
@@ -43,9 +49,12 @@ const stripAll = (props: Record<string, unknown>) =>
       .map(([key, value]) => [key, stripUrl(key, value)]),
   );
 
-/** SDK가 스스로 붙이는 주소 속성(현재 주소, 유입 경로)에서 검색어, 해시, 다른 사이트의 경로를 떼고, 캠페인 값 원문은 뺀다 */
+/** SDK가 스스로 남기는 속도 제한 경고. 문장 안에 지금 주소를 넣으므로 보내지 않는다 */
+const SDK_WARNING_EVENT = "$$client_ingestion_warning";
+
+/** SDK가 스스로 붙이는 주소 속성(현재 주소, 경로, 유입 경로)에서 검색어, 해시, 다른 사이트의 경로, 쪽지 번호를 떼고, 캠페인 값 원문은 뺀다 */
 export function scrubCapture(result: CaptureResult | null): CaptureResult | null {
-  if (!result) return result;
+  if (!result || result.event === SDK_WARNING_EVENT) return null;
   const scrubbed: CaptureResult = { ...result, properties: stripAll(result.properties) };
   if (result.$set) scrubbed.$set = stripAll(result.$set);
   if (result.$set_once) scrubbed.$set_once = stripAll(result.$set_once);

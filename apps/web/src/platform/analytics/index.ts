@@ -1,4 +1,4 @@
-import { createTracker, type Sink, type Tracker } from "@fumineko/analytics";
+import { createTracker, type FirstTouch, type Sink, type Tracker } from "@fumineko/analytics";
 import { chooseAnalytics, clearPostHogStorage, isAnalyticsAllowed } from "./consent";
 import { hasGpcOptOut } from "./gpc";
 import { firstTouch, type FirstTouchMemory } from "./firstTouch";
@@ -68,8 +68,8 @@ export function createAnalytics({ posthogKey, posthogHost, isDev, isBrowser, loa
     discardPending() {
       posthog?.discardPending();
     },
-    rememberFirstTouch(utm) {
-      firstTouch?.keep(utm);
+    rememberFirstTouch(utm, page) {
+      firstTouch?.keep(utm, page);
     },
   };
 }
@@ -81,8 +81,8 @@ export interface Analytics extends Tracker {
   reset(): void;
   /** 모아 둔 일을 버리고, 불러온 SDK가 있으면 새 식별자로 바꾼다. 보내지도 새로 불러오지도 않는다 */
   discardPending(): void;
-  /** 처음 연 날의 채널과 소재를 그 기기에 남긴다(이미 있으면 덮지 않는다). 분석을 끈 동안에도 남기고, 보낼 때만 판정을 따른다 */
-  rememberFirstTouch(utm: Utm): void;
+  /** 처음 연 페이지에서 정한 채널과 소재를 그 페이지와 함께 기기에 남긴다(이미 있으면 덮지 않는다). 분석을 끈 동안에도 남기고, 보낼 때만 판정을 따른다 */
+  rememberFirstTouch(utm: Utm, page: FirstTouch["first_page"]): void;
 }
 
 /** 운영자 계정으로 로그인하면 로그인 입구가 부른다. ?internal=0으로 끈 브라우저는 그대로 둔다 */
