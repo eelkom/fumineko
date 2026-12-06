@@ -1,4 +1,5 @@
 import type { CapacitorConfig } from "@capacitor/cli";
+import { ColorBg } from "@fumineko/tokens";
 
 /**
  * 후미냥 앱 껍데기(ADR 0016). 화면은 `apps/web`의 앱용 정적 빌드(`build:app`)를 앱 안에 묶고 원격 주소를 띄우지 않는다.
@@ -8,6 +9,8 @@ const config: CapacitorConfig = {
   appId: "com.fumineko.app",
   appName: "Fumineko",
   webDir: "../web/out",
+  // 화면을 그리기 전 웹뷰 바탕을 시작 화면과 같은 종이색으로 둔다
+  backgroundColor: ColorBg,
   ios: {
     // 화면이 안전 영역을 스스로 비운다(viewport-fit=cover)
     contentInset: "never",
