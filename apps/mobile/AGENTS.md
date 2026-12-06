@@ -1,0 +1,26 @@
+# apps/mobile
+
+루트 `AGENTS.md`에 더하는 모바일 앱 껍데기 전용 규칙이다. 웹 앱 화면을 Capacitor로 감싸 앱 안에 묶는 구성은 ADR 0016, 첫 버전을 결제 없이 내는 것은 ADR 0018.
+
+## 명령
+
+```bash
+pnpm --filter @fumineko/mobile build:web   # apps/web의 앱용 정적 빌드(build:app)를 apps/web/out에 낸다
+pnpm --filter @fumineko/mobile sync        # 그 빌드와 설정을 ios/로 옮긴다(cap sync ios)
+pnpm --filter @fumineko/mobile open:ios    # Xcode로 연다
+```
+
+Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=<기기>' -derivedDataPath <임시 폴더> CODE_SIGNING_ALLOWED=NO build`를 돌린다. `-derivedDataPath`는 저장소 밖 임시 폴더로 두고 다 쓰면 지운다.
+
+## 구조
+
+- 화면은 이 폴더에 없다. 앱 화면을 고칠 때는 `apps/web`을 고치고 `build:web`, `sync`를 다시 돌린다. 앱 빌드에서만 달라지는 동작은 `apps/web/src/platform/buildTarget.ts`의 `isAppBuild`로 가른다.
+- `capacitor.config.ts`: 번들 ID, 묶을 웹 빌드 위치, 웹뷰 바탕색(`@fumineko/tokens`). 설정은 여기서 바꾸고 `sync`를 돌린다.
+- `ios/App/App/CapacitorView.swift`: 정적 내보내기 주소(`/ko/app/me/`)를 그 폴더의 `index.html`로 잇는 라우터. 묶음에 없는 주소는 첫 파일 `index.html`로 간다.
+- 앱 이름은 언어마다 `ios/App/App/{ko,en,ja}.lproj/InfoPlist.strings`의 `CFBundleDisplayName`이다. 아이콘과 시작 화면은 `ios/App/App/Assets.xcassets`에 있다. 시작 화면 바탕(`LaunchBackground`)은 토큰 `ColorBg`를 옮겨 적은 값이라 토큰이 바뀌면 함께 바꾼다.
+- Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
+
+## 함정
+
+- 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
+- 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 키를 다시 발급한다(되돌리기로는 부족하다).
