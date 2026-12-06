@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { POSTHOG_OPTIONS, scrubCapture, startPostHog } from "./posthog";
+import { isCampaignKey, POSTHOG_OPTIONS, scrubCapture, startPostHog } from "./posthog";
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), register: vi.fn() }));
 vi.mock("posthog-js/dist/module.slim.no-external", () => ({ default: sdk }));
@@ -64,6 +64,49 @@ describe("AC-3 SDK가 붙이는 주소 속성", () => {
       streak: 2,
     });
     expect(result?.$set_once).toEqual({ $initial_current_url: "https://fumi.vercel.app/ja", $initial_referrer: "$direct" });
+  });
+
+  it("AC-5 SDK가 주소의 캠페인 값을 모으지 않는다", () => {
+    expect(POSTHOG_OPTIONS.save_campaign_params).toBe(false);
+  });
+
+  it("AC-5 캠페인 값 원문은 이벤트, 처음 값, 세션 첫 값, 사람 속성 어디에도 남기지 않는다", () => {
+    const result = scrubCapture({
+      uuid: "u",
+      event: "app_first_opened",
+      properties: {
+        utm_source: "kim@example.com",
+        utm_campaign: "secret",
+        gclid: "abc",
+        fbclid: "def",
+        $session_entry_utm_source: "secret",
+        $session_entry_gclid: "abc",
+        ph_keyword: "후미 일기",
+        $session_entry_ph_keyword: "후미 일기",
+        channel: "instagram",
+        first_channel: "instagram",
+      },
+      $set: { utm_medium: "secret" },
+      $set_once: { $initial_utm_source: "secret", $initial_fbclid: "def", $initial_ph_keyword: "후미 일기", $initial_referring_domain: "l.instagram.com" },
+    });
+    expect(result?.properties).toEqual({ channel: "instagram", first_channel: "instagram" });
+    expect(result?.$set).toEqual({});
+    expect(result?.$set_once).toEqual({ $initial_referring_domain: "l.instagram.com" });
+  });
+
+  it.each([
+    ["utm_source", true],
+    ["UTM_Term", true],
+    ["$initial_gclid", true],
+    ["$session_entry_utm_content", true],
+    ["$initial_ph_keyword", true],
+    ["oppref", true],
+    ["$search_engine", false],
+    ["channel", false],
+    ["first_creative", false],
+    ["$referring_domain", false],
+  ])("AC-5 %s 는 캠페인 값 속성인가: %s", (key, expected) => {
+    expect(isCampaignKey(key)).toBe(expected);
   });
 
   it("보내지 않기로 한 이벤트(null)는 그대로 둔다", () => {

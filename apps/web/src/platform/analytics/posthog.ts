@@ -6,6 +6,25 @@ import posthog, { type CaptureResult, type PostHogConfig } from "posthog-js/dist
 /** 다른 사이트에서 온 주소(유입 경로)를 담는 속성 */
 const isReferrerKey = (key: string) => /referr/i.test(key);
 
+/**
+ * SDK가 주소에서 읽어 싣는 광고 클릭 식별자와, 들어온 검색 엔진 주소에서 읽는 검색어(ph_keyword).
+ * posthog-js 1.455의 목록이다. SDK를 올리면 목록이 늘었는지 다시 본다
+ */
+const RAW_CAMPAIGN_KEYS = new Set([
+  "ph_keyword",
+  "gclid", "gclsrc", "dclid", "gbraid", "wbraid", "fbclid", "msclkid", "twclid", "li_fat_id", "igshid", "ttclid",
+  "rdt_cid", "epik", "qclid", "sccid", "irclid", "_kx", "gad_source", "mc_cid", "oppref", "bfcid",
+]);
+
+/**
+ * 주소의 캠페인 값(utm_*, 광고 클릭 식별자, 검색어) 원문을 담는 속성인가. SDK는 처음 값($initial_)과 세션 첫 값($session_entry_)으로도 싣는다.
+ * 채널과 소재는 고정 목록으로 접은 값(channel, creative, first_*)으로만 보낸다
+ */
+export function isCampaignKey(key: string): boolean {
+  const bare = key.replace(/^\$(initial|session_entry)_/, "").toLowerCase();
+  return bare.startsWith("utm_") || RAW_CAMPAIGN_KEYS.has(bare);
+}
+
 /** 주소에서 검색어와 해시를 뗀다. 유입 경로는 사이트 이름(origin)만 남긴다. 주소가 아니면 그대로 */
 export function stripUrl(key: string, value: unknown): unknown {
   if (typeof value !== "string" || !/^https?:\/\//i.test(value)) return value;
@@ -18,9 +37,13 @@ export function stripUrl(key: string, value: unknown): unknown {
 }
 
 const stripAll = (props: Record<string, unknown>) =>
-  Object.fromEntries(Object.entries(props).map(([key, value]) => [key, stripUrl(key, value)]));
+  Object.fromEntries(
+    Object.entries(props)
+      .filter(([key]) => !isCampaignKey(key))
+      .map(([key, value]) => [key, stripUrl(key, value)]),
+  );
 
-/** SDK가 스스로 붙이는 주소 속성(현재 주소, 유입 경로)에서 검색어, 해시, 다른 사이트의 경로를 뗀다 */
+/** SDK가 스스로 붙이는 주소 속성(현재 주소, 유입 경로)에서 검색어, 해시, 다른 사이트의 경로를 떼고, 캠페인 값 원문은 뺀다 */
 export function scrubCapture(result: CaptureResult | null): CaptureResult | null {
   if (!result) return result;
   const scrubbed: CaptureResult = { ...result, properties: stripAll(result.properties) };
@@ -30,7 +53,8 @@ export function scrubCapture(result: CaptureResult | null): CaptureResult | null
 }
 
 /**
- * 표에 있는 이벤트만 보낸다. 화면을 스스로 모으는 기능(자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문)은 모두 끈다.
+ * 표에 있는 이벤트만 보낸다. 화면을 스스로 모으는 기능(자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문)과
+ * 주소의 캠페인 값 수집은 모두 끈다.
  * 익명 기기 식별자는 localStorage에만 남겨 다시 오면 같은 사람으로 세고, 쿠키는 쓰지 않는다. 사람 프로필은 로그인해서
  * 계정의 익명 분석 식별자로 이은 사람에게만 생긴다. 원격 설정과 외부 스크립트는 받지 않는다.
  */
@@ -51,6 +75,7 @@ export const POSTHOG_OPTIONS = {
   disable_web_experiments: true,
   advanced_disable_flags: true,
   disable_external_dependency_loading: true,
+  save_campaign_params: false,
   persistence: "localStorage",
   person_profiles: "identified_only",
   mask_personal_data_properties: true,
