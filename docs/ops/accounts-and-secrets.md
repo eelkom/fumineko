@@ -116,7 +116,8 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 
 - preview와 production은 같은 PostHog·Sentry 프로젝트를 쓴다. Sentry는 이벤트의 environment(`vercel-preview`·`vercel-production`)로, PostHog는 모든 이벤트에 붙는 `deploy_env`(Vercel이 넣는 `NEXT_PUBLIC_VERCEL_ENV`)로 나눠 본다
 - E2E(`pnpm --filter @fumineko/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
-- 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끄고 기기에 아무것도 저장하지 않는다. 대시보드 설정이 바뀌어도 코드가 막는다
+- 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끈다. 대시보드 설정이 바뀌어도 코드가 막는다. 익명 기기 식별자는 쿠키 없이 localStorage(`ph_*`)에만 두고, 로그인하면 계정 식별자에 `fumineko:` 접두어를 붙인 SHA-256으로 `identify`하며(사람 프로필은 이때만 생긴다), 로그아웃하면 `reset`한다. 설정의 이용 분석 끄기, GPC, 내 기기 표시는 `consent.ts`의 판정 하나를 PostHog와 Vercel 방문 통계가 함께 따른다
+- PostHog 이벤트(처리방침의 "통계")는 무료 플랜 기본 보관 1년이다. 처리방침의 "이용 기록 30일"은 화면 이용 기록(세션 녹화, 무료 플랜 기본 30일)을 켤 때의 보관 기간이다
 - Vercel 방문 통계는 공개 화면 전체의 방문 수와 유입 경로를 본다. 쿠키 없이 같은 방문을 24시간 묶고, 보내기 전에 `utm_*` 밖의 검색어와 해시를 떼고 쪽지 공유 링크 번호를 `[id]`로 묶는다(`apps/web/src/platform/analytics/vercelEvent.ts`). 켠 뒤에는 공개 화면을 한 번 열고 대시보드나 Vercel MCP `aggregate_pageviews`로 쌓이는지 확인한다
 - IP는 코드로 막을 수 없어 대시보드에서 끈다: PostHog 프로젝트 설정의 "Discard client IP data", Sentry 프로젝트 설정의 "Prevent Storing of IP Addresses"
 - 운영자 본인의 브라우저는 분석에서 뺀다: 웹 앱 주소에 `?internal=1`을 붙여(예: `https://fumineko.com/ko/app?internal=1`) 기기와 브라우저마다 한 번 주소창에 직접 열면 그 브라우저는 PostHog 이벤트와 Vercel 방문을 보내지 않는다. 랜딩 주소에 붙여도 된다. `?internal=0`이면 다시 보낸다. 값은 읽은 뒤 주소에서 사라진다. 표시는 그 브라우저의 localStorage에만 있어 사이트 데이터를 지우면 다시 연다. 홈 화면에 설치한 웹 앱은 주소창이 없어 켤 수 없다. 운영자만 쓰는 수단이라 처리방침의 사용자 설정이 아니다

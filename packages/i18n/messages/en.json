@@ -496,7 +496,10 @@
   "settings": {
     "title": "Settings",
     "account": "Account",
-    "notices": "Notifications"
+    "notices": "Notifications",
+    "privacy": "Privacy",
+    "analytics": "Usage analytics",
+    "analyticsHint": "We count anonymously how the app is used to make it better. What you write is never sent."
   },
   "day": {
     "prev": "Previous day",

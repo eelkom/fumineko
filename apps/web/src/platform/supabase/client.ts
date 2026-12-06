@@ -1,6 +1,6 @@
 import { PULL_PAGE_SIZE } from "@fumineko/contracts";
 import { createClient, type User } from "@supabase/supabase-js";
-import { markInternalDevice } from "@/platform/analytics";
+import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { reportError } from "@/platform/reportError";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
 import { rowsToPage, type PulledRow } from "./rows";
@@ -19,8 +19,10 @@ export function isOperatorAccount(user: Pick<User, "app_metadata"> | null | unde
   return user?.app_metadata?.["internal"] === true;
 }
 
-function noteOperator(user: User | null | undefined): void {
+/** 세션을 읽을 때마다 분석에 알린다. 운영자 브라우저를 표시하고, 로그인한 계정의 기기들을 한 사람으로 묶는다 */
+function noteSession(user: User | null | undefined): void {
   if (isOperatorAccount(user)) markInternalDevice();
+  if (user) identifyAccount(user.id);
 }
 
 /** 오류 문구와 세부에는 본문이 실릴 수 있어 종류(code)만 남긴다 */
@@ -42,12 +44,14 @@ export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseSe
       async current() {
         const { data, error } = await client.auth.getSession();
         throwIfError("session", error);
-        noteOperator(data.session?.user);
+        noteSession(data.session?.user);
         return toUser(data.session?.user);
       },
       onChange(listener) {
-        const { data } = client.auth.onAuthStateChange((_event, session) => {
-          noteOperator(session?.user);
+        const { data } = client.auth.onAuthStateChange((event, session) => {
+          noteSession(session?.user);
+          // 로그아웃하면 새 익명 기기 식별자로 바꾼다. 세션이 없는 첫 진입에서는 바꾸지 않는다(다시 와도 같은 사람으로 센다)
+          if (event === "SIGNED_OUT") resetAnalyticsIdentity();
           listener(toUser(session?.user));
         });
         return () => data.subscription.unsubscribe();

@@ -1,11 +1,13 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { POSTHOG_OPTIONS, scrubCapture, startPostHog } from "./posthog";
 
 const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), register: vi.fn() }));
 vi.mock("posthog-js/dist/module.slim.no-external", () => ({ default: sdk }));
 
+afterEach(() => vi.restoreAllMocks());
+
 describe("PostHog 설정", () => {
-  it("AC-3 화면을 스스로 모으는 기능은 모두 끄고 기기에 저장하지 않는다", () => {
+  it("이용 분석 AC-1 화면을 스스로 모으는 기능은 모두 끄고, 익명 식별자는 쿠키 없이 localStorage에만 남긴다", () => {
     expect(POSTHOG_OPTIONS).toMatchObject({
       autocapture: false,
       capture_pageview: false,
@@ -16,9 +18,18 @@ describe("PostHog 설정", () => {
       capture_exceptions: false,
       disable_session_recording: true,
       disable_surveys: true,
-      persistence: "memory",
-      person_profiles: "never",
+      persistence: "localStorage",
+      person_profiles: "identified_only",
     });
+    expect(JSON.stringify(POSTHOG_OPTIONS)).not.toMatch(/cookie/i);
+  });
+
+  it("이용 분석 AC-1 localStorage를 쓸 수 없으면 쿠키로 내려가지 않고 기기에 남기지 않는다", () => {
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(() => {
+      throw new Error("blocked");
+    });
+    startPostHog("phc_test", "https://us.i.posthog.com");
+    expect(sdk.init).toHaveBeenLastCalledWith("phc_test", { ...POSTHOG_OPTIONS, persistence: "memory", api_host: "https://us.i.posthog.com" });
   });
 
   it("켤 때 그 설정과 주소를 넘기고, 배포 환경을 모든 이벤트에 붙인다", () => {

@@ -496,7 +496,10 @@
   "settings": {
     "title": "설정",
     "account": "계정",
-    "notices": "알림"
+    "notices": "알림",
+    "privacy": "개인정보",
+    "analytics": "이용 분석",
+    "analyticsHint": "어떻게 쓰이는지 익명으로 세어 서비스를 고치는 데 써요. 기록 내용은 보내지 않아요."
   },
   "day": {
     "prev": "전날",

@@ -1,9 +1,9 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { createAnalytics, hasGpcOptOut, type AnalyticsEnv } from "./index";
+import { accountAnalyticsId, createAnalytics, hasGpcOptOut, type AnalyticsEnv } from "./index";
 import type { LoadPostHog } from "./posthogSink";
 
 const setup = (env: Partial<AnalyticsEnv> = {}) => {
-  const posthog = { capture: vi.fn() };
+  const posthog = { capture: vi.fn(), identify: vi.fn(), reset: vi.fn() };
   const load = vi.fn<LoadPostHog>(async () => posthog);
   const tracker = createAnalytics({ posthogKey: "phc_test", posthogHost: undefined, isDev: false, isBrowser: () => true, load, ...env });
   return { ...tracker, posthog, load };
@@ -89,7 +89,7 @@ describe("분석 입구", () => {
   });
 
   it("내 기기 AC-1 표시가 있으면 SDK를 불러오지도 보내지도 않는다", async () => {
-    const { track, load, posthog } = setup({ isInternal: () => true });
+    const { track, load, posthog } = setup({ isAllowed: () => false });
     track("login_completed", {});
     track("entry_created", { recorded_days: 1, streak: 1, has_note: false });
     await settle();
@@ -99,7 +99,7 @@ describe("분석 입구", () => {
 
   it("내 기기 AC-3 표시가 꺼지면 다시 보낸다", async () => {
     let internal = true;
-    const { track, posthog } = setup({ isInternal: () => internal });
+    const { track, posthog } = setup({ isAllowed: () => !internal });
     track("login_completed", {});
     internal = false;
     track("share_opened", {});
@@ -109,8 +109,43 @@ describe("분석 입구", () => {
 
   it("내 기기 표시가 있으면 개발 서버의 콘솔에도 남기지 않는다", () => {
     const debug = vi.spyOn(console, "debug").mockImplementation(() => {});
-    const { track } = setup({ isDev: true, isInternal: () => true });
+    const { track } = setup({ isDev: true, isAllowed: () => false });
     track("login_completed", {});
     expect(debug).not.toHaveBeenCalled();
+  });
+
+  it("이용 분석 AC-2 계정 잇기와 새 식별자는 PostHog로 가고, 보내면 안 되는 브라우저에서는 SDK도 부르지 않는다", async () => {
+    const allowed = setup();
+    allowed.identify("hash");
+    allowed.reset();
+    await settle();
+    expect(allowed.posthog.identify).toHaveBeenCalledWith("hash");
+    expect(allowed.posthog.reset).toHaveBeenCalledOnce();
+
+    const blocked = setup({ isAllowed: () => false });
+    blocked.identify("hash");
+    blocked.reset();
+    await settle();
+    expect(blocked.load).not.toHaveBeenCalled();
+  });
+
+  it("이용 분석 AC-3 discardPending은 모아 둔 이벤트를 보내지 않는다", async () => {
+    const { track, discardPending, posthog } = setup();
+    track("login_completed", {});
+    discardPending();
+    await settle();
+    expect(posthog.capture).not.toHaveBeenCalled();
+  });
+});
+
+describe("계정의 익명 분석 식별자", () => {
+  it("이용 분석 AC-2 64자 해시이고 계정 식별자 원본을 담지 않으며, 같은 계정이면 늘 같다", async () => {
+    const id = "6f1c2b8e-0000-4000-8000-1234567890ab";
+    const hashed = await accountAnalyticsId(id);
+    // 모바일 앱도 같은 값을 만들어야 하는 계약이다: SHA-256("fumineko:" + 계정 식별자)의 16진수
+    expect(hashed).toBe("5ffb3e6be8c3139807c6be1c670714a2528353e2bc682827b693d47c117d9624");
+    expect(hashed).not.toContain("6f1c2b8e");
+    expect(await accountAnalyticsId(id)).toBe(hashed);
+    expect(await accountAnalyticsId("other")).not.toBe(hashed);
   });
 });

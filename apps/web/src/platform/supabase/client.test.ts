@@ -4,7 +4,7 @@ const supabase = vi.hoisted(() => ({
   session: null as { user: unknown } | null,
   onChange: null as ((event: string, session: { user: unknown } | null) => void) | null,
 }));
-const analytics = vi.hoisted(() => ({ markInternalDevice: vi.fn() }));
+const analytics = vi.hoisted(() => ({ markInternalDevice: vi.fn(), identifyAccount: vi.fn(), resetAnalyticsIdentity: vi.fn() }));
 
 vi.mock("@/platform/analytics", () => analytics);
 vi.mock("@supabase/supabase-js", () => ({
@@ -24,6 +24,8 @@ const services = () => createSupabaseServices({ url: "https://example.supabase.c
 
 afterEach(() => {
   analytics.markInternalDevice.mockClear();
+  analytics.identifyAccount.mockClear();
+  analytics.resetAnalyticsIdentity.mockClear();
   supabase.session = null;
 });
 
@@ -49,6 +51,27 @@ describe("운영자 계정", () => {
     supabase.onChange?.("SIGNED_IN", { user: { id: "u1", app_metadata: { internal: true } } });
     expect(analytics.markInternalDevice).toHaveBeenCalledOnce();
     expect(listener.mock.calls).toEqual([[{ id: "u2" }], [{ id: "u1" }]]);
+  });
+});
+
+describe("로그인한 계정의 기기 묶기", () => {
+  it("이용 분석 AC-2 세션을 읽거나 로그인하면 그 계정으로 잇고, 세션이 없으면 잇지도 바꾸지도 않는다", async () => {
+    await services().auth.current();
+    expect(analytics.identifyAccount).not.toHaveBeenCalled();
+    expect(analytics.resetAnalyticsIdentity).not.toHaveBeenCalled();
+    supabase.session = { user: { id: "u1", app_metadata: {} } };
+    await services().auth.current();
+    services().auth.onChange(vi.fn());
+    supabase.onChange?.("SIGNED_IN", { user: { id: "u2", app_metadata: {} } });
+    expect(analytics.identifyAccount.mock.calls).toEqual([["u1"], ["u2"]]);
+    supabase.onChange?.("INITIAL_SESSION", null);
+    expect(analytics.resetAnalyticsIdentity).not.toHaveBeenCalled();
+  });
+
+  it("이용 분석 AC-2 로그아웃하면 새 익명 식별자로 바꾼다", () => {
+    services().auth.onChange(vi.fn());
+    supabase.onChange?.("SIGNED_OUT", null);
+    expect(analytics.resetAnalyticsIdentity).toHaveBeenCalledOnce();
   });
 });
 
