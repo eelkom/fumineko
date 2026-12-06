@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
+import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
@@ -37,6 +38,7 @@ export default async function LocaleLayout({ children, params }: Props) {
     <html lang={lang} className={fontVariables}>
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <StripInternalParam />
         <VercelAnalytics />
       </body>
     </html>

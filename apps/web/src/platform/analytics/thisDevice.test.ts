@@ -16,11 +16,10 @@ afterEach(() => {
 });
 
 describe("이 브라우저의 내 기기 표시", () => {
-  it("Vercel 방문 통계 AC-4 랜딩에서 연 ?internal=1도 반영하고 주소에서 뗀다", async () => {
+  it("Vercel 방문 통계 AC-4 랜딩에서 연 ?internal=1도 반영한다", async () => {
     memory.recall.mockReturnValue(null);
     const device = await load("?internal=1&utm_source=ig");
     expect(memory.remember).toHaveBeenCalledWith("analytics-internal", "1");
-    expect(window.location.search).toBe("?utm_source=ig");
     expect(device.isInternal()).toBe(true);
   });
 
