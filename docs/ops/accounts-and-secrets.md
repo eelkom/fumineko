@@ -24,7 +24,7 @@
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 웹 앱용 정적 빌드에 같은 키를 GitHub Environments에서 넣는다(예정) | 웹 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
-| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. 앱은 출시 때 Google(iOS·Android 클라이언트)과 Apple(iOS)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
+| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. iOS 앱은 Google(iOS 클라이언트)과 Apple을 네이티브 시트로 쓰고, Android는 Google(Android 클라이언트)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
 | 도메인 · DNS | `fumineko.com`. 웹, 받는 메일, 나중에 유니버설 링크와 서버 | 등록과 DNS는 Cloudflare 대시보드. DNS 토큰이 생기면 GitHub Environments | 있음(아래 "도메인") |
 | Cloudflare R2 | 운영 DB의 암호화된 백업 보관(버킷 `fumineko-db-backup`, 위치 힌트 APAC, 30일 수명 주기). 도메인과 같은 운영자 개인 계정 | 버킷 하나에 Object Read & Write인 API 토큰은 GitHub 저장소 비밀 값(`DB_BACKUP_*`). 백업을 푸는 age 개인 키는 운영자의 비밀번호 관리자와 오프라인 사본에만 | 예정(설정 순서는 `db-backup.md`) |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`, 예정). 백업 접속 문자열과 R2 키는 저장소 비밀 값, 백업 공개 키와 버킷 이름은 저장소 변수 | 있음 |
@@ -55,7 +55,7 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 조직 `eelkom`(무료 플랜), 프로젝트 `fumineko`, 리전 Northeast Asia (Seoul) `ap-northeast-2`. 프로젝트 주소(Project URL)는 대시보드 홈과 Settings → API Keys에 있다
 - 데이터베이스 비밀번호는 만든 사람의 비밀번호 관리자에만 있다. 잃으면 Settings → Database에서 새로 정한다. 바꾸면 백업 접속 문자열(GitHub 저장소 비밀 값 `DB_BACKUP_DATABASE_URL`)도 바꾼다
 - 백업: 무료 플랜에 백업이 없어 GitHub Actions가 하루 한 번 떠서 R2에 둔다. 설정, 복원, 실패 대응은 [db-backup.md](db-backup.md)
-- Authentication → Sign In / Providers: Google만 켰다. Email은 껐다(매직 링크, OTP 포함). 익명 로그인은 껐다
+- Authentication → Sign In / Providers: Google을 켰다. Apple은 앱 출시 때 켠다(아래 "앱 로그인(iOS)"). Email은 껐다(매직 링크, OTP 포함). 익명 로그인은 껐다
 - Authentication → URL Configuration
   - Site URL: `https://fumineko.com`
   - Redirect URLs: `https://fumineko.com/**`, `https://nobinobi-indol.vercel.app/**`, `http://localhost:3000/**`
@@ -71,12 +71,32 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - 브랜딩의 승인된 도메인: `fumineko.com`, `nobinobi-indol.vercel.app`, `<Supabase 프로젝트 ref>.supabase.co`. 클라이언트에 원본을 더하면 자동으로 들어간다
 - 클라이언트 ID와 비밀 값은 Supabase의 Google 공급자 설정에 넣었다. 비밀 값을 새로 만들면 그곳도 함께 바꾼다
 
+### 앱 로그인(iOS)
+
+앱은 웹뷰 안 OAuth를 쓰지 않는다. 네이티브 시트(Capgo 소셜 로그인 플러그인)로 Google이나 Apple의 ID 토큰을 받아 Supabase `signInWithIdToken`에 넘긴다. 시트에는 nonce의 SHA-256 해시를, Supabase에는 원래 nonce를 준다. 같은 Google 계정이면 웹과 앱이 같은 Supabase 사용자(UUID)다. Google의 `sub`는 클라이언트가 달라도 같기 때문이다. Apple로 가입한 사람이 회원탈퇴하면 앱이 Apple 확인 시트를 한 번 더 띄워 인가 코드를 받고, Edge Function `revoke-apple-token`이 그 코드를 토큰으로 바꿔 Apple에 취소한다(`infra/supabase/README.md` "Edge Function").
+
+설정 체크리스트(값은 저장소에 넣지 않는다. 팀 ID와 `.p8` 키는 Supabase 비밀 설정에만 둔다):
+
+- [ ] Apple Developer → Identifiers → `com.fumineko.app`에 Sign in with Apple을 켠다(저장소의 `App.entitlements`가 이 권한을 요청한다)
+- [ ] Apple Developer → Keys에서 Sign in with Apple을 켠 키를 만들고 `.p8`을 내려받는다. 키 ID를 적어 둔다. `.p8`은 다시 받을 수 없으니 비밀번호 관리자에 둔다
+- [ ] Supabase → Authentication → Sign In / Providers → Apple을 켜고 Client IDs에 `com.fumineko.app`을 넣는다. 네이티브 로그인만 쓰므로 Secret Key(웹 OAuth용)는 비워 둔다
+- [ ] Supabase → Edge Functions → Secrets에 `APPLE_TEAM_ID`(팀 ID), `APPLE_KEY_ID`(키 ID), `APPLE_PRIVATE_KEY`(`.p8` 내용 전체, BEGIN·END 줄 포함)를 넣는다. `APPLE_CLIENT_ID`는 넣지 않으면 번들 ID다
+- [ ] 함수를 배포한다: `supabase functions deploy revoke-apple-token --workdir infra --project-ref <ref>`(JWT 확인을 켠 채로)
+- [ ] Google Cloud → 같은 프로젝트 `fumineko`에 iOS 클라이언트(번들 ID `com.fumineko.app`)를 만든다. 클라이언트 ID와 역순 클라이언트 ID(`com.googleusercontent.apps.…`)가 나온다
+- [ ] Supabase → Google 공급자 → Client IDs에 웹 클라이언트 ID 뒤로 iOS 클라이언트 ID를 쉼표로 더한다. Skip nonce checks는 끈 채로 둔다
+- [ ] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`(iOS 클라이언트 ID)를 넣는다. 앱 빌드도 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 쓴다
+- [ ] `apps/mobile/ios/App/App.xcodeproj`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
+- [ ] 기기에서 확인: 웹에서 쓰던 Google 계정으로 앱에 로그인해 기록이 보이는지, Apple로 가입해 회원탈퇴한 뒤 iPhone 설정 → Apple 계정 → Apple로 로그인에서 후미냥이 사라졌는지
+
+Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패하면(설정 누락, Apple 오류) 오류 종류만 알리고 탈퇴는 그대로 한다. 사용자는 iPhone 설정에서 직접 연결을 끊을 수 있다.
+
 ### 환경 변수
 
 | 변수 | 종류 | Vercel 환경 | 쓰임 |
 | --- | --- | --- | --- |
 | `NEXT_PUBLIC_SUPABASE_URL` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | Supabase 프로젝트 주소(`https://<프로젝트 ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 | Production, Preview, Development | publishable 키(`sb_publishable_`로 시작). 접근 통제는 RLS가 한다 |
+| `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID` | 공개 | 없음(앱 빌드 기기의 `.env`에만) | 앱 빌드의 네이티브 Google 로그인. 웹 빌드는 쓰지 않는다 |
 
 secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.
 

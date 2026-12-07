@@ -15,6 +15,10 @@ const config: CapacitorConfig = {
     // 화면이 안전 영역을 스스로 비운다(viewport-fit=cover)
     contentInset: "never",
   },
+  plugins: {
+    // 네이티브 로그인은 Google과 Apple만 쓴다. 나머지 수단의 SDK는 묶지 않는다
+    SocialLogin: { providers: { google: true, apple: true, facebook: false, twitter: false } },
+  },
 };
 
 export default config;
