@@ -22,6 +22,10 @@ describe("AC-1 화면 코드는 세 언어 문구를 모두 불러오는 진입�
     expect(await messages(ROOT, "src/shared/probe.ts")).toHaveLength(1);
   });
 
+  it("AC-1 Node용 문구 입구 import도 막는다", async () => {
+    expect(await messages('import { messages } from "@fumineko/i18n/node";\nexport const m = messages;\n', "src/features/today/probe.tsx")).toHaveLength(1);
+  });
+
   it("AC-1 진입점을 가져오도록 허용한 파일을 거쳐 들어오는 길도 막는다", async () => {
     expect(await messages('import config from "@/i18n/request";\nexport { config };\n', "src/features/today/probe.tsx")).toHaveLength(1);
     expect(await messages('import { manifestFor } from "@/seo/manifest";\nexport { manifestFor };\n', "src/shared/probe.ts")).toHaveLength(1);

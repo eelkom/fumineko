@@ -1,6 +1,6 @@
 import { messages } from "@fumineko/i18n";
 import type { Metadata } from "next";
-import { hasLocale } from "next-intl";
+import { createTranslator, hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
@@ -16,7 +16,8 @@ type Params = Promise<{ lang: string }>;
 export async function licensesMetadata(params: Params): Promise<Metadata> {
   const { lang } = await params;
   if (!hasLocale(routing.locales, lang)) return {};
-  return { title: messages[lang].legal.licenses, alternates: alternatesFor(lang, LICENSES_PATH) };
+  const t = createTranslator({ locale: lang, messages: messages[lang], namespace: "legal" });
+  return { title: t("licenses"), alternates: alternatesFor(lang, LICENSES_PATH) };
 }
 
 /** 오픈소스 라이선스. 약관 페이지와 같은 머리(뒤로와 제목)로 로그인 없이 읽고 빌드 때 정적으로 만든다. 조가 없어 목차는 없다 */

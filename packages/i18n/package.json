@@ -6,6 +6,7 @@
   "exports": {
     ".": "./src/index.ts",
     "./locales": "./src/locales.ts",
+    "./node": "./src/node.ts",
     "./error-messages": "./generated/errorMessages.ts"
   },
   "scripts": {

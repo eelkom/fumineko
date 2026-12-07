@@ -51,12 +51,23 @@ const config: NextConfig = {
 };
 
 /**
+ * 문구 JSON을 빌드 때 미리 컴파일해 브라우저 번들에서 ICU 파서를 뺀다(첫 진입 JS 예산).
+ * 경로는 @fumineko/i18n의 문구 폴더이고, 그 패키지가 JSON import 속성을 두지 않는 이유도 이 설정이다.
+ */
+const withIntl = createNextIntlPlugin({
+  requestConfig: "./src/i18n/request.ts",
+  experimental: {
+    messages: { path: "../../packages/i18n/messages", format: "json", locales: "infer", precompile: true },
+  },
+});
+
+/**
  * Sentry 빌드 설정(조직 nobinobi, 프로젝트 nobinobi-web, US). 소스맵은 SENTRY_AUTH_TOKEN이 있는 빌드에서만 올리고,
  * 올린 뒤(올리지 않았어도) 브라우저용 소스맵은 빌드 결과에서 지워 공개하지 않는다. 토큰이 없으면 올리기를 건너뛰고 빌드는 그대로 된다.
  * 트레이싱과 세션 녹화 코드는 번들에서 뺀다.
  * 조직과 프로젝트 이름은 Sentry에 만든 실제 이름이라 앱 이름과 따로 두고, Sentry에서 이름을 바꿀 때 함께 바꾼다.
  */
-export default withSentryConfig(createNextIntlPlugin("./src/i18n/request.ts")(config), {
+export default withSentryConfig(withIntl(config), {
   org: "nobinobi",
   project: "nobinobi-web",
   ...(process.env.SENTRY_AUTH_TOKEN && { authToken: process.env.SENTRY_AUTH_TOKEN }),
