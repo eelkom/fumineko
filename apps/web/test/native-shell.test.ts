@@ -30,6 +30,12 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
     expect(alias["@/platform/LockScrollWhenFits"]).toBe("./src/platform/LockScrollWhenFits.web.ts");
   });
+
+  it("AC-3 웹 빌드는 마디 햅틱을 플러그인 없는 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/haptics"]).toBe("./src/platform/haptics.web.ts");
+    expect(read("src/platform/haptics.web.ts")).not.toMatch(/@capacitor/);
+  });
 });
 
 describe("앱의 하단 내비 높이", () => {
