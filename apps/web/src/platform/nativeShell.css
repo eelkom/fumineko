@@ -1,5 +1,5 @@
 /*
- * 앱 빌드에서만 싣는 규칙: 화면 전체의 가로 밀림과 튕김, 입력 칸 밖의 글 선택과 길게 누르기 메뉴를 막는다.
+ * 앱 빌드에서만 싣는 규칙: 화면 전체의 가로 밀림과 튕김, 입력 칸 밖의 글 선택과 길게 누르기 메뉴를 막고, 하단 내비를 iOS 탭 바 높이로 둔다.
  * 웹 빌드는 이 경로를 빈 파일(nativeShell.web.css)로 바꾼다. 옆으로 넘기는 요소(주간 띠, 달력)는 그 요소의 규칙 그대로다.
  */
 html,
@@ -20,4 +20,11 @@ textarea,
   -webkit-user-select: text;
   user-select: text;
   -webkit-touch-callout: default;
+}
+
+/* 하단 내비 탭 칸은 iOS 탭 바처럼 49px이고 아이콘과 이름은 위쪽에 놓는다. 본문의 아래 여백도 이 높이를 쓴다 */
+:root {
+  --nav-tab-height: 49px;
+  --nav-tab-align: flex-start;
+  --nav-tab-pad-top: 7px;
 }
