@@ -20,10 +20,10 @@ describe("AC-1 언어 없는 주소는 판별한 언어의 같은 경로로 보�
     expect(location("/app/report?week=1", { language: "ja" })).toMatchObject({ to: "http://localhost/ja/app/report?week=1" });
   });
 
-  it("AC-1 고른 언어(쿠키)가 먼저이고, 없으면 기본 언어다", () => {
+  it("AC-1 고른 언어(쿠키)가 먼저이고, 없으면 영어다", () => {
     expect(location("/app", { cookie: "en", language: "ja" }).to).toBe("http://localhost/en/app");
-    expect(location("/app", { language: "fr-FR" }).to).toBe("http://localhost/ko/app");
-    expect(location("/app").to).toBe("http://localhost/ko/app");
+    expect(location("/app", { language: "zh-CN" }).to).toBe("http://localhost/en/app");
+    expect(location("/app").to).toBe("http://localhost/en/app");
   });
 
   it("AC-1 보낼 때 쿠키를 쓰지 않고, 공유 캐시에 남기지 않는다", () => {

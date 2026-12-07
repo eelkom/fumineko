@@ -19,11 +19,17 @@ describe("AC-1 언어 없는 주소의 언어", () => {
     expect(pickLocale(undefined, "ja;q=0, en;q=0.1")).toBe("en");
   });
 
-  it("AC-1 없거나 지원하지 않거나 잘못된 값이면 기본 언어다", () => {
-    expect(pickLocale(undefined, null)).toBe("ko");
-    expect(pickLocale(undefined, "")).toBe("ko");
-    expect(pickLocale(undefined, "fr-FR, de;q=0.8, *;q=0.1")).toBe("ko");
-    expect(pickLocale("fr", "fr")).toBe("ko");
+  it("AC-1 없거나 지원하지 않거나 잘못된 값이면 영어다", () => {
+    expect(pickLocale(undefined, null)).toBe("en");
+    expect(pickLocale(undefined, "")).toBe("en");
+    expect(pickLocale(undefined, "*")).toBe("en");
+    expect(pickLocale(undefined, "zh-CN,zh;q=0.9")).toBe("en");
+    expect(pickLocale(undefined, "fr-FR, de;q=0.8, *;q=0.1")).toBe("en");
+    expect(pickLocale("fr", "fr")).toBe("en");
     expect(pickLocale("xx", "ja")).toBe("ja");
+  });
+
+  it("AC-1 지원하지 않는 언어 뒤에 지원 언어가 있으면 그 언어다", () => {
+    expect(pickLocale(undefined, "zh-CN,zh;q=0.9,ja;q=0.8")).toBe("ja");
   });
 });

@@ -18,7 +18,7 @@ test.describe("AC-1 언어 없는 주소", () => {
     await context.close();
   });
 
-  test("AC-1 고른 언어가 브라우저 언어보다 앞서고, 지원하지 않는 언어면 기본 언어다", async ({ browser }) => {
+  test("AC-1 고른 언어가 브라우저 언어보다 앞서고, 지원하지 않는 언어면 영어다", async ({ browser }) => {
     const chosen = await browser.newContext({ locale: "ja-JP" });
     await remember(chosen, "en");
     const page = await chosen.newPage();
@@ -26,11 +26,11 @@ test.describe("AC-1 언어 없는 주소", () => {
     await expect(page).toHaveURL(/\/en\/app$/);
     await chosen.close();
 
-    const french = await browser.newContext({ locale: "fr-FR" });
-    const other = await french.newPage();
+    const chinese = await browser.newContext({ locale: "zh-CN" });
+    const other = await chinese.newPage();
     await other.goto("/app");
-    await expect(other).toHaveURL(/\/ko\/app$/);
-    await french.close();
+    await expect(other).toHaveURL(/\/en\/app$/);
+    await chinese.close();
   });
 });
 
