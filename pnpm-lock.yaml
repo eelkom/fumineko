@@ -118,6 +118,9 @@ importers:
       '@fumineko/config':
         specifier: workspace:^
         version: link:../../packages/config
+      '@next/env':
+        specifier: 16.4.6
+        version: 16.4.6
       '@playwright/test':
         specifier: ^1.65.1
         version: 1.65.1
