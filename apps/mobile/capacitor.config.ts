@@ -14,6 +14,8 @@ const config: CapacitorConfig = {
   ios: {
     // 화면이 안전 영역을 스스로 비운다(viewport-fit=cover)
     contentInset: "never",
+    // 링크를 길게 눌러도 브라우저 같은 미리보기를 띄우지 않는다
+    allowsLinkPreview: false,
   },
   plugins: {
     // 네이티브 로그인은 Google과 Apple만 쓴다. 나머지 수단의 SDK는 묶지 않는다

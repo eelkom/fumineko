@@ -1,0 +1,51 @@
+// @vitest-environment node
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { describe, expect, it } from "vitest";
+import { webOnly } from "../next.config";
+
+const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
+const rules = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
+
+describe("앱 빌드에서만 싣는 화면 규칙", () => {
+  const app = rules(read("src/platform/nativeShell.css"));
+
+  it("AC-2 화면 전체는 가로로 밀리거나 튕기지 않고, 세로 튕김은 건드리지 않는다", () => {
+    expect(app).toMatch(/html,\s*body\s*\{[^}]*overflow-x: clip;[^}]*overscroll-behavior-x: none;/);
+    expect(app).not.toMatch(/overscroll-behavior(-y)?:/);
+  });
+
+  it("AC-3 입력 칸 밖은 글 선택과 길게 누르기 메뉴가 없고, 입력 칸은 고를 수 있다", () => {
+    expect(app).toMatch(/body\s*\{[^}]*user-select: none;[^}]*-webkit-touch-callout: none;/);
+    expect(app).toMatch(/input,\s*textarea,\s*\[contenteditable\]:not\(\[contenteditable="false"\]\)\s*\{[^}]*user-select: text;/);
+  });
+
+  it("AC-4 웹 빌드는 같은 경로를 규칙이 없는 빈 파일로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/nativeShell.css"]).toBe("./src/platform/nativeShell.web.css");
+    expect(rules(read("src/platform/nativeShell.web.css"))).toBe("");
+  });
+
+  it("웹 빌드는 스크롤 고정 컴포넌트를 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/LockScrollWhenFits"]).toBe("./src/platform/LockScrollWhenFits.web.ts");
+  });
+});
+
+describe("앱의 하단 내비 높이", () => {
+  const app = rules(read("src/platform/nativeShell.css"));
+
+  it("AC-1 앱의 하단 내비 탭 칸은 iOS 탭 바처럼 49px이고 위쪽에 놓인다", () => {
+    expect(app).toMatch(/:root\s*\{[^}]*--nav-tab-height: 49px;[^}]*--nav-tab-align: flex-start;/);
+  });
+
+  it("AC-1 본문의 아래 여백과 내비 칸은 같은 높이 변수를 쓰고, AC-2 변수가 없는 웹은 지금 값 그대로다", () => {
+    const nav = read("src/features/nav/BottomNav.module.css");
+    const main = read("src/app/[lang]/app/layout.module.css");
+    expect(nav).toContain("min-height: var(--nav-tab-height, calc(var(--size-tap) + var(--space-5) - 1px));");
+    expect(nav).toContain("justify-content: var(--nav-tab-align, center);");
+    expect(main).toContain(
+      "--app-bottom-inset: calc(var(--nav-tab-height, calc(var(--size-tap) + var(--space-3))) + env(safe-area-inset-bottom));",
+    );
+  });
+});

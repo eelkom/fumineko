@@ -26,9 +26,11 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
+  /* 앱 빌드는 iOS 탭 바처럼 낮은 칸 위쪽에 놓는다(nativeShell.css가 변수를 정한다) */
+  justify-content: var(--nav-tab-align, center);
   gap: 3px;
-  min-height: calc(var(--size-tap) + var(--space-5) - 1px);
+  min-height: var(--nav-tab-height, calc(var(--size-tap) + var(--space-5) - 1px));
+  padding-top: var(--nav-tab-pad-top, 0);
   color: var(--color-ink-3);
   font-size: var(--font-size-eyebrow);
   font-weight: 400;

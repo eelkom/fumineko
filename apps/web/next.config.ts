@@ -34,12 +34,14 @@ export const appExport: NextConfig = {
   env: { NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
 };
 
-const webOnly: NextConfig = {
+export const webOnly: NextConfig = {
   pageExtensions: [...WEB_ONLY_EXTENSIONS, "tsx", "ts"],
-  // 앱 빌드에서만 그리는 컴포넌트는 웹 빌드에서 빈 모듈로 바꿔 웹 첫 진입 JS에 싣지 않는다
+  // 앱 빌드에서만 쓰는 컴포넌트와 CSS는 웹 빌드에서 빈 모듈로 바꿔 웹 첫 진입에 싣지 않는다
   turbopack: {
     resolveAlias: {
       "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts",
+      "@/platform/nativeShell.css": "./src/platform/nativeShell.web.css",
+      "@/platform/LockScrollWhenFits": "./src/platform/LockScrollWhenFits.web.ts",
       "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
     },
   },
