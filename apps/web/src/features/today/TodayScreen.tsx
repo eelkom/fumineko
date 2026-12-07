@@ -12,12 +12,14 @@ import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { KeepSafeLine } from "./KeepSafeLine";
 import { LoginPromptLine } from "./LoginPromptLine";
 import { MoveOutLine } from "./MoveOutLine";
+import { NewsAlertLine } from "./NewsAlertLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
 import { entryOn } from "./selectors";
 import { TodayHeader } from "./TodayHeader";
 import { useKeepSafe } from "./useKeepSafe";
+import { useNewsAlertAsk } from "./useNewsAlertAsk";
 import styles from "./Today.module.css";
 
 /**
@@ -82,6 +84,8 @@ export function TodayScreen() {
   const noteFlowDone = notesOn && noteOpened;
   const showBlocked = loginBlocked && !noteFlowDone;
   const showKeepSafe = keepSafeReady && !showBlocked;
+  // 앱에서 소식 알림을 묻는 날은 그 물음이 기록 지키기 안내 자리를 쓴다
+  const newsAsk = useNewsAlertAsk();
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다
   const canCelebrate = noteId === null || noteOpened || mine?.segment.source !== "daily_entry";
   // 후미 얼굴을 정하는 오늘의 때. 기분 얼굴은 새 기록 폼에서 고른 동안만이고, 쪽지 건넴과 큰 목표는 무대가 기뻐하는 순간에만 얼굴이 된다
@@ -101,7 +105,9 @@ export function TodayScreen() {
       <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} homeSeq={homeSeq} detailHidden={sheetDay !== null} />
       {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
-      {showKeepSafe && <KeepSafeSlot notice={notice} />}
+      {/* 오늘 소식 알림에 답했으면(answered) 그 자리는 그날 비고, 기록 지키기 안내는 다음 봉투를 보낸 날로 밀린다 */}
+      {showKeepSafe && newsAsk === "ask" && <NewsAlertLine />}
+      {showKeepSafe && newsAsk === null && <KeepSafeSlot notice={notice} />}
       <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
       {showRecall && <RecallCard recall={recall} onOpenDay={openDaySheet} />}
       {sheetDay && <LazyDaySheet initialDate={sheetDay} onDateChange={focusDate} onClose={closeDaySheet} />}
