@@ -26,6 +26,9 @@ importers:
       '@capacitor/ios':
         specifier: ^9.1.0
         version: 9.1.0(@capacitor/core@9.1.0)
+      '@capacitor/local-notifications':
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.1.0)
       '@capgo/capacitor-social-login':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.1.0)
@@ -49,6 +52,9 @@ importers:
         specifier: ^9.1.0
         version: 9.1.0
       '@capacitor/haptics':
+        specifier: ^9.0.0
+        version: 9.0.0(@capacitor/core@9.1.0)
+      '@capacitor/local-notifications':
         specifier: ^9.0.0
         version: 9.0.0(@capacitor/core@9.1.0)
       '@capgo/capacitor-social-login':
@@ -613,6 +619,11 @@ packages:
     resolution: {integrity: sha512-FQOCG0GtZwruzYdzopJcuR9tGXsTArd9Iv6FT5gjt1HOPYLj1Xj2r9XpfWdmxL1uAefVBzADgx4UdEbqsERAZw==}
     peerDependencies:
       '@capacitor/core': ^9.1.0
+
+  '@capacitor/local-notifications@9.0.0':
+    resolution: {integrity: sha512-yWewzHPjC/RK6Uw/plFL94p5mUCS9is3SdEhBXnqBnq7VPyzzTq+IhUR28iFeEWNpQFMuvuN0rQF4WKBuMTeNw==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@capgo/capacitor-social-login@9.0.2':
     resolution: {integrity: sha512-krQmA/ObbN0szxOfXbAIyDCtNw8SQllHJfgRigJybSb5rdHYV6xaeBFAyFrV8SAAyT5fncky2aFEIlLbJ3zgOA==}
@@ -5846,6 +5857,10 @@ snapshots:
       '@capacitor/core': 9.1.0
 
   '@capacitor/ios@9.1.0(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
+
+  '@capacitor/local-notifications@9.0.0(@capacitor/core@9.1.0)':
     dependencies:
       '@capacitor/core': 9.1.0
 
