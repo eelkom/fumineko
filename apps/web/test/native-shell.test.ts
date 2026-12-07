@@ -31,6 +31,14 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     expect(alias["@/platform/LockScrollWhenFits"]).toBe("./src/platform/LockScrollWhenFits.web.ts");
   });
 
+  it("AC-7 웹 빌드는 소식 알림 입구와 걸어 두기를 플러그인 없는 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/newsAlert/localAlerts"]).toBe("./src/platform/newsAlert/localAlerts.web.ts");
+    expect(alias["@/features/newsAlert/NewsAlertScheduler"]).toBe("./src/features/newsAlert/NewsAlertScheduler.web.ts");
+    expect(read("src/platform/newsAlert/localAlerts.web.ts")).not.toMatch(/from "@capacitor/);
+    expect(read("src/features/newsAlert/NewsAlertScheduler.web.ts")).not.toMatch(/import/);
+  });
+
   it("AC-3 웹 빌드는 마디 햅틱을 플러그인 없는 빈 모듈로 바꾼다", () => {
     const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
     expect(alias["@/platform/haptics"]).toBe("./src/platform/haptics.web.ts");

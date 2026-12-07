@@ -200,6 +200,9 @@
     },
     "news": "후미의 소식 받기",
     "newsHint": "하루 한 번 우체통에 골목 이야기가 와요. 읽어도 마디는 그대로예요.",
+    "newsAlert": "소식 알림",
+    "newsAlertHint": "저녁 8시에 소식이 왔다고 알려 줘요.",
+    "newsAlertDenied": "기기 설정에서 후미냥 알림을 허용하면 받을 수 있어요.",
     "records": "내 기록",
     "entriesCount": "{n}통",
     "entryDay": "{day}일 {weekday}",
@@ -524,5 +527,12 @@
     "body": "업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.",
     "bodyNoStore": "App Store에서 후미냥을 업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.",
     "button": "App Store에서 업데이트"
+  },
+  "newsAlert": {
+    "ask": "후미의 소식이 오면 알려 줄까요?",
+    "yes": "알려 줘요",
+    "no": "괜찮아요",
+    "titleLead": "후미가 봉투를 두고 갔어",
+    "titleFriend": "{name}가 봉투를 물고 왔어"
   }
 }
