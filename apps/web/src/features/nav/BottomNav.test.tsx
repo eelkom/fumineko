@@ -7,11 +7,14 @@ import { TAP_SLOP } from "./TabLink";
 
 const pathname = vi.hoisted(() => ({ current: "/ko/app" }));
 const push = vi.hoisted(() => vi.fn());
+const tapHaptic = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ usePathname: () => pathname.current, useRouter: () => ({ push }) }));
+vi.mock("@/platform/haptics", () => ({ tapHaptic }));
 
 afterEach(() => {
   cleanup();
   push.mockClear();
+  tapHaptic.mockReset();
   pathname.current = "/ko/app";
   vi.unstubAllGlobals();
   window.scrollY = 0;
@@ -111,6 +114,39 @@ describe("스크롤이 멈추기 전에 눌러도 옮기는 탭", () => {
     renderWithIntl(<BottomNav />);
     expect(tapPrevented(screen.getByRole("link", { name: "오늘" }))).toBe(false);
     expect(push).not.toHaveBeenCalled();
+  });
+});
+
+describe("앱에서 탭을 옮길 때의 햅틱", () => {
+  const at = (x: number, y: number) => [{ clientX: x, clientY: y }];
+  const tap = (link: HTMLElement, end = { x: 20, y: 20 }, moves: { x: number; y: number }[] = []) => {
+    fireEvent.touchStart(link, { touches: at(20, 20) });
+    for (const m of moves) fireEvent.touchMove(link, { touches: at(m.x, m.y) });
+    fireEvent.touchEnd(link, { touches: [], changedTouches: at(end.x, end.y) });
+  };
+
+  it("AC-1 다른 탭을 손가락으로 탭하면 햅틱을 한 번 울리고 그 화면으로 옮긴다", () => {
+    renderWithIntl(<BottomNav />);
+    tap(screen.getByRole("link", { name: "돌아보기" }));
+    expect(tapHaptic).toHaveBeenCalledOnce();
+    expect(push).toHaveBeenCalledExactlyOnceWith("/ko/app/report");
+  });
+
+  it("AC-2 지금 탭을 다시 누르거나 미끄러진 터치, 취소된 터치에서는 울리지 않는다", () => {
+    renderWithIntl(<BottomNav />);
+    tap(screen.getByRole("link", { name: "오늘" }));
+    const report = screen.getByRole("link", { name: "돌아보기" });
+    tap(report, { x: 20, y: 20 }, [{ x: 20, y: 40 }]);
+    fireEvent.touchStart(report, { touches: at(20, 20) });
+    fireEvent.touchCancel(report);
+    fireEvent.touchEnd(report, { changedTouches: at(20, 20) });
+    expect(tapHaptic).not.toHaveBeenCalled();
+  });
+
+  it("마우스나 키보드 click은 울리지 않는다", () => {
+    renderWithIntl(<BottomNav />);
+    fireEvent.click(screen.getByRole("link", { name: "돌아보기" }));
+    expect(tapHaptic).not.toHaveBeenCalled();
   });
 });
 
