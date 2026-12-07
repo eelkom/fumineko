@@ -4,7 +4,11 @@ import { isCampaignKey, POSTHOG_OPTIONS, scrubCapture, startPostHog } from "./po
 const sdk = vi.hoisted(() => ({ init: vi.fn(), capture: vi.fn(), register: vi.fn() }));
 vi.mock("posthog-js/dist/module.slim.no-external", () => ({ default: sdk }));
 
-afterEach(() => vi.restoreAllMocks());
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.unstubAllEnvs();
+  vi.resetModules();
+});
 
 describe("PostHog 설정", () => {
   it("이용 분석 AC-1 화면을 스스로 모으는 기능은 모두 끄고, 익명 식별자는 쿠키 없이 localStorage에만 남긴다", () => {
@@ -37,6 +41,21 @@ describe("PostHog 설정", () => {
     expect(sdk.init).toHaveBeenCalledWith("phc_test", { ...POSTHOG_OPTIONS, api_host: "https://us.i.posthog.com" });
     expect(sdk.register).toHaveBeenCalledWith({ deploy_env: "unknown" });
     expect(client).toBe(sdk);
+  });
+
+  it("AC-3 웹 빌드의 배포 환경은 Vercel이 넣는 값이다", () => {
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "preview");
+    startPostHog("phc_test", "https://us.i.posthog.com");
+    expect(sdk.register).toHaveBeenLastCalledWith({ deploy_env: "preview" });
+  });
+
+  it("AC-3 앱 빌드의 배포 환경은 app이다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BUILD_TARGET", "app");
+    vi.stubEnv("NEXT_PUBLIC_VERCEL_ENV", "production");
+    vi.resetModules();
+    const { startPostHog: startInApp } = await import("./posthog");
+    startInApp("phc_test", "https://us.i.posthog.com");
+    expect(sdk.register).toHaveBeenLastCalledWith({ deploy_env: "app" });
   });
 });
 

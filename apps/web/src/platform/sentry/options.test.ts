@@ -1,5 +1,5 @@
 import type { ErrorEvent } from "@sentry/nextjs";
-import { describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { keepBreadcrumb, scrubEvent, SENTRY_OPTIONS } from "./options";
 
 describe("AC-3 Sentry로 보내기 전 전처리", () => {
@@ -63,5 +63,23 @@ describe("AC-3 Sentry로 보내기 전 전처리", () => {
       ],
     });
     expect(scrubbed.breadcrumbs).toEqual([{ category: "navigation", data: { from: "/ko", to: "/ko/app" } }]);
+  });
+});
+
+describe("앱과 웹 나눠 보기", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("AC-2 앱 빌드는 environment를 app으로 보낸다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BUILD_TARGET", "app");
+    vi.resetModules();
+    const { SENTRY_OPTIONS: app } = await import("./options");
+    expect(app).toHaveProperty("environment", "app");
+  });
+
+  it("AC-2 웹 빌드는 environment를 정하지 않아 배포가 넣는 값을 쓴다", () => {
+    expect(SENTRY_OPTIONS).not.toHaveProperty("environment");
   });
 });

@@ -29,9 +29,8 @@ export const appExport: NextConfig = {
   output: "export",
   trailingSlash: true,
   pageExtensions: ["tsx", "ts"],
-  // 앱은 웹과 같은 Supabase로 로그인한다(공개 설정과 Google iOS 클라이언트 ID는 .env 값 그대로). 분석과 오류 수집은 아직 없이 낸다.
-  // 이 기기의 .env 파일에 그 키가 있어도 앱 묶음에는 빈 값을 넣는다
-  env: { NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
+  // 로그인(Supabase, Google iOS 클라이언트 ID), 분석(PostHog), 오류 수집(Sentry) 키는 이 기기의 .env 값을 그대로 쓴다.
+  // 앱에서 온 것은 environment와 deploy_env `app`으로 웹과 나눠 본다(src/platform/sentry/options.ts, analytics/posthog.ts)
 };
 
 export const webOnly: NextConfig = {
