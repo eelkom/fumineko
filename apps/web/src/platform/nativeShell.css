@@ -1,0 +1,23 @@
+/*
+ * 앱 빌드에서만 싣는 규칙: 화면 전체의 가로 밀림과 튕김, 입력 칸 밖의 글 선택과 길게 누르기 메뉴를 막는다.
+ * 웹 빌드는 이 경로를 빈 파일(nativeShell.web.css)로 바꾼다. 옆으로 넘기는 요소(주간 띠, 달력)는 그 요소의 규칙 그대로다.
+ */
+html,
+body {
+  overflow-x: clip;
+  overscroll-behavior-x: none;
+}
+
+body {
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+input,
+textarea,
+[contenteditable]:not([contenteditable="false"]) {
+  -webkit-user-select: text;
+  user-select: text;
+  -webkit-touch-callout: default;
+}
