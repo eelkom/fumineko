@@ -2,3 +2,4 @@
 export * from "./sync";
 export * from "./stampBook";
 export * from "./appleRevoke";
+export * from "./appVersion";
