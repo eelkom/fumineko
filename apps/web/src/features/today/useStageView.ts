@@ -8,8 +8,7 @@ export interface StageView {
 }
 
 /**
- * 옆으로 밀리는 무대를 지켜본다. 마디 우표의 가운데 자리를 재 두고, 무대를 밀 때마다 지금 보이는 마디 범위와
- * 꼬리 쪽(왼쪽)에 더 있는지를 알려 준다. goTo는 그 마디를 무대 가운데로 데려온다.
+ * 옆으로 밀리는 무대를 지켜본다. 마디 우표의 가운데 자리를 재 두고, 무대를 밀 때마다 지금 보이는 마디 범위를 알려 준다. goTo는 그 마디를 무대 가운데로 데려온다.
  * 자리는 마디 수(count)가 바뀌거나 무대 크기가 바뀔 때만 다시 잰다
  */
 export function useStageView(
@@ -18,7 +17,6 @@ export function useStageView(
   reduced: boolean,
 ) {
   const [view, setView] = useState<StageView | null>(null);
-  const [moreLeft, setMoreLeft] = useState(false);
   const centers = useRef<number[]>([]);
 
   useEffect(() => {
@@ -47,7 +45,6 @@ export function useStageView(
       setView((v) =>
         v?.first === next?.first && v?.last === next?.last ? v : next,
       );
-      setMoreLeft(from > 1);
     };
     const onScroll = () => {
       if (!frame) frame = requestAnimationFrame(update);
@@ -81,5 +78,5 @@ export function useStageView(
     });
   };
 
-  return { view, moreLeft, goTo };
+  return { view, goTo };
 }

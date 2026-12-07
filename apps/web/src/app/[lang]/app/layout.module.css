@@ -6,7 +6,7 @@
  */
 .main {
   --app-gutter: var(--space-4);
-  --app-bottom-inset: calc(var(--size-tap) + var(--space-3) + env(safe-area-inset-bottom));
+  --app-bottom-inset: calc(var(--nav-tab-height, calc(var(--size-tap) + var(--space-3))) + env(safe-area-inset-bottom));
   isolation: isolate;
   max-width: var(--space-column);
   margin: 0 auto;

@@ -7,6 +7,7 @@ import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
 import { isAppBuild } from "@/platform/buildTarget";
+import { LockScrollWhenFits } from "@/platform/LockScrollWhenFits";
 import { RememberAppLocale } from "@/platform/RememberAppLocale";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
@@ -44,8 +45,15 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <StripInternalParam />
-        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남긴다 */}
-        {isAppBuild ? <RememberAppLocale lang={lang} /> : <VercelAnalytics />}
+        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정한다 */}
+        {isAppBuild ? (
+          <>
+            <RememberAppLocale lang={lang} />
+            <LockScrollWhenFits />
+          </>
+        ) : (
+          <VercelAnalytics />
+        )}
       </body>
     </html>
   );

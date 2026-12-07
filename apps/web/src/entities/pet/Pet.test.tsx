@@ -288,3 +288,34 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.pet,\s*\.pet \* \{\s*animation: none !important;/);
   });
 });
+
+describe("화면 밖 몸짓 멈춤", () => {
+  it("AC-4 그림이 화면 밖으로 나가면 몸짓을 멈추고, 돌아오면 다시 움직인다", () => {
+    let notify: (entries: Partial<IntersectionObserverEntry>[]) => void = () => {};
+    const disconnect = vi.fn();
+    vi.stubGlobal(
+      "IntersectionObserver",
+      class {
+        constructor(cb: (entries: Partial<IntersectionObserverEntry>[]) => void) {
+          notify = cb;
+        }
+        observe() {}
+        disconnect = disconnect;
+      },
+    );
+    const { container, unmount } = render(<Pet links={sampleLinks(3)} moodColor="red" />);
+    const svg = container.querySelector("svg")!;
+    act(() => notify([{ isIntersecting: false }]));
+    expect(svg.hasAttribute("data-offscreen")).toBe(true);
+    act(() => notify([{ isIntersecting: true }]));
+    expect(svg.hasAttribute("data-offscreen")).toBe(false);
+    unmount();
+    expect(disconnect).toHaveBeenCalled();
+    vi.unstubAllGlobals();
+  });
+
+  it("AC-4 멈춤 표시가 붙으면 그림 안의 모든 몸짓이 멈춘다", () => {
+    const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
+    expect(css).toMatch(/\.pet\[data-offscreen\],\s*\.pet\[data-offscreen\] \*\s*\{\s*animation-play-state: paused !important;/);
+  });
+});

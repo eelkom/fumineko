@@ -157,6 +157,12 @@
   }
 }
 
+/* 화면 밖에 있는 동안(Pet이 data-offscreen을 붙인다) 모든 몸짓을 멈춘다 */
+.pet[data-offscreen],
+.pet[data-offscreen] * {
+  animation-play-state: paused !important;
+}
+
 /* ---- 마이페이지 놀이: 기본은 제자리 걷기, 명령이 오면 다리를 세우고 한 동작을 한 뒤 다시 걷는다 ---- */
 /* 놀기 무대: 뒤에 골목(.playAlley)을 깔고 그 땅에 발을 세운다 */
 .stage {

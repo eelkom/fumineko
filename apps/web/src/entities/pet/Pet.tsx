@@ -11,6 +11,7 @@ import { CHARACTER_ART } from "./art/index";
 import { PART, partSelector } from "./parts";
 import styles from "./Pet.module.css";
 import { applyLayout } from "./layout";
+import { usePauseWhenOffscreen } from "./usePauseWhenOffscreen";
 import { useReducedMotion } from "./useReducedMotion";
 
 export interface PetLink {
@@ -76,6 +77,8 @@ export function Pet(props: PetProps) {
   const clipId = `collar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // 다리 길이가 캐릭터마다 달라, 발이 FRAME.feetY에 닿도록 그린 층을 함께 내린다(누르는 영역은 그대로)
   const drop = `translate(0 ${FRAME.feetY - ground})`;
+
+  usePauseWhenOffscreen(svgRef);
 
   useLayoutEffect(() => {
     const svg = svgRef.current;
