@@ -1,4 +1,4 @@
-import { PULL_PAGE_SIZE } from "@fumineko/contracts";
+import { PULL_PAGE_SIZE, REVOKE_APPLE_TOKEN_FUNCTION, type RevokeAppleTokenRequest } from "@fumineko/contracts";
 import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
@@ -10,6 +10,12 @@ import type { AuthUser, LoginMethod, SupabaseServices } from "./types";
 const loginMethod = (user: Pick<User, "app_metadata">): LoginMethod | undefined => {
   const provider = user.app_metadata?.["provider"];
   return provider === "google" || provider === "apple" ? provider : undefined;
+};
+
+/** Apple로 가입했거나 Apple 신원이 붙은 계정인가. 탈퇴할 때 Apple 토큰을 취소한다 */
+const hasAppleIdentity = (user: Pick<User, "app_metadata">): boolean => {
+  const providers: unknown = user.app_metadata?.["providers"];
+  return loginMethod(user) === "apple" || (Array.isArray(providers) && providers.includes("apple"));
 };
 
 function toUser(user: User | null | undefined): AuthUser | null {
@@ -37,20 +43,48 @@ const throwIfError = (op: string, error: { code?: string | undefined } | null) =
   if (error) throw new Error(`supabase ${op}: ${error.code ?? "error"}`);
 };
 
+/** Apple 인가 코드는 5분 동안 한 번 쓸 수 있다. 여유를 두고 4분 안에만 다시 쓴다 */
+const APPLE_CODE_REUSE_MS = 4 * 60 * 1000;
+
+/** 서버 함수 오류의 종류. 응답 본문은 보내지 않는다 */
+const functionErrorKind = (error: unknown) => (error instanceof Error ? error.name : "error");
+
 /**
  * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
  * native가 있으면(앱 빌드) 로그인은 네이티브 시트로 받은 ID 토큰으로 하고 페이지를 떠나지 않는다.
  * 첫 진입 번들에 싣지 않도록 동적 import로만 연다.
  */
-export function createSupabaseServices({ url, key }: SupabaseConfig, native?: NativeLogin): SupabaseServices {
+export function createSupabaseServices({ url, key }: SupabaseConfig, native?: NativeLogin, now: () => number = Date.now): SupabaseServices {
   const client = createClient(url, key, {
     auth: { flowType: "pkce", storageKey: AUTH_STORAGE_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
+
+  /** 막 Apple로 로그인하며 받은 인가 코드. 한 번 쓰면 버린다 */
+  let lastAppleCode: { code: string; at: number } | null = null;
 
   const sessionMethod = async () => {
     const { data } = await client.auth.getSession();
     const user = data.session?.user;
     return user ? loginMethod(user) : undefined;
+  };
+
+  /**
+   * Apple 토큰을 취소할 인가 코드. 막 로그인하며 받은 코드가 아직 쓸 수 있으면 그것을, 아니면 Apple 확인 시트로 새로 받는다.
+   * 사람이 시트를 닫으면 "cancelled"다. 시트가 다른 이유로 실패하면 종류만 알리고 코드 없이(undefined) 탈퇴를 잇는다
+   */
+  const appleCodeForRevoke = async (sheet: NativeLogin): Promise<string | "cancelled" | undefined> => {
+    const recent = lastAppleCode;
+    lastAppleCode = null;
+    if (recent && now() - recent.at < APPLE_CODE_REUSE_MS) return recent.code;
+    try {
+      const { authorizationCode } = await sheet.signIn("apple", (await createNonce()).hashed);
+      if (!authorizationCode) reportError(new Error("apple revoke: no authorization code"));
+      return authorizationCode;
+    } catch (error) {
+      if (error instanceof LoginCancelled) return "cancelled";
+      reportError(new Error("apple revoke: sheet failed"));
+      return undefined;
+    }
   };
 
   return {
@@ -89,6 +123,8 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
         throwIfError("sign-in", error);
         const user = toUser(data.user);
         if (!user) throw new Error("supabase sign-in: no user");
+        // 처음 만든 Apple 계정이 약관을 거절하면 바로 지우므로, 그때 확인 시트를 다시 띄우지 않게 이 코드를 잠깐 둔다
+        lastAppleCode = method === "apple" && credential.authorizationCode ? { code: credential.authorizationCode, at: now() } : null;
         return { kind: "signed_in", user };
       },
       async signOut() {
@@ -100,6 +136,16 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
       async deleteAccount() {
         const { data } = await client.auth.getSession();
         const signedIn = data.session?.user;
+        if (native && signedIn && hasAppleIdentity(signedIn)) {
+          const code = await appleCodeForRevoke(native);
+          if (code === "cancelled") return false;
+          // 취소에 실패해도 탈퇴는 막지 않는다. 운영자가 알 수 있게 종류만 알린다
+          if (code) {
+            const body: RevokeAppleTokenRequest = { authorizationCode: code };
+            const { error } = await client.functions.invoke(REVOKE_APPLE_TOKEN_FUNCTION, { body });
+            if (error) reportError(new Error(`apple revoke: ${functionErrorKind(error)}`));
+          }
+        }
         const { error } = await client.rpc("delete_my_account");
         throwIfError("delete", error);
         // 지운 사용자의 토큰은 만료 전까지 남으므로 이 기기의 세션도 버린다

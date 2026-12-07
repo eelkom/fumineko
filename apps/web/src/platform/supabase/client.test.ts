@@ -112,7 +112,7 @@ describe("운영자 계정 로그인과 내 기기 표시", () => {
 });
 
 const nativeWith = (signIn: NativeLogin["signIn"]) => ({ signIn: vi.fn(signIn), signOut: vi.fn(async () => {}) });
-const appServices = (native: NativeLogin) => createSupabaseServices({ url: "https://example.supabase.co", key: "sb_publishable_test" }, native);
+const appServices = (native: NativeLogin, now = () => 0) => createSupabaseServices({ url: "https://example.supabase.co", key: "sb_publishable_test" }, native, now);
 
 describe("웹 로그인", () => {
   it("#373 AC-2 웹은 Google OAuth로 보내고 떠난다고 알린다", async () => {
@@ -155,8 +155,78 @@ describe("앱 네이티브 로그인", () => {
   });
 });
 
-describe("앱 로그아웃과 탈퇴", () => {
+describe("앱 Apple 계정 탈퇴", () => {
   const apple = { user: { id: "u1", app_metadata: { provider: "apple", providers: ["apple"] } } };
+
+  it("#373 AC-6 Apple 확인 시트의 인가 코드로 토큰을 취소한 뒤 계정을 지운다", async () => {
+    supabase.session = apple;
+    const native = nativeWith(async () => ({ idToken: "t", authorizationCode: "code-1" }));
+    await expect(appServices(native).auth.deleteAccount()).resolves.toBe(true);
+    expect(native.signIn).toHaveBeenCalledWith("apple", expect.any(String));
+    expect(supabase.invoke).toHaveBeenCalledWith("revoke-apple-token", { body: { authorizationCode: "code-1" } });
+    expect(supabase.invoke.mock.invocationCallOrder[0]).toBeLessThan(supabase.rpc.mock.invocationCallOrder[0]!);
+    expect(supabase.rpc).toHaveBeenCalledWith("delete_my_account");
+  });
+
+  it("#373 AC-6 Apple 확인 시트를 닫으면 지우지 않는다", async () => {
+    supabase.session = apple;
+    await expect(appServices(nativeWith(async () => Promise.reject(new LoginCancelled()))).auth.deleteAccount()).resolves.toBe(false);
+    expect(supabase.invoke).not.toHaveBeenCalled();
+    expect(supabase.rpc).not.toHaveBeenCalled();
+  });
+
+  it("#373 AC-8 토큰 취소가 실패해도 종류만 알리고 계정은 지운다", async () => {
+    supabase.session = apple;
+    const failure = Object.assign(new Error("Edge Function returned a non-2xx status code: secret"), { name: "FunctionsHttpError" });
+    supabase.invoke.mockResolvedValueOnce({ data: null, error: failure });
+    await expect(appServices(nativeWith(async () => ({ idToken: "t", authorizationCode: "code-1" }))).auth.deleteAccount()).resolves.toBe(true);
+    expect(reported.reportError).toHaveBeenCalledWith(new Error("apple revoke: FunctionsHttpError"));
+    expect(supabase.rpc).toHaveBeenCalledWith("delete_my_account");
+  });
+
+  it("#373 AC-6 Google 계정과 웹은 Apple 확인 없이 지운다", async () => {
+    supabase.session = { user: { id: "u2", app_metadata: { provider: "google", providers: ["google"] } } };
+    const native = nativeWith(async () => ({ idToken: "t" }));
+    await appServices(native).auth.deleteAccount();
+    supabase.session = apple;
+    await services().auth.deleteAccount();
+    expect(native.signIn).not.toHaveBeenCalled();
+    expect(supabase.invoke).not.toHaveBeenCalled();
+    expect(supabase.rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it("#373 AC-8 Apple 확인 시트가 닫기 말고 다른 이유로 실패하면 종류만 알리고 취소 없이 계정을 지운다", async () => {
+    supabase.session = apple;
+    await expect(appServices(nativeWith(async () => Promise.reject(new Error("init failed")))).auth.deleteAccount()).resolves.toBe(true);
+    expect(reported.reportError).toHaveBeenCalledWith(new Error("apple revoke: sheet failed"));
+    expect(supabase.invoke).not.toHaveBeenCalled();
+    expect(supabase.rpc).toHaveBeenCalledWith("delete_my_account");
+  });
+
+  it("#373 AC-6 막 Apple로 가입하고 약관을 거절해 지우면, 가입 때 받은 코드를 써서 확인 시트를 다시 띄우지 않는다", async () => {
+    let clock = 0;
+    const native = nativeWith(async () => ({ idToken: "t", authorizationCode: "signup-code" }));
+    const s = appServices(native, () => clock);
+    await s.auth.signIn("apple", "/");
+    supabase.session = apple;
+    clock = 60_000;
+    await s.auth.deleteAccount();
+    expect(native.signIn).toHaveBeenCalledOnce();
+    expect(supabase.invoke).toHaveBeenCalledWith("revoke-apple-token", { body: { authorizationCode: "signup-code" } });
+  });
+
+  it("#373 AC-6 가입 때 코드가 4분을 넘겼거나 이미 썼으면 확인 시트로 새 코드를 받는다", async () => {
+    let clock = 0;
+    let n = 0;
+    const native = nativeWith(async () => ({ idToken: "t", authorizationCode: `code-${++n}` }));
+    const s = appServices(native, () => clock);
+    await s.auth.signIn("apple", "/");
+    supabase.session = apple;
+    clock = 4 * 60_000;
+    await s.auth.deleteAccount();
+    await s.auth.deleteAccount();
+    expect(supabase.invoke.mock.calls.map((c) => (c[1] as { body: { authorizationCode: string } }).body.authorizationCode)).toEqual(["code-2", "code-3"]);
+  });
 
   it("#373 로그아웃과 탈퇴 뒤 기기의 네이티브 로그인 흔적을 지운다(탈퇴는 Apple 이름까지)", async () => {
     supabase.session = apple;
