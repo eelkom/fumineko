@@ -1,5 +1,5 @@
 import AxeBuilder from "@axe-core/playwright";
-import { messages } from "@fumineko/i18n";
+import { messages } from "@fumineko/i18n/node";
 import { expect, test, type Page } from "@playwright/test";
 import { ready, settle } from "./welcome";
 

@@ -1,4 +1,4 @@
-import { messages } from "@fumineko/i18n";
+import { messages } from "@fumineko/i18n/node";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ready } from "./welcome";
 
