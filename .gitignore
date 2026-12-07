@@ -12,9 +12,6 @@ expo-env.d.ts
 *.key
 *.mobileprovision
 *.orig.*
-# prebuild로 생성하는 네이티브 폴더(Continuous Native Generation)
-apps/mobile/ios
-apps/mobile/android
 
 # build · test
 *.tsbuildinfo
@@ -43,6 +40,8 @@ pnpm-debug.log*
 
 # next.js
 .next
+# 앱용 정적 빌드(build:app)
+apps/web/out
 next-env.d.ts
 storybook-static
 playwright-report

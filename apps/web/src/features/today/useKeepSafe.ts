@@ -3,6 +3,7 @@
 import { keepSafeNotice, keepSafeQuiet, loginPromptSkipped, type KeepSafeNotice } from "@fumineko/domain";
 import { useEffect, useMemo, useState } from "react";
 import { analytics } from "@/platform/analytics";
+import { isAppBuild } from "@/platform/buildTarget";
 import { currentKeepSafeWay, inAppLoginWorks } from "@/shared/keepSafe/keepSafe";
 import { useAppStore, useCanLogin, useSignedIn, useSync } from "@/store/AppStoreProvider";
 
@@ -24,8 +25,9 @@ export function useKeepSafe(slotShown: boolean): { notice: KeepSafeNotice; login
   const authKnown = useSync((s) => s.authKnown) !== false;
   const loginFailed = useSync((s) => s.loginFailed) === true;
   // 기기는 처음 그릴 때 한 번 본다(오늘 화면은 저장소를 읽은 뒤 브라우저에서만 그려진다)
+  // 앱 빌드는 이미 설치된 앱이라 홈 화면에서 연 웹 앱처럼 홈 화면 안내와 앱 안 브라우저 안내가 없다
   const [device] = useState(() => {
-    const way = currentKeepSafeWay();
+    const way = isAppBuild ? null : currentKeepSafeWay();
     const inApp = way === "inApp";
     return { canHomeScreen: way !== null, inApp, inAppLogin: inApp && inAppLoginWorks(navigator.userAgent, navigator.maxTouchPoints > 1) };
   });

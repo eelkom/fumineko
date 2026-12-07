@@ -8,6 +8,8 @@ export type AppTab = "/app" | "/app/report" | "/app/me";
 export type AppSubScreen = "/app/me/settings" | "/app/me/replies" | "/app/me/envelopes";
 export type AppScreen = AppTab | AppSubScreen;
 export const APP_TABS: readonly AppTab[] = ["/app", "/app/report", "/app/me"];
+/** 언어와 끝 빗금을 뗀 경로. 앱 묶음은 주소 끝에 빗금이 붙는다(`/ko/app/me/` → `/app/me`) */
+export const screenPathOf = (pathname: string): string => pathname.replace(/^\/[^/]+/, "").replace(/(.)\/+$/, "$1") || "/";
 /** 언어를 뗀 경로가 하단 내비의 탭 화면인가 */
 export const isAppTab = (path: string): path is AppTab => (APP_TABS as readonly string[]).includes(path);
 export const appPath = (locale: string, screen: AppScreen) => `/${locale}${screen}`;

@@ -1,4 +1,5 @@
 import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId, SHARE_PREVIEW_SIZE } from "@fumineko/domain";
+import { LOCALES } from "@fumineko/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorCream } from "@fumineko/tokens";
 import { ImageResponse } from "next/og";
@@ -7,7 +8,8 @@ import { ImageResponse } from "next/og";
 export const size = SHARE_PREVIEW_SIZE;
 export const contentType = "image/png";
 export const alt = "Note card";
-export const generateStaticParams = () => ALL_NOTE_IDS.map((noteId) => ({ noteId }));
+// 정적 내보내기는 언어까지 모두 적힌 값을 받는다
+export const generateStaticParams = () => LOCALES.flatMap((lang) => ALL_NOTE_IDS.map((noteId) => ({ lang, noteId })));
 
 const FONT_FAMILY: Record<string, string> = { ko: "Noto Sans KR", ja: "Noto Sans JP", en: "Inter Tight" };
 

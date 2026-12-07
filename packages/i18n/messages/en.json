@@ -189,6 +189,7 @@
     "stampFree": "Gift",
     "stampLocked": "Locked",
     "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
+    "stampBookGift": "One {season} stamp is a gift for everyone.",
     "stampBookFree": "Writing and replies stay free. Decorating and looking back open up in the app.",
     "appNews": "We'll announce the app on Instagram when it's out. Stay tuned!",
     "seasons": {

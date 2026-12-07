@@ -112,7 +112,8 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    **맨 위 "한눈에" 세 줄은 사람이 읽는다.** 바뀌는 것, 꼭 봐 줄 곳, 위험만 쉬운 말로 쓰고, 근거와 세부는 아래 칸에 둔다.
 7. **코드가 바뀐 PR은 열기 전에 `/code-review`를 `REVIEW.md` 기준으로 돌리고**, 지적과 처리를 PR의 "코드 리뷰" 표에 적는다.
    리뷰는 작성 세션이 아니라 대화 맥락 없는 리뷰어(`.claude/agents/code-reviewer`)가 이슈와 diff만 보고 하며, 이슈 AC마다 충족 여부도 판정한다. 방법은 `issue-to-pr` 6단계.
-   프론트엔드 코드(`apps/web`, `apps/mobile`, 화면에 쓰는 패키지)에 붙일 FF(`/frontend-fundamentals:review`)·Vercel(`vercel-react-best-practices` 대조) 리뷰와 `/code-review` 수준은 줄 수보다 변경 성격으로 정하고, 지적은 같은 표에 출처와 함께 적는다.
+   웹 화면 코드(`apps/web`, 화면에 쓰는 패키지)에 붙일 FF(`/frontend-fundamentals:review`)·Vercel(`vercel-react-best-practices` 대조) 리뷰와 `/code-review` 수준은 줄 수보다 변경 성격으로 정하고, 지적은 같은 표에 출처와 함께 적는다.
+   `apps/mobile`의 네이티브 코드(Swift·Kotlin, Xcode·Gradle 설정, Capacitor 설정)는 화면이 웹에 있어 FF·Vercel 없이 `/code-review`만 돌린다.
 
    | 변경 성격 | 리뷰 |
    | --- | --- |
@@ -158,6 +159,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 | 패키지 경계, 환경(dev·preview·prod), CI | `docs/tech/architecture.md` |
 | 외부 서비스 계정·비밀 값 | `docs/ops/accounts-and-secrets.md` |
 | 웹 앱 코드(`apps/web`) | `apps/web/AGENTS.md` |
+| 모바일 앱 껍데기(`apps/mobile`, iOS·Android 네이티브 프로젝트) | `apps/mobile/AGENTS.md` |
 
 ## 코드 절대 규칙
 
@@ -176,7 +178,6 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 
 - **규칙을 저장소 밖에 두지 않는다.** 다른 프로젝트에서 이슈·PR 대조 규칙을 상위 폴더의 `AGENTS.md`에만 두었더니, 그 폴더 밖에 있는 이 저장소에서는 읽히지 않아 대조 없이 병합됐다. 지킬 절차는 이 저장소의 `AGENTS.md`·스킬에 두고, 하위 폴더 `AGENTS.md`는 `CLAUDE.md` 짝을 함께 만든다.
 - **이슈 없이 PR을 열지 않는다.** 저장소 첫 작업이나 문서만 바꾸는 작업도 같다. 이슈의 수용 기준이 없으면 PR이 맞게 했는지 대조할 기준이 없다. 이슈를 먼저 만들고, PR 본문에 `Closes #N`과 AC 대조 표를 둔다.
-- 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
-- `.env`와 스토어 키(`.p8`·`.p12`·`.jks`)는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다).
+- `.env`는 커밋하지 않는다. 실수로 커밋했으면 값을 바꾼다(되돌리기로는 부족하다). 스토어 키는 `apps/mobile/AGENTS.md`.
 - **워크트리 세션의 리뷰 서브에이전트는 주 폴더의 diff를 볼 수 있다.** `../.worktrees/`에서 일하던 세션이 `/code-review`를 서브에이전트로 돌렸더니 스킬이 주 폴더에서 `git diff`를 돌려 "diff 없음"을 냈고, 리뷰어가 알아채지 못했으면 빈 리뷰가 "코드 리뷰" 칸을 채울 뻔했다. 서브에이전트에게 작업 폴더 절대 경로를 주고 `git -C <경로> diff origin/main...HEAD`로 읽게 하며, 본 diff의 파일 수를 먼저 말하게 한다(`issue-to-pr` 6단계).
 - **테스트가 실패하거나 흔들리면 원인을 추측하기 전에 실패 로그부터 본다.** E2E axe 검사가 가끔 실패했을 때 코드만 보고 원인을 두 번 잘못 짚었고, 실패 원문을 보니 다른 요소(사라지는 길이 숫자 `.burst`)였다. 다시 돌려 통과했다고 넘기지 않는다. 실패 출력, `test-results`, trace를 먼저 읽고, 그 내용(요소, 값, 줄)을 근거로 PR과 이슈에 적는다. 재실행하면 로그가 지워지니 그 전에 저장한다.

@@ -7,10 +7,10 @@
 
 | 경로 | 무엇 | 배포 | 상태 |
 | --- | --- | --- | --- |
-| `apps/mobile` | Capacitor 앱 하나로 iOS·Android를 함께 만든다. 화면은 `apps/web`의 앱용 정적 빌드를 `webDir`로 받아 앱 안에 묶는다(원격 주소를 띄우지 않는다). 빌드 결과물을 받는 것이고 import가 아니다 | Xcode·Gradle 빌드, 스토어 | 예정 |
-| `apps/mobile/ios`·`android` | 커밋하는 네이티브 프로젝트. 홈 화면 위젯(iOS SwiftUI WidgetKit, Android Kotlin Glance) 포함 | 앱과 함께 | 예정 |
+| `apps/mobile` | Capacitor 앱 하나로 iOS·Android를 함께 만든다. 화면은 `apps/web`의 앱용 정적 빌드를 `webDir`로 받아 앱 안에 묶는다(원격 주소를 띄우지 않는다). 빌드 결과물을 받는 것이고 import가 아니다. 번들 ID는 `com.fumineko.app`, 최소 iOS는 16.0(Capacitor 9의 최소) | Xcode·Gradle 빌드, 스토어 | iOS 껍데기 있음 |
+| `apps/mobile/ios`·`android` | 커밋하는 네이티브 프로젝트. 홈 화면 위젯(iOS SwiftUI WidgetKit, Android Kotlin Glance) 포함. iOS는 앱에 묶은 정적 빌드의 페이지마다 있는 `index.html`을 찾는 라우터를 둔다(Capacitor 기본 라우터는 확장자 없는 경로를 모두 첫 파일로 보낸다) | 앱과 함께 | iOS 있음, 위젯·Android 예정 |
 | `apps/mobile/plugins/` | 이 저장소가 쓰는 Capacitor 플러그인(iOS 탭 바, 위젯 데이터 넘기기). `<기능>/{ios,android}`. 웹은 `registerPlugin`으로 이름만 불러 `apps/mobile`을 import하지 않는다 | 앱과 함께 | 예정 |
-| `apps/web` | Next.js 앱 하나. 공개 페이지(약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009). 별도 랜딩 없이 언어 주소 `/{lang}`은 웹 앱 첫 화면 `/{lang}/app`으로 가고 그 첫 화면만 검색에 낸다(ADR 0013). `/app` 아래 웹 앱(오늘·돌아보기·후미 탭)은 클라이언트 화면과 브라우저 저장이고, 같은 화면이 모바일 앱 화면이다(ADR 0016). 웹과 앱이 갈리는 동작(로그인, 결제, 알림, 위젯 갱신)은 `src/platform`에서만 고른다. `src`는 `app` → `features` → `entities` → `store` → `platform` → `shared`·`i18n` 방향으로만 가져온다(ADR 0014, ESLint가 막는다). 모바일보다 먼저 만든다 | Vercel | 웹 앱 있음 |
+| `apps/web` | Next.js 앱 하나. 공개 페이지(약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009). 별도 랜딩 없이 언어 주소 `/{lang}`은 웹 앱 첫 화면 `/{lang}/app`으로 가고 그 첫 화면만 검색에 낸다(ADR 0013). `/app` 아래 웹 앱(오늘·돌아보기·후미 탭)은 클라이언트 화면과 브라우저 저장이고, 같은 화면이 모바일 앱 화면이다(ADR 0016). 앱용 정적 빌드(`pnpm --filter @fumineko/web build:app`, `NEXT_PUBLIC_BUILD_TARGET=app`)는 proxy 없이 정적 파일로 내보내고, 웹 앱 화면과 약관만 담는다. 정적으로 내보낼 수 없는 "없는 주소" 페이지는 이름을 `page.web.tsx`로 두어 앱 빌드가 읽지 않고, 공유 쪽지·robots·sitemap·매니페스트는 내보낸 뒤 `scripts/app-export.mjs`가 목록 밖이라 지운다. 앱 빌드인지는 `src/platform/buildTarget.ts` 하나로 묻는다. 웹과 앱이 갈리는 동작(로그인, 결제, 알림, 위젯 갱신)은 `src/platform`에서만 고른다. `src`는 `app` → `features` → `entities` → `store` → `platform` → `shared`·`i18n` 방향으로만 가져온다(ADR 0014, ESLint가 막는다). 모바일보다 먼저 만든다 | Vercel | 웹 앱 있음 |
 | `apps/server` | 백업·친구 기능·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |
 | `infra/supabase/` | Supabase(서울, [ADR 0011](adr/0011-supabase-seoul-single-project.md)) 프로젝트 설정과 SQL 마이그레이션. 선택형 로그인(웹은 Google OAuth만, 앱은 Google에 iOS만 Apple을 더한다([ADR 0012](adr/0012-app-login-google-apple.md)). 로그인 수단마다 계정은 따로다. LINE과 카카오는 보류. 이메일 로그인과 메일 발송 서비스는 두지 않는다)과 동기화. 인증 허용 주소에 지금 공개 주소(vercel.app)와 나중 도메인을 함께 둔다 | Supabase CLI | 로그인 작업 때 |
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
@@ -97,15 +97,15 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 
 ## 개발 자동화
 
-문서 규칙은 강제력이 없으므로, 꼭 지켜야 하는 규칙은 아래 도구로 강제한다. 도입 시점이 "앱 생성"인 항목은 `apps/mobile`을 만드는 PR에서 함께 넣는다.
+문서 규칙은 강제력이 없으므로, 꼭 지켜야 하는 규칙은 아래 도구로 강제한다. 도입 시점이 "앱 첫 출시 전"인 항목은 첫 스토어 제출 전에 넣는다.
 
 | 무엇 | 하는 일 | 도입 시점 |
 | --- | --- | --- |
 | 커밋 메시지 훅 | `.githooks/commit-msg`로 형식·대시·AI 공동 작성자 표기 검사 | 있음 |
 | 규칙 파일 짝 훅 | `.githooks/pre-commit`으로 `AGENTS.md`마다 `@AGENTS.md`로 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 루트 라우팅 표에 있는지 검사(Claude Code는 `AGENTS.md`를 직접 읽지 않고, 하위 규칙은 그 폴더 파일을 읽을 때에야 불러온다) | 있음 |
-| Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 생성 |
+| Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, 작업 종료 때 `turbo run typecheck test --affected`(실패하면 이어서 고치게 함), `.env`·스토어 키 접근 차단 | 앱 첫 출시 전 |
 | GitHub Actions CI | `ci.yml`(PR·main 푸시): 생성 파일 검사, `turbo run lint typecheck test`(PR은 `--affected`, main 푸시는 전체이고 바뀌지 않은 패키지는 turbo 캐시가 건너뛴다), 웹이 영향받으면(main 푸시는 늘) 빌드 뒤 번들 크기 검사, 저장소 스크립트 테스트와 규칙 파일 짝 검사, `db` job이 러너의 PostgreSQL로 띄운 임시 DB에서 `infra/supabase/test/run.sh`(마이그레이션 두 번 적용, 사용자 격리, 충돌 규칙, 겹친 올리기, 동의 기록)와 `infra/supabase/backup/test.sh`(백업 덤프, 확인, 암호화, 풀기, 복원 왕복). main 푸시에서 이 job들이나 핵심 E2E가 실패하면 `main-red` 라벨 이슈를 열거나 댓글을 달고, 다시 초록이 되면 닫는다. `pr.yml`(PR, 본문을 고쳐도 다시 돈다): 모든 커밋 메시지와 "수용 기준" 표의 "독립 리뷰" 칸이 채워졌고 최종 판정에 미해결이 없는지(문서만 바뀐 PR은 건너뜀). 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 있음 |
-| 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 생성 |
+| 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 첫 출시 전 |
 | 웹 E2E CI | `ci.yml`의 `e2e` job: `verify`가 웹이 영향받았다고 판정한 PR과 main 푸시에서 프로덕션 빌드를 한 번 띄워 Playwright·axe를 모두 돌린다(Desktop Chrome, Pixel 7). CI에서만 실패한 테스트를 한 번 다시 돌린다. **핵심(필수)**: `@core` 태그를 붙인 기록 보존 검사(`today.spec.ts`의 기록 저장과 새로고침 복원, 두 탭 동시 기록 뒤 새로고침해도 마디가 하나). `scripts/check-e2e-core.mjs`가 JSON 보고서에서 재시도 뒤 최종 결과를 보고, 실패하거나 건너뛰었거나 보고서가 없거나 보고서 맨 위에 실행 오류가 있으면(빌드·브라우저 설치 실패, 핵심 밖 spec 파일의 불러오기 오류 포함. 이때는 핵심이 돌았다고 믿을 수 없다) job을 붉힌다. 재시도로 통과하면 "핵심 E2E 흔들림" 경고를 남기고 이슈로 추적한다. 핵심에는 UI 배치와 무관하게 기록이 사라지지 않음을 보는 검사만 붙이고, 붙이기 전 CI 기록에서 실패와 흔들림이 없음을 확인한다. **전체(비필수)**: 그 밖의 실패와 흔들림은 job을 붉히지 않고 다른 제목의 경고로 남기며 실패한 시도의 `test-results/`를 `e2e-trace` 아티팩트로 14일 둔다. 두 결과는 job 요약("웹 E2E 결과")에 따로 적히므로 워크플로 초록만으로 전체 E2E 통과를 말하지 않는다. 전체를 필수로 올리는 조건: 웹 화면이 시안 배치에 맞춰졌고, 그 뒤 4주 동안 테스트나 환경 탓의 실패와 흔들림 경고가 없을 때(실제 결함을 잡은 실패는 세지 않는다) | 있음(핵심 필수, 전체 비필수) |
 | 스토리 자동 검사 | Storybook Vitest 애드온(`@storybook/addon-vitest`)으로 스토리마다 렌더링과 a11y 검사를 Vitest 브라우저 모드(Playwright Chromium)에서 돌리는 장치. 지금은 들이지 않는다. 스토리 29개(파일 5개)에 `play` 함수가 없어 더해지는 것은 렌더링과 axe뿐인데, 그 컴포넌트(`Pet`, `Stamp`, `Sheet`, `Dialog`, `AppStoreProvider`)는 Testing Library 테스트가, 그 컴포넌트가 놓인 오늘·돌아보기·후미 탭과 시트는 E2E의 axe 검사가 이미 본다. 들이면 Chromium이 없는 `verify` job에 브라우저 설치와 실행이 붙는다. 그동안 a11y 애드온은 스토리를 열 때 패널로 보는 수동 검사이고, `.storybook/preview.ts`의 `a11y.test: "error"`는 이 애드온을 들일 때 실패로 이어진다 | 보류. 스토리에 상호작용(`play`)이 생기거나, 앱 화면으로 열 수 없는 상태를 스토리로만 보게 되거나, 시각 회귀를 붙일 때 다시 정한다 |
 | 병합 전 확인 | 저장소가 비공개 무료 요금제라 브랜치 보호와 룰셋으로 필수 검사를 강제할 수 없다(API가 GitHub Pro를 요구한다). 그래서 job 실패로 워크플로를 붉히는 것까지가 자동이고, 병합을 막는 것은 절차다. 병합하는 세션은 `gh pr checks`가 모두 통과했는지와 `e2e` job이 건너뛰지 않았으면 요약의 핵심 결과를 보고 병합한다. 비필수인 `mutation` job은 설치 실패나 시간 초과로 붉어져도 병합을 막지 않고, 그때 생존 목록은 로컬 실행 결과로 대신한다 | 있음 |
@@ -113,13 +113,13 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 웹 번들 크기 검사 | `pnpm --filter @fumineko/web size`: 빌드 뒤 웹 앱 첫 진입 JS(gzip, `noModule` 제외)를 예산과 비교해 넘으면 실패. CI는 웹이 영향받은 PR과 main 푸시에서 돌린다 | 있음 |
 | 의존 방향 검사 | 위 "의존 방향"의 ESLint 경계 규칙과 패키지 tsconfig. CI의 `turbo run lint typecheck`가 돌린다 | 있음 |
 | 생성 파일 검사 | CI에서 `pnpm gen` 뒤 `git diff --exit-code`와 새 파일이 없는지 | 있음 |
-| 의존성 업데이트 | Renovate. Capacitor 묶음(`@capacitor/*`)은 메이저 판을 함께 올리고 `npx cap sync` 뒤 두 플랫폼 빌드로 확인한다. 나머지는 주 1회 묶음 PR | 앱 생성 |
+| 의존성 업데이트 | Renovate. Capacitor 묶음(`@capacitor/*`)은 메이저 판을 함께 올리고 `npx cap sync` 뒤 두 플랫폼 빌드로 확인한다. 나머지는 주 1회 묶음 PR | 앱 첫 출시 전 |
 | 모바일 빌드·제출 | GitHub Actions에서 웹 앱용 정적 빌드, `npx cap sync`, Xcode·Gradle 빌드, TestFlight·Play 내부 테스트 업로드 | 모바일 첫 빌드 |
 | 라이브 업데이트 | 웹 빌드만 내려받아 바꾸는 장치. 출시 뒤 고칠 일이 잦아지면 들이고, 같은 네이티브 빌드에만 내보낸다(NFR-REL-02) | 출시 뒤 필요할 때 |
 | 모바일 E2E | Maestro로 핵심 흐름 1~2개 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
 | 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
-| 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Vercel Web Analytics(공개 화면 방문, 운영 배포에서만 붙고 주소를 다듬어 보내며 내 기기와 GPC는 뺀다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹 있음, 모바일은 앱 생성 |
+| 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Vercel Web Analytics(공개 화면 방문, 운영 배포에서만 붙고 주소를 다듬어 보내며 내 기기와 GPC는 뺀다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹 있음, 모바일은 앱 첫 출시 전 |
 | React·Next.js 에이전트 스킬 | Vercel `vercel-react-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣었다(출처와 이 저장소에서 읽는 법은 그 폴더의 `SOURCE.md`). `next-best-practices`는 스킬에서 빠지고 Next.js 내장 문서(`next/dist/docs`)로 옮겨 가서 `apps/web/AGENTS.md`가 그 문서를 가리킨다. 코드 나누는 원칙은 ADR 0004·0006이 우선 | 있음 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |

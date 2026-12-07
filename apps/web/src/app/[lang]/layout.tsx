@@ -6,6 +6,8 @@ import type { ReactNode } from "react";
 import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
+import { isAppBuild } from "@/platform/buildTarget";
+import { RememberAppLocale } from "@/platform/RememberAppLocale";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
@@ -23,7 +25,8 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
   const t = await getTranslations({ locale: lang, namespace: "meta" });
   return {
     metadataBase: new URL(siteUrl()),
-    manifest: `/${lang}/manifest.webmanifest`,
+    // 앱 빌드는 설치된 앱이라 웹 매니페스트를 싣지 않는다
+    ...(!isAppBuild && { manifest: `/${lang}/manifest.webmanifest` }),
     icons: { icon: FAVICON, apple: APPLE_TOUCH_ICON },
     title: { default: t("name"), template: `%s | ${t("name")}` },
     description: t("description"),
@@ -39,7 +42,8 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider>{children}</NextIntlClientProvider>
         <StripInternalParam />
-        <VercelAnalytics />
+        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남긴다 */}
+        {isAppBuild ? <RememberAppLocale lang={lang} /> : <VercelAnalytics />}
       </body>
     </html>
   );

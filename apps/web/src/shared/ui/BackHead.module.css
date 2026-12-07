@@ -7,8 +7,10 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: 61px;
+  min-height: calc(61px + env(safe-area-inset-top));
   padding: 0 var(--app-gutter) 0 var(--space-1);
+  /* 화면 끝까지 그리는 앱에서는 상태 막대 높이만큼 바탕색 띠를 둔다. 브라우저에서는 0이다 */
+  border-top: env(safe-area-inset-top) solid var(--color-bg);
   background: var(--color-bg);
   border-bottom: var(--hairline-width) solid var(--color-line);
 }

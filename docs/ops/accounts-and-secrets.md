@@ -11,7 +11,7 @@
 | preview | 내부 테스트(TestFlight 내부, Play 내부 테스트) | `후미냥 Preview`, `.preview` | 스토어 샌드박스 | 개발 프로젝트 |
 | production | 스토어 출시 | `후미냥`, 접미사 없음 | 실결제 | 운영 프로젝트 |
 
-세 환경은 Capacitor 설정(`capacitor.config.ts`)과 네이티브 빌드 구성(iOS scheme·configuration, Android product flavor) `development`·`preview`·`production`으로 나눈다. 접미사가 달라서 한 기기에 함께 설치된다.
+번들 ID의 바탕은 `com.fumineko.app`이다. 지금은 production 값 하나만 있고, 세 환경은 Capacitor 설정(`capacitor.config.ts`)과 네이티브 빌드 구성(iOS scheme·configuration, Android product flavor) `development`·`preview`·`production`으로 나눌 예정이다. 접미사가 달라서 한 기기에 함께 설치된다.
 
 ## 계정
 

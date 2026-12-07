@@ -3,7 +3,7 @@
 import { useLocale, useTranslations } from "next-intl";
 import { usePathname } from "next/navigation";
 import type { ReactNode } from "react";
-import { appPath, isAppTab, type AppTab } from "@/shared/lib/appPaths";
+import { appPath, isAppTab, screenPathOf, type AppTab } from "@/shared/lib/appPaths";
 import styles from "./BottomNav.module.css";
 import { TabLink } from "./TabLink";
 
@@ -53,7 +53,7 @@ export function BottomNav() {
   const t = useTranslations("nav");
   const locale = useLocale();
   // [lang] 아래에서만 쓰이므로 첫 조각이 언어다
-  const path = usePathname().replace(/^\/[^/]+/, "") || "/";
+  const path = screenPathOf(usePathname());
   const isTabScreen = isAppTab(path);
   if (!isTabScreen) return null;
   return (

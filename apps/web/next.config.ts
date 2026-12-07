@@ -1,6 +1,7 @@
 import { withSentryConfig } from "@sentry/nextjs/config";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
+import { isAppBuild } from "./src/platform/buildTarget";
 import { isServerOnlyKey } from "./src/platform/supabase/publicKey";
 
 // 공개 키 자리에 서버 전용 키가 오면 공개 JS에 박히므로 빌드를 멈춘다. 값은 오류에 싣지 않는다
@@ -14,14 +15,39 @@ if (isServerOnlyKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
  */
 export const APP_PATH = "/:lang/app/:path+";
 
+/**
+ * 웹에만 있는 경로는 파일 이름이 `*.web.tsx`다. 앱용 정적 빌드는 이 이름을 읽지 않는다.
+ * 없는 주소를 언어 레이아웃의 not-found로 보내는 `[...rest]`는 정적 내보내기가 만들 경로가 없어 빌드를 막으므로 여기 둔다
+ */
+const WEB_ONLY_EXTENSIONS = ["web.tsx"];
+
+/**
+ * 앱(Capacitor)에 묶는 정적 빌드(`build:app`). 서버 없이 페이지마다 폴더의 index.html로 내보내고, proxy와 응답 헤더는 쓰지 않는다.
+ * 웹에만 필요한 것은 내보낸 뒤 `scripts/app-export.mjs`가 지운다
+ */
+export const appExport: NextConfig = {
+  output: "export",
+  trailingSlash: true,
+  pageExtensions: ["tsx", "ts"],
+  // 첫 앱은 로그인, 분석, 오류 수집 없이 낸다. 이 기기의 .env 파일에 값이 있어도 앱 묶음에는 빈 값을 넣는다
+  env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
+};
+
+const webOnly: NextConfig = {
+  pageExtensions: [...WEB_ONLY_EXTENSIONS, "tsx", "ts"],
+  // 앱 빌드에서만 그리는 컴포넌트는 웹 빌드에서 빈 모듈로 바꿔 웹 첫 진입 JS에 싣지 않는다
+  turbopack: { resolveAlias: { "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts" } },
+  async headers() {
+    return [{ source: APP_PATH, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
+  },
+};
+
 const config: NextConfig = {
+  ...(isAppBuild ? appExport : webOnly),
   reactStrictMode: true,
   /** `next dev`가 AGENTS.md에 영어 관리 블록을 써 넣지 않게 한다. 같은 안내는 apps/web/AGENTS.md에 있다. */
   agentRules: false,
   transpilePackages: ["@fumineko/analytics", "@fumineko/domain", "@fumineko/i18n", "@fumineko/legal", "@fumineko/tokens"],
-  async headers() {
-    return [{ source: APP_PATH, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
-  },
 };
 
 /**

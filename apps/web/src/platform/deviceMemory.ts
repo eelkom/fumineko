@@ -5,9 +5,12 @@
  */
 const PREFIX = "app-device:";
 
+/** 기억 하나가 localStorage에 놓이는 실제 키. 웹 앱 밖에서 같은 기억을 읽어야 할 때(앱 묶음의 첫 파일) 쓴다 */
+export const deviceMemoryKey = (key: string): string => PREFIX + key;
+
 export function recall(key: string): string | null {
   try {
-    return localStorage.getItem(PREFIX + key);
+    return localStorage.getItem(deviceMemoryKey(key));
   } catch {
     return null;
   }
@@ -15,7 +18,7 @@ export function recall(key: string): string | null {
 
 export function remember(key: string, value: string): void {
   try {
-    localStorage.setItem(PREFIX + key, value);
+    localStorage.setItem(deviceMemoryKey(key), value);
   } catch {
     // 기억하지 못하면 다음에 한 번 더 보일 뿐이다
   }
