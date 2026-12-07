@@ -11,12 +11,14 @@ import { RememberAppLocale } from "@/platform/RememberAppLocale";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
-import { appViewport } from "../viewport";
+import { rootViewport } from "../viewport";
 import "../globals.css";
+// 앱 빌드에서만 규칙이 있다. 웹 빌드는 빈 파일로 바뀐다(next.config.ts). globals.css 뒤에 와야 같은 속성에서 이긴다
+import "@/platform/nativeShell.css";
 
 type Props = { children: ReactNode; params: Promise<{ lang: string }> };
 
-export const viewport = appViewport;
+export const viewport = rootViewport;
 
 export const generateStaticParams = () => routing.locales.map((lang) => ({ lang }));
 
