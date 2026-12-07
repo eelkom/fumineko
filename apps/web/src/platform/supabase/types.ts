@@ -1,5 +1,8 @@
 import type { SyncRecord } from "@fumineko/contracts";
 
+/** 로그인 수단. 웹은 Google 하나, iOS 앱은 Google과 Apple이다 */
+export type LoginMethod = "google" | "apple";
+
 /** 로그인한 사람. 이메일은 화면에 일부만 보이고 분석과 오류 보고에는 보내지 않는다 */
 export type AuthUser = { id: string; email?: string };
 
