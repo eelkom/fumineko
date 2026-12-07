@@ -35,6 +35,10 @@ const noAllMessagesInBrowser = {
             message: "세 언어 문구가 브라우저 번들에 실린다. 화면 문구는 useTranslations, 언어 목록은 @fumineko/i18n/locales를 쓴다.",
           },
           {
+            name: "@fumineko/i18n/node",
+            message: "Node 스크립트(Playwright)용 입구다. JSON import 속성 때문에 웹 빌드가 깨지고 세 언어 문구가 번들에 실린다.",
+          },
+          {
             name: "@fumineko/legal",
             allowTypeImports: true,
             message: "약관 원문이 브라우저 번들에 실린다. 판, 시행일, 경로는 @fumineko/legal/versions를 쓴다.",

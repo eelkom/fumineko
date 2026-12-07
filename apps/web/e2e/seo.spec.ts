@@ -1,4 +1,4 @@
-import { messages } from "@fumineko/i18n";
+import { messages } from "@fumineko/i18n/node";
 import { expect, test } from "@playwright/test";
 import { SITE_URL as SITE } from "../playwright.config";
 
