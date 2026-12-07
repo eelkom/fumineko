@@ -17,6 +17,7 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 화면은 이 폴더에 없다. 앱 화면을 고칠 때는 `apps/web`을 고치고 `build:web`, `sync`를 다시 돌린다. 앱 빌드에서만 달라지는 동작은 `apps/web/src/platform/buildTarget.ts`의 `isAppBuild`로 가른다.
 - `capacitor.config.ts`: 번들 ID, 묶을 웹 빌드 위치, 웹뷰 바탕색(`@fumineko/tokens`). 설정은 여기서 바꾸고 `sync`를 돌린다.
 - `ios/App/App/CapacitorView.swift`: 정적 내보내기 주소(`/ko/app/me/`)를 그 폴더의 `index.html`로 잇는 라우터. 묶음에 없는 주소는 첫 파일 `index.html`로 간다.
+- 앱 버전은 Xcode의 `MARKETING_VERSION` 하나다. 웹 화면은 실행 중 `@capacitor/app`으로 이 값을 읽어 최소 지원 버전(Supabase `app_version_policy`)과 비교하므로 웹 빌드에 버전을 따로 적지 않는다. 버전을 올린 빌드가 스토어에 공개된 뒤에만 최소 지원 버전을 올린다.
 - 앱 이름은 언어마다 `ios/App/App/{ko,en,ja}.lproj/InfoPlist.strings`의 `CFBundleDisplayName`이다. 아이콘과 시작 화면은 `ios/App/App/Assets.xcassets`에 있다. 시작 화면 바탕(`LaunchBackground`)은 토큰 `ColorBg`를 옮겨 적은 값이라 토큰이 바뀌면 함께 바꾼다.
 - `ios/App/App/Info.plist`의 `ITSAppUsesNonExemptEncryption = false`는 App Store Connect 수출 규정 질문의 답이다. 앱은 통신에 운영체제가 주는 HTTPS(TLS)만 쓰고, 그 밖에는 인증용 해시(로그인 nonce, PKCE, 분석 가명 ID의 SHA-256)뿐이라 면제 대상이며, 이 값이 있으면 새 빌드가 질문 없이 테스터에게 열린다. 자체 암호화(직접 넣은 암호 라이브러리, 종단 간 암호화 등)를 더하면 다시 판단한다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.

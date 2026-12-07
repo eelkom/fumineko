@@ -1,0 +1,7 @@
+/* 스토어로 가는 링크를 대화상자의 주 버튼 모양으로 둔다 */
+.storeLink {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+}

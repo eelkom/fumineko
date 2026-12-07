@@ -29,6 +29,7 @@
 - 함수 `push_records(jsonb)`: 정의자 권한으로 부른 사람의 행만 쓴다. 고친 시각이 늦은 쪽, 같으면 지운 쪽, 그것도 같으면 이미 있는 쪽을 둔다. 같은 사용자의 올리기는 잠금으로 줄을 세운다. 반영한 수를 돌려준다
 - `push_records(jsonb)`: 올리기. 고친 시각이 늦은 쪽, 같으면 지운 쪽을 남긴다. 부른 사람의 권한(RLS)으로 돈다
 - `delete_my_account()`: 부른 사람의 행과 로그인 사용자를 지운다. 브라우저에는 공개 키만 있어 정의자 권한으로 돈다
+- 표 `app_version_policies`와 함수 `app_version_policy(platform)`: 앱 플랫폼마다 최소 지원 버전과 스토어 주소(`packages/contracts`의 `appVersion`). 로그인하지 않은 사람(`anon`)도 함수로 `{ minVersion, storeUrl }`을 읽고, 표는 직접 읽거나 쓰지 못한다. 값은 SQL Editor에서 바꾼다(`update public.app_version_policies set min_version = '1.1', updated_at = now() where platform = 'ios'`). 스토어 주소는 iOS면 `https://apps.apple.com/`으로 시작해야 앱이 버튼을 둔다. 최소 버전을 올리기 전에 그 버전이 스토어에 공개되었는지 본다
 
 ## Edge Function
 

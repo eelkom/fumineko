@@ -42,6 +42,7 @@ export const webOnly: NextConfig = {
       "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts",
       "@/platform/nativeShell.css": "./src/platform/nativeShell.web.css",
       "@/platform/LockScrollWhenFits": "./src/platform/LockScrollWhenFits.web.ts",
+      "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
     },
   },
   async headers() {

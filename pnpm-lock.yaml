@@ -14,6 +14,9 @@ importers:
 
   apps/mobile:
     dependencies:
+      '@capacitor/app':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       '@capacitor/core':
         specifier: ^9.1.0
         version: 9.1.0
@@ -36,6 +39,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@capacitor/app':
+        specifier: ^9.0.2
+        version: 9.0.2(@capacitor/core@9.1.0)
       '@capacitor/core':
         specifier: ^9.1.0
         version: 9.1.0
@@ -578,6 +584,11 @@ packages:
 
   '@bundled-es-modules/memfs@4.17.0':
     resolution: {integrity: sha512-ykdrkEmQr9BV804yd37ikXfNnvxrwYfY9Z2/EtMHFEFadEjsQXJ1zL9bVZrKNLDtm91UdUOEHso6Aweg93K6xQ==}
+
+  '@capacitor/app@9.0.2':
+    resolution: {integrity: sha512-uTlqFQC+bEBcTyH04CuxlObCEpM4vckKTsydJmt7jZViKv/+j1unhqIRI85EPB7DBnEDq+mfJBKksvdEEfJMqA==}
+    peerDependencies:
+      '@capacitor/core': '>=9.0.0'
 
   '@capacitor/cli@9.1.0':
     resolution: {integrity: sha512-LDF8k3b3TMteE8NWwZSk+smQhMOf/sVV3AprVMvZoWKyvB4251Ktv1XidkJZkG+WDq2X1QruaxFhOOHZPiHcBQ==}
@@ -5786,6 +5797,10 @@ snapshots:
       path: 0.12.7
       stream: 0.0.3
       util: 0.12.5
+
+  '@capacitor/app@9.0.2(@capacitor/core@9.1.0)':
+    dependencies:
+      '@capacitor/core': 9.1.0
 
   '@capacitor/cli@9.1.0':
     dependencies:
