@@ -200,6 +200,9 @@
     },
     "news": "Get news from Fumi",
     "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments.",
+    "newsAlert": "News alerts",
+    "newsAlertHint": "We'll let you know at 8 PM when news arrives.",
+    "newsAlertDenied": "Allow Fumineko notifications in your device settings to get them.",
     "records": "My records",
     "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
     "entryDay": "{weekday} {day}",
@@ -524,5 +527,12 @@
     "body": "Update to keep going. Your records on this device are safe.",
     "bodyNoStore": "Update Fumineko on the App Store to keep going. Your records on this device are safe.",
     "button": "Update on the App Store"
+  },
+  "newsAlert": {
+    "ask": "Want a heads-up when news from Fumi arrives?",
+    "yes": "Let me know",
+    "no": "No thanks",
+    "titleLead": "Fumi left you an envelope",
+    "titleFriend": "{name} brought you an envelope"
   }
 }

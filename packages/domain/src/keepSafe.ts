@@ -31,7 +31,7 @@ type NoticeInput = {
 };
 
 /** today가 몇 번째 기록한 날인가(1부터). 오늘 기록하지 않았으면 null. 예시와 지운 기록은 세지 않는다 */
-function recordDayNumber(entries: readonly Entry[], today: LocalDate): number | null {
+export function recordDayNumber(entries: readonly Entry[], today: LocalDate): number | null {
   const days = new Set(entries.filter((e) => isActive(e) && !e.isSample && e.localDate <= today).map((e) => e.localDate));
   return days.has(today) ? days.size : null;
 }

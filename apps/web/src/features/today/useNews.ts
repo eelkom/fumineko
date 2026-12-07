@@ -2,11 +2,12 @@
 
 import { newsEnabled, newsFor, newsWaiting, type NewsId } from "@fumineko/domain";
 import { useMemo, useState } from "react";
-import { recall, remember } from "@/platform/deviceMemory";
+import { markNewsOpened, NEWS_OPENED_KEY } from "@/entities/newsAlert/newsAlert";
+import { recall } from "@/platform/deviceMemory";
 import { useAppStore } from "@/store/AppStoreProvider";
 
-/** 오늘 소식을 연 날. 이 기기에만 남긴다(소식은 날짜로 다시 고르므로 계정에 올릴 것이 없다) */
-const OPENED_KEY = "news-opened";
+/** 오늘 소식을 연 날. 이 기기에만 남긴다(소식은 날짜로 다시 고르므로 계정에 올릴 것이 없다). 앱의 소식 알림도 이 날을 본다 */
+const OPENED_KEY = NEWS_OPENED_KEY;
 
 /**
  * 우체통의 후미의 소식. 하루 한 통 와 있고, 열면 말풍선이 그날 소식이 되며 봉투는 그날 다시 오지 않는다.
@@ -21,7 +22,7 @@ export function useNews(): { waiting: boolean; id: NewsId; shown: boolean; open:
   const [shownOn, setShownOn] = useState<string | null>(null);
   const id = useMemo(() => newsFor(today), [today]);
   const open = () => {
-    remember(OPENED_KEY, today);
+    markNewsOpened(today);
     setOpenedOn(today);
     setShownOn(today);
   };
