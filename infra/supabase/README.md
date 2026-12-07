@@ -4,6 +4,7 @@
 
 - `migrations/`: 시각 순서로 적용하는 SQL. 같은 파일을 다시 돌려도 깨지지 않게 쓴다
 - `backup/`: 운영 DB 백업(`dump.sh`)과 복원 확인(`restore-check.sh`), 둘의 왕복 시험(`test.sh`, CI `db` job). 설정과 절차는 `docs/ops/db-backup.md`
+- `functions/`: Edge Function(Deno). 앱만 쓰는 서버 일을 둔다. `deno test infra/supabase/functions/`로 시험하고 CI `db` job도 돌린다
 - `test/run.sh`: 임시 로컬 Postgres(Homebrew `postgresql`)에 Supabase의 `auth`만 흉내 내어 마이그레이션을 적용하고 `test/*.test.sql`을 돌린다. CI(`ci.yml`의 `db` job)도 PR과 main 푸시마다 러너의 PostgreSQL로 같은 스크립트를 돌린다
 
 ## 적용
@@ -28,3 +29,9 @@
 - 함수 `push_records(jsonb)`: 정의자 권한으로 부른 사람의 행만 쓴다. 고친 시각이 늦은 쪽, 같으면 지운 쪽, 그것도 같으면 이미 있는 쪽을 둔다. 같은 사용자의 올리기는 잠금으로 줄을 세운다. 반영한 수를 돌려준다
 - `push_records(jsonb)`: 올리기. 고친 시각이 늦은 쪽, 같으면 지운 쪽을 남긴다. 부른 사람의 권한(RLS)으로 돈다
 - `delete_my_account()`: 부른 사람의 행과 로그인 사용자를 지운다. 브라우저에는 공개 키만 있어 정의자 권한으로 돈다
+
+## Edge Function
+
+- `revoke-apple-token`: 앱에서 Apple로 가입한 사람이 회원탈퇴할 때 Apple 토큰을 취소한다(App Store 심사 지침 5.1.1(v)). 앱이 Apple 확인 시트로 받은 인가 코드를 `{ authorizationCode }`로 보내면, 부른 사람의 세션으로 Apple 신원을 확인하고, 코드를 Apple 토큰으로 바꿔 그 토큰의 주인(id_token `sub`)이 부른 사람인지 본 뒤 Apple에 취소한다. 토큰은 남기지 않는다. 성공은 204, 실패는 `{ error: 종류 }`(`unauthorized`, `not_apple`, `bad_request`, `not_configured`, `other_user`, `apple_token`, `apple_revoke`)이고 코드와 토큰은 응답에 싣지 않는다. 계정 삭제는 하지 않고, 앱이 이어서 `delete_my_account()`를 부른다. 웹에서 탈퇴하면 Apple 확인 시트를 띄울 수 없어 이 함수를 부르지 않는다. 웹은 Apple 로그인이 없어 Apple 신원은 앱에서만 붙고, 앱에서 탈퇴하면 취소된다
+- 비밀 설정(Edge Functions → Secrets): `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`(`.p8` 내용). 넣는 절차는 `docs/ops/accounts-and-secrets.md` "앱 로그인(iOS)"
+- 배포: `supabase functions deploy revoke-apple-token --workdir infra --project-ref <ref>`. JWT 확인은 켠 채로 둔다

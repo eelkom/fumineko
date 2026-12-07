@@ -2,10 +2,11 @@ import type { Tracker } from "@fumineko/analytics";
 import { LEGAL_VERSIONS } from "@fumineko/legal/versions";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
+import { localLastLoginMethod, type LastLoginMethod } from "@/platform/lastLoginMethod";
 import { createMutex } from "@/platform/storage/mutex";
 import type { WebRepository } from "@/platform/storage/types";
 import { hasAuthHint, isLoginReturn, supabaseConfig, type SupabaseConfig } from "@/platform/supabase/config";
-import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
+import type { AuthUser, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
@@ -20,14 +21,21 @@ export interface SyncViewState {
   signedIn: boolean;
   /** 로그인한 계정의 이메일. 화면에는 일부만 보인다 */
   email?: string | undefined;
+  /** 로그인한 계정의 수단(Google, Apple) */
+  method?: LoginMethod | undefined;
+  /** 이 기기에서 마지막으로 로그인에 쓴 수단. 앱 로그인 창에 표시한다 */
+  lastMethod: LoginMethod | null;
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
   /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
   loginFailed: boolean;
   /** 로그인했는지 알았는가. 로그인한 흔적이 있으면 세션을 읽을 때까지 거짓이다(그동안 signedIn은 거짓이어도 손님이라는 뜻이 아니다) */
   authKnown: boolean;
-  /** 로그인을 시작한다. Google로 보내고 끝나면 returnTo로 돌아온다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다) */
-  signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean }): Promise<void>;
+  /**
+   * 로그인을 시작한다. 웹은 Google로 보내고 끝나면 returnTo로 돌아온다. 앱은 고른 수단(method, 기본 Google)의 네이티브 시트로 그 자리에서 로그인한다.
+   * 시트를 닫으면 아무 일도 없다. inApp은 앱 안 브라우저에서 시작했는지(분석에만 쓴다)
+   */
+  signIn(returnTo: string, from: { screen: LoginScreen; inApp: boolean; method?: LoginMethod }): Promise<void>;
   /** 약관에 동의(만 14세 이상 확인 포함)하고, 기기 기록 올리기까지 함께 동의한 것으로 동기화한다. 처음 로그인한 계정에 한 번 */
   agreeTerms(choice: { ageConfirmed: boolean }): Promise<void>;
   /** 약관에 동의하지 않는다. 방금 만든 계정을 지우고 기기 기록은 남긴다. 그사이 다른 탭에서 동의했으면 지우지 않고 동기화한다 */
@@ -38,7 +46,7 @@ export interface SyncViewState {
   replaceWithAccount(): Promise<void>;
   /** 로그아웃한다. keepLocal이 아니면 기기 기록도 지운다. 그 전에 한 번 맞추고, 아직 올리지 못한 기록이 있으면 지우지 않고 UnsyncedError를 던진다 */
   signOut(options: { keepLocal: boolean }): Promise<void>;
-  /** 계정을 지운다. keepLocal이면 기기 기록을 남기고 어느 계정의 것도 아니게 한다 */
+  /** 계정을 지운다. keepLocal이면 기기 기록을 남기고 어느 계정의 것도 아니게 한다. 앱의 Apple 계정이 확인 시트를 닫으면 지우지 않고 그대로 둔다 */
   deleteAccount(options: { keepLocal: boolean }): Promise<void>;
   syncNow(): Promise<void>;
   dispose(): void;
@@ -76,6 +84,8 @@ type Deps = {
   loginReturn?: () => boolean;
   /** Google로 보내기 전에 남기고, 다음에 열 때 꺼내는 표지 */
   loginAttempt?: LoginAttempt;
+  /** 이 기기에서 마지막으로 쓴 로그인 수단 */
+  lastLoginMethod?: LastLoginMethod;
 };
 
 /** 로그인하러 보낸 표지. 꺼내면 지워진다 */
@@ -129,12 +139,13 @@ export function createSyncController({
   now,
   config = supabaseConfig(),
   hint = hasAuthHint,
-  loadServices = (c) => import("@/platform/supabase/client").then((m) => m.createSupabaseServices(c)),
+  loadServices = (c) => import("@/platform/supabase/load").then((m) => m.loadSupabaseServices(c)),
   loadEngine = () => import("./syncEngine").then((m) => m.runSync),
   lock = browserLock(),
   analytics = { track: () => {} },
   loginReturn = isLoginReturn,
   loginAttempt = sessionLoginAttempt,
+  lastLoginMethod = localLastLoginMethod,
 }: Deps) {
   // SDK가 주소의 ?code=를 지우기 전에 본다
   const returningFromLogin = config !== null && loginReturn();
@@ -157,7 +168,7 @@ export function createSyncController({
   let timer: ReturnType<typeof setTimeout> | undefined;
   const stops: (() => void)[] = [];
 
-  const becomeGuest = () => view.setState({ status: "guest", signedIn: false, email: undefined, syncedAt: undefined });
+  const becomeGuest = () => view.setState({ status: "guest", signedIn: false, email: undefined, method: undefined, syncedAt: undefined });
 
   /** 로그인한 사람을 바꾸는 유일한 곳. 다른 사람이 되면 동기화한다 */
   const setUser = (next: AuthUser | null) => {
@@ -168,7 +179,7 @@ export function createSyncController({
     generation++;
     pendingConsent = false;
     if (next) {
-      view.setState({ signedIn: true, email: next.email });
+      view.setState({ signedIn: true, email: next.email, method: next.method });
       void runQueued();
     }
     else becomeGuest();
@@ -295,17 +306,26 @@ export function createSyncController({
     signedIn: false,
     loginFailed,
     authKnown: !hinted,
-    async signIn(returnTo, { screen, inApp }) {
+    lastMethod: config ? lastLoginMethod.get() : null,
+    async signIn(returnTo, { screen, inApp, method = "google" }) {
       analytics.track("login_started", { from: screen, in_app: inApp });
       const s = await ensureServices();
-      // Google로 떠나기 직전에 남기고, 떠나지 못했으면 지운다(다음에 열 때 막혀 돌아온 것으로 보지 않게)
+      // Google로 떠나기 직전에 남기고, 떠나지 못했거나 떠나지 않고 끝났으면 지운다(다음에 열 때 막혀 돌아온 것으로 보지 않게)
       loginAttempt.mark({ inApp });
+      let result: Awaited<ReturnType<typeof s.auth.signIn>>;
       try {
-        await s.auth.signInWithGoogle(returnTo);
+        result = await s.auth.signIn(method, returnTo);
       } catch (error) {
         loginAttempt.take();
         throw error;
       }
+      if (result.kind === "redirected") return;
+      loginAttempt.take();
+      if (result.kind === "cancelled") return;
+      lastLoginMethod.save(method);
+      view.setState({ lastMethod: method });
+      analytics.track("login_completed", {});
+      setUser(result.user);
     },
     async agreeTerms({ ageConfirmed }) {
       const signedIn = user;
@@ -360,7 +380,7 @@ export function createSyncController({
     async deleteAccount({ keepLocal }) {
       const s = await ensureServices();
       const deleted = user?.id;
-      await s.auth.deleteAccount();
+      if (!(await s.auth.deleteAccount())) return;
       setUser(null);
       analytics.track("account_deleted", { kept_local: keepLocal });
       // 기기 기록을 남길 때 주인 표시는 지운 계정의 것일 때만 지운다(다른 계정의 기록을 주인 없는 기록으로 만들지 않는다)

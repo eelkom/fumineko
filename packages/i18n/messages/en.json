@@ -388,11 +388,23 @@
       "signOutFailed": "Couldn't log out. Please try again in a moment.",
       "delete": "Delete account",
       "google": "Google account",
+      "apple": "Apple account",
       "note": "Signing out happens right away. Before deleting your account, we show what will be removed and ask once more."
+    },
+    "app": {
+      "login": "Sign in",
+      "title": "Which account would you like to use?",
+      "continues": "Sign in with the account you used on the web to keep your records.",
+      "apple": "Continue with Apple",
+      "google": "Continue with Google",
+      "last": "Last used",
+      "close": "Close",
+      "failed": "Couldn't sign in. Please try again in a moment."
     },
     "delete": {
       "title": "Delete your account?",
       "lead": "Records saved to your account and your sign-in are deleted right away. This can't be undone.",
+      "appleLead": "Sign in with Apple will be disconnected too, so Apple will ask you to confirm once more.",
       "keepLocal": "Keep the records on this device",
       "confirm": "Delete account",
       "cancel": "Cancel",

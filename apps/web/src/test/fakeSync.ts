@@ -7,7 +7,7 @@ type FakeSyncOptions = { loginFailed?: boolean; consented?: boolean; restore?: b
 
 /** 화면 테스트용 동기화. SDK 대신 가짜 로그인을 쓰고, 상태는 setState로 바꿔 화면을 본다 */
 export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | null = null, { loginFailed = false, consented = true, restore = false, signOutFails = false, sessionRead }: FakeSyncOptions = {}) {
-  const calls = { signInWithGoogle: [] as string[], signOut: 0, deleteAccount: 0, consents: [] as { terms: string; privacy: string; ageConfirmed: boolean }[] };
+  const calls = { signIn: [] as { method: string; to: string }[], signOut: 0, deleteAccount: 0, consents: [] as { terms: string; privacy: string; ageConfirmed: boolean }[] };
   const sync = createSyncController({
     store,
     repo,
@@ -27,12 +27,18 @@ export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | 
           return user;
         },
         onChange: () => () => {},
-        signInWithGoogle: async (to) => void calls.signInWithGoogle.push(to),
+        signIn: async (method, to) => {
+          calls.signIn.push({ method, to });
+          return { kind: "redirected" };
+        },
         signOut: async () => {
           calls.signOut++;
           if (signOutFails) throw new Error("offline");
         },
-        deleteAccount: async () => void calls.deleteAccount++,
+        deleteAccount: async () => {
+          calls.deleteAccount++;
+          return true;
+        },
       },
       sync: { push: async () => 0, pull: async (cursor) => ({ records: [], cursor, more: false }) },
       legal: { hasConsented: async () => consented || calls.consents.length > 0, record: async (v) => void calls.consents.push(v) },

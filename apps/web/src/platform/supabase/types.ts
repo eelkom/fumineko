@@ -1,7 +1,16 @@
 import type { SyncRecord } from "@fumineko/contracts";
 
-/** 로그인한 사람. 이메일은 화면에 일부만 보이고 분석과 오류 보고에는 보내지 않는다 */
-export type AuthUser = { id: string; email?: string };
+/** 로그인 수단. 웹은 Google 하나, iOS 앱은 Google과 Apple이다 */
+export type LoginMethod = "google" | "apple";
+
+/** 로그인한 사람. 이메일은 화면에 일부만 보이고 분석과 오류 보고에는 보내지 않는다. method는 가입한 수단이다 */
+export type AuthUser = { id: string; email?: string; method?: LoginMethod };
+
+/**
+ * 로그인을 시작한 결과. 웹은 Google로 떠나고(redirected) 돌아온 주소에서 로그인을 마친다.
+ * 앱은 네이티브 시트로 그 자리에서 로그인하거나(signed_in), 사람이 시트를 닫는다(cancelled)
+ */
+export type SignInResult = { kind: "redirected" } | { kind: "cancelled" } | { kind: "signed_in"; user: AuthUser };
 
 /** 로그인 입구. 화면과 스토어는 Supabase 대신 이것만 부른다 */
 export interface AuthService {
@@ -9,12 +18,15 @@ export interface AuthService {
   current(): Promise<AuthUser | null>;
   /** 로그인 상태가 바뀌면 부른다(다른 탭의 로그인·로그아웃 포함) */
   onChange(listener: (user: AuthUser | null) => void): () => void;
-  /** Google 로그인으로 보낸다. 끝나면 returnTo로 돌아온다 */
-  signInWithGoogle(returnTo: string): Promise<void>;
+  /** 로그인한다. 웹은 Google 로그인으로 보내고 끝나면 returnTo로 돌아온다. 앱은 네이티브 시트로 받은 ID 토큰으로 그 자리에서 로그인한다 */
+  signIn(method: LoginMethod, returnTo: string): Promise<SignInResult>;
   /** 이 기기에서만 로그아웃한다 */
   signOut(): Promise<void>;
-  /** 서버의 기록과 로그인 사용자를 지우고 이 기기에서 로그아웃한다 */
-  deleteAccount(): Promise<void>;
+  /**
+   * 서버의 기록과 로그인 사용자를 지우고 이 기기에서 로그아웃한다. 지웠으면 참이다.
+   * 앱의 Apple 계정은 먼저 Apple 확인 시트로 받은 코드로 Apple 토큰을 취소하고, 사람이 시트를 닫으면 지우지 않고 거짓을 돌려준다
+   */
+  deleteAccount(): Promise<boolean>;
 }
 
 /** 받기 한 쪽. more면 이어서 받는다 */

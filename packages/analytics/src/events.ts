@@ -63,9 +63,9 @@ export const EVENTS = {
   login_prompt_skipped: { reason: oneOf(["hard_mood"]) },
   /** 로그인 권유를 닫았다 */
   login_prompt_dismissed: {},
-  /** Google 로그인으로 보냈다. 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */
+  /** 로그인을 시작했다(웹은 Google로 보냈고, 앱은 수단을 골라 로그인 시트를 띄웠다). 앱 안 브라우저에서는 바깥 브라우저를 권하는 시트에서 여기서 로그인을 골랐을 때만 남는다 */
   login_started: { from: oneOf(["prompt", "me"]), in_app: bool },
-  /** Google 로그인에서 돌아와 로그인을 마쳤다 */
+  /** 로그인을 마쳤다(웹은 Google에서 돌아왔고, 앱은 로그인 시트로 그 자리에서 마쳤다) */
   login_completed: {},
   /** Google 로그인으로 보낸 뒤 로그인 없이 돌아왔다(막혔거나 그만뒀다). 앱 안 브라우저에서 시작했는지 */
   login_failed: { in_app: bool },

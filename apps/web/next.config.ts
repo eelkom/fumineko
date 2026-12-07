@@ -29,8 +29,9 @@ export const appExport: NextConfig = {
   output: "export",
   trailingSlash: true,
   pageExtensions: ["tsx", "ts"],
-  // 첫 앱은 로그인, 분석, 오류 수집 없이 낸다. 이 기기의 .env 파일에 값이 있어도 앱 묶음에는 빈 값을 넣는다
-  env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "", NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
+  // 앱은 웹과 같은 Supabase로 로그인한다(공개 설정과 Google iOS 클라이언트 ID는 .env 값 그대로). 분석과 오류 수집은 아직 없이 낸다.
+  // 이 기기의 .env 파일에 그 키가 있어도 앱 묶음에는 빈 값을 넣는다
+  env: { NEXT_PUBLIC_POSTHOG_KEY: "", NEXT_PUBLIC_SENTRY_DSN: "" },
 };
 
 const webOnly: NextConfig = {

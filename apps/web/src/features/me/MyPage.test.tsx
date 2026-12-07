@@ -151,7 +151,7 @@ describe("로그인 전 한 줄", () => {
     expect(intro.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(line.compareDocumentPosition(play) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "로그인하고 지키기" }));
-    await waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
+    await waitFor(() => expect(calls.signIn).toHaveLength(1));
   });
 
   it("AC-3 로그인했으면 한 줄이 없다", async () => {

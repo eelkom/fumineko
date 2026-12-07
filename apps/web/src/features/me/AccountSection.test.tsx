@@ -44,7 +44,7 @@ describe("설정 AC-4 계정 묶음", () => {
     const { section, user, calls } = await renderSignedIn(false);
     expect(within(section).getByText(/이 브라우저에만 저장돼요/)).toBeTruthy();
     await user.click(within(section).getByRole("button", { name: "Google로 로그인" }));
-    await vi.waitFor(() => expect(calls.signInWithGoogle).toHaveLength(1));
+    await vi.waitFor(() => expect(calls.signIn).toHaveLength(1));
   });
 
   it("AC-4 로그인했으면 Google 계정(이메일 일부)과 맞춘 시각, 로그아웃과 회원탈퇴, 회원탈퇴 안내 링크가 있다", async () => {

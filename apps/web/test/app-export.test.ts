@@ -84,12 +84,15 @@ describe("앱에 묶는 정적 빌드", () => {
 });
 
 describe("앱 묶음에 넣지 않는 외부 서비스 키", () => {
-  it("앱 빌드 설정이 src가 읽는 로그인, 분석, 오류 수집 키를 모두 빈 값으로 덮는다", async () => {
+  it("앱 빌드 설정이 src가 읽는 분석, 오류 수집 키를 모두 빈 값으로 덮고, 로그인 설정은 그대로 둔다", async () => {
     const { appExport } = await import("../next.config");
     const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     const read = new Set(files.flatMap((f) => [...readFileSync(join("src", f), "utf8").matchAll(/process\.env\.(NEXT_PUBLIC_[A-Z_]+)/g)].map((m) => m[1]!)));
-    const serviceKeys = [...read].filter((k) => /SUPABASE|POSTHOG_KEY|SENTRY_DSN/.test(k)).sort();
+    const serviceKeys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN/.test(k)).sort();
     expect(serviceKeys.length).toBeGreaterThan(0);
     for (const key of serviceKeys) expect(appExport.env?.[key], key).toBe("");
+    const loginKeys = [...read].filter((k) => /SUPABASE|GOOGLE_IOS/.test(k));
+    expect(loginKeys.length).toBeGreaterThan(2);
+    for (const key of loginKeys) expect(appExport.env?.[key], key).toBeUndefined();
   });
 });

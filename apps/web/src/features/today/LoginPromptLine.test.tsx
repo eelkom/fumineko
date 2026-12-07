@@ -126,7 +126,7 @@ describe("로그인 권유 한 줄", () => {
     });
     const user = await recordAndOpen();
     await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
-    await vi.waitFor(() => expect(calls?.signInWithGoogle).toEqual([location.href]));
+    await vi.waitFor(() => expect(calls?.signIn).toEqual([{ method: "google", to: location.href }]));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
@@ -143,9 +143,9 @@ describe("로그인 권유 한 줄", () => {
     await user.click(await screen.findByRole("button", { name: "Google로 로그인" }));
     const sheet = await screen.findByRole("dialog", { name: "Safari나 Chrome에서 열어 볼까요?" });
     expect(sheet.textContent).toContain("주소 복사");
-    expect(calls?.signInWithGoogle).toEqual([]);
+    expect(calls?.signIn).toEqual([]);
     await user.click(screen.getByRole("button", { name: "여기서 로그인할게요" }));
-    await vi.waitFor(() => expect(calls?.signInWithGoogle).toEqual([location.href]));
+    await vi.waitFor(() => expect(calls?.signIn).toEqual([{ method: "google", to: location.href }]));
   });
 
   it("AC-2 LINE에서도 바로 옮기지 않고 시트를 열어 브라우저에서 열기 링크를 준다", async () => {

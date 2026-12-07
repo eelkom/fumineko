@@ -1,0 +1,23 @@
+.last {
+  display: block;
+  font-size: var(--font-size-label);
+  font-weight: 400;
+  color: var(--color-ink-2);
+}
+.close {
+  min-height: var(--size-button);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-body);
+  color: var(--color-ink-2);
+  cursor: pointer;
+}
+.close:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.close:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}

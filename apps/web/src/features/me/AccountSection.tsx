@@ -2,9 +2,9 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
-import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { LoginSheetHost } from "@/entities/login/LoginSheetHost";
+import { isAppBuild } from "@/platform/buildTarget";
 import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
-import { LazyHomeScreenSheet } from "@/shared/keepSafe/LazyHomeScreenSheet";
 import { legalHref } from "@/shared/lib/legalLinkOrder";
 import { useBusyAction } from "@/shared/lib/useBusyAction";
 import { useStartLogin } from "@/store/useStartLogin";
@@ -26,8 +26,8 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * 설정의 계정 묶음. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 Google로 로그인 주 버튼,
- * 로그인했으면 Google 계정(이메일 일부)과 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴, 회원탈퇴 안내 링크가 있다.
+ * 설정의 계정 묶음. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 로그인 주 버튼(웹은 Google, 앱은 수단 고르기),
+ * 로그인했으면 로그인한 수단의 계정(이메일 일부)과 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴, 회원탈퇴 안내 링크가 있다.
  * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 기록이 이 브라우저에만 있다는 안내만 둔다.
  */
 export function AccountSection() {
@@ -52,15 +52,15 @@ function AccountBody({ canSync, signedIn }: { canSync: boolean; signedIn: boolea
 
 function Guest() {
   const t = useTranslations("account.me");
-  const { start, inAppSheet, closeInAppSheet, continueHere } = useStartLogin("me");
-  const name = useCharacterName();
+  const tApp = useTranslations("account.app");
+  const login = useStartLogin("me");
   return (
     <>
       <p className={styles.text}>{t("guest")}</p>
-      <button type="button" className={styles.primary} onClick={start}>
-        {t("signIn")}
+      <button type="button" className={styles.primary} onClick={login.start}>
+        {isAppBuild ? tApp("login") : t("signIn")}
       </button>
-      {inAppSheet && <LazyHomeScreenSheet initial="inApp" name={name} onClose={closeInAppSheet} onLoginHere={continueHere} />}
+      <LoginSheetHost login={login} />
     </>
   );
 }
@@ -74,6 +74,7 @@ function SignedIn() {
   const tLegal = useTranslations("legal");
   const locale = useLocale();
   const email = useSync((s) => s.email);
+  const method = useSync((s) => s.method);
   const status = useSync((s) => s.status);
   const syncedAt = useSync((s) => s.syncedAt);
   const syncNow = useSync((s) => s.syncNow);
@@ -85,7 +86,7 @@ function SignedIn() {
     <>
       <ul className={styles.rows}>
         <li className={`${styles.row} ${styles.static}`}>
-          {t("google")}
+          {method === "apple" ? t("apple") : t("google")}
           {email && <span className={styles.value}>{maskEmail(email)}</span>}
         </li>
         <li>
@@ -126,10 +127,13 @@ function SignedIn() {
 function DeleteDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("account");
   const deleteAccount = useSync((s) => s.deleteAccount);
+  // 앱의 Apple 계정은 탈퇴할 때 Apple 확인 시트가 한 번 더 뜬다
+  const method = useSync((s) => s.method);
+  const appleConfirm = isAppBuild && method === "apple";
   const [keepLocal, setKeepLocal] = useState(true);
   const { busy, error, run } = useBusyAction(onClose);
   return (
-    <Dialog title={t("delete.title")} lead={t("delete.lead")} error={error ? t("delete.failed") : null} onClose={busy ? undefined : onClose}>
+    <Dialog title={t("delete.title")} lead={appleConfirm ? `${t("delete.lead")} ${t("delete.appleLead")}` : t("delete.lead")} error={error ? t("delete.failed") : null} onClose={busy ? undefined : onClose}>
       <label className={styles.toggle}>
         <input type="checkbox" checked={keepLocal} onChange={(e) => setKeepLocal(e.target.checked)} />
         {t("delete.keepLocal")}
