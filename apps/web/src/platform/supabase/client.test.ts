@@ -1,12 +1,20 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi, type Mock } from "vitest";
+import { LoginCancelled, sha256Hex, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
 
 const supabase = vi.hoisted(() => ({
   session: null as { user: unknown } | null,
   onChange: null as ((event: string, session: { user: unknown } | null) => void) | null,
+  signInWithIdToken: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
+  signInWithOAuth: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
+  invoke: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
+  rpc: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
+  signOut: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
 }));
+const reported = vi.hoisted(() => ({ reportError: vi.fn() }));
 const analytics = vi.hoisted(() => ({ markInternalDevice: vi.fn(), identifyAccount: vi.fn(), resetAnalyticsIdentity: vi.fn() }));
 
 vi.mock("@/platform/analytics", () => analytics);
+vi.mock("@/platform/reportError", () => reported);
 vi.mock("@supabase/supabase-js", () => ({
   createClient: () => ({
     auth: {
@@ -15,12 +23,26 @@ vi.mock("@supabase/supabase-js", () => ({
         supabase.onChange = cb;
         return { data: { subscription: { unsubscribe: () => {} } } };
       },
+      signInWithIdToken: (...args: unknown[]) => supabase.signInWithIdToken(...args),
+      signInWithOAuth: (...args: unknown[]) => supabase.signInWithOAuth(...args),
+      signOut: (...args: unknown[]) => supabase.signOut(...args),
     },
+    functions: { invoke: (...args: unknown[]) => supabase.invoke(...args) },
+    rpc: (...args: unknown[]) => supabase.rpc(...args),
   }),
 }));
 
 const { createSupabaseServices, isOperatorAccount } = await import("./client");
 const services = () => createSupabaseServices({ url: "https://example.supabase.co", key: "sb_publishable_test" });
+
+beforeEach(() => {
+  supabase.signInWithIdToken = vi.fn(async () => ({ data: { user: { id: "u1", email: "a@example.com", app_metadata: { provider: "apple" } } }, error: null }));
+  supabase.signInWithOAuth = vi.fn(async () => ({ error: null }));
+  supabase.invoke = vi.fn(async () => ({ data: null, error: null }));
+  supabase.rpc = vi.fn(async () => ({ data: null, error: null }));
+  supabase.signOut = vi.fn(async () => ({ error: null }));
+  reported.reportError.mockClear();
+});
 
 afterEach(() => {
   analytics.markInternalDevice.mockClear();
@@ -50,7 +72,7 @@ describe("운영자 계정", () => {
     expect(analytics.markInternalDevice).not.toHaveBeenCalled();
     supabase.onChange?.("SIGNED_IN", { user: { id: "u1", app_metadata: { internal: true } } });
     expect(analytics.markInternalDevice).toHaveBeenCalledOnce();
-    expect(listener.mock.calls).toEqual([[{ id: "u2" }], [{ id: "u1" }]]);
+    expect(listener.mock.calls).toEqual([[{ id: "u2", method: "google" }], [{ id: "u1" }]]);
   });
 });
 
@@ -86,5 +108,61 @@ describe("운영자 계정 로그인과 내 기기 표시", () => {
     await services().auth.current();
     expect(device.isInternal()).toBe(true);
     analytics.markInternalDevice.mockReset();
+  });
+});
+
+const nativeWith = (signIn: NativeLogin["signIn"]) => ({ signIn: vi.fn(signIn), signOut: vi.fn(async () => {}) });
+const appServices = (native: NativeLogin) => createSupabaseServices({ url: "https://example.supabase.co", key: "sb_publishable_test" }, native);
+
+describe("웹 로그인", () => {
+  it("#373 AC-2 웹은 Google OAuth로 보내고 떠난다고 알린다", async () => {
+    await expect(services().auth.signIn("google", "/ko/app")).resolves.toEqual({ kind: "redirected" });
+    expect(supabase.signInWithOAuth).toHaveBeenCalledWith({ provider: "google", options: { redirectTo: "/ko/app" } });
+    expect(supabase.signInWithIdToken).not.toHaveBeenCalled();
+  });
+});
+
+describe("앱 네이티브 로그인", () => {
+  it("#373 AC-1 시트에는 nonce 해시를, Supabase에는 ID 토큰과 원래 nonce를 넘겨 그 자리에서 로그인한다", async () => {
+    const native = nativeWith(async () => ({ idToken: "id-token" }));
+    const result = await appServices(native).auth.signIn("apple", "/ko/app");
+    expect(result).toEqual({ kind: "signed_in", user: { id: "u1", email: "a@example.com", method: "apple" } });
+    const [method, hashed] = native.signIn.mock.calls[0]!;
+    const { provider, token, nonce } = supabase.signInWithIdToken.mock.calls[0]![0] as { provider: string; token: string; nonce: string };
+    expect(method).toBe("apple");
+    expect({ provider, token }).toEqual({ provider: "apple", token: "id-token" });
+    expect(hashed).toBe(await sha256Hex(nonce));
+    expect(nonce).not.toBe(hashed);
+    expect(supabase.signInWithOAuth).not.toHaveBeenCalled();
+  });
+
+  it("#373 AC-1 Google도 같은 길로 로그인한다", async () => {
+    supabase.signInWithIdToken.mockResolvedValueOnce({ data: { user: { id: "u2", app_metadata: { provider: "google" } } }, error: null });
+    const result = await appServices(nativeWith(async () => ({ idToken: "g" }))).auth.signIn("google", "/ko/app");
+    expect(result).toEqual({ kind: "signed_in", user: { id: "u2", method: "google" } });
+    expect(supabase.signInWithIdToken).toHaveBeenCalledWith(expect.objectContaining({ provider: "google", token: "g" }));
+  });
+
+  it("#373 AC-3 시트를 닫으면 Supabase를 부르지 않고 그만뒀다고 알린다", async () => {
+    const result = await appServices(nativeWith(async () => Promise.reject(new LoginCancelled()))).auth.signIn("google", "/ko/app");
+    expect(result).toEqual({ kind: "cancelled" });
+    expect(supabase.signInWithIdToken).not.toHaveBeenCalled();
+  });
+
+  it("#373 AC-1 Supabase가 토큰을 받지 않으면 종류만 담아 던진다", async () => {
+    supabase.signInWithIdToken.mockResolvedValueOnce({ data: { user: null }, error: { code: "bad_jwt" } });
+    await expect(appServices(nativeWith(async () => ({ idToken: "x" }))).auth.signIn("apple", "/")).rejects.toThrow("supabase sign-in: bad_jwt");
+  });
+});
+
+describe("앱 로그아웃과 탈퇴", () => {
+  const apple = { user: { id: "u1", app_metadata: { provider: "apple", providers: ["apple"] } } };
+
+  it("#373 로그아웃과 탈퇴 뒤 기기의 네이티브 로그인 흔적을 지운다(탈퇴는 Apple 이름까지)", async () => {
+    supabase.session = apple;
+    const native = nativeWith(async () => ({ idToken: "t", authorizationCode: "c" }));
+    await appServices(native).auth.signOut();
+    await appServices(native).auth.deleteAccount();
+    expect(native.signOut.mock.calls).toEqual([["apple"], ["apple", { forget: true }]]);
   });
 });

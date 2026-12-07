@@ -1,7 +1,7 @@
 import { createEntry, type DomainDeps } from "@fumineko/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage/memory";
-import type { AuthUser, SupabaseServices } from "@/platform/supabase/types";
+import type { AuthUser, SignInResult, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
 import { createSyncController, sessionLoginAttempt, SYNC_DEBOUNCE_MS, type LoginAttempt } from "./syncController";
 import type { runSync } from "./syncEngine";
@@ -22,16 +22,21 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
         listeners.push(l);
         return () => {};
       },
-      signInWithGoogle: vi.fn(async () => {}),
+      signIn: vi.fn(async (): Promise<SignInResult> => ({ kind: "redirected" })),
       signOut: vi.fn(async () => {}),
-      deleteAccount: vi.fn(async () => {}),
+      deleteAccount: vi.fn(async () => true),
     },
     sync: { push: vi.fn(), pull: vi.fn() },
     legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
   };
   const loadServices = vi.fn(async () => services);
-  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track } });
+  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod() });
   return { repo, store, engine, services, loadServices, controller, listeners };
+}
+
+function memoryLastMethod() {
+  let value: "google" | "apple" | null = null;
+  return { get: () => value, save: (m: "google" | "apple") => void (value = m) };
 }
 
 beforeEach(() => vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] }));
@@ -199,7 +204,7 @@ describe("동기화 시점", () => {
       lock: (fn) => fn(),
     });
     controller.getState().dispose();
-    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signInWithGoogle: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
+    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signIn: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
     await vi.advanceTimersByTimeAsync(10);
     expect(onChange).not.toHaveBeenCalled();
     expect(engine).not.toHaveBeenCalled();
@@ -208,15 +213,15 @@ describe("동기화 시점", () => {
   it("SDK 불러오기가 한 번 실패해도 다음 로그인에서 다시 불러온다", async () => {
     const repo = createMemoryRepository();
     vi.spyOn(console, "error").mockImplementation(() => {});
-    const signInWithGoogle = vi.fn(async () => {});
+    const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "redirected" }));
     const loadServices = vi
       .fn()
       .mockRejectedValueOnce(new Error("chunk"))
-      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
+      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
     await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("chunk");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
-    expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+    expect(signIn).toHaveBeenCalledWith("google", "/ko/app");
   });
 });
 
@@ -303,11 +308,11 @@ describe("로그인 시작", () => {
   it("AC-3 앱 안 브라우저에서 시작해도 Google로 보내고, 분석에는 앱 안에서 시작한 것을 남긴다", async () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
-    const signInWithGoogle = vi.fn(async () => {});
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signInWithGoogle, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
+    const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "redirected" }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
-    expect(signInWithGoogle).toHaveBeenCalledWith("/ko/app");
+    expect(signIn).toHaveBeenCalledWith("google", "/ko/app");
     expect(track).toHaveBeenCalledWith("login_started", { from: "prompt", in_app: true });
   });
 });
@@ -350,7 +355,7 @@ describe("로그인하지 못하고 돌아옴", () => {
       },
     };
     const { controller, services } = setup({ user: null, hint: false, loginAttempt });
-    vi.mocked(services.auth.signInWithGoogle).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(services.auth.signIn).mockRejectedValueOnce(new Error("offline"));
     await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("offline");
     expect(marks).toEqual([false]);
     expect(held).toBeNull();
@@ -364,5 +369,57 @@ describe("로그인하지 못하고 돌아옴", () => {
     expect(sessionLoginAttempt.take()).toBeNull();
     sessionLoginAttempt.mark({ inApp: false });
     expect(sessionLoginAttempt.take()).toEqual({ inApp: false });
+  });
+});
+
+describe("앱 네이티브 로그인", () => {
+  const held = () => {
+    let value: { inApp: boolean } | null = null;
+    const attempt: LoginAttempt = { mark: (v) => void (value = v), take: () => ((v) => ((value = null), v))(value) };
+    return { attempt, peek: () => value };
+  };
+
+  it("#373 AC-1 시트로 그 자리에서 로그인하면 표지를 지우고, 마지막 수단을 남기고, 로그인한 사람으로 동기화한다", async () => {
+    const { attempt, peek } = held();
+    const track = vi.fn();
+    const { controller, services, engine } = setup({ user: null, hint: false, loginAttempt: attempt, track });
+    vi.mocked(services.auth.signIn).mockResolvedValueOnce({ kind: "signed_in", user: { id: "u9", email: "z@example.com", method: "apple" } });
+    await controller.getState().signIn("/ko/app", { screen: "me", inApp: false, method: "apple" });
+    expect(services.auth.signIn).toHaveBeenCalledWith("apple", "/ko/app");
+    expect(peek()).toBeNull();
+    expect(controller.getState()).toMatchObject({ signedIn: true, email: "z@example.com", method: "apple", lastMethod: "apple" });
+    expect(track).toHaveBeenCalledWith("login_completed", {});
+    await vi.waitFor(() => expect(engine).toHaveBeenCalled());
+  });
+
+  it("#373 AC-3 시트를 닫으면 오류 없이 손님 그대로이고 표지도 남지 않는다", async () => {
+    const { attempt, peek } = held();
+    const { controller, services } = setup({ user: null, hint: false, loginAttempt: attempt });
+    vi.mocked(services.auth.signIn).mockResolvedValueOnce({ kind: "cancelled" });
+    await expect(controller.getState().signIn("/ko/app", { screen: "prompt", inApp: false, method: "google" })).resolves.toBeUndefined();
+    expect(peek()).toBeNull();
+    expect(controller.getState()).toMatchObject({ signedIn: false, status: "guest", lastMethod: null });
+  });
+
+  it("#373 AC-4 마지막으로 쓴 수단은 기기 저장소에서 읽고 로그인할 때 남긴다", async () => {
+    const repo = createMemoryRepository();
+    const store = { get: vi.fn(() => "google" as const), save: vi.fn() };
+    const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "signed_in", user: { id: "u1", method: "apple" } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
+    const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, loadEngine: async () => vi.fn(async () => ({ status: "synced" as const, pulled: 0, pushed: 0 })), lock: (fn) => fn(), lastLoginMethod: store });
+    expect(controller.getState().lastMethod).toBe("google");
+    await controller.getState().signIn("/ko/app", { screen: "me", inApp: false, method: "apple" });
+    expect(store.save).toHaveBeenCalledWith("apple");
+    expect(controller.getState().lastMethod).toBe("apple");
+  });
+
+  it("#373 AC-6 Apple 확인을 닫아 지우지 않았으면 로그인과 기기 기록을 그대로 둔다", async () => {
+    const { controller, services, repo } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    await repo.syncState.put({ ...(await repo.syncState.get())!, userId: "u1" });
+    vi.mocked(services.auth.deleteAccount).mockResolvedValueOnce(false);
+    await controller.getState().deleteAccount({ keepLocal: false });
+    expect(controller.getState().signedIn).toBe(true);
+    expect((await repo.syncState.get())?.userId).toBe("u1");
   });
 });

@@ -1,14 +1,21 @@
 import { PULL_PAGE_SIZE } from "@fumineko/contracts";
 import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
+import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
 import { reportError } from "@/platform/reportError";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
 import { rowsToPage, type PulledRow } from "./rows";
-import type { AuthUser, SupabaseServices } from "./types";
+import type { AuthUser, LoginMethod, SupabaseServices } from "./types";
+
+const loginMethod = (user: Pick<User, "app_metadata">): LoginMethod | undefined => {
+  const provider = user.app_metadata?.["provider"];
+  return provider === "google" || provider === "apple" ? provider : undefined;
+};
 
 function toUser(user: User | null | undefined): AuthUser | null {
   if (!user) return null;
-  return user.email ? { id: user.id, email: user.email } : { id: user.id };
+  const method = loginMethod(user);
+  return { id: user.id, ...(user.email && { email: user.email }), ...(method && { method }) };
 }
 
 /**
@@ -32,12 +39,19 @@ const throwIfError = (op: string, error: { code?: string | undefined } | null) =
 
 /**
  * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
+ * native가 있으면(앱 빌드) 로그인은 네이티브 시트로 받은 ID 토큰으로 하고 페이지를 떠나지 않는다.
  * 첫 진입 번들에 싣지 않도록 동적 import로만 연다.
  */
-export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseServices {
+export function createSupabaseServices({ url, key }: SupabaseConfig, native?: NativeLogin): SupabaseServices {
   const client = createClient(url, key, {
     auth: { flowType: "pkce", storageKey: AUTH_STORAGE_KEY, persistSession: true, autoRefreshToken: true, detectSessionInUrl: true },
   });
+
+  const sessionMethod = async () => {
+    const { data } = await client.auth.getSession();
+    const user = data.session?.user;
+    return user ? loginMethod(user) : undefined;
+  };
 
   return {
     auth: {
@@ -56,19 +70,43 @@ export function createSupabaseServices({ url, key }: SupabaseConfig): SupabaseSe
         });
         return () => data.subscription.unsubscribe();
       },
-      async signInWithGoogle(returnTo) {
-        const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnTo } });
+      async signIn(method, returnTo) {
+        if (!native) {
+          // 웹은 Google 하나다(ADR 0012)
+          const { error } = await client.auth.signInWithOAuth({ provider: "google", options: { redirectTo: returnTo } });
+          throwIfError("sign-in", error);
+          return { kind: "redirected" };
+        }
+        const nonce = await createNonce();
+        let credential: NativeCredential;
+        try {
+          credential = await native.signIn(method, nonce.hashed);
+        } catch (error) {
+          if (error instanceof LoginCancelled) return { kind: "cancelled" };
+          throw error;
+        }
+        const { data, error } = await client.auth.signInWithIdToken({ provider: method, token: credential.idToken, nonce: nonce.raw });
         throwIfError("sign-in", error);
+        const user = toUser(data.user);
+        if (!user) throw new Error("supabase sign-in: no user");
+        return { kind: "signed_in", user };
       },
       async signOut() {
+        const method = await sessionMethod();
         const { error } = await client.auth.signOut({ scope: "local" });
         throwIfError("sign-out", error);
+        if (native && method) await native.signOut(method);
       },
       async deleteAccount() {
+        const { data } = await client.auth.getSession();
+        const signedIn = data.session?.user;
         const { error } = await client.rpc("delete_my_account");
         throwIfError("delete", error);
         // 지운 사용자의 토큰은 만료 전까지 남으므로 이 기기의 세션도 버린다
         await client.auth.signOut({ scope: "local" });
+        const method = signedIn && loginMethod(signedIn);
+        if (native && method) await native.signOut(method, { forget: true });
+        return true;
       },
     },
     legal: {
