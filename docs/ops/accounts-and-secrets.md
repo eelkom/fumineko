@@ -77,15 +77,15 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 
 설정 체크리스트(값은 저장소에 넣지 않는다. 팀 ID와 `.p8` 키는 Supabase 비밀 설정에만 둔다):
 
-- [ ] Apple Developer → Identifiers → `com.fumineko.app`에 Sign in with Apple을 켠다(저장소의 `App.entitlements`가 이 권한을 요청한다)
-- [ ] Apple Developer → Keys에서 Sign in with Apple을 켠 키를 만들고 `.p8`을 내려받는다. 키 ID를 적어 둔다. `.p8`은 다시 받을 수 없으니 비밀번호 관리자에 둔다
-- [ ] Supabase → Authentication → Sign In / Providers → Apple을 켜고 Client IDs에 `com.fumineko.app`을 넣는다. 네이티브 로그인만 쓰므로 Secret Key(웹 OAuth용)는 비워 둔다
-- [ ] Supabase → Edge Functions → Secrets에 `APPLE_TEAM_ID`(팀 ID), `APPLE_KEY_ID`(키 ID), `APPLE_PRIVATE_KEY`(`.p8` 내용 전체, BEGIN·END 줄 포함)를 넣는다. `APPLE_CLIENT_ID`는 넣지 않으면 번들 ID다
+- [x] Apple Developer → Identifiers → `com.fumineko.app`에 Sign in with Apple을 켠다(저장소의 `App.entitlements`가 이 권한을 요청한다)
+- [x] Apple Developer → Keys에서 Sign in with Apple을 켠 키를 만들고 `.p8`을 내려받는다. 키 ID를 적어 둔다. `.p8`은 다시 받을 수 없으니 비밀번호 관리자에 둔다
+- [x] Supabase → Authentication → Sign In / Providers → Apple을 켜고 Client IDs에 `com.fumineko.app`을 넣는다. 네이티브 로그인만 쓰므로 Secret Key(웹 OAuth용)는 비워 둔다
+- [x] Supabase → Edge Functions → Secrets에 `APPLE_TEAM_ID`(팀 ID), `APPLE_KEY_ID`(키 ID), `APPLE_PRIVATE_KEY`(`.p8` 내용 전체, BEGIN·END 줄 포함)를 넣는다. `APPLE_CLIENT_ID`는 넣지 않으면 번들 ID다
 - [ ] 함수를 배포한다: `supabase functions deploy revoke-apple-token --workdir infra --project-ref <ref>`(JWT 확인을 켠 채로)
-- [ ] Google Cloud → 같은 프로젝트 `fumineko`에 iOS 클라이언트(번들 ID `com.fumineko.app`)를 만든다. 클라이언트 ID와 역순 클라이언트 ID(`com.googleusercontent.apps.…`)가 나온다
-- [ ] Supabase → Google 공급자 → Client IDs에 웹 클라이언트 ID 뒤로 iOS 클라이언트 ID를 쉼표로 더한다. Skip nonce checks는 끈 채로 둔다
+- [x] Google Cloud → 같은 프로젝트 `fumineko`에 iOS 클라이언트 `fumineko-ios`(번들 ID `com.fumineko.app`)를 만든다. 클라이언트 ID와 역순 클라이언트 ID(`com.googleusercontent.apps.…`)가 나온다
+- [x] Supabase → Google 공급자 → Client IDs에 웹 클라이언트 ID 뒤로 iOS 클라이언트 ID를 쉼표로 더한다. Skip nonce checks는 끈 채로 둔다
 - [ ] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`(iOS 클라이언트 ID)를 넣는다. 앱 빌드도 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 쓴다
-- [ ] `apps/mobile/ios/App/App.xcodeproj`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
+- [x] `apps/mobile/ios/App/App.xcodeproj`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
 - [ ] 기기에서 확인: 웹에서 쓰던 Google 계정으로 앱에 로그인해 기록이 보이는지, Apple로 가입해 회원탈퇴한 뒤 iPhone 설정 → Apple 계정 → Apple로 로그인에서 후미냥이 사라졌는지
 
 Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패하면(설정 누락, Apple 오류) 오류 종류만 알리고 탈퇴는 그대로 한다. 사용자는 iPhone 설정에서 직접 연결을 끊을 수 있다.

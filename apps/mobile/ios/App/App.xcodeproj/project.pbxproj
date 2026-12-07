@@ -312,7 +312,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GOOGLE_REVERSED_CLIENT_ID = "";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.260374525272-iu2h6qfinnqk9mdn2ctm5ouki6f8c28p";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
@@ -336,7 +336,7 @@
 				CODE_SIGN_ENTITLEMENTS = App/App.entitlements;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 1;
-				GOOGLE_REVERSED_CLIENT_ID = "";
+				GOOGLE_REVERSED_CLIENT_ID = "com.googleusercontent.apps.260374525272-iu2h6qfinnqk9mdn2ctm5ouki6f8c28p";
 				INFOPLIST_FILE = App/Info.plist;
 				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
 				LD_RUNPATH_SEARCH_PATHS = (
