@@ -25,6 +25,11 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     expect(alias["@/platform/nativeShell.css"]).toBe("./src/platform/nativeShell.web.css");
     expect(rules(read("src/platform/nativeShell.web.css"))).toBe("");
   });
+
+  it("웹 빌드는 스크롤 고정 컴포넌트를 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/LockScrollWhenFits"]).toBe("./src/platform/LockScrollWhenFits.web.ts");
+  });
 });
 
 describe("앱의 하단 내비 높이", () => {
