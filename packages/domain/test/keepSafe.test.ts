@@ -38,6 +38,8 @@ describe("기록 지키기 안내 한 줄", () => {
     const first = markLoginPromptShown(undefined, "2026-11-01", deps);
     expect(loginPromptAttempt(first, "2026-11-01")).toBe(1);
     expect(loginPromptAttempt(first, "2026-11-08")).toBe(2);
+    const third = markLoginPromptShown(markLoginPromptShown(first, "2026-11-08", deps), "2026-11-15", deps);
+    expect(loginPromptAttempt(third, "2026-11-15")).toBe(3);
   });
 
   it("AC-1 같은 날 다시 보여도 한 번으로 세고, 닫은 날에는 그날 다시 보이지 않는다", () => {
@@ -146,6 +148,13 @@ describe("힘든 날", () => {
   it("쉬는 날 판정은 기록 지키기 안내 밖에서도 같은 날을 돌려준다", () => {
     expect(keepSafeQuiet([entry("2026-11-03", 2)], "2026-11-03")).toBe("hard_mood");
     expect(keepSafeQuiet([entry("2026-11-03")], "2026-11-03")).toBeNull();
+    expect(keepSafeQuiet([entry("2026-11-02", 1)], "2026-11-03")).toBeNull();
+  });
+
+  it("AC-7 힘든 날 남는 것은 그날 이미 보인 권유뿐이고, 같은 날 보인 홈 화면 안내는 쉰다", () => {
+    const both = markHomeScreenHintShown(markLoginPromptShown(undefined, "2026-11-02", deps), "2026-11-02", deps);
+    const days = [entry("2026-11-01"), entry("2026-11-02", 1)];
+    expect(notice(days, "2026-11-02", [both], { signedIn: true })).toBeNull();
   });
 });
 
