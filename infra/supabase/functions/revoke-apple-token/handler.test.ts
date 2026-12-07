@@ -1,6 +1,6 @@
 import { assert, assertEquals } from "jsr:@std/assert@1";
 import { REVOKE_APPLE_TOKEN_ERRORS, REVOKE_APPLE_TOKEN_FUNCTION, type RevokeAppleTokenRequest } from "../../../../packages/contracts/src/appleRevoke.ts";
-import { APPLE_AUTH, appleClientSecret, createHandler, ERRORS, type Deps, type SignedInUser } from "./handler.ts";
+import { APPLE_AUTH, appleClientSecret, createHandler, ERRORS, publishableKey, type Deps, type SignedInUser } from "./handler.ts";
 
 const b64url = (bytes: Uint8Array) => btoa(String.fromCharCode(...bytes)).replaceAll("+", "-").replaceAll("/", "_").replace(/=+$/, "");
 const fakeIdToken = (sub: string) => `x.${b64url(new TextEncoder().encode(JSON.stringify({ sub })))}.y`;
@@ -129,4 +129,12 @@ Deno.test("client_secret은 .p8 키로 서명한 ES256 JWT이고 팀, 키, 번�
 Deno.test("#373 AC-9 함수 이름, 실패 종류가 packages/contracts 계약과 같다", () => {
   assertEquals(new URL(import.meta.url).pathname.split("/").at(-2), REVOKE_APPLE_TOKEN_FUNCTION);
   assertEquals([...ERRORS], [...REVOKE_APPLE_TOKEN_ERRORS]);
+});
+
+Deno.test("#373 Supabase Auth에는 새 공개 키(default, 없으면 첫 키)를 쓰고, 없을 때만 옛 anon 키를 쓴다", () => {
+  assertEquals(publishableKey(JSON.stringify({ other: "sb_publishable_b", default: "sb_publishable_a" }), "legacy"), "sb_publishable_a");
+  assertEquals(publishableKey(JSON.stringify({ app: "sb_publishable_b" }), "legacy"), "sb_publishable_b");
+  assertEquals(publishableKey(undefined, "legacy"), "legacy");
+  assertEquals(publishableKey("not json", "legacy"), "legacy");
+  assertEquals(publishableKey("{}", undefined), undefined);
 });
