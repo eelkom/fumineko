@@ -20,7 +20,7 @@ describe("AC-2 레이아웃까지 깨졌을 때의 화면", () => {
     ["/ko/app", "잠깐 문제가 생겼어요", "다시 시도", "ko"],
     ["/en/app", "Something went wrong", "Try again", "en"],
     ["/ja", "問題が発生しました", "もう一度", "ja"],
-    ["/fr/app", "잠깐 문제가 생겼어요", "다시 시도", "ko"],
+    ["/fr/app", "Something went wrong", "Try again", "en"],
   ])("AC-2 %s 에서는 주소의 언어로 오류 문구를 보인다", (path, title, retry, lang) => {
     renderAt(path);
     expect(screen.getByRole("heading", { name: title })).toBeTruthy();

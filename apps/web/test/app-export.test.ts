@@ -17,13 +17,13 @@ describe("앱을 켤 때 여는 언어", () => {
   });
 
   it("AC-3 고른 언어가 없으면 지원하는 첫 기기 언어, 없으면 기본 언어", () => {
-    expect(pickStartLocale(null, ["fr-FR", "ja-JP", "en-US"], LOCALES, "ko")).toBe("ja");
-    expect(pickStartLocale(null, ["EN-gb"], LOCALES, "ko")).toBe("en");
-    expect(pickStartLocale(null, ["fr-FR", "de"], LOCALES, "ko")).toBe("ko");
-    expect(pickStartLocale("xx", [], LOCALES, "ko")).toBe("ko");
+    expect(pickStartLocale(null, ["fr-FR", "ja-JP", "en-US"], LOCALES, "en")).toBe("ja");
+    expect(pickStartLocale(null, ["zh-Hans-CN", "ko-KR"], LOCALES, "en")).toBe("ko");
+    expect(pickStartLocale(null, ["fr-FR", "de"], LOCALES, "en")).toBe("en");
+    expect(pickStartLocale("xx", [], LOCALES, "en")).toBe("en");
   });
 
-  it("AC-3 첫 파일은 고른 언어, 기기 언어 순으로 그 언어의 오늘 화면을 연다", () => {
+  it("AC-3 첫 파일은 고른 언어, 기기 언어, 영어 순으로 그 언어의 오늘 화면을 연다", () => {
     const html = launcherHtml();
     const script = html.slice(html.indexOf("<script>") + "<script>".length, html.indexOf("</script>"));
     const run = (stored: Record<string, string>, languages: string[]) => {
@@ -34,7 +34,8 @@ describe("앱을 켤 때 여는 언어", () => {
     };
     expect(run({}, ["en-US"])).toBe("/en/app/");
     expect(run({ "app-device:locale": "ja" }, ["en-US"])).toBe("/ja/app/");
-    expect(run({}, ["fr"])).toBe("/ko/app/");
+    expect(run({}, ["zh-Hans-CN"])).toBe("/en/app/");
+    expect(run({}, ["fr"])).toBe("/en/app/");
   });
 });
 
