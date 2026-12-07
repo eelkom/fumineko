@@ -518,5 +518,11 @@
     "prev": "Previous day",
     "next": "Next day",
     "todayEmpty": "You haven't sent an envelope today yet."
+  },
+  "appUpdate": {
+    "title": "A new version is here",
+    "body": "Update to keep going. Your records on this device are safe.",
+    "bodyNoStore": "Update Fumineko on the App Store to keep going. Your records on this device are safe.",
+    "button": "Update on the App Store"
   }
 }

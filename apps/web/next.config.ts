@@ -37,7 +37,12 @@ export const appExport: NextConfig = {
 const webOnly: NextConfig = {
   pageExtensions: [...WEB_ONLY_EXTENSIONS, "tsx", "ts"],
   // 앱 빌드에서만 그리는 컴포넌트는 웹 빌드에서 빈 모듈로 바꿔 웹 첫 진입 JS에 싣지 않는다
-  turbopack: { resolveAlias: { "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts" } },
+  turbopack: {
+    resolveAlias: {
+      "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts",
+      "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
+    },
+  },
   async headers() {
     return [{ source: APP_PATH, headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }] }];
   },

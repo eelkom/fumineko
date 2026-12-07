@@ -3,6 +3,7 @@ import { hasLocale, NextIntlClientProvider } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
+import { AppUpdateGate } from "@/features/appUpdate/AppUpdateGate";
 import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
@@ -40,7 +41,11 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={lang} className={fontVariables}>
       <body>
-        <NextIntlClientProvider>{children}</NextIntlClientProvider>
+        <NextIntlClientProvider>
+          {children}
+          {/* 앱 빌드는 켤 때 최소 지원 버전을 확인한다 */}
+          {isAppBuild && <AppUpdateGate />}
+        </NextIntlClientProvider>
         <StripInternalParam />
         {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남긴다 */}
         {isAppBuild ? <RememberAppLocale lang={lang} /> : <VercelAnalytics />}
