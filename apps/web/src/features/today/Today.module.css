@@ -277,21 +277,6 @@
   stroke: var(--color-brown);
   stroke-width: 1.2;
 }
-/* 꼬리 쪽에 더 있을 때 무대 왼쪽 가장자리 64를 흐린다. 그림 위에 얹지만 누르는 것을 가로채지 않는다 */
-.moreLeft {
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 64px;
-  z-index: 1;
-  backdrop-filter: blur(3px);
-  mask-image: linear-gradient(to right, var(--color-ink), transparent);
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity var(--motion-duration-fast) var(--motion-easing-decel);
-}
-.moreLeft[data-on="true"] {
-  opacity: 1;
-}
 /* 오늘 변화 문장. 좁으면 한 줄 안에서 말줄임한다 */
 .captionChange {
   min-width: 0;
@@ -400,7 +385,6 @@
   top: calc(var(--space-2) - var(--stage-sky));
   /* 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린다 */
   bottom: calc(22px + 108px * var(--pet-scale) - 8px);
-  /* 왼쪽 가장자리 흐림(.moreLeft)보다 위에 있어 말풍선 글자는 흐려지지 않는다 */
   z-index: 2;
   /* 최대 폭 240. 좁은 무대에서는 무대 왼쪽 가장자리에서 16 안쪽에 머물도록 줄인다. 무대 폭(cqw)에서 오른쪽 자리(우체통 + 머리에서 띄운 거리)를 뺀다 */
   width: min(240px, calc(100cqw - var(--stage-end-gap) - var(--head-gap) - var(--space-4)));
