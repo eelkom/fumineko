@@ -1,0 +1,68 @@
+# xcodegen 설정. App.xcodeproj는 이 파일에서 만든 생성물이라 손으로 고치지 않고, 고친 뒤 이 폴더에서 `xcodegen`을 다시 돌린다.
+# Capacitor CLI는 CapApp-SPM/Package.swift만 고치므로 cap sync와 겹치지 않는다.
+name: App
+options:
+  deploymentTarget:
+    iOS: "16.0"
+  developmentLanguage: en
+  createIntermediateGroups: true
+  transitivelyLinkDependencies: false
+configFiles:
+  Debug: Config/Base.xcconfig
+  Release: Config/Base.xcconfig
+settings:
+  base:
+    CODE_SIGN_IDENTITY: iPhone Developer
+    CODE_SIGN_STYLE: Automatic
+    SWIFT_VERSION: "5.0"
+    TARGETED_DEVICE_FAMILY: "1"
+    MARKETING_VERSION: "1.0"
+    CURRENT_PROJECT_VERSION: "1"
+packages:
+  CapApp-SPM:
+    path: CapApp-SPM
+targets:
+  App:
+    type: application
+    platform: iOS
+    sources:
+      - path: App
+        excludes:
+          - public
+          - capacitor.config.json
+          - config.xml
+      # Capacitor CLI가 sync 때 만드는 파일. 저장소에는 없어도 참조는 둔다
+      - path: App/public
+        type: folder
+        buildPhase: resources
+        optional: true
+      - path: App/capacitor.config.json
+        buildPhase: resources
+        optional: true
+      - path: App/config.xml
+        buildPhase: resources
+        optional: true
+      - path: ../../plugins/widget/ios
+    dependencies:
+      - package: CapApp-SPM
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID)
+        PRODUCT_NAME: $(TARGET_NAME)
+        INFOPLIST_FILE: App/Info.plist
+        CODE_SIGN_ENTITLEMENTS: App/App.entitlements
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GOOGLE_REVERSED_CLIENT_ID: com.googleusercontent.apps.260374525272-iu2h6qfinnqk9mdn2ctm5ouki6f8c28p
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
+      configs:
+        Debug:
+          OTHER_SWIFT_FLAGS: $(inherited) "-D" "COCOAPODS" "-DDEBUG"
+schemes:
+  App:
+    build:
+      targets:
+        App: all
+    run:
+      config: Debug
+    archive:
+      config: Release

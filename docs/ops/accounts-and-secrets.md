@@ -85,7 +85,7 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - [x] Google Cloud → 같은 프로젝트 `fumineko`에 iOS 클라이언트 `fumineko-ios`(번들 ID `com.fumineko.app`)를 만든다. 클라이언트 ID와 역순 클라이언트 ID(`com.googleusercontent.apps.…`)가 나온다
 - [x] Supabase → Google 공급자 → Client IDs에 웹 클라이언트 ID 뒤로 iOS 클라이언트 ID를 쉼표로 더한다. Skip nonce checks는 끈 채로 둔다
 - [ ] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`(iOS 클라이언트 ID)를 넣는다. 앱 빌드도 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 쓴다
-- [x] `apps/mobile/ios/App/App.xcodeproj`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
+- [x] `apps/mobile/ios/App/project.yml`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
 - [ ] 기기에서 확인: 웹에서 쓰던 Google 계정으로 앱에 로그인해 기록이 보이는지, Apple로 가입해 회원탈퇴한 뒤 iPhone 설정 → Apple 계정 → Apple로 로그인에서 후미냥이 사라졌는지
 
 Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패하면(설정 누락, Apple 오류) 오류 종류만 알리고 탈퇴는 그대로 한다. 사용자는 iPhone 설정에서 직접 연결을 끊을 수 있다.
