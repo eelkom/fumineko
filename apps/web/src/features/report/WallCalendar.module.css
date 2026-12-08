@@ -95,9 +95,6 @@
   outline: 2px solid var(--color-ink);
   outline-offset: 0;
 }
-.pick[aria-pressed="true"] [data-stamp] {
-  box-shadow: 0 0 0 2px var(--color-ink);
-}
 
 @media (prefers-reduced-motion: reduce) {
   .peekBack,

@@ -10,7 +10,7 @@ function faceOf(cell: DayCell): StampFace | null {
   return null;
 }
 
-/** 날짜 숫자 색: 오늘(기록했거나 쉬었어도)은 굵은 갈색 밑줄, 다가올 날과 후미가 오기 전 날은 흐리게 */
+/** 날짜 숫자 색: 오늘(기록했거나 쉬었어도)은 굵은 갈색, 다가올 날과 후미가 오기 전 날은 흐리게 */
 function toneOf(cell: DayCell, isToday: boolean) {
   if (isToday) return "today";
   if (cell.state === "future" || cell.state === "before") return "faint";
@@ -20,7 +20,7 @@ function toneOf(cell: DayCell, isToday: boolean) {
 /**
  * 담장 달력의 하루 칸. 날짜 숫자 아래 가운데에 그날 우표가 놓인다(위젯 큰 달력과 같은 그림).
  * 기록한 날은 기분 우표, 쉰 날은 달 우표, 다가올 날과 기록 전 오늘은 빈 우표 틀, 후미가 오기 전 날은 흐린 숫자만 있다.
- * 오늘은 우표와 상관없이 숫자를 굵은 갈색으로 쓰고 밑줄을 긋는다.
+ * 오늘은 우표와 상관없이 숫자를 굵은 갈색으로 쓴다(밑줄 없음).
  * 날짜 숫자는 CSS로 그린다. 칸 이름("11월 24일 화요일, 좋아")이 숫자를 품어 보이는 글과 이름이 어긋나지 않게 한다
  */
 export function DayStamp({ cell, isToday = false }: { cell: DayCell; /** 오늘 칸인가. 기록했거나 쉰 오늘도 참이다(cell.state가 "today"인 것은 기록 전 오늘뿐) */ isToday?: boolean }) {

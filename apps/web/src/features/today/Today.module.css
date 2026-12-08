@@ -45,7 +45,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-1);
+  /* 누를 수 없는 칸(.day)과 같은 간격이라야 기록한 날과 쉰 날 우표가 한 줄에 선다 */
+  gap: 3px;
   min-width: var(--size-tap);
   min-height: var(--size-tap);
   padding: 0;
