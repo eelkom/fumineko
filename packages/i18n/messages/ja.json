@@ -542,6 +542,14 @@
     "weekSent": "7日のうち{count}日送りました",
     "letterDate": "LETTER {month}.{day}",
     "empty": "{final, select, other {アプリを開いて{name}に会ってみてください}}",
-    "newsOff": "{name}のおたよりを受け取ると、毎日手紙が届きます"
+    "newsOff": "{name}のおたよりを受け取ると、毎日手紙が届きます",
+    "gallery": {
+      "fumiName": "ふみ",
+      "fumiAbout": "ふみと胴の長さ、今日の封筒を送ったかを見られます",
+      "calendarName": "気分カレンダー",
+      "calendarAbout": "毎日貼った気分の切手をカレンダーで見られます",
+      "letterName": "ふみの手紙",
+      "letterAbout": "ふみが置いていった今日の手紙を読めます"
+    }
   }
 }
