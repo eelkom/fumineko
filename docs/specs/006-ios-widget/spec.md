@@ -37,18 +37,18 @@ iOS 첫 출시에 홈 화면 위젯을 넣는다. 앱을 열지 않아도 후미
 flowchart LR
   store[앱 상태 appStore] --> snap[domain 위젯 자료 계산]
   snap --> sync[web WidgetSync]
-  art[앱이 그린 PNG] --> sync
   sync --> plugin[Capacitor 플러그인 widget]
   plugin --> group[(App Group 폴더 JSON과 PNG)]
   plugin --> reload[WidgetCenter 다시 그리기]
   group --> ext[SwiftUI 위젯 확장]
+  art[위젯 Assets의 PNG] --> ext
 ```
 
 - 날짜 규칙의 정본은 `packages/domain`이다. 앱이 오늘부터 14일 동안 날마다의 자료(후미 상태, 최근 7일, 편지 본문, 말풍선)와 이번 달과 다음 달의 날짜별 우표 종류를 계산해 넘긴다. 위젯은 기기 로컬 날짜로 그날 자료를 고르고, 자정마다 타임라인 항목을 둔다. 14일 뒤에는 마지막 날 자료에 머문다.
 - 문구는 앱이 고른 언어로 풀어 넘긴다. 위젯 확장은 번역 파일을 갖지 않는다.
-- 그림은 앱이 PNG로 그려 넘긴다(후미 상태별, 우표 종류별, 얼굴, 빼꼼). 위젯은 배치만 한다.
+- 그림(후미 상태별, 우표 종류별, 얼굴, 빼꼼, 허리 무늬)은 Figma 시안에서 PNG로 내보내 위젯 확장의 Assets에 둔다. 앱을 한 번도 열지 않은 빈 상태에도 후미를 보여야 하므로 앱이 넘기지 않는다. 앱은 JSON으로 어떤 그림을 쓸지(상태, 우표 종류, 무늬)만 넘기고 위젯은 배치만 한다.
 - 누르면 여는 주소는 앱 전용 스킴 `fumineko://today`, `fumineko://report`다. 웹 쪽은 `appUrlOpen`을 받아 그 화면으로 간다.
-- 위젯 확장 타깃은 `apps/mobile/ios`에 xcodegen 설정으로 만든다. App Group과 위젯 번들 ID 값은 저장소에 쓰지 않고 위치만 `docs/ops/accounts-and-secrets.md`에 적는다.
+- 위젯 확장 타깃은 `apps/mobile/ios/App/project.yml`(xcodegen)에 앱 타깃과 함께 둔다. App Group ID와 Apple 팀 ID는 저장소에 쓰지 않고 위치만 `docs/ops/accounts-and-secrets.md`에 적는다. 위젯 번들 ID는 앱 번들 ID 뒤에 `.widget`을 붙인 것이다.
 
 ## 데이터 변경
 

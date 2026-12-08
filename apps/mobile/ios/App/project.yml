@@ -46,6 +46,7 @@ targets:
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
     dependencies:
       - package: CapApp-SPM
+      - target: Widget
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID)
@@ -58,14 +59,39 @@ targets:
       configs:
         Debug:
           OTHER_SWIFT_FLAGS: $(inherited) "-D" "COCOAPODS" "-DDEBUG"
+  Widget:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: Widget
+      - path: ../../../../packages/tokens/generated/FuminekoColor.swift
+      - path: ../../../../packages/contracts/generated/WidgetContract.swift
+      - path: ../../../../packages/i18n/generated/widget
+        type: group
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID).widget
+        PRODUCT_NAME: FuminekoWidget
+        INFOPLIST_FILE: Widget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Widget/Widget.entitlements
+        ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
+        LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
+        SKIP_INSTALL: true
   WidgetTests:
     type: bundle.unit-test
     platform: iOS
     sources:
       - path: WidgetTests
-      - path: Widget/WidgetSnapshot.swift
-      - path: Widget/WidgetTimeline.swift
+      # 위젯 화면을 그려 보는 테스트도 있어 확장의 소스와 그림을 함께 넣는다(@main인 위젯 묶음만 뺀다)
+      - path: Widget
+        excludes:
+          - FuminekoWidgetBundle.swift
+          - Info.plist
+          - Widget.entitlements
+      - path: ../../../../packages/tokens/generated/FuminekoColor.swift
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
+      - path: ../../../../packages/i18n/generated/widget
+        type: group
       - path: ../../../../packages/contracts/test/fixtures/widget-snapshot.json
         buildPhase: resources
     settings:
@@ -77,6 +103,7 @@ schemes:
     build:
       targets:
         App: all
+        Widget: all
     run:
       config: Debug
     test:
