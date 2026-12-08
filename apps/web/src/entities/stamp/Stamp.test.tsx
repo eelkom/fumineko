@@ -1,6 +1,8 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { BODY_EDGE, STAMP_DASH, Stamp, SvgStamp, SvgStampFrame, type StampKind, type StampSize } from "./Stamp";
+import { BODY_EDGE, EMPTY_FRAME, EMPTY_FRAME_SCALE, STAMP_DASH, Stamp, SvgStamp, SvgStampFrame, emptyFramePath, type StampKind, type StampSize } from "./Stamp";
 
 afterEach(cleanup);
 
@@ -65,25 +67,100 @@ describe("우표(Stamp)", () => {
 });
 
 describe("빈 우표 틀(Stamp kind=empty)", () => {
-  it.each(SIZES)("빈 틀 %s는 바탕이 흰색이고 가장자리 톱니가 틀 색, 안쪽 점선 네모가 옅은 틀 점선 색이며 무늬가 없다", (size) => {
+  const frameOf = (size: StampSize) => {
     const { container } = render(<Stamp kind="empty" size={size} />);
     const el = container.querySelector<HTMLElement>("[data-stamp]")!;
-    expect(el.dataset.stamp).toBe("empty");
-    expect(el.style.getPropertyValue("--stamp-ground")).toBe("var(--color-stamp-empty-ground)");
-    expect(el.style.getPropertyValue("--stamp-edge")).toBe("var(--color-stamp-empty-edge)");
-    expect(el.style.getPropertyValue("--stamp-inner")).toBe("var(--color-stamp-empty-dash)");
-    expect(el.style.getPropertyValue("--stamp-dash")).toBe(`${STAMP_DASH[size]}px`);
-    expect(el.querySelector("svg")).toBeNull();
-    expect(el.getAttribute("aria-hidden")).toBe("true");
+    const svg = el.querySelector("svg")!;
+    return { el, svg, plate: svg.querySelector("path")!, inner: svg.querySelector("rect")! };
+  };
+  /** 판 테두리 꼭짓점 */
+  const pointsOf = (d: string) =>
+    d
+      .replace(/[MZ]/g, "")
+      .split("L")
+      .map((p) => p.split(" ").map(Number) as [number, number]);
+
+  it("AC-2 빈 틀 M은 Figma 다가올 날 우표 틀(157:13128) 크기에 톱니 깊이 1.5, 너비 1.98이다", () => {
+    expect(EMPTY_FRAME).toEqual({ width: 23.56, height: 28.27, notch: 1.5, tooth: 1.98, edgeWidth: 0.94, inset: 3.58, innerWidth: 0.75, innerDash: 1.5 });
+    expect(EMPTY_FRAME_SCALE).toEqual({ L: 1.5, M: 1, S: 0.5 });
   });
 
-  it("빈 틀에도 날짜 숫자를 얹는다", () => {
+  it("AC-2 빈 틀 M은 흰 우표 판을 톱니 외곽선(틀 색, 굵기 0.94)이 두르고 톱니가 가로 다섯, 세로 여섯이다", () => {
+    const { el, svg, plate } = frameOf("M");
+    expect(el.dataset.stamp).toBe("empty");
+    expect(el.getAttribute("aria-hidden")).toBe("true");
+    expect(svg.getAttribute("viewBox")).toBe("0 0 23.56 28.27");
+    expect(svg.getAttribute("preserveAspectRatio")).toBe("none");
+    expect(plate.getAttribute("fill")).toBe("var(--color-stamp-empty-ground)");
+    expect(plate.getAttribute("stroke")).toBe("var(--color-stamp-empty-edge)");
+    expect(plate.getAttribute("stroke-width")).toBe("0.94");
+    expect(plate.getAttribute("vector-effect")).toBe("non-scaling-stroke");
+    const pts = pointsOf(plate.getAttribute("d")!);
+    // 톱니 끝은 판 바깥 끝(0이나 폭, 높이)에 닿는다. 톱니 하나에 끝점이 둘이다
+    expect(pts.filter(([, y]) => y === 0)).toHaveLength(10);
+    expect(pts.filter(([, y]) => y === 28.27)).toHaveLength(10);
+    expect(pts.filter(([x]) => x === 0)).toHaveLength(12);
+    expect(pts.filter(([x]) => x === 23.56)).toHaveLength(12);
+    // 톱니 사이 판 가장자리는 1.5 안쪽이다
+    expect(pts[0]).toEqual([1.5, 1.5]);
+    expect(
+      pts
+        .filter(([, y]) => y === 0)
+        .map(([x]) => x)
+        .slice(0, 2),
+    ).toEqual([2.87, 4.85]);
+  });
+
+  it("AC-2 톱니는 양 끝 여백을 같게 둔다", () => {
+    const top = pointsOf(emptyFramePath(23.56, 28.27, 1.5, 1.98))
+      .filter(([, y]) => y === 0)
+      .map(([x]) => x);
+    expect(top[0]! - 1.5).toBeCloseTo(23.56 - 1.5 - top.at(-1)!, 3);
+  });
+
+  it("AC-3 안쪽 점선 네모는 가장자리에서 3.58 안쪽, 옅은 점선 색 굵기 0.75, 대시와 간격 1.5다", () => {
+    const { inner } = frameOf("M");
+    expect([inner.getAttribute("x"), inner.getAttribute("y")]).toEqual(["3.58", "3.58"]);
+    expect(Number(inner.getAttribute("width"))).toBeCloseTo(16.4, 3);
+    expect(Number(inner.getAttribute("height"))).toBeCloseTo(21.11, 3);
+    expect(inner.getAttribute("fill")).toBe("none");
+    expect(inner.getAttribute("stroke")).toBe("var(--color-stamp-empty-dash)");
+    expect(inner.getAttribute("stroke-width")).toBe("0.75");
+    expect(inner.getAttribute("stroke-dasharray")).toBe("1.5 1.5");
+    expect(inner.getAttribute("vector-effect")).toBe("non-scaling-stroke");
+  });
+
+  it.each([
+    ["L", "0 0 35.34 42.405", 1.41, 5.37, 1.125, "2.25 2.25"],
+    ["S", "0 0 11.78 14.135", 0.47, 1.79, 0.375, "0.75 0.75"],
+  ] as const)("AC-4 빈 틀 %s는 M의 값을 크기 비율로 키우거나 줄인다", (size, viewBox, edge, inset, inner, dash) => {
+    const { svg, plate, inner: rect } = frameOf(size);
+    expect(svg.getAttribute("viewBox")).toBe(viewBox);
+    expect(Number(plate.getAttribute("stroke-width"))).toBeCloseTo(edge, 5);
+    expect(Number(rect.getAttribute("x"))).toBeCloseTo(inset, 5);
+    expect(Number(rect.getAttribute("stroke-width"))).toBeCloseTo(inner, 5);
+    expect(rect.getAttribute("stroke-dasharray")).toBe(dash);
+  });
+
+  it("AC-4 빈 틀에도 날짜 숫자를 얹고, 색 면과 무늬, 점선 변수는 없다", () => {
     const { container } = render(
       <Stamp kind="empty" size="M">
         <b>29</b>
       </Stamp>,
     );
-    expect(container.querySelector("[data-stamp=empty] b")?.textContent).toBe("29");
+    const el = container.querySelector<HTMLElement>("[data-stamp=empty]")!;
+    expect(el.querySelector("b")?.textContent).toBe("29");
+    expect(el.querySelectorAll("svg")).toHaveLength(1);
+    expect(el.style.getPropertyValue("--stamp-ground")).toBe("");
+    expect(el.style.getPropertyValue("--stamp-dash")).toBe("");
+  });
+
+  // jsdom은 CSS 모듈을 적용하지 않아 겹침 순서와 잘림은 규칙 원문으로 본다. 실제 모양은 PR 스크린샷이 보인다
+  it("AC-4 빈 틀 그림은 날짜 숫자 아래에 깔리고, 색 면 그라디언트를 끄며, 톱니 끝 외곽선을 자르지 않는다", () => {
+    const css = readFileSync(join(__dirname, "Stamp.module.css"), "utf8");
+    const rule = (selector: string) => css.slice(css.indexOf(`${selector} {`)).split("}")[0]!;
+    expect(rule('.stamp[data-stamp="empty"]')).toMatch(/isolation: isolate;[\s\S]*overflow: visible;[\s\S]*background: none;/);
+    expect(rule(".frame")).toMatch(/inset: 0;[\s\S]*z-index: -1;[\s\S]*overflow: visible;/);
   });
 });
 

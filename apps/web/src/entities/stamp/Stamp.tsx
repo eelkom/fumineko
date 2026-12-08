@@ -7,8 +7,6 @@ export type StampSize = "L" | "M" | "S";
 /** Stamp가 그리는 것: 우표 종류와, 아직 우표가 붙지 않은 빈 우표 틀 */
 export type StampFace = StampKind | "empty";
 
-type StampVars = Record<`--stamp-${string}`, string>;
-
 /** 크기마다 안쪽 사각 점선의 굵기(px). 대시 길이와 간격도 이 값이다. S는 작아서 무늬를 그리지 않는다 */
 export const STAMP_DASH: Record<StampSize, number> = { L: 3, M: 2, S: 1 };
 
@@ -25,7 +23,12 @@ const GROUND: Record<StampKind, string> = {
 /** 무늬는 40×26 틀에 그린다(Figma 우표 컴포넌트의 무늬 틀). 선 무늬는 굵기 2, 나머지는 면이다. 쉼 우표의 달은 틀 가운데(20, 13)에 놓인다 */
 const LINE = { fill: "none", stroke: "var(--color-stamp-mark)", strokeWidth: 2, strokeLinecap: "round" } as const;
 const MARKS: Record<StampKind, ReactNode> = {
-  1: <path {...LINE} d="M10 10.5C12.2 8.63 14.4 8.63 16.6 10.5C18.8 12.37 21 12.37 23.2 10.5C25.4 8.63 27.6 8.63 29.8 10.5M10 16.2C12.2 14.33 14.4 14.33 16.6 16.2C18.8 18.07 21 18.07 23.2 16.2C25.4 14.33 27.6 14.33 29.8 16.2" />,
+  1: (
+    <path
+      {...LINE}
+      d="M10 10.5C12.2 8.63 14.4 8.63 16.6 10.5C18.8 12.37 21 12.37 23.2 10.5C25.4 8.63 27.6 8.63 29.8 10.5M10 16.2C12.2 14.33 14.4 14.33 16.6 16.2C18.8 18.07 21 18.07 23.2 16.2C25.4 14.33 27.6 14.33 29.8 16.2"
+    />
+  ),
   2: (
     <>
       <circle cx="13.5" cy="9.8" r="2.5" />
@@ -44,7 +47,12 @@ const MARKS: Record<StampKind, ReactNode> = {
   rest: <path d="M18.73 6.49A6.6 6.6 0 1 0 26.35 15.43A5.9 5.9 0 0 1 18.73 6.49Z" />,
   gift: (
     <>
-      <path {...LINE} strokeWidth={1.9} strokeLinejoin="round" d="M20 12.6C17.6 8.6 12.6 8.2 12.8 11.6C13 14.6 17.4 14.4 20 12.6ZM20 12.6C22.4 8.6 27.4 8.2 27.2 11.6C27 14.6 22.6 14.4 20 12.6ZM19 13.6L16.4 18.6M21 13.6L23.6 18.6" />
+      <path
+        {...LINE}
+        strokeWidth={1.9}
+        strokeLinejoin="round"
+        d="M20 12.6C17.6 8.6 12.6 8.2 12.8 11.6C13 14.6 17.4 14.4 20 12.6ZM20 12.6C22.4 8.6 27.4 8.2 27.2 11.6C27 14.6 22.6 14.4 20 12.6ZM19 13.6L16.4 18.6M21 13.6L23.6 18.6"
+      />
       <circle cx="20" cy="12.6" r="1.6" />
     </>
   ),
@@ -58,8 +66,93 @@ export const PAPER_EDGE = "var(--stamp-paper, var(--color-bg))";
 /** 후미 허리 띠 우표의 톱니 색: 흰 무대 위 몸에 붙어 흰 점선이 마디를 가른다 */
 export const BODY_EDGE = "var(--color-stamp-mark)";
 
-/** 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 흰 바탕에 가장자리 톱니만 옅게 남고 안쪽에 점선 네모가 돈다 */
-const EMPTY_STYLE: StampVars = { "--stamp-ground": "var(--color-stamp-empty-ground)", "--stamp-edge": "var(--color-stamp-empty-edge)", "--stamp-inner": "var(--color-stamp-empty-dash)" };
+/**
+ * 빈 우표 틀 M의 모양(Figma "다가올 날 우표 틀" 157:13128, 23.56×28.27).
+ * 흰 우표 판의 톱니(깊이 notch, 너비 tooth)를 굵기 edgeWidth 외곽선이 두르고, inset 안쪽에 굵기 innerWidth, 대시와 간격 innerDash인 점선 네모가 돈다
+ */
+export const EMPTY_FRAME = { width: 23.56, height: 28.27, notch: 1.5, tooth: 1.98, edgeWidth: 0.94, inset: 3.58, innerWidth: 0.75, innerDash: 1.5 } as const;
+
+/** 빈 틀 L과 S는 M의 모든 값에 이 배율을 곱한다(우표 점선 굵기 L 3, M 2, S 1과 같은 비율) */
+export const EMPTY_FRAME_SCALE: Record<StampSize, number> = { L: 1.5, M: 1, S: 0.5 };
+
+/** 그림 좌표는 소수 셋째 자리까지 쓴다 */
+const round = (n: number) => Math.round(n * 1000) / 1000;
+
+/** 한 변의 톱니 자리: 양 끝 여백을 똑같이 두고 너비 tooth 톱니와 같은 너비 틈을 번갈아 놓는다 */
+function teethAlong(length: number, notch: number, tooth: number): number[] {
+  const span = length - notch * 2;
+  const count = Math.floor((span + tooth) / (tooth * 2));
+  const margin = (span - (count * 2 - 1) * tooth) / 2;
+  return Array.from({ length: count }, (_, i) => notch + margin + i * tooth * 2);
+}
+
+/** 우표 판 테두리: notch만큼 들어간 사각형에서 톱니가 바깥 끝까지 나온다. 왼쪽 위에서 시계 방향으로 돈다 */
+export function emptyFramePath(width: number, height: number, notch: number, tooth: number): string {
+  const xs = teethAlong(width, notch, tooth);
+  const ys = teethAlong(height, notch, tooth);
+  const [right, bottom] = [width - notch, height - notch];
+  const top = xs.flatMap((x): [number, number][] => [
+    [x, notch],
+    [x, 0],
+    [x + tooth, 0],
+    [x + tooth, notch],
+  ]);
+  const rightSide = ys.flatMap((y): [number, number][] => [
+    [right, y],
+    [width, y],
+    [width, y + tooth],
+    [right, y + tooth],
+  ]);
+  const bottomSide = [...xs].reverse().flatMap((x): [number, number][] => [
+    [x + tooth, bottom],
+    [x + tooth, height],
+    [x, height],
+    [x, bottom],
+  ]);
+  const leftSide = [...ys].reverse().flatMap((y): [number, number][] => [
+    [notch, y + tooth],
+    [0, y + tooth],
+    [0, y],
+    [notch, y],
+  ]);
+  const points: [number, number][] = [[notch, notch], ...top, [right, notch], ...rightSide, [right, bottom], ...bottomSide, [notch, bottom], ...leftSide];
+  return `M${points.map(([x, y]) => `${round(x)} ${round(y)}`).join("L")}Z`;
+}
+
+/**
+ * 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 크기는 쓰는 곳의 클래스가 정하므로 그림을 그 상자에 늘이고,
+ * 선 굵기와 점선은 늘이지 않아(non-scaling-stroke) Figma의 굵기 그대로 보인다. 날짜 숫자는 그림 위에 얹힌다
+ */
+function EmptyStamp({ size, className, children }: { size: StampSize; className?: string | undefined; children?: ReactNode }) {
+  const k = EMPTY_FRAME_SCALE[size];
+  const { width, height, notch, tooth, edgeWidth, inset, innerWidth, innerDash } = EMPTY_FRAME;
+  const [frameWidth, frameHeight, frameInset] = [round(width * k), round(height * k), round(inset * k)];
+  return (
+    <span className={className ? `${styles.stamp} ${className}` : styles.stamp} data-stamp="empty" data-size={size} aria-hidden="true">
+      <svg className={styles.frame} viewBox={`0 0 ${frameWidth} ${frameHeight}`} preserveAspectRatio="none">
+        <path
+          d={emptyFramePath(frameWidth, frameHeight, notch * k, tooth * k)}
+          fill="var(--color-stamp-empty-ground)"
+          stroke="var(--color-stamp-empty-edge)"
+          strokeWidth={edgeWidth * k}
+          vectorEffect="non-scaling-stroke"
+        />
+        <rect
+          x={frameInset}
+          y={frameInset}
+          width={frameWidth - frameInset * 2}
+          height={frameHeight - frameInset * 2}
+          fill="none"
+          stroke="var(--color-stamp-empty-dash)"
+          strokeWidth={innerWidth * k}
+          strokeDasharray={`${innerDash * k} ${innerDash * k}`}
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+      {children}
+    </span>
+  );
+}
 
 interface StampProps {
   kind: StampFace;
@@ -74,16 +167,20 @@ interface StampProps {
 
 /**
  * 종이 위에 놓는 우표 하나. 색 면의 가장자리 안쪽에 종이색 사각 점선 톱니가 돌고, L과 M은 가운데에 흰 무늬가 있다.
- * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 빈 우표 틀은 흰 바탕에 같은 가장자리 톱니를 옅은 색으로 그린다.
+ * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 빈 우표 틀은 EmptyStamp가 그린다.
  * 꾸밈이라 이름은 쓰는 곳이 붙인다
  */
 export function Stamp({ kind, size, className, markAt = "center", children }: StampProps) {
-  const dash = `${STAMP_DASH[size]}px`;
-  const colors: StampVars = kind === "empty" ? EMPTY_STYLE : { "--stamp-ground": GROUND[kind], "--stamp-edge": PAPER_EDGE };
-  const style = { ...colors, "--stamp-dash": dash } as CSSProperties;
+  if (kind === "empty")
+    return (
+      <EmptyStamp size={size} className={className}>
+        {children}
+      </EmptyStamp>
+    );
+  const style = { "--stamp-ground": GROUND[kind], "--stamp-edge": PAPER_EDGE, "--stamp-dash": `${STAMP_DASH[size]}px` } as CSSProperties;
   return (
     <span className={className ? `${styles.stamp} ${className}` : styles.stamp} style={style} data-stamp={kind} data-size={size} aria-hidden="true">
-      {kind !== "empty" && size !== "S" && (
+      {size !== "S" && (
         <svg className={styles.mark} data-at={markAt} viewBox="0 0 40 26" fill="var(--color-stamp-mark)">
           {MARKS[kind]}
         </svg>
