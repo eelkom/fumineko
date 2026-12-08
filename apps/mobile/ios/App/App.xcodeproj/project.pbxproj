@@ -25,6 +25,7 @@
 		5E04533C01261A377D816DB8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 8776CD2CC1249496A6F18C86 /* config.xml */; };
 		67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2016878D44EAA9692D059F /* SceneDelegate.swift */; };
 		6E393F9ED3CF65BA14D02BF2 /* Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3084204D66A48C6CBB8E5189 /* Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
+		70A483CA7198C4F17CAF25C2 /* CalendarWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */; };
 		7A34220C60F0989992D5C73B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35DC637FC5FD6D843E584642 /* Assets.xcassets */; };
 		7DEB61B317BC0ABAC6F3003B /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */; };
 		7EEA9702D6FA9986512CB16E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35DC637FC5FD6D843E584642 /* Assets.xcassets */; };
@@ -32,6 +33,7 @@
 		83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A36295A076A6DEA47A668A3 /* BandStamp.swift */; };
 		890CF9B6EEDA1C47B7208AA5 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */; };
 		89B94A49137C1D7A9EA42AC2 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 83DA055B4435083CC9D2D509 /* Localizable.strings */; };
+		8D7620D5760461AB7C9CFD27 /* CalendarWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */; };
 		98B181E2EE4FD754E29351D8 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6633075D1A7806253F6B6 /* WidgetContract.swift */; };
 		9AF44AAF0446A566505A9F80 /* WidgetCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E001307C799778BB0D6AD84 /* WidgetCanvas.swift */; };
 		A2B1975BB925DCA45327D71E /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB04A33912347325A0155D6 /* App.swift */; };
@@ -106,6 +108,7 @@
 		AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotProvider.swift; sourceTree = "<group>"; };
 		B0E0A3945F575ADCDFC5225F /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 		B76BF4992852331C05E278F7 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetView.swift; sourceTree = "<group>"; };
 		BC6305F27C5676CAE24CAFA2 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		BDB04A33912347325A0155D6 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		BEBECF8F9B38BADD34DBDE47 /* WidgetTimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimelineTests.swift; sourceTree = "<group>"; };
@@ -133,6 +136,7 @@
 			children = (
 				35DC637FC5FD6D843E584642 /* Assets.xcassets */,
 				9A36295A076A6DEA47A668A3 /* BandStamp.swift */,
+				BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */,
 				86E2D14E3280E7F4FA954C24 /* FuminekoWidgetBundle.swift */,
 				6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */,
 				4AB026EEDE6BD519C90B3D19 /* Info.plist */,
@@ -487,6 +491,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				AEB3784119A0E0E167DFEA42 /* BandStamp.swift in Sources */,
+				70A483CA7198C4F17CAF25C2 /* CalendarWidgetView.swift in Sources */,
 				E54D8C0E7565BEBA3E52F0B9 /* FumiWidgetView.swift in Sources */,
 				A7EED4AE98316D21A852E9C7 /* FuminekoColor.swift in Sources */,
 				59745822E512864316F27BBE /* FuminekoWidgetBundle.swift in Sources */,
@@ -504,6 +509,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */,
+				8D7620D5760461AB7C9CFD27 /* CalendarWidgetView.swift in Sources */,
 				4EFDC004CA6981B42A522268 /* FumiWidgetView.swift in Sources */,
 				01B2F64FC50524A26C0CE63A /* FuminekoColor.swift in Sources */,
 				B52F8D1FCD19C95897D8A732 /* LetterWidgetView.swift in Sources */,

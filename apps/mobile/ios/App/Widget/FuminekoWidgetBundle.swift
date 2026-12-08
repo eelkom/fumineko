@@ -7,6 +7,7 @@ import WidgetKit
 struct FuminekoWidgetBundle: WidgetBundle {
     var body: some Widget {
         FumiWidget()
+        CalendarWidget()
         LetterWidget()
     }
 }
@@ -14,6 +15,7 @@ struct FuminekoWidgetBundle: WidgetBundle {
 /// 누르면 여는 앱 화면. 웹의 `platform/widgetLink`가 받는 주소와 같다
 enum WidgetLink {
     static let today = URL(string: "fumineko://today")!
+    static let report = URL(string: "fumineko://report")!
 }
 
 struct FumiWidget: Widget {
@@ -24,6 +26,18 @@ struct FumiWidget: Widget {
         .configurationDisplayName(WidgetText.string("fumiName"))
         .description(WidgetText.string("fumiAbout"))
         .supportedFamilies([.systemSmall, .systemMedium])
+        .edgeToEdge()
+    }
+}
+
+struct CalendarWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "CalendarWidget", provider: SnapshotProvider()) { entry in
+            FamilyReader { CalendarWidgetView(entry: entry, family: $0) }.widgetURL(WidgetLink.report)
+        }
+        .configurationDisplayName(WidgetText.string("calendarName"))
+        .description(WidgetText.string("calendarAbout"))
+        .supportedFamilies([.systemMedium, .systemLarge])
         .edgeToEdge()
     }
 }
