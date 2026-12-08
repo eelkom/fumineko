@@ -57,6 +57,19 @@ targets:
       configs:
         Debug:
           OTHER_SWIFT_FLAGS: $(inherited) "-D" "COCOAPODS" "-DDEBUG"
+  WidgetTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: WidgetTests
+      - path: Widget/WidgetSnapshot.swift
+      - path: Widget/WidgetTimeline.swift
+      - path: ../../../../packages/contracts/test/fixtures/widget-snapshot.json
+        buildPhase: resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID).widget-tests
+        GENERATE_INFOPLIST_FILE: true
 schemes:
   App:
     build:
@@ -64,5 +77,9 @@ schemes:
         App: all
     run:
       config: Debug
+    test:
+      config: Debug
+      targets:
+        - WidgetTests
     archive:
       config: Release

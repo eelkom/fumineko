@@ -12,7 +12,7 @@ pnpm --filter @fumineko/mobile open:ios    # Xcode로 연다
 
 `ios/App/App.xcodeproj`는 `ios/App/project.yml`에서 xcodegen이 만드는 생성물이다. 타깃, 파일, 빌드 설정을 바꿀 때는 `project.yml`을 고치고 `ios/App`에서 `xcodegen generate`를 돌려 둘을 함께 커밋한다(Xcode 화면에서 바꾼 설정은 다음 생성에서 사라진다).
 
-Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=<기기>' -derivedDataPath <임시 폴더> CODE_SIGNING_ALLOWED=NO build`를 돌린다. 묶을 웹 빌드가 없으면 `App/public`, `App/capacitor.config.json`, `App/config.xml`이 없어 빌드가 멈추니 `sync`를 먼저 돌린다. `-derivedDataPath`는 저장소 밖 임시 폴더로 두고 다 쓰면 지운다.
+Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=<기기>' -derivedDataPath <임시 폴더> CODE_SIGNING_ALLOWED=NO build`를 돌린다. 위젯 타임라인 XCTest는 같은 명령의 `build` 자리에 `test -only-testing:WidgetTests`를 둔다. 묶을 웹 빌드가 없으면 `App/public`, `App/capacitor.config.json`, `App/config.xml`이 없어 빌드가 멈추니 `sync`를 먼저 돌린다. `-derivedDataPath`는 저장소 밖 임시 폴더로 두고 다 쓰면 지운다.
 
 ## 구조
 
