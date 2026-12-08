@@ -20,6 +20,9 @@
   --color-rest-stamp: #cdbda4; /** 쉼 우표 바탕(오트밀). 흰 초승달 하나 */
   --color-gift: #d3b08a; /** 선물 우표 크래프트색. 흰 선 리본 */
   --color-stamp-mark: #ffffff; /** 우표 안쪽 사각 점선과 무늬 */
+  --color-stamp-empty-ground: #ffffff; /** 빈 우표 틀 바탕 */
+  --color-stamp-empty-edge: #b8ab9c; /** 빈 우표 틀(오지 않은 날, 기록 전 오늘)의 가장자리 톱니 */
+  --color-stamp-empty-dash: #d6ccbf; /** 빈 우표 틀 안쪽 점선 네모 */
   --color-fold: #d9d3c8; /** 크림 위 접힘선 */
   --color-brown: #3a1d0e; /** 후미 선, 담장 외곽선, 지나온 길 사물 선 */
   --color-collar: #d9534a; /** 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다 */

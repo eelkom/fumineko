@@ -4,6 +4,10 @@ import styles from "./Stamp.module.css";
 
 export type StampKind = Mood | "rest" | "gift";
 export type StampSize = "L" | "M" | "S";
+/** Stamp가 그리는 것: 우표 종류와, 아직 우표가 붙지 않은 빈 우표 틀 */
+export type StampFace = StampKind | "empty";
+
+type StampVars = Record<`--stamp-${string}`, string>;
 
 /** 크기마다 안쪽 사각 점선의 굵기(px). 대시 길이와 간격도 이 값이다. S는 작아서 무늬를 그리지 않는다 */
 export const STAMP_DASH: Record<StampSize, number> = { L: 3, M: 2, S: 1 };
@@ -46,8 +50,11 @@ const MARKS: Record<StampKind, ReactNode> = {
   ),
 };
 
+/** 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 흰 바탕에 가장자리 톱니만 옅게 남고 안쪽에 점선 네모가 돈다 */
+const EMPTY_STYLE: StampVars = { "--stamp-ground": "var(--color-stamp-empty-ground)", "--stamp-mark": "var(--color-stamp-empty-edge)", "--stamp-inner": "var(--color-stamp-empty-dash)" };
+
 interface StampProps {
-  kind: StampKind;
+  kind: StampFace;
   size: StampSize;
   /** 우표의 폭과 높이는 쓰는 곳의 클래스가 정한다 */
   className?: string | undefined;
@@ -59,13 +66,16 @@ interface StampProps {
 
 /**
  * 우표 하나. 색 면의 가장자리 안쪽에 흰 사각 점선이 돌고, L과 M은 가운데에 흰 무늬가 있다.
- * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 꾸밈이라 이름은 쓰는 곳이 붙인다
+ * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 빈 우표 틀은 흰 바탕에 같은 가장자리 톱니를 옅은 색으로 그린다.
+ * 꾸밈이라 이름은 쓰는 곳이 붙인다
  */
 export function Stamp({ kind, size, className, markAt = "center", children }: StampProps) {
-  const style = { "--stamp-ground": GROUND[kind], "--stamp-dash": `${STAMP_DASH[size]}px` } as CSSProperties;
+  const dash = `${STAMP_DASH[size]}px`;
+  const colors: StampVars = kind === "empty" ? EMPTY_STYLE : { "--stamp-ground": GROUND[kind] };
+  const style = { ...colors, "--stamp-dash": dash } as CSSProperties;
   return (
     <span className={className ? `${styles.stamp} ${className}` : styles.stamp} style={style} data-stamp={kind} data-size={size} aria-hidden="true">
-      {size !== "S" && (
+      {kind !== "empty" && size !== "S" && (
         <svg className={styles.mark} data-at={markAt} viewBox="0 0 40 26" fill="var(--color-stamp-mark)">
           {MARKS[kind]}
         </svg>
