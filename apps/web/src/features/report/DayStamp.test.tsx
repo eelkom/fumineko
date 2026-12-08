@@ -5,38 +5,46 @@ import { DayStamp } from "./DayStamp";
 
 afterEach(cleanup);
 
-function draw(cell: DayCell) {
-  const { container } = render(<DayStamp cell={cell} />);
-  return container;
+function draw(cell: DayCell, isToday = false) {
+  const { container } = render(<DayStamp cell={cell} isToday={isToday} />);
+  return { stamp: container.querySelector<HTMLElement>("[data-stamp]"), day: container.querySelector<HTMLElement>("[data-day]")! };
 }
 
-describe("담장 달력 하루 우표(DayStamp)", () => {
-  it("AC-1 오지 않은 날은 날짜 숫자가 있는 빈 우표 틀이다", () => {
-    const c = draw({ date: "2026-11-29", state: "future" });
-    const frame = c.querySelector<HTMLElement>("[data-stamp]");
-    expect(frame?.dataset.stamp).toBe("empty");
-    expect(frame?.dataset.size).toBe("M");
-    expect(frame?.querySelector<HTMLElement>("[data-day]")?.dataset.day).toBe("29");
+describe("담장 달력 하루 칸(DayStamp)", () => {
+  it("AC-3 날짜 숫자는 우표 위가 아니라 우표 앞(위쪽)에 따로 있다", () => {
+    const { stamp, day } = draw({ date: "2026-11-26", state: "recorded", mood: 3 });
+    expect(day.dataset.day).toBe("26");
+    expect(stamp?.contains(day)).toBe(false);
+    expect(day.compareDocumentPosition(stamp!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   });
 
-  it("AC-1 기록 전 오늘은 빈 우표 틀 위에 날짜 밑줄을 둔다", () => {
-    const c = draw({ date: "2026-11-28", state: "today" });
-    const frame = c.querySelector<HTMLElement>("[data-stamp]");
-    expect(frame?.dataset.stamp).toBe("empty");
-    const day = frame?.querySelector<HTMLElement>("[data-day]");
-    expect(day?.dataset.day).toBe("28");
-    expect(day?.className).toMatch(/today/);
-  });
-
-  it("AC-3 후미가 오기 전 날은 우표 없이 흐린 날짜 숫자 그대로다", () => {
-    const c = draw({ date: "2026-11-02", state: "before" });
-    expect(c.querySelector("[data-stamp]")).toBeNull();
-    expect(c.querySelector<HTMLElement>("[data-day]")?.dataset.day).toBe("2");
-  });
-
-  it("AC-3 기록한 날은 기분 우표, 쉰 날은 달 우표 그대로다", () => {
-    expect(draw({ date: "2026-11-26", state: "recorded", mood: 3 }).querySelector<HTMLElement>("[data-stamp]")?.dataset.stamp).toBe("3");
+  it("AC-3 기록한 날은 기분 우표, 쉰 날과 지나간 빈 날은 달 우표이고 숫자는 진한 색이다", () => {
+    const recorded = draw({ date: "2026-11-26", state: "recorded", mood: 3 });
+    expect([recorded.stamp?.dataset.stamp, recorded.day.dataset.tone]).toEqual(["3", "past"]);
     cleanup();
-    expect(draw({ date: "2026-11-25", state: "rested" }).querySelector<HTMLElement>("[data-stamp]")?.dataset.stamp).toBe("rest");
+    const rested = draw({ date: "2026-11-25", state: "rested" });
+    expect([rested.stamp?.dataset.stamp, rested.day.dataset.tone]).toEqual(["rest", "past"]);
+  });
+
+  it("AC-3 다가올 날은 빈 우표 틀에 흐린 숫자다", () => {
+    const { stamp, day } = draw({ date: "2026-11-29", state: "future" });
+    expect([stamp?.dataset.stamp, stamp?.dataset.size, day.dataset.tone]).toEqual(["empty", "M", "faint"]);
+  });
+
+  it("AC-3 후미가 오기 전 날은 우표 없이 흐린 숫자만 있다", () => {
+    const { stamp, day } = draw({ date: "2026-11-02", state: "before" });
+    expect(stamp).toBeNull();
+    expect([day.dataset.day, day.dataset.tone]).toEqual(["2", "faint"]);
+  });
+
+  it("AC-3 오늘은 기록 전이면 빈 우표 틀, 기록했거나 쉬었으면 그 우표이고, 어느 쪽이든 숫자가 오늘 표시(굵은 갈색 밑줄)다", () => {
+    const before = draw({ date: "2026-11-28", state: "today" }, true);
+    expect([before.stamp?.dataset.stamp, before.day.dataset.tone]).toEqual(["empty", "today"]);
+    cleanup();
+    const recorded = draw({ date: "2026-11-28", state: "recorded", mood: 4 }, true);
+    expect([recorded.stamp?.dataset.stamp, recorded.day.dataset.tone]).toEqual(["4", "today"]);
+    cleanup();
+    const rested = draw({ date: "2026-11-28", state: "rested" }, true);
+    expect([rested.stamp?.dataset.stamp, rested.day.dataset.tone]).toEqual(["rest", "today"]);
   });
 });
