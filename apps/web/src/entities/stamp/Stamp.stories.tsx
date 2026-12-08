@@ -1,9 +1,9 @@
 import type { Meta, StoryObj } from "@storybook/nextjs-vite";
-import { Stamp, type StampKind } from "./Stamp";
+import { Stamp, type StampFace } from "./Stamp";
 
-const KINDS: StampKind[] = [5, 4, 3, 2, 1, "rest", "gift"];
+const KINDS: StampFace[] = [5, 4, 3, 2, 1, "rest", "gift", "empty"];
 
-/** Figma 우표 컴포넌트(기분 7 × 크기 L, M, S)와 같은 배열 */
+/** Figma 우표 컴포넌트(기분 7 × 크기 L, M, S)와 같은 배열. 끝은 빈 우표 틀이다 */
 function Sheet() {
   return (
     <div style={{ display: "grid", gap: 16 }}>
