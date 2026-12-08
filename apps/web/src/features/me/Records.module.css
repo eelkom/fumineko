@@ -28,6 +28,7 @@
   gap: var(--space-3);
   padding: var(--space-4) var(--space-4) var(--space-4) 15px;
   background: var(--color-cream);
+  --stamp-paper: var(--color-cream);
   border: var(--hairline-width) solid var(--color-fold);
   color: var(--color-ink);
   text-decoration: none;

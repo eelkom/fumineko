@@ -225,6 +225,16 @@ describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 
     expect(at(epic).children.length).toBeGreaterThan(0);
   });
 
+  it("허리 띠 우표는 기분, 선물, 집중 마디 모두 흰 톱니(stamp-mark)다", () => {
+    const links = sampleLinks(9);
+    const { container } = render(<Pet links={links} moodColor="red" />);
+    const frames = [...fill(container).querySelectorAll(`${partSelector(PART.pattern)} [data-stamp-frame]`)];
+    // 에픽이 아닌 마디마다 우표 틀이 하나씩이고, 선물, 기록, 집중 마디가 모두 들어 있다
+    expect(frames).toHaveLength(links.filter((l) => l.rarity !== "epic").length);
+    expect(new Set(links.map((l) => l.source))).toEqual(new Set(["gift", "daily_entry", "focus_timer"]));
+    expect(new Set(frames.map((g) => g.querySelectorAll("rect")[1]?.getAttribute("stroke")))).toEqual(new Set(["var(--color-stamp-mark)"]));
+  });
+
   it("AC-4 기록이 지워져 기분을 모르는 기록 마디도 무늬로 그날 기분 우표를 고른다", () => {
     const links = [{ id: "orphan", source: "daily_entry" as const, patternId: "hearts" as const, rarity: "common" as const }];
     const { container } = render(<Pet links={links} moodColor="red" />);

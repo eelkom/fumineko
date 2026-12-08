@@ -50,8 +50,16 @@ const MARKS: Record<StampKind, ReactNode> = {
   ),
 };
 
+/**
+ * 종이 위 우표의 가장자리 톱니 색: 우표가 놓인 종이색이라 종이에 뚫린 톱니처럼 보인다.
+ * 화면 바탕이 기본이고, 바탕이 다른 상자(크림 카드, 편지 시트)는 --stamp-paper에 그 바탕 토큰을 준다
+ */
+export const PAPER_EDGE = "var(--stamp-paper, var(--color-bg))";
+/** 후미 허리 띠 우표의 톱니 색: 흰 무대 위 몸에 붙어 흰 점선이 마디를 가른다 */
+export const BODY_EDGE = "var(--color-stamp-mark)";
+
 /** 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 흰 바탕에 가장자리 톱니만 옅게 남고 안쪽에 점선 네모가 돈다 */
-const EMPTY_STYLE: StampVars = { "--stamp-ground": "var(--color-stamp-empty-ground)", "--stamp-mark": "var(--color-stamp-empty-edge)", "--stamp-inner": "var(--color-stamp-empty-dash)" };
+const EMPTY_STYLE: StampVars = { "--stamp-ground": "var(--color-stamp-empty-ground)", "--stamp-edge": "var(--color-stamp-empty-edge)", "--stamp-inner": "var(--color-stamp-empty-dash)" };
 
 interface StampProps {
   kind: StampFace;
@@ -65,13 +73,13 @@ interface StampProps {
 }
 
 /**
- * 우표 하나. 색 면의 가장자리 안쪽에 흰 사각 점선이 돌고, L과 M은 가운데에 흰 무늬가 있다.
+ * 종이 위에 놓는 우표 하나. 색 면의 가장자리 안쪽에 종이색 사각 점선 톱니가 돌고, L과 M은 가운데에 흰 무늬가 있다.
  * 기분 우표는 기분 색, 쉼 우표는 흰 달, 선물 우표는 흰 선 리본이다. 빈 우표 틀은 흰 바탕에 같은 가장자리 톱니를 옅은 색으로 그린다.
  * 꾸밈이라 이름은 쓰는 곳이 붙인다
  */
 export function Stamp({ kind, size, className, markAt = "center", children }: StampProps) {
   const dash = `${STAMP_DASH[size]}px`;
-  const colors: StampVars = kind === "empty" ? EMPTY_STYLE : { "--stamp-ground": GROUND[kind] };
+  const colors: StampVars = kind === "empty" ? EMPTY_STYLE : { "--stamp-ground": GROUND[kind], "--stamp-edge": PAPER_EDGE };
   const style = { ...colors, "--stamp-dash": dash } as CSSProperties;
   return (
     <span className={className ? `${styles.stamp} ${className}` : styles.stamp} style={style} data-stamp={kind} data-size={size} aria-hidden="true">
@@ -94,24 +102,26 @@ interface SvgStampBox {
   y: number;
   width: number;
   height: number;
+  /** 가장자리 톱니 색. 기본은 종이 위 우표(PAPER_EDGE)이고, 후미 허리 띠는 BODY_EDGE를 준다 */
+  edge?: string;
 }
 
 /**
- * SVG 그림 안에 붙이는 우표 틀(색 면과 흰 사각 점선). 우표 종류에 없는 바탕(집중 마디)도 같은 틀에 그린다.
- * 색은 속성에 토큰 변수로 써서 이미지로 저장할 때도 실제 색으로 바뀐다
+ * SVG 그림 안에 붙이는 우표 틀(색 면과 사각 점선 톱니). 우표 종류에 없는 바탕(집중 마디)도 같은 틀에 그린다.
+ * 색은 속성에 토큰 변수로 쓴다. 이미지로 옮기는 그림(후미 몸)은 톱니도 토큰 하나(BODY_EDGE)라 저장할 때 실제 색으로 바뀐다
  */
-export function SvgStampFrame({ ground, size, x, y, width, height, children }: SvgStampBox & { ground: string; children?: ReactNode }) {
+export function SvgStampFrame({ ground, size, x, y, width, height, edge = PAPER_EDGE, children }: SvgStampBox & { ground: string; children?: ReactNode }) {
   const dash = STAMP_DASH[size];
   return (
     <g data-stamp-frame={size}>
       <rect x={x} y={y} width={width} height={height} fill={ground} />
-      <rect x={x + dash / 2} y={y + dash / 2} width={width - dash} height={height - dash} fill="none" stroke="var(--color-stamp-mark)" strokeWidth={dash} strokeDasharray={`${dash} ${dash}`} />
+      <rect x={x + dash / 2} y={y + dash / 2} width={width - dash} height={height - dash} fill="none" stroke={edge} strokeWidth={dash} strokeDasharray={`${dash} ${dash}`} />
       {children}
     </g>
   );
 }
 
-/** SVG 그림(후미 몸) 안에 붙이는 우표. 모양과 무늬는 Stamp와 같고 무늬는 가운데에 둔다 */
+/** SVG 그림 안에 붙이는 우표. 모양과 무늬는 Stamp와 같고 무늬는 가운데에 둔다 */
 export function SvgStamp({ kind, ...box }: SvgStampBox & { kind: StampKind }) {
   const markW = box.width * MARK_SCALE;
   const markH = (markW * 26) / 40;
