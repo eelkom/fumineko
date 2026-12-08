@@ -30,6 +30,28 @@ final class WidgetRenderTests: XCTestCase {
         try XCTUnwrap(image.pngData(), name).write(to: folder.appendingPathComponent("\(name).png"))
     }
 
+    func testAC1_AC2_후미_위젯을_보내기_전_보낸_뒤_쉰_날로_그린다() throws {
+        let data = try snapshot()
+        let sent = data.day(on: "2026-11-25")
+        let waiting = data.day(on: "2026-12-08")
+        let rested = try snapshot { json in
+            var days = json["days"] as! [[String: Any]]
+            var fumi = days[0]["fumi"] as! [String: Any]
+            fumi["state"] = "rested"
+            fumi["stamp"] = "rest"
+            fumi["status"] = "오늘은 쉬어 가요"
+            days[0]["fumi"] = fumi
+            json["days"] = days
+        }.day(on: "2026-11-25")
+        XCTAssertEqual(sent.fumi.state, .sent)
+        XCTAssertEqual(waiting.fumi.state, .waiting)
+        for (state, day) in [("waiting", waiting), ("sent", sent), ("rested", rested)] {
+            let entry = SnapshotEntry(date: Date(), day: day)
+            try render("fumi-small-\(state)", WidgetSize.small, FumiWidgetView(entry: entry, family: .systemSmall))
+            try render("fumi-medium-\(state)", WidgetSize.medium, FumiWidgetView(entry: entry, family: .systemMedium))
+        }
+    }
+
     func testAC6_편지를_세_줄에서_줄여_그린다() throws {
         let data = try snapshot()
         for date in ["2026-11-25", "2026-11-27"] {
@@ -39,6 +61,7 @@ final class WidgetRenderTests: XCTestCase {
 
     func testAC12_자료가_없으면_모든_위젯이_빈_상태를_그린다() throws {
         let empty = SnapshotEntry(date: Date(), day: nil)
+        try render("empty-small", WidgetSize.small, FumiWidgetView(entry: empty, family: .systemSmall))
         try render("empty-letter", WidgetSize.medium, LetterWidgetView(entry: empty))
     }
 }

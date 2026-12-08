@@ -17,6 +17,7 @@
 		3FFEB5D606649E5C2124CA2D /* WidgetRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D3E5B5610370F621359353 /* WidgetRenderTests.swift */; };
 		49794151E69C56F695AED80F /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */; };
 		4BC8AB0928CDB30E8F40F9D6 /* LetterWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */; };
+		4EFDC004CA6981B42A522268 /* FumiWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */; };
 		4FB34C264C0E482A4F3BA9EA /* LaunchScreen.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */; };
 		55924C370AE73E5617236911 /* SnapshotProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */; };
 		57CD68DD15CF0DA4A1A01434 /* FuminekoWidgetPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0C46769B9D23FAD80F7CB319 /* FuminekoWidgetPlugin.swift */; };
@@ -28,6 +29,7 @@
 		7DEB61B317BC0ABAC6F3003B /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */; };
 		7EEA9702D6FA9986512CB16E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35DC637FC5FD6D843E584642 /* Assets.xcassets */; };
 		81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 68ED4E8FE0185474B6E8E85B /* capacitor.config.json */; };
+		83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A36295A076A6DEA47A668A3 /* BandStamp.swift */; };
 		890CF9B6EEDA1C47B7208AA5 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */; };
 		89B94A49137C1D7A9EA42AC2 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 83DA055B4435083CC9D2D509 /* Localizable.strings */; };
 		98B181E2EE4FD754E29351D8 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6633075D1A7806253F6B6 /* WidgetContract.swift */; };
@@ -36,11 +38,13 @@
 		A621DF48CB2B6594246BC465 /* SnapshotProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */; };
 		A74C46B07D5824B585A24F83 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */; };
 		A7EED4AE98316D21A852E9C7 /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 35216A6FC3E6875F71154C15 /* FuminekoColor.swift */; };
+		AEB3784119A0E0E167DFEA42 /* BandStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A36295A076A6DEA47A668A3 /* BandStamp.swift */; };
 		B52F8D1FCD19C95897D8A732 /* LetterWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */; };
 		BE46EEA72B029455357BFCB1 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6633075D1A7806253F6B6 /* WidgetContract.swift */; };
 		C090EEB7B288C531A0F00CA1 /* WidgetCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E001307C799778BB0D6AD84 /* WidgetCanvas.swift */; };
 		C601F668B68593D7338EE650 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103D286C2EF62BC502BD21A5 /* CapacitorView.swift */; };
 		D932171692EA96D2A46B318B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = D16A769833025B44A55C9659 /* InfoPlist.strings */; };
+		E54D8C0E7565BEBA3E52F0B9 /* FumiWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */; };
 		E8E03F4FB1BE61A377693A7C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9420949282AB92AA28A975D3 /* AppDelegate.swift */; };
 		FA97D1DA19E9E469C427F277 /* widget-snapshot.json in Resources */ = {isa = PBXBuildFile; fileRef = F3A69087DDE9C2FB23EFC1D4 /* widget-snapshot.json */; };
 /* End PBXBuildFile section */
@@ -84,6 +88,7 @@
 		4AB026EEDE6BD519C90B3D19 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		569BA13B3924B408F7D6B887 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
+		6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FumiWidgetView.swift; sourceTree = "<group>"; };
 		676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimeline.swift; sourceTree = "<group>"; };
 		68ED4E8FE0185474B6E8E85B /* capacitor.config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		6B04ADF7B81E144C4949AE51 /* CapApp-SPM */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "CapApp-SPM"; path = "CapApp-SPM"; sourceTree = SOURCE_ROOT; };
@@ -95,6 +100,7 @@
 		8776CD2CC1249496A6F18C86 /* config.xml */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = config.xml; sourceTree = "<group>"; };
 		9420949282AB92AA28A975D3 /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		97D3E5B5610370F621359353 /* WidgetRenderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetRenderTests.swift; sourceTree = "<group>"; };
+		9A36295A076A6DEA47A668A3 /* BandStamp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BandStamp.swift; sourceTree = "<group>"; };
 		9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterWidgetView.swift; sourceTree = "<group>"; };
 		9DFEA2F31BDF4D616E52C80B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotProvider.swift; sourceTree = "<group>"; };
@@ -126,7 +132,9 @@
 			isa = PBXGroup;
 			children = (
 				35DC637FC5FD6D843E584642 /* Assets.xcassets */,
+				9A36295A076A6DEA47A668A3 /* BandStamp.swift */,
 				86E2D14E3280E7F4FA954C24 /* FuminekoWidgetBundle.swift */,
+				6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */,
 				4AB026EEDE6BD519C90B3D19 /* Info.plist */,
 				9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */,
 				AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */,
@@ -478,6 +486,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				AEB3784119A0E0E167DFEA42 /* BandStamp.swift in Sources */,
+				E54D8C0E7565BEBA3E52F0B9 /* FumiWidgetView.swift in Sources */,
 				A7EED4AE98316D21A852E9C7 /* FuminekoColor.swift in Sources */,
 				59745822E512864316F27BBE /* FuminekoWidgetBundle.swift in Sources */,
 				4BC8AB0928CDB30E8F40F9D6 /* LetterWidgetView.swift in Sources */,
@@ -493,6 +503,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */,
+				4EFDC004CA6981B42A522268 /* FumiWidgetView.swift in Sources */,
 				01B2F64FC50524A26C0CE63A /* FuminekoColor.swift in Sources */,
 				B52F8D1FCD19C95897D8A732 /* LetterWidgetView.swift in Sources */,
 				A621DF48CB2B6594246BC465 /* SnapshotProvider.swift in Sources */,

@@ -6,6 +6,7 @@ import WidgetKit
 @main
 struct FuminekoWidgetBundle: WidgetBundle {
     var body: some Widget {
+        FumiWidget()
         LetterWidget()
     }
 }
@@ -13,6 +14,18 @@ struct FuminekoWidgetBundle: WidgetBundle {
 /// 누르면 여는 앱 화면. 웹의 `platform/widgetLink`가 받는 주소와 같다
 enum WidgetLink {
     static let today = URL(string: "fumineko://today")!
+}
+
+struct FumiWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "FumiWidget", provider: SnapshotProvider()) { entry in
+            FamilyReader { FumiWidgetView(entry: entry, family: $0) }.widgetURL(WidgetLink.today)
+        }
+        .configurationDisplayName(WidgetText.string("fumiName"))
+        .description(WidgetText.string("fumiAbout"))
+        .supportedFamilies([.systemSmall, .systemMedium])
+        .edgeToEdge()
+    }
 }
 
 struct LetterWidget: Widget {
@@ -25,6 +38,14 @@ struct LetterWidget: Widget {
         .supportedFamilies([.systemMedium])
         .edgeToEdge()
     }
+}
+
+/// 위젯 크기를 읽어 그리는 화면에 넘긴다. 화면은 크기를 인자로 받아 테스트에서도 크기마다 그려 볼 수 있다
+private struct FamilyReader<Content: View>: View {
+    @Environment(\.widgetFamily) private var family
+    @ViewBuilder let content: (WidgetFamily) -> Content
+
+    var body: some View { content(family) }
 }
 
 private extension WidgetConfiguration {
