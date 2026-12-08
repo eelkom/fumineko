@@ -85,6 +85,16 @@
 
 .tableWrap {
   overflow-x: auto;
+  /* 전역 규칙은 스크롤바를 숨기지만, 넓은 표는 옆으로 더 있다는 단서와 마우스로 끌 손잡이가 필요해 얇게 남긴다 */
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--color-ink) 30%, transparent) transparent;
+}
+.tableWrap::-webkit-scrollbar {
+  display: block;
+  height: 6px;
+}
+.tableWrap::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--color-ink) 30%, transparent);
 }
 
 .tableWrap:focus-visible {

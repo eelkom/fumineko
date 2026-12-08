@@ -60,3 +60,29 @@ test("AC-4 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 �
     }
   }
 });
+
+test("AC-1 AC-2 AC-3 AC-4 어느 페이지도 스크롤바를 그리지 않고 스크롤은 된다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 420 });
+  const doc = () => page.evaluate(() => getComputedStyle(document.documentElement).scrollbarWidth);
+  await page.goto("/ko/app");
+  await ready(page);
+  expect(await doc()).toBe("none");
+  // 낮은 창에서 오늘 화면은 창보다 길다. 스크롤바가 없어도 스크롤된다
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  await page.getByRole("button", { name: /KO/ }).click();
+  const sheet = page.getByRole("dialog");
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe("none");
+
+  // 앱 밖 페이지(약관)도 같다
+  await page.goto("/ko/terms");
+  expect(await doc()).toBe("none");
+  await page.mouse.wheel(0, 300);
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
+
+  // 약관의 넓은 표만 옆으로 더 있다는 단서로 얇은 스크롤바를 남긴다
+  const wrap = page.locator("[class*='tableWrap']").first();
+  expect(await wrap.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe("thin");
+});
