@@ -26,6 +26,8 @@ enum FuminekoColor {
     static let stampEmptyEdge = Color(red: 0.7216, green: 0.6706, blue: 0.6118, opacity: 1)
     static let stampEmptyDash = Color(red: 0.8392, green: 0.8, blue: 0.749, opacity: 1)
     static let fold = Color(red: 0.851, green: 0.8275, blue: 0.7843, opacity: 1)
+    static let stage = Color(red: 1, green: 1, blue: 1, opacity: 1)
+    static let flatShadow = Color(red: 0.9098, green: 0.8745, blue: 0.8196, opacity: 1)
     static let brown = Color(red: 0.2275, green: 0.1137, blue: 0.0549, opacity: 1)
     static let collar = Color(red: 0.851, green: 0.3255, blue: 0.2902, opacity: 1)
     static let wallCap = Color(red: 0.9294, green: 0.898, blue: 0.8471, opacity: 1)
