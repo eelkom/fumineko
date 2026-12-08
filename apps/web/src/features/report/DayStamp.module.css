@@ -1,61 +1,36 @@
-/* 하루 우표. 월간 담장 블록과 주간 우표 줄이 함께 쓴다. 우표 모양은 entities/stamp가 그리고 여기서는 크기와 날짜 숫자만 정한다 */
-/* 월간: 40px, 왼쪽 위 날짜. 무늬 자리는 Stamp의 markAt이 정한다 */
-.square {
-  width: 40px;
-  height: 40px;
+/* 담장 달력의 하루 칸: 날짜 숫자 아래 가운데에 우표 하나. 우표 모양은 entities/stamp가 그리고 여기서는 자리와 숫자만 정한다 */
+.cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
 }
 .day {
-  position: absolute;
-  left: 4px;
-  top: 2px;
   font-family: var(--font-family-latin);
   font-size: var(--font-size-eyebrow);
   line-height: 13px;
-  font-weight: 600;
-  color: var(--color-ink);
+  font-weight: 500;
 }
-
 /* 날짜 숫자는 data-day로 그린다 */
-.day::before,
-.today::before,
-.plain::before {
+.day::before {
   content: attr(data-day);
 }
-.floating {
-  position: absolute;
-  left: 5px;
-  top: 3px;
-}
-.today,
-.plain {
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-eyebrow);
-  line-height: 13px;
-}
-.today {
-  font-weight: 700;
+.day[data-tone="past"] {
   color: var(--color-ink);
+}
+/* 다가올 날과 후미가 오기 전 날. 시안의 옅은 색(#B9AFA4)은 크림 위 대비가 모자라 ink-3로 쓴다 */
+.day[data-tone="faint"] {
+  color: var(--color-ink-3);
+}
+.day[data-tone="today"] {
+  font-weight: 700;
+  color: var(--color-brown);
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 3px;
 }
-/* 시안의 옅은 색(#B8AFA2)은 크림 위 대비가 모자라 ink-3로 쓴다 */
-.plain {
-  font-weight: 600;
-  color: var(--color-ink-3);
-}
-
-/* 주간: 가로로 긴 우표 44×28, 왼쪽 가운데 날짜, 오른쪽 무늬 */
-.wide {
-  width: 44px;
-  height: 28px;
-}
-.wide .day {
-  left: 5px;
-  top: 50%;
-  transform: translateY(-50%);
-  line-height: 1;
-}
-.inline {
-  position: static;
+/* 우표는 시안(칸 44.7에 23.6×28.3)을 칸 46에 맞춘 크기 */
+.stamp {
+  width: 24px;
+  height: 29px;
 }

@@ -2,6 +2,7 @@ import { chooseCharacter, createEntry, createSegment, noteFor, restToday, setNot
 import { messages } from "@fumineko/i18n";
 import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository, type WebRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
@@ -37,7 +38,7 @@ const labels = (root: HTMLElement, name?: string) =>
     .map((li) => li.firstElementChild?.getAttribute("aria-label"));
 
 describe("AC-2 담장 달력", () => {
-  it("AC-2 일요일에 시작해 1일부터 말일까지 블록이고, 남는 블록은 꽃 블록이며, 칸마다 상태를 읽힌다", async () => {
+  it("AC-2 일요일에 시작해 1일부터 말일까지 칸이고, 남는 칸은 비어 있으며, 칸마다 상태를 읽힌다", async () => {
     renderReport(createMemoryRepository(seed()));
     const root = await month();
     const items = [...blocks(root).querySelectorAll("li")];
@@ -47,6 +48,24 @@ describe("AC-2 담장 달력", () => {
     expect(names).toHaveLength(30);
     expect(names.slice(0, 5)).toEqual(["11월 1일 일요일, 만나기 전", "11월 2일 월요일, 만나기 전", "11월 3일 화요일, 좋아", "11월 4일 수요일, 쉬는 날", "11월 5일 목요일, 힘들어"]);
     expect(names.slice(25, 27)).toEqual(["11월 26일 목요일, 오늘, 아직 기록 전", "11월 27일 금요일, 아직 오지 않은 날"]);
+    // 남는 칸에는 아무것도 없다(꽃 블록 없음)
+    expect(items.filter((li) => li.getAttribute("aria-hidden") === "true").every((li) => li.childElementCount === 0)).toBe(true);
+  });
+
+  it("AC-2 하늘 골목 띠와 갓돌, 블록 테두리 없이 요일 줄 위와 달력 아래에 갈색 담장 선이 있다", async () => {
+    renderReport(createMemoryRepository(seed()));
+    const root = await month();
+    // 골목 그림(지붕선, 하늘)의 SVG가 없고 달력 안 SVG는 후미 머리, 앞발, 다리 셋뿐이다
+    const wall = blocks(root).parentElement!;
+    expect([...wall.parentElement!.children]).toEqual([wall]);
+    expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|peekFront|legs/)?.[0])).toEqual(["peekBack", "peekFront", "legs"]);
+    const css = readFileSync("src/features/report/WallCalendar.module.css", "utf8");
+    const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
+    expect(css).toMatch(/--line: 1\.5px;/);
+    expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid var\(--color-brown\)/);
+    expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid var\(--color-brown\)/);
+    expect(css).not.toMatch(/wall-cap|wall-joint|wall-flower|background: var\(--color-cream\)/);
+    expect(readFileSync("src/features/report/MonthlyCard.tsx", "utf8")).not.toMatch(/SkyAlley/);
   });
 
   it("AC-3 후미는 오늘 요일 열 위에 있고 그 요일만 굵으며, 오늘 기록 전에는 봉인이 비어 있다", async () => {
@@ -54,19 +73,28 @@ describe("AC-2 담장 달력", () => {
     const root = await month();
     const wall = blocks(root).parentElement!;
     expect(wall.style.getPropertyValue("--col")).toBe("4");
-    expect(within(wall).getByText("목").className).toContain("capToday");
+    expect(within(wall).getByText("목").className).toContain("weekdayToday");
     expect(within(wall).getByText("수").className).toBe("");
     expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-rest)");
   });
 
-  it("AC-1 머리와 두 다리는 오늘 요일 열 가운데에 함께 서고, 꼬리를 돌려도 다리는 그 자리다", async () => {
+  it("AC-4 머리와 두 다리는 오늘 요일 열 가운데에 함께 서고, 다리와 꼬리는 0.7배이며 꼬리를 돌려도 다리는 그 자리다", async () => {
     renderReport(createMemoryRepository(seed()));
     const wall = blocks(await month()).parentElement!;
-    // 머리 상자(92px)와 다리 상자(120px)의 왼쪽은 모두 열 가운데에서 46px 앞, 뒤집기 기준도 46px
-    const css = (cls: string) => [...wall.querySelectorAll("svg")].find((el) => el.getAttribute("class")?.includes(cls))!;
-    expect(css("peekBack").getAttribute("viewBox")).toBe("171.5 0 92 72");
-    expect(css("legs").getAttribute("viewBox")).toBe("171.5 300 120 46");
+    const svg = (cls: string) => [...wall.querySelectorAll("svg")].find((el) => el.getAttribute("class")?.includes(cls))!;
+    expect(svg("peekBack").getAttribute("viewBox")).toBe("171.5 0 92 72");
+    // 다리 그림은 아래 담장 선 아래끝(y 311.7)부터 꼬리 끝까지 128×36
+    expect(svg("legs").getAttribute("viewBox")).toBe("171.5 311.7 128 36");
     expect(wall.getAttribute("data-tail")).toBe("left");
+    // 머리 상자는 0.735배(67.6×52.9)로 가운데(33.8)가 열 가운데, 다리 상자는 0.7배(89.6×25.2)이고 두 다리 가운데(46.5×0.7)가 열 가운데, 뒤집기 기준도 같다
+    const wallCss = readFileSync("src/features/report/WallCalendar.module.css", "utf8");
+    expect(wallCss).toMatch(/left: calc\(var\(--col-center\) - 33\.8px\);\s+width: 67\.6px;\s+height: 52\.9px;/);
+    expect(67.6 / 52.9).toBeCloseTo(92 / 72, 2);
+    const css = readFileSync("src/features/report/WallLegs.module.css", "utf8");
+    expect(css).toMatch(/left: calc\(var\(--col-center\) - 32\.55px\);/);
+    expect(css).toMatch(/width: 89\.6px;\s+height: 25\.2px;/);
+    expect(css).toMatch(/transform-origin: 32\.55px 50%;/);
+    expect(89.6 / 25.2).toBeCloseTo(128 / 36);
   });
 
   it("AC-3 오늘 기록하면 봉인이 그날 기분 색이 된다", async () => {
@@ -124,7 +152,7 @@ describe("AC-5 고른 날 보기", () => {
     // 후미의 빨간 목줄이 있다
     expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"]')]).length).toBeGreaterThan(0);
     // 꼬리도 후미 꼬리의 점선 줄무늬다
-    const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 300 120 46"]')!;
+    const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 311.7 128 36"]')!;
     expect(legs.querySelectorAll("[stroke-dasharray]").length).toBeGreaterThan(0);
   });
 

@@ -2,6 +2,7 @@ import { createGiftSegments, createSegment, MILESTONES, type DomainDeps } from "
 import { LOCALES, messages } from "@fumineko/i18n";
 import { createTranslator } from "next-intl";
 import { cleanup, screen, within } from "@testing-library/react";
+import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
@@ -46,11 +47,39 @@ describe("AC-7 지나온 길", () => {
   });
 });
 
+describe("위젯 분위기 지나온 길", () => {
+  it("AC-7 다음에 만날 사물을 길 오른쪽 끝에 흐리게 그리고, 화면 읽기에는 읽히지 않는다", async () => {
+    const road = await renderRoad(23);
+    const ahead = road.querySelector<SVGElement>("[data-next]")!;
+    expect(ahead.dataset.next).toBe("sofa");
+    expect(ahead.getAttribute("aria-hidden")).toBe("true");
+    expect(ahead.closest("ol")).toBeNull();
+    const css = readFileSync("src/features/report/Road.module.css", "utf8");
+    const rule = css.slice(css.indexOf(".ahead {"), css.indexOf("}", css.indexOf(".ahead {")));
+    expect(rule).toMatch(/opacity: 0\.4;/);
+    expect(rule).toMatch(/right: /);
+    expect(rule).toMatch(/stroke-dasharray/);
+  });
+
+  it("AC-7 아직 아무것도 넘지 않았으면 다음 사물로 연필이 흐리게 보인다", async () => {
+    const road = await renderRoad(0);
+    expect(road.querySelector<SVGElement>("[data-next]")?.dataset.next).toBe("pencil");
+  });
+
+  it("AC-6 흰 상자와 초록 땅 띠 없이 크림 바탕 위 갈색 땅 선 하나다", () => {
+    const css = readFileSync("src/features/report/Road.module.css", "utf8");
+    expect(css).not.toMatch(/canvas|background: var\(--color-bg\)|linear-gradient\(var/);
+    const ground = css.slice(css.indexOf(".ground {"), css.indexOf("}", css.indexOf(".ground {")));
+    expect(ground).toMatch(/border-bottom: 1\.5px solid var\(--color-brown\)/);
+  });
+});
+
 describe("AC-7 고래를 넘은 뒤", () => {
   it("AC-7 사물 여섯을 모두 늘어놓고, 다음 사물 대신 다 지나왔다는 말을 쓴다", async () => {
     // 5cm + 499마디 = 2500cm(고래)
     const road = await renderRoad(499);
     expect(within(road).getAllByRole("img")).toHaveLength(7);
+    expect(road.querySelector("[data-next]")).toBeNull();
     expect(within(road).getByText("고래보다 길어졌어요. 이제 바다에서도 제일 길어요.")).toBeTruthy();
   });
 });

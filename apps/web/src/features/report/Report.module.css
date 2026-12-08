@@ -184,25 +184,9 @@
   text-underline-offset: 3px;
 }
 
-/* 월간 담장 달력 뒤 하늘 띠: 오늘 무대 골목의 위쪽(하늘과 지붕선)만 보이고 아래로 갈수록 지워진다. 폭은 달력 카드 폭이다(시안 11) */
-.wallSky {
-  position: relative;
+/* 담장 달력 자리 */
+.calendar {
+  margin-top: var(--space-4);
   /* 옆으로 미는 손짓은 달 넘기기에 쓰고, 세로로 미는 것은 화면 스크롤로, 두 손가락 확대는 그대로 둔다 */
   touch-action: pan-y pinch-zoom;
-}
-.wallSky > :not(.wallSkyBand) {
-  position: relative;
-}
-.wallSkyBand {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 92px;
-  overflow: hidden;
-  mask-image: linear-gradient(to bottom, var(--color-ink) 72%, transparent);
-}
-.wallSkyBand > svg {
-  display: block;
-  margin-top: calc(var(--space-4) * -1);
 }
