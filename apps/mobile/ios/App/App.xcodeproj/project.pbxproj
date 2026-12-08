@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		09489F31F66C3F4957516349 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6633075D1A7806253F6B6 /* WidgetContract.swift */; };
 		16B207C32F5FD4DD0C557B3D /* WidgetTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEBECF8F9B38BADD34DBDE47 /* WidgetTimelineTests.swift */; };
 		1CA998C627766237F2232BEB /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = FD127B870EFB46EFAC91834E /* CapApp-SPM */; };
 		26E51AC20D9FE4119F144870 /* public in Resources */ = {isa = PBXBuildFile; fileRef = 7E5BBB12596EE01767A6151A /* public */; };
@@ -17,6 +18,7 @@
 		5E04533C01261A377D816DB8 /* config.xml in Resources */ = {isa = PBXBuildFile; fileRef = 8776CD2CC1249496A6F18C86 /* config.xml */; };
 		67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2016878D44EAA9692D059F /* SceneDelegate.swift */; };
 		81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 68ED4E8FE0185474B6E8E85B /* capacitor.config.json */; };
+		98B181E2EE4FD754E29351D8 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 19B6633075D1A7806253F6B6 /* WidgetContract.swift */; };
 		A2B1975BB925DCA45327D71E /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB04A33912347325A0155D6 /* App.swift */; };
 		A74C46B07D5824B585A24F83 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */; };
 		C601F668B68593D7338EE650 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103D286C2EF62BC502BD21A5 /* CapacitorView.swift */; };
@@ -29,6 +31,7 @@
 		00974E067C806B76249CC31E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		0C46769B9D23FAD80F7CB319 /* FuminekoWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoWidgetPlugin.swift; sourceTree = "<group>"; };
 		103D286C2EF62BC502BD21A5 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
+		19B6633075D1A7806253F6B6 /* WidgetContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContract.swift; sourceTree = "<group>"; };
 		30297AFB96B365206B333668 /* WidgetTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WidgetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		30B8EA3CCFAB593E2C102191 /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		49D88A349FD70A9153DD2C03 /* App.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -150,6 +153,7 @@
 		6B575EFEE2CE29EEF5E5E1C4 /* contracts */ = {
 			isa = PBXGroup;
 			children = (
+				D8160C548524F47DB2A25C1B /* generated */,
 				0E3A06C9C47B16720AB5BB83 /* test */,
 			);
 			path = contracts;
@@ -177,6 +181,14 @@
 				DBDEE622800349DDFC1BAFAA /* widget */,
 			);
 			path = plugins;
+			sourceTree = "<group>";
+		};
+		D8160C548524F47DB2A25C1B /* generated */ = {
+			isa = PBXGroup;
+			children = (
+				19B6633075D1A7806253F6B6 /* WidgetContract.swift */,
+			);
+			path = generated;
 			sourceTree = "<group>";
 		};
 		DA094867D06B8815E274A8D7 /* mobile */ = {
@@ -325,6 +337,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				98B181E2EE4FD754E29351D8 /* WidgetContract.swift in Sources */,
 				49794151E69C56F695AED80F /* WidgetSnapshot.swift in Sources */,
 				A74C46B07D5824B585A24F83 /* WidgetTimeline.swift in Sources */,
 				16B207C32F5FD4DD0C557B3D /* WidgetTimelineTests.swift in Sources */,
@@ -340,6 +353,7 @@
 				C601F668B68593D7338EE650 /* CapacitorView.swift in Sources */,
 				57CD68DD15CF0DA4A1A01434 /* FuminekoWidgetPlugin.swift in Sources */,
 				67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */,
+				09489F31F66C3F4957516349 /* WidgetContract.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

@@ -43,6 +43,7 @@ targets:
         buildPhase: resources
         optional: true
       - path: ../../plugins/widget/ios
+      - path: ../../../../packages/contracts/generated/WidgetContract.swift
     dependencies:
       - package: CapApp-SPM
     settings:
@@ -64,6 +65,7 @@ targets:
       - path: WidgetTests
       - path: Widget/WidgetSnapshot.swift
       - path: Widget/WidgetTimeline.swift
+      - path: ../../../../packages/contracts/generated/WidgetContract.swift
       - path: ../../../../packages/contracts/test/fixtures/widget-snapshot.json
         buildPhase: resources
     settings:

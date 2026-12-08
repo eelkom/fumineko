@@ -69,7 +69,7 @@ final class WidgetTimelineTests: XCTestCase {
         let folder = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
         defer { try? FileManager.default.removeItem(at: folder) }
-        let file = folder.appendingPathComponent(WidgetSnapshot.fileName)
+        let file = folder.appendingPathComponent(WidgetContract.fileName)
 
         XCTAssertNil(WidgetSnapshot.load(from: nil), "App Group이 없는 빌드")
         XCTAssertNil(WidgetSnapshot.load(from: folder), "앱을 한 번도 열지 않음")
