@@ -216,9 +216,9 @@
   text-align: center;
 }
 
-/* 같이 놀기 무대: 오늘 화면 무대와 같은 흰 종이 액자. 화면 여백 안에 들고 모서리 없이 접힘선 한 줄, 그림자는 없다 */
+/* 같이 놀기 무대: 오늘 화면 무대와 같은 흰 종이 액자. 화면 여백 안에 들고 모서리 없이 종이 바깥에 접힘선 한 줄, 그림자는 없다 */
 .play {
-  border: var(--hairline-width) solid var(--color-fold);
+  outline: var(--hairline-width) solid var(--color-fold);
   background: var(--color-stage);
 }
 

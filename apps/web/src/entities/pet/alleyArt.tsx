@@ -33,23 +33,24 @@ function At({ x, ax = 0, children }: { x: number; ax?: number; children: ReactNo
   );
 }
 
+/** 해 살 8개(시안 좌표). 가운데 (30, 30)에서 바깥으로 길이 4 */
 const SUN_RAYS = [
-  [25.75, 14, 28.25, 14],
-  [22.99, 22.17, 24.75, 23.94],
-  [15.25, 26, 15.25, 28.5],
-  [7.08, 23.23, 5.31, 25],
-  [3.25, 15.5, 0.75, 15.5],
-  [6.01, 7.32, 4.25, 5.56],
-  [13.75, 3.5, 13.75, 1],
-  [21.92, 6.26, 23.69, 4.5],
+  [40.5, 30, 44.5, 30],
+  [37.4, 37.4, 40.2, 40.2],
+  [30, 40.5, 30, 44.5],
+  [22.6, 37.4, 19.8, 40.2],
+  [19.5, 30, 15.5, 30],
+  [22.6, 22.6, 19.8, 19.8],
+  [30, 19.5, 30, 15.5],
+  [37.4, 22.6, 40.2, 19.8],
 ] as const;
 
 /** 해: 살 8개와 오른쪽 아래 납작한 그림자 */
 function Sun() {
   return (
-    <g data-sky-item="sun" transform="translate(15.5 15.5)" stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="16" cy="16.25" r="7" fill={ColorFlatShadow} stroke="none" />
-      <circle cx="14.5" cy="14.75" r="6.25" fill={SUN} />
+    <g data-sky-item="sun" stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="31.5" cy="31.5" r="7" fill={ColorFlatShadow} stroke="none" />
+      <circle cx="30" cy="30" r="6.25" fill={SUN} />
       {SUN_RAYS.map(([x1, y1, x2, y2]) => (
         <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} />
       ))}
@@ -136,37 +137,40 @@ function CrossWindow({ x, y, body, lit }: { x: number; y: number; body: string; 
   return (
     <g data-window={lit ? "lit" : "dark"}>
       <rect x={x} y={y} width="6.8" height="6.8" rx="0.9" strokeWidth="1.2" {...windowFill(lit, body)} />
-      <path d={`M${x - 0.23} ${y + 3.03}H${x + 7.03}M${x + 3.78} ${y - 0.23}V${y + 7.03}`} strokeWidth="0.75" />
+      <path d={`M${x - 0.6} ${y + 3.4}H${x + 7.4}M${x + 3.4} ${y - 0.6}V${y + 7.4}`} strokeWidth="0.75" />
     </g>
   );
 }
 
 /**
- * 왼쪽의 낮고 통통한 집 세 채(세모 지붕과 굴뚝에 동그란 창, 둥근 지붕에 아치 문, 세모 지붕에 십자 창 둘). 묶음은 높이 HOUSES_HEIGHT이고 아래 끝이 base다.
+ * 왼쪽의 낮고 통통한 집 세 채(세모 지붕과 굴뚝에 동그란 창, 둥근 지붕에 아치 문, 세모 지붕에 십자 창 둘).
+ * 묶음은 지붕 위끝에서 땅 선까지 HOUSES_HEIGHT이고 아래 끝이 ground(땅 선 가운데)다. 벽과 아치 문이 땅 선에 닿아 집이 땅에 선다.
  * 몸통 선은 시안처럼 안쪽으로 그린다. 밤에는 창 넷 중 셋(동그란 창과 십자 창 둘)에 불이 켜지고, 낮에는 굴뚝 위에 연기 점 둘이 오른다
  */
-export function Houses({ base, scene }: { base: number; scene: Scene }) {
+export function Houses({ ground, scene }: { ground: number; scene: Scene }) {
   const night = scene === "night";
   const body = night ? NIGHT_HOUSE : ColorStage;
   const half = LINE / 2;
-  const box = (x: number, y: number, w: number, h: number) => <rect x={x + half} y={y + half} width={w - LINE} height={h - LINE} fill={body} />;
+  const box = (x: number, y: number, w: number, h: number, part?: string) => (
+    <rect data-part={part} x={x + half} y={y + half} width={w - LINE} height={h - LINE} fill={body} />
+  );
   return (
-    <g data-part="houses" transform={`translate(5 ${base - HOUSES_HEIGHT})`} opacity={night ? 0.6 : 0.5} stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
+    <g data-part="houses" transform={`translate(5 ${ground - HOUSES_HEIGHT})`} opacity={night ? 0.6 : 0.5} stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
       {box(32, 3, 5, 9)}
       <path d="M7.76 20C5.02 20 3.71 16.62 5.74 14.78L19.98 1.83C21.13 0.79 22.87 0.79 24.02 1.83L38.26 14.78C40.29 16.62 38.98 20 36.24 20H7.76Z" fill={body} />
-      {box(3, 20, 38, 36)}
+      {box(3, 20, 38, HOUSES_HEIGHT - 20, "wall")}
       <circle data-window={night ? "lit" : "dark"} cx="22" cy="32" r="3.9" strokeWidth="1.2" {...windowFill(night, body)} />
-      {box(62, 39, 26, 17)}
+      {box(62, 39, 26, HOUSES_HEIGHT - 39, "wall")}
       <path d="M59 39C59 30 66 25 75 25C84 25 91 30 91 39H59Z" fill={body} />
-      <path data-window="dark" d="M72.1 54V48.5C72.1 46.9 73.4 45.6 75 45.6C76.6 45.6 77.9 46.9 77.9 48.5V54Z" fill={body} strokeWidth="1.2" />
+      <path data-part="door" data-window="dark" d="M72.1 94.4V89.5C72.1 87.9 73.4 86.6 75 86.6C76.6 86.6 77.9 87.9 77.9 89.5V94.4Z" fill={body} strokeWidth="1.2" />
       <path d="M106.7 28C103.85 28 102.61 24.4 104.85 22.64L119.15 11.45C120.24 10.6 121.76 10.6 122.85 11.45L137.15 22.64C139.39 24.4 138.15 28 135.3 28H106.7Z" fill={body} />
-      {box(101, 28, 40, 28)}
+      {box(101, 28, 40, HOUSES_HEIGHT - 28, "wall")}
       <CrossWindow x={109.6} y={35.6} body={body} lit={night} />
       <CrossWindow x={125.6} y={35.6} body={body} lit={night} />
       {!night && (
         <g data-part="smoke" fill="none" strokeWidth="1">
-          <circle cx="35" cy="-5.75" r="1.5" />
-          <circle cx="39" cy="-12.75" r="1" />
+          <circle cx="35" cy="-6" r="1.5" />
+          <circle cx="39" cy="-13" r="1" />
         </g>
       )}
     </g>
@@ -174,17 +178,20 @@ export function Houses({ base, scene }: { base: number; scene: Scene }) {
 }
 
 /** 우체통 그림 높이(받침 아래 끝까지)와 무대 오른쪽 끝에서 들어온 거리(시안 343 - 297) */
-export const POSTBOX = { height: 63.75, right: 46 } as const;
+export const POSTBOX = { height: 63, right: 46 } as const;
 /** 우체통 투입구(우체통 그림 좌표). 소식 봉투가 여기에 꽂힌다 */
-export const MAIL_SLOT = { x: 10, y: 24.75, width: 18, height: 3.5 } as const;
-/** 집 세 채 묶음의 높이. 아래 끝이 base다 */
-const HOUSES_HEIGHT = 56;
+export const MAIL_SLOT = { x: 10, y: 24, width: 18, height: 3.5 } as const;
+/** 집 세 채 묶음의 높이(지붕 위끝에서 땅 선까지) */
+const HOUSES_HEIGHT = 95;
 
 /**
  * 고양이 귀 우체통. 귀가 몸과 한 외곽선이고(귀 끝은 살짝 뾰족) 빨간 몸이 갈색 받침 위에 바로 선다.
- * 투입구, 크림색 손글씨 POST, 집 몸통색 꺼내는 문, 오른쪽으로 납작한 그림자. 그림은 폭 38이고 받침 아래 끝이 땅 선이다.
+ * 투입구, 크림색 손글씨 POST, 집 몸통색 꺼내는 문, 오른쪽으로 납작한 그림자. 그림은 폭 38, 높이 POSTBOX.height이고 받침 아래 끝이 땅 선 가운데다.
  * 소식 봉투는 오늘 화면이 투입구 자리에 따로 꽂는다(NewsEnvelope)
  */
+/** POST 글씨는 시안대로 언어와 상관없이 Gaegu 굵게. 글꼴은 style로 준다(SVG 속성 안의 CSS 변수는 브라우저마다 다르게 읽는다) */
+const POST_FONT = { fontFamily: "var(--font-gaegu, 'Gaegu'), var(--font-family-hand)" } as const;
+
 export function PostBox() {
   const body =
     "M5 59.4C4 59.4 3 58.4 3 57.4V22.4C3 18.4 3.8 15.4 5.2 13.4V4.6C5.2 1 8.2 -0.4 10.6 1.8L15.6 7.3C17.8 6.7 20.2 6.7 22.4 7.3L27.4 1.8C29.8 -0.4 32.8 1 32.8 4.6V13.4C34.2 15.4 35 18.4 35 22.4V57.4C35 58.4 34 59.4 33 59.4H5Z";
@@ -192,14 +199,14 @@ export function PostBox() {
     <g data-part="postbox">
       <path d={body} transform="translate(2.5 0)" fill={ColorFlatShadow} />
       <path d={body} fill={POSTBOX_RED} stroke={INK} strokeWidth={LINE} strokeLinecap="round" />
-      <path d="M7.5 10.75L8.5 4.75L13 8.25Z" fill={POSTBOX_EAR} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
-      <path d="M25 8.25L29.5 4.75L30.5 10.75Z" fill={POSTBOX_EAR} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M7.5 10L8.5 4L13 7.5Z" fill={POSTBOX_EAR} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
+      <path d="M25 7.5L29.5 4L30.5 10Z" fill={POSTBOX_EAR} stroke={INK} strokeWidth="1" strokeLinejoin="round" />
       <rect {...MAIL_SLOT} rx={MAIL_SLOT.height / 2} fill={INK} />
-      <text x="19" y="38.8" textAnchor="middle" fill={ColorCream} fontFamily="var(--font-family-hand)" fontSize="8" fontWeight="700" letterSpacing="1">
+      <text x="19" y="37.8" textAnchor="middle" fill={ColorCream} style={POST_FONT} fontSize="8" fontWeight="700" letterSpacing="0.32">
         POST
       </text>
-      <rect y="59.75" width="38" height="4" rx="1.5" fill={INK} />
-      <rect x="11.75" y="45.5" width="14.5" height="9.5" rx="1.75" fill={ColorStage} stroke={INK} strokeOpacity="0.5" strokeWidth={LINE} />
+      <rect y="59" width="38" height="4" rx="1.5" fill={INK} />
+      <rect x="11.75" y="44.75" width="14.5" height="9.5" rx="1.75" fill={ColorStage} stroke={INK} strokeOpacity="0.5" strokeWidth={LINE} />
     </g>
   );
 }

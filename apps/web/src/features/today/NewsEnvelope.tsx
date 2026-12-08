@@ -3,7 +3,7 @@
 import { useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { ALLEY_GROUND_INSET } from "@/entities/pet/Alley";
-import { LINE, MAIL_SLOT, POSTBOX } from "@/entities/pet/alleyArt";
+import { MAIL_SLOT, POSTBOX } from "@/entities/pet/alleyArt";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import styles from "./Today.module.css";
 
@@ -15,10 +15,10 @@ import styles from "./Today.module.css";
  */
 const SIZE = 44;
 const VIEW_X = -3.5;
-/** 그림 가운데가 무대 오른쪽 끝과 아래 끝에서 떨어진 거리. 우체통은 받침 아래 끝이 땅 선(가운데) 아래 끝에 닿는다 */
+/** 그림 가운데가 무대 오른쪽 끝과 아래 끝에서 떨어진 거리. 우체통은 받침 아래 끝이 땅 선 가운데에 닿는다 */
 const PLACE = {
   "--news-x": `${POSTBOX.right - (VIEW_X + SIZE / 2)}px`,
-  "--news-y": `${ALLEY_GROUND_INSET - LINE / 2 + POSTBOX.height - SIZE / 2}px`,
+  "--news-y": `${ALLEY_GROUND_INSET + POSTBOX.height - SIZE / 2}px`,
 } as CSSProperties;
 
 export function NewsEnvelope({ onOpen }: { onOpen: () => void }) {

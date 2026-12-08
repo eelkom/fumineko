@@ -3,7 +3,7 @@
 import { bendFrame, BODY_CY, FRAME, linkX, MOVE_MS, moveEnvelope, REDUCED_MOVE_MS, SETTLE_MS, stillFrame, WALK, type BendFrame, type Move } from "@fumineko/pet-geometry";
 import type { CharacterId } from "@fumineko/domain";
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
-import { ALLEY_GROUND_INSET, bandTopInset, SkyAlley, STAGE_FEET_INSET } from "./Alley";
+import { ALLEY_GROUND_INSET, SkyAlley, STAGE_FEET_INSET } from "./Alley";
 import { Pet, type PetLink } from "./Pet";
 import { PART, partSelector } from "./parts";
 import styles from "./Pet.module.css";
@@ -75,10 +75,8 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
   const n = links.length;
   const ms = reduced ? REDUCED_MOVE_MS : move ? MOVE_MS[move] : 0;
 
-  // 무대 폭에 맞춰 줄이되(너무 작아지지 않게), 발바닥을 골목 땅 선 위에 세운다. 무대 크기가 바뀌면 다시 맞춘다.
-  // 줄인 배율로 허리 우표 띠 윗선이 정해지고, 골목의 집 몸통이 거기서 끝난다(배율 state가 바뀌면 골목만 한 번 더 그린다)
+  // 무대 폭에 맞춰 줄이되(너무 작아지지 않게), 발바닥을 골목 땅 선 위에 세운다. 무대 크기가 바뀌면 다시 맞춘다
   const [overflow, setOverflow] = useState(false);
-  const [scale, setScale] = useState<number>(PLAY_SCALE.max);
   useLayoutEffect(() => {
     const el = fit.current;
     const stage = box.current;
@@ -88,7 +86,6 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
       const fitted = playScale(stage.clientWidth, Number(svg.getAttribute("width")));
       const next = fitted.scale;
       setOverflow(fitted.overflow);
-      setScale(next);
       // 변형 전 배치(offset)로 계산한다. 변형을 바꾼 직후 잰 화면 위치는 이전 변형을 담을 수 있어서다.
       // 그림은 상자 위끝에 붙고 상자 가운데를 축으로 줄므로, 줄인 뒤 발바닥 y는 cy + scale * (feetY - cy)다
       const cy = el.offsetHeight / 2;
@@ -161,7 +158,7 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
     <div ref={box} className={cls} style={vars} data-overflow={overflow || undefined}>
       {/* 뒤에 오늘 화면과 같은 골목. 우체통은 오늘 화면에만 있다 */}
       <div className={styles.playAlley} aria-hidden="true">
-        <SkyAlley height={PLAY_STAGE_HEIGHT} bandTop={bandTopInset(STAGE_FEET_INSET, scale)} />
+        <SkyAlley height={PLAY_STAGE_HEIGHT} />
       </div>
       <div ref={fit} className={styles.fit}>
         <div className={styles.bob}>
