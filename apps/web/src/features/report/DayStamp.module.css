@@ -25,9 +25,6 @@
 .day[data-tone="today"] {
   font-weight: 700;
   color: var(--color-brown);
-  text-decoration: underline;
-  text-decoration-thickness: 2px;
-  text-underline-offset: 3px;
 }
 /* 우표는 시안(칸 44.7에 23.6×28.3)을 칸 46에 맞춘 크기 */
 .stamp {

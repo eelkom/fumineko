@@ -247,3 +247,18 @@ test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 �
   await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(before);
   await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
 });
+
+test("담장 달력의 오늘 숫자에는 밑줄이 없고, 고른 오늘 우표에도 검은 테두리가 없다", async ({ page }) => {
+  await page.goto("/ko/app");
+  await ready(page);
+  await recordToday(page, "좋아", { read: false });
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  const today = monthly(page).locator("[aria-pressed='true']");
+  await expect(today).toHaveCount(1);
+  const look = await today.evaluate((el) => {
+    const day = el.querySelector("[data-tone='today']")!;
+    const stamp = el.querySelector("[data-stamp]")!;
+    return { underline: getComputedStyle(day).textDecorationLine, shadow: getComputedStyle(stamp).boxShadow };
+  });
+  expect(look).toEqual({ underline: "none", shadow: "none" });
+});
