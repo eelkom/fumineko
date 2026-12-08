@@ -41,9 +41,8 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
     expect(stampsIn(c.querySelector('input[name="mood"]')?.closest("fieldset") ?? null)).toEqual(["1 L", "2 L", "3 L", "4 L", "5 L"]);
     expect(stampsIn(screen.getByRole("list", { name: "최근 7일" }))).toEqual(expect.arrayContaining(["3 M", "4 M"]));
     expect(stampsIn(c.querySelector("[class*=captionText]"))).toEqual(["gift M"]);
-    // 오늘 기록 전 칸은 우표가 아니라 빈 자리다
-    expect(stampsIn(c.querySelector("[aria-current=date]"))).toEqual([]);
-    expect(c.querySelector("[aria-current=date] [class*=daySlot]")).not.toBeNull();
+    // 오늘 기록 전 칸은 빈 우표 틀이다
+    expect(stampsIn(c.querySelector("[aria-current=date]"))).toEqual(["empty M"]);
   });
 
   it("AC-2 오늘 기록한 뒤: 오늘 보낸 봉투 줄은 M 우표다", async () => {
@@ -56,6 +55,8 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
     renderScreen("report", [on(26, 3), on(27, 4)]);
     const calendar = await screen.findByRole("list", { name: /달력/ });
     expect(stampsIn(calendar)).toEqual(expect.arrayContaining(["3 M", "4 M"]));
+    // 오늘(28일, 기록 전)과 오지 않은 날(29, 30일)은 빈 우표 틀이다
+    expect(stampsIn(calendar).filter((s) => s === "empty M")).toHaveLength(3);
     expect(stampsIn(screen.getByRole("list", { name: /기분/ }))).toEqual(["3 S", "4 S"]);
   });
 

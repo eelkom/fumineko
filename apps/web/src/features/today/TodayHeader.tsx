@@ -47,7 +47,7 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
                   <DayFace label={label} weekday={weekday} day={d.getDate()} mood={mood} />
                 </button>
               ) : (
-                <DayFace label={label} weekday={weekday} day={d.getDate()} rested={rested} />
+                <DayFace label={label} weekday={weekday} day={d.getDate()} rested={rested} today={date === today} />
               )}
             </li>
           );
@@ -58,9 +58,9 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
   );
 }
 
-/** 날짜 한 칸. 아래는 기록한 날 기분 우표, 쉬어 간 날 쉼 우표, 나머지는 빈 자리(오늘만 점선)다 */
-function DayFace({ label, weekday, day, mood, rested = false }: { label: string; weekday: string; day: number; mood?: Mood; rested?: boolean }) {
-  const kind = mood ?? (rested ? "rest" : null);
+/** 날짜 한 칸. 아래는 기록한 날 기분 우표, 쉬어 간 날 쉼 우표, 기록 전 오늘 빈 우표 틀이고, 후미가 오기 전 날은 비어 있다 */
+function DayFace({ label, weekday, day, mood, rested = false, today = false }: { label: string; weekday: string; day: number; mood?: Mood; rested?: boolean; today?: boolean }) {
+  const kind = mood ?? (rested ? "rest" : today ? "empty" : null);
   return (
     <>
       <span className={styles.srOnly}>{label}</span>
