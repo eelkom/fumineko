@@ -16,16 +16,20 @@
     var(--stamp-ground);
 }
 
-/* 빈 우표 틀: 가장자리 톱니 안쪽으로 한 칸 띄워 옅은 점선 네모를 같은 방식으로 그린다. 색은 Stamp가 --stamp-inner로 준다 */
-.stamp[data-stamp="empty"]::before {
-  content: "";
+/* 빈 우표 틀: 색 면과 점선 대신 그림(.frame)을 깔고 날짜 숫자를 그 위에 얹는다.
+   외곽선은 판 끝에 가운데 정렬이라 톱니 끝에서 반이 상자 밖으로 나오므로 자르지 않는다(Figma와 같은 굵기) */
+.stamp[data-stamp="empty"] {
+  isolation: isolate;
+  overflow: visible;
+  background: none;
+}
+.frame {
   position: absolute;
-  inset: calc(var(--stamp-dash) * 2);
-  background:
-    linear-gradient(90deg, var(--stamp-inner) 50%, transparent 0) top left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
-    linear-gradient(90deg, var(--stamp-inner) 50%, transparent 0) bottom left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
-    linear-gradient(180deg, var(--stamp-inner) 50%, transparent 0) top left / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
-    linear-gradient(180deg, var(--stamp-inner) 50%, transparent 0) top right / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 
 /* 무늬 틀은 우표 폭의 112%, 40:26 비율로 세로 가운데에 놓인다 */
