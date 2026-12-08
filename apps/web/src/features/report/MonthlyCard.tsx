@@ -15,7 +15,6 @@ import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
 import { WallCalendar } from "./WallCalendar";
 import { useMonthSwipe } from "./useMonthSwipe";
-import { SkyAlley } from "@/entities/pet/Alley";
 import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
 
@@ -135,11 +134,7 @@ export function MonthlyCard() {
         <p className={styles.monthSum}>{summary}</p>
         <ShareOpenButton onOpen={noLetters ? null : () => setSharing(true)} />
       </div>
-      {/* 담장 달력 뒤로 오늘 화면과 같은 하늘과 지붕선이 이어진다. 우체통은 오늘 화면에만 있다 */}
-      <div className={styles.wallSky} {...swipe}>
-        <div className={styles.wallSkyBand} aria-hidden="true">
-          <SkyAlley />
-        </div>
+      <div className={styles.calendar} {...swipe}>
         <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
       </div>
       {/* 기분이 하나도 없는 달은 줄 높이만 지킨다. 쉬어 간 날은 세지 않는다 */}

@@ -1,19 +1,27 @@
-/* 담장(WallCalendar)의 --col-center와 data-tail을 물려받는다 */
-/* 담장 뒤 다리와 꼬리. 시안 좌표 120×46 상자의 46px(두 다리 가운데)이 오늘 열 가운데에 온다 */
+/* 담장 달력(WallCalendar)의 --col-center와 data-tail을 물려받는다 */
+/*
+ * 아래 담장 선 밑 다리와 꼬리. 그림(viewBox 128×36)을 0.7배(89.6×25.2)로 그려 다리 선 굵기가 앞발과 같은 1.4가 된다.
+ * 두 다리 가운데(viewBox 왼쪽에서 46.5, 0.7배로 32.55px)가 오늘 열 가운데에 온다
+ */
 .legs {
   position: absolute;
   z-index: 0;
-  bottom: 2px;
-  left: calc(var(--col-center) - 46px);
-  width: 120px;
-  height: 46px;
+  bottom: 0;
+  left: calc(var(--col-center) - 32.55px);
+  width: 89.6px;
+  height: 25.2px;
   pointer-events: none;
-  /* 뒤집을 때도 두 다리는 오늘 열 가운데(46px)에 남는다 */
-  transform-origin: 46px 50%;
-  /* 꼬리 끝의 둥근 선이 상자 밖으로 조금 나온다 */
-  overflow: visible;
+  /* 뒤집을 때도 두 다리는 오늘 열 가운데에 남는다 */
+  transform-origin: 32.55px 50%;
+  transition: left var(--motion-duration-fast);
 }
 /* 오늘이 주 끝 쪽이면 꼬리를 왼쪽으로 돌린다 */
 [data-tail="left"] .legs {
   transform: scaleX(-1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .legs {
+    transition: none;
+  }
 }

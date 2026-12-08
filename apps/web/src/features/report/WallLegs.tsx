@@ -9,8 +9,8 @@ const YUZU_TAIL = "M226 311.7 C236 331 254 339 268 336 C279 334.5 283 329.5 281 
 const OUTLINE = { stroke: "var(--color-brown)", strokeWidth: 2, strokeLinejoin: "round" } as const;
 
 /**
- * 담장 아래로 보이는 꼬리. 다리 SVG(viewBox 171.5 300 120 46) 좌표이고 다리보다 먼저 그린다.
- * 담장 아래끝(y 317.7) 위는 담장에 가려진다. 캐릭터마다 오늘 화면의 꼬리를 담장 굵기로 옮겼다.
+ * 아래 담장 선 밑으로 보이는 꼬리. 다리 SVG 좌표이고 다리보다 먼저 그린다.
+ * 선 아래끝(y 311.7) 위는 그리지 않는다(viewBox가 거기서 시작한다). 캐릭터마다 오늘 화면의 꼬리를 담장 굵기로 옮겼다.
  */
 const WALL_TAILS: Record<CharacterId, ReactNode> = {
   fumi: (
@@ -49,10 +49,13 @@ const WALL_TAILS: Record<CharacterId, ReactNode> = {
 
 const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x + 13} 330.7 V309.7 Z`;
 
-/** 담장 뒤: 캐릭터의 꼬리와 뒷다리 둘. 윗부분은 담장에 가려진다 */
+/** 다리 그림 범위: 아래 담장 선 아래끝(y 311.7)부터 꼬리 끝(x 297, y 345)까지. 크기는 WallLegs.module.css가 정한다 */
+const LEGS_VIEWBOX = "171.5 311.7 128 36";
+
+/** 아래 담장 선 밑: 캐릭터의 꼬리와 뒷다리 둘. 앞발 굵기에 맞춰 시안의 0.7배로 그린다 */
 export function Legs({ character }: { character: CharacterId }) {
   return (
-    <svg className={styles.legs} viewBox="171.5 300 120 46" aria-hidden="true">
+    <svg className={styles.legs} viewBox={LEGS_VIEWBOX} aria-hidden="true">
       {WALL_TAILS[character]}
       {[201.5, 221.5].map((x) => (
         <g key={x} data-leg>

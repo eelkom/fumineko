@@ -75,7 +75,8 @@ const THINGS: Record<Milestone["id"], { viewBox: string; body: ReactNode }> = {
 };
 
 /**
- * 지나온 길. 허리가 넘은 사물을 같은 간격으로 늘어놓고 지금 자리에 후미 머리를 둔다. 머리 오른쪽(앞으로 만날 것)은 그리지 않는다.
+ * 지나온 길. 크림 바탕 위 갈색 땅 선 하나에 허리가 넘은 사물을 같은 간격으로 늘어놓고, 발자취 점선 끝 지금 자리에 후미 머리를 둔다.
+ * 다음에 만날 사물은 길 오른쪽 끝에 흐린 윤곽으로 보인다. 이름과 거리는 아래 문장이 말하므로 화면 읽기에는 꾸밈이다.
  * 아래에 지금 길이와 다음에 만날 사물까지의 거리를 재촉하지 않는 말로 쓴다.
  */
 export function Road() {
@@ -94,20 +95,27 @@ export function Road() {
       <h3 id={titleId} className={styles.title}>
         {t("road.title")}
       </h3>
-      <ol className={styles.line} aria-label={t("road.label")}>
-        {passed.map((m) => (
-          <li key={m.id} className={styles.thing}>
-            <svg viewBox={THINGS[m.id].viewBox} role="img" aria-label={t(`milestone.${m.id}`)}>
-              {THINGS[m.id].body}
-            </svg>
+      <div className={styles.ground} data-ahead={next ? "" : undefined}>
+        <ol className={styles.line} aria-label={t("road.label")}>
+          {passed.map((m) => (
+            <li key={m.id} className={styles.thing}>
+              <svg viewBox={THINGS[m.id].viewBox} role="img" aria-label={t(`milestone.${m.id}`)}>
+                {THINGS[m.id].body}
+              </svg>
+            </li>
+          ))}
+          <li>
+            <span role="img" aria-label={t("road.here")}>
+              <CharacterFace character={character} size={40} />
+            </span>
           </li>
-        ))}
-        <li>
-          <span role="img" aria-label={t("road.here")}>
-            <CharacterFace character={character} size={40} />
-          </span>
-        </li>
-      </ol>
+        </ol>
+        {next && (
+          <svg className={styles.ahead} viewBox={THINGS[next.id].viewBox} aria-hidden="true" data-next={next.id}>
+            {THINGS[next.id].body}
+          </svg>
+        )}
+      </div>
       <p className={styles.now}>{t("road.now", { length: formatLength(cm, locale) })}</p>
       <p className={styles.next}>
         {next ? t("road.next", { id: next.id, remaining: formatLength(remainingCm, locale) }) : t("road.done")}

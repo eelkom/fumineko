@@ -30,8 +30,6 @@ enum FuminekoColor {
     static let flatShadow = Color(red: 0.9098, green: 0.8745, blue: 0.8196, opacity: 1)
     static let brown = Color(red: 0.2275, green: 0.1137, blue: 0.0549, opacity: 1)
     static let collar = Color(red: 0.851, green: 0.3255, blue: 0.2902, opacity: 1)
-    static let wallCap = Color(red: 0.9294, green: 0.898, blue: 0.8471, opacity: 1)
-    static let wallJoint = Color(red: 0.8627, green: 0.8196, blue: 0.7529, opacity: 1)
     static let wallInk = Color(red: 0.3529, green: 0.3216, blue: 0.2902, opacity: 1)
     static let wallFlower = Color(red: 0.902, green: 0.8667, blue: 0.8118, opacity: 1)
     static let canvas = Color(red: 0.6627, green: 0.7882, blue: 0.6824, opacity: 1)

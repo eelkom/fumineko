@@ -11,7 +11,7 @@ const WEEK = Array.from({ length: 7 }, (_, i) => ({ label: `11-${22 + i}`, at: n
 const TOLERANCE = 1;
 
 const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
-const LEGS_BOX = 'svg[viewBox="171.5 300 120 46"]';
+const LEGS_BOX = 'svg[viewBox="171.5 311.7 128 36"]';
 
 /** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
 async function wallCenters(page: Page) {
@@ -27,7 +27,7 @@ async function wallCenters(page: Page) {
       const head = document.querySelector(headBox)!;
       const legs = document.querySelector(legsBox)!;
       // CSS 모듈 이름은 원래 클래스 이름을 품는다
-      const cap = document.querySelector("[class*='capToday']")!;
+      const cap = document.querySelector("[class*='weekdayToday']")!;
       return {
         column: mid(cap.getBoundingClientRect()),
         neck: mid(head.querySelector("path")!.getBoundingClientRect()),
@@ -39,7 +39,7 @@ async function wallCenters(page: Page) {
   );
 }
 
-test("AC-1 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다", async ({ page }) => {
+test("AC-4 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다", async ({ page }) => {
   // 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
   test.slow();
   await page.clock.setFixedTime(WEEK[0]!.at);

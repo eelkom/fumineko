@@ -30,11 +30,11 @@ const skies = (root: ParentNode) => [...root.querySelectorAll("svg[data-sky]")];
 const postboxes = (root: ParentNode) => root.querySelectorAll("[data-part=postbox]").length;
 
 describe("화면마다 골목", () => {
-  it("AC-1 AC-4 월간 담장 달력 뒤에 기기 시각의 하늘과 지붕선이 있고 우체통은 없다", async () => {
+  it("월간 담장 달력은 위젯과 같은 그림이라 하늘과 지붕선도 우체통도 없다", async () => {
     atNight();
     renderIn(<MonthlyCard />);
     const month = await screen.findByRole("article", { name: "11월의 후미" });
-    expect(skies(month).map((s) => s.getAttribute("data-sky"))).toEqual(["night"]);
+    expect(skies(month)).toEqual([]);
     expect(postboxes(month)).toBe(0);
   });
 
