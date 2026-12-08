@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { BODY_EDGE, EMPTY_FRAME, EMPTY_FRAME_SCALE, STAMP_DASH, Stamp, SvgStamp, SvgStampFrame, emptyFramePath, type StampKind, type StampSize } from "./Stamp";
+import { BODY_EDGE, EMPTY_FRAME, EMPTY_FRAME_SCALE, STAMP_DASH, Stamp, SvgStamp, SvgStampFrame, emptyFramePath, stampEdgeDashes, type StampKind, type StampSize } from "./Stamp";
 
 afterEach(cleanup);
 
@@ -48,6 +48,18 @@ describe("우표(Stamp)", () => {
     const el = stampOf(kind, "L");
     expect(el.style.getPropertyValue("--stamp-edge")).toBe("var(--stamp-paper, var(--color-bg))");
     expect(el.querySelector("svg")?.getAttribute("fill")).toBe("var(--color-stamp-mark)");
+  });
+
+  it("톱니 AC-1 AC-2 네 변의 그라디언트는 모서리 반 대시와 가운데 간격인 한 주기를 round로 반복해 변 길이에 정수 개가 꼭 맞는다", () => {
+    // jsdom은 CSS 모듈을 적용하지 않아 규칙 원문으로 본다
+    const css = readFileSync(join(__dirname, "Stamp.module.css"), "utf8");
+    const rule = css.slice(css.indexOf(".stamp {")).split("}")[0]!;
+    const tile = "var(--stamp-edge) 25%, transparent 25% 75%, var(--stamp-edge) 75%";
+    expect(rule).toContain(`linear-gradient(90deg, ${tile}) left top / calc(var(--stamp-dash) * 2) var(--stamp-dash) round no-repeat`);
+    expect(rule).toContain(`linear-gradient(90deg, ${tile}) left bottom / calc(var(--stamp-dash) * 2) var(--stamp-dash) round no-repeat`);
+    expect(rule).toContain(`linear-gradient(180deg, ${tile}) left top / var(--stamp-dash) calc(var(--stamp-dash) * 2) no-repeat round`);
+    expect(rule).toContain(`linear-gradient(180deg, ${tile}) right top / var(--stamp-dash) calc(var(--stamp-dash) * 2) no-repeat round`);
+    expect(rule).not.toMatch(/repeat-[xy]/);
   });
 
   it("무늬 자리는 기본이 가운데이고 쓰는 곳이 아래나 오른쪽으로 옮긴다", () => {
@@ -178,10 +190,24 @@ describe("SVG 그림 안의 우표(SvgStamp)", () => {
 
   it.each(KINDS)("%s 우표는 Stamp와 같은 바탕 토큰이고, 안쪽에 종이색 사각 점선(굵기·대시·간격이 같다)이 돈다", (kind) => {
     const el = svgStamp(kind, "M");
-    const [ground, dash] = [...el.querySelectorAll("rect")];
+    const ground = el.querySelector("rect");
     expect(ground?.getAttribute("fill")).toBe(kind === "gift" ? "var(--color-gift)" : kind === "rest" ? "var(--color-rest-stamp)" : `var(--color-mood-${kind})`);
     expect([ground?.getAttribute("width"), ground?.getAttribute("height")]).toEqual(["35", "21.6"]);
-    expect([dash?.getAttribute("stroke"), dash?.getAttribute("stroke-width"), dash?.getAttribute("stroke-dasharray")]).toEqual(["var(--stamp-paper, var(--color-bg))", "2", "2 2"]);
+    expect(el.querySelector("[data-part='edge']")?.getAttribute("fill")).toBe("var(--stamp-paper, var(--color-bg))");
+  });
+
+  it.each(SIZES)("톱니 AC-3 %s 우표의 톱니는 우표 상자 자리로 옮긴 stampEdgeDashes 사각형들이다", (size) => {
+    const d = STAMP_DASH[size];
+    const path = svgStamp(3, size).querySelector("path[data-part='edge']")!.getAttribute("d")!;
+    const rects = [...path.matchAll(/M([\d.]+) ([\d.]+)h([\d.]+)v([\d.]+)h-[\d.]+z/g)].map((m) => m.slice(1).map(Number));
+    const want = stampEdgeDashes(35, 21.6, d);
+    expect(rects).toHaveLength(want.length);
+    rects.forEach(([x, y, w, h], i) => {
+      expect(x).toBeCloseTo(2.5 + want[i]!.x, 3);
+      expect(y).toBeCloseTo(60.2 + want[i]!.y, 3);
+      expect(w).toBeCloseTo(want[i]!.w, 3);
+      expect(h).toBeCloseTo(want[i]!.h, 3);
+    });
   });
 
   it("후미 허리 띠처럼 톱니 색을 주면 그 색(흰 BODY_EDGE)으로 그린다", () => {
@@ -191,7 +217,7 @@ describe("SVG 그림 안의 우표(SvgStamp)", () => {
         <SvgStampFrame ground="var(--color-focus)" size="S" x={0} y={0} width={8} height={10} />
       </svg>,
     );
-    const [body, band] = [...container.querySelectorAll("[data-stamp-frame]")].map((g) => g.querySelectorAll("rect")[1]?.getAttribute("stroke"));
+    const [body, band] = [...container.querySelectorAll("[data-stamp-frame]")].map((g) => g.querySelector("[data-part='edge']")?.getAttribute("fill"));
     expect([body, band]).toEqual(["var(--color-stamp-mark)", "var(--stamp-paper, var(--color-bg))"]);
   });
 
@@ -202,5 +228,45 @@ describe("SVG 그림 안의 우표(SvgStamp)", () => {
     expect(Number(mark.getAttribute("x")) + Number(mark.getAttribute("width")) / 2).toBeCloseTo(2.5 + 35 / 2);
     expect(Number(mark.getAttribute("y")) + Number(mark.getAttribute("height")) / 2).toBeCloseTo(60.2 + 21.6 / 2);
     expect(svgStamp(5, "S").querySelector("svg")).toBeNull();
+  });
+});
+
+describe("우표 톱니 대시(stampEdgeDashes)", () => {
+  const round3 = (n: number) => Math.round(n * 1000) / 1000;
+  /** 위, 아래, 왼쪽, 오른쪽 변 순서로 대시가 덮는 구간 */
+  const sides = (width: number, height: number, dash: number) => {
+    const rects = stampEdgeDashes(width, height, dash);
+    const across = rects.filter((r) => r.h === dash && r.y === 0).length;
+    const down = (rects.length - across * 2) / 2;
+    const cut = [rects.slice(0, across), rects.slice(across, across * 2), rects.slice(across * 2, across * 2 + down), rects.slice(across * 2 + down)];
+    return { rects, spans: cut.map((side, i) => side.map((r) => (i < 2 ? [round3(r.x), round3(r.x + r.w)] : [round3(r.y), round3(r.y + r.h)]))) };
+  };
+
+  it("톱니 AC-1 M 20×24는 Figma 안쪽 점선의 선 도형과 같다: 모서리 반 대시 1, 대시 2, 간격 2", () => {
+    const { rects, spans } = sides(20, 24, 2);
+    const across = [[0, 1], [3, 5], [7, 9], [11, 13], [15, 17], [19, 20]];
+    const down = [[0, 1], [3, 5], [7, 9], [11, 13], [15, 17], [19, 21], [23, 24]];
+    expect(spans).toEqual([across, across, down, down]);
+    // 굵기는 대시와 같고 아래, 오른쪽 변은 안쪽 끝에 붙는다
+    expect(rects.every((r) => (r.h === 2 && (r.y === 0 || r.y === 22)) || (r.w === 2 && (r.x === 0 || r.x === 18)))).toBe(true);
+  });
+
+  it("톱니 AC-2 L 58은 주기 6이 꼭 맞지 않아 Figma처럼 10주기 5.8로 늘여 대시 2.9, 모서리 반 대시 1.45다", () => {
+    const { spans } = sides(58, 58, 3);
+    expect(spans[0]).toEqual([[0, 1.45], ...Array.from({ length: 9 }, (_, k) => [round3(5.8 * (k + 1) - 1.45), round3(5.8 * (k + 1) + 1.45)]), [56.55, 58]]);
+    expect(spans[2]).toEqual(spans[0]);
+  });
+
+  it("톱니 AC-2 어느 크기든 변마다 양 끝이 반 대시로 모서리에 닿고 대시 사이 간격이 고르다", () => {
+    for (const [w, h, d] of [[35, 21.6, 2], [31, 37, 2], [44, 44, 3], [13, 9, 1], [1.5, 3, 2]] as const) {
+      sides(w, h, d).spans.forEach((side, i) => {
+        const length = side.at(-1)![1]!;
+        expect(side[0]![0]).toBe(0);
+        expect(length).toBeCloseTo(i < 2 ? w : h, 3);
+        const gaps = side.slice(1).map((s, i) => round3(s[0]! - side[i]![1]!));
+        for (const gap of gaps) expect(gap).toBeCloseTo(gaps[0]!, 2);
+        expect(side[0]![1]).toBeCloseTo(length - side.at(-1)![0]!, 3);
+      });
+    }
   });
 });

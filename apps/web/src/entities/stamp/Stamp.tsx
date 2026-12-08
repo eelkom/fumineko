@@ -7,7 +7,7 @@ export type StampSize = "L" | "M" | "S";
 /** Stamp가 그리는 것: 우표 종류와, 아직 우표가 붙지 않은 빈 우표 틀 */
 export type StampFace = StampKind | "empty";
 
-/** 크기마다 안쪽 사각 점선의 굵기(px). 대시 길이와 간격도 이 값이다. S는 작아서 무늬를 그리지 않는다 */
+/** 크기마다 안쪽 사각 점선의 굵기(px). 대시 길이와 간격의 기준도 이 값이다(변마다 정수 개가 맞게 늘이거나 줄인다). S는 작아서 무늬를 그리지 않는다 */
 export const STAMP_DASH: Record<StampSize, number> = { L: 3, M: 2, S: 1 };
 
 const GROUND: Record<StampKind, string> = {
@@ -190,6 +190,35 @@ export function Stamp({ kind, size, className, markAt = "center", children }: St
   );
 }
 
+/**
+ * 우표 상자 안쪽 톱니 대시들(상자 왼쪽 위 기준 사각형). Figma 안쪽 정렬 점선, Stamp.module.css의 round 반복과 같다:
+ * 변마다 주기(기준 dash * 2)를 변 길이에 정수 개가 맞게 늘이거나 줄이고, 양 끝 모서리에 반 대시, 그 사이 주기마다 가운데 맞춘 대시를 둔다.
+ * 굵기는 dash라 모서리는 두 변의 반 대시가 만나는 ㄱ자다. 돌려주는 순서는 위 변, 아래 변, 왼쪽 변, 오른쪽 변이다
+ */
+export function stampEdgeDashes(width: number, height: number, dash: number): { x: number; y: number; w: number; h: number }[] {
+  const along = (length: number) => {
+    const count = Math.max(1, Math.round(length / (dash * 2)));
+    const period = length / count;
+    // 대시 가운데는 주기마다(0, period, …, length) count + 1곳이고, 양 끝 둘은 상자 밖 절반이 잘려 모서리 반 대시가 된다
+    const halfDash = period / 4;
+    return Array.from({ length: count + 1 }, (_, k) => {
+      const from = Math.max(0, period * k - halfDash);
+      return [from, Math.min(length, period * k + halfDash) - from] as const;
+    });
+  };
+  const across = along(width);
+  const down = along(height);
+  return [
+    ...across.map(([at, len]) => ({ x: at, y: 0, w: len, h: dash })),
+    ...across.map(([at, len]) => ({ x: at, y: height - dash, w: len, h: dash })),
+    ...down.map(([at, len]) => ({ x: 0, y: at, w: dash, h: len })),
+    ...down.map(([at, len]) => ({ x: width - dash, y: at, w: dash, h: len })),
+  ];
+}
+
+/** SVG 경로 좌표를 소수 셋째 자리까지만 쓴다 */
+const roundPx = (n: number) => Math.round(n * 1000) / 1000;
+
 /** 무늬 틀은 우표 폭의 112%이고 40:26 비율로 세로 가운데에 놓인다(Stamp.module.css의 .mark와 같다) */
 const MARK_SCALE = 1.12;
 
@@ -209,10 +238,13 @@ interface SvgStampBox {
  */
 export function SvgStampFrame({ ground, size, x, y, width, height, edge = PAPER_EDGE, children }: SvgStampBox & { ground: string; children?: ReactNode }) {
   const dash = STAMP_DASH[size];
+  const edgePath = stampEdgeDashes(width, height, dash)
+    .map((r) => `M${roundPx(x + r.x)} ${roundPx(y + r.y)}h${roundPx(r.w)}v${roundPx(r.h)}h${roundPx(-r.w)}z`)
+    .join("");
   return (
     <g data-stamp-frame={size}>
       <rect x={x} y={y} width={width} height={height} fill={ground} />
-      <rect x={x + dash / 2} y={y + dash / 2} width={width - dash} height={height - dash} fill="none" stroke={edge} strokeWidth={dash} strokeDasharray={`${dash} ${dash}`} />
+      <path data-part="edge" fill={edge} d={edgePath} />
       {children}
     </g>
   );
