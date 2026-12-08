@@ -1,29 +1,33 @@
 /*
- * 한 달 담장. 블록 46px 7열(322px, 좁은 화면에서는 단 폭에 맞춰 줄어든다)에 갈색 외곽선, 맨 위 갓돌은 양옆으로 조금 튀어나온다.
+ * 한 달 담장 달력. 칸 46px 7열(322px, 좁은 화면에서는 단 폭에 맞춰 줄어든다). 하늘과 액자 없이 크림 바탕에
+ * 갈색 담장 선 두 줄(요일 줄 위, 달력 맨 아래)만 있다.
  * --col은 오늘 요일 열(일요일 0)이고, 후미 머리·앞발과 아래 다리·꼬리가 그 열 가운데에 선다.
  */
 .wall {
-  /* 안쪽 겹침 순서(다리 위 담장)는 담장 안에서만 정해지고, 위에 고정된 머리줄보다 아래에 그려진다 */
+  /* 안쪽 겹침 순서(머리 뒤 선, 선 위 앞발)는 달력 안에서만 정해지고, 위에 고정된 머리줄보다 아래에 그려진다 */
   isolation: isolate;
   --block: min(46px, calc((100vw - var(--app-gutter, 16px) * 2 - 8px) / 7));
+  /* 후미 선 굵기(시안 1.47) */
+  --line: 1.5px;
   position: relative;
   width: calc(var(--block) * 7);
-  /* 오늘 열 가운데. 블록 줄은 양옆 테두리(2px) 안쪽을 7칸으로 나눈다 */
-  --edge: 2px;
-  --col-center: calc(var(--edge) + (var(--block) * 7 - var(--edge) * 2) / 7 * (var(--col) + 0.5));
+  --col-center: calc(var(--block) * (var(--col) + 0.5));
   margin: 0 auto;
-  /* 위는 시안의 갓돌 위끝(65.7), 아래는 담장 밑으로 나온 다리와 꼬리 */
-  padding: 66px 0 30px;
+  /* 위는 머리 그림에서 위 담장 선이 놓이는 자리(y 69.7의 0.735배), 아래는 선 밑으로 내려온 다리와 꼬리(WallLegs) */
+  padding: 51.2px 0 25.2px;
 }
 
-/* 머리·목·목줄(갓돌 뒤)과 앞발·봉투(갓돌 위). 시안 좌표 92×72 상자의 가운데(46px)가 오늘 열 가운데에 온다 */
+/*
+ * 머리·목·목줄(선 뒤)과 앞발·봉투(선 위). 시안 좌표 92×72 상자를 위젯 큰 달력과 같은 0.735배(67.6×52.9)로 그려
+ * 선 굵기가 다리와 같아진다. 상자 가운데(33.8px)가 오늘 열 가운데에 온다
+ */
 .peekBack,
 .peekFront {
   position: absolute;
   top: 0;
-  left: calc(var(--col-center) - 46px);
-  width: 92px;
-  height: 72px;
+  left: calc(var(--col-center) - 33.8px);
+  width: 67.6px;
+  height: 52.9px;
   pointer-events: none;
   transition: left var(--motion-duration-fast);
 }
@@ -36,64 +40,48 @@
   z-index: 2;
 }
 
-.cap {
+/* 요일 줄: 위 담장 선 바로 아래 */
+.weekdays {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  margin: 0 -4px;
-  padding: 0 4px;
-  height: 22px;
-  /* 시안: 요일 글자 위끝이 갓돌 위끝에서 6px */
-  align-items: start;
-  padding-top: 4px;
-  line-height: 15px;
-  border: 2px solid var(--color-brown);
-  background: var(--color-wall-cap);
+  padding-top: 6px;
+  border-top: var(--line) solid var(--color-brown);
   font-size: var(--font-size-eyebrow);
+  line-height: 15px;
   text-align: center;
   color: var(--color-wall-ink);
 }
-.capToday {
+.weekdayToday {
   font-weight: 700;
   color: var(--color-ink);
 }
 
-.blocks {
+/* 날 칸: 테두리 없이 숫자와 우표만. 아래 담장 선이 달력을 닫는다 */
+.days {
   position: relative;
   z-index: 1;
   display: grid;
   grid-template-columns: repeat(7, 1fr);
-  gap: var(--hairline-width);
+  row-gap: 2px;
   margin: 0;
-  padding: 0;
+  padding: 6px 0 10px;
   list-style: none;
-  border: 2px solid var(--color-brown);
-  border-top: 0;
-  background: var(--color-wall-joint);
+  border-bottom: var(--line) solid var(--color-brown);
 }
-.block,
-.flower {
-  position: relative;
-  height: calc(var(--block) - var(--hairline-width));
-  background: var(--color-cream);
-}
-/* 1일 앞과 말일 뒤에 남는 블록: 옅은 꽃 무늬 */
-.flowerMark {
-  position: absolute;
-  inset: 0;
-  margin: auto;
-  width: 16px;
-  height: 16px;
+.day {
+  display: flex;
+  justify-content: center;
 }
 
+/* 누르는 영역은 칸 폭 전체와 숫자, 우표 높이(45, 44 이상) */
 .pick,
 .still {
   display: flex;
-  align-items: center;
   justify-content: center;
   width: 100%;
-  height: 100%;
+  min-height: 45px;
   padding: 0;
   border: 0;
   background: none;
@@ -105,9 +93,9 @@
 }
 .pick:focus-visible {
   outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
+  outline-offset: 0;
 }
-.pick[aria-pressed="true"] > span {
+.pick[aria-pressed="true"] [data-stamp] {
   box-shadow: 0 0 0 2px var(--color-ink);
 }
 

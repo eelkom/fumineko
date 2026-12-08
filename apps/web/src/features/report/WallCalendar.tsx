@@ -28,10 +28,10 @@ interface WallCalendarProps {
 }
 
 /**
- * 한 달 담장. 일요일에 시작하는 7열이고 칸 하나가 담장 블록이다. 맨 위 갓돌에 요일을 새기고 오늘 요일만 굵게 쓴다.
- * 후미는 오늘 요일 열 위로 머리와 앞발을 내밀고, 담장 아래로 뒷다리와 꼬리가 보인다. 요일이 바뀌면 그 열로 옮겨 간다.
- * 기록한 날은 기분 우표, 쉬는 날은 달 우표, 오늘은 날짜 밑줄, 아직 오지 않은 날은 옅은 숫자, 1일 앞과 말일 뒤에 남는 블록은 꽃 블록이다.
- * 오늘이 주 끝 쪽(목요일부터)이면 꼬리를 왼쪽으로 돌려 담장 밖으로 나가지 않게 한다.
+ * 한 달 담장 달력(위젯 큰 달력과 같은 그림). 일요일에 시작하는 7열이고, 요일 줄 위와 달력 맨 아래에 갈색 담장 선이 있다.
+ * 요일 글자는 위 선 아래에 있고 오늘 요일만 굵다. 칸에는 테두리가 없고 날짜 숫자 아래에 그날 우표가 놓인다(DayStamp).
+ * 후미는 오늘 요일 열에서 위 선 너머로 머리와 앞발을 내밀고, 아래 선 밑으로 뒷다리와 꼬리가 내려온다. 다른 달을 볼 때도 오늘 요일 열이다.
+ * 오늘이 주 끝 쪽(목요일부터)이면 꼬리를 왼쪽으로 돌려 달력 밖으로 나가지 않게 한다.
  */
 export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected, seal, onPick }: WallCalendarProps) {
   const t = useTranslations("report");
@@ -48,36 +48,32 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
   return (
     <div className={styles.wall} style={style} data-tail={todayCol >= TAIL_FLIP_FROM ? "left" : "right"}>
       <PeekBack character={character} seal={seal} />
-      <div className={styles.cap} aria-hidden="true">
+      <div className={styles.weekdays} aria-hidden="true">
         {weekdays.map((w, i) => (
-          <span key={i} className={i === todayCol ? styles.capToday : undefined}>
+          <span key={i} className={i === todayCol ? styles.weekdayToday : undefined}>
             {w}
           </span>
         ))}
       </div>
-      <ol key={days[0]?.date} className={styles.blocks} aria-label={t("calendar", { month: monthLabel })}>
+      <ol key={days[0]?.date} className={styles.days} aria-label={t("calendar", { month: monthLabel })}>
         {Array.from({ length: leadingBlanks }, (_, i) => (
-          <li key={`lead-${i}`} className={styles.flower} aria-hidden="true">
-            {FLOWER}
-          </li>
+          <li key={`lead-${i}`} aria-hidden="true" />
         ))}
         {days.map((cell) => (
-          <li key={cell.date} className={styles.block} aria-current={cell.date === today ? "date" : undefined}>
+          <li key={cell.date} className={styles.day} aria-current={cell.date === today ? "date" : undefined}>
             {isPickable(cell) ? (
               <button type="button" className={styles.pick} aria-label={dayLabel(cell)} aria-pressed={selected === cell.date} onClick={() => onPick(cell.date)}>
-                <DayStamp cell={cell} />
+                <DayStamp cell={cell} isToday={cell.date === today} />
               </button>
             ) : (
               <span className={styles.still} role="img" aria-label={dayLabel(cell)}>
-                <DayStamp cell={cell} />
+                <DayStamp cell={cell} isToday={cell.date === today} />
               </span>
             )}
           </li>
         ))}
         {Array.from({ length: trailing }, (_, i) => (
-          <li key={`trail-${i}`} className={styles.flower} aria-hidden="true">
-            {FLOWER}
-          </li>
+          <li key={`trail-${i}`} aria-hidden="true" />
         ))}
       </ol>
       <PeekFront seal={seal} letter={character === "fumi"} />
@@ -88,22 +84,14 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
 
 /*
  * 머리, 목, 앞발, 다리, 꼬리는 확정 시안(목요일 열, 가운데 x=217.5)의 좌표를 그대로 쓰고,
- * SVG를 오늘 열 가운데에 맞춰 옮긴다. 갓돌 위끝은 y=65.7, 담장 아래끝은 y=317.7이다.
+ * SVG를 오늘 열 가운데에 맞춰 옮긴다. 위 담장 선 위끝은 y=69.7(목이 끝나는 자리)이고 앞발은 선 위에 얹힌다.
  */
 const PAW = (x: number) => `M${x} 66.7 V64.2 C${x} 58.7 ${x + 14} 58.7 ${x + 14} 64.2 V66.7 C${x + 14} 71.2 ${x} 71.2 ${x} 66.7 Z`;
 const COLLAR = "M202 41 C204 51 211 55 218 55 C225 55 232 51 234 41";
 /** 오늘 기록 전 봉인과 목도리 색 */
 const EMPTY_SEAL = "var(--color-rest)";
 
-/** 꽃 블록 무늬: 네 잎 둥근 마름모와 가운데 점 */
-const FLOWER = (
-  <svg className={styles.flowerMark} viewBox="-8 -8 16 16">
-    <path d="M0 -6.5 A6.5 6.5 0 0 1 6.5 0 A6.5 6.5 0 0 1 0 6.5 A6.5 6.5 0 0 1 -6.5 0 A6.5 6.5 0 0 1 0 -6.5 Z" fill="none" stroke="var(--color-wall-flower)" strokeWidth="1.3" />
-    <circle r="1.6" fill="var(--color-wall-flower)" />
-  </svg>
-);
-
-/** 갓돌 뒤: 목, 목 장식, 머리. 오늘 요일 열 위로 내민다. 후미는 목줄을, 친구는 저마다의 목 장식을 두른다 */
+/** 담장 선 뒤: 목, 목 장식, 머리. 오늘 요일 열 위로 내민다. 후미는 목줄을, 친구는 저마다의 목 장식을 두른다 */
 function PeekBack({ character, seal }: { character: CharacterId; seal: string | null }) {
   const { Face, headCenter, Neckwear } = CHARACTER_ART[character];
   // 머리 원의 가운데를 시안의 머리 자리(목 가운데 x 217.5, y 33.98)에 둔다
@@ -127,7 +115,7 @@ function PeekBack({ character, seal }: { character: CharacterId; seal: string | 
   );
 }
 
-/** 갓돌 위: 두 앞발. 후미는 목줄 고리와 봉투(오늘 기록 전이면 빈 봉인)도 단다 */
+/** 담장 선 위: 두 앞발. 후미는 목줄 고리와 봉투(오늘 기록 전이면 빈 봉인)도 단다 */
 function PeekFront({ seal, letter }: { seal: string | null; letter: boolean }) {
   return (
     <svg className={styles.peekFront} viewBox="171.5 0 92 72" aria-hidden="true">
