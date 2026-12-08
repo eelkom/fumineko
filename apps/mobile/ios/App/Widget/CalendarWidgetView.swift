@@ -66,14 +66,24 @@ struct CalendarWidgetView: View {
         .accessibilityLabel(Text("\(week.title), \(week.subtitle)"))
     }
 
+    /// 이번 달 격자의 줄 수(앞 빈칸 포함)
+    static func rows(_ month: WidgetDay.Month) -> Int {
+        (month.leadingBlanks + month.days.count + 6) / 7
+    }
+
+    /// 오늘이 있는 요일 열(일요일 0). 오늘이 이번 달에 없으면 일요일 열이다
+    static func todayColumn(_ month: WidgetDay.Month) -> Int {
+        month.days.firstIndex(where: \.today).map { (month.leadingBlanks + $0) % 7 } ?? 0
+    }
+
     /// 이번 달 격자. 요일 줄 위 담장 선 너머로 후미가 오늘 요일 열에서 내다본다
     private func month(_ month: WidgetDay.Month) -> some View {
-        let rows = Int((Double(month.leadingBlanks + month.days.count) / 7).rounded(.up))
+        let rows = Self.rows(month)
         // 시안은 다섯 줄 간격 49.28이다. 여섯 줄인 달은 아래에 닿지 않게 줄 간격과 우표를 줄인다
         let rowHeight = min(49.28, (382 - 126.88 - 4) / CGFloat(rows))
         let stampHeight = min(30, rowHeight - 18.5)
         let stampWidth = stampHeight * 25 / 30
-        let todayColumn = month.days.firstIndex(where: \.today).map { (month.leadingBlanks + $0) % 7 } ?? 0
+        let todayColumn = Self.todayColumn(month)
         let peek = Peek(x: 16 + CGFloat(todayColumn) * Self.column + Self.column / 2 - 35.88, y: 50.6, width: 71.76)
 
         return WidgetCanvas(width: WidgetSize.large.width, height: WidgetSize.large.height) {

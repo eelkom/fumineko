@@ -52,7 +52,7 @@ struct FumiWidgetView: View {
     private func medium(_ fumi: WidgetDay.Fumi) -> some View {
         WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             FumiBody(band: fumi.band).at(-100.27, 52.86, 419.33, 113.57)
-            if let face = face(fumi.state) {
+            if let face = Self.face(fumi.state) {
                 Art(face).at(240.18, 48.7, 80.82, 80.82)
             }
             lines(fumi, statusY: 35, statusColor: FuminekoColor.ink)
@@ -63,7 +63,7 @@ struct FumiWidgetView: View {
     }
 
     /// 몸 그림의 얼굴은 반가운 얼굴이라 보낸 뒤에는 그대로 두고, 나머지는 그 위에 얼굴을 덮는다
-    private func face(_ state: WidgetDay.Fumi.State) -> String? {
+    static func face(_ state: WidgetDay.Fumi.State) -> String? {
         switch state {
         case .waiting: return "face-base"
         case .sent: return nil
@@ -83,7 +83,8 @@ struct FumiBody: View {
         ZStack(alignment: .topLeading) {
             Art("fumi-medium-body")
             ForEach(Array(shown.enumerated()), id: \.offset) { index, pattern in
-                BandStamp(pattern: pattern)
+                // 모르는 무늬(앱이 더 새 판)는 집중 우표로 그린다
+                BandStamp(pattern: WidgetPattern(rawValue: pattern) ?? .focus)
                     .at(Self.firstX + CGFloat(first + index) * Self.pitch, Self.y, Self.stamp.width, Self.stamp.height)
             }
         }
@@ -104,22 +105,31 @@ struct Bubble: View {
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Text(text)
-                .font(.system(size: 14, weight: .semibold, design: .rounded))
-                .foregroundColor(FuminekoColor.ink)
-                .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .padding(.horizontal, 14)
-                .frame(height: 40.4)
-                .frame(maxWidth: 202.4, alignment: .leading)
-                .fixedSize(horizontal: true, vertical: false)
-                .background(
-                    RoundedRectangle(cornerRadius: 17.47).fill(FuminekoColor.cream)
-                        .overlay(RoundedRectangle(cornerRadius: 17.47).stroke(FuminekoColor.brown, lineWidth: 1.94))
-                )
+            // 짧으면 글에 맞춰 줄고, 넘치면 최대 폭 안에서 글자를 줄인다
+            ViewThatFits(in: .horizontal) {
+                label.fixedSize()
+                label.frame(width: Self.maxWidth, alignment: .leading)
+            }
+            .frame(width: Self.maxWidth, alignment: .leading)
             BubbleTail()
                 .at(89.3, 38.4, 15.53, 13.59)
         }
+    }
+
+    static let maxWidth: CGFloat = 202.4
+
+    private var label: some View {
+        Text(text)
+            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .foregroundColor(FuminekoColor.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 14)
+            .frame(height: 40.4)
+            .background(
+                RoundedRectangle(cornerRadius: 17.47).fill(FuminekoColor.cream)
+                    .overlay(RoundedRectangle(cornerRadius: 17.47).stroke(FuminekoColor.brown, lineWidth: 1.94))
+            )
     }
 }
 

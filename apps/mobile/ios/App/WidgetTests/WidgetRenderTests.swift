@@ -52,6 +52,19 @@ final class WidgetRenderTests: XCTestCase {
         }
     }
 
+    func testAC2_긴_말풍선은_최대_폭_안에서_글자를_줄인다() throws {
+        for (name, bubble) in [("short", "Got it."), ("long", "Got it. Thank you for the envelope today, see you tomorrow!")] {
+            let day = try snapshot { json in
+                var days = json["days"] as! [[String: Any]]
+                var fumi = days[0]["fumi"] as! [String: Any]
+                fumi["bubble"] = bubble
+                days[0]["fumi"] = fumi
+                json["days"] = days
+            }.day(on: "2026-11-25")
+            try render("fumi-medium-bubble-\(name)", WidgetSize.medium, FumiWidgetView(entry: SnapshotEntry(date: Date(), day: day), family: .systemMedium))
+        }
+    }
+
     func testAC3_AC4_AC5_감정_달력을_이번_주와_이번_달로_그린다() throws {
         let data = try snapshot()
         for date in ["2026-11-30", "2026-12-08"] {
