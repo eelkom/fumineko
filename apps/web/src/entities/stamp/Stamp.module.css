@@ -17,6 +17,18 @@
     var(--stamp-ground);
 }
 
+/* 빈 우표 틀: 가장자리 톱니 안쪽으로 한 칸 띄워 옅은 점선 네모를 같은 방식으로 그린다. 색은 Stamp가 --stamp-inner로 준다 */
+.stamp[data-stamp="empty"]::before {
+  content: "";
+  position: absolute;
+  inset: calc(var(--stamp-dash) * 2);
+  background:
+    linear-gradient(90deg, var(--stamp-inner) 50%, transparent 0) top left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
+    linear-gradient(90deg, var(--stamp-inner) 50%, transparent 0) bottom left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
+    linear-gradient(180deg, var(--stamp-inner) 50%, transparent 0) top left / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
+    linear-gradient(180deg, var(--stamp-inner) 50%, transparent 0) top right / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y;
+}
+
 /* 무늬 틀은 우표 폭의 112%, 40:26 비율로 세로 가운데에 놓인다 */
 .mark {
   position: absolute;

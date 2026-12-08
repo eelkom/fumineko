@@ -72,7 +72,7 @@
   font-size: var(--font-size-caption);
   color: var(--color-ink-3);
 }
-/* 날짜 띠 칸: 기분 우표, 쉼 우표. 오늘 기록 전에는 점선 빈 자리, 지난 빈 날은 자리만 둔다 */
+/* 날짜 띠 칸: 기분 우표, 쉼 우표, 오늘 기록 전 빈 우표 틀. 후미가 오기 전 날은 자리만 둔다 */
 .dayStamp,
 .daySlot {
   width: 20px;
@@ -80,10 +80,6 @@
 }
 .daySlot {
   display: block;
-  box-sizing: border-box;
-}
-.dayToday .daySlot {
-  border: 1px dashed var(--color-ink-3);
 }
 
 /* 무대는 종이 화면 안의 각진 액자다. 화면 여백(16) 안에 들고, 아래에 캡션 한 줄이 붙는다 */

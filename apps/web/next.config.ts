@@ -47,6 +47,7 @@ export const webOnly: NextConfig = {
       "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
       "@/platform/widget/widgetBridge": "./src/platform/widget/widgetBridge.web.ts",
       "@/features/widget/WidgetSync": "./src/features/widget/WidgetSync.web.ts",
+      "@/platform/widgetLink/OpenWidgetLink": "./src/platform/widgetLink/OpenWidgetLink.web.ts",
     },
   },
   async headers() {

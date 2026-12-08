@@ -58,6 +58,33 @@ describe("우표(Stamp)", () => {
   });
 });
 
+describe("빈 우표 틀(Stamp kind=empty)", () => {
+  it.each(SIZES)("빈 틀 %s는 바탕이 흰색이고 가장자리 톱니가 틀 색, 안쪽 점선 네모가 옅은 틀 점선 색이며 무늬가 없다", (size) => {
+    const { container } = render(<Stamp kind="empty" size={size} />);
+    const el = container.querySelector<HTMLElement>("[data-stamp]")!;
+    expect(el.dataset.stamp).toBe("empty");
+    expect(el.style.getPropertyValue("--stamp-ground")).toBe("var(--color-stamp-empty-ground)");
+    expect(el.style.getPropertyValue("--stamp-mark")).toBe("var(--color-stamp-empty-edge)");
+    expect(el.style.getPropertyValue("--stamp-inner")).toBe("var(--color-stamp-empty-dash)");
+    expect(el.style.getPropertyValue("--stamp-dash")).toBe(`${STAMP_DASH[size]}px`);
+    expect(el.querySelector("svg")).toBeNull();
+    expect(el.getAttribute("aria-hidden")).toBe("true");
+  });
+
+  it("빈 틀에도 날짜 숫자를 얹는다", () => {
+    const { container } = render(
+      <Stamp kind="empty" size="M">
+        <b>29</b>
+      </Stamp>,
+    );
+    expect(container.querySelector("[data-stamp=empty] b")?.textContent).toBe("29");
+  });
+
+  it("빈 우표가 아닌 우표는 가장자리 점선 색을 덮어쓰지 않는다", () => {
+    expect(stampOf(3, "M").style.getPropertyValue("--stamp-mark")).toBe("");
+  });
+});
+
 describe("SVG 그림 안의 우표(SvgStamp)", () => {
   const svgStamp = (kind: StampKind, size: StampSize) => {
     const { container } = render(
