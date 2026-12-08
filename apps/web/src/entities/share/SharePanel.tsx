@@ -161,7 +161,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
         {/* 엽서 그림 면에 옮길 골목과 지금 길이의 캐릭터. 화면의 무대를 읽지 않고 여기서 따로 그린다 */}
         <div ref={stage} className={shareStyles.hidden} aria-hidden="true">
           <div data-part="alley">
-            <Alley sky={sky} height={alleyHeight} />
+            <Alley sky={sky} height={alleyHeight} paper />
           </div>
           <div data-part="pet">
             <Pet links={links} character={character} moodColor={sealColor} />
