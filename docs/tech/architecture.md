@@ -119,7 +119,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 모바일 E2E | Maestro로 핵심 흐름 1~2개 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
 | 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
-| 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Vercel Web Analytics(공개 화면 방문, 운영 배포에서만 붙고 주소를 다듬어 보내며 내 기기와 GPC는 뺀다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹 있음, 모바일은 앱 첫 출시 전 |
+| 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Vercel Web Analytics(공개 화면 방문, 운영 배포에서만 붙고 주소를 다듬어 보내며 내 기기와 GPC는 뺀다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 앱 빌드도 같은 프로젝트로 PostHog 이벤트와 Sentry 오류를 보내고 environment·`deploy_env` `app`으로 웹과 나눠 보며, Vercel Web Analytics는 싣지 않는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹·앱 있음 |
 | React·Next.js 에이전트 스킬 | Vercel `vercel-react-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣었다(출처와 이 저장소에서 읽는 법은 그 폴더의 `SOURCE.md`). `next-best-practices`는 스킬에서 빠지고 Next.js 내장 문서(`next/dist/docs`)로 옮겨 가서 `apps/web/AGENTS.md`가 그 문서를 가리킨다. 코드 나누는 원칙은 ADR 0004·0006이 우선 | 있음 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |
 | 릴리즈 | release-please 매니페스트 모드로 앱별 태그 | 첫 스토어 출시 직전 |

@@ -1,4 +1,5 @@
 import type { Breadcrumb, ErrorEvent } from "@sentry/nextjs";
+import { isAppBuild } from "../buildTarget";
 import { SENTRY_ENABLED } from "./enabled";
 
 /** 주소에서 검색어와 해시를 뗀다(전체 주소와 경로 모두) */
@@ -45,10 +46,13 @@ export function scrubEvent(event: ErrorEvent): ErrorEvent {
 /**
  * 브라우저와 서버가 함께 쓰는 설정. 세션 녹화(Replay)와 트레이싱은 쓰지 않는다
  * (tracesSampleRate를 두지 않고, 빌드에서 트레이싱 코드를 뺀다). 사용자 IP와 쿠키는 보내지 않는다.
+ * 앱은 environment `app`으로 웹과 나눠 본다. 웹은 정하지 않아 Vercel 배포가 넣는 값(vercel-preview, vercel-production)을 쓰고,
+ * 앱은 로컬에서 빌드해 정하지 않으면 SDK 기본값 production이 되어 웹과 섞인다.
  */
 export const SENTRY_OPTIONS = {
   dsn: process.env.NEXT_PUBLIC_SENTRY_DSN,
   enabled: SENTRY_ENABLED,
+  ...(isAppBuild && { environment: "app" }),
   sendDefaultPii: false,
   beforeSend: scrubEvent,
   beforeBreadcrumb: keepBreadcrumb,

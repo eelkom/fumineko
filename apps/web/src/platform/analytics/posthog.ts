@@ -2,6 +2,7 @@
  * PostHog SDK와 설정. 첫 진입 JS에 싣지 않도록 posthogSink.ts가 첫 이벤트에서 이 모듈째 불러온다.
  */
 import posthog, { type CaptureResult, type PostHogConfig } from "posthog-js/dist/module.slim.no-external";
+import { isAppBuild } from "../buildTarget";
 import { hideNoteId } from "./notePath";
 
 /** 다른 사이트에서 온 주소(유입 경로)를 담는 속성 */
@@ -107,7 +108,7 @@ export function canUseLocalStorage(): boolean {
 export function startPostHog(key: string, host: string): Pick<typeof posthog, "capture" | "identify" | "reset"> {
   // localStorage를 쓸 수 없으면 SDK가 쿠키로 내려가므로, 그때는 기기에 남기지 않는다(그 방문만 센다)
   posthog.init(key, { ...POSTHOG_OPTIONS, ...(canUseLocalStorage() ? {} : { persistence: "memory" as const }), api_host: host });
-  // preview와 production이 한 프로젝트를 쓰므로 모든 이벤트에 배포 환경을 붙여 나눠 본다
-  posthog.register({ deploy_env: process.env.NEXT_PUBLIC_VERCEL_ENV ?? "unknown" });
+  // 웹(preview, production)과 앱이 한 프로젝트를 쓰므로 모든 이벤트에 배포 환경을 붙여 나눠 본다
+  posthog.register({ deploy_env: isAppBuild ? "app" : (process.env.NEXT_PUBLIC_VERCEL_ENV ?? "unknown") });
   return posthog;
 }

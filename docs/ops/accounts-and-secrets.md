@@ -20,8 +20,8 @@
 | Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품 | App Store Connect API 키(`.p8`)와 서명 인증서는 GitHub Environments | 예정 |
 | Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON과 업로드 키(`.jks`)는 GitHub Environments | 예정 |
 | RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 웹 빌드 환경 변수(앱 빌드는 GitHub Environments), 비밀 키는 서버 환경 변수 | 예정 |
-| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), 앱 빌드는 웹 앱용 정적 빌드에 같은 키를 GitHub Environments에서 넣는다(예정) | 웹 있음(아래 "분석과 오류 수집") |
-| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 웹 앱용 정적 빌드에 같은 키를 GitHub Environments에서 넣는다(예정) | 웹 있음(아래 "분석과 오류 수집") |
+| PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 키 | 웹·앱 있음(아래 "분석과 오류 수집") |
+| Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 값 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
 | OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. iOS 앱은 Google(iOS 클라이언트)과 Apple을 네이티브 시트로 쓰고, Android는 Google(Android 클라이언트)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
@@ -135,6 +135,8 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 | `SENTRY_AUTH_TOKEN` | 비밀(Sensitive), 빌드 전용 | Production, Preview | 소스맵 업로드. 없으면 업로드를 건너뛰고 빌드는 된다. Turborepo가 빌드에 넘긴다(`turbo.json`의 `passThroughEnv`) |
 
 - preview와 production은 같은 PostHog·Sentry 프로젝트를 쓴다. Sentry는 이벤트의 environment(`vercel-preview`·`vercel-production`)로, PostHog는 모든 이벤트에 붙는 `deploy_env`(Vercel이 넣는 `NEXT_PUBLIC_VERCEL_ENV`)로 나눠 본다
+- 앱 빌드(`pnpm build:app`)는 웹과 같은 PostHog·Sentry 프로젝트로 보내고, Sentry environment `app`과 PostHog `deploy_env` `app`으로 나눠 본다. 값은 앱을 빌드하는 기기의 `apps/web/.env`에 운영자가 직접 넣는다(`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`). 키나 DSN이 비면 빌드 끝에 경고 한 줄이 나오고 그 묶음은 아무 데도 보내지 않는다. 토큰이 있으면 소스맵을 `nobinobi-web`에 올리고, 앱 묶음에는 `.map` 파일을 남기지 않는다(`apps/web/scripts/app-export.mjs`)
+- 앱에는 주소창이 없어 `?internal=1`을 쓸 수 없다. 운영자 계정(아래 `internal` 표시)으로 로그인하면 그 앱이 이용 분석에서 빠진다. 오류 수집은 웹처럼 운영자도 뺀다는 구분이 없다
 - E2E(`pnpm --filter @fumineko/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
 - 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끈다. 대시보드 설정이 바뀌어도 코드가 막는다. 익명 기기 식별자는 쿠키 없이 localStorage(`ph_*`)에만 두고, 로그인하면 계정 식별자에 `fumineko:` 접두어를 붙인 SHA-256으로 `identify`하며(사람 프로필은 이때만 생긴다), 로그아웃하면 `reset`한다. 설정의 이용 분석 끄기, GPC, 내 기기 표시는 `consent.ts`의 판정 하나를 PostHog와 Vercel 방문 통계가 함께 따른다
 - PostHog 이벤트(처리방침의 "통계")는 무료 플랜 기본 보관 1년이다. 처리방침의 "이용 기록 30일"은 화면 이용 기록(세션 녹화, 무료 플랜 기본 30일)을 켤 때의 보관 기간이다

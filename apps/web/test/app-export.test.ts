@@ -7,7 +7,7 @@ import { afterEach, describe, expect, it } from "vitest";
 import { pickStartLocale } from "@/platform/appLocale";
 import { PUBLIC_PAGES } from "@/seo/publicPages";
 // @ts-expect-error 저장소 스크립트(.mjs)라 타입이 없다
-import { APP_PAGES, launcherHtml, pruneAppExport } from "../scripts/app-export.mjs";
+import { APP_PAGES, launcherHtml, missingServiceKeys, pruneAppExport, removeSourceMaps } from "../scripts/app-export.mjs";
 
 const LOCALES = ["ko", "en", "ja"];
 
@@ -84,16 +84,46 @@ describe("앱에 묶는 정적 빌드", () => {
   });
 });
 
-describe("앱 묶음에 넣지 않는 외부 서비스 키", () => {
-  it("앱 빌드 설정이 src가 읽는 분석, 오류 수집 키를 모두 빈 값으로 덮고, 로그인 설정은 그대로 둔다", async () => {
+describe("앱 묶음의 외부 서비스 키", () => {
+  it("AC-1 앱 빌드 설정은 분석, 오류 수집, 로그인 키를 덮지 않고 .env 값을 그대로 쓴다", async () => {
     const { appExport } = await import("../next.config");
     const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     const read = new Set(files.flatMap((f) => [...readFileSync(join("src", f), "utf8").matchAll(/process\.env\.(NEXT_PUBLIC_[A-Z_]+)/g)].map((m) => m[1]!)));
-    const serviceKeys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN/.test(k)).sort();
-    expect(serviceKeys.length).toBeGreaterThan(0);
-    for (const key of serviceKeys) expect(appExport.env?.[key], key).toBe("");
-    const loginKeys = [...read].filter((k) => /SUPABASE|GOOGLE_IOS/.test(k));
-    expect(loginKeys.length).toBeGreaterThan(2);
-    for (const key of loginKeys) expect(appExport.env?.[key], key).toBeUndefined();
+    const keys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN|SUPABASE|GOOGLE_IOS/.test(k));
+    expect(keys.length).toBeGreaterThan(3);
+    for (const key of keys) expect(appExport.env?.[key], key).toBeUndefined();
+  });
+
+  it("AC-1 E2E 빌드는 지금처럼 분석과 오류 수집 키를 비운다", () => {
+    const config = readFileSync("playwright.config.ts", "utf8");
+    expect(config).toMatch(/NEXT_PUBLIC_POSTHOG_KEY: ""/);
+    expect(config).toMatch(/NEXT_PUBLIC_SENTRY_DSN: ""/);
+  });
+
+  it("AC-4 PostHog 키와 Sentry DSN 중 비어 있는 이름을 돌려준다", () => {
+    const both = { NEXT_PUBLIC_POSTHOG_KEY: "phc_x", NEXT_PUBLIC_SENTRY_DSN: "https://k@o.ingest.sentry.io/1" };
+    expect(missingServiceKeys(both)).toEqual([]);
+    expect(missingServiceKeys({ ...both, NEXT_PUBLIC_POSTHOG_KEY: "" })).toEqual(["NEXT_PUBLIC_POSTHOG_KEY"]);
+    expect(missingServiceKeys({})).toEqual(["NEXT_PUBLIC_POSTHOG_KEY", "NEXT_PUBLIC_SENTRY_DSN"]);
+  });
+});
+
+describe("앱 묶음의 소스맵", () => {
+  let out = "";
+  afterEach(() => rmSync(out, { recursive: true, force: true }));
+
+  it("AC-4 앱 묶음 어디에 있든 .map 파일을 지우고 나머지는 남긴다", () => {
+    out = mkdtempSync(join(tmpdir(), "app-maps-"));
+    const put = (rel: string) => {
+      mkdirSync(join(out, rel, ".."), { recursive: true });
+      writeFileSync(join(out, rel), "x");
+    };
+    const kept = ["_next/static/chunks/a.js", "_next/static/css/b.css", "ko/app/index.html", "index.html"];
+    const maps = ["_next/static/chunks/a.js.map", "_next/static/css/b.css.map", "ko/app/c.js.map"];
+    [...kept, ...maps].forEach(put);
+    expect(removeSourceMaps(out).sort()).toEqual([...maps].sort());
+    const left = readdirSync(out, { recursive: true, encoding: "utf8" });
+    expect(left.filter((f) => f.endsWith(".map"))).toEqual([]);
+    for (const f of kept) expect(readFileSync(join(out, f), "utf8")).toBe("x");
   });
 });
