@@ -75,13 +75,13 @@
   justify-content: center;
 }
 
-/* 누르는 영역은 칸 폭 전체와 숫자, 우표 높이(45, 44 이상) */
+/* 누르는 영역은 칸 폭 전체와 숫자, 우표 높이(47, 44 이상) */
 .pick,
 .still {
   display: flex;
   justify-content: center;
   width: 100%;
-  min-height: 45px;
+  min-height: 47px;
   padding: 0;
   border: 0;
   background: none;
