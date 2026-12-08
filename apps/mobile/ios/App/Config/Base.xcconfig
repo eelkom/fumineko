@@ -1,0 +1,5 @@
+// 앱과 위젯 확장이 함께 쓰는 빌드 설정. 저장소에 두지 않는 값(팀 ID, App Group ID)은 같은 폴더의 Local.xcconfig에 둔다.
+// Local.xcconfig는 커밋하지 않는다(만드는 법은 Local.xcconfig.example). 없으면 App Group이 비어 앱이 위젯 자료를 쓰지 않는다.
+FUMINEKO_APP_BUNDLE_ID = com.fumineko.app
+FUMINEKO_APP_GROUP =
+#include? "Local.xcconfig"

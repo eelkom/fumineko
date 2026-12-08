@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import type { WidgetStamp } from "@fumineko/domain";
 import { WIDGET_SNAPSHOT_VERSION, widgetSnapshotSchema, type WidgetSnapshot } from "../src/widget";
+import iosFixture from "./fixtures/widget-snapshot.json?raw";
 
 const cell = (date: string, stamp: WidgetStamp, today = false) => ({ date, day: Number(date.slice(8)), weekday: "화", stamp, today });
 
@@ -58,5 +59,13 @@ describe("위젯 자료 모양", () => {
     const day = sampleSnapshot.days[0]!;
     const parsed = widgetSnapshotSchema.parse({ ...sampleSnapshot, days: [{ ...day, note: "비밀" }] });
     expect(JSON.stringify(parsed)).not.toContain("비밀");
+  });
+
+  it("AC-7 iOS 위젯 XCTest가 읽는 2주 치 예시도 이 모양을 지킨다", () => {
+    const parsed = widgetSnapshotSchema.parse(JSON.parse(iosFixture));
+    expect(parsed.days).toHaveLength(14);
+    // 자정 넘김과 달 바뀜을 함께 보도록 11월 말에서 12월로 넘어간다
+    expect(parsed.days.map((d) => d.month.title)).toContain("11월의 후미");
+    expect(parsed.days.at(-1)!.month.title).toBe("12월의 후미");
   });
 });

@@ -16,6 +16,23 @@ StyleDictionary.registerTransform({
     SELF_HOSTED.reduce((value, name) => value.replace(new RegExp(`'${name}'|^${name}(?=,)`), `var(${fontVar(name)}, '${name}')`), token.$value),
 });
 
+// iOS 위젯(SwiftUI)은 색만 쓴다. 값(#RRGGBB, rgba())을 0~1 실수로 풀어 SwiftUI Color 상수로 낸다
+const swiftColor = (value) => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value);
+  const rgba = /^rgba?\(([^)]+)\)$/.exec(value);
+  if (!hex && !rgba) throw new Error(`Swift로 옮길 수 없는 색: ${value}`);
+  const [r, g, b, a = 1] = hex ? [0, 2, 4].map((i) => parseInt(hex[1].slice(i, i + 2), 16)) : rgba[1].split(",").map(Number);
+  const unit = (n) => Number((n / 255).toFixed(4));
+  return `Color(red: ${unit(r)}, green: ${unit(g)}, blue: ${unit(b)}, opacity: ${a})`;
+};
+// colorInk2 → ink2. 모두 색이라 앞의 color는 뺀다
+const swiftName = (name) => name.replace(/^color(.)/, (_, c) => c.toLowerCase());
+StyleDictionary.registerFormat({
+  name: "swiftui/colors",
+  format: ({ dictionary }) =>
+    [`// ${header}`, "import SwiftUI", "", "enum FuminekoColor {", ...dictionary.allTokens.map((token) => `    static let ${swiftName(token.name)} = ${swiftColor(token.$value)}`), "}", ""].join("\n"),
+});
+
 const sd = new StyleDictionary({
   source: ["src/tokens.json"],
   usesDtcg: true,
@@ -35,6 +52,11 @@ const sd = new StyleDictionary({
       transformGroup: "js",
       buildPath: "generated/",
       files: [{ destination: "tokens.ts", format: "javascript/es6", options: { fileHeader: "fumineko" } }],
+    },
+    swift: {
+      transforms: ["attribute/cti", "name/camel"],
+      buildPath: "generated/",
+      files: [{ destination: "FuminekoColor.swift", format: "swiftui/colors", filter: (token) => token.$type === "color" }],
     },
   },
 });
