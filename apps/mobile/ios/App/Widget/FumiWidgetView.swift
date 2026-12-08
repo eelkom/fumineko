@@ -118,8 +118,9 @@ struct Bubble: View {
 
     static let maxWidth: CGFloat = 202.4
 
+    /// 처음 만난 날의 인사처럼 두 줄인 말은 위젯 한 줄 말풍선에 첫 줄만 싣는다
     private var label: some View {
-        Text(text)
+        Text(text.split(separator: "\n").first.map(String.init) ?? text)
             .font(.system(size: 14, weight: .semibold, design: .rounded))
             .foregroundColor(FuminekoColor.ink)
             .lineLimit(1)
