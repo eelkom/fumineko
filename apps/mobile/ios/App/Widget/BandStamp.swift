@@ -2,7 +2,8 @@ import SwiftUI
 
 /// 중간 후미 허리에 붙는 마디 우표 한 칸. 웹 `entities/pet/art.tsx`의 `LinkStamp`과 같은 그림이다:
 /// 기록 마디는 그날 기분 우표, 선물 마디는 선물 우표, 집중 마디는 집중 색에 지그재그, 예전 특별 무늬는 받은 그대로다.
-/// 무늬는 웹과 같은 40×26 틀 좌표로 그리고 우표 폭의 112%로 늘려 가운데에 둔다
+/// 바탕과 점선은 마디 자리 크기 그대로다. 무늬는 웹과 같은 40×26 틀 좌표로 그리고 우표 폭의 112%로 늘려 가운데에 얹으며,
+/// 크기 계산에 끼지 않아 무늬만 자리 밖으로 살짝 넘칠 수 있다(같은 ZStack에 두면 바탕이 무늬 크기로 커진다)
 struct BandStamp: View {
     let pattern: WidgetPattern
 
@@ -20,10 +21,12 @@ struct BandStamp: View {
                         .inset(by: dash / 2)
                         .stroke(FuminekoColor.stampMark, style: StrokeStyle(lineWidth: dash, dash: [dash, dash]))
                 }
+            }
+            .frame(width: size.width, height: size.height)
+            .overlay {
                 BandMark(pattern: pattern)
                     .frame(width: markWidth, height: markHeight)
             }
-            .frame(width: size.width, height: size.height)
         }
     }
 
