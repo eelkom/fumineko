@@ -386,8 +386,8 @@ test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async (
   const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
   if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
-  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳. 무대 상자는 액자 접힘선(1)까지 잰다
-  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8 + 1, 0);
+  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳. 액자 접힘선은 종이 바깥에 그려 무대 상자에 들지 않는다
+  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
 });
 
 // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다

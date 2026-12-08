@@ -104,8 +104,8 @@
   isolation: isolate;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
   overflow-x: clip;
-  /* 액자: 흰 종이에 모서리 없이 접힘선 한 줄. 그림자와 안쪽 그늘은 없다 */
-  border: var(--hairline-width) solid var(--color-fold);
+  /* 액자: 흰 종이에 모서리 없이 접힘선 한 줄. 선은 시안처럼 종이 바깥에 그려 종이 폭이 화면 여백 안쪽 폭 그대로다. 그림자와 안쪽 그늘은 없다 */
+  outline: var(--hairline-width) solid var(--color-fold);
   background: var(--color-stage);
 }
 .stage {

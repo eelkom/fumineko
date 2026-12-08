@@ -1,7 +1,7 @@
 import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { Alley, ALLEY_GROUND_INSET, bandTopInset, useSky } from "./Alley";
+import { Alley, useSky } from "./Alley";
 
 afterEach(() => {
   cleanup();
@@ -76,20 +76,30 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect(container.querySelector("svg > rect")?.getAttribute("fill")).toBe("#ffffff");
   });
 
-  it.each(["day", "night"] as const)("집 AC-2 AC-3 AC-4 %s: 지붕은 허리 우표 띠 윗선 기준 자리에 그대로 있고 세 집 벽과 아치 문은 땅 선까지 내려온다", (sky) => {
-    const { container } = render(<Alley sky={sky} height={240} bandTop={72} />);
-    // 집 묶음은 지붕 위끝이 띠 윗선(무대 아래에서 72)보다 56 위다
+  it.each(["day", "night"] as const)("집 AC-2 AC-3 AC-4 %s: 집 세 채는 시안처럼 땅 선에서 지붕 위끝까지 95이고 벽과 아치 문이 땅 선에 닿는다", (sky) => {
+    const { container } = render(<Alley sky={sky} height={240} />);
+    // 땅 선 가운데는 무대 위에서 219, 묶음 위끝(지붕 위끝)은 그보다 95 위인 124다
     const houses = container.querySelector("[data-part='houses']")!;
-    expect(houses.getAttribute("transform")).toBe(`translate(5 ${240 - 72 - 56})`);
-    expect(container.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe(String(240 - ALLEY_GROUND_INSET));
-    expect(bandTopInset(22, 1)).toBe(72);
-    // 묶음 위끝은 무대 위에서 112, 땅 선 가운데는 219이니 묶음 안에서 땅 선은 107이다.
-    // 벽은 안쪽으로 선을 그려 바깥 아래 끝(y + height + 선 굵기 절반 0.75)이 107에 닿고, 문은 묶음 아래 끝(56)에서 51 내려온다
+    expect(container.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe("219");
+    expect(houses.getAttribute("transform")).toBe("translate(5 124)");
+    // 벽은 안쪽으로 선을 그려 바깥 아래 끝(y + height + 선 굵기 절반 0.75)이 묶음 안 95에 닿는다. 벽 높이는 시안 75, 56, 67
     const walls = [...houses.querySelectorAll<SVGRectElement>("[data-part='wall']")];
-    expect(walls).toHaveLength(3);
-    for (const w of walls) expect(Number(w.getAttribute("y")) + Number(w.getAttribute("height")) + 0.75).toBeCloseTo(107);
-    expect(houses.querySelector("[data-part='door']")?.getAttribute("transform")).toBe("translate(0 51)");
+    expect(walls.map((w) => Number(w.getAttribute("height")) + 1.5)).toEqual([75, 56, 67]);
+    for (const w of walls) expect(Number(w.getAttribute("y")) + Number(w.getAttribute("height")) + 0.75).toBeCloseTo(95);
+    // 아치 문은 높이 9(선 포함), 바깥 아래 끝이 95(선 굵기 1.2의 절반 0.6 위가 경로 끝)
+    expect(houses.querySelector("[data-part='door']")?.getAttribute("d")).toMatch(/^M72\.1 94\.4V.*86\.6/);
     expect(houses.querySelectorAll("[data-window='lit']")).toHaveLength(sky === "night" ? 3 : 0);
+    expect(houses.querySelectorAll("[data-part='smoke']")).toHaveLength(sky === "night" ? 0 : 1);
+  });
+
+  it("무대 AC-6 우체통은 받침 아래 끝이 땅 선 가운데에 닿고 POST는 Gaegu 굵게 8, 자간 4%를 style 글꼴로 쓴다", () => {
+    const { container } = render(<Alley sky="day" height={240} />);
+    const place = container.querySelector("[data-part='postbox']")!.closest("svg")!;
+    expect(Number(place.getAttribute("y")) + 63).toBe(219);
+    const post = [...container.querySelectorAll("text")].find((t) => t.textContent === "POST")!;
+    expect(post.getAttribute("font-family")).toBeNull();
+    expect(post.style.fontFamily).toContain("--font-gaegu");
+    expect([post.getAttribute("font-size"), post.getAttribute("font-weight"), post.getAttribute("letter-spacing")]).toEqual(["8", "700", "0.32"]);
   });
 
   it("무대 AC-3 하늘만 감싼 요소가 준 사각형(말풍선 둘레)을 비우고, 집과 땅 선과 우체통은 비우지 않는다", () => {

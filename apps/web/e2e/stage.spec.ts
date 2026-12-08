@@ -139,9 +139,10 @@ test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 A
   const f = await frame.evaluate((el) => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
-    return { left: r.left, right: innerWidth - r.right, radius: s.borderTopLeftRadius, border: s.borderTopWidth };
+    return { left: r.left, right: innerWidth - r.right, radius: s.borderTopLeftRadius, border: s.borderTopWidth, outline: `${s.outlineWidth} ${s.outlineStyle}` };
   });
-  expect(f).toEqual({ left: 16, right: 16, radius: "0px", border: "1px" });
+  // 접힘선은 시안처럼 종이 바깥에 그려 종이 폭이 여백 안쪽 폭 그대로다
+  expect(f).toEqual({ left: 16, right: 16, radius: "0px", border: "0px", outline: "1px solid" });
   const b = await bubble.evaluate((el) => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();
@@ -211,9 +212,9 @@ test("무대 AC-5 같이 놀기 무대는 흰 종이에 접힘선 1px, 그림자
   const frame = page.locator("#me-play").locator("xpath=following-sibling::div[1]");
   const f = await frame.evaluate((el) => {
     const s = getComputedStyle(el);
-    return { bg: s.backgroundColor, border: `${s.borderTopWidth} ${s.borderTopColor}`, shadow: s.boxShadow };
+    return { bg: s.backgroundColor, outline: `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`, shadow: s.boxShadow };
   });
-  expect(f).toEqual({ bg: "rgb(255, 255, 255)", border: "1px rgb(217, 211, 200)", shadow: "none" });
+  expect(f).toEqual({ bg: "rgb(255, 255, 255)", outline: "1px solid rgb(217, 211, 200)", shadow: "none" });
   await expect(frame.locator("[data-part='postbox']")).toHaveCount(0);
   await expect(frame.locator("[data-part='houses']")).toHaveCount(1);
   // 발바닥은 후미 그림(높이 130) 안 y=108이고 땅 선(굵기 1.5) 윗변에 닿는다
