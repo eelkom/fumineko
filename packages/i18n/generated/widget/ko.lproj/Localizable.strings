@@ -1,0 +1,8 @@
+/* pnpm gen이 messages/ko.json의 widget 절에서 만든다. 손으로 고치지 않는다. */
+"empty" = "앱을 열어 후미를 만나 보세요";
+"fumiName" = "후미";
+"fumiAbout" = "후미와 허리 길이, 오늘 봉투를 보냈는지 봐요";
+"calendarName" = "감정 달력";
+"calendarAbout" = "날마다 붙인 기분 우표를 달력으로 봐요";
+"letterName" = "후미의 편지";
+"letterAbout" = "후미가 두고 간 오늘의 편지를 봐요";

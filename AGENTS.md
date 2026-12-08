@@ -86,6 +86,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 
 1. **`main`에 직접 푸시하지 않는다.** `git fetch origin` 뒤 `origin/main`에서 브랜치를 파고(`git switch -c <브랜치> origin/main`), 푸시한 뒤 PR로 병합한다.
    작업을 시작할 때 `gh run list --branch main --workflow CI -L1`로 main이 초록인지 본다. 붉으면(열린 `main-red` 이슈가 있으면) 새 PR을 병합하기 전에 그 실패부터 알린다.
+   job이 실패가 아니라 시작되지 못했으면(주석에 "spending limit") Actions 무료 분량을 다 쓴 것이다. 계정 예산이 $0이라 과금 대신 다음 달 1일까지 멈춘다. 그동안 PR마다 로컬에서 `pnpm gen && git diff --exit-code`, `pnpm turbo run lint typecheck test --filter=...[origin/main]`, `node --test scripts/*.test.mjs`, `node scripts/check-agent-docs.mjs`를 돌리고, 웹이 바뀌었으면 `pnpm turbo run build --filter=@fumineko/web && pnpm --filter @fumineko/web size`와 `pnpm --filter @fumineko/web e2e --workers=2`를, `infra/supabase`가 바뀌었으면 `infra/supabase/test/run.sh`, `infra/supabase/backup/test.sh`(age 필요), `deno test infra/supabase/functions/`를 더한다. 명령과 결과를 PR "검증" 칸에 적고 CI 초록 대신 그것으로 병합을 판단한다. E2E는 다른 무거운 작업이 없을 때 돌린다.
    병합은 머지 커밋으로 하고(squash·rebase 금지), 병합한 브랜치는 지운다. 로컬에 커밋을 쌓아두지 않는다.
 2. **같은 클론에서 AI 세션을 둘 이상 돌리면 저장소를 고치는 세션은 각자 워크트리에서 일한다.**
    `git worktree add ../.worktrees/<이름> -b <브랜치> origin/main`. 한 폴더를 함께 쓰면 한쪽의 `git switch`가 다른 쪽 커밋을 엉뚱한 브랜치에 넣는다. 병합 뒤 `git worktree remove`.

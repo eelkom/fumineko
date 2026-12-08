@@ -1,0 +1,4 @@
+// 이 파일을 Local.xcconfig로 복사하고 값을 채운다. Local.xcconfig는 커밋하지 않는다.
+// 값의 위치는 docs/ops/accounts-and-secrets.md "iOS 위젯".
+DEVELOPMENT_TEAM = <Apple 팀 ID>
+FUMINEKO_APP_GROUP = <App Group ID, group.으로 시작>

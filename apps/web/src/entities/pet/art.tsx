@@ -1,6 +1,6 @@
 import { MOOD_PATTERNS, MOODS, type Mood, type PatternId, type Rarity } from "@fumineko/domain";
 import { FRAME } from "@fumineko/pet-geometry";
-import { SvgStamp, SvgStampFrame } from "@/entities/stamp/Stamp";
+import { BODY_EDGE, SvgStamp, SvgStampFrame } from "@/entities/stamp/Stamp";
 import { linkColor } from "@/shared/lib/colors";
 import { GOLD } from "./art/common";
 
@@ -114,7 +114,8 @@ interface LinkStampProps {
 export function LinkStamp({ source, patternId, rarity, mood, ground, top, bottom }: LinkStampProps) {
   // 등급 표시(금빛 테두리)는 그리지 않는다. 예전에 받은 특별 무늬(epic)만 받은 무늬 그대로 그린다
   if (rarity === "epic") return <Motif patternId={patternId} ink="#fff" />;
-  const box = { size: "M" as const, x: (FRAME.linkW - LINK_STAMP.w) / 2, y: (top + bottom - LINK_STAMP.h) / 2, width: LINK_STAMP.w, height: LINK_STAMP.h };
+  // 허리 띠 우표만 흰 톱니다
+  const box = { size: "M" as const, x: (FRAME.linkW - LINK_STAMP.w) / 2, y: (top + bottom - LINK_STAMP.h) / 2, width: LINK_STAMP.w, height: LINK_STAMP.h, edge: BODY_EDGE };
   const kind = stampKindOf(source, patternId, mood);
   if (kind) return <SvgStamp kind={kind} {...box} />;
   return (

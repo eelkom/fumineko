@@ -542,6 +542,14 @@
     "weekSent": "Sent on {count} of 7 days",
     "letterDate": "LETTER {month}.{day}",
     "empty": "{final, select, other {Open the app to meet {name}}}",
-    "newsOff": "Get news from {name} for a letter every day"
+    "newsOff": "Get news from {name} for a letter every day",
+    "gallery": {
+      "fumiName": "Fumi",
+      "fumiAbout": "See Fumi, the body length, and whether today's envelope is sent",
+      "calendarName": "Mood calendar",
+      "calendarAbout": "See the mood stamps you put on each day as a calendar",
+      "letterName": "Letter from Fumi",
+      "letterAbout": "Read today's letter Fumi left for you"
+    }
   }
 }

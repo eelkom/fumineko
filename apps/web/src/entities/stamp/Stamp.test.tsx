@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
-import { STAMP_DASH, Stamp, SvgStamp, type StampKind, type StampSize } from "./Stamp";
+import { BODY_EDGE, STAMP_DASH, Stamp, SvgStamp, SvgStampFrame, type StampKind, type StampSize } from "./Stamp";
 
 afterEach(cleanup);
 
@@ -42,6 +42,12 @@ describe("우표(Stamp)", () => {
     expect(bow?.getAttribute("fill")).toBe("none");
   });
 
+  it.each(KINDS)("종이 위 %s 우표의 톱니는 놓인 종이색(상자가 준 --stamp-paper, 없으면 화면 바탕 bg)이고 무늬는 흰색이다", (kind) => {
+    const el = stampOf(kind, "L");
+    expect(el.style.getPropertyValue("--stamp-edge")).toBe("var(--stamp-paper, var(--color-bg))");
+    expect(el.querySelector("svg")?.getAttribute("fill")).toBe("var(--color-stamp-mark)");
+  });
+
   it("무늬 자리는 기본이 가운데이고 쓰는 곳이 아래나 오른쪽으로 옮긴다", () => {
     expect(stampOf(4, "M").querySelector("svg")?.dataset.at).toBe("center");
     const { container } = render(<Stamp kind={4} size="M" markAt="bottom" />);
@@ -64,7 +70,7 @@ describe("빈 우표 틀(Stamp kind=empty)", () => {
     const el = container.querySelector<HTMLElement>("[data-stamp]")!;
     expect(el.dataset.stamp).toBe("empty");
     expect(el.style.getPropertyValue("--stamp-ground")).toBe("var(--color-stamp-empty-ground)");
-    expect(el.style.getPropertyValue("--stamp-mark")).toBe("var(--color-stamp-empty-edge)");
+    expect(el.style.getPropertyValue("--stamp-edge")).toBe("var(--color-stamp-empty-edge)");
     expect(el.style.getPropertyValue("--stamp-inner")).toBe("var(--color-stamp-empty-dash)");
     expect(el.style.getPropertyValue("--stamp-dash")).toBe(`${STAMP_DASH[size]}px`);
     expect(el.querySelector("svg")).toBeNull();
@@ -78,10 +84,6 @@ describe("빈 우표 틀(Stamp kind=empty)", () => {
       </Stamp>,
     );
     expect(container.querySelector("[data-stamp=empty] b")?.textContent).toBe("29");
-  });
-
-  it("빈 우표가 아닌 우표는 가장자리 점선 색을 덮어쓰지 않는다", () => {
-    expect(stampOf(3, "M").style.getPropertyValue("--stamp-mark")).toBe("");
   });
 });
 
@@ -97,12 +99,23 @@ describe("SVG 그림 안의 우표(SvgStamp)", () => {
     return el;
   };
 
-  it.each(KINDS)("%s 우표는 Stamp와 같은 바탕 토큰이고, 안쪽에 흰 사각 점선(굵기·대시·간격이 같다)이 돈다", (kind) => {
+  it.each(KINDS)("%s 우표는 Stamp와 같은 바탕 토큰이고, 안쪽에 종이색 사각 점선(굵기·대시·간격이 같다)이 돈다", (kind) => {
     const el = svgStamp(kind, "M");
     const [ground, dash] = [...el.querySelectorAll("rect")];
     expect(ground?.getAttribute("fill")).toBe(kind === "gift" ? "var(--color-gift)" : kind === "rest" ? "var(--color-rest-stamp)" : `var(--color-mood-${kind})`);
     expect([ground?.getAttribute("width"), ground?.getAttribute("height")]).toEqual(["35", "21.6"]);
-    expect([dash?.getAttribute("stroke"), dash?.getAttribute("stroke-width"), dash?.getAttribute("stroke-dasharray")]).toEqual(["var(--color-stamp-mark)", "2", "2 2"]);
+    expect([dash?.getAttribute("stroke"), dash?.getAttribute("stroke-width"), dash?.getAttribute("stroke-dasharray")]).toEqual(["var(--stamp-paper, var(--color-bg))", "2", "2 2"]);
+  });
+
+  it("후미 허리 띠처럼 톱니 색을 주면 그 색(흰 BODY_EDGE)으로 그린다", () => {
+    const { container } = render(
+      <svg>
+        <SvgStamp kind={2} size="M" x={0} y={0} width={35} height={21.6} edge={BODY_EDGE} />
+        <SvgStampFrame ground="var(--color-focus)" size="S" x={0} y={0} width={8} height={10} />
+      </svg>,
+    );
+    const [body, band] = [...container.querySelectorAll("[data-stamp-frame]")].map((g) => g.querySelectorAll("rect")[1]?.getAttribute("stroke"));
+    expect([body, band]).toEqual(["var(--color-stamp-mark)", "var(--stamp-paper, var(--color-bg))"]);
   });
 
   it("무늬는 Stamp와 같은 40×26 틀을 우표 폭의 112%로 가운데에 두고, S는 무늬가 없다", () => {
