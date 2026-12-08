@@ -15,13 +15,13 @@ struct SnapshotProvider: TimelineProvider {
 
     func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
         let now = Date()
-        let day = WidgetSnapshot.load(from: Self.sharedFolder())?.day(on: LocalDay.string(now, calendar: .current))
+        let day = WidgetSnapshot.load(from: Self.sharedFolder())?.day(on: LocalDay.string(now, calendar: LocalDay.calendar))
         completion(SnapshotEntry(date: now, day: day))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let snapshot = WidgetSnapshot.load(from: Self.sharedFolder())
-        let items = WidgetTimeline.items(now: Date(), snapshot: snapshot, calendar: .current)
+        let items = WidgetTimeline.items(now: Date(), snapshot: snapshot, calendar: LocalDay.calendar)
         let entries = items.map { SnapshotEntry(date: $0.date, day: $0.day) }
         // 자료가 없으면 앱이 자료를 쓰며 다시 그리게 할 때까지 기다린다. 있으면 마지막 항목(마지막 날 다음 자정) 뒤에 다시 묻는다
         completion(Timeline(entries: entries, policy: snapshot == nil ? .never : .atEnd))

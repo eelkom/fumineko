@@ -82,9 +82,18 @@ struct WidgetDay: Decodable, Equatable {
 }
 
 enum LocalDay {
-    /// 기기 로컬 날짜. 웹의 `localDate`와 같은 `YYYY-MM-DD`
+    /// 기기 시간대의 그레고리력. 기기 달력을 일본 연호나 불기로 두어도 날짜와 자정은 앱과 같은 그레고리력으로 센다
+    static var calendar: Calendar {
+        var calendar = Calendar(identifier: .gregorian)
+        calendar.timeZone = .current
+        return calendar
+    }
+
+    /// 기기 로컬 날짜. 웹의 `localDate`와 같은 `YYYY-MM-DD`. 넘긴 달력의 시간대만 쓰고 연월일은 늘 그레고리력이다
     static func string(_ date: Date, calendar: Calendar) -> String {
-        let c = calendar.dateComponents([.year, .month, .day], from: date)
+        var gregorian = Calendar(identifier: .gregorian)
+        gregorian.timeZone = calendar.timeZone
+        let c = gregorian.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", c.year ?? 0, c.month ?? 0, c.day ?? 0)
     }
 }

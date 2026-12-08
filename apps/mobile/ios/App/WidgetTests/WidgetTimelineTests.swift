@@ -45,6 +45,23 @@ final class WidgetTimelineTests: XCTestCase {
         XCTAssertEqual(items[1].date, at("2026-11-28 00:00:00", la))
     }
 
+    func testAC7_기기_달력이_일본_연호나_불기여도_그레고리력_날짜로_고른다() throws {
+        for identifier in [Calendar.Identifier.japanese, .buddhist] {
+            var device = Calendar(identifier: identifier)
+            device.timeZone = seoul.timeZone
+            let items = WidgetTimeline.items(now: at("2026-11-27 23:59:30", seoul), snapshot: try fixture(), calendar: device)
+            XCTAssertEqual(items[0].day?.date, "2026-11-27", "\(identifier)")
+            XCTAssertEqual(items[1].date, at("2026-11-28 00:00:00", seoul), "\(identifier)")
+            XCTAssertEqual(items[1].day?.date, "2026-11-28", "\(identifier)")
+            XCTAssertEqual(items.count, 1 + 12, "\(identifier)")
+        }
+    }
+
+    func testAC7_위젯은_기기_시간대의_그레고리력을_쓴다() {
+        XCTAssertEqual(LocalDay.calendar.identifier, .gregorian)
+        XCTAssertEqual(LocalDay.calendar.timeZone, TimeZone.current)
+    }
+
     func testAC7_달이_바뀌면_새_달의_달력이_된다() throws {
         let items = WidgetTimeline.items(now: at("2026-11-30 22:00:00", seoul), snapshot: try fixture(), calendar: seoul)
         let november = try XCTUnwrap(items[0].day)
