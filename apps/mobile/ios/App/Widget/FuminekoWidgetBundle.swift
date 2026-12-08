@@ -63,10 +63,11 @@ private struct FamilyReader<Content: View>: View {
 }
 
 private extension WidgetConfiguration {
-    /// 시안은 위젯 가장자리까지 그린다. iOS 17부터 생긴 기본 여백을 끈다
+    /// 시안은 위젯 가장자리까지 그린다. iOS 17부터 생긴 기본 여백을 끈다.
+    /// 대기 모드와 iPad 잠금 화면이 종이색 바탕을 걷어 내면 어두운 글자가 어두운 화면에 묻히므로 바탕을 남긴다
     func edgeToEdge() -> some WidgetConfiguration {
         if #available(iOS 17.0, *) {
-            return contentMarginsDisabled()
+            return contentMarginsDisabled().containerBackgroundRemovable(false)
         }
         return self
     }
