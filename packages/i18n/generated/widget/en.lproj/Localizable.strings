@@ -1,0 +1,8 @@
+/* pnpm gen이 messages/en.json의 widget 절에서 만든다. 손으로 고치지 않는다. */
+"empty" = "Open the app to meet Fumi";
+"fumiName" = "Fumi";
+"fumiAbout" = "See Fumi, the body length, and whether today's envelope is sent";
+"calendarName" = "Mood calendar";
+"calendarAbout" = "See the mood stamps you put on each day as a calendar";
+"letterName" = "Letter from Fumi";
+"letterAbout" = "Read today's letter Fumi left for you";

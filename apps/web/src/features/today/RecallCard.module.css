@@ -9,6 +9,7 @@
   padding: var(--space-3) var(--space-4);
   border: var(--hairline-width) solid var(--color-line);
   background: var(--color-cream);
+  --stamp-paper: var(--color-cream);
   text-align: left;
   font: inherit;
   color: var(--color-ink);

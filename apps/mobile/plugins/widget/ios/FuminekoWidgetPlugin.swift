@@ -13,9 +13,6 @@ public class FuminekoWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "save", returnType: CAPPluginReturnPromise),
     ]
 
-    /// `packages/contracts`의 `WIDGET_SNAPSHOT_FILE`과 같은 이름이다
-    static let fileName = "widget.json"
-
     @objc func save(_ call: CAPPluginCall) {
         guard let json = call.getString("json") else {
             call.reject("json is required")
@@ -26,7 +23,7 @@ public class FuminekoWidgetPlugin: CAPPlugin, CAPBridgedPlugin {
             return
         }
         do {
-            try Data(json.utf8).write(to: folder.appendingPathComponent(Self.fileName), options: .atomic)
+            try Data(json.utf8).write(to: folder.appendingPathComponent(WidgetContract.fileName), options: .atomic)
             WidgetCenter.shared.reloadAllTimelines()
             call.resolve()
         } catch {

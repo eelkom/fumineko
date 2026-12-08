@@ -9,6 +9,7 @@
   --color-ink: #111111;
   --color-ink-2: #555555;
   --color-ink-3: #6e6e6e; /** 종이색 바탕 4.9:1, 크림 위 4.7:1 */
+  --color-ink-warm: #6b5e55; /** 홈 화면 위젯의 부제, 요일, 편지 날짜. 종이색 바탕 6.0:1 */
   --color-mood-1: #a9a5c2; /** 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다 */
   --color-mood-2: #9cc3dc; /** 별로야 */
   --color-mood-3: #9acfae; /** 그럭저럭 */
@@ -19,7 +20,7 @@
   --color-rest: #eae3d9; /** 월간 담장의 오늘 기록 전 봉인 */
   --color-rest-stamp: #cdbda4; /** 쉼 우표 바탕(오트밀). 흰 초승달 하나 */
   --color-gift: #d3b08a; /** 선물 우표 크래프트색. 흰 선 리본 */
-  --color-stamp-mark: #ffffff; /** 우표 안쪽 사각 점선과 무늬 */
+  --color-stamp-mark: #ffffff; /** 우표 안쪽 무늬와 후미 허리 띠 우표의 톱니 */
   --color-stamp-empty-ground: #ffffff; /** 빈 우표 틀 바탕 */
   --color-stamp-empty-edge: #b8ab9c; /** 빈 우표 틀(오지 않은 날, 기록 전 오늘)의 가장자리 톱니 */
   --color-stamp-empty-dash: #d6ccbf; /** 빈 우표 틀 안쪽 점선 네모 */

@@ -77,6 +77,7 @@
   position: relative;
   height: calc(var(--block) - var(--hairline-width));
   background: var(--color-cream);
+  --stamp-paper: var(--color-cream);
 }
 /* 1일 앞과 말일 뒤에 남는 블록: 옅은 꽃 무늬 */
 .flowerMark {

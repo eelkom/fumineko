@@ -1,0 +1,1 @@
+/* 언어별 값은 ko, en, ja 폴더에 있다. 이 파일은 xcodegen이 세 언어를 한 묶음(variant group)으로 잇게 하는 기준이라 비워 둔다 */

@@ -14,6 +14,8 @@
   border-top: 2px solid var(--color-primary);
   /* 바탕색. 시트 모양을 바꾸는 클래스가 바꾸고, 아래 고정 버튼 줄도 같은 색을 쓴다 */
   --sheet-bg: var(--color-bg);
+  /* 시트 위 우표의 톱니도 시트 바탕색이다 */
+  --stamp-paper: var(--sheet-bg);
   background: var(--sheet-bg);
   color: var(--color-ink);
 }
