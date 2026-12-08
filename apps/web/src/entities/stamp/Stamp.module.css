@@ -1,6 +1,8 @@
 /*
  * 우표: 색 면 안쪽 가장자리에 사각 점선 톱니(색은 Stamp가 --stamp-edge로 준다). 대시 길이, 간격, 굵기가 모두 --stamp-dash다.
- * 네 변을 반복 그라디언트로 그려 브라우저마다 다른 dotted·dashed 모양을 피한다
+ * 네 변을 반복 그라디언트로 그려 브라우저마다 다른 dotted·dashed 모양을 피한다.
+ * Figma 안쪽 점선처럼 변마다 양 끝 모서리에 반 대시를 두고, 정수 개가 꼭 맞게 대시와 간격을 함께 늘이거나 줄인다(round).
+ * 그래서 모서리는 두 변의 반 대시가 만나는 ㄱ자이고 크기가 대시 주기의 배수가 아니어도 끝이 잘리지 않는다
  */
 .stamp {
   position: relative;
@@ -8,11 +10,12 @@
   flex: none;
   box-sizing: border-box;
   overflow: hidden;
+  /* 한 주기 = 반 대시, 가운데 빈칸(25~75%), 반 대시. 이웃 주기의 반 대시끼리 이어져 대시 하나가 되고 변 양 끝에는 반 대시가 남는다 */
   background:
-    linear-gradient(90deg, var(--stamp-edge) 50%, transparent 0) top left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
-    linear-gradient(90deg, var(--stamp-edge) 50%, transparent 0) bottom left / calc(var(--stamp-dash) * 2) var(--stamp-dash) repeat-x,
-    linear-gradient(180deg, var(--stamp-edge) 50%, transparent 0) top left / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
-    linear-gradient(180deg, var(--stamp-edge) 50%, transparent 0) top right / var(--stamp-dash) calc(var(--stamp-dash) * 2) repeat-y,
+    linear-gradient(90deg, var(--stamp-edge) 25%, transparent 25% 75%, var(--stamp-edge) 75%) left top / calc(var(--stamp-dash) * 2) var(--stamp-dash) round no-repeat,
+    linear-gradient(90deg, var(--stamp-edge) 25%, transparent 25% 75%, var(--stamp-edge) 75%) left bottom / calc(var(--stamp-dash) * 2) var(--stamp-dash) round no-repeat,
+    linear-gradient(180deg, var(--stamp-edge) 25%, transparent 25% 75%, var(--stamp-edge) 75%) left top / var(--stamp-dash) calc(var(--stamp-dash) * 2) no-repeat round,
+    linear-gradient(180deg, var(--stamp-edge) 25%, transparent 25% 75%, var(--stamp-edge) 75%) right top / var(--stamp-dash) calc(var(--stamp-dash) * 2) no-repeat round,
     var(--stamp-ground);
 }
 

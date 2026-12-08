@@ -232,7 +232,7 @@ describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 
     // 에픽이 아닌 마디마다 우표 틀이 하나씩이고, 선물, 기록, 집중 마디가 모두 들어 있다
     expect(frames).toHaveLength(links.filter((l) => l.rarity !== "epic").length);
     expect(new Set(links.map((l) => l.source))).toEqual(new Set(["gift", "daily_entry", "focus_timer"]));
-    expect(new Set(frames.map((g) => g.querySelectorAll("rect")[1]?.getAttribute("stroke")))).toEqual(new Set(["var(--color-stamp-mark)"]));
+    expect(new Set(frames.map((g) => g.querySelector("[data-part='edge']")?.getAttribute("fill")))).toEqual(new Set(["var(--color-stamp-mark)"]));
   });
 
   it("AC-4 기록이 지워져 기분을 모르는 기록 마디도 무늬로 그날 기분 우표를 고른다", () => {
