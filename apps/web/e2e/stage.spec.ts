@@ -156,7 +156,7 @@ test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 A
 });
 
 for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en", 21], ["ja", 21]] as const) {
-  test(`무대 AC-3 ${lang} ${hour}시: 하늘 그림은 말풍선과 꼬리 둘레 12를 비우고 집 몸통은 허리 우표 띠 윗선에서 끝난다`, async ({ page }) => {
+  test(`무대 AC-3 ${lang} ${hour}시: 하늘 그림은 말풍선과 꼬리 둘레 12를 비우고 집 벽은 땅 선까지 내려온다`, async ({ page }) => {
     await page.clock.setFixedTime(new Date(`2026-11-30T${hour}:00:00+09:00`));
     await page.goto(`/${lang}/app`);
     await ready(page);
@@ -173,14 +173,15 @@ for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en
         const bubble = root.querySelector("p:has(> svg)")!;
         const o = layer.getBoundingClientRect();
         const v = (name: string) => parseFloat(layer.style.getPropertyValue(name));
-        const pet = box(root.querySelector('[data-mark="head"]')!.closest("svg")!);
         return {
           hole: { left: o.left + v("--clear-x"), top: o.top + v("--clear-y"), right: o.left + v("--clear-x") + v("--clear-w"), bottom: o.top + v("--clear-y") + v("--clear-h") },
           bubble: [box(bubble), box(bubble.querySelector("svg")!)],
           skyItems: root.querySelectorAll("[data-sky-item]").length,
           houses: box(root.querySelector("[data-part='houses']")!),
-          // 허리 우표 띠 윗선: 후미 그림(높이 130) 안 y=58
-          band: pet.top + ((pet.bottom - pet.top) * 58) / 130,
+          ground: (() => {
+            const g = box(root.querySelector("[data-part='ground']")!);
+            return (g.top + g.bottom) / 2;
+          })(),
         };
       });
     const holeCovers = (s: Awaited<ReturnType<typeof read>>) =>
@@ -188,8 +189,8 @@ for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en
     const before = await read();
     expect(before.skyItems).toBeGreaterThan(0);
     expect(holeCovers(before), JSON.stringify(before)).toBe(true);
-    // 집 몸통 선은 안쪽으로 그려 아래 끝이 띠 윗선과 선 굵기 안에서 맞는다
-    expect(Math.abs(before.houses.bottom - before.band)).toBeLessThanOrEqual(1.5);
+    // 집 벽은 안쪽으로 선을 그려 아래 끝이 땅 선 가운데와 선 굵기 안에서 맞는다(떠 보이지 않는다)
+    expect(Math.abs(before.houses.bottom - before.ground)).toBeLessThanOrEqual(1.5);
     // 무대를 밀어 말풍선이 움직여도 비운 자리가 따라온다
     await page
       .locator('[data-mark="head"]')

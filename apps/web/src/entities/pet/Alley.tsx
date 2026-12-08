@@ -13,14 +13,14 @@ export const ALLEY_GROUND_INSET = 21;
 /** 후미 발바닥이 무대 아래에서 떨어진 거리. 땅 선 바로 위에 선다(오늘 무대와 놀기 무대. Today.module.css의 22와 같다) */
 export const STAGE_FEET_INSET = ALLEY_GROUND_INSET + 1;
 
-/** 무대에 선 후미의 허리 우표 띠 윗선이 무대 아래에서 떨어진 거리. 발바닥 자리와 캐릭터 배율로 정해지고, 집 몸통이 여기서 끝난다 */
+/** 무대에 선 후미의 허리 우표 띠 윗선이 무대 아래에서 떨어진 거리. 발바닥 자리와 캐릭터 배율로 정해지고, 집 지붕 높이가 이 선을 기준으로 놓인다 */
 export const bandTopInset = (feetInset: number, scale: number) => feetInset + (FRAME.feetY - FRAME.bodyY) * scale;
 
 /**
  * 후미가 사는 골목(D6). 칠하지 않은 바탕에 갈색 선으로 왼쪽의 집 세 채, 낮에는 해와 구름과 굴뚝 연기,
  * 밤에는 초승달과 별과 불 켜진 창, 무대 폭을 가로지르는 땅 선, 머리 쪽 끝의 고양이 귀 우체통을 그린다.
  * 그림은 늘리지 않고 px로 그린다: 집은 왼쪽, 우체통은 오른쪽 끝에 붙고 구름과 별은 무대 폭에 대한 비율 자리에 놓인다.
- * 땅 선은 아래에서 ALLEY_GROUND_INSET, 집 몸통은 bandTop(후미 허리 우표 띠 윗선)에서 끝나 우표 띠 아래로 선이 지나가지 않는다.
+ * 땅 선은 아래에서 ALLEY_GROUND_INSET이다. 집 지붕은 bandTop(후미 허리 우표 띠 윗선) 기준 자리에 놓이고, 벽은 땅 선까지 내려와 집이 땅에 선다.
  * 하늘(해, 달, 별, 구름)은 감싼 요소의 CSS 변수 --clear-x, --clear-y, --clear-w, --clear-h 사각형을 비운다(오늘 화면의 말풍선 둘레). 변수가 없으면 비우지 않는다.
  * paper를 켜면 흰 종이를 깐다(이미지로 옮겨 그리는 엽서). 화면에서는 무대 상자가 흰 종이다
  */
@@ -52,7 +52,7 @@ export const Alley = memo(function Alley({
       </defs>
       {paper && <rect width="100%" height="100%" fill={ColorStage} />}
       <g mask={`url(#${maskId})`}>{scene === "night" ? <NightSky /> : <DaySky />}</g>
-      <Houses base={height - bandTop} scene={scene} />
+      <Houses base={height - bandTop} ground={ground} scene={scene} />
       <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
       {postbox && (
         <svg x="100%" y={ground + LINE / 2 - POSTBOX.height} overflow="visible">

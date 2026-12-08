@@ -142,25 +142,33 @@ function CrossWindow({ x, y, body, lit }: { x: number; y: number; body: string; 
 }
 
 /**
- * 왼쪽의 낮고 통통한 집 세 채(세모 지붕과 굴뚝에 동그란 창, 둥근 지붕에 아치 문, 세모 지붕에 십자 창 둘). 묶음은 높이 HOUSES_HEIGHT이고 아래 끝이 base다.
+ * 왼쪽의 낮고 통통한 집 세 채(세모 지붕과 굴뚝에 동그란 창, 둥근 지붕에 아치 문, 세모 지붕에 십자 창 둘).
+ * 지붕과 창은 높이 HOUSES_HEIGHT 묶음에 그리고 묶음 아래 끝을 base에 둔다. 벽과 아치 문은 ground(땅 선 가운데)까지 내려와 집이 땅에 선다.
  * 몸통 선은 시안처럼 안쪽으로 그린다. 밤에는 창 넷 중 셋(동그란 창과 십자 창 둘)에 불이 켜지고, 낮에는 굴뚝 위에 연기 점 둘이 오른다
  */
-export function Houses({ base, scene }: { base: number; scene: Scene }) {
+export function Houses({ base, ground, scene }: { base: number; ground: number; scene: Scene }) {
   const night = scene === "night";
   const body = night ? NIGHT_HOUSE : ColorStage;
   const half = LINE / 2;
   const box = (x: number, y: number, w: number, h: number) => <rect x={x + half} y={y + half} width={w - LINE} height={h - LINE} fill={body} />;
+  // 묶음 아래 끝(base)에서 땅 선까지 벽을 더 내리는 길이
+  const drop = Math.max(0, ground - base);
+  const wall = (x: number, y: number, w: number) => (
+    <rect data-part="wall" x={x + half} y={y + half} width={w - LINE} height={HOUSES_HEIGHT + drop - y - LINE} fill={body} />
+  );
   return (
     <g data-part="houses" transform={`translate(5 ${base - HOUSES_HEIGHT})`} opacity={night ? 0.6 : 0.5} stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
       {box(32, 3, 5, 9)}
       <path d="M7.76 20C5.02 20 3.71 16.62 5.74 14.78L19.98 1.83C21.13 0.79 22.87 0.79 24.02 1.83L38.26 14.78C40.29 16.62 38.98 20 36.24 20H7.76Z" fill={body} />
-      {box(3, 20, 38, 36)}
+      {wall(3, 20, 38)}
       <circle data-window={night ? "lit" : "dark"} cx="22" cy="32" r="3.9" strokeWidth="1.2" {...windowFill(night, body)} />
-      {box(62, 39, 26, 17)}
+      {wall(62, 39, 26)}
       <path d="M59 39C59 30 66 25 75 25C84 25 91 30 91 39H59Z" fill={body} />
-      <path data-window="dark" d="M72.1 54V48.5C72.1 46.9 73.4 45.6 75 45.6C76.6 45.6 77.9 46.9 77.9 48.5V54Z" fill={body} strokeWidth="1.2" />
+      <g data-part="door" transform={`translate(0 ${drop})`}>
+        <path data-window="dark" d="M72.1 54V48.5C72.1 46.9 73.4 45.6 75 45.6C76.6 45.6 77.9 46.9 77.9 48.5V54Z" fill={body} strokeWidth="1.2" />
+      </g>
       <path d="M106.7 28C103.85 28 102.61 24.4 104.85 22.64L119.15 11.45C120.24 10.6 121.76 10.6 122.85 11.45L137.15 22.64C139.39 24.4 138.15 28 135.3 28H106.7Z" fill={body} />
-      {box(101, 28, 40, 28)}
+      {wall(101, 28, 40)}
       <CrossWindow x={109.6} y={35.6} body={body} lit={night} />
       <CrossWindow x={125.6} y={35.6} body={body} lit={night} />
       {!night && (

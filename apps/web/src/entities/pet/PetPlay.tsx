@@ -76,7 +76,7 @@ export function PetPlay({ links, character, moodColor, move, onMoveEnd }: PetPla
   const ms = reduced ? REDUCED_MOVE_MS : move ? MOVE_MS[move] : 0;
 
   // 무대 폭에 맞춰 줄이되(너무 작아지지 않게), 발바닥을 골목 땅 선 위에 세운다. 무대 크기가 바뀌면 다시 맞춘다.
-  // 줄인 배율로 허리 우표 띠 윗선이 정해지고, 골목의 집 몸통이 거기서 끝난다(배율 state가 바뀌면 골목만 한 번 더 그린다)
+  // 줄인 배율로 허리 우표 띠 윗선이 정해지고, 골목의 집 지붕 높이가 그 선을 따른다(배율 state가 바뀌면 골목만 한 번 더 그린다)
   const [overflow, setOverflow] = useState(false);
   const [scale, setScale] = useState<number>(PLAY_SCALE.max);
   useLayoutEffect(() => {

@@ -76,12 +76,20 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect(container.querySelector("svg > rect")?.getAttribute("fill")).toBe("#ffffff");
   });
 
-  it("무대 AC-3 집 몸통은 허리 우표 띠 윗선에서 끝나고 땅 선은 그 아래 발바닥 자리를 지난다", () => {
-    const { container } = render(<Alley sky="day" height={240} bandTop={72} />);
-    // 집 묶음은 높이 56이고 아래 끝이 띠 윗선(무대 아래에서 72)이다
-    expect(container.querySelector("[data-part='houses']")?.getAttribute("transform")).toBe(`translate(5 ${240 - 72 - 56})`);
+  it.each(["day", "night"] as const)("집 AC-2 AC-3 AC-4 %s: 지붕은 허리 우표 띠 윗선 기준 자리에 그대로 있고 세 집 벽과 아치 문은 땅 선까지 내려온다", (sky) => {
+    const { container } = render(<Alley sky={sky} height={240} bandTop={72} />);
+    // 집 묶음은 지붕 위끝이 띠 윗선(무대 아래에서 72)보다 56 위다
+    const houses = container.querySelector("[data-part='houses']")!;
+    expect(houses.getAttribute("transform")).toBe(`translate(5 ${240 - 72 - 56})`);
     expect(container.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe(String(240 - ALLEY_GROUND_INSET));
     expect(bandTopInset(22, 1)).toBe(72);
+    // 묶음 위끝은 무대 위에서 112, 땅 선 가운데는 219이니 묶음 안에서 땅 선은 107이다.
+    // 벽은 안쪽으로 선을 그려 바깥 아래 끝(y + height + 선 굵기 절반 0.75)이 107에 닿고, 문은 묶음 아래 끝(56)에서 51 내려온다
+    const walls = [...houses.querySelectorAll<SVGRectElement>("[data-part='wall']")];
+    expect(walls).toHaveLength(3);
+    for (const w of walls) expect(Number(w.getAttribute("y")) + Number(w.getAttribute("height")) + 0.75).toBeCloseTo(107);
+    expect(houses.querySelector("[data-part='door']")?.getAttribute("transform")).toBe("translate(0 51)");
+    expect(houses.querySelectorAll("[data-window='lit']")).toHaveLength(sky === "night" ? 3 : 0);
   });
 
   it("무대 AC-3 하늘만 감싼 요소가 준 사각형(말풍선 둘레)을 비우고, 집과 땅 선과 우체통은 비우지 않는다", () => {
