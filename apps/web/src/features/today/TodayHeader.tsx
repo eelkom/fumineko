@@ -7,6 +7,7 @@ import { useRestedOn } from "@/store/useRestToday";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { Stamp } from "@/entities/stamp/Stamp";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { isAppBuild } from "@/platform/buildTarget";
 import { LanguageButton } from "@/shared/ui/language/LanguageButton";
 import { TopBar } from "@/shared/ui/TopBar";
 import { useTodayLabel } from "@/store/useTodayLabel";
@@ -33,7 +34,8 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
 
   return (
     <>
-      <TopBar title={todayLabel} action={<LanguageButton />} />
+      {/* 앱은 언어를 설정의 언어 행에서만 바꾸고, 머리 언어 버튼은 웹에만 둔다 */}
+      <TopBar title={todayLabel} action={isAppBuild ? undefined : <LanguageButton />} />
       <ol className={sent > 0 ? styles.weekWithSum : styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);
