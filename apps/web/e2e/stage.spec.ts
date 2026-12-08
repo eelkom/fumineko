@@ -154,3 +154,73 @@ test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 A
   expect(b.right).toBeLessThanOrEqual(WIDTH - 16 - 16);
   await expect(stage).toBeVisible();
 });
+
+for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en", 21], ["ja", 21]] as const) {
+  test(`무대 AC-3 ${lang} ${hour}시: 하늘 그림은 말풍선과 꼬리 둘레 12를 비우고 집 몸통은 허리 우표 띠 윗선에서 끝난다`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`2026-11-30T${hour}:00:00+09:00`));
+    await page.goto(`/${lang}/app`);
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    const alley = page.locator("div:has(> svg[data-scene])").first();
+    await expect(alley.locator("> svg")).toHaveAttribute("data-scene", hour === 21 ? "night" : "day");
+    const read = () =>
+      alley.evaluate((layer) => {
+        const box = (el: Element) => {
+          const r = el.getBoundingClientRect();
+          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
+        };
+        const root = layer.closest("section")!;
+        const bubble = root.querySelector("p:has(> svg)")!;
+        const o = layer.getBoundingClientRect();
+        const v = (name: string) => parseFloat(layer.style.getPropertyValue(name));
+        const pet = box(root.querySelector('[data-mark="head"]')!.closest("svg")!);
+        return {
+          hole: { left: o.left + v("--clear-x"), top: o.top + v("--clear-y"), right: o.left + v("--clear-x") + v("--clear-w"), bottom: o.top + v("--clear-y") + v("--clear-h") },
+          bubble: [box(bubble), box(bubble.querySelector("svg")!)],
+          skyItems: root.querySelectorAll("[data-sky-item]").length,
+          houses: box(root.querySelector("[data-part='houses']")!),
+          // 허리 우표 띠 윗선: 후미 그림(높이 130) 안 y=58
+          band: pet.top + ((pet.bottom - pet.top) * 58) / 130,
+        };
+      });
+    const holeCovers = (s: Awaited<ReturnType<typeof read>>) =>
+      s.bubble.every((b) => s.hole.left <= b.left - 11.5 && s.hole.top <= b.top - 11.5 && s.hole.right >= b.right + 11.5 && s.hole.bottom >= b.bottom + 11.5);
+    const before = await read();
+    expect(before.skyItems).toBeGreaterThan(0);
+    expect(holeCovers(before), JSON.stringify(before)).toBe(true);
+    // 집 몸통 선은 안쪽으로 그려 아래 끝이 띠 윗선과 선 굵기 안에서 맞는다
+    expect(Math.abs(before.houses.bottom - before.band)).toBeLessThanOrEqual(1.5);
+    // 무대를 밀어 말풍선이 움직여도 비운 자리가 따라온다
+    await page
+      .locator('[data-mark="head"]')
+      .first()
+      .evaluate((head) => {
+        let s = head.parentElement;
+        while (s && getComputedStyle(s).overflowX !== "auto") s = s.parentElement;
+        s?.scrollBy({ left: -60 });
+      });
+    await expect.poll(async () => holeCovers(await read())).toBe(true);
+  });
+}
+
+test("무대 AC-5 같이 놀기 무대는 흰 종이에 접힘선 1px, 그림자 없이 우체통 없는 골목이고 후미 발바닥이 땅 선 위에 선다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const frame = page.locator("#me-play").locator("xpath=following-sibling::div[1]");
+  const f = await frame.evaluate((el) => {
+    const s = getComputedStyle(el);
+    return { bg: s.backgroundColor, border: `${s.borderTopWidth} ${s.borderTopColor}`, shadow: s.boxShadow };
+  });
+  expect(f).toEqual({ bg: "rgb(255, 255, 255)", border: "1px rgb(217, 211, 200)", shadow: "none" });
+  await expect(frame.locator("[data-part='postbox']")).toHaveCount(0);
+  await expect(frame.locator("[data-part='houses']")).toHaveCount(1);
+  // 발바닥은 후미 그림(높이 130) 안 y=108이고 땅 선(굵기 1.5) 윗변에 닿는다
+  const gap = () =>
+    frame.evaluate((el) => {
+      const ground = el.querySelector("[data-part='ground']")!.getBoundingClientRect();
+      const pet = el.querySelector('[data-mark="head"]')!.closest("svg")!.getBoundingClientRect();
+      return Math.round(Math.abs(pet.top + (pet.height * 108) / 130 - (ground.top + ground.height / 2 - 1)));
+    });
+  await expect.poll(gap).toBeLessThanOrEqual(1);
+});

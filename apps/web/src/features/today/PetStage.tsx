@@ -20,6 +20,7 @@ import { NewsEnvelope } from "./NewsEnvelope";
 import { SegmentBand } from "./SegmentBand";
 import { StageCaption, type TodayChange } from "./StageCaption";
 import { focusScrollLeft, type Span } from "./stageScroll";
+import { useBubbleClearing } from "./useBubbleClearing";
 import { useStageView } from "./useStageView";
 import { useNews } from "./useNews";
 import styles from "./Today.module.css";
@@ -86,6 +87,8 @@ export function PetStage({
   const happy = growthSeq !== calmSeq;
   const scroller = useRef<HTMLDivElement>(null);
   const bubbleRef = useRef<HTMLParagraphElement>(null);
+  const alleyRef = useRef<HTMLDivElement>(null);
+  useBubbleClearing(alleyRef, bubbleRef, scroller);
   const { view, goTo } = useStageView(scroller, links.length, reduced);
 
   // 처음 그릴 때는 머리 쪽을 보여 준다. 그 뒤로는 마디가 늘 때만 따라가고, 고치기나 다른 탭의 쓰기로는 움직이지 않는다
@@ -158,7 +161,8 @@ export function PetStage({
   return (
     <section ref={ref} className={styles.stageWrap} aria-label={t("today.stage")}>
       <div className={styles.print} style={{ "--stage-height": `${STAGE_HEIGHT}px` } as CSSProperties}>
-        <div className={styles.alley}>
+        {/* 뒤의 골목 그림. 말풍선 둘레는 하늘에서 비운다 */}
+        <div ref={alleyRef} className={styles.alley}>
           <Alley sky={sky} height={STAGE_HEIGHT} />
         </div>
         <div ref={scroller} className={styles.stage}>

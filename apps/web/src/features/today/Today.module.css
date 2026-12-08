@@ -82,7 +82,7 @@
   display: block;
 }
 
-/* 무대는 종이 화면 안의 각진 액자다. 화면 여백(16) 안에 들고, 아래에 캡션 한 줄이 붙는다 */
+/* 무대는 크림 종이 화면 안의 흰 종이 액자다. 화면 여백(16) 안에 들고, 아래에 캡션 한 줄이 붙는다 */
 .stageWrap {
   /* 시안: 7일 줄 아래 12, 캡션 아래 24 */
   margin-top: calc(var(--space-3) - var(--space-5));
@@ -104,29 +104,20 @@
   isolation: isolate;
   /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
   overflow-x: clip;
-  /* 액자: 모서리 없이 접힘선 한 줄 */
+  /* 액자: 흰 종이에 모서리 없이 접힘선 한 줄. 그림자와 안쪽 그늘은 없다 */
   border: var(--hairline-width) solid var(--color-fold);
-}
-/* 액자 안쪽 위에 지는 그늘 18px. 그림 위에 얹지만 누르는 것을 가로채지 않는다 */
-.print::after {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 18px;
-  z-index: 3;
-  background: linear-gradient(color-mix(in srgb, var(--color-ink) 18%, transparent), transparent);
-  pointer-events: none;
+  background: var(--color-stage);
 }
 .stage {
   /* 무대: 높이 240, 땅은 아래에서 30. 캐릭터는 1배로 오른쪽(우체통 옆)에 붙고 긴 몸은 왼쪽으로 스크롤한다.
-     뒤의 골목 그림(.alley)이 하늘과 땅을 그리므로 무대 자체는 비어 있다. 배율(--pet-scale)은 감싼 .print에서 정한다 */
+     뒤의 골목 그림(.alley)이 하늘과 집과 땅 선을 그리므로 무대 자체는 비어 있다. 배율(--pet-scale)은 감싼 .print에서 정한다 */
   position: relative;
   display: flex;
   height: var(--stage-height);
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  /* 발바닥(그림 y=108)이 땅 아래 8px에 서도록 위를 띄운다 */
+  /* 발바닥(그림 y=108)이 무대 아래에서 22, 골목 땅 선 바로 위에 서도록 위를 띄운다 */
   padding: var(--stage-sky) 0 0;
 }
 .stage::-webkit-scrollbar {
@@ -359,7 +350,7 @@
   font-weight: 600;
 }
 
-/* 후미가 사는 골목: 무대 뒤 전체를 덮는 그림 */
+/* 후미가 사는 골목: 무대 뒤 전체를 덮는 그림. 말풍선 둘레(useBubbleClearing이 재어 주는 --clear-*)는 골목이 하늘에서 비운다 */
 .alley {
   position: absolute;
   inset: 0 0 auto;
@@ -411,6 +402,8 @@
   /* 끊을 곳이 없는 긴 낱말도 말풍선 밖으로 넘치지 않게 한다 */
   overflow-wrap: anywhere;
   color: var(--color-ink);
+  /* 말풍선과 꼬리를 한 모양으로 오른쪽 아래에 흐림 없는 납작한 그림자 */
+  filter: drop-shadow(2px 2px 0 var(--color-flat-shadow));
 }
 /* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따르고,
    아는 브라우저는 구(文節) 경계에서 끊어 낱말이 두 줄로 갈라지지 않게 한다 */
@@ -451,11 +444,12 @@
   width: auto;
 }
 
-/* 후미의 소식 봉투: 우체통 투입구(골목 그림 y=60 언저리)에 끼워져 있다. 무대 아래에서 172-60-44 */
+/* 후미의 소식 봉투: 우체통 투입구에 꽂혀 있다. 누르는 칸 가운데가 봉투 그림 가운데이고,
+   그 자리(무대 오른쪽 끝과 아래 끝에서 떨어진 거리)는 NewsEnvelope가 골목 우체통 자리에서 끌어와 --news-x, --news-y로 준다 */
 .news {
   position: absolute;
-  right: var(--space-3);
-  bottom: calc(172px - 60px - var(--size-tap));
+  right: calc(var(--news-x) - var(--size-tap) / 2);
+  bottom: calc(var(--news-y) - var(--size-tap) / 2);
   z-index: 2;
   display: grid;
   place-items: center;
