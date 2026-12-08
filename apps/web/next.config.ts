@@ -45,6 +45,7 @@ export const webOnly: NextConfig = {
       "@/platform/newsAlert/localAlerts": "./src/platform/newsAlert/localAlerts.web.ts",
       "@/features/newsAlert/NewsAlertScheduler": "./src/features/newsAlert/NewsAlertScheduler.web.ts",
       "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
+      "@/platform/widgetLink/OpenWidgetLink": "./src/platform/widgetLink/OpenWidgetLink.web.ts",
     },
   },
   async headers() {
