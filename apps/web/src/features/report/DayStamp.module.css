@@ -3,7 +3,8 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 3px;
+  /* 위젯 큰 달력처럼 숫자 아래 1px에 오늘 막대, 그 아래로 숨 쉴 틈을 두고 우표가 온다 */
+  gap: 5px;
 }
 .day {
   font-family: var(--font-family-latin);
@@ -22,9 +23,21 @@
 .day[data-tone="faint"] {
   color: var(--color-ink-3);
 }
+/* 오늘은 위젯 큰 달력처럼 굵은 숫자 아래 가운데에 짧은 갈색 막대를 둔다. 막대는 숫자와 우표 사이 틈에 떠 있어 우표 자리를 밀지 않는다 */
 .day[data-tone="today"] {
+  position: relative;
   font-weight: 700;
-  color: var(--color-brown);
+  color: var(--color-ink);
+}
+.day[data-tone="today"]::after {
+  content: "";
+  position: absolute;
+  top: calc(100% + 1px);
+  left: 50%;
+  width: 14px;
+  height: 2px;
+  margin-left: -7px;
+  background: var(--color-brown);
 }
 /* 우표는 시안(칸 44.7에 23.6×28.3)을 칸 46에 맞춘 크기 */
 .stamp {

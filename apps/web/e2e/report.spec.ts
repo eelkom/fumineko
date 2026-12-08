@@ -248,7 +248,7 @@ test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 �
   await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
 });
 
-test("담장 달력의 오늘 숫자에는 밑줄이 없고, 고른 오늘 우표에도 검은 테두리가 없다", async ({ page }) => {
+test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같은 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });
@@ -258,7 +258,57 @@ test("담장 달력의 오늘 숫자에는 밑줄이 없고, 고른 오늘 우�
   const look = await today.evaluate((el) => {
     const day = el.querySelector("[data-tone='today']")!;
     const stamp = el.querySelector("[data-stamp]")!;
-    return { underline: getComputedStyle(day).textDecorationLine, shadow: getComputedStyle(stamp).boxShadow };
+    const bar = getComputedStyle(day, "::after");
+    return {
+      weight: getComputedStyle(day).fontWeight,
+      color: getComputedStyle(day).color,
+      bar: { width: bar.width, height: bar.height, background: bar.backgroundColor },
+      shadow: getComputedStyle(stamp).boxShadow,
+    };
   });
-  expect(look).toEqual({ underline: "none", shadow: "none" });
+  const tokens = await page.evaluate(() => {
+    const read = (name: string) => {
+      const probe = document.createElement("i");
+      probe.style.color = `var(${name})`;
+      document.body.append(probe);
+      const color = getComputedStyle(probe).color;
+      probe.remove();
+      return color;
+    };
+    return { ink: read("--color-ink"), brown: read("--color-brown") };
+  });
+  expect(look).toEqual({
+    weight: "700",
+    color: tokens.ink,
+    bar: { width: "14px", height: "2px", background: tokens.brown },
+    shadow: "none",
+  });
+  // 막대는 숫자 가운데 아래에 있고 우표와 겹치지 않는다
+  const place = await today.evaluate((el) => {
+    const day = el.querySelector("[data-tone='today']")!;
+    const r = day.getBoundingClientRect();
+    const bar = getComputedStyle(day, "::after");
+    const left = r.left + parseFloat(bar.left) + parseFloat(bar.marginLeft);
+    const top = r.top + parseFloat(bar.top);
+    const stampTop = el.querySelector("[data-stamp]")!.getBoundingClientRect().top;
+    return { offCenter: Math.abs(left + 7 - (r.left + r.width / 2)), gapBelow: stampTop - (top + 2) };
+  });
+  expect(place.offCenter).toBeLessThanOrEqual(0.5);
+  expect(place.gapBelow).toBeGreaterThanOrEqual(1);
+  // 오늘이 아닌 칸에는 막대가 없다
+  const others = await monthly(page)
+    .locator("[data-tone='past'], [data-tone='faint']")
+    .evaluateAll((els) => els.map((el) => getComputedStyle(el, "::after").content));
+  expect(others.length).toBeGreaterThan(0);
+  expect(others.every((c) => c === "none" || c === "normal")).toBe(true);
+  // 막대가 생겨도 오늘이 있는 줄의 우표 윗변은 같다
+  const todayTop = await today.locator("[data-stamp]").evaluate((el) => el.getBoundingClientRect().top);
+  const row = await monthly(page)
+    .locator("[data-stamp]")
+    .evaluateAll(
+      (els, top) => els.map((el) => el.getBoundingClientRect().top - top).filter((d) => Math.abs(d) < 20).map(Math.abs),
+      todayTop,
+    );
+  expect(row.length).toBeGreaterThan(1);
+  expect(Math.max(...row)).toBeLessThanOrEqual(0.5);
 });

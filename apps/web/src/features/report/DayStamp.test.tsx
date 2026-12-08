@@ -37,7 +37,7 @@ describe("담장 달력 하루 칸(DayStamp)", () => {
     expect([day.dataset.day, day.dataset.tone]).toEqual(["2", "faint"]);
   });
 
-  it("AC-3 오늘은 기록 전이면 빈 우표 틀, 기록했거나 쉬었으면 그 우표이고, 어느 쪽이든 숫자가 오늘 표시(굵은 갈색)다", () => {
+  it("AC-3 오늘은 기록 전이면 빈 우표 틀, 기록했거나 쉬었으면 그 우표이고, 어느 쪽이든 숫자가 오늘 표시(굵은 숫자와 갈색 막대)다", () => {
     const before = draw({ date: "2026-11-28", state: "today" }, true);
     expect([before.stamp?.dataset.stamp, before.day.dataset.tone]).toEqual(["empty", "today"]);
     cleanup();
