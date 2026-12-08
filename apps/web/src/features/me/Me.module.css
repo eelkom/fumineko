@@ -216,9 +216,10 @@
   text-align: center;
 }
 
-/* 놀기 무대는 오늘 무대처럼 화면 폭 끝까지 골목을 깐다 */
+/* 같이 놀기 무대: 오늘 화면 무대와 같은 흰 종이 액자. 화면 여백 안에 들고 모서리 없이 접힘선 한 줄, 그림자는 없다 */
 .play {
-  margin-inline: calc(var(--app-gutter) * -1);
+  border: var(--hairline-width) solid var(--color-fold);
+  background: var(--color-stage);
 }
 
 /* 기록 목록 아래 "예시 다시 보기": 밑줄 글 링크 */
