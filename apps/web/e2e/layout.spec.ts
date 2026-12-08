@@ -86,3 +86,38 @@ test("AC-1 AC-2 AC-3 AC-4 어느 페이지도 스크롤바를 그리지 않고 �
   const wrap = page.locator("[class*='tableWrap']").first();
   expect(await wrap.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe("thin");
 });
+
+test("날짜 띠의 기분 우표, 쉼 우표, 빈 우표 틀이 한 높이에 선다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  // 24, 26, 28일만 기록한다. 25, 27, 29일은 쉰 날, 30일(오늘)은 기록 전 빈 틀이다
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    await new Promise((res, rej) => {
+      const tx = db.transaction(["segments", "entries"], "readwrite");
+      for (const d of [24, 26, 28]) {
+        const date = `2026-11-${d}`;
+        const n = String(d).padStart(12, "0");
+        const at = `${date}T12:00:00.000Z`;
+        const entryId = `97100000-0000-4000-8000-${n}`;
+        tx.objectStore("entries").put({ id: entryId, createdAt: at, updatedAt: at, localDate: date, mood: 4 });
+        tx.objectStore("segments").put({ id: `97000000-0000-4000-8000-${n}`, createdAt: at, updatedAt: at, source: "daily_entry", refId: entryId, patternId: "stripe", rarity: "common", earnedLocalDate: date });
+      }
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  await ready(page);
+  const week = page.getByRole("list", { name: "최근 7일" });
+  const tops = await week.locator("[data-stamp]").evaluateAll((els) => els.map((e) => ({ kind: e.getAttribute("data-stamp"), top: e.getBoundingClientRect().top })));
+  expect(new Set(tops.map((t) => t.kind)).size, JSON.stringify(tops)).toBeGreaterThanOrEqual(3);
+  for (const t of tops) expect(Math.abs(t.top - tops[0]!.top), JSON.stringify(tops)).toBeLessThanOrEqual(0.5);
+});
