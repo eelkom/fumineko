@@ -87,3 +87,19 @@ test("AC-5 날짜 띠, 회상, 돌아보기 그날 기록 보기, 받은 답장,
   await page.getByRole("button", { name: /23일 월/ }).click();
   await expectDaySheet(page);
 });
+
+test("지난 답장은 그날 시트에서 친구에게 건네는 엽서 화면으로 바뀌고 Esc로 닫힌다", async ({ page }) => {
+  await seed(page);
+  await page.goto("/ko/app/me/replies");
+  await page.getByRole("button", { name: /11월 23일 월요일/ }).click();
+  const day = page.getByRole("dialog", { name: "11월 23일 월요일" });
+  await day.getByRole("button", { name: "친구에게 건네기" }).click();
+  const share = page.getByRole("dialog", { name: "친구에게 건네기" });
+  await expect(share.getByRole("radiogroup", { name: "카드 비율" })).toBeVisible();
+  await expect(share.getByRole("heading", { name: "친구에게 건네기" })).toBeFocused();
+  await expect(share.getByRole("button", { name: /전날/ })).toHaveCount(0);
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("dialog")).toHaveCount(0);
+});
