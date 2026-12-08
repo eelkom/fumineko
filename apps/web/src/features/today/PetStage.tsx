@@ -2,7 +2,7 @@
 
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type CSSProperties, type Ref } from "react";
-import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, type LocalDate, type Milestone } from "@fumineko/domain";
+import { isActive, lengthCm, localDateToDate, SAMPLE_WEEK, todayBubble, type LocalDate, type Milestone } from "@fumineko/domain";
 import { Alley, useSky } from "@/entities/pet/Alley";
 import { expressionFor, type ExpressionMoment } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
@@ -147,7 +147,7 @@ export function PetStage({
   const realEntries = entries.filter((e) => isActive(e) && !e.isSample);
   const news = useNews();
   const sentToday = realEntries.some((e) => e.localDate === today);
-  const bubble = bubbleFor({ sent: realEntries.length > 0, sentToday });
+  const bubble = todayBubble({ sent: realEntries.length > 0, sentToday });
   // 작은 목표는 그날 생긴 마디로 넘었을 때만 오늘 변화다. 자정을 넘긴 화면은 다시 그날의 문장으로 돌아간다
   const change = changeFor({ milestone: growth?.segment.earnedLocalDate === today ? milestone : null, sentToday, resting: face.resting });
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
@@ -213,14 +213,6 @@ function changeFor({ milestone, sentToday, resting }: { milestone: Milestone | n
   if (sentToday) return { kind: "after" };
   if (resting) return { kind: "rest" };
   return { kind: "before" };
-}
-
-type Bubble = "welcome" | "before" | "after";
-
-/** 후미가 말풍선으로 할 말. 처음 온 날(보낸 봉투 없음)은 인사, 오늘 보내기 전과 뒤는 다른 한 줄이다 */
-function bubbleFor({ sent, sentToday }: { sent: boolean; sentToday: boolean }): Bubble {
-  if (!sent) return "welcome";
-  return sentToday ? "after" : "before";
 }
 
 /** 말풍선 꼬리. 후미의 입 쪽(오른쪽 아래)을 가리키고, 밑동이 말풍선 테두리를 덮어 한 선으로 잇는다 */

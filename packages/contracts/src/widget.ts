@@ -1,0 +1,62 @@
+import { localDateSchema, patternIdSchema, WIDGET_STAMPS } from "@fumineko/domain";
+import * as z from "zod/mini";
+
+/**
+ * 앱이 iOS 홈 화면 위젯에 넘기는 자료. 앱이 App Group 공유 폴더에 이 모양의 JSON 한 벌(`WIDGET_SNAPSHOT_FILE`)을 쓰고,
+ * 위젯 확장은 기기 로컬 날짜로 `days`에서 그날을 골라 배치만 한다. 오늘보다 앞이면 첫날, 마지막 날을 지났으면 마지막 날을 보인다.
+ * 문구는 앱이 고른 언어로 이미 풀어 쓴 글이라 위젯은 번역 파일을 갖지 않는다. 한 줄 기록 글은 담지 않는다.
+ * 모양을 바꾸면 `WIDGET_SNAPSHOT_VERSION`을 올린다. 위젯은 모르는 버전을 자료 없음으로 본다
+ */
+export const WIDGET_SNAPSHOT_VERSION = 1;
+export const WIDGET_SNAPSHOT_FILE = "widget.json";
+
+const text = z.string();
+/** 우표 종류. 기분 우표 `mood1`~`mood5`, 달 우표 `rest`, 빈 우표 틀 `frame`, 우표 없이 날짜만 `blank` */
+const stamp = z.enum(WIDGET_STAMPS);
+
+/** 달력 칸 하나. weekday는 그 언어의 짧은 요일, today는 굵은 날짜와 밑줄을 둔다 */
+const widgetCellSchema = z.object({
+  date: localDateSchema,
+  day: z.int().check(z.minimum(1), z.maximum(31)),
+  weekday: text,
+  stamp,
+  today: z.boolean(),
+});
+
+const widgetDaySchema = z.object({
+  date: localDateSchema,
+  /** 후미 작은, 중간. state는 그림(잠듦, 기본, 반가움, 쉼)을 고르고, band는 허리 우표 무늬(엉덩이 쪽부터 머리 쪽까지) */
+  fumi: z.object({
+    state: z.enum(["waiting", "sent", "rested"]),
+    stamp,
+    length: text,
+    status: text,
+    bubble: text,
+    band: z.array(patternIdSchema),
+  }),
+  /** 감정 달력 중간. 그날로 끝나는 7일 */
+  week: z.object({ title: text, subtitle: text, days: z.array(widgetCellSchema).check(z.length(7)) }),
+  /** 감정 달력 큰. 그날이 든 달을 일요일 시작 격자로, 1일 앞에 leadingBlanks칸을 비운다. weekdays는 일요일부터 */
+  month: z.object({
+    title: text,
+    subtitle: text,
+    weekdays: z.array(text).check(z.length(7)),
+    leadingBlanks: z.int().check(z.minimum(0), z.maximum(6)),
+    days: z.array(widgetCellSchema).check(z.minLength(28), z.maxLength(31)),
+  }),
+  /**
+   * 후미의 편지 중간. 본문은 위젯이 세 줄에서 말줄임한다.
+   * 소식을 끈 사람은 off가 true이고 본문은 그날 소식 대신 소식을 받으면 편지가 온다는 한 줄이다
+   */
+  letter: z.object({ date: text, body: text, sign: text, off: z.boolean() }),
+});
+
+export const widgetSnapshotSchema = z.object({
+  version: z.literal(WIDGET_SNAPSHOT_VERSION),
+  locale: z.enum(["ko", "en", "ja"]),
+  /** 오늘부터 날짜 순서로 이어진 날들 */
+  days: z.array(widgetDaySchema).check(z.minLength(1)),
+});
+export type WidgetSnapshot = z.infer<typeof widgetSnapshotSchema>;
+export type WidgetSnapshotDay = WidgetSnapshot["days"][number];
+export type WidgetSnapshotCell = WidgetSnapshotDay["week"]["days"][number];

@@ -534,5 +534,14 @@
     "no": "だいじょうぶ",
     "titleLead": "ふみが封筒を置いていったよ",
     "titleFriend": "{name}が封筒をくわえてきたよ"
+  },
+  "widget": {
+    "waiting": "今日の封筒を待っています",
+    "sent": "今日の封筒を送りました",
+    "weekTitle": "今週",
+    "weekSent": "7日のうち{count}日送りました",
+    "letterDate": "LETTER {month}.{day}",
+    "empty": "{final, select, other {アプリを開いて{name}に会ってみてください}}",
+    "newsOff": "{name}のおたよりを受け取ると、毎日手紙が届きます"
   }
 }

@@ -534,5 +534,14 @@
     "no": "No thanks",
     "titleLead": "Fumi left you an envelope",
     "titleFriend": "{name} brought you an envelope"
+  },
+  "widget": {
+    "waiting": "Waiting for today's envelope",
+    "sent": "Today's envelope is sent",
+    "weekTitle": "This week",
+    "weekSent": "Sent on {count} of 7 days",
+    "letterDate": "LETTER {month}.{day}",
+    "empty": "{final, select, other {Open the app to meet {name}}}",
+    "newsOff": "Get news from {name} for a letter every day"
   }
 }

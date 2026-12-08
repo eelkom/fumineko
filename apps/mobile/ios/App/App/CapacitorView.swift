@@ -9,10 +9,15 @@ public struct CapacitorView: UIViewControllerRepresentable {
     public func updateUIViewController(_ vc: CAPBridgeViewController, context: Context) {}
 }
 
-/// 앱에 묶은 웹 정적 빌드를 여는 화면. 기본과 다른 것은 라우터뿐이다.
+/// 앱에 묶은 웹 정적 빌드를 여는 화면. 기본과 다른 것은 라우터와 자체 플러그인 등록이다.
 final class FuminekoBridgeViewController: CAPBridgeViewController {
     override func router() -> Router {
         StaticExportRouter()
+    }
+
+    /// npm 패키지가 아닌 자체 플러그인(`apps/mobile/plugins`)은 `cap sync`가 찾지 못하므로 여기서 등록한다
+    override func capacitorDidLoad() {
+        bridge?.registerPluginInstance(FuminekoWidgetPlugin())
     }
 }
 

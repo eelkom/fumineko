@@ -22,3 +22,4 @@ export * from "./yearLetter";
 export * from "./together";
 export * from "./news";
 export * from "./newsAlert";
+export * from "./widget";

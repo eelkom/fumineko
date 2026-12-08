@@ -534,5 +534,14 @@
     "no": "괜찮아요",
     "titleLead": "후미가 봉투를 두고 갔어",
     "titleFriend": "{name}가 봉투를 물고 왔어"
+  },
+  "widget": {
+    "waiting": "오늘 봉투를 기다려요",
+    "sent": "오늘 봉투 보냈어요",
+    "weekTitle": "이번 주",
+    "weekSent": "7일 중 {count}일 보냈어요",
+    "letterDate": "LETTER {month}.{day}",
+    "empty": "앱을 열어 {name}{final, select, consonant {을} other {를}} 만나 보세요",
+    "newsOff": "{name}의 소식을 받으면 날마다 편지가 와요"
   }
 }

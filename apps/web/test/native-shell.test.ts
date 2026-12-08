@@ -39,6 +39,14 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     expect(read("src/features/newsAlert/NewsAlertScheduler.web.ts")).not.toMatch(/import/);
   });
 
+  it("AC-8 웹 빌드는 위젯 입구와 자료 넘기기를 플러그인 없는 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/widget/widgetBridge"]).toBe("./src/platform/widget/widgetBridge.web.ts");
+    expect(alias["@/features/widget/WidgetSync"]).toBe("./src/features/widget/WidgetSync.web.ts");
+    expect(read("src/platform/widget/widgetBridge.web.ts")).not.toMatch(/from "@capacitor/);
+    expect(read("src/features/widget/WidgetSync.web.ts")).not.toMatch(/import/);
+  });
+
   it("AC-3 웹 빌드는 마디 햅틱을 플러그인 없는 빈 모듈로 바꾼다", () => {
     const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
     expect(alias["@/platform/haptics"]).toBe("./src/platform/haptics.web.ts");

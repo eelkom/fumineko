@@ -6,7 +6,8 @@
   "exports": {
     ".": "./src/index.ts",
     "./stampBook": "./src/stampBook.ts",
-    "./appVersion": "./src/appVersion.ts"
+    "./appVersion": "./src/appVersion.ts",
+    "./widget": "./src/widget.ts"
   },
   "scripts": {
     "typecheck": "tsc -p tsconfig.json",
