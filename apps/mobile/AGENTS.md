@@ -20,6 +20,7 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 앱 버전은 Xcode의 `MARKETING_VERSION` 하나다. 웹 화면은 실행 중 `@capacitor/app`으로 이 값을 읽어 최소 지원 버전(Supabase `app_version_policy`)과 비교하므로 웹 빌드에 버전을 따로 적지 않는다. 버전을 올린 빌드가 스토어에 공개된 뒤에만 최소 지원 버전을 올린다.
 - 앱 이름은 언어마다 `ios/App/App/{ko,en,ja}.lproj/InfoPlist.strings`의 `CFBundleDisplayName`이다. 아이콘과 시작 화면은 `ios/App/App/Assets.xcassets`에 있다. 시작 화면 바탕(`LaunchBackground`)은 토큰 `ColorBg`를 옮겨 적은 값이라 토큰이 바뀌면 함께 바꾼다.
 - `ios/App/App/Info.plist`의 `ITSAppUsesNonExemptEncryption = false`는 App Store Connect 수출 규정 질문의 답이다. 앱은 통신에 운영체제가 주는 HTTPS(TLS)만 쓰고, 그 밖에는 인증용 해시(로그인 nonce, PKCE, 분석 가명 ID의 SHA-256)뿐이라 면제 대상이며, 이 값이 있으면 새 빌드가 질문 없이 테스터에게 열린다. 자체 암호화(직접 넣은 암호 라이브러리, 종단 간 암호화 등)를 더하면 다시 판단한다.
+- 자체 플러그인은 `plugins/<기능>/ios`에 두고 `ios/App/App.xcodeproj`의 App 타깃 소스에 더한 뒤 `CapacitorView.swift`의 `capacitorDidLoad`에서 등록한다(npm 패키지가 아니라 `cap sync`가 찾지 못한다). JS 쪽 입구는 `apps/web/src/platform/<기능>/`이다. `plugins/widget`은 홈 화면 위젯 자료(`packages/contracts`의 `widget`)를 App Group 폴더에 쓴다. App Group ID는 저장소에 쓰지 않고 빌드 설정 `FUMINEKO_APP_GROUP`이 Info.plist `FuminekoAppGroup`으로 넘기며, 비어 있으면 플러그인은 아무것도 쓰지 않는다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
 
 ## 함정
