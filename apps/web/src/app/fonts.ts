@@ -9,7 +9,7 @@ export const notoSansKr = Noto_Sans_KR({ preload: false, display: "swap", variab
 export const notoSansJp = Noto_Sans_JP({ preload: false, display: "swap", weight: ["400", "700"], variable: "--font-noto-sans-jp" });
 export const interTight = Inter_Tight({ subsets: ["latin"], display: "swap", variable: "--font-inter-tight" });
 
-/** 후미의 말(답장, 서명, 말풍선)에만 쓰는 손글씨. 한국어와 영어는 개구, 일본어는 클레 원(둘 다 SIL OFL 1.1). 쓰일 때만 받는다 */
+/** 후미의 말(답장, 서명, 말풍선)에 쓰는 손글씨. 한국어와 영어는 개구, 일본어는 클레 원(둘 다 SIL OFL 1.1). 무대 우체통의 POST 글씨는 언어와 상관없이 개구다. 쓰일 때만 받는다 */
 export const gaegu = Gaegu({ weight: ["400", "700"], preload: false, display: "swap", variable: "--font-gaegu" });
 export const kleeOne = Klee_One({ weight: ["400", "600"], preload: false, display: "swap", variable: "--font-klee-one" });
 

@@ -189,7 +189,7 @@ const HOUSES_HEIGHT = 95;
  * 투입구, 크림색 손글씨 POST, 집 몸통색 꺼내는 문, 오른쪽으로 납작한 그림자. 그림은 폭 38, 높이 POSTBOX.height이고 받침 아래 끝이 땅 선 가운데다.
  * 소식 봉투는 오늘 화면이 투입구 자리에 따로 꽂는다(NewsEnvelope)
  */
-/** POST 글씨는 시안대로 언어와 상관없이 Gaegu 굵게. 글꼴은 style로 준다(SVG 속성 안의 CSS 변수는 WebKit이 읽지 않는다) */
+/** POST 글씨는 시안대로 언어와 상관없이 Gaegu 굵게. 글꼴은 style로 준다(SVG 속성 안의 CSS 변수는 브라우저마다 다르게 읽는다) */
 const POST_FONT = { fontFamily: "var(--font-gaegu, 'Gaegu'), var(--font-family-hand)" } as const;
 
 export function PostBox() {
