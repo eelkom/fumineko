@@ -24,6 +24,8 @@
   --color-stamp-empty-edge: #b8ab9c; /** 빈 우표 틀(오지 않은 날, 기록 전 오늘)의 가장자리 톱니 */
   --color-stamp-empty-dash: #d6ccbf; /** 빈 우표 틀 안쪽 점선 네모 */
   --color-fold: #d9d3c8; /** 크림 위 접힘선 */
+  --color-stage: #ffffff; /** 무대 안 흰 종이(오늘 화면과 같이 놀기 무대) */
+  --color-flat-shadow: #e8dfd1; /** 무대 그림의 흐림 없는 납작한 그림자. 우체통, 말풍선, 해에만 */
   --color-brown: #3a1d0e; /** 후미 선, 담장 외곽선, 지나온 길 사물 선 */
   --color-collar: #d9534a; /** 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다 */
   --color-wall-cap: #ede5d8; /** 월간 담장 맨 위 갓돌(요일 줄) */
