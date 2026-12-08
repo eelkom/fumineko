@@ -8,6 +8,7 @@ export const ColorLine = "#e6e6e6"; // 헤어라인
 export const ColorInk = "#111111";
 export const ColorInk2 = "#555555";
 export const ColorInk3 = "#6e6e6e"; // 종이색 바탕 4.9:1, 크림 위 4.7:1
+export const ColorInkWarm = "#6b5e55"; // 홈 화면 위젯의 부제, 요일, 편지 날짜. 종이색 바탕 6.0:1
 export const ColorPrimary = "#3a1d0e"; // 면과 선: 주 버튼, 머리선, 고른 밑줄, 테두리 버튼, 스위치, 내비 지금 탭
 export const ColorPrimaryInk = "#fcfaf6"; // 갈색 면 위 글자
 export const ColorMood1 = "#a9a5c2"; // 힘들어. 회색이 아니라 라벤더라 색이 빠진 날로 읽히지 않는다

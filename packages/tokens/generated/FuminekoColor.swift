@@ -8,6 +8,7 @@ enum FuminekoColor {
     static let ink = Color(red: 0.0667, green: 0.0667, blue: 0.0667, opacity: 1)
     static let ink2 = Color(red: 0.3333, green: 0.3333, blue: 0.3333, opacity: 1)
     static let ink3 = Color(red: 0.4314, green: 0.4314, blue: 0.4314, opacity: 1)
+    static let inkWarm = Color(red: 0.4196, green: 0.3686, blue: 0.3333, opacity: 1)
     static let primary = Color(red: 0.2275, green: 0.1137, blue: 0.0549, opacity: 1)
     static let primaryInk = Color(red: 0.9882, green: 0.9804, blue: 0.9647, opacity: 1)
     static let mood1 = Color(red: 0.6627, green: 0.6471, blue: 0.7608, opacity: 1)
