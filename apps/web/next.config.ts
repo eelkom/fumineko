@@ -9,6 +9,11 @@ if (isServerOnlyKey(process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? "")) {
   throw new Error("NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY holds a server-only key (sb_secret_ or service_role). Use the publishable key (sb_publishable_).");
 }
 
+// 앱 안 화면의 주소는 앱 밖에서 열리지 않아, 공개 웹 주소 없이 묶으면 공유 링크가 깨진다(build:app이 넣는다)
+if (isAppBuild && !process.env.NEXT_PUBLIC_SITE_URL) {
+  throw new Error("The app build needs NEXT_PUBLIC_SITE_URL (the public web origin) for share links. Build with pnpm build:app.");
+}
+
 /**
  * 웹 앱 첫 화면 아래 경로. 기록을 보는 개인 화면이라 검색에서 뺀다(robots.txt가 아니라 응답 헤더로).
  * 첫 화면(`/:lang/app`)은 공개 첫 페이지 자리라 검색에 낸다. 서버가 그리는 첫 화면에는 기록이 없다(기록은 브라우저에 있다).
