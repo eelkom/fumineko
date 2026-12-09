@@ -6,6 +6,7 @@ import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it } from "vitest";
 import { pickStartLocale } from "@/platform/appLocale";
 import { PUBLIC_PAGES } from "@/seo/publicPages";
+import { appExport } from "../next.config";
 // @ts-expect-error 저장소 스크립트(.mjs)라 타입이 없다
 import { APP_PAGES, launcherHtml, missingServiceKeys, pruneAppExport, removeSourceMaps } from "../scripts/app-export.mjs";
 
@@ -85,8 +86,7 @@ describe("앱에 묶는 정적 빌드", () => {
 });
 
 describe("앱 묶음의 외부 서비스 키", () => {
-  it("AC-1 앱 빌드 설정은 분석, 오류 수집, 로그인 키를 덮지 않고 .env 값을 그대로 쓴다", async () => {
-    const { appExport } = await import("../next.config");
+  it("AC-1 앱 빌드 설정은 분석, 오류 수집, 로그인 키를 덮지 않고 .env 값을 그대로 쓴다", () => {
     const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     const read = new Set(files.flatMap((f) => [...readFileSync(join("src", f), "utf8").matchAll(/process\.env\.(NEXT_PUBLIC_[A-Z_]+)/g)].map((m) => m[1]!)));
     const keys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN|SUPABASE|GOOGLE_IOS/.test(k));
