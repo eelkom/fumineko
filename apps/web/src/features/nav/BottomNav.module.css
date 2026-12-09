@@ -7,7 +7,7 @@
   z-index: 1;
   background: var(--color-bg);
   border-top: 1px solid var(--color-line);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-area-bottom);
   line-height: normal;
   letter-spacing: normal;
 }

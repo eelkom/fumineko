@@ -1,5 +1,6 @@
 import SwiftUI
 import Capacitor
+import WebKit
 
 public struct CapacitorView: UIViewControllerRepresentable {
     public func makeUIViewController(context: Context) -> CAPBridgeViewController {
@@ -18,6 +19,46 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
     /// npm 패키지가 아닌 자체 플러그인(`apps/mobile/plugins`)은 `cap sync`가 찾지 못하므로 여기서 등록한다
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FuminekoWidgetPlugin())
+        // 문서를 다 읽으면 마지막 안전 영역을 한 번 더 넣는다. 첫 실행에서 값이 첫 문서보다 먼저 정해져 빈 문서에 들어간 경우를 덮는다
+        loadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] webView, change in
+            guard change.newValue == false, let insets = self?.injectedSafeArea else { return }
+            webView.evaluateJavaScript(Self.safeAreaScript(insets))
+        }
+    }
+
+    /// 웹 화면에 마지막으로 넣은 안전 영역. 같은 값은 다시 넣지 않는다
+    private var injectedSafeArea: UIEdgeInsets?
+    private var loadingObservation: NSKeyValueObservation?
+
+    override func viewSafeAreaInsetsDidChange() {
+        super.viewSafeAreaInsetsDidChange()
+        injectSafeArea()
+    }
+
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        injectSafeArea()
+    }
+
+    /// 실제 기기의 첫 실행에서 웹뷰의 `env(safe-area-inset-*)`이 0으로 들어오는 때가 있어, 창의 안전 영역을
+    /// CSS 변수 `--native-safe-area-top`·`--native-safe-area-bottom`으로 넣는다. 화면은 env()와 이 값 중 큰 값을 쓴다(`globals.css`).
+    /// 지금 문서에는 바로 넣고, 새로 고침처럼 새로 여는 문서에는 문서 시작 스크립트로 넣는다(나중에 더한 스크립트가 뒤에 돌아 마지막 값이 남는다).
+    private func injectSafeArea() {
+        guard let webView, let insets = view.window?.safeAreaInsets, insets != injectedSafeArea else { return }
+        injectedSafeArea = insets
+        let source = Self.safeAreaScript(insets)
+        // 스크립트는 값이 바뀔 때만 하나씩 는다(iPhone은 세로 고정). 지우는 길은 Capacitor 스크립트까지 지워 쓰지 않는다
+        webView.configuration.userContentController.addUserScript(
+            WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
+        webView.evaluateJavaScript(source)
+    }
+
+    private static func safeAreaScript(_ insets: UIEdgeInsets) -> String {
+        """
+        document.documentElement.style.setProperty("--native-safe-area-top", "\(insets.top)px");
+        document.documentElement.style.setProperty("--native-safe-area-bottom", "\(insets.bottom)px");
+        """
     }
 }
 

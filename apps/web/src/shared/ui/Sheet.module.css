@@ -79,7 +79,7 @@
   display: flex;
   flex-direction: column;
   flex: 1 0 auto;
-  padding: var(--space-2) var(--space-6) calc(var(--space-6) + env(safe-area-inset-bottom));
+  padding: var(--space-2) var(--space-6) calc(var(--space-6) + var(--safe-area-bottom));
 }
 /* 아래 고정 버튼이 있으면 그 줄이 홈 막대 자리를 맡는다 */
 .body:has(> .footer) {
@@ -138,7 +138,7 @@
   bottom: 0;
   margin-top: auto;
   padding-top: var(--space-6);
-  padding-bottom: env(safe-area-inset-bottom);
+  padding-bottom: var(--safe-area-bottom);
   background: var(--sheet-bg);
 }
 .title:focus,

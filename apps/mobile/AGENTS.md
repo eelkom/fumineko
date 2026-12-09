@@ -19,6 +19,7 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 화면은 이 폴더에 없다. 앱 화면을 고칠 때는 `apps/web`을 고치고 `build:web`, `sync`를 다시 돌린다. 앱 빌드에서만 달라지는 동작은 `apps/web/src/platform/buildTarget.ts`의 `isAppBuild`로 가른다.
 - `capacitor.config.ts`: 번들 ID, 묶을 웹 빌드 위치, 웹뷰 바탕색(`@fumineko/tokens`). 설정은 여기서 바꾸고 `sync`를 돌린다.
 - `ios/App/App/CapacitorView.swift`: 정적 내보내기 주소(`/ko/app/me/`)를 그 폴더의 `index.html`로 잇는 라우터. 묶음에 없는 주소는 첫 파일 `index.html`로 간다.
+- 안전 영역: 실제 기기의 첫 실행에서 웹뷰의 `env(safe-area-inset-*)`이 0으로 들어오는 때가 있어, `CapacitorView.swift`의 화면 컨트롤러가 창의 안전 영역을 CSS 변수 `--native-safe-area-top`·`--native-safe-area-bottom`으로 넣는다. 웹 화면은 env()를 바로 쓰지 않고 `apps/web/src/app/globals.css`의 `--safe-area-top`·`--safe-area-bottom`(둘 중 큰 값)을 쓴다. 시뮬레이터에서는 재현되지 않으니 안전 영역을 건드린 변경은 실제 기기로 확인한다.
 - 앱 버전은 `project.yml`의 `MARKETING_VERSION` 하나다(앱과 위젯이 함께 쓴다). 웹 화면은 실행 중 `@capacitor/app`으로 이 값을 읽어 최소 지원 버전(Supabase `app_version_policy`)과 비교하므로 웹 빌드에 버전을 따로 적지 않는다. 버전을 올린 빌드가 스토어에 공개된 뒤에만 최소 지원 버전을 올린다.
 - 앱 이름은 언어마다 `ios/App/App/{ko,en,ja}.lproj/InfoPlist.strings`의 `CFBundleDisplayName`이다. 아이콘과 시작 화면은 `ios/App/App/Assets.xcassets`에 있다. 시작 화면 바탕(`LaunchBackground`)은 토큰 `ColorBg`를 옮겨 적은 값이라 토큰이 바뀌면 함께 바꾼다.
 - `ios/App/App/Info.plist`의 URL 스킴은 둘이다. `$(GOOGLE_REVERSED_CLIENT_ID)`는 Google 로그인 복귀, `fumineko`는 홈 화면 위젯이 누를 때 여는 주소(`fumineko://today`, `fumineko://report`)다. 주소는 `App.swift`의 `onOpenURL`을 거쳐 Capacitor `appUrlOpen`으로 웹 화면에 가고, 화면을 고르는 곳은 `apps/web/src/platform/widgetLink/`다.
