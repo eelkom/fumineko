@@ -464,3 +464,34 @@
 .news:focus-visible {
   outline: 2px solid var(--color-focus);
 }
+
+/* 열지 않은 소식 봉투는 6초에 한 번 투입구에 꽂힌 채 두 번 들썩인다(약 0.6초). 그림의 일부로 보여 누를 수 있는지 모르기 쉬워서다.
+   화면에 들어오고 1초 뒤 처음 움직이도록 한 바퀴의 들썩임 시작(90%, 5.4초)에서 4.4초를 당긴다. 열면 봉투가 사라져 함께 멈춘다 */
+.news [data-news="envelope"] {
+  transform-box: fill-box;
+  transform-origin: 50% 100%;
+  animation: rustle 6s ease-in-out -4.4s infinite;
+}
+
+@keyframes rustle {
+  0%,
+  90%,
+  100% {
+    rotate: 0deg;
+  }
+  92.5% {
+    rotate: -3deg;
+  }
+  95% {
+    rotate: 2.5deg;
+  }
+  97.5% {
+    rotate: -2deg;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .news [data-news="envelope"] {
+    animation: none;
+  }
+}

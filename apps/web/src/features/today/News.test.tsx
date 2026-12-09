@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
 import { NEWS_IDS, setNewsEnabled } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
@@ -70,5 +72,19 @@ describe("소식 문구", () => {
       expect(text, text).not.toMatch(/[?？]/);
       expect(text, text).not.toMatch(/괜찮아|힘내|수고했|해 봐|해봐|you can do|cheer up|don't worry|がんばって|大丈夫|やってみ/i);
     }
+  });
+});
+
+describe("소식 봉투의 들썩임", () => {
+  const css = readFileSync(join(__dirname, "Today.module.css"), "utf8").replace(/\/\*[\s\S]*?\*\//g, "");
+
+  it("AC-1 열지 않은 봉투는 6초마다 투입구를 축으로 들썩이고, 화면에 들어오고 1초 뒤 처음 움직인다", () => {
+    expect(css).toMatch(/\.news \[data-news="envelope"\] \{[^}]*transform-origin: 50% 100%;[^}]*animation: rustle 6s ease-in-out -4\.4s infinite;/);
+    // 한 바퀴의 90%(5.4초)부터 끝까지가 들썩임이라 0.6초이고, 시작을 4.4초 당기면 1초 뒤에 온다
+    expect(css).toMatch(/@keyframes rustle \{\s*0%,\s*90%,\s*100% \{\s*rotate: 0deg;/);
+  });
+
+  it("AC-2 동작 줄이기에서는 봉투가 움직이지 않는다", () => {
+    expect(css).toMatch(/@media \(prefers-reduced-motion: reduce\) \{\s*\.news \[data-news="envelope"\] \{\s*animation: none;/);
   });
 });
