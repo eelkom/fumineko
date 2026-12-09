@@ -28,6 +28,24 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 홈 화면 위젯 확장은 `ios/App/Widget`(SwiftUI, WidgetKit)이다. 앱이 쓴 JSON을 읽어 기기 로컬 날짜로 그날 자료를 고르고 자정마다 바뀐다. 문구는 앱이 풀어 넘긴 글을 쓰고, 위젯이 직접 가진 문구(빈 상태, 위젯 고르기 화면)는 `packages/i18n`이 만드는 `generated/widget/*.lproj`다. JSON 파일 이름, 버전, 우표 종류는 `packages/contracts`의 `generated/WidgetContract.swift`(앱 플러그인도 함께 쓴다), 색은 `packages/tokens`의 `generated/FuminekoColor.swift`, 그림(후미, 우표, 빼꼼)은 `Widget/Assets.xcassets`의 PNG로 Figma "위젯 1 iOS 시안"에서 내보낸 것이다. 타임라인 로직 테스트는 `ios/App/WidgetTests`이고 예시 자료는 `packages/contracts/test/fixtures/widget-snapshot.json`이다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
 
+## TestFlight 업로드
+
+업로드 빌드 번호(`CURRENT_PROJECT_VERSION`)는 main 병합 수 `git rev-list --count --first-parent origin/main`이다. 손으로 고르지 않아도 늘 커지고, 번호로 어느 main 커밋을 올렸는지 알 수 있다. 같은 main 커밋은 두 번 올릴 수 없으니 다시 올려야 하면 고칠 것을 병합한 뒤 올린다. `project.yml`의 값 1은 로컬 빌드용이고 업로드 때 명령으로 덮는다. 업로드는 main 커밋에서만 한다(브랜치의 병합 수는 나중 main과 겹친다).
+
+1. 업로드할 main 커밋을 받고 "검증 범위" 표의 앱 출시 전 검사를 돌린다(`AGENTS.md`).
+2. `ios/App/Config/Local.xcconfig`에 `DEVELOPMENT_TEAM`과 `FUMINEKO_APP_GROUP`이 있는지 본다(`docs/ops/accounts-and-secrets.md` "iOS 위젯").
+3. `build:web`, `sync` 뒤 `ios/App`에서 아카이브하고 내보낸다. 내보내기 설정은 `ios/App/ExportOptions.plist`다.
+   ```bash
+   N=$(git rev-list --count --first-parent HEAD)
+   xcodebuild -project App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' \
+     -archivePath <임시 폴더>/Fumineko.xcarchive -derivedDataPath <임시 폴더>/dd -allowProvisioningUpdates \
+     CURRENT_PROJECT_VERSION=$N archive
+   xcodebuild -exportArchive -archivePath <임시 폴더>/Fumineko.xcarchive -exportOptionsPlist ExportOptions.plist \
+     -exportPath <임시 폴더>/export -allowProvisioningUpdates
+   ```
+   둘째 명령이 App Store Connect로 올린다. 에이전트는 첫째 명령까지 하고, 둘째는 사용자에게 빌드 번호와 main 커밋을 알리고 확인을 받은 뒤 돌린다.
+4. 처리가 끝나면 "출시 전 실제 기기"를 본다. 임시 폴더(아카이브, DerivedData)는 지운다(디스크가 빠듯하다).
+
 ## 출시 전 실제 기기
 
 시뮬레이터와 테스트로는 드러나지 않는 것을 TestFlight 빌드로 실제 iPhone에서 본다. 업로드할 때마다 사용자가 확인하고 결과를 그 빌드의 이슈나 PR에 적는다.

@@ -94,9 +94,9 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 
 홈 화면 위젯 확장(`com.fumineko.app.widget`)은 앱과 App Group 폴더 하나를 함께 쓴다. 앱이 그 폴더에 위젯 자료를 쓰고 위젯이 읽는다. App Group ID와 Apple 팀 ID는 저장소에 두지 않고, 빌드하는 기기의 `apps/mobile/ios/App/Config/Local.xcconfig`(커밋하지 않는다, 꼴은 `Local.xcconfig.example`)에 `FUMINEKO_APP_GROUP`·`DEVELOPMENT_TEAM`으로 둔다. 값의 정본은 Apple Developer 화면이다. 비어 있으면 앱은 위젯 자료를 쓰지 않고 위젯은 빈 상태로 보인다.
 
-- [ ] Apple Developer → Identifiers → App Groups에서 그룹을 하나 만든다(`group.`으로 시작)
-- [ ] Identifiers의 `com.fumineko.app`과 `com.fumineko.app.widget`(없으면 만든다)에 App Groups를 켜고 위 그룹을 고른다
-- [ ] 빌드 기기의 `Config/Local.xcconfig`에 그룹 ID와 팀 ID를 넣는다
+- [x] Apple Developer → Identifiers → App Groups에서 그룹을 하나 만든다(`group.`으로 시작)
+- [x] Identifiers의 `com.fumineko.app`과 `com.fumineko.app.widget`(없으면 만든다)에 App Groups를 켜고 위 그룹을 고른다
+- [x] 빌드 기기의 `Config/Local.xcconfig`에 그룹 ID와 팀 ID를 넣는다
 
 ### 환경 변수
 
