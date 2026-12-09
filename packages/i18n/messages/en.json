@@ -8,6 +8,7 @@
     "loading": "Loading your records",
     "failed": "We couldn't open your records. Please refresh. Nothing on this device was deleted.",
     "browserOnly": "Your records are saved only in this browser. Clearing site data deletes them too.",
+    "deviceOnly": "Your records are saved only on this device. Deleting the app deletes them too.",
     "updateReady": "A new version is ready. Refresh to keep going.",
     "reload": "Refresh",
     "back": "Back",
@@ -213,6 +214,7 @@
     "firstMetValue": "{month}/{day}",
     "lengthLabel": "Body now",
     "guestLine": "Your records live only in this browser",
+    "guestLineApp": "Your records live only on this device",
     "guestLogin": "Sign in to keep them",
     "stampBookCount": "{open} / {total}"
   },
@@ -382,6 +384,7 @@
     },
     "me": {
       "guest": "Your records are saved only in this browser. Sign in to pick them up on other devices.",
+      "guestApp": "Your records are saved only on this device. Sign in to pick them up on other devices.",
       "signIn": "Sign in with Google",
       "syncing": "Syncing your records",
       "synced": "Synced at {time}",

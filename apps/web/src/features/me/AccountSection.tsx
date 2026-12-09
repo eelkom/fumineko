@@ -26,9 +26,9 @@ export function maskEmail(email: string): string {
 }
 
 /**
- * 설정의 계정 묶음. 로그인하지 않았으면 기록이 이 브라우저에만 있다는 안내와 로그인 주 버튼(웹은 Google, 앱은 수단 고르기),
+ * 설정의 계정 묶음. 로그인하지 않았으면 기록이 이 브라우저(앱은 이 기기)에만 있다는 안내와 로그인 주 버튼(웹은 Google, 앱은 수단 고르기),
  * 로그인했으면 로그인한 수단의 계정(이메일 일부)과 마지막으로 맞춘 시각, 로그아웃, 회원탈퇴, 회원탈퇴 안내 링크가 있다.
- * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 기록이 이 브라우저에만 있다는 안내만 둔다.
+ * 동기화를 쓸 수 없는 곳(설정이 없거나 넣은 저장소)에서는 기록이 이 브라우저(앱은 이 기기)에만 있다는 안내만 둔다.
  */
 export function AccountSection() {
   const t = useTranslations();
@@ -46,7 +46,7 @@ export function AccountSection() {
 
 function AccountBody({ canSync, signedIn }: { canSync: boolean; signedIn: boolean }) {
   const t = useTranslations("app");
-  if (!canSync) return <p className={styles.text}>{t("browserOnly")}</p>;
+  if (!canSync) return <p className={styles.text}>{t(isAppBuild ? "deviceOnly" : "browserOnly")}</p>;
   return signedIn ? <SignedIn /> : <Guest />;
 }
 
@@ -56,7 +56,7 @@ function Guest() {
   const login = useStartLogin("me");
   return (
     <>
-      <p className={styles.text}>{t("guest")}</p>
+      <p className={styles.text}>{t(isAppBuild ? "guestApp" : "guest")}</p>
       <button type="button" className={styles.primary} onClick={login.start}>
         {isAppBuild ? tApp("login") : t("signIn")}
       </button>
