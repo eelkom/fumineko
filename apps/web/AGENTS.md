@@ -22,7 +22,7 @@ E2E는 포트에 이미 서버가 떠 있으면 그 서버에 붙지 않고 실�
 
 설치된 Next.js(16)는 학습 데이터와 API·관례가 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`(루트의 `node_modules`)에서 해당 안내를 읽고 사용 중단 안내를 따른다. 예: 미들웨어는 `src/proxy.ts`, 페이지 `params`는 Promise다.
 
-React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` 스킬을 불러와 따른다. 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. PR 리뷰 절차는 루트 `AGENTS.md` Git 규칙 7번이다.
+React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` 스킬을 불러와 따른다. 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. PR 리뷰 절차는 루트 `REVIEW.md` "리뷰 고르기"다.
 
 ## 구조
 

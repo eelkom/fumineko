@@ -32,7 +32,7 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 
 업로드 빌드 번호(`CURRENT_PROJECT_VERSION`)는 main 병합 수 `git rev-list --count --first-parent origin/main`이다. 손으로 고르지 않아도 늘 커지고, 번호로 어느 main 커밋을 올렸는지 알 수 있다. 같은 main 커밋은 두 번 올릴 수 없으니 다시 올려야 하면 고칠 것을 병합한 뒤 올린다. `project.yml`의 값 1은 로컬 빌드용이고 업로드 때 명령으로 덮는다. 업로드는 main 커밋에서만 한다(브랜치의 병합 수는 나중 main과 겹친다).
 
-1. 업로드할 main 커밋을 받고 "검증 범위" 표의 앱 출시 전 검사를 돌린다(`AGENTS.md`).
+1. 업로드할 main 커밋을 받고 "검증 범위" 표의 앱 출시 전 검사를 돌린다(`docs/tech/git-workflow.md`).
 2. `ios/App/Config/Local.xcconfig`에 `DEVELOPMENT_TEAM`과 `FUMINEKO_APP_GROUP`이 있는지 본다(`docs/ops/accounts-and-secrets.md` "iOS 위젯").
 3. `build:web`, `sync` 뒤 `ios/App`에서 아카이브하고 내보낸다. 내보내기 설정은 `ios/App/ExportOptions.plist`다.
    ```bash
