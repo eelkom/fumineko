@@ -13,6 +13,11 @@ afterEach(() => {
   cleanup();
   growthHaptic.mockReset();
 });
+/**
+ * 버스 앞까지 자란 허리(마디 239개)로 오늘 화면을 그리고 시트와 축하 창을 여닫아, 단독으로도 한 테스트가 0.3~0.5초 걸린다.
+ * 다른 검사(lint, 타입 검사, 다른 패키지 테스트)와 함께 돌면 20배 가까이 느려져 기본 5초를 넘으므로 이 파일만 넉넉히 둔다
+ */
+const HEAVY_SCREEN_TIMEOUT = 20_000;
 const evening = new Date(2026, 10, 24, 21);
 /** 버스(12m) 바로 앞. 집중 마디 239개면 1195cm이고 한 번 기록하면 버스를 넘는다 */
 const nearBus = () => {
@@ -27,7 +32,7 @@ async function recordMood(mood: string) {
   return user;
 }
 
-describe("기록한 순간의 반응", () => {
+describe("기록한 순간의 반응", { timeout: HEAVY_SCREEN_TIMEOUT }, () => {
   it("AC-5 작은 목표(연필)는 무대 캡션의 오늘 변화 문장으로만 알리고 창을 열지 않는다", async () => {
     renderToday(createMemoryRepository(), evening);
     await recordMood("좋아");
@@ -99,7 +104,7 @@ describe("기록한 순간의 반응", () => {
   });
 });
 
-describe("마디가 자랄 때의 햅틱", () => {
+describe("마디가 자랄 때의 햅틱", { timeout: HEAVY_SCREEN_TIMEOUT }, () => {
   it("AC-1 이 화면에서 봉투를 보내 마디가 늘면 한 번 울린다", async () => {
     renderToday(createMemoryRepository(), evening);
     await recordMood("좋아");
