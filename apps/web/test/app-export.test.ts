@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSyn
 import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { pickStartLocale } from "@/platform/appLocale";
 import { PUBLIC_PAGES } from "@/seo/publicPages";
 import { appExport } from "../next.config";
@@ -125,5 +125,22 @@ describe("앱 묶음의 소스맵", () => {
     const left = readdirSync(out, { recursive: true, encoding: "utf8" });
     expect(left.filter((f) => f.endsWith(".map"))).toEqual([]);
     for (const f of kept) expect(readFileSync(join(out, f), "utf8")).toBe("x");
+  });
+});
+
+describe("앱 빌드의 공개 웹 주소", () => {
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.resetModules();
+  });
+
+  it("AC-3 공개 웹 주소 없이 앱을 빌드하면 공유 링크가 깨지지 않게 빌드를 멈춘다", async () => {
+    vi.stubEnv("NEXT_PUBLIC_BUILD_TARGET", "app");
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "");
+    vi.resetModules();
+    await expect(import("../next.config")).rejects.toThrow(/NEXT_PUBLIC_SITE_URL/);
+    vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://fumineko.com");
+    vi.resetModules();
+    await expect(import("../next.config")).resolves.toBeDefined();
   });
 });

@@ -11,6 +11,7 @@ import { Pet } from "@/entities/pet/Pet";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { linkColor } from "@/shared/lib/colors";
+import { shareOrigin } from "@/platform/shareOrigin";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { cardSize, drawNoteCard, pictureRect, POSTCARD, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
 import { faceImage, fontVarOf, handVarOf, svgImage } from "./cardCanvas";
@@ -62,7 +63,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   const pic = pictureRect(ratio);
   // 엽서 그림 면과 같은 비율의 골목. 폭은 오늘 무대 그림 폭이다
   const alleyHeight = Math.round((POSTCARD.stageWidth * pic.height) / pic.width);
-  const link = `${window.location.origin}${noteSharePath(locale, noteId)}`;
+  const link = `${shareOrigin()}${noteSharePath(locale, noteId)}`;
   const note = t(`note.items.${noteId}`);
   const from = t("share.from", { name });
 
