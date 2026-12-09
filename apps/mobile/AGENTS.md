@@ -28,6 +28,16 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 홈 화면 위젯 확장은 `ios/App/Widget`(SwiftUI, WidgetKit)이다. 앱이 쓴 JSON을 읽어 기기 로컬 날짜로 그날 자료를 고르고 자정마다 바뀐다. 문구는 앱이 풀어 넘긴 글을 쓰고, 위젯이 직접 가진 문구(빈 상태, 위젯 고르기 화면)는 `packages/i18n`이 만드는 `generated/widget/*.lproj`다. JSON 파일 이름, 버전, 우표 종류는 `packages/contracts`의 `generated/WidgetContract.swift`(앱 플러그인도 함께 쓴다), 색은 `packages/tokens`의 `generated/FuminekoColor.swift`, 그림(후미, 우표, 빼꼼)은 `Widget/Assets.xcassets`의 PNG로 Figma "위젯 1 iOS 시안"에서 내보낸 것이다. 타임라인 로직 테스트는 `ios/App/WidgetTests`이고 예시 자료는 `packages/contracts/test/fixtures/widget-snapshot.json`이다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
 
+## 출시 전 실제 기기
+
+시뮬레이터와 테스트로는 드러나지 않는 것을 TestFlight 빌드로 실제 iPhone에서 본다. 업로드할 때마다 사용자가 확인하고 결과를 그 빌드의 이슈나 PR에 적는다.
+
+- 앱을 지우고 새로 설치해 처음 켠다: 머리가 상태 표시줄 아래, 하단 내비가 홈 막대 위에 선다
+- 봉투를 하나 보내고 앱을 완전히 닫았다 연다: 마디와 기록이 남아 있다
+- 로그인(Google, Apple)과 로그아웃
+- 소식 알림 허용 창과 알림
+- 홈 화면 위젯이 그날 자료를 보여 주고, 누르면 그 화면이 열린다
+
 ## 함정
 
 - 생성 파일(`Generated*.swift`·`Generated*.kt`, 생성된 문자열 파일)을 손으로 고치면 다음 `pnpm gen`에서 사라진다. 출처 패키지를 고친다.
