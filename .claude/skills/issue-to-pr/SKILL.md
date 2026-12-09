@@ -78,7 +78,7 @@ git switch -c <type>/<짧은-영문-이름> origin/main
 
 ## 6. 검토한다
 
-- 관련 테스트와 검사를 돌리고 결과를 남긴다.
+- `AGENTS.md` "검증 범위" 표가 정한 검사만 돌리고 결과를 남긴다. 무거운 검사는 하나씩 돌린다.
 - `packages/domain/src`의 규칙 파일(`schema.ts`·`index.ts`·`deps.ts`·`repository.ts` 밖)이 바뀌었으면 바뀐 파일에만 뮤테이션 테스트를 돌려 생존 목록을 리뷰어 입력으로 남긴다. 다른 무거운 실행이 없을 때 돌린다(`pgrep -fl 'vitest|playwright|next (dev|build)|stryker'`).
   ```bash
   files=$(git diff --name-only --diff-filter=AMR origin/main...HEAD -- 'packages/domain/src/*.ts' | grep -vE '^packages/domain/src/(schema|index|deps|repository)\.ts$' | sed 's#^packages/domain/##' | paste -sd, -)
@@ -86,10 +86,10 @@ git switch -c <type>/<짧은-영문-이름> origin/main
   node scripts/report-mutation.mjs packages/domain/reports/mutation/mutation.json packages/domain/ > <스크래치>/mutation.md
   ```
   PR을 연 뒤에는 CI `mutation` job 요약이 같은 목록을 보여 준다.
-- 커밋 단위를 확인한다(`AGENTS.md` Git 규칙 8). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 그다음 모든 커밋이 혼자 통과하는지 돌린다.
+- 커밋 단위를 확인한다(`AGENTS.md` Git 규칙 8). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 로직 커밋이 둘 이상이면 모든 커밋이 혼자 통과하는지 돌린다.
   ```bash
   git rebase --autosquash origin/main
-  git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main
+  git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main] --concurrency=1" origin/main
   git log --format=%s origin/main..HEAD | grep -E "^(fixup|amend)!" && echo "fixup 커밋이 남았다"
   ```
 - 코드가 바뀌었으면 PR을 열기 전에 `/code-review`를 돌린다. 문서만 바뀌었으면 생략한다.
@@ -103,7 +103,7 @@ git switch -c <type>/<짧은-영문-이름> origin/main
     - 플러그인이 없으면(`claude plugin list`) 설치를 승인받고 돌린다. 돌리지 못한 채 "다음에"로 넘기지 않는다.
   - `막음` 지적은 고치고, 지적과 처리를 PR "코드 리뷰" 표에 출처(`/code-review`·FF·Vercel)와 함께 적는다.
   - 리뷰 결과를 모두 받은 뒤 한꺼번에 고친다. 고친 뒤에는 리뷰를 처음부터 다시 돌리지 않고, 기록한 head 이후 변경분과 그 영향 범위만 확인한다.
-- 커밋별 검사(`git rebase --exec`)와 전체 E2E는 fixup마다 돌리지 않고 PR을 열기 직전에 한 번 돌린다.
+- 커밋별 검사(`git rebase --exec`, 로직 커밋이 둘 이상일 때)와 E2E는 fixup마다 돌리지 않고 PR을 열기 직전에 한 번 돌린다. 리뷰어가 테스트를 직접 돌리는 동안 작성 세션은 무거운 검사를 돌리지 않는다.
 
 ## 7. 묻지 않고 PR을 연다
 

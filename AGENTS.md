@@ -68,6 +68,24 @@ pnpm 워크스페이스 + Turborepo. 앱은 따로 빌드·배포하고, 앱들�
 
 미해결 제약·보류 작업은 저장소 안에 목록 문서를 두지 않고 `보류` 라벨 이슈(배경·영향·해소 조건)로 추적한다.
 
+## 검증 범위
+
+PR마다 변경 성격에 맞는 것만 로컬에서 돌린다. 무거운 검사(테스트 전체, 빌드, E2E, xcodebuild)는 한 번에 하나만 돌리고, 검증하는 동안 시뮬레이터와 다른 세션의 빌드·테스트를 돌리지 않는다. turbo는 로컬에서 `--concurrency=1`로 돌린다. 겹치면 메모리(8GB)가 모자라 관계없는 테스트가 시간 초과로 흔들린다. 흔들리면 제한 시간을 늘리지 않고 겹친 실행부터 없앤다.
+
+"바뀐 패키지 검사"는 `pnpm turbo run lint typecheck test --filter=...[origin/main] --concurrency=1`이다. E2E(`pnpm --filter @fumineko/web e2e --workers=2`)는 프로덕션 빌드를 스스로 하므로 웹 빌드를 따로 돌리지 않고, 웹 의존성이나 라우트가 바뀌었으면 E2E 뒤 `pnpm --filter @fumineko/web size`를 더한다.
+
+| 변경 | 로컬에서 돌릴 것 |
+| --- | --- |
+| 문서만 | 커밋 훅 |
+| 테스트 파일만 | 그 테스트 파일 |
+| 한 화면의 CSS·문구 | 바뀐 패키지 검사, 그 화면의 E2E 파일, 바뀐 화면의 390px 스크린샷을 PR에 |
+| 한 기능 | 바뀐 패키지 검사, 관련 E2E 파일과 `@core` |
+| 여러 화면이 함께 쓰는 곳(`globals.css`, `shared/ui`, `packages/tokens`, 레이아웃, `store`, `platform/`) | 위에 더해 전체 E2E 한 번, 오늘·돌아보기·후미 탭 스크린샷 |
+| `REVIEW.md` 1~5번 영역 | 위에 더해 커밋별 검사(Git 규칙 8번), `packages/domain` 규칙이면 뮤테이션(`issue-to-pr` 6단계) |
+| 앱 출시(TestFlight 업로드) 전 | main에서 전체 E2E 한 번, 앱 묶음 빌드(`build:web`), 실제 기기 체크리스트(`apps/mobile/AGENTS.md` "출시 전 실제 기기"). 생성, lint, 타입 검사, 단위 테스트는 각 PR이 통과했으므로 다시 돌리지 않고, 서명·entitlements·Info.plist는 업로드 처리가 검사한다 |
+
+생성 파일 출처(`packages/i18n`·`tokens`·`contracts`)가 바뀌면 `pnpm gen && git diff --exit-code`, `scripts/`가 바뀌면 `node --test scripts/*.test.mjs`, 규칙 파일이 바뀌면 `node scripts/check-agent-docs.mjs`를 더한다. CI가 돌면 전체 E2E, 빌드, 번들 크기는 CI에 맡기고 로컬은 표에서 "전체 E2E"를 뺀다. 앱 출시 전 줄은 그대로다.
+
 ## 처음 클론했을 때
 
 ```bash
@@ -86,7 +104,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
 
 1. **`main`에 직접 푸시하지 않는다.** `git fetch origin` 뒤 `origin/main`에서 브랜치를 파고(`git switch -c <브랜치> origin/main`), 푸시한 뒤 PR로 병합한다.
    작업을 시작할 때 `gh run list --branch main --workflow CI -L1`로 main이 초록인지 본다. 붉으면(열린 `main-red` 이슈가 있으면) 새 PR을 병합하기 전에 그 실패부터 알린다.
-   job이 실패가 아니라 시작되지 못했으면(주석에 "spending limit") Actions 무료 분량을 다 쓴 것이다. 계정 예산이 $0이라 과금 대신 다음 달 1일까지 멈춘다. 그동안 PR마다 로컬에서 `pnpm gen && git diff --exit-code`, `pnpm turbo run lint typecheck test --filter=...[origin/main]`, `node --test scripts/*.test.mjs`, `node scripts/check-agent-docs.mjs`를 돌리고, 웹이 바뀌었으면 `pnpm turbo run build --filter=@fumineko/web && pnpm --filter @fumineko/web size`와 `pnpm --filter @fumineko/web e2e --workers=2`를, `infra/supabase`가 바뀌었으면 `infra/supabase/test/run.sh`, `infra/supabase/backup/test.sh`(age 필요), `deno test infra/supabase/functions/`를 더한다. 명령과 결과를 PR "검증" 칸에 적고 CI 초록 대신 그것으로 병합을 판단한다. E2E는 다른 무거운 작업이 없을 때 돌린다.
+   job이 실패가 아니라 시작되지 못했으면(주석에 "spending limit") Actions 무료 분량을 다 쓴 것이다. 계정 예산이 $0이라 과금 대신 다음 달 1일까지 멈춘다. 그동안 PR마다 "검증 범위" 표대로 로컬에서 돌리고, `infra/supabase`가 바뀌었으면 `infra/supabase/test/run.sh`, `infra/supabase/backup/test.sh`(age 필요), `deno test infra/supabase/functions/`를 더한다. 명령과 결과를 PR "검증" 칸에 적고 CI 초록 대신 그것과 독립 리뷰어의 실행 결과로 병합을 판단한다.
    병합은 머지 커밋으로 하고(squash·rebase 금지), 병합한 브랜치는 지운다. 로컬에 커밋을 쌓아두지 않는다.
 2. **같은 클론에서 AI 세션을 둘 이상 돌리면 저장소를 고치는 세션은 각자 워크트리에서 일한다.**
    `git worktree add ../.worktrees/<이름> -b <브랜치> origin/main`. 한 폴더를 함께 쓰면 한쪽의 `git switch`가 다른 쪽 커밋을 엉뚱한 브랜치에 넣는다. 병합 뒤 `git worktree remove`.
@@ -133,7 +151,7 @@ git config alias.lg "log --format='%h %s  %(trailers:key=Refs,valueonly,separato
    기능 코드와 그 테스트·스냅샷은 같은 커밋에, 잠금 파일·생성 파일은 그것을 만든 변경과 같은 커밋에 둔다.
    새 도구·의존성 도입(`package.json`·설정 파일·잠금 파일이 함께 들어오는 것)과 파일 이동·이름 변경은 그것을 쓰거나 고치는 커밋과 따로 둔다.
    PR을 열기 전에 찾은 결함은 `git commit --fixup=<대상>`으로 고치고 `git rebase --autosquash origin/main`으로 합친다. PR을 연 뒤의 리뷰 지적은 새 커밋으로 더하고 강제 푸시하지 않는다.
-   PR을 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main]" origin/main`으로 모든 커밋을 확인하고, `fixup!` 커밋이 남지 않게 한다.
+   로직 커밋이 둘 이상인 PR은 열기 전에 `git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main] --concurrency=1" origin/main`으로 모든 커밋을 확인한다. 커밋이 하나면 바뀐 패키지 검사가 같은 일을 한다. `fixup!` 커밋이 남지 않게 한다.
 
 `.githooks/commit-msg`가 4번의 형식(제목 길이, 제목 속 FR-ID, `FR:` 트레일러)과 대시 금지를 검사한다. `fixup!` 커밋은 합쳐질 것이라 검사하지 않고, `amend!` 커밋은 대상의 새 메시지가 될 본문을 검사한다. `.githooks/pre-commit`은 `AGENTS.md`마다 그것을 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 라우팅 표에 있는지 저장소 전체에서 검사한다(`.claude/skills/` 안은 스킬 본문이라 뺀다). 이미 어긋난 짝이 있으면 다른 커밋도 막히니 그것부터 고친다. CI(`pr.yml`)는 PR의 모든 커밋에 같은 메시지 검사를 하고, 코드가 바뀐 PR의 "수용 기준" 표에 "독립 리뷰" 칸이 비었거나 최종 판정(괄호 밖 `→` 마지막 단계)이 `미충족`·`근거 없음`·`실행 안 함`이면 실패한다.
 
