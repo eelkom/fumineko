@@ -16,6 +16,7 @@ import { NewsAlertLine } from "./NewsAlertLine";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
+import { ReturningLoginLine } from "./ReturningLoginLine";
 import { entryOn } from "./selectors";
 import { TodayHeader } from "./TodayHeader";
 import { useKeepSafe } from "./useKeepSafe";
@@ -109,6 +110,7 @@ export function TodayScreen() {
       {showKeepSafe && newsAsk === "ask" && <NewsAlertLine />}
       {showKeepSafe && newsAsk === null && <KeepSafeSlot notice={notice} />}
       <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
+      <ReturningLoginLine />
       {showRecall && <RecallCard recall={recall} onOpenDay={openDaySheet} />}
       {sheetDay && <LazyDaySheet initialDate={sheetDay} onDateChange={focusDate} onClose={closeDaySheet} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />

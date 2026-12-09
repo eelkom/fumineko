@@ -10,8 +10,8 @@ import type { AuthUser, LoginMethod, SupabaseServices } from "@/platform/supabas
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
-/** 로그인을 누른 곳: 쪽지 아래 권유, 마이페이지 */
-export type LoginScreen = "prompt" | "me";
+/** 로그인을 누른 곳: 쪽지 아래 권유, 마이페이지, 첫 봉투 전 전에 쓰던 기록 불러오기 */
+export type LoginScreen = "prompt" | "me" | "returning";
 
 export type SyncStatus = "unavailable" | "guest" | "needs_terms" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 

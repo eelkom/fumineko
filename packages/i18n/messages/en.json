@@ -374,6 +374,9 @@
     "failed": "Couldn't make the card. Please open it again."
   },
   "account": {
+    "returning": {
+      "login": "I have records from before"
+    },
     "prompt": {
       "line": "Sign in, and your letter will still reach you a year from now, even on a new phone.",
       "lineAgain": "Sign in, and your letters so far will stay with you, even on a new phone.",
