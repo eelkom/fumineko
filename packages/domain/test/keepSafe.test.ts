@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { closeLoginPrompt, keepSafeNotice, keepSafeQuiet, loginPromptAttempt, LOGIN_PROMPT_INTERVAL_DAYS, LOGIN_PROMPT_MAX, loginPromptSkipped, markHomeScreenHintShown, markLoginPromptShown, markMoveOutHintShown, profileSchema, softDelete, type Profile } from "../src";
+import { closeLoginPrompt, keepSafeNotice, keepSafeQuiet, loginPromptAttempt, LOGIN_PROMPT_INTERVAL_DAYS, LOGIN_PROMPT_MAX, loginPromptSkipped, markHomeScreenHintShown, markLoginPromptShown, markMoveOutHintShown, profileSchema, returningLoginOffered, softDelete, type Profile } from "../src";
 import { entry, fixedDeps } from "./fixtures";
 
 const { deps } = fixedDeps(new Date(2026, 10, 27, 21));
@@ -194,5 +194,32 @@ describe("앱 안 브라우저에서 바깥 브라우저로 옮기기 안내", (
   it("옮기기 안내가 보인 날은 프로필에 남고 다시 남겨도 처음 날이 그대로다", () => {
     const moved = markMoveOutHintShown(markMoveOutHintShown(undefined, "2026-11-01", deps), "2026-11-02", deps);
     expect(profileSchema.parse(moved)).toMatchObject({ moveOutHintOn: "2026-11-01" });
+  });
+
+  it("홈 화면 안내가 보인 날은 프로필에 남고 다시 남겨도 처음 날이 그대로다", () => {
+    const hinted = markHomeScreenHintShown(markHomeScreenHintShown(undefined, "2026-11-01", deps), "2026-11-02", deps);
+    expect(profileSchema.parse(hinted)).toMatchObject({ homeScreenHintOn: "2026-11-01" });
+  });
+});
+
+describe("전에 쓰던 기록 불러오기", () => {
+  const known = { canLogin: true, signedIn: false, authKnown: true };
+  const offered = (entries: ReturnType<typeof entry>[], extra: Partial<typeof known> = {}) => returningLoginOffered({ entries, ...known, ...extra });
+
+  it("AC-1 로그인하지 않았고 보낸 봉투가 없으면 보인다. 예시와 지운 기록은 세지 않는다", () => {
+    expect(offered([])).toBe(true);
+    expect(offered([entry("2026-11-01", 3, { isSample: true })])).toBe(true);
+    expect(offered([softDelete(entry("2026-11-01"), new Date(2026, 10, 2))])).toBe(true);
+  });
+
+  it("AC-3 봉투를 하나라도 보냈으면 보이지 않는다", () => {
+    expect(offered([entry("2026-11-01")])).toBe(false);
+    expect(offered([entry("2026-11-01", 3, { isSample: true }), entry("2026-11-02")])).toBe(false);
+  });
+
+  it("AC-3 로그인했거나, 로그인했는지 아직 모르거나, 로그인을 쓸 수 없으면 보이지 않는다", () => {
+    expect(offered([], { signedIn: true })).toBe(false);
+    expect(offered([], { authKnown: false })).toBe(false);
+    expect(offered([], { canLogin: false })).toBe(false);
   });
 });
