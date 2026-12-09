@@ -7,6 +7,10 @@ const GOOD_MOOD = [0xf3, 0xcd, 0x6a] as const;
 const COLOR_TOLERANCE = 6;
 /** 마디 몇 개와 우표 하나가 그 색이면 넘는 픽셀 수. 기분 색이 빠진 엽서는 0에 가깝다 */
 const MOOD_AREA_MIN = 500;
+/** 골목 우체통의 빨강(alleyArt POSTBOX_RED #d9544a) */
+const POSTBOX_RED = [0xd9, 0x54, 0x4a] as const;
+/** 엽서 그림 면의 우체통 몸통이면 넘는 픽셀 수. 골목이 빠진 엽서에는 목줄과 우표 글자 정도만 남는다 */
+const POSTBOX_AREA_MIN = 3000;
 
 /** 미리보기 이미지에서 그 색에 가까운 픽셀 수 */
 const pixelsNear = (img: Locator, rgb: readonly [number, number, number]) =>
@@ -65,6 +69,14 @@ test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들�
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
   expect(size).toEqual([1080, 1350]);
+});
+
+test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", async ({ page }) => {
+  await recordAndShare(page, "ko", "좋아", "후미에게 보내기", /답장이 왔어요/, "친구에게 건네기");
+  const preview = page.getByRole("region", { name: "쪽지 카드 만들기" }).getByRole("img", { name: /쪽지 카드 미리보기/ });
+  await expect(preview).toHaveAttribute("data-font-ready", "true");
+  const red = await pixelsNear(preview, POSTBOX_RED);
+  expect(red).toBeGreaterThan(POSTBOX_AREA_MIN);
 });
 
 test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(클레 원)로 그린다", async ({ page }) => {

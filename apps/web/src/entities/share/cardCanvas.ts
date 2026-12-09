@@ -10,11 +10,10 @@ export const HAND_VAR = { ko: "--font-gaegu", ja: "--font-klee-one", en: "--font
 export const handVarOf = (locale: string): string => (locale in HAND_VAR ? HAND_VAR[locale as keyof typeof HAND_VAR] : HAND_VAR.ko);
 
 /**
- * 화면에 숨겨 그린 SVG를 캔버스에 넣을 이미지로. 이미지 안에서는 CSS(모듈 클래스, 변수)가 따라가지 않아,
- * 화면에서 숨겨 둔 부분(투명도 0, display none)은 사본에서 지우고, 색 변수(var(--…))는 지금 값으로 바꿔 넣는다.
+ * 화면에 숨겨 그린 SVG를 이미지 안에서 그대로 그려지는 SVG 글로. 이미지 안에서는 CSS(모듈 클래스, 변수)가 따라가지 않아,
+ * 화면에서 숨겨 둔 부분(투명도 0, display none)은 사본에서 지우고, 변수(var(--…))는 value가 주는 지금 값을 속성에 맞게 이스케이프해 바꿔 넣는다.
  */
-export async function svgImage(svg: SVGSVGElement | null | undefined): Promise<HTMLImageElement | undefined> {
-  if (!svg) return undefined;
+export function svgMarkup(svg: SVGSVGElement, value: (name: string) => string): string {
   const copy = svg.cloneNode(true) as SVGSVGElement;
   const shown = [svg, ...svg.querySelectorAll("*")];
   const copied = [copy, ...copy.querySelectorAll("*")];
@@ -23,12 +22,18 @@ export async function svgImage(svg: SVGSVGElement | null | undefined): Promise<H
     if (i > 0 && (style.opacity === "0" || style.display === "none")) copied[i]?.remove();
   });
   copy.setAttribute("overflow", "visible");
+  return new XMLSerializer().serializeToString(copy).replace(/var\((--[\w-]+)\)/g, (_, name: string) => escapeXml(value(name).trim() || "transparent"));
+}
+
+/** 속성 안에 넣을 값. 글꼴 이름의 큰따옴표가 속성을 닫아 SVG 전체가 깨지지 않게 한다 */
+const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
+
+/** 화면에 숨겨 그린 SVG를 캔버스에 넣을 이미지로. 변수는 문서 뿌리의 지금 값으로 바꾼다. 해독하지 못하면 undefined */
+export async function svgImage(svg: SVGSVGElement | null | undefined): Promise<HTMLImageElement | undefined> {
+  if (!svg) return undefined;
   const root = getComputedStyle(document.documentElement);
-  const markup = new XMLSerializer()
-    .serializeToString(copy)
-    .replace(/var\((--[\w-]+)\)/g, (_, name: string) => root.getPropertyValue(name).trim() || "transparent");
   const image = new Image();
-  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(markup)}`;
+  image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup(svg, (name) => root.getPropertyValue(name)))}`;
   try {
     await image.decode();
     return image;
