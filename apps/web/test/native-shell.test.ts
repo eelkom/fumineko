@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
@@ -67,7 +67,31 @@ describe("앱의 하단 내비 높이", () => {
     expect(nav).toContain("min-height: var(--nav-tab-height, calc(var(--size-tap) + var(--space-5) - 1px));");
     expect(nav).toContain("justify-content: var(--nav-tab-align, center);");
     expect(main).toContain(
-      "--app-bottom-inset: calc(var(--nav-tab-height, calc(var(--size-tap) + var(--space-3))) + env(safe-area-inset-bottom));",
+      "--app-bottom-inset: calc(var(--nav-tab-height, calc(var(--size-tap) + var(--space-3))) + var(--safe-area-bottom));",
     );
+  });
+});
+
+describe("안전 영역", () => {
+  const cssFiles = (dir: string): string[] =>
+    readdirSync(join(__dirname, "..", dir), { withFileTypes: true }).flatMap((entry) =>
+      entry.isDirectory() ? cssFiles(`${dir}/${entry.name}`) : entry.name.endsWith(".css") ? [`${dir}/${entry.name}`] : [],
+    );
+
+  it("AC-2 안전 영역 변수는 env()와 앱이 넣은 값 중 큰 값이고, 앱 값이 없는 웹은 env() 그대로다", () => {
+    const globals = rules(read("src/app/globals.css"));
+    expect(globals).toMatch(/--safe-area-top: max\(env\(safe-area-inset-top\), var\(--native-safe-area-top, 0px\)\);/);
+    expect(globals).toMatch(/--safe-area-bottom: max\(env\(safe-area-inset-bottom\), var\(--native-safe-area-bottom, 0px\)\);/);
+  });
+
+  it("AC-2 globals.css 밖의 CSS는 env(safe-area-inset-*)을 바로 쓰지 않고 안전 영역 변수를 쓴다", () => {
+    const direct = cssFiles("src")
+      .filter((file) => file !== "src/app/globals.css")
+      .filter((file) => /env\(safe-area-inset-/.test(rules(read(file))));
+    expect(direct).toEqual([]);
+  });
+
+  it("AC-2 로딩 스켈레톤은 상태 표시줄 아래에서 시작한다", () => {
+    expect(rules(read("src/store/AppStoreProvider.module.css"))).toMatch(/\.skeleton\s*\{[^}]*var\(--safe-area-top\)/);
   });
 });

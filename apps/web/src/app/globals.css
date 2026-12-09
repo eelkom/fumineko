@@ -12,6 +12,16 @@ html {
   scroll-padding-block: calc(var(--size-tap) * 2);
 }
 
+/*
+ * 안전 영역(상태 표시줄, 노치, 홈 막대) 높이. 화면은 env()를 바로 쓰지 않고 이 변수를 쓴다.
+ * 앱은 웹뷰가 놓인 창의 실제 값을 --native-safe-area-*로 넣는다. 실제 기기의 첫 실행에서 env()가 0으로 들어오는 때가 있어 둘 중 큰 값을 쓴다.
+ * 웹에는 앱 값이 없어 env() 그대로다.
+ */
+:root {
+  --safe-area-top: max(env(safe-area-inset-top), var(--native-safe-area-top, 0px));
+  --safe-area-bottom: max(env(safe-area-inset-bottom), var(--native-safe-area-bottom, 0px));
+}
+
 /* 네이티브 앱처럼 어느 페이지에서도 스크롤바를 그리지 않는다. 스크롤은 휠, 트랙패드, 터치, 키보드로 그대로 된다 */
 * {
   scrollbar-width: none;
