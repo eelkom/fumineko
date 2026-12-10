@@ -20,14 +20,20 @@ describe("오늘 화면 위쪽", () => {
     expect(screen.queryByText(/7일 중/)).toBeNull();
   });
 
-  it("AC-1 AC-2 머리는 FUMINEKO와 손글씨 후미냥이고 서비스 이름이 한 번 읽히며 언어 버튼이 없다", async () => {
+  it("AC-1 머리는 FUMINEKO와 손글씨 후미냥이고 서비스 이름이 한 번 읽힌다", async () => {
     renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
     const header = (await screen.findByRole("heading", { level: 1 })).closest("header")!;
     const brand = header.querySelector("p")!;
     expect(brand.textContent).toBe("FUMINEKO후미냥");
     expect(brand.querySelector('[aria-hidden="true"]')!.textContent).toBe("FUMINEKO");
     expect(within(header).getByText("후미냥").getAttribute("aria-hidden")).toBeNull();
-    expect(screen.queryByRole("button", { name: /^언어 바꾸기/ })).toBeNull();
+  });
+
+  it("AC-6 머리 오른쪽 위에 지금 언어 표시가 있는 언어 버튼이 있다", async () => {
+    renderToday(createMemoryRepository(), new Date(2026, 10, 24, 9));
+    const button = await screen.findByRole("button", { name: "언어 바꾸기, 지금 KO" });
+    expect(button.textContent).toBe("KO");
+    expect(button.getAttribute("aria-haspopup")).toBe("dialog");
   });
 
   it("AC-4 최근 7일에서 후미가 온 뒤 기록하지 않은 지난 날은 쉬는 날로 읽힌다", async () => {

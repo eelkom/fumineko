@@ -124,7 +124,8 @@
     "open": "ひらく"
   },
   "languageMenu": {
-    "label": "言語"
+    "label": "言語",
+    "button": "言語を変える、いま{code}"
   },
   "nav": {
     "label": "メイン",

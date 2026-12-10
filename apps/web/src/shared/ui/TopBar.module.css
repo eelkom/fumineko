@@ -24,6 +24,13 @@
   padding-top: var(--space-3);
 }
 
+.action {
+  /* 시안: 오른쪽 8, 위 12 */
+  position: absolute;
+  top: var(--space-3);
+  right: calc(var(--app-gutter) - var(--space-2));
+}
+
 /* 워드마크: 영문 FUMINEKO와 그 옆 작은 손글씨 서비스 이름. 두 글자는 아래 선에 맞춘다 */
 .brand {
   margin: 0;

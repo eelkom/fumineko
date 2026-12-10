@@ -124,7 +124,8 @@
     "open": "열어 보기"
   },
   "languageMenu": {
-    "label": "언어"
+    "label": "언어",
+    "button": "언어 바꾸기, 지금 {code}"
   },
   "nav": {
     "label": "주요 화면",

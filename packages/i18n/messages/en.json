@@ -124,7 +124,8 @@
     "open": "Open"
   },
   "languageMenu": {
-    "label": "Language"
+    "label": "Language",
+    "button": "Change language, now {code}"
   },
   "nav": {
     "label": "Main",

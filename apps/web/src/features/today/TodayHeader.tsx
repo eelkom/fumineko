@@ -7,13 +7,15 @@ import { useRestedOn } from "@/store/useRestToday";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { Stamp } from "@/entities/stamp/Stamp";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
+import { isAppBuild } from "@/platform/buildTarget";
+import { LanguageButton } from "@/shared/ui/language/LanguageButton";
 import { TopBar } from "@/shared/ui/TopBar";
 import { useTodayLabel } from "@/store/useTodayLabel";
 import { lastSevenDays } from "./selectors";
 import styles from "./Today.module.css";
 
 /**
- * 오늘 화면 머리(워드마크, 날짜)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 시트가 열린다.
+ * 오늘 화면 머리(워드마크, 날짜, 웹 언어 버튼)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 시트가 열린다.
  * 띠 아래 한 줄은 7일 중 봉투를 보낸 날 수를 말하고, 하루도 없으면 숨는다(빠진 날을 세지 않는다).
  */
 export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => void }) {
@@ -32,7 +34,8 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
 
   return (
     <>
-      <TopBar title={todayLabel} />
+      {/* 앱은 언어를 설정의 언어 행에서만 바꾸고, 머리 언어 버튼은 웹에만 둔다 */}
+      <TopBar title={todayLabel} action={isAppBuild ? undefined : <LanguageButton />} />
       <ol className={sent > 0 ? styles.weekWithSum : styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);
