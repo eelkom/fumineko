@@ -278,6 +278,18 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     expect(container.querySelectorAll("[data-expression]")).toHaveLength(1);
   });
 
+  it("후미 머리는 몸 윤곽과 합쳐지지 않게 채움 층에만 닫힌 손 선(2.3)으로 그리고, 귀 아래는 머리에 가려 열려 있다", () => {
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
+    expect(container.querySelector('[data-layer="outline"] [data-mark="head"]')).toBeNull();
+    const head = container.querySelector('[data-layer="fill"] [data-mark="head"]')!;
+    expect(head.getAttribute("stroke-width")).toBe("2.3");
+    expect(head.getAttribute("d")).toMatch(/Z$/);
+    // 귀는 머리보다 먼저 그려 머리가 귀 아래를 덮고, 귀 선은 아래가 열려 있다
+    const before = [...head.parentElement!.children].slice(0, [...head.parentElement!.children].indexOf(head));
+    expect(before).toHaveLength(2);
+    for (const ear of before) expect(ear.getAttribute("d")).not.toMatch(/Z\s*$/);
+  });
+
   it.each(CHARACTERS.filter((c) => c !== "fumi"))("친구 %s는 표정을 받아도 기본 얼굴 그대로다", (character) => {
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" character={character} expression="great" />);
     expect(face(container)).toBeNull();
