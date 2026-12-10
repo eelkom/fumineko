@@ -40,7 +40,7 @@ struct FumiWidgetView: View {
     /// 앱 아이콘처럼 왼쪽 경계에서 나오는 후미. 보내기 전과 쉰 날은 잠든 얼굴, 보낸 뒤 반가운 얼굴
     private func small(_ fumi: WidgetDay.Fumi) -> some View {
         WidgetCanvas(width: WidgetSize.small.width, height: WidgetSize.small.height) {
-            SmallFumi(state: fumi.state).offset(y: 39)
+            SmallFumi(state: fumi.state)
             lines(fumi, statusY: 32, statusColor: FuminekoColor.inkWarm)
             StampView(stamp: fumi.stamp).at(128, 16, 26, 31.2)
         }
@@ -51,10 +51,7 @@ struct FumiWidgetView: View {
     /// 허리 우표가 위젯 왼쪽 끝까지 이어지는 후미와 오늘 화면과 같은 말풍선. 얼굴은 보내기 전 기본, 보낸 뒤 반가움, 쉰 날 쉼
     private func medium(_ fumi: WidgetDay.Fumi) -> some View {
         WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
-            FumiBody(band: fumi.band).at(-100.27, 52.86, 419.33, 113.57)
-            if let face = Self.face(fumi.state) {
-                Art(face).at(240.18, 48.7, 80.82, 80.82)
-            }
+            FumiBody(band: fumi.band, state: fumi.state).at(0, 40, WidgetSize.medium.width, 130)
             lines(fumi, statusY: 35, statusColor: FuminekoColor.ink)
             Bubble(text: fumi.bubble).offset(x: 145.6, y: 8.3)
         }
@@ -62,40 +59,46 @@ struct FumiWidgetView: View {
         .accessibilityLabel(Text("\(fumi.length), \(fumi.status), \(fumi.bubble)"))
     }
 
-    /// 몸 그림의 얼굴은 반가운 얼굴이라 보낸 뒤에는 그대로 두고, 나머지는 그 위에 얼굴을 덮는다
-    static func face(_ state: WidgetDay.Fumi.State) -> String? {
+    /// 중간 후미 몸 그림. 얼굴만 상태마다 다르고(보내기 전 기본, 보낸 뒤 반가움, 쉰 날 쉼) 몸과 빈 우표 칸은 같다
+    static func body(_ state: WidgetDay.Fumi.State) -> String {
         switch state {
-        case .waiting: return "face-base"
-        case .sent: return nil
-        case .rested: return "face-rest"
+        case .waiting: return "fumi-medium-waiting"
+        case .sent: return "fumi-medium-sent"
+        case .rested: return "fumi-medium-rested"
         }
     }
 }
 
-/// 중간 후미의 긴 몸(시안 419.33×113.57 틀). 허리 우표를 뺀 몸 그림 위 마디 자리 여덟 칸에
-/// 앱이 넘긴 마디 무늬를 머리 쪽부터 붙인다. 마디가 여덟보다 적으면 엉덩이 쪽 칸은 빈 허리로 남는다
+/// 중간 후미의 긴 몸(시안 364×130 틀, 위젯 아래 끝까지). 우표 칸을 비운 몸 그림 위 마디 자리 다섯 칸에
+/// 앱이 넘긴 마디 무늬를 머리 쪽부터 붙인다. 마디가 다섯보다 적으면 왼쪽 칸은 빈 허리로 남는다
 struct FumiBody: View {
     let band: [String]
+    let state: WidgetDay.Fumi.State
 
     var body: some View {
-        let shown = Array(band.suffix(Self.slots))
-        let first = Self.slots - shown.count
         ZStack(alignment: .topLeading) {
-            Art("fumi-medium-body")
-            ForEach(Array(shown.enumerated()), id: \.offset) { index, pattern in
+            Art(FumiWidgetView.body(state))
+            ForEach(Self.placed(band), id: \.slot) { slot, pattern in
                 // 모르는 무늬(앱이 더 새 판)는 집중 우표로 그린다
                 BandStamp(pattern: WidgetPattern(rawValue: pattern) ?? .focus)
-                    .at(Self.firstX + CGFloat(first + index) * Self.pitch, Self.y, Self.stamp.width, Self.stamp.height)
+                    .at(Self.firstX + CGFloat(slot) * Self.pitch, Self.y, Self.stamp.width, Self.stamp.height)
             }
         }
     }
 
-    // 시안 몸 그림의 마디 우표 자리
-    static let slots = 8
-    static let firstX: CGFloat = 54.6
-    static let pitch: CGFloat = 34.944
-    static let y: CGFloat = 58.706
-    static let stamp = CGSize(width: 30.576, height: 18.87)
+    /// 마디 무늬를 놓을 칸. 가장 최근 마디가 머리 쪽 끝 칸(4)이고, 마디가 적으면 왼쪽 칸이 빈다
+    static func placed(_ band: [String]) -> [(slot: Int, pattern: String)] {
+        let shown = Array(band.suffix(slots))
+        let first = slots - shown.count
+        return shown.enumerated().map { (first + $0.offset, $0.element) }
+    }
+
+    // 몸 그림의 마디 우표 자리. 그림 좌표(마디 폭 40, 우표 35×21.6을 0.68배)를 위젯 틀 배율 364/303.3로 옮긴 값이다
+    static let slots = 5
+    static let firstX: CGFloat = 1.32
+    static let pitch: CGFloat = 48.005
+    static let y: CGFloat = 82.39
+    static let stamp = CGSize(width: 28.56, height: 17.63)
 }
 
 /// 오늘 화면과 같은 말풍선(크림 바탕, 갈색 테두리). 시안 왼쪽 끝 145.6에서 시작해 위젯 안전 여백 16 안에서 늘어나고,
