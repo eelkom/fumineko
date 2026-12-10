@@ -72,9 +72,9 @@ export function Pet(props: PetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const shown = useRef(n);
   const [strut, setStrut] = useState(false);
-  const { coat: { base: coat }, ground, waist, Rear, Front } = CHARACTER_ART[character];
+  const { coat: { base: coat }, ground, waist, Rear, Front, lying } = CHARACTER_ART[character];
   const [top, bottom] = waist;
-  const clipId = `collar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const clipId = `pet${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // 다리 길이가 캐릭터마다 달라, 발이 FRAME.feetY에 닿도록 그린 층을 함께 내린다(누르는 영역은 그대로)
   const drop = `translate(0 ${FRAME.feetY - ground})`;
 
@@ -139,48 +139,57 @@ export function Pet(props: PetProps) {
 
   return (
     <svg ref={svgRef} className={rootClass} width={W} height={FRAME.height} viewBox={`0 0 ${W} ${FRAME.height}`} role="group" data-character={character}>
-      <g data-layer="outline" transform={drop}>
-        <Rear ol moodColor={moodColor} clipId={clipId} />
-        {bodies(true)}
-        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
-        <g data-part={PART.front} transform={fx}>
-          <Front ol moodColor={moodColor} clipId={clipId} expression={expression} />
+      <defs>
+        <filter id={`wb-${clipId}`} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" />
+          <feDisplacementMap in="SourceGraphic" scale="2.2" />
+        </filter>
+      </defs>
+      {/* 손으로 그린 선처럼 윤곽을 살짝 흔든다. 외곽선 층과 채움 층을 한 묶음으로 흔들어 서로 어긋나지 않는다 */}
+      <g filter={`url(#wb-${clipId})`}>
+        <g data-layer="outline" transform={drop}>
+          <Rear ol moodColor={moodColor} clipId={clipId} />
+          {bodies(true)}
+          {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
+          <g data-part={PART.front} transform={fx}>
+            <Front ol moodColor={moodColor} clipId={clipId} expression={expression} />
+          </g>
         </g>
-      </g>
-      <g data-layer="fill" transform={drop}>
-        <Rear ol={false} moodColor={moodColor} clipId={clipId} />
-        {bodies(false)}
-        {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
-        <g>
-          {joints.map((x, k) => (
-            <line
-              key={k}
-              data-part={PART.seam}
-              data-k={k}
-              className={styles.seam}
-              x1={x}
-              x2={x}
-              y1={top + SEAM.inset}
-              y2={bottom - SEAM.inset}
-              stroke={INK}
-              strokeOpacity={SEAM.opacity}
-              strokeWidth={SEAM.width}
-              strokeLinecap="round"
-              style={pinched[k] ? undefined : { opacity: 0 }}
-            />
-          ))}
-        </g>
-        <g data-part={PART.patterns}>
-          {links.map((l, k) => (
-            <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
-              <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
-            </g>
-          ))}
-          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
-          {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
-        </g>
-        <g data-part={PART.front} transform={fx}>
-          <Front ol={false} moodColor={moodColor} clipId={clipId} expression={expression} />
+        <g data-layer="fill" transform={drop}>
+          <Rear ol={false} moodColor={moodColor} clipId={clipId} />
+          {bodies(false)}
+          {bendLayer && <path data-part={PART.bend} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
+          <g>
+            {joints.map((x, k) => (
+              <line
+                key={k}
+                data-part={PART.seam}
+                data-k={k}
+                className={styles.seam}
+                x1={x}
+                x2={x}
+                y1={top + SEAM.inset}
+                y2={bottom - SEAM.inset}
+                stroke={INK}
+                strokeOpacity={SEAM.opacity}
+                strokeWidth={SEAM.width}
+                strokeLinecap="round"
+                style={pinched[k] ? undefined : { opacity: 0 }}
+              />
+            ))}
+          </g>
+          <g data-part={PART.patterns}>
+            {links.map((l, k) => (
+              <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
+                <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} sticker={lying ? k : undefined} />
+              </g>
+            ))}
+            {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}
+            {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={coat} strokeWidth={waistH} strokeLinejoin="round" />}
+          </g>
+          <g data-part={PART.front} transform={fx}>
+            <Front ol={false} moodColor={moodColor} clipId={clipId} expression={expression} />
+          </g>
         </g>
       </g>
       {span && (
