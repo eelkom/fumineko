@@ -157,51 +157,27 @@ test("무대 AC-1 액자는 좌우 여백 16, 모서리 14, 접힘선 1px이고 
 });
 
 for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en", 21], ["ja", 21]] as const) {
-  test(`무대 AC-3 ${lang} ${hour}시: 하늘 그림은 말풍선과 꼬리 둘레 12를 비우고 집 벽은 땅 선까지 내려온다`, async ({ page }) => {
+  test(`무대 AC-3 ${lang} ${hour}시: 하늘 그림은 말풍선 둘레를 비우지 않고 집 벽은 땅 선까지 내려온다`, async ({ page }) => {
     await page.clock.setFixedTime(new Date(`2026-11-30T${hour}:00:00+09:00`));
     await page.goto(`/${lang}/app`);
     await ready(page);
-    await page.evaluate(() => document.fonts.ready);
     const alley = page.locator("div:has(> svg[data-scene])").first();
     await expect(alley.locator("> svg")).toHaveAttribute("data-scene", hour === 21 ? "night" : "day");
-    const read = () =>
-      alley.evaluate((layer) => {
-        const box = (el: Element) => {
-          const r = el.getBoundingClientRect();
-          return { left: r.left, top: r.top, right: r.right, bottom: r.bottom };
-        };
-        const root = layer.closest("section")!;
-        const bubble = root.querySelector("p:has(> svg)")!;
-        const o = layer.getBoundingClientRect();
-        const v = (name: string) => parseFloat(layer.style.getPropertyValue(name));
-        return {
-          hole: { left: o.left + v("--clear-x"), top: o.top + v("--clear-y"), right: o.left + v("--clear-x") + v("--clear-w"), bottom: o.top + v("--clear-y") + v("--clear-h") },
-          bubble: [box(bubble), box(bubble.querySelector("svg")!)],
-          skyItems: root.querySelectorAll("[data-sky-item]").length,
-          houses: box(root.querySelector("[data-part='houses']")!),
-          ground: (() => {
-            const g = box(root.querySelector("[data-part='ground']")!);
-            return (g.top + g.bottom) / 2;
-          })(),
-        };
-      });
-    const holeCovers = (s: Awaited<ReturnType<typeof read>>) =>
-      s.bubble.every((b) => s.hole.left <= b.left - 11.5 && s.hole.top <= b.top - 11.5 && s.hole.right >= b.right + 11.5 && s.hole.bottom >= b.bottom + 11.5);
-    const before = await read();
-    expect(before.skyItems).toBeGreaterThan(0);
-    expect(holeCovers(before), JSON.stringify(before)).toBe(true);
+    const s = await alley.evaluate((layer) => {
+      const root = layer.closest("section")!;
+      const box = (el: Element) => el.getBoundingClientRect();
+      const g = box(root.querySelector("[data-part='ground']")!);
+      return {
+        masks: layer.querySelectorAll("mask").length,
+        skyItems: root.querySelectorAll("[data-sky-item]").length,
+        housesBottom: box(root.querySelector("[data-part='houses']")!).bottom,
+        ground: (g.top + g.bottom) / 2,
+      };
+    });
+    expect(s.skyItems).toBeGreaterThan(0);
+    expect(s.masks).toBe(0);
     // 집 벽은 안쪽으로 선을 그려 아래 끝이 땅 선 가운데와 선 굵기 안에서 맞는다(떠 보이지 않는다)
-    expect(Math.abs(before.houses.bottom - before.ground)).toBeLessThanOrEqual(1.5);
-    // 무대를 밀어 말풍선이 움직여도 비운 자리가 따라온다
-    await page
-      .locator('[data-mark="head"]')
-      .first()
-      .evaluate((head) => {
-        let s = head.parentElement;
-        while (s && getComputedStyle(s).overflowX !== "auto") s = s.parentElement;
-        s?.scrollBy({ left: -60 });
-      });
-    await expect.poll(async () => holeCovers(await read())).toBe(true);
+    expect(Math.abs(s.housesBottom - s.ground)).toBeLessThanOrEqual(1.5);
   });
 }
 

@@ -61,3 +61,30 @@ for (const [lang, greeting] of [
     });
   }
 }
+
+// 말풍선은 하늘 위에 얹히므로, 해 자리(무대 왼쪽에서 45.5까지)와 그 둘레 12에 닿으면 해를 가린다
+for (const width of [375, 620]) {
+  test(`AC-3 ${width}px에서 첫 인사 말풍선 왼쪽 끝이 무대 왼쪽에서 57 이상 떨어져 해가 온전히 보인다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
+    await page.goto("/ko/app");
+    const bubble = page.locator("section").first().getByText(/와 줘서 반가워/);
+    await expect(bubble).toBeVisible();
+    const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+    const sun = stage.locator('[data-sky-item="sun"]');
+    await expect(sun).toBeVisible();
+    const [b, s, sunBox] = await Promise.all([bubble.boundingBox(), stage.boundingBox(), sun.boundingBox()]);
+    if (!b || !s || !sunBox) throw new Error("말풍선, 무대, 해를 찾지 못했다");
+    expect(b.x - s.x).toBeGreaterThanOrEqual(57);
+    expect(b.x - (sunBox.x + sunBox.width)).toBeGreaterThanOrEqual(12);
+  });
+}
+
+test("AC-3 무대 폭이 330보다 좁은 폰에서는 해와 달을 숨기고 말풍선이 무대 안에 든다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
+  await page.goto("/ko/app");
+  const bubble = page.locator("section").first().getByText(/와 줘서 반가워/);
+  await expect(bubble).toBeVisible();
+  await expect(page.locator('[data-sky-item="sun"]').first()).toBeHidden();
+});
