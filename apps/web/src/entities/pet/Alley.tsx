@@ -32,7 +32,7 @@ export const Alley = memo(function Alley({
 }) {
   const scene = sceneOf(sky);
   const ground = height - ALLEY_GROUND_INSET;
-  // 한 화면에 골목이 둘 있어도 마스크 id가 겹치지 않게 한다
+  // 한 화면에 골목이 둘 있어도 흔들림 필터 id가 겹치지 않게 한다
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   // 후미 손 선처럼 아주 약하게 흔들리는 선
   const wobbleId = `alley-wobble${uid}`;
