@@ -92,14 +92,16 @@ const EMPTY_SEAL = "var(--color-rest)";
 
 /** 담장 선 뒤: 머리. 오늘 요일 열 위로 내민다. 후미는 큰 머리를 선 바로 위에 얹고, 친구는 목과 저마다의 목 장식을 두른다 */
 function PeekBack({ character, seal }: { character: CharacterId; seal: string | null }) {
-  const { Face, headCenter, Neckwear } = CHARACTER_ART[character];
+  const { Face, headCenter, Neckwear, lying } = CHARACTER_ART[character];
   // 머리 원의 가운데를 시안의 머리 자리(목 가운데 x 217.5, y 33.98)에 둔다
   const [cx, cy] = headCenter;
   const neckwear = Neckwear?.draw(seal ?? EMPTY_SEAL);
+  // 목이 있으면 목 위에 줄여 얹고, 누운 몸(목 없음)은 큰 머리를 선 바로 위에 얹는다
+  const headAt = lying ? "translate(217.5 50)" : "translate(217.5 33.98) scale(0.84)";
   return (
     <svg className={styles.peekBack} viewBox="171.5 0 92 72" aria-hidden="true">
-      {character !== "fumi" && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
-      <g transform={character === "fumi" ? `translate(217.5 50) translate(${-cx} ${-cy})` : `translate(217.5 33.98) scale(0.84) translate(${-cx} ${-cy})`}>
+      {!lying && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
+      <g transform={`${headAt} translate(${-cx} ${-cy})`}>
         {Neckwear?.behindHead && neckwear}
         <Face />
         {Neckwear && !Neckwear.behindHead && neckwear}

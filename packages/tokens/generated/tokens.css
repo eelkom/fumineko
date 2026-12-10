@@ -28,7 +28,7 @@
   --color-stage: #ffffff; /** 무대 안 흰 종이(오늘 화면과 같이 놀기 무대) */
   --color-flat-shadow: #e8dfd1; /** 무대 그림의 흐림 없는 납작한 그림자. 우체통, 말풍선, 해에만 */
   --color-brown: #3a1d0e; /** 후미 선, 월간 담장 선, 지나온 길 땅 선과 사물 선 */
-  --color-collar: #d9534a; /** 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다 */
+  --color-collar: #d9534a; /** 편지 시트의 붉은 도장 */
   --color-wall-ink: #5a524a; /** 월간 담장 선 아래 요일 글자. 화면 바탕 위 */
   --color-wall-flower: #e6ddcf; /** 월간 공유 카드에서 우표 없는 날 칸의 옅은 테두리 */
   --color-canvas: #a9c9ae;

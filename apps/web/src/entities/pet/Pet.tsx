@@ -72,9 +72,9 @@ export function Pet(props: PetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const shown = useRef(n);
   const [strut, setStrut] = useState(false);
-  const { coat: { base: coat }, ground, waist, Rear, Front } = CHARACTER_ART[character];
+  const { coat: { base: coat }, ground, waist, Rear, Front, lying } = CHARACTER_ART[character];
   const [top, bottom] = waist;
-  const clipId = `collar${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const clipId = `pet${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // 다리 길이가 캐릭터마다 달라, 발이 FRAME.feetY에 닿도록 그린 층을 함께 내린다(누르는 영역은 그대로)
   const drop = `translate(0 ${FRAME.feetY - ground})`;
 
@@ -181,7 +181,7 @@ export function Pet(props: PetProps) {
           <g data-part={PART.patterns}>
             {links.map((l, k) => (
               <g key={l.id} data-part={PART.pattern} data-k={k} transform={`translate(${at[k]?.x ?? 0} 0)`}>
-                <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} />
+                <LinkStamp source={l.source} patternId={l.patternId} rarity={l.rarity} mood={l.mood} ground={l.ground} top={top} bottom={bottom} sticker={lying ? k : undefined} />
               </g>
             ))}
             {bendLayer && <path data-part={PART.bendTop} className={styles.bendPath} fill="none" stroke={INK} strokeWidth={waistH + 4.6} strokeLinejoin="round" />}

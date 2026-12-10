@@ -155,6 +155,7 @@ function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expressio
 export const fumi: CharacterArt = {
   coat: C,
   ground: G,
+  lying: true,
   waist: [57, 85],
   faceBox: "13 3 82 60",
   headCenter: [54, 41],

@@ -101,6 +101,11 @@
 .quiet .front .leg {
   animation: knead 0.27s ease-in-out 0.37s 2;
 }
+/* 다리 없이 누운 후미는 큰 머리로 꾹꾹 누른다 */
+[data-character="fumi"].happy .front .head,
+[data-character="fumi"].quiet .front .head {
+  animation: knead 0.27s ease-in-out 0.37s 2;
+}
 
 /* 마디가 늘면 두 걸음 */
 .strut .legA {

@@ -146,9 +146,9 @@ describe("AC-5 고른 날 보기", () => {
     expect(peek.flatMap((svg) => [...svg.querySelectorAll('path[d^="M203.5 40"]')])).toHaveLength(0);
     // 다리 없이 누운 몸이라 담장 아래에 다리가 없다
     expect(blocks(root).parentElement!.querySelectorAll("[data-leg]")).toHaveLength(0);
-    // 꼬리도 후미 꼬리의 점선 줄무늬다
+    // 꼬리도 줄무늬 없이 짧게 말린 후미 꼬리다
     const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 311.7 128 36"]')!;
-    expect(legs.querySelectorAll("[stroke-dasharray]").length).toBeGreaterThan(0);
+    expect(legs.querySelector('path[d^="M226 311.7 C232 327"]')).not.toBeNull();
   });
 
   it("쪽지를 껐으면 고른 날에 쪽지 대신 그날 기분이 보인다", async () => {
