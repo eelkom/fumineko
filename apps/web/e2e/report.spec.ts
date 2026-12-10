@@ -251,7 +251,7 @@ test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 �
   await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
 });
 
-test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같은 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
+test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 끝이 둥글고 살짝 기운 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });
@@ -265,7 +265,7 @@ test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같
     return {
       weight: getComputedStyle(day).fontWeight,
       color: getComputedStyle(day).color,
-      bar: { width: bar.width, height: bar.height, background: bar.backgroundColor },
+      bar: { width: bar.width, height: Math.round(parseFloat(bar.height) * 10) / 10, background: bar.backgroundColor, radius: bar.borderTopLeftRadius, tilted: bar.transform !== "none" },
       shadow: getComputedStyle(stamp).boxShadow,
     };
   });
@@ -280,22 +280,26 @@ test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같
     };
     return { ink: read("--color-ink"), brown: read("--color-brown") };
   });
+  // 오늘 막대: 16×2.8, 3도 기운다(DayStamp.module.css)
+  const BAR = { width: 16, height: 2.8, tilt: 3 };
   expect(look).toEqual({
     weight: "700",
     color: tokens.ink,
-    bar: { width: "14px", height: "2px", background: tokens.brown },
+    bar: { width: `${BAR.width}px`, height: BAR.height, background: tokens.brown, radius: "99px", tilted: true },
     shadow: "none",
   });
   // 막대는 숫자 가운데 아래에 있고 우표와 겹치지 않는다
-  const place = await today.evaluate((el) => {
+  const place = await today.evaluate((el, BAR) => {
     const day = el.querySelector("[data-tone='today']")!;
     const r = day.getBoundingClientRect();
     const bar = getComputedStyle(day, "::after");
     const left = r.left + parseFloat(bar.left) + parseFloat(bar.marginLeft);
     const top = r.top + parseFloat(bar.top);
     const stampTop = el.querySelector("[data-stamp]")!.getBoundingClientRect().top;
-    return { offCenter: Math.abs(left + 7 - (r.left + r.width / 2)), gapBelow: stampTop - (top + 2) };
-  });
+    // 기운 막대는 끝이 세로로 폭 × sin(기울기) / 2 만큼 더 내려온다
+    const tiltDrop = (BAR.width * Math.sin((BAR.tilt * Math.PI) / 180)) / 2;
+    return { offCenter: Math.abs(left + BAR.width / 2 - (r.left + r.width / 2)), gapBelow: stampTop - (top + BAR.height + tiltDrop) };
+  }, BAR);
   expect(place.offCenter).toBeLessThanOrEqual(0.5);
   expect(place.gapBelow).toBeGreaterThanOrEqual(1);
   // 오늘이 아닌 칸에는 막대가 없다

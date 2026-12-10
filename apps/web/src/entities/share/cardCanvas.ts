@@ -28,10 +28,10 @@ export function svgMarkup(svg: SVGSVGElement, value: (name: string) => string): 
 /** 속성 안에 넣을 값. 글꼴 이름의 큰따옴표가 속성을 닫아 SVG 전체가 깨지지 않게 한다 */
 const escapeXml = (text: string) => text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/"/g, "&quot;");
 
-/** 화면에 숨겨 그린 SVG를 캔버스에 넣을 이미지로. 변수는 문서 뿌리의 지금 값으로 바꾼다. 해독하지 못하면 undefined */
+/** 화면에 숨겨 그린 SVG를 캔버스에 넣을 이미지로. 변수는 그 SVG 자리에서 물려받은 지금 값(감싼 상자가 준 털색 포함)으로 바꾼다. 해독하지 못하면 undefined */
 export async function svgImage(svg: SVGSVGElement | null | undefined): Promise<HTMLImageElement | undefined> {
   if (!svg) return undefined;
-  const root = getComputedStyle(document.documentElement);
+  const root = getComputedStyle(svg);
   const image = new Image();
   image.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(svgMarkup(svg, (name) => root.getPropertyValue(name)))}`;
   try {

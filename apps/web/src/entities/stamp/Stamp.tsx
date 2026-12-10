@@ -1,4 +1,4 @@
-import type { Mood } from "@fumineko/domain";
+import type { DayCell, Mood } from "@fumineko/domain";
 import type { CSSProperties, ReactNode } from "react";
 import styles from "./Stamp.module.css";
 
@@ -120,38 +120,58 @@ export function emptyFramePath(width: number, height: number, notch: number, too
 }
 
 /**
- * 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 크기는 쓰는 곳의 클래스가 정하므로 그림을 그 상자에 늘이고,
- * 선 굵기와 점선은 늘이지 않아(non-scaling-stroke) Figma의 굵기 그대로 보인다. 날짜 숫자는 그림 위에 얹힌다
+ * 빈 우표 틀 그림(톱니 판과 안쪽 점선 네모). 화면에서는 쓰는 곳의 상자에 늘이고(width·height 없이),
+ * 카드처럼 이미지로 옮길 때는 width·height를 주어 크기를 정한다. 선 굵기와 점선은 늘이지 않아(non-scaling-stroke) Figma의 굵기 그대로 보인다
  */
-function EmptyStamp({ size, className, children }: { size: StampSize; className?: string | undefined; children?: ReactNode }) {
+export function EmptyFrameSvg({ size, className, width: boxWidth, height: boxHeight }: { size: StampSize; className?: string | undefined; width?: number; height?: number }) {
   const k = EMPTY_FRAME_SCALE[size];
   const { width, height, notch, tooth, edgeWidth, inset, innerWidth, innerDash } = EMPTY_FRAME;
   const [frameWidth, frameHeight, frameInset] = [round(width * k), round(height * k), round(inset * k)];
   return (
+    <svg className={className} width={boxWidth} height={boxHeight} viewBox={`0 0 ${frameWidth} ${frameHeight}`} preserveAspectRatio="none">
+      <path
+        d={emptyFramePath(frameWidth, frameHeight, notch * k, tooth * k)}
+        fill="var(--color-stamp-empty-ground)"
+        stroke="var(--color-stamp-empty-edge)"
+        strokeWidth={edgeWidth * k}
+        vectorEffect="non-scaling-stroke"
+      />
+      <rect
+        x={frameInset}
+        y={frameInset}
+        width={frameWidth - frameInset * 2}
+        height={frameHeight - frameInset * 2}
+        fill="none"
+        stroke="var(--color-stamp-empty-dash)"
+        strokeWidth={innerWidth * k}
+        strokeDasharray={`${innerDash * k} ${innerDash * k}`}
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
+  );
+}
+
+/**
+ * 빈 우표 틀: 아직 우표가 붙지 않은 자리(오지 않은 날, 기록 전 오늘). 크기는 쓰는 곳의 클래스가 정하므로 그림을 그 상자에 늘인다. 날짜 숫자는 그림 위에 얹힌다
+ */
+function EmptyStamp({ size, className, children }: { size: StampSize; className?: string | undefined; children?: ReactNode }) {
+  return (
     <span className={className ? `${styles.stamp} ${className}` : styles.stamp} data-stamp="empty" data-size={size} aria-hidden="true">
-      <svg className={styles.frame} viewBox={`0 0 ${frameWidth} ${frameHeight}`} preserveAspectRatio="none">
-        <path
-          d={emptyFramePath(frameWidth, frameHeight, notch * k, tooth * k)}
-          fill="var(--color-stamp-empty-ground)"
-          stroke="var(--color-stamp-empty-edge)"
-          strokeWidth={edgeWidth * k}
-          vectorEffect="non-scaling-stroke"
-        />
-        <rect
-          x={frameInset}
-          y={frameInset}
-          width={frameWidth - frameInset * 2}
-          height={frameHeight - frameInset * 2}
-          fill="none"
-          stroke="var(--color-stamp-empty-dash)"
-          strokeWidth={innerWidth * k}
-          strokeDasharray={`${innerDash * k} ${innerDash * k}`}
-          vectorEffect="non-scaling-stroke"
-        />
-      </svg>
+      <EmptyFrameSvg size={size} className={styles.frame} />
       {children}
     </span>
   );
+}
+
+/**
+ * 달력 하루 칸에 붙는 우표. 기록한 날은 기분 우표, 쉰 날(지나간 빈 날 포함)은 달 우표, 다가올 날과 기록 전 오늘은 빈 우표 틀,
+ * 후미가 오기 전 날은 우표가 없다(null). 화면 담장 달력과 달력 공유 카드가 함께 쓴다
+ */
+export function dayStampFace(cell: DayCell): Mood | "rest" | "empty" | null {
+  if (cell.state === "recorded") return cell.mood;
+  if (cell.state === "rested") return "rest";
+  if (cell.state === "future" || cell.state === "today") return "empty";
+  return null;
 }
 
 interface StampProps {

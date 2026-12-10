@@ -14,7 +14,9 @@
   --col-center: calc(var(--block) * (var(--col) + 0.5));
   margin: 0 auto;
   /* 위는 머리 그림에서 위 담장 선이 놓이는 자리(y 69.7의 0.735배), 아래는 선 밑으로 내려온 다리와 꼬리(WallLegs) */
-  padding: 51.2px 0 25.2px;
+  --pad-top: 51.2px;
+  --pad-bottom: 25.2px;
+  padding: var(--pad-top) 0 var(--pad-bottom);
 }
 
 /*
@@ -47,7 +49,8 @@
   display: grid;
   grid-template-columns: repeat(7, 1fr);
   padding-top: 6px;
-  border-top: var(--line) solid var(--color-brown);
+  /* 선 자리만 지키고 그림은 손 선(.wallLine)이 그린다 */
+  border-top: var(--line) solid transparent;
   font-size: var(--font-size-eyebrow);
   line-height: 15px;
   text-align: center;
@@ -68,7 +71,8 @@
   margin: 0;
   padding: 6px 0 10px;
   list-style: none;
-  border-bottom: var(--line) solid var(--color-brown);
+  /* 선 자리만 지키고 그림은 손 선(.wallLine)이 그린다 */
+  border-bottom: var(--line) solid transparent;
 }
 .day {
   display: flex;
@@ -101,4 +105,26 @@
   .peekFront {
     transition: none;
   }
+}
+
+/* 담장 선: 테두리 자리 위에 얹는 손 선. 양 끝 둥근 마개가 달력 폭 밖으로 4씩 나온다 */
+.wallLine {
+  position: absolute;
+  left: -4px;
+  z-index: 1;
+  width: calc(100% + 8px);
+  height: 12px;
+  overflow: visible;
+  pointer-events: none;
+}
+.wallLine path {
+  stroke-width: var(--line);
+}
+/* 위 선 가운데(y 5)가 앞발이 얹히는 위 테두리 가운데에 온다. 머리 앞, 앞발 뒤 */
+.wallLine[data-place="top"] {
+  top: calc(var(--pad-top) + var(--line) / 2 - 5px);
+}
+/* 아래 선 가운데가 아래 테두리 가운데(아래 여백 위)에 온다 */
+.wallLine[data-place="bottom"] {
+  bottom: calc(var(--pad-bottom) + var(--line) / 2 - 7px);
 }

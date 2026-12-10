@@ -1,6 +1,6 @@
 import { chooseCharacter, createEntry, createSegment, noteFor, restToday, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,8 @@ import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MonthlyCard } from "./MonthlyCard";
+import { WallCardArt } from "./WallCalendar";
+import { CARD_ART_PARTS } from "@/entities/share/drawMonthCard";
 import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
@@ -52,18 +54,24 @@ describe("AC-2 담장 달력", () => {
     expect(items.filter((li) => li.getAttribute("aria-hidden") === "true").every((li) => li.childElementCount === 0)).toBe(true);
   });
 
-  it("AC-2 하늘 골목 띠와 갓돌, 블록 테두리 없이 요일 줄 위와 달력 아래에 갈색 담장 선이 있다", async () => {
+  it("AC-2 하늘 골목 띠와 갓돌, 블록 테두리 없이 요일 줄 위와 달력 아래에 끝이 둥근 갈색 담장 선이 있다", async () => {
     renderReport(createMemoryRepository(seed()));
     const root = await month();
-    // 골목 그림(지붕선, 하늘)의 SVG가 없고 달력 안 SVG는 후미 머리, 앞발, 다리 셋뿐이다
+    // 골목 그림(지붕선, 하늘)의 SVG가 없고 달력 안 SVG는 후미 머리, 위아래 담장 선, 앞발, 다리뿐이다
     const wall = blocks(root).parentElement!;
     expect([...wall.parentElement!.children]).toEqual([wall]);
-    expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|peekFront|legs/)?.[0])).toEqual(["peekBack", "peekFront", "legs"]);
+    expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|wallLine|peekFront|legs/)?.[0])).toEqual(["peekBack", "wallLine", "wallLine", "peekFront", "legs"]);
+    // 담장 선은 끝이 둥근 갈색 선이고 굵기는 테두리와 같은 --line(2)이다
+    for (const path of wall.querySelectorAll("svg[data-place] path")) {
+      expect([path.getAttribute("stroke"), path.getAttribute("stroke-linecap")]).toEqual(["var(--color-brown)", "round"]);
+    }
     const css = readFileSync("src/features/report/WallCalendar.module.css", "utf8");
     const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
     expect(css).toMatch(/--line: 2px;/);
-    expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid var\(--color-brown\)/);
-    expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid var\(--color-brown\)/);
+    expect(rule(".wallLine path")).toMatch(/stroke-width: var\(--line\)/);
+    // 곧은 테두리는 선 자리만 지키고 보이지 않는다
+    expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid transparent/);
+    expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid transparent/);
     expect(css).not.toMatch(/wall-cap|wall-joint|wall-flower|background: var\(--color-cream\)/);
     expect(readFileSync("src/features/report/MonthlyCard.tsx", "utf8")).not.toMatch(/SkyAlley/);
   });
@@ -277,5 +285,17 @@ describe("맡긴 편지가 없는 달", () => {
     fireEvent.click(within(nov).getByRole("button", { name: /^11월 10일 .*쉬는 날$/ }));
     expect(within(nov).getByText("그날은 우체국도 쉬었어.")).toBeTruthy();
     expect(within(nov).queryByText("11월은 쉬어 간 달이었어.")).toBeNull();
+  });
+});
+
+describe("달력 공유 카드에 넘기는 담장 그림", () => {
+  it("AC-6 머리, 앞발, 꼬리를 카드가 고르는 이름(data-art)마다 SVG 하나씩, 화면 크기로 그린다", () => {
+    const { container } = render(<WallCardArt character="fumi" />);
+    for (const part of CARD_ART_PARTS) {
+      const svgs = container.querySelectorAll(`[data-art="${part}"] > svg`);
+      expect(svgs, part).toHaveLength(1);
+      expect(Number(svgs[0]!.getAttribute("width")), part).toBeGreaterThan(0);
+    }
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--coat")).not.toBe("");
   });
 });

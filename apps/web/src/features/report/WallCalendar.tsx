@@ -5,9 +5,10 @@ import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { CHARACTER_ART } from "@/entities/pet/art/index";
 import { LEAD } from "@/entities/pet/useCharacter";
+import type { CardArtPart } from "@/entities/share/drawMonthCard";
 import { DayStamp } from "./DayStamp";
 import { isPickable } from "./pickDay";
-import { Legs } from "./WallLegs";
+import { Legs, LEGS_SIZE } from "./WallLegs";
 import { useDayLabel } from "./useDayLabel";
 import styles from "./WallCalendar.module.css";
 
@@ -48,6 +49,8 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
   return (
     <div className={styles.wall} style={style} data-tail={todayCol >= TAIL_FLIP_FROM ? "left" : "right"}>
       <PeekBack character={character} seal={seal} />
+      <WallLine place="top" />
+      <WallLine place="bottom" />
       <div className={styles.weekdays} aria-hidden="true">
         {weekdays.map((w, i) => (
           <span key={i} className={i === todayCol ? styles.weekdayToday : undefined}>
@@ -87,11 +90,41 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
  * SVG를 오늘 열 가운데에 맞춰 옮긴다. 위 담장 선 위끝은 y=69.7(목이 끝나는 자리)이고 앞발은 선 위에 얹힌다.
  */
 const PAW = (x: number) => `M${x} 66.7 V64.2 C${x} 58.7 ${x + 14} 58.7 ${x + 14} 64.2 V66.7 C${x + 14} 71.2 ${x} 71.2 ${x} 66.7 Z`;
+/** 그림을 화면 밖(공유 카드)에 쓸 때는 클래스 대신 크기를 준다 */
+interface PeekProps {
+  className?: string | undefined;
+  size?: { width: number; height: number };
+}
+
+/** 화면 담장 달력의 머리 그림 크기(WallCalendar.module.css .peekBack) */
+const PEEK_SIZE = { width: 67.6, height: 52.9 } as const;
+
+/**
+ * 달력 공유 카드에 옮길 담장 그림: 선 뒤 머리, 선 위 앞발, 아래 선 밑 꼬리. 화면 달력과 같은 그림을 화면 크기로 그린다.
+ * 털색(--coat)은 감싼 상자에 두어 이미지로 옮길 때 값으로 바뀐다. 카드는 data-art 이름(CARD_ART_PARTS)으로 고른다
+ */
+export function WallCardArt({ character }: { character: CharacterId }) {
+  const style = { "--coat": CHARACTER_ART[character].coat.base } as CSSProperties;
+  return (
+    <div style={style}>
+      <div data-art={"peekBack" satisfies CardArtPart}>
+        <PeekBack character={character} seal={null} className={undefined} size={PEEK_SIZE} />
+      </div>
+      <div data-art={"peekFront" satisfies CardArtPart}>
+        <PeekFront className={undefined} size={PEEK_SIZE} />
+      </div>
+      <div data-art={"legs" satisfies CardArtPart}>
+        <Legs character={character} className={undefined} size={LEGS_SIZE} />
+      </div>
+    </div>
+  );
+}
+
 /** 오늘 기록 전 봉인과 목도리 색 */
 const EMPTY_SEAL = "var(--color-rest)";
 
 /** 담장 선 뒤: 머리. 오늘 요일 열 위로 내민다. 후미는 큰 머리를 선 바로 위에 얹고, 친구는 목과 저마다의 목 장식을 두른다 */
-function PeekBack({ character, seal }: { character: CharacterId; seal: string | null }) {
+function PeekBack({ character, seal, className = styles.peekBack, size }: PeekProps & { character: CharacterId; seal: string | null }) {
   const { Face, headCenter, Neckwear, lying } = CHARACTER_ART[character];
   // 머리 원의 가운데를 시안의 머리 자리(목 가운데 x 217.5, y 33.98)에 둔다
   const [cx, cy] = headCenter;
@@ -99,7 +132,7 @@ function PeekBack({ character, seal }: { character: CharacterId; seal: string | 
   // 목이 있으면 목 위에 줄여 얹고, 누운 몸(목 없음)은 큰 머리를 선 바로 위에 얹는다
   const headAt = lying ? "translate(217.5 50)" : "translate(217.5 33.98) scale(0.84)";
   return (
-    <svg className={styles.peekBack} viewBox="171.5 0 92 72" aria-hidden="true">
+    <svg className={className} viewBox="171.5 0 92 72" {...size} aria-hidden="true">
       {!lying && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
       <g transform={`${headAt} translate(${-cx} ${-cy})`}>
         {Neckwear?.behindHead && neckwear}
@@ -110,10 +143,25 @@ function PeekBack({ character, seal }: { character: CharacterId; seal: string | 
   );
 }
 
-/** 담장 선 위: 두 앞발 */
-function PeekFront() {
+/* 담장 선: 후미 손 선처럼 끝이 둥글고 아주 살짝 휜 갈색 선. 폭은 달력에 맞춰 늘고 굵기는 CSS --line이다.
+   viewBox 높이 12 안에서 위 선 가운데는 y 5, 아래 선 가운데는 y 7 근처다(CSS .wallLine 자리의 기준) */
+const WALL_LINE = {
+  top: "M2 5.6 C60 4.6 130 4.4 200 4.8 S300 5.4 320 5.8",
+  bottom: "M2 5.2 C80 5.8 150 6 220 5.6 S300 5 320 4.8",
+} as const;
+
+function WallLine({ place }: { place: keyof typeof WALL_LINE }) {
   return (
-    <svg className={styles.peekFront} viewBox="171.5 0 92 72" aria-hidden="true">
+    <svg className={styles.wallLine} data-place={place} viewBox="0 0 322 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d={WALL_LINE[place]} fill="none" stroke="var(--color-brown)" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
+    </svg>
+  );
+}
+
+/** 담장 선 위: 두 앞발 */
+function PeekFront({ className = styles.peekFront, size }: PeekProps) {
+  return (
+    <svg className={className} viewBox="171.5 0 92 72" {...size} aria-hidden="true">
       {[195.5, 225.5].map((x) => (
         <g key={x}>
           <path d={PAW(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />

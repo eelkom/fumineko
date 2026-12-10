@@ -19,7 +19,7 @@ function open(entries: Entry[], { notesOn = true, onClose = vi.fn() } = {}) {
   const store = createAppStore(createMemoryRepository({ ...data, profiles: notesOn ? [] : [setNotesEnabled(undefined, false, at(1))] }), clockAt(new Date(2026, 10, 26, 9)));
   renderWithIntl(
     <AppStoreProvider store={store}>
-      <MonthShareSheet report={monthlyReport(data, "2026-11-26")} month="11월" title="11월의 후미" summary="편지 3통을 맡겼어요." onClose={onClose} />
+      <MonthShareSheet report={monthlyReport(data, "2026-11-26")} today="2026-11-26" month="11월" title="11월의 후미" summary="편지 3통을 맡겼어요." onClose={onClose} />
     </AppStoreProvider>,
   );
   return onClose;

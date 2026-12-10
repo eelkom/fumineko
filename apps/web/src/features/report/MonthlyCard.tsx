@@ -13,7 +13,8 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { DayDetail, type EmptyMonth } from "./DayDetail";
 import { pickShownDay } from "./pickDay";
 import { Road } from "./Road";
-import { WallCalendar } from "./WallCalendar";
+import { WallCalendar, WallCardArt } from "./WallCalendar";
+import { LEAD } from "@/entities/pet/useCharacter";
 import { useMonthSwipe } from "./useMonthSwipe";
 import { Chevron } from "./Chevron";
 import styles from "./Report.module.css";
@@ -154,6 +155,8 @@ export function MonthlyCard() {
       {sharing && (
         <MonthShareSheet
           report={report}
+          today={today}
+          art={<WallCardArt character={LEAD} />}
           month={month}
           title={cardTitle}
           summary={summary}
