@@ -7,6 +7,7 @@ import { MotionDurationBump } from "@fumineko/tokens";
 import { readFileSync } from "node:fs";
 import { INK } from "./art/common";
 import { CHARACTER_ART } from "./art/index";
+import { CharacterFace } from "./CharacterFace";
 import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
@@ -344,5 +345,52 @@ describe("화면 밖 몸짓 멈춤", () => {
   it("AC-4 멈춤 표시가 붙으면 그림 안의 모든 몸짓이 멈춘다", () => {
     const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
     expect(css).toMatch(/\.pet\[data-offscreen\],\s*\.pet\[data-offscreen\] \*\s*\{\s*animation-play-state: paused !important;/);
+  });
+});
+
+describe("손 선", () => {
+  /** svg 안의 손 선 필터 값과, 그 필터를 쓰는 묶음이 같은 svg 안에 있는지 */
+  const handLines = (root: ParentNode) =>
+    [...root.querySelectorAll("svg")].flatMap((svg) =>
+      [...svg.querySelectorAll(":scope > defs > filter")].map((filter) => ({
+        id: filter.id,
+        used: svg.querySelector(`[filter="url(#${filter.id})"]`) !== null,
+        baseFrequency: Number(filter.querySelector("feTurbulence")!.getAttribute("baseFrequency")),
+        numOctaves: Number(filter.querySelector("feTurbulence")!.getAttribute("numOctaves")),
+        seed: Number(filter.querySelector("feTurbulence")!.getAttribute("seed")),
+        scale: Number(filter.querySelector("feDisplacementMap")!.getAttribute("scale")),
+      })),
+    );
+
+  it("AC-1 얼굴만 그린 후미도 오늘 무대 후미와 같은 흔들림으로 그린다", () => {
+    const { container } = render(
+      <>
+        <Pet links={sampleLinks(2)} moodColor="red" />
+        <CharacterFace character="fumi" size={72} />
+      </>,
+    );
+    const lines = handLines(container);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      expect(line.used).toBe(true);
+      expect(line).toMatchObject({ baseFrequency: 0.05, numOctaves: 2, seed: 3, scale: 2.2 });
+    }
+    // 얼굴 그림은 모두 손 선 묶음 안에 있다
+    const face = container.querySelectorAll("svg")[1]!;
+    expect(face.querySelectorAll("[data-hand-line] path").length).toBeGreaterThan(0);
+    expect([...face.querySelectorAll("path")].filter((p) => !p.closest("[data-hand-line]"))).toHaveLength(0);
+  });
+
+  it("AC-3 한 화면에 그림이 여럿이어도 필터 id가 겹치지 않는다", () => {
+    const { container } = render(
+      <>
+        <Pet links={sampleLinks(2)} moodColor="red" />
+        <CharacterFace character="fumi" size={72} />
+        <CharacterFace character="fumi" size={40} expression="great" />
+      </>,
+    );
+    const ids = handLines(container).map((l) => l.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
   });
 });
