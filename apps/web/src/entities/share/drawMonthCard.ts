@@ -100,9 +100,8 @@ export function drawMonthCard(ctx: CanvasRenderingContext2D, c: MonthCardContent
     const side = L.peek * 1.3 * S;
     ctx.drawImage(c.face, peekX - side / 2, lineTop - side * 0.82, side, side);
   }
-  ctx.fillStyle = ColorBrown;
-  ctx.fillRect(wallX, lineTop, wallW, line);
-  // 앞발 둘: 흰 둥근 발이 담장 선에 얹힌다
+  wallLine(ctx, wallX, lineTop + line / 2, wallW, line, "up");
+  // 앞발 둘: 흰 둥근 발이 담장 선에 얹힌다. 선은 후미 얼굴 윤곽과 같은 굵기다
   const paw = L.peek * 0.24 * S;
   for (const dx of [-paw * 1.1, paw * 1.1]) {
     ctx.beginPath();
@@ -110,7 +109,7 @@ export function drawMonthCard(ctx: CanvasRenderingContext2D, c: MonthCardContent
     ctx.fillStyle = ColorBg;
     ctx.fill();
     ctx.strokeStyle = ColorBrown;
-    ctx.lineWidth = 0.7 * S;
+    ctx.lineWidth = PAW_LINE * (L.peek / 40) * S;
     ctx.stroke();
   }
   const gridTop = lineTop + line + col * 0.16;
@@ -142,8 +141,7 @@ export function drawMonthCard(ctx: CanvasRenderingContext2D, c: MonthCardContent
     }
   });
   const wallBottom = gridTop + rows * rowH;
-  ctx.fillStyle = ColorBrown;
-  ctx.fillRect(wallX, wallBottom, wallW, line);
+  wallLine(ctx, wallX, wallBottom + line / 2, wallW, line, "down");
 
   // 후미의 한 줄과 서명: 담장과 바닥 사이 가운데에 손글씨로
   const cheerSize = fitted(c.cheer, L.cheer, c.handFamily);
@@ -174,4 +172,26 @@ export function drawMonthCard(ctx: CanvasRenderingContext2D, c: MonthCardContent
   // 담장과 한 줄이 바닥 선 위에 들어야 한다
   const fits = titleSize !== undefined && cheerSize !== undefined && msgTop >= wallBottom + line;
   return { fits };
+}
+
+/** 스토리 카드(빼꼼 40)의 앞발 선 굵기(1배 기준). 그 카드의 후미 얼굴 윤곽(160 크기 얼굴을 52로 줄인 것)과 같고, 얼굴과 앞발처럼 빼꼼 크기를 따라 줄어든다 */
+const PAW_LINE = 1.3;
+
+/** 담장 선이 휘는 정도(선 굵기에 대한 비율)와 베지어 제어점 자리(폭에 대한 비율). 끝은 가운데보다 조금 덜 돌아온다 */
+const WALL_BOW = 0.4;
+const WALL_CONTROLS = [0.3, 0.62] as const;
+const WALL_END_LIFT = 0.3;
+
+/** 담장 선: 화면 담장 달력처럼 끝이 둥글고 아주 살짝 휜 갈색 선. bow는 가운데가 휘는 방향이다 */
+function wallLine(ctx: CanvasRenderingContext2D, x: number, y: number, width: number, weight: number, bow: "up" | "down") {
+  const sag = weight * WALL_BOW * (bow === "up" ? 1 : -1);
+  ctx.save();
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.bezierCurveTo(x + width * WALL_CONTROLS[0], y - sag, x + width * WALL_CONTROLS[1], y - sag, x + width, y + sag * WALL_END_LIFT);
+  ctx.strokeStyle = ColorBrown;
+  ctx.lineWidth = weight;
+  ctx.lineCap = "round";
+  ctx.stroke();
+  ctx.restore();
 }

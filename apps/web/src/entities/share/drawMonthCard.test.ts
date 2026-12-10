@@ -1,6 +1,6 @@
 import { PET_NAME_MAX, SHARE_SIZES, type DayCell } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
-import { ColorMood4, ColorRestStamp } from "@fumineko/tokens";
+import { ColorBrown, ColorMood4, ColorRestStamp } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { drawMonthCard, type MonthCardContent } from "./drawMonthCard";
 
@@ -9,6 +9,7 @@ function fakeContext() {
   const texts: string[] = [];
   const fills: { color: string; rect: number[] }[] = [];
   const images: number[][] = [];
+  const strokes: { cap: string; width: number; color: string }[] = [];
   let size = 10;
   const ctx = {
     fillStyle: "",
@@ -28,15 +29,30 @@ function fakeContext() {
     },
     strokeRect: () => {},
     setLineDash: () => {},
+    lineCap: "butt",
+    saved: [] as { cap: string; width: number; color: string }[],
+    save() {
+      this.saved.push({ cap: this.lineCap, width: this.lineWidth, color: this.strokeStyle });
+    },
+    restore() {
+      const last = this.saved.pop()!;
+      this.lineCap = last.cap;
+      this.lineWidth = last.width;
+      this.strokeStyle = last.color;
+    },
     beginPath: () => {},
+    moveTo: () => {},
+    bezierCurveTo: () => {},
     roundRect: () => {},
     fill: () => {},
-    stroke: () => {},
+    stroke() {
+      strokes.push({ cap: this.lineCap, width: this.lineWidth, color: this.strokeStyle });
+    },
     drawImage: (_img: unknown, x: number, y: number, w: number) => images.push([x, y, w]),
     fillText: (text: string) => texts.push(text),
     measureText: (text: string) => ({ width: Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0) }),
   };
-  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, fills, images };
+  return { ctx: ctx as unknown as CanvasRenderingContext2D, texts, fills, images, strokes };
 }
 
 // 2026년 11월: 1일이 일요일, 30일. 1일 좋아, 2일 쉬는 날, 3일부터는 오지 않은 날
@@ -85,6 +101,25 @@ describe("AC-2 AC-4 월간 카드", () => {
     const [x, , side] = images[0]!;
     const wallX = (SHARE_SIZES.story.width - 300 * 3) / 2;
     expect(x! + side! / 2).toBeCloseTo(wallX + (900 / 7) * 1.5);
+  });
+});
+
+describe("AC-4 담장 선과 앞발", () => {
+  it.each([
+    ["story", 1.3],
+    ["feed", 1.3 * (30 / 40)],
+  ] as const)("AC-4 %s 위아래 담장 선은 끝이 둥근 갈색 선(굵기 2)이고 곧은 막대로 칠하지 않는다. 앞발 선은 빼꼼 크기를 따라 얼굴 윤곽 굵기(%s)다", (ratio, pawLine) => {
+    const { ctx, fills, strokes } = fakeContext();
+    drawMonthCard(ctx, { ...base, ratio });
+    const S = 3;
+    const walls = strokes.filter((s) => s.cap === "round");
+    expect(walls).toEqual([
+      { cap: "round", width: 2 * S, color: ColorBrown },
+      { cap: "round", width: 2 * S, color: ColorBrown },
+    ]);
+    expect(fills.filter((f) => f.color === ColorBrown)).toHaveLength(0);
+    const paws = strokes.filter((s) => s.cap !== "round" && s.color === ColorBrown);
+    expect(paws.map((p) => p.width)).toEqual([pawLine * S, pawLine * S]);
   });
 });
 
