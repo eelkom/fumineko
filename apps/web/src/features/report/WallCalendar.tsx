@@ -48,6 +48,8 @@ export function WallCalendar({ monthLabel, days, leadingBlanks, today, selected,
   return (
     <div className={styles.wall} style={style} data-tail={todayCol >= TAIL_FLIP_FROM ? "left" : "right"}>
       <PeekBack character={character} seal={seal} />
+      <WallLine place="top" />
+      <WallLine place="bottom" />
       <div className={styles.weekdays} aria-hidden="true">
         {weekdays.map((w, i) => (
           <span key={i} className={i === todayCol ? styles.weekdayToday : undefined}>
@@ -106,6 +108,21 @@ function PeekBack({ character, seal }: { character: CharacterId; seal: string | 
         <Face />
         {Neckwear && !Neckwear.behindHead && neckwear}
       </g>
+    </svg>
+  );
+}
+
+/* 담장 선: 후미 손 선처럼 끝이 둥글고 아주 살짝 휜 갈색 선. 폭은 달력에 맞춰 늘고 굵기는 CSS --line이다.
+   viewBox 높이 12 안에서 위 선 가운데는 y 5, 아래 선 가운데는 y 7 근처다(CSS .wallLine 자리의 기준) */
+const WALL_LINE = {
+  top: "M2 5.6 C60 4.6 130 4.4 200 4.8 S300 5.4 320 5.8",
+  bottom: "M2 5.2 C80 5.8 150 6 220 5.6 S300 5 320 4.8",
+} as const;
+
+function WallLine({ place }: { place: keyof typeof WALL_LINE }) {
+  return (
+    <svg className={styles.wallLine} data-place={place} viewBox="0 0 322 12" preserveAspectRatio="none" aria-hidden="true">
+      <path d={WALL_LINE[place]} fill="none" stroke="var(--color-brown)" strokeLinecap="round" vectorEffect="non-scaling-stroke" />
     </svg>
   );
 }

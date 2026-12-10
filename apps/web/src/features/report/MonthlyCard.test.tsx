@@ -52,18 +52,24 @@ describe("AC-2 담장 달력", () => {
     expect(items.filter((li) => li.getAttribute("aria-hidden") === "true").every((li) => li.childElementCount === 0)).toBe(true);
   });
 
-  it("AC-2 하늘 골목 띠와 갓돌, 블록 테두리 없이 요일 줄 위와 달력 아래에 갈색 담장 선이 있다", async () => {
+  it("AC-2 하늘 골목 띠와 갓돌, 블록 테두리 없이 요일 줄 위와 달력 아래에 끝이 둥근 갈색 담장 선이 있다", async () => {
     renderReport(createMemoryRepository(seed()));
     const root = await month();
-    // 골목 그림(지붕선, 하늘)의 SVG가 없고 달력 안 SVG는 후미 머리, 앞발, 다리 셋뿐이다
+    // 골목 그림(지붕선, 하늘)의 SVG가 없고 달력 안 SVG는 후미 머리, 위아래 담장 선, 앞발, 다리뿐이다
     const wall = blocks(root).parentElement!;
     expect([...wall.parentElement!.children]).toEqual([wall]);
-    expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|peekFront|legs/)?.[0])).toEqual(["peekBack", "peekFront", "legs"]);
+    expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|wallLine|peekFront|legs/)?.[0])).toEqual(["peekBack", "wallLine", "wallLine", "peekFront", "legs"]);
+    // 담장 선은 끝이 둥근 갈색 선이고 굵기는 테두리와 같은 --line(2)이다
+    for (const path of wall.querySelectorAll("svg[data-place] path")) {
+      expect([path.getAttribute("stroke"), path.getAttribute("stroke-linecap")]).toEqual(["var(--color-brown)", "round"]);
+    }
     const css = readFileSync("src/features/report/WallCalendar.module.css", "utf8");
     const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
     expect(css).toMatch(/--line: 2px;/);
-    expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid var\(--color-brown\)/);
-    expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid var\(--color-brown\)/);
+    expect(rule(".wallLine path")).toMatch(/stroke-width: var\(--line\)/);
+    // 곧은 테두리는 선 자리만 지키고 보이지 않는다
+    expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid transparent/);
+    expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid transparent/);
     expect(css).not.toMatch(/wall-cap|wall-joint|wall-flower|background: var\(--color-cream\)/);
     expect(readFileSync("src/features/report/MonthlyCard.tsx", "utf8")).not.toMatch(/SkyAlley/);
   });
