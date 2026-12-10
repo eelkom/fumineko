@@ -51,10 +51,13 @@ const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x +
 /** 다리 그림 범위: 아래 담장 선 아래끝(y 311.7)부터 꼬리 끝(x 297, y 345)까지. 크기는 WallLegs.module.css가 정한다 */
 const LEGS_VIEWBOX = "171.5 311.7 128 36";
 
+/** 화면 담장 달력의 꼬리 그림 크기(WallLegs.module.css .legs). 공유 카드는 이 크기로 그려 옮긴다 */
+export const LEGS_SIZE = { width: 89.6, height: 25.2 } as const;
+
 /** 아래 담장 선 밑: 캐릭터의 꼬리와 뒷다리 둘. 앞발 굵기에 맞춰 시안의 0.7배로 그린다 */
-export function Legs({ character }: { character: CharacterId }) {
+export function Legs({ character, className = styles.legs, size }: { character: CharacterId; className?: string | undefined; size?: { width: number; height: number } }) {
   return (
-    <svg className={styles.legs} viewBox={LEGS_VIEWBOX} aria-hidden="true">
+    <svg className={className} viewBox={LEGS_VIEWBOX} {...size} aria-hidden="true">
       {WALL_TAILS[character]}
       {/* 누운 몸은 다리 없이 꼬리만 내린다 */}
       {!CHARACTER_ART[character].lying &&

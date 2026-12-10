@@ -1,6 +1,6 @@
 import { chooseCharacter, createEntry, createSegment, noteFor, restToday, setNotesEnabled, type DomainDeps, type Mood } from "@fumineko/domain";
 import { messages } from "@fumineko/i18n";
-import { cleanup, fireEvent, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it } from "vitest";
@@ -9,6 +9,8 @@ import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { MonthlyCard } from "./MonthlyCard";
+import { WallCardArt } from "./WallCalendar";
+import { CARD_ART_PARTS } from "@/entities/share/drawMonthCard";
 import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
@@ -283,5 +285,17 @@ describe("맡긴 편지가 없는 달", () => {
     fireEvent.click(within(nov).getByRole("button", { name: /^11월 10일 .*쉬는 날$/ }));
     expect(within(nov).getByText("그날은 우체국도 쉬었어.")).toBeTruthy();
     expect(within(nov).queryByText("11월은 쉬어 간 달이었어.")).toBeNull();
+  });
+});
+
+describe("달력 공유 카드에 넘기는 담장 그림", () => {
+  it("AC-6 머리, 앞발, 꼬리를 카드가 고르는 이름(data-art)마다 SVG 하나씩, 화면 크기로 그린다", () => {
+    const { container } = render(<WallCardArt character="fumi" />);
+    for (const part of CARD_ART_PARTS) {
+      const svgs = container.querySelectorAll(`[data-art="${part}"] > svg`);
+      expect(svgs, part).toHaveLength(1);
+      expect(Number(svgs[0]!.getAttribute("width")), part).toBeGreaterThan(0);
+    }
+    expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--coat")).not.toBe("");
   });
 });
