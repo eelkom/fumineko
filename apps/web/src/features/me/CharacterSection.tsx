@@ -1,6 +1,6 @@
 "use client";
 
-import { CHARACTERS, currentCharacter, noteHistory, notesEnabled, petName, yearLettersEnabled, type CharacterId } from "@fumineko/domain";
+import { CHARACTERS, currentCharacter, noteHistory, notesEnabled, yearLettersEnabled, type CharacterId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useMemo, useState } from "react";
 import { CharacterFace } from "@/entities/pet/CharacterFace";
@@ -43,7 +43,7 @@ export function CharacterSection() {
           <label key={id} className={styles.character}>
             <input type="radio" name="character" value={id} checked={id === chosen} onChange={() => pick(id)} className={styles.characterInput} />
             <CharacterFace character={id} size={48} />
-            <span>{id === LEAD ? t("me.companionNone", { name: fumi }) : (petName(profiles, id) ?? t(`character.${id}`))}</span>
+            <span>{id === LEAD ? t("me.companionNone", { name: fumi }) : t(`character.${id}`)}</span>
             {id !== LEAD && id === chosen && <small className={styles.companionCount}>{t("me.companionReplies", { n: replies })}</small>}
           </label>
         ))}

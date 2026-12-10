@@ -112,18 +112,6 @@ describe("후미 탭 구성", () => {
     await screen.findByRole("region", { name: "후미 우표첩" });
     expect(screen.getAllByRole("region").map((r) => r.querySelector("h2")?.textContent)).toEqual(["후미", "같이 놀기", "내 기록", "후미 우표첩"]);
   });
-
-  it("AC-3 이름을 아직 정하지 않았으면 이름 지어 주기가 이름 칸 시트를 열고, 정하면 시트가 닫히고 그 이름이 된다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("button", { name: "이름 지어 주기" }));
-    const sheet = await screen.findByRole("dialog", { name: "이름 지어 주기" });
-    await user.type(within(sheet).getByRole("textbox"), "콩이");
-    await user.click(within(sheet).getByRole("button", { name: "정하기" }));
-    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
-    expect(screen.getByRole("heading", { level: 2, name: "콩이" })).toBeTruthy();
-    expect(screen.queryByRole("button", { name: "이름 지어 주기" })).toBeNull();
-  });
 });
 
 describe("로그인 전 한 줄", () => {

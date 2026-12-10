@@ -206,7 +206,6 @@
     "records": "わたしの記録",
     "entriesCount": "{n}通",
     "entryDay": "{day}日 {weekday}",
-    "nameIt": "名前をつける",
     "togetherLabel": "いっしょに過ごした日",
     "daysValue": "{n}日",
     "firstMetLabel": "はじめて会った日",
@@ -263,17 +262,9 @@
     "give": "友だちに渡す",
     "keptStamp": "とっておいた",
     "postOffice": "ふみ郵便局",
-    "nameSign": "名前をつける",
     "close": "閉じる",
     "keptHint": "とっておいた返事は、ふみタブの「とっておいた返事」でいつでも読み返せます。",
     "foldedCompanion": "{final, select, other {{companion}が{name}の返事をくわえてきました}}"
-  },
-  "onboard": {
-    "nameTitle": "名前をつけられます",
-    "nameHint": "{max}文字まで書けます。空のままなら、名前は{name}のままです。",
-    "nameLabel": "新しい名前",
-    "nameSave": "決める",
-    "nameSkip": "スキップ"
   },
   "share": {
     "label": "返事カードをつくる",

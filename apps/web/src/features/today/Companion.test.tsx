@@ -1,4 +1,4 @@
-import { chooseCharacter, namePet } from "@fumineko/domain";
+import { chooseCharacter, updateProfile } from "@fumineko/domain";
 import { cleanup, screen, within } from "@testing-library/react";
 import { afterEach, describe, expect, it } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -28,9 +28,9 @@ describe.skip("무대의 짝꿍", () => {
     expect(within(root).queryAllByRole("button", { name: /짝꿍/ })).toEqual([]);
   });
 
-  it("AC-5 짝꿍에게 지어 준 이름으로 무대의 짝꿍을 읽는다", async () => {
+  it("AC-5 짝꿍 이름은 정해져 있어 예전에 지어 준 이름이 저장돼 있어도 유즈로 읽는다", async () => {
     const deps = clockAt(evening);
-    renderToday(createMemoryRepository({ profiles: [namePet(chooseCharacter(undefined, "yuzu", deps), "yuzu", "귤이", deps)] }), evening);
-    expect(within(await stage()).getByRole("img", { name: "짝꿍 귤이" })).toBeTruthy();
+    renderToday(createMemoryRepository({ profiles: [updateProfile(chooseCharacter(undefined, "yuzu", deps), { names: { yuzu: "귤이" } }, deps)] }), evening);
+    expect(within(await stage()).getByRole("img", { name: "짝꿍 유즈" })).toBeTruthy();
   });
 });

@@ -206,7 +206,6 @@
     "records": "My records",
     "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
     "entryDay": "{weekday} {day}",
-    "nameIt": "Give a name",
     "togetherLabel": "Days together",
     "daysValue": "{n, plural, one {# day} other {# days}}",
     "firstMetLabel": "First met",
@@ -263,17 +262,9 @@
     "give": "Pass to a friend",
     "keptStamp": "KEPT",
     "postOffice": "Fumi Post Office",
-    "nameSign": "Give a name",
     "close": "Close",
     "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab.",
     "foldedCompanion": "{final, select, other {{companion} brought a reply from {name}}}"
-  },
-  "onboard": {
-    "nameTitle": "You can give your companion a name",
-    "nameHint": "Up to {max} characters. Leave it blank to keep the name {name}.",
-    "nameLabel": "New name",
-    "nameSave": "Save name",
-    "nameSkip": "Skip"
   },
   "share": {
     "label": "Make a note card",

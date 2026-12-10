@@ -1,7 +1,7 @@
 "use client";
 
 import { entryCreatedProps } from "@fumineko/analytics";
-import { shouldAskName, type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
+import { type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -57,7 +57,6 @@ export function NoteCard(props: {
   const { noteId, today, opened, onOpen, arrivedSeq, stage } = props;
   const t = useTranslations("note");
   const name = useCharacterName();
-  const askName = useAppStore((s) => shouldAskName(s.profiles));
   const box = useRef<HTMLDivElement>(null);
   const reopenRef = useRef<HTMLButtonElement>(null);
   // 열린 시트와 처음 보일 화면, 시트 위 끝(px). 닫혀 있으면 null
@@ -117,7 +116,6 @@ export function NoteCard(props: {
           localDate={today}
           day={day}
           name={name}
-          askName={askName}
           kept={!!entry.noteKept}
           keeping={keeping}
           keepFailed={keepFailed}
