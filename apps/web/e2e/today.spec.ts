@@ -374,7 +374,7 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선이 머�
   expect(after.bubble - before.bubble).toBeCloseTo(after.head - before.head, 0);
 });
 
-test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async ({ page }) => {
+test("AC-1 AC-2 무대 후미는 0.85배로 그리고, 짧은 말풍선은 아래 끝이 그 머리 높이에 붙는다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
   await page.goto("/ko/app");
@@ -386,8 +386,12 @@ test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async (
   const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
   if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
-  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳. 액자 접힘선은 종이 바깥에 그려 무대 상자에 들지 않는다
-  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
+  // 후미 그림 상자(1배 130)와 캐릭터 키(1배 108)는 무대 배율 0.85를 따른다
+  const pet = await stage.locator("svg[data-character=fumi]").first().boundingBox();
+  if (!pet) throw new Error("후미 그림을 찾지 못했다");
+  expect(pet.height).toBeCloseTo(130 * 0.85, 0);
+  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키만큼 위, 8 내린 곳. 액자 접힘선은 종이 바깥에 그려 무대 상자에 들지 않는다
+  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 * 0.85 - 8, 0);
 });
 
 // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
