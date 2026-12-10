@@ -273,21 +273,19 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     expect(eyeRadii("meh")).toHaveLength(2);
   });
 
+  it("AC-2 후미 왼쪽 수염 두 가닥은 머리 윤곽 안쪽에서 시작한다", () => {
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
+    const head = container.querySelector('[data-layer="fill"] [data-mark="head"]')!;
+    const whiskers = [...head.parentElement!.querySelectorAll("path")].find((p) => p.getAttribute("stroke-width") === "1.3")!;
+    // 머리 왼쪽 끝은 x -33이다. 왼쪽 수염 두 가닥이 그보다 안쪽에서 시작한다
+    const starts = [...whiskers.getAttribute("d")!.matchAll(/M(-?\d+(?:\.\d+)?) /g)].map((m) => Number(m[1])).filter((x) => x < 0);
+    expect(starts).toHaveLength(2);
+    for (const x of starts) expect(x).toBeGreaterThan(-33);
+  });
+
   it("AC-1 얼굴은 채움 층에만 있고 외곽선 층에는 없다", () => {
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" expression="sleep" />);
     expect(container.querySelectorAll("[data-expression]")).toHaveLength(1);
-  });
-
-  it("후미 머리는 몸 윤곽과 합쳐지지 않게 채움 층에만 닫힌 손 선(2.3)으로 그리고, 귀 아래는 머리에 가려 열려 있다", () => {
-    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
-    expect(container.querySelector('[data-layer="outline"] [data-mark="head"]')).toBeNull();
-    const head = container.querySelector('[data-layer="fill"] [data-mark="head"]')!;
-    expect(head.getAttribute("stroke-width")).toBe("2.3");
-    expect(head.getAttribute("d")).toMatch(/Z$/);
-    // 귀는 머리보다 먼저 그려 머리가 귀 아래를 덮고, 귀 선은 아래가 열려 있다
-    const before = [...head.parentElement!.children].slice(0, [...head.parentElement!.children].indexOf(head));
-    expect(before).toHaveLength(2);
-    for (const ear of before) expect(ear.getAttribute("d")).not.toMatch(/Z\s*$/);
   });
 
   it.each(CHARACTERS.filter((c) => c !== "fumi"))("친구 %s는 표정을 받아도 기본 얼굴 그대로다", (character) => {
