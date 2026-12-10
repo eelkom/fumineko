@@ -35,7 +35,7 @@
 .brand {
   margin: 0;
   font-family: var(--font-family-hand);
-  font-size: 26px;
+  font-size: var(--font-size-title);
   font-weight: 700;
   line-height: 1;
   letter-spacing: 1px;

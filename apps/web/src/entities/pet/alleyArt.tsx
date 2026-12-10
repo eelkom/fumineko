@@ -7,9 +7,9 @@ import type { Sky } from "./sky";
 /** 그림 선. 후미 선과 같은 갈색이고, 후미의 손 선에 맞춰 시안(1.5)의 1.4배로 굵게 긋는다 */
 export const INK = ColorBrown;
 const K = 1.4;
-export const LINE = 1.5 * K;
+export const LINE = 2.1;
 /** 가는 선(창, 문, 연기, 별)도 같은 배율 */
-const thin = (w: number) => w * K;
+const thin = (w: number) => Math.round(w * K * 100) / 100;
 /** 흐리게 그리는 것(뒤 구름, 집)의 불투명도. 굵어진 선과 함께 시안보다 덜 흐리게 */
 const faint = (o: number) => Math.min(1, o + 0.25);
 /** 시안(Figma D6)의 무대 폭. 하늘의 구름과 별은 이 폭에 대한 비율 자리에 놓여 무대 폭이 달라도 고르게 퍼진다 */

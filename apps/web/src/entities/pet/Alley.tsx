@@ -46,8 +46,8 @@ export const Alley = memo(function Alley({
           <rect data-part="clearing" style={CLEARING} fill="#000" />
         </mask>
         <filter id={wobbleId} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" />
-          <feDisplacementMap in="SourceGraphic" scale="1.8" />
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" />
         </filter>
       </defs>
       {paper && <rect width="100%" height="100%" fill={ColorStage} />}

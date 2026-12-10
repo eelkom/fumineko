@@ -81,7 +81,6 @@ export const FontSizeTitle = "26px";
 export const FontSizeStat = "28px";
 export const FontTrackingLabel = "0.16em";
 export const FontTrackingDay = "0.14em";
-export const FontTrackingWordmark = "0.28em";
 export const Space1 = "4px";
 export const Space2 = "8px";
 export const Space3 = "12px";
