@@ -19,12 +19,12 @@ const CHEST = "M-1 57 L22 57 C37 57 47 65 47 75 C47 83 39 88 28 88 L-1 85 Z";
 const AT = "translate(-19.4 19.5) scale(1.1)";
 /**
  * 머리 그림 좌표: 머리 가운데가 (0, 0), 폭 66, 귀 끝 y -31, 턱 y 20.
- * 시안 화면과 같은 자리(가운데 x 63.5, 턱 y 57.5, 폭 약 58.7)에 줄여 얹는다
+ * 머리 자리(가운데 x 62, 턱 y 57.5, 폭 60)에 맞춰 줄여 얹는다
  */
-const HEAD_AT = "translate(63.5 57.5) scale(0.89) translate(0 -20)";
-/** 머리 손 선 굵기. 외곽선 층 몸 윤곽(4.6의 바깥 절반)과 같은 굵기로 보인다 */
-const HEAD_LINE = 2.3;
-const EARS = ["M-26 -8 L-22 -28 Q-20 -31 -17 -29 L-6 -20", "M26 -8 L22 -28 Q20 -31 17 -29 L6 -20"];
+const HEAD_AT = "translate(62 57.5) scale(0.909) translate(0 -20)";
+/** 머리 윤곽은 외곽선 층의 굵은 선으로 생기고, 몸 윤곽과 같은 굵기로 보인다 */
+const HEAD_OL = 4.6;
+const EARS = ["M-26 -8 L-22 -28 Q-20 -31 -17 -29 L-6 -20 Z", "M26 -8 L22 -28 Q20 -31 17 -29 L6 -20 Z"];
 const SKULL = "M0 -22 C24 -22 33 -10 33 2 C33 16 20 20 0 20 C-20 20 -33 16 -33 2 C-33 -10 -24 -22 0 -22 Z";
 const BLUSH = "#F6B5B0";
 const SWEAT = "#CFE6F2";
@@ -133,21 +133,20 @@ const FACES: Record<Expression, ReactNode> = {
   ),
 };
 
-/**
- * 머리는 몸 위에 따로 그린다. 귀 둘(아래는 머리에 가려 열린 선), 찹쌀떡 머리를 몸과 같은 굵기의 손 선으로 닫아 그려,
- * 몸 윤곽과 합쳐지지 않고 머리 둘레가 온전히 보인다(Figma 후미냥 최종 정리). 외곽선 층에는 그리지 않는다
- */
 function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expression | undefined }) {
-  if (ol) return null;
   return (
     <g transform={HEAD_SHIFT}>
       <g transform={HEAD_AT}>
         {EARS.map((d) => (
-          <Line key={d} d={d} w={HEAD_LINE} fill={C.base} />
+          <path key={d} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={d} />
         ))}
-        <path data-mark={MARK.head} d={SKULL} fill={C.base} stroke={INK} strokeWidth={HEAD_LINE} strokeLinejoin="round" />
-        <Line d="M-34 6 l-8 -1 M-34 10 l-7 2 M34 6 l8 -1 M34 10 l7 2" w={1.3} />
-        <FaceChange expression={expression}>{FACES[expression]}</FaceChange>
+        <path data-mark={MARK.head} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={SKULL} />
+        {!ol && (
+          <>
+            <Line d="M-30 6 l-8 -1 M-30 10 l-7 2 M34 6 l8 -1 M34 10 l7 2" w={1.3} />
+            <FaceChange expression={expression}>{FACES[expression]}</FaceChange>
+          </>
+        )}
       </g>
     </g>
   );
@@ -159,7 +158,7 @@ export const fumi: CharacterArt = {
   lying: true,
   waist: [57, 85],
   faceBox: "13 3 82 60",
-  headCenter: [55.5, 41],
+  headCenter: [54, 41],
   Face: ({ expression } = {}) => (
     <>
       <Head ol />
