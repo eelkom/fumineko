@@ -84,7 +84,7 @@ test("AC-8 돌아보기는 기록 전후로 axe 위반이 없다", async ({ page
   expect((await new AxeBuilder({ page }).analyze()).violations, "기록 뒤").toEqual([]);
 });
 
-test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
+test("월간 카드 AC-1 AC-3 AC-4 쪽지 없이 담장 달력과 후미의 한 줄로 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });
@@ -95,7 +95,10 @@ test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드�
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
   await monthly(page).getByRole("button", { name: "카드로 공유" }).click();
   const sheet = page.getByRole("dialog", { name: /월 카드로 공유$/ });
-  await expect(sheet.getByText("간직한 쪽지 1장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeVisible();
+  // 간직한 쪽지가 있어도 카드에 쪽지를 넣지 않으니 장수 안내와 한 줄 기록 스위치가 없다
+  await expect(sheet.getByRole("img", { name: /카드 미리보기$/ })).toBeVisible();
+  await expect(sheet.getByText(/간직한 쪽지/)).toHaveCount(0);
+  await expect(sheet.getByRole("switch")).toHaveCount(0);
   const preview = sheet.getByRole("img", { name: /카드 미리보기$/ });
   await expect(preview).toHaveAttribute("data-ratio", "story");
   await expect(preview).toHaveAttribute("data-fits", "true");

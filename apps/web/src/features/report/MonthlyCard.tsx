@@ -154,11 +154,9 @@ export function MonthlyCard() {
       {sharing && (
         <MonthShareSheet
           report={report}
-          entries={entries}
           month={month}
           title={cardTitle}
           summary={summary}
-          notesOn={notesOn}
           onClose={() => setSharing(false)}
         />
       )}

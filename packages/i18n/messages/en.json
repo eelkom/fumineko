@@ -367,9 +367,8 @@
   "monthShare": {
     "open": "Share as a card",
     "title": "Share as a {month} card",
-    "withLine": "Add my lines",
-    "hint": "{n, plural, =0 {No kept notes yet, so only the calendar goes in.} one {# kept note goes in. Your lines go in only if you turn them on.} other {# kept notes go in. Your lines go in only if you turn them on.}}",
     "preview": "Preview of the {month} card",
+    "cheer": "You did well in {month}.",
     "close": "Close",
     "failed": "Couldn't make the card. Please open it again."
   },
