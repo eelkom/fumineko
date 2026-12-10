@@ -1,25 +1,3 @@
-/* 오늘 화면 머리 오른쪽 위 언어 버튼: 지구 아이콘과 언어 표시, 누르는 영역 44 */
-.button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: var(--space-1);
-  min-width: var(--size-tap);
-  min-height: var(--size-tap);
-  padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  font-family: var(--font-family-latin);
-  font-size: var(--font-size-label);
-  font-weight: 500;
-  color: var(--color-ink-2);
-  cursor: pointer;
-}
-.button:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: -2px;
-}
-
 /* 언어 시트 안 언어 줄 */
 .list {
   margin: var(--space-3) 0 0;

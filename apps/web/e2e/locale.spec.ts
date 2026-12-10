@@ -47,20 +47,16 @@ test("AC-2 언어가 붙은 주소는 그대로 열고 고른 언어를 바꾸�
 });
 
 test("AC-3 키보드로 언어를 고르면 그 언어로 옮기고 다음에도 그 언어로 연다", async ({ page, context }) => {
-  await page.goto("/ko/app");
+  await page.goto("/ko/app/me/settings");
   await ready(page);
-  // 오늘 화면 머리의 언어 버튼(누르는 영역 44)이 언어 시트를 연다
-  const button = page.getByRole("button", { name: "언어 바꾸기, 지금 KO" });
-  const box = await button.boundingBox();
-  expect(box?.width).toBeGreaterThanOrEqual(44);
-  expect(box?.height).toBeGreaterThanOrEqual(44);
-  await button.click();
+  // 언어는 설정의 언어 행에서만 바꾼다(오늘 화면 머리에는 언어 버튼이 없다)
+  await page.getByRole("region", { name: "언어" }).getByRole("button", { name: "언어 한국어" }).click();
   const sheet = page.getByRole("dialog", { name: "언어" });
   await sheet.getByRole("link", { name: "日本語" }).focus();
   await page.keyboard.press("Enter");
-  await expect(page).toHaveURL(/\/ja\/app$/);
+  await expect(page).toHaveURL(/\/ja\/app\/me\/settings$/);
   await expect(page.locator("html")).toHaveAttribute("lang", "ja");
-  await page.getByRole("button", { name: "言語を変える、いまJA" }).click();
+  await page.getByRole("region", { name: "言語" }).getByRole("button").click();
   await expect(page.getByRole("dialog", { name: "言語" }).getByRole("link", { name: "日本語" })).toHaveAttribute("aria-current", "page");
   const cookie = await localeCookie(context);
   expect(cookie?.value).toBe("ja");
@@ -84,16 +80,16 @@ test("AC-3 자바스크립트 없이 시트 링크 주소를 열어도 고른 �
 });
 
 test("AC-3 언어 시트를 연 화면에 axe 위반이 없다", async ({ page }) => {
-  await page.goto("/ko/app");
+  await page.goto("/ko/app/me/settings");
   await ready(page);
-  await page.getByRole("button", { name: "언어 바꾸기, 지금 KO" }).click();
+  await page.getByRole("region", { name: "언어" }).getByRole("button", { name: "언어 한국어" }).click();
   await expect(page.getByRole("dialog", { name: "언어" })).toBeVisible();
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   // Esc로 닫으면 연 버튼으로 초점이 돌아온다
   await page.keyboard.press("Escape");
   await expect(page.getByRole("dialog", { name: "언어" })).toBeHidden();
-  await expect(page.getByRole("button", { name: "언어 바꾸기, 지금 KO" })).toBeFocused();
+  await expect(page.getByRole("button", { name: "언어 한국어" })).toBeFocused();
 });
 
 test("AC-4 설정 화면의 언어 행도 같은 시트를 열고, 언어를 바꿔도 기록은 그대로다", async ({ page }) => {

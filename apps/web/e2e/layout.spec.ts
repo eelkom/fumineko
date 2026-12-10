@@ -67,7 +67,10 @@ test("AC-1 AC-2 AC-3 AC-4 어느 페이지도 스크롤바를 그리지 않고 �
   await page.mouse.wheel(0, 300);
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
 
-  await page.getByRole("button", { name: /KO/ }).click();
+  // 시트도 같다. 언어 시트는 설정의 언어 행이 연다
+  await page.goto("/ko/app/me/settings");
+  await ready(page);
+  await page.getByRole("button", { name: "언어 한국어" }).click();
   const sheet = page.getByRole("dialog");
   await expect(sheet).toBeVisible();
   expect(await sheet.evaluate((el) => getComputedStyle(el).scrollbarWidth)).toBe("none");
