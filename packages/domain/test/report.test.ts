@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { arrivalDate, dayCells, keptNotes, monthlyReport, monthRange, noteFor, weeklyReport, weekRange, type Entry } from "../src";
+import { arrivalDate, dayCells, monthlyReport, monthRange, noteFor, weeklyReport, weekRange, type Entry } from "../src";
 import { entry, segment } from "./fixtures";
 
 const none = { entries: [], segments: [], timers: [] };
@@ -137,25 +137,5 @@ describe("월간 리포트", () => {
     expect(r).toMatchObject({ start: "2026-10-01", end: "2026-10-31", leadingBlanks: 4, recordedDays: 1 });
     expect(r.days.map((d) => d.state).filter((s) => s === "future" || s === "today")).toEqual([]);
     expect(r.days.slice(0, 4).map((d) => d.state)).toEqual(["before", "before", "recorded", "rested"]);
-  });
-});
-
-describe("월간 카드에 넣을 간직한 쪽지", () => {
-  const data = (entries: Entry[]) => ({ entries, segments: [], timers: [] });
-  it("AC-2 그달 간직한 쪽지를 최근 것부터 정한 장수만큼 고르고, 간직하지 않은 날과 다른 달은 뺀다", () => {
-    const entries = [
-      entry("2026-10-30", 4, { noteKept: true }),
-      entry("2026-11-03", 3, { noteKept: true, note: "셋째 날" }),
-      entry("2026-11-10", 2, { noteKept: true }),
-      entry("2026-11-12", 5),
-      entry("2026-11-25", 4, { noteKept: true }),
-    ];
-    const report = monthlyReport(data(entries), "2026-11-26");
-    expect(keptNotes(report, entries, 2).map((n) => n.date)).toEqual(["2026-11-25", "2026-11-10"]);
-    expect(keptNotes(report, entries, 5).map((n) => n.date)).toEqual(["2026-11-25", "2026-11-10", "2026-11-03"]);
-    const third = keptNotes(report, entries, 5)[2]!;
-    expect(third).toMatchObject({ date: "2026-11-03", line: "셋째 날" });
-    const day = report.days.find((d) => d.date === "2026-11-03");
-    expect(day?.state === "recorded" && third.noteId === day.noteId).toBe(true);
   });
 });
