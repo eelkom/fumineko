@@ -1,6 +1,7 @@
 import type { CharacterId } from "@fumineko/domain";
 import type { ReactNode } from "react";
 import { BellShape, CHARACTER_ART } from "@/entities/pet/art/index";
+import { HandLine } from "@/entities/pet/HandLine";
 import styles from "./WallLegs.module.css";
 
 /** 후미 꼬리: 오늘 화면처럼 줄무늬 없이 짧게 말려 올라간다 */
@@ -58,15 +59,17 @@ export const LEGS_SIZE = { width: 89.6, height: 25.2 } as const;
 export function Legs({ character, className = styles.legs, size }: { character: CharacterId; className?: string | undefined; size?: { width: number; height: number } }) {
   return (
     <svg className={className} viewBox={LEGS_VIEWBOX} {...size} aria-hidden="true">
-      {WALL_TAILS[character]}
-      {/* 누운 몸은 다리 없이 꼬리만 내린다 */}
-      {!CHARACTER_ART[character].lying &&
-        [201.5, 221.5].map((x) => (
-          <g key={x} data-leg>
-            <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-            <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
-          </g>
-        ))}
+      <HandLine region="wide">
+        {WALL_TAILS[character]}
+        {/* 누운 몸은 다리 없이 꼬리만 내린다 */}
+        {!CHARACTER_ART[character].lying &&
+          [201.5, 221.5].map((x) => (
+            <g key={x} data-leg>
+              <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
+              <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+          ))}
+      </HandLine>
       <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
     </svg>
   );

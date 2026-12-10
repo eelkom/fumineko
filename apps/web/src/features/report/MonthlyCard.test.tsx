@@ -298,4 +298,17 @@ describe("달력 공유 카드에 넘기는 담장 그림", () => {
     }
     expect((container.firstElementChild as HTMLElement).style.getPropertyValue("--coat")).not.toBe("");
   });
+
+  it("AC-2 머리, 앞발, 꼬리는 손 선으로 그리고, 필터가 그 SVG 안에 있어 카드로 옮겨도 남는다", () => {
+    const { container } = render(<WallCardArt character="fumi" />);
+    for (const part of CARD_ART_PARTS) {
+      const svg = container.querySelector(`[data-art="${part}"] > svg`)!;
+      const filter = svg.querySelector(":scope > defs > filter");
+      expect(filter, part).not.toBeNull();
+      expect(svg.querySelector(`[data-hand-line][filter="url(#${filter!.id})"]`), part).not.toBeNull();
+      expect(Number(filter!.querySelector("feDisplacementMap")!.getAttribute("scale")), part).toBe(2.2);
+      // 꼬리는 굵은 선이 그림 상자 밖으로 크게 나가, 필터 범위가 좁으면 선 바깥쪽이 잘린다
+      if (part === "legs") expect([filter!.getAttribute("x"), filter!.getAttribute("width")], part).toEqual(["-50%", "200%"]);
+    }
+  });
 });

@@ -29,7 +29,7 @@ async function wallCenters(page: Page) {
       return {
         column: mid(cap.getBoundingClientRect()),
         head: union([...head.querySelectorAll('[data-mark="head"]')]),
-        paws: union([...document.querySelectorAll("svg[class*='peekFront'] > g > path:first-child")]),
+        paws: union([...document.querySelectorAll("svg[class*='peekFront'] [data-hand-line] > g > path:first-child")]),
       };
     },
     { headBox: HEAD_BOX },

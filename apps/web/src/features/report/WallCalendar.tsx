@@ -4,6 +4,7 @@ import { addDays, localDateToDate, weekdaySun0, type CharacterId, type DayCell, 
 import { useFormatter, useTranslations } from "next-intl";
 import type { CSSProperties } from "react";
 import { CHARACTER_ART } from "@/entities/pet/art/index";
+import { HandLine } from "@/entities/pet/HandLine";
 import { LEAD } from "@/entities/pet/useCharacter";
 import type { CardArtPart } from "@/entities/share/drawMonthCard";
 import { DayStamp } from "./DayStamp";
@@ -133,12 +134,14 @@ function PeekBack({ character, seal, className = styles.peekBack, size }: PeekPr
   const headAt = lying ? "translate(217.5 50)" : "translate(217.5 33.98) scale(0.84)";
   return (
     <svg className={className} viewBox="171.5 0 92 72" {...size} aria-hidden="true">
-      {!lying && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
-      <g transform={`${headAt} translate(${-cx} ${-cy})`}>
-        {Neckwear?.behindHead && neckwear}
-        <Face />
-        {Neckwear && !Neckwear.behindHead && neckwear}
-      </g>
+      <HandLine>
+        {!lying && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
+        <g transform={`${headAt} translate(${-cx} ${-cy})`}>
+          {Neckwear?.behindHead && neckwear}
+          <Face />
+          {Neckwear && !Neckwear.behindHead && neckwear}
+        </g>
+      </HandLine>
     </svg>
   );
 }
@@ -162,12 +165,14 @@ function WallLine({ place }: { place: keyof typeof WALL_LINE }) {
 function PeekFront({ className = styles.peekFront, size }: PeekProps) {
   return (
     <svg className={className} viewBox="171.5 0 92 72" {...size} aria-hidden="true">
-      {[195.5, 225.5].map((x) => (
-        <g key={x}>
-          <path d={PAW(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-          <path d={`M${x + 4.6} 70.3 v-2.6 M${x + 9.4} 70.3 v-2.6`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
-        </g>
-      ))}
+      <HandLine>
+        {[195.5, 225.5].map((x) => (
+          <g key={x}>
+            <path d={PAW(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
+            <path d={`M${x + 4.6} 70.3 v-2.6 M${x + 9.4} 70.3 v-2.6`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+          </g>
+        ))}
+      </HandLine>
     </svg>
   );
 }

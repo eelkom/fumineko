@@ -8,6 +8,7 @@ import { LinkStamp } from "./art";
 import type { Expression } from "./expression";
 import { INK, paint } from "./art/common";
 import { CHARACTER_ART } from "./art/index";
+import { HandLine } from "./HandLine";
 import { PART, partSelector } from "./parts";
 import styles from "./Pet.module.css";
 import { applyLayout } from "./layout";
@@ -139,14 +140,7 @@ export function Pet(props: PetProps) {
 
   return (
     <svg ref={svgRef} className={rootClass} width={W} height={FRAME.height} viewBox={`0 0 ${W} ${FRAME.height}`} role="group" data-character={character}>
-      <defs>
-        <filter id={`wb-${clipId}`} x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency=".05" numOctaves="2" seed="3" />
-          <feDisplacementMap in="SourceGraphic" scale="2.2" />
-        </filter>
-      </defs>
-      {/* 손으로 그린 선처럼 윤곽을 살짝 흔든다. 외곽선 층과 채움 층을 한 묶음으로 흔들어 서로 어긋나지 않는다 */}
-      <g filter={`url(#wb-${clipId})`}>
+      <HandLine>
         <g data-layer="outline" transform={drop}>
           <Rear ol moodColor={moodColor} clipId={clipId} />
           {bodies(true)}
@@ -191,7 +185,7 @@ export function Pet(props: PetProps) {
             <Front ol={false} moodColor={moodColor} clipId={clipId} expression={expression} />
           </g>
         </g>
-      </g>
+      </HandLine>
       {span && (
         <rect
           transform={drop}
