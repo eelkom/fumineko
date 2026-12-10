@@ -16,7 +16,6 @@ const base: NoteLetterSheetProps = {
   localDate: "2026-11-28",
   day: "11.28",
   name: "후미",
-  askName: false,
   kept: false,
   keeping: false,
   keepFailed: false,
@@ -93,14 +92,11 @@ describe("편지 시트", () => {
     expect(sheet.style.top).toBe("");
   });
 
-  it("AC-6 이름을 아직 안 지었으면 서명이 버튼이고 누르면 이름 칸이 열린다", async () => {
-    const sheet = await renderSheet({ askName: true });
-    expect(within(sheet).queryByRole("textbox", { name: "새 이름" })).toBeNull();
-    const sign = within(sheet).getByRole("button", { name: "후미 이름 지어 주기" });
-    expect(sign.getAttribute("aria-expanded")).toBe("false");
-    await userEvent.setup().click(sign);
-    expect(sign.getAttribute("aria-expanded")).toBe("true");
-    expect(within(sheet).getByRole("textbox", { name: "새 이름" })).toBeTruthy();
+  it("AC-1 서명은 누를 수 없는 글이고 이름 칸이 없다", async () => {
+    const sheet = await renderSheet();
+    expect(within(sheet).getByText("후미", { selector: "p" })).toBeTruthy();
+    expect(within(sheet).queryByRole("button", { name: /이름/ })).toBeNull();
+    expect(within(sheet).queryByRole("textbox")).toBeNull();
   });
 
   it("AC-8 열면 초점이 답장 본문에 간다", async () => {

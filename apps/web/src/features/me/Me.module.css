@@ -139,19 +139,6 @@
   font-size: var(--font-size-note);
   font-weight: 700;
 }
-.nameButton {
-  min-height: var(--size-tap);
-  margin: calc(var(--space-3) * -1) 0;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  font-size: var(--font-size-label);
-  color: var(--color-ink-2);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
 .facts {
   display: grid;
   grid-template-columns: repeat(3, 1fr);

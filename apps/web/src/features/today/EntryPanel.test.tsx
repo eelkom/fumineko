@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { chooseCharacter, createEntry, createSegment, namePet, softDelete } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createSegment, softDelete, updateProfile } from "@fumineko/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
 import { renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
@@ -191,13 +191,13 @@ describe("오늘 기록", () => {
     expect(await screen.findByRole("heading", { name: "오늘 봉투 고치기" })).toBeTruthy();
   });
 
-  it("AC-1 보내기 버튼은 후미에게 지어 준 이름을 쓰고, 짝꿍을 골랐어도 후미에게 보낸다", async () => {
+  it("AC-1 보내기 버튼은 정해진 이름 후미를 쓰고, 짝꿍을 골랐어도 후미에게 보낸다", async () => {
     const user = userEvent.setup();
     const deps = clockAt(evening);
-    const profile = namePet(chooseCharacter(undefined, "pote", deps), "fumi", "나비", deps);
+    const profile = updateProfile(chooseCharacter(undefined, "pote", deps), { names: { fumi: "나비" } }, deps);
     renderToday(createMemoryRepository({ profiles: [profile] }), evening);
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
-    expect(screen.getByRole("button", { name: "나비에게 보내기" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "후미에게 보내기" })).toBeTruthy();
   });
 
   it("AC-5 낮은 기분에는 부담 없는 질문 셋만 보이고 바꿔 보기가 없다", async () => {

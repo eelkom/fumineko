@@ -1,9 +1,7 @@
 import {
   canAddDailyEntry,
   chooseCharacter as withCharacter,
-  namePet as withPetName,
   currentProfile,
-  DEFAULT_CHARACTER,
   createEntry,
   createGiftSegments,
   createSampleWeek,
@@ -94,8 +92,6 @@ export interface AppState {
   noteHomeScreenHintShown(): Promise<void>;
   /** 오늘 바깥 브라우저로 옮기기 안내가 보였다. 다시 오지 않는다 */
   noteMoveOutHintShown(): Promise<void>;
-  /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
-  namePet(name: string | null): Promise<void>;
   /** 예시를 걷는다(다시 보기의 접기). 저장소는 건드리지 않는다 */
   foldSample(): void;
   /** 오늘 답장 시트를 닫았다. 처음 연 사람의 예시는 첫 답장 시트를 닫는 순간 걷는다(시트가 열린 동안 뒤 화면을 바꾸지 않는다) */
@@ -372,11 +368,6 @@ export function createAppStore(
 
       noteMoveOutHintShown() {
         return writeProfile((p) => withMoveOutHintShown(p, get().today, deps));
-      },
-
-      namePet(name) {
-        // 이름 칸은 편지를 쓰는 후미의 이름을 짓는다(짝꿍을 골랐어도)
-        return writeProfile((p) => withPetName(p, DEFAULT_CHARACTER, name, deps));
       },
 
       foldSample() {
