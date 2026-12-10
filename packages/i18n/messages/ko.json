@@ -367,9 +367,8 @@
   "monthShare": {
     "open": "카드로 공유",
     "title": "{month} 카드로 공유",
-    "withLine": "한 줄 기록 넣기",
-    "hint": "{n, plural, =0 {간직한 쪽지가 없어 달력만 들어가요.} other {간직한 쪽지 #장이 들어가요. 한 줄 기록은 켤 때만 들어가요.}}",
     "preview": "{month} 카드 미리보기",
+    "cheer": "{month}도 수고했어.",
     "close": "닫기",
     "failed": "카드를 만들지 못했어요. 다시 열어 주세요."
   },
