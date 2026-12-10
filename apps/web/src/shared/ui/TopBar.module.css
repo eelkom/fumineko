@@ -31,12 +31,14 @@
   right: calc(var(--app-gutter) - var(--space-2));
 }
 
+/* 워드마크: 후미의 말과 같은 손글씨로 쓴 서비스 이름 */
 .brand {
   margin: 0;
-  font-family: var(--font-family-brand);
-  font-size: var(--font-size-label);
+  font-family: var(--font-family-hand);
+  font-size: 26px;
   font-weight: 700;
-  letter-spacing: var(--font-tracking-wordmark);
+  line-height: 1;
+  letter-spacing: 1px;
   color: var(--color-ink);
 }
 
@@ -45,14 +47,4 @@
   font-size: var(--font-size-body);
   font-weight: 400;
   color: var(--color-ink-2);
-}
-
-/* 워드마크는 대문자 낱자로 읽히지 않게 화면 읽기에는 서비스 이름을 준다 */
-.srOnly {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
 }

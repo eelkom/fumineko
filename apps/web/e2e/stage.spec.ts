@@ -133,7 +133,7 @@ test("무대 AC-3 지나온 마디 띠를 누르면 무대가 그 자리로 가�
   await expect(band).toHaveAttribute("aria-valuenow", "29");
 });
 
-test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 AC-4 말풍선은 크림, 갈색 2px, 모서리 18, 폭 240 이하로 액자 가장자리 16 안에 있다", async ({ page }) => {
+test("무대 AC-1 액자는 좌우 여백 16, 모서리 14, 접힘선 1px이고 AC-4 말풍선은 크림, 갈색 2px, 모서리 18, 폭 240 이하로 액자 가장자리 16 안에 있다", async ({ page }) => {
   const { stage, bubble } = await openLongStage(page);
   const frame = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const f = await frame.evaluate((el) => {
@@ -142,7 +142,7 @@ test("무대 AC-1 액자는 좌우 여백 16, 모서리 0, 접힘선 1px이고 A
     return { left: r.left, right: innerWidth - r.right, radius: s.borderTopLeftRadius, border: s.borderTopWidth, outline: `${s.outlineWidth} ${s.outlineStyle}` };
   });
   // 접힘선은 시안처럼 종이 바깥에 그려 종이 폭이 여백 안쪽 폭 그대로다
-  expect(f).toEqual({ left: 16, right: 16, radius: "0px", border: "0px", outline: "1px solid" });
+  expect(f).toEqual({ left: 16, right: 16, radius: "14px", border: "0px", outline: "1px solid" });
   const b = await bubble.evaluate((el) => {
     const s = getComputedStyle(el);
     const r = el.getBoundingClientRect();

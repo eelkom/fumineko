@@ -61,7 +61,7 @@ describe("AC-2 담장 달력", () => {
     expect([...wall.querySelectorAll(":scope > svg")].map((el) => el.getAttribute("class")?.match(/peekBack|peekFront|legs/)?.[0])).toEqual(["peekBack", "peekFront", "legs"]);
     const css = readFileSync("src/features/report/WallCalendar.module.css", "utf8");
     const rule = (sel: string) => css.slice(css.indexOf(`${sel} {`), css.indexOf("}", css.indexOf(`${sel} {`)));
-    expect(css).toMatch(/--line: 1\.5px;/);
+    expect(css).toMatch(/--line: 2px;/);
     expect(rule(".weekdays")).toMatch(/border-top: var\(--line\) solid var\(--color-brown\)/);
     expect(rule(".days")).toMatch(/border-bottom: var\(--line\) solid var\(--color-brown\)/);
     expect(css).not.toMatch(/wall-cap|wall-joint|wall-flower|background: var\(--color-cream\)/);

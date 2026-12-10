@@ -2,6 +2,7 @@ import { act, cleanup, render, renderHook } from "@testing-library/react";
 import { renderToString } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { Alley, useSky } from "./Alley";
+import { LINE } from "./alleyArt";
 
 afterEach(() => {
   cleanup();
@@ -66,12 +67,12 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect(container.querySelector("[data-part='smoke']")).toBeNull();
   });
 
-  it("무대 AC-2 바탕은 칠하지 않고 집 세 채는 낮 0.5, 밤 0.6 불투명도다. 엽서는 흰 종이를 깐다", () => {
+  it("무대 AC-2 바탕은 칠하지 않고 집 세 채는 낮 0.75, 밤 0.85 불투명도다. 엽서는 흰 종이를 깐다", () => {
     const { container, rerender } = render(<Alley sky="day" />);
     expect(container.querySelector("svg > rect")).toBeNull();
-    expect(container.querySelector("[data-part='houses']")?.getAttribute("opacity")).toBe("0.5");
+    expect(container.querySelector("[data-part='houses']")?.getAttribute("opacity")).toBe("0.75");
     rerender(<Alley sky="night" />);
-    expect(container.querySelector("[data-part='houses']")?.getAttribute("opacity")).toBe("0.6");
+    expect(container.querySelector("[data-part='houses']")?.getAttribute("opacity")).toBe("0.85");
     rerender(<Alley sky="day" paper />);
     expect(container.querySelector("svg > rect")?.getAttribute("fill")).toBe("#ffffff");
   });
@@ -82,10 +83,10 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     const houses = container.querySelector("[data-part='houses']")!;
     expect(container.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe("219");
     expect(houses.getAttribute("transform")).toBe("translate(5 124)");
-    // 벽은 안쪽으로 선을 그려 바깥 아래 끝(y + height + 선 굵기 절반 0.75)이 묶음 안 95에 닿는다. 벽 높이는 시안 75, 56, 67
+    // 벽은 안쪽으로 선을 그려 바깥 아래 끝(y + height + 선 굵기 절반 LINE / 2)이 묶음 안 95에 닿는다. 벽 높이는 시안 75, 56, 67
     const walls = [...houses.querySelectorAll<SVGRectElement>("[data-part='wall']")];
-    expect(walls.map((w) => Number(w.getAttribute("height")) + 1.5)).toEqual([75, 56, 67]);
-    for (const w of walls) expect(Number(w.getAttribute("y")) + Number(w.getAttribute("height")) + 0.75).toBeCloseTo(95);
+    expect(walls.map((w) => Math.round((Number(w.getAttribute("height")) + LINE) * 100) / 100)).toEqual([75, 56, 67]);
+    for (const w of walls) expect(Number(w.getAttribute("y")) + Number(w.getAttribute("height")) + LINE / 2).toBeCloseTo(95);
     // 아치 문은 높이 9(선 포함), 바깥 아래 끝이 95(선 굵기 1.2의 절반 0.6 위가 경로 끝)
     expect(houses.querySelector("[data-part='door']")?.getAttribute("d")).toMatch(/^M72\.1 94\.4V.*86\.6/);
     expect(houses.querySelectorAll("[data-window='lit']")).toHaveLength(sky === "night" ? 3 : 0);

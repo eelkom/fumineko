@@ -10,10 +10,8 @@ export function TopBar({ title, action }: { title: string; action?: ReactNode })
   const t = useTranslations("meta");
   return (
     <header className={styles.top}>
-      <p className={styles.brand}>
-        <span aria-hidden="true">{t("wordmark")}</span>
-        <span className={styles.srOnly}>{t("name")}</span>
-      </p>
+      {/* 워드마크는 후미의 말과 같은 손글씨로 쓴 서비스 이름이다 */}
+      <p className={styles.brand}>{t("name")}</p>
       <h1 className={styles.title}>{title}</h1>
       {action && <div className={styles.action}>{action}</div>}
     </header>
