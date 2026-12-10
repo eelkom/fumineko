@@ -34,7 +34,10 @@ export const Alley = memo(function Alley({
   const scene = sceneOf(sky);
   const ground = height - ALLEY_GROUND_INSET;
   // 한 화면에 골목이 둘 있어도 마스크 id가 겹치지 않게 한다
-  const maskId = `alley-clear${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const maskId = `alley-clear${uid}`;
+  // 후미 손 선처럼 아주 약하게 흔들리는 선
+  const wobbleId = `alley-wobble${uid}`;
   return (
     <svg data-sky={sky} data-scene={scene} width="100%" height={height} aria-hidden="true">
       <defs>
@@ -42,18 +45,24 @@ export const Alley = memo(function Alley({
           <rect width="100%" height="100%" fill="#fff" />
           <rect data-part="clearing" style={CLEARING} fill="#000" />
         </mask>
+        <filter id={wobbleId} x="-5%" y="-5%" width="110%" height="110%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.05" numOctaves="2" seed="7" result="noise" />
+          <feDisplacementMap in="SourceGraphic" in2="noise" scale="1.8" />
+        </filter>
       </defs>
       {paper && <rect width="100%" height="100%" fill={ColorStage} />}
-      <g mask={`url(#${maskId})`}>{scene === "night" ? <NightSky /> : <DaySky />}</g>
-      <Houses ground={ground} scene={scene} />
-      <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
-      {postbox && (
-        <svg x="100%" y={ground - POSTBOX.height} overflow="visible">
-          <g transform={`translate(${-POSTBOX.right} 0)`}>
-            <PostBox />
-          </g>
-        </svg>
-      )}
+      <g filter={`url(#${wobbleId})`}>
+        <g mask={`url(#${maskId})`}>{scene === "night" ? <NightSky /> : <DaySky />}</g>
+        <Houses ground={ground} scene={scene} />
+        <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
+        {postbox && (
+          <svg x="100%" y={ground - POSTBOX.height} overflow="visible">
+            <g transform={`translate(${-POSTBOX.right} 0)`}>
+              <PostBox />
+            </g>
+          </svg>
+        )}
+      </g>
     </svg>
   );
 });

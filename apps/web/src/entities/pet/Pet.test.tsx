@@ -179,7 +179,7 @@ describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 
     const { container } = render(<Pet links={sampleLinks(4)} moodColor="red" />);
     const seams = [...fill(container).querySelectorAll(partSelector(PART.seam))];
     expect(seams).toHaveLength(5);
-    for (const l of seams) expect([l.getAttribute("stroke"), l.getAttribute("stroke-opacity"), l.getAttribute("stroke-width")]).toEqual(["#3A1D0E", "0.3", "1.6"]);
+    for (const l of seams) expect([l.getAttribute("stroke")?.toUpperCase(), l.getAttribute("stroke-opacity"), l.getAttribute("stroke-width")]).toEqual(["#3A1D0E", "0.3", "1.6"]);
   });
 
   it("AC-4 마디 가운데에 35×21.6 M 우표가 붙고, 선물 마디는 크래프트색 선물 우표, 기록 마디는 그날 기분 우표다", () => {

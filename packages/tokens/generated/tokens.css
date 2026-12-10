@@ -53,7 +53,6 @@
   --font-size-stat: 28px;
   --font-tracking-label: 0.16em;
   --font-tracking-day: 0.14em;
-  --font-tracking-wordmark: 0.28em;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -67,7 +66,9 @@
   --size-button: 52px; /** 주 버튼 높이 */
   --size-switch-width: 40px; /** 켜고 끄는 단추 폭 */
   --size-switch-height: 22px; /** 켜고 끄는 단추 높이 */
-  --radius-control: 0px; /** 각진 모서리(에디토리얼 시안) */
+  --radius-control: 10px; /** 버튼과 누르는 칸. 후미의 둥근 머리에 맞춘 둥근 모서리 */
+  --radius-card: 12px; /** 쪽지 카드와 고른 날 카드 */
+  --radius-frame: 14px; /** 무대 액자 */
   --radius-pill: 99px;
   --radius-bubble: 18px; /** 후미의 말풍선 */
   --hairline-width: 1px;

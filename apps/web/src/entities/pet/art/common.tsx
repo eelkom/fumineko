@@ -1,3 +1,4 @@
+import { ColorBrown } from "@fumineko/tokens";
 import type { ReactNode } from "react";
 import styles from "../Pet.module.css";
 
@@ -5,7 +6,7 @@ import styles from "../Pet.module.css";
  * 캐릭터 넷이 함께 쓰는 붓. 같은 모양을 두 번 그린다: 먼저 굵은 잉크 선(외곽선 층), 그 위에 색(채움 층).
  * 그래서 부위 사이 이음매 없이 실루엣 하나에 외곽선 하나가 생긴다.
  */
-export const INK = "#3A1D0E";
+export const INK = ColorBrown;
 export const EAR_IN = "#F2B6A8";
 export const BLUSH = "#F49E9E";
 export const TONGUE = "#E9716E";

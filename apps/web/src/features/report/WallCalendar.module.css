@@ -7,8 +7,8 @@
   /* 안쪽 겹침 순서(머리 뒤 선, 선 위 앞발)는 달력 안에서만 정해지고, 위에 고정된 머리줄보다 아래에 그려진다 */
   isolation: isolate;
   --block: min(46px, calc((100vw - var(--app-gutter, 16px) * 2 - 8px) / 7));
-  /* 후미 선 굵기(시안 1.47) */
-  --line: 1.5px;
+  /* 후미 손 선에 맞춘 담장 선 굵기 */
+  --line: 2px;
   position: relative;
   width: calc(var(--block) * 7);
   --col-center: calc(var(--block) * (var(--col) + 0.5));
