@@ -133,7 +133,9 @@ const FACES: Record<Expression, ReactNode> = {
   ),
 };
 
-function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expression | undefined }) {
+/** 머리. 누운 몸에 붙으면 왼쪽 수염을 윤곽 안쪽(-30)에서 시작해 몸과 머리 경계에서 떠 보이지 않게 하고, 얼굴만 그릴 때(front)는 좌우 대칭(-34)이다 */
+function Head({ ol, expression = "base", front = false }: { ol: boolean; expression?: Expression | undefined; front?: boolean }) {
+  const left = front ? -34 : -30;
   return (
     <g transform={HEAD_SHIFT}>
       <g transform={HEAD_AT}>
@@ -143,7 +145,7 @@ function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expressio
         <path data-mark={MARK.head} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={SKULL} />
         {!ol && (
           <>
-            <Line d="M-30 6 l-8 -1 M-30 10 l-7 2 M34 6 l8 -1 M34 10 l7 2" w={1.3} />
+            <Line d={`M${left} 6 l-8 -1 M${left} 10 l-7 2 M34 6 l8 -1 M34 10 l7 2`} w={1.3} />
             <FaceChange expression={expression}>{FACES[expression]}</FaceChange>
           </>
         )}
@@ -161,8 +163,8 @@ export const fumi: CharacterArt = {
   headCenter: [54, 41],
   Face: ({ expression } = {}) => (
     <>
-      <Head ol />
-      <Head ol={false} expression={expression} />
+      <Head ol front />
+      <Head ol={false} expression={expression} front />
     </>
   ),
   Rear: ({ ol }) => (

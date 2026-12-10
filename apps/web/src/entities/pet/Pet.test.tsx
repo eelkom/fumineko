@@ -6,6 +6,7 @@ import { CHARACTERS } from "@fumineko/domain";
 import { MotionDurationBump } from "@fumineko/tokens";
 import { readFileSync } from "node:fs";
 import { INK } from "./art/common";
+import { CHARACTER_ART } from "./art/index";
 import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
@@ -281,6 +282,19 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     const starts = [...whiskers.getAttribute("d")!.matchAll(/M(-?\d+(?:\.\d+)?) /g)].map((m) => Number(m[1])).filter((x) => x < 0);
     expect(starts).toHaveLength(2);
     for (const x of starts) expect(x).toBeGreaterThan(-33);
+  });
+
+  it("AC-3 얼굴만 그린 후미는 왼쪽과 오른쪽 수염 시작점이 머리 가운데에서 같은 거리다", () => {
+    const { Face } = CHARACTER_ART.fumi;
+    const { container } = render(
+      <svg>
+        <Face />
+      </svg>,
+    );
+    const whiskers = [...container.querySelectorAll("path")].find((p) => p.getAttribute("stroke-width") === "1.3")!;
+    const starts = [...whiskers.getAttribute("d")!.matchAll(/M(-?\d+(?:\.\d+)?) /g)].map((m) => Number(m[1]));
+    expect(new Set(starts.filter((x) => x < 0))).toEqual(new Set([-34]));
+    expect(new Set(starts.filter((x) => x > 0))).toEqual(new Set([34]));
   });
 
   it("AC-1 얼굴은 채움 층에만 있고 외곽선 층에는 없다", () => {
