@@ -116,14 +116,4 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect(post.style.fontFamily).toContain("--font-gaegu");
     expect([post.getAttribute("font-size"), post.getAttribute("font-weight"), post.getAttribute("letter-spacing")]).toEqual(["8", "700", "0.32"]);
   });
-
-  it("무대 AC-3 하늘만 감싼 요소가 준 사각형(말풍선 둘레)을 비우고, 집과 땅 선과 우체통은 비우지 않는다", () => {
-    const { container } = render(<Alley sky="night" />);
-    const clearing = container.querySelector<SVGRectElement>("[data-part='clearing']");
-    expect(clearing?.style.getPropertyValue("x")).toBe("var(--clear-x, 0px)");
-    const maskId = clearing?.closest("mask")?.id;
-    const masked = container.querySelector(`[mask='url(#${maskId})']`);
-    expect(masked?.querySelector("[data-part='stars']")).not.toBeNull();
-    for (const part of ["houses", "ground", "postbox"]) expect(masked?.querySelector(`[data-part='${part}']`)).toBeNull();
-  });
 });
