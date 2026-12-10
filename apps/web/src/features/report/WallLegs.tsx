@@ -57,7 +57,9 @@ export function Legs({ character }: { character: CharacterId }) {
   return (
     <svg className={styles.legs} viewBox={LEGS_VIEWBOX} aria-hidden="true">
       {WALL_TAILS[character]}
-      {[201.5, 221.5].map((x) => (
+      {/* 후미는 다리 없이 누운 몸이라 꼬리만 내린다 */}
+      {character !== "fumi" &&
+        [201.5, 221.5].map((x) => (
         <g key={x} data-leg>
           <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
           <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />

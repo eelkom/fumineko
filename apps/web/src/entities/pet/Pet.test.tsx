@@ -132,27 +132,20 @@ describe("AC-8 동작 줄이기", () => {
 
 describe("후미와 친구 캐릭터", () => {
   const mark = (c: Element, m: string) => c.querySelectorAll(`[data-mark="${m}"]`);
-  // 머리 모양 표시는 모든 캐릭터에 있고, 나머지는 후미만의 표시다
-  const FUMI_ONLY = [MARK.stripes, MARK.collar, MARK.envelope, MARK.seal];
 
-  it("AC-1 캐릭터를 주지 않으면 후미이고 알아보는 표시 넷이 보인다", () => {
+  it("AC-1 캐릭터를 주지 않으면 후미이고, 다리 없이 누운 흰 몸에 우표 마디가 이어진다", () => {
     const { container } = render(<Pet links={sampleLinks(3)} moodColor="var(--color-mood-4)" />);
+    expect(container.firstElementChild!.getAttribute("data-character")).toBe("fumi");
     // 한 몸 허리에 마디 우표 셋
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.waist)}`)).toHaveLength(1);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
-    // 이마 세 줄 무늬는 한 획에 세 줄이다
-    const stripes = mark(container, MARK.stripes);
-    expect(stripes).toHaveLength(1);
-    expect(stripes[0]!.getAttribute("d")!.match(/M/g)).toHaveLength(3);
-    expect(mark(container, MARK.collar)).toHaveLength(1);
-    expect(mark(container, MARK.envelope)).toHaveLength(1);
-    expect(mark(container, MARK.seal)[0]!.getAttribute("fill")).toBe("var(--color-mood-4)");
+    // 다리가 없다
+    expect(container.querySelector("[class*=leg]")).toBeNull();
     expect(mark(container, MARK.head).length).toBeGreaterThan(0);
   });
 
-  it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
+  it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s도 머리 모양과 마디 우표를 그린다", (c) => {
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
-    for (const m of FUMI_ONLY) expect(mark(container, m), m).toHaveLength(0);
     expect(mark(container, MARK.head).length).toBeGreaterThan(0);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
   });

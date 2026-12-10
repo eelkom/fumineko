@@ -1,76 +1,152 @@
 import { MARK } from "../parts";
 import styles from "../Pet.module.css";
 import type { Expression } from "../expression";
-import { BIG, EAR_IN, FACE, GOLD, HEAD_SHIFT, HeadAt, INK, outlined, paint, paw, Shadow, Whiskers, type Coat } from "./common";
-import { FaceParts, type FaceSpot } from "./face";
+import type { ReactNode } from "react";
+import { HEAD_SHIFT, HeadAt, INK, paint, Shadow, type Coat } from "./common";
+import { FaceChange } from "./FaceChange";
 import type { CharacterArt } from "./types";
 
 /**
- * 후미. 프로토타입 회색 고양이 얼굴(이마 세 줄 무늬)에 짧고 통통한 고양이 몸, 굵은 꼬리.
- * 목에는 가는 빨간 목줄과 봉투를 달고, 봉투 봉인만 그날 기분 색을 따른다.
+ * 후미. 흰 고양이가 다리 없이 바닥에 누워 우표 마디가 이어진 긴 허리를 뻗고, 꼬리는 엉덩이 뒤로 말린다.
+ * 머리는 넓적한 찹쌀떡에 작은 세모 귀, 점 눈과 볼 홍조이고, 몸과 머리를 같은 굵기의 손 선으로 그린다(Figma 후미냥 최종 정리).
  */
-const C: Coat = { base: "#DAD5CD", far: "#C9C2B8", leg: "#DAD5CD", dark: "#9E958A", light: "#F2EEE8" };
-const G = 101;
-const COLLAR = "var(--color-collar)";
+const C: Coat = { base: "#FFFFFF", far: "#F1EDE8", leg: "#FFFFFF", dark: INK, light: "#FFFFFF" };
+/** 다리 없이 바닥에 누워 있어 땅이 몸 바닥이다 */
+const G = 87;
 const NECK = "M12 64 C16 58 26 54 38 53 C46 52.5 52 55 55 58 C51 66 43 72 33 73 C25 74 17 70 12 64 Z";
 const CHEST = "M-1 57 L22 57 C37 57 47 65 47 75 C47 83 39 88 28 88 L-1 85 Z";
-const AT = `translate(-3 8) ${BIG}`;
-const SPOT: FaceSpot = { eyes: [53, 71], eyeY: 37.5, mouthY: 46, blush: { a: 47, b: 77, y: 45 } };
+/** 큰 머리를 가슴 앞에 바닥까지 내려 얹는다 */
+const AT = "translate(-19.4 19.5) scale(1.1)";
+/**
+ * 머리 그림 좌표: 머리 가운데가 (0, 0), 폭 66, 귀 끝 y -31, 턱 y 20.
+ * 머리 자리(가운데 x 62, 턱 y 57.5, 폭 60)에 맞춰 줄여 얹는다
+ */
+const HEAD_AT = "translate(62 57.5) scale(0.909) translate(0 -20)";
+/** 머리 윤곽은 외곽선 층의 굵은 선으로 생기고, 몸 윤곽과 같은 굵기로 보인다 */
+const HEAD_OL = 4.6;
+const EARS = ["M-26 -8 L-22 -28 Q-20 -31 -17 -29 L-6 -20 Z", "M26 -8 L22 -28 Q20 -31 17 -29 L6 -20 Z"];
+const SKULL = "M0 -22 C24 -22 33 -10 33 2 C33 16 20 20 0 20 C-20 20 -33 16 -33 2 C-33 -10 -24 -22 0 -22 Z";
+const BLUSH = "#F6B5B0";
+const SWEAT = "#CFE6F2";
+
+/** 손 선 한 획 */
+const Line = ({ d, w, fill = "none" }: { d: string; w: number; fill?: string }) => (
+  <path d={d} fill={fill} stroke={INK} strokeWidth={w} strokeLinecap="round" strokeLinejoin="round" />
+);
+/** 점 눈 두 개. 뜬 눈은 어떤 표정에서도 이 크기보다 작지 않다. 깜빡인다 */
+const Eyes = ({ y = 1 }: { y?: number }) => (
+  <g className={styles.blink}>
+    <circle cx={-13} cy={y} r={2} fill={INK} />
+    <circle cx={13} cy={y} r={2} fill={INK} />
+  </g>
+);
+const Blush = () => (
+  <>
+    <ellipse cx={-17} cy={7} rx={5} ry={2.6} fill={BLUSH} opacity={0.75} />
+    <ellipse cx={17} cy={7} rx={5} ry={2.6} fill={BLUSH} opacity={0.75} />
+  </>
+);
+/** 웃는 눈: 위로 굽은 두 선 */
+const SmileEyes = () => <Line d="M-17 2 Q-13 -3 -9 2 M9 2 Q13 -3 17 2" w={2} />;
+/** 고양이 입(w) */
+const CatMouth = () => <Line d="M-3 6 q1.5 2 3 0 q1.5 2 3 0" w={1.6} />;
+
+/** 표정마다의 얼굴(Figma 후미냥 최종 정리의 표정 9종) */
+const FACES: Record<Expression, ReactNode> = {
+  base: (
+    <>
+      <Eyes />
+      <CatMouth />
+      <Blush />
+    </>
+  ),
+  // 힘들어: 웃지 않고 차분하게. 걱정하는 눈썹 선과 일자 입, 땀 한 방울
+  hard: (
+    <>
+      <Eyes />
+      <Line d="M-19 -6 L-8 -4 M8 -4 L19 -6" w={1.5} />
+      <Line d="M-3 8 H3" w={1.7} />
+      <Line d="M28 -16 C24 -8 26 -4 29 -4 C32 -4 33 -9 28 -16 Z" w={1.4} fill={SWEAT} />
+    </>
+  ),
+  // 별로야: 처진 눈썹 선과 작게 내린 입
+  meh: (
+    <>
+      <Eyes y={2} />
+      <Line d="M-19 -4 L-9 -7 M9 -7 L19 -4" w={1.5} />
+      <Line d="M-3 9 Q0 6 3 9" w={1.7} />
+      <Blush />
+    </>
+  ),
+  // 그럭저럭: 짧은 일자 입
+  okay: (
+    <>
+      <Eyes />
+      <Line d="M-3 7 H3" w={1.7} />
+      <Blush />
+    </>
+  ),
+  good: (
+    <>
+      <SmileEyes />
+      <Line d="M-3 6 q1.5 2 3 0 q1.5 2 3 0" w={1.6} />
+      <Blush />
+    </>
+  ),
+  // 최고야: 웃는 눈과 웃는 입, 머리 둘레의 반짝임
+  great: (
+    <>
+      <SmileEyes />
+      <Line d="M-3 6 Q0 10 3 6" w={1.7} />
+      <Blush />
+      <Line d="M34 -14 l0 -8 M30 -18 l8 0 M-34 -8 l0 -6 M-37 -11 l6 0" w={1.6} />
+    </>
+  ),
+  // 답장 줄 때: 벌린 입
+  reply: (
+    <>
+      <Eyes />
+      <Line d="M-3 5 Q0 11 3 5 Z" w={1.4} fill="#E9716E" />
+      <Blush />
+    </>
+  ),
+  // 쉬는 날: 반쯤 감은 눈과 한쪽이 올라간 입
+  rest: (
+    <>
+      <Line d="M-18 0 H-8 M8 0 H18" w={2} />
+      <g className={styles.blink}>
+        <circle cx={-12} cy={2.2} r={2} fill={INK} />
+        <circle cx={14} cy={2.2} r={2} fill={INK} />
+      </g>
+      <Line d="M-3 8 Q3 8 6 4" w={1.7} />
+      <Blush />
+    </>
+  ),
+  // 잘 때: 감은 눈과 z
+  sleep: (
+    <>
+      <Line d="M-17 1 H-9 M9 1 H17" w={2} />
+      <Line d="M-2 7 H2" w={1.6} />
+      <Blush />
+      <Line d="M26 -26 h7 l-7 8 h7 M38 -42 h10 l-10 12 h10" w={1.8} />
+    </>
+  ),
+};
 
 function Head({ ol, expression = "base" }: { ol: boolean; expression?: Expression | undefined }) {
   return (
     <g transform={HEAD_SHIFT}>
-      <g transform="translate(3 0)">
-        <path {...outlined(ol, C.base)} d="M43 28 C41 20 41 11 43.5 6 Q45 4.5 46.8 5.8 C51 9 55.5 13 59 19 Z" />
-        <path {...outlined(ol, C.base)} d="M81 28 C83 20 83 11 80.5 6 Q79 4.5 77.2 5.8 C73 9 68.5 13 65 19 Z" />
+      <g transform={HEAD_AT}>
+        {EARS.map((d) => (
+          <path key={d} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={d} />
+        ))}
+        <path data-mark={MARK.head} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={SKULL} />
         {!ol && (
           <>
-            <path fill={EAR_IN} d="M45.5 23.5 C44.5 18 44.5 13 46 9.5 C49 12 52 14.5 54.5 18 Z" />
-            <path fill={EAR_IN} d="M78.5 23.5 C79.5 18 79.5 13 78 9.5 C75 12 72 14.5 69.5 18 Z" />
+            <Line d="M-34 6 l-8 -1 M-34 10 l-7 2 M34 6 l8 -1 M34 10 l7 2" w={1.3} />
+            <FaceChange expression={expression}>{FACES[expression]}</FaceChange>
           </>
         )}
-      </g>
-      <ellipse data-mark={MARK.head} {...paint(ol, C.base)} cx="62" cy="38" rx="23" ry="20" />
-      {!ol && (
-        <g transform={FACE}>
-          <path data-mark={MARK.stripes} d="M56 20.5 l1 5 M62 19.5 v5.5 M68 20.5 l-1 5" stroke={C.dark} strokeWidth="2" strokeLinecap="round" />
-          <FaceParts expression={expression} spot={SPOT} />
-          <path fill="#E88C8C" stroke={INK} strokeWidth="1" strokeLinejoin="round" d="M59.5 41.5 h5 l-2.5 3 Z" />
-          <Whiskers y={42} />
-        </g>
-      )}
-    </g>
-  );
-}
-
-/** 목줄은 머리와 같은 좌표에서 그려 머리와 함께 움직이고, 목과 가슴 모양으로 잘라 몸 밖으로 나가지 않는다 */
-function Collar({ clipId }: { clipId: string }) {
-  const band = "M28.3 46.1 A26.6 23.6 0 0 0 56.3 63.5";
-  return (
-    <g data-mark={MARK.collar}>
-      <clipPath id={clipId}>
-        <path d={NECK} />
-        <path d={CHEST} />
-      </clipPath>
-      <g clipPath={`url(#${clipId})`}>
-        <g transform={AT}>
-          <path d={band} fill="none" stroke={INK} strokeWidth="5.4" />
-          <path d={band} fill="none" stroke={COLLAR} strokeWidth="3" />
-          <path d="M30.6 49.5 A25.2 22.2 0 0 0 40.6 59.4" fill="none" stroke="#fff" strokeOpacity=".4" strokeWidth=".8" strokeLinecap="round" />
-        </g>
-      </g>
-    </g>
-  );
-}
-
-function Envelope({ moodColor }: { moodColor: string }) {
-  return (
-    <g transform={AT}>
-      <circle cx="41.5" cy="63.4" r="1.5" fill="none" stroke={GOLD} strokeWidth="1.1" />
-      <g data-mark={MARK.envelope} transform="translate(41.5 70.3) rotate(-4)">
-        <rect x="-5.8" y="-5.4" width="11.6" height="8.4" rx="1.3" fill="#fff" stroke={INK} strokeWidth="1.1" />
-        <path d="M-5.2 -4.8 L0 -1.2 L5.2 -4.8" fill="none" stroke={INK} strokeWidth=".9" strokeLinejoin="round" />
-        <circle data-mark={MARK.seal} cx="0" cy="-.9" r="1.5" fill={moodColor} stroke={INK} strokeWidth=".6" />
       </g>
     </g>
   );
@@ -80,8 +156,8 @@ export const fumi: CharacterArt = {
   coat: C,
   ground: G,
   waist: [57, 85],
-  faceBox: "22 -2 70 66",
-  headCenter: [54, 40],
+  faceBox: "13 3 82 60",
+  headCenter: [54, 41],
   Face: ({ expression } = {}) => (
     <>
       <Head ol />
@@ -92,27 +168,19 @@ export const fumi: CharacterArt = {
     <g className={styles.rear}>
       {!ol && <Shadow cx={38} ground={G} />}
       <g className={styles.tail}>
-        <path d="M24 66 C10 66 3 56 4 42 C5 32 10 25 16 25" fill="none" strokeLinecap="round" stroke={ol ? INK : C.base} strokeWidth={ol ? 12.6 : 8} />
-        {!ol && <path d="M6.5 38 l6 1.5 M5 47 l6.5 .5" stroke={C.dark} strokeWidth="2" strokeLinecap="round" />}
+        <path d="M20 70 C6 70 1 60 4 51 C6 45 12 45 13 50" fill="none" strokeLinecap="round" stroke={ol ? INK : C.base} strokeWidth={ol ? 11.4 : 7} />
       </g>
-      <path className={`${styles.leg} ${styles.legB}`} {...paint(ol, C.far)} d={paw(40, 80, 11, G)} />
       <path {...paint(ol, C.base)} d="M61 57 L36 57 C20 57 12 64 12 73 C12 82 20 87 34 87 L61 85 Z" />
-      <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, C.leg)} d={paw(22, 82, 12, G)} />
     </g>
   ),
-  Front: ({ ol, moodColor, clipId, expression }) => (
+  Front: ({ ol, expression }) => (
     <g className={styles.front}>
       {!ol && <Shadow cx={26} ground={G} />}
-      <path className={`${styles.leg} ${styles.legA}`} {...paint(ol, C.far)} d={paw(9, 80, 11, G)} />
       <path {...paint(ol, C.base)} d={CHEST} />
-      {!ol && <path fill={C.light} d="M30 62 C38 64 44 69 44 76 C44 82 38 85 31 85 C34 78 34 69 30 62 Z" />}
-      <path className={`${styles.leg} ${styles.legB}`} {...paint(ol, C.leg)} d={paw(26, 84, 12, G)} />
       <path {...paint(ol, C.base)} d={NECK} />
-      {!ol && <Collar clipId={clipId} />}
       <HeadAt at={AT}>
         <Head ol={ol} expression={expression} />
       </HeadAt>
-      {!ol && <Envelope moodColor={moodColor} />}
     </g>
   ),
 };

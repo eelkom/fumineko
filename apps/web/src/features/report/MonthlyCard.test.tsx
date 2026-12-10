@@ -68,14 +68,13 @@ describe("AC-2 담장 달력", () => {
     expect(readFileSync("src/features/report/MonthlyCard.tsx", "utf8")).not.toMatch(/SkyAlley/);
   });
 
-  it("AC-3 후미는 오늘 요일 열 위에 있고 그 요일만 굵으며, 오늘 기록 전에는 봉인이 비어 있다", async () => {
+  it("AC-3 후미는 오늘 요일 열 위에 있고 그 요일만 굵다", async () => {
     renderReport(createMemoryRepository(seed()));
     const root = await month();
     const wall = blocks(root).parentElement!;
     expect(wall.style.getPropertyValue("--col")).toBe("4");
     expect(within(wall).getByText("목").className).toContain("weekdayToday");
     expect(within(wall).getByText("수").className).toBe("");
-    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-rest)");
   });
 
   it("AC-4 머리와 두 다리는 오늘 요일 열 가운데에 함께 서고, 다리와 꼬리는 0.7배이며 꼬리를 돌려도 다리는 그 자리다", async () => {
@@ -95,12 +94,6 @@ describe("AC-2 담장 달력", () => {
     expect(css).toMatch(/width: 89\.6px;\s+height: 25\.2px;/);
     expect(css).toMatch(/transform-origin: 32\.55px 50%;/);
     expect(89.6 / 25.2).toBeCloseTo(128 / 36);
-  });
-
-  it("AC-3 오늘 기록하면 봉인이 그날 기분 색이 된다", async () => {
-    renderReport(createMemoryRepository({ ...seed(), entries: [...seed().entries, on(26, 3)] }));
-    const wall = blocks(await month()).parentElement!;
-    expect([...wall.querySelectorAll(`svg[viewBox="171.5 0 92 72"] circle`)].at(-1)?.getAttribute("fill")).toBe("var(--color-mood-3)");
   });
 
   it("AC-4 요약은 맡긴 편지 한 줄뿐이고, AC-2 범례는 그달 나온 기분과 그 기분의 날 수를 보인다", async () => {
@@ -144,13 +137,15 @@ describe("AC-5 고른 날 보기", () => {
     expect(within(root).queryByRole("button", { name: /11월 27일/ })).toBeNull();
   });
 
-  it.each(["soba", "pote", "yuzu"] as const)("짝꿍 AC-1 짝꿍으로 %s를 골라도 월간 제목과 담장 위 얼굴, 목줄과 꼬리는 후미다", async (companion) => {
+  it.each(["soba", "pote", "yuzu"] as const)("짝꿍 AC-1 짝꿍으로 %s를 골라도 월간 제목과 담장 위 얼굴, 몸과 꼬리는 후미다", async (companion) => {
     const profile = chooseCharacter(undefined, companion, clockAt(TODAY));
     renderReport(createMemoryRepository({ ...seed(), profiles: [profile] }));
     const root = await screen.findByRole("article", { name: "11월의 후미" });
     const peek = [...blocks(root).parentElement!.querySelectorAll('svg[viewBox="171.5 0 92 72"]')];
-    // 후미의 빨간 목줄이 있다
-    expect(peek.flatMap((svg) => [...svg.querySelectorAll('[stroke="var(--color-collar)"]')]).length).toBeGreaterThan(0);
+    // 후미는 목 없이 큰 머리를 담장 위에 얹는다(친구는 목을 그린다)
+    expect(peek.flatMap((svg) => [...svg.querySelectorAll('path[d^="M203.5 40"]')])).toHaveLength(0);
+    // 다리 없이 누운 몸이라 담장 아래에 다리가 없다
+    expect(blocks(root).parentElement!.querySelectorAll("[data-leg]")).toHaveLength(0);
     // 꼬리도 후미 꼬리의 점선 줄무늬다
     const legs = blocks(root).parentElement!.querySelector('svg[viewBox="171.5 311.7 128 36"]')!;
     expect(legs.querySelectorAll("[stroke-dasharray]").length).toBeGreaterThan(0);

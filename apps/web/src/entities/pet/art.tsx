@@ -117,10 +117,15 @@ export function LinkStamp({ source, patternId, rarity, mood, ground, top, bottom
   // 허리 띠 우표만 흰 톱니다
   const box = { size: "M" as const, x: (FRAME.linkW - LINK_STAMP.w) / 2, y: (top + bottom - LINK_STAMP.h) / 2, width: LINK_STAMP.w, height: LINK_STAMP.h, edge: BODY_EDGE };
   const kind = stampKindOf(source, patternId, mood);
-  if (kind) return <SvgStamp kind={kind} {...box} />;
-  return (
+  const stamp = kind ? (
+    <SvgStamp kind={kind} {...box} />
+  ) : (
     <SvgStampFrame ground={ground ?? linkColor("focus")} {...box}>
       <Motif patternId={patternId} ink="#fff" />
     </SvgStampFrame>
   );
+  // 흰 몸 위에 작은 스티커가 조금씩 삐뚤게 붙은 모양이다
+  const cx = FRAME.linkW / 2;
+  const cy = (top + bottom) / 2;
+  return <g transform={`translate(${cx} ${cy}) rotate(${(patternId.length % 3) * 3 - 3}) scale(.68) translate(${-cx} ${-cy})`}>{stamp}</g>;
 }

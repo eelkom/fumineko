@@ -21,10 +21,6 @@ export const partSelector = (part: Part, k?: number): string =>
 
 /** 캐릭터를 알아보는 표시(data-mark). 테스트가 그림이 표시를 빠뜨리지 않았는지 이 이름으로 찾는다 */
 export const MARK = {
-  stripes: "stripes",
-  collar: "collar",
-  envelope: "envelope",
-  seal: "seal",
   /** 머리 모양(소바는 머리와 주둥이). 머리만 따로 얹는 곳이 이 모양의 가운데를 맞춘다 */
   head: "head",
 } as const;
