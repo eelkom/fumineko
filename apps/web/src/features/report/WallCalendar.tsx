@@ -97,7 +97,7 @@ function PeekBack({ character, seal }: { character: CharacterId; seal: string | 
   const [cx, cy] = headCenter;
   const neckwear = Neckwear?.draw(seal ?? EMPTY_SEAL);
   // 목이 있으면 목 위에 줄여 얹고, 누운 몸(목 없음)은 큰 머리를 선 바로 위에 얹는다
-  const headAt = lying ? "translate(217.5 50)" : "translate(217.5 33.98) scale(0.84)";
+  const headAt = lying ? "translate(217.5 52) scale(0.91)" : "translate(217.5 33.98) scale(0.84)";
   return (
     <svg className={styles.peekBack} viewBox="171.5 0 92 72" aria-hidden="true">
       {!lying && <path d="M203.5 40 V69.7 H231.5 V40" fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />}
