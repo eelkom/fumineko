@@ -32,8 +32,8 @@ describe("월간 카드 공유 시트", () => {
     const sheet = await screen.findByRole("dialog", { name: "11월 카드로 공유" });
     const ratio = within(sheet).getByRole("radiogroup", { name: "카드 비율" });
     expect((within(ratio).getByRole("radio", { name: "스토리 9:16" }) as HTMLInputElement).checked).toBe(true);
-    await user.click(within(ratio).getByRole("radio", { name: "피드 4:5" }));
-    expect((within(ratio).getByRole("radio", { name: "피드 4:5" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(ratio).getByRole("radio", { name: "피드 3:4" }));
+    expect((within(ratio).getByRole("radio", { name: "피드 3:4" }) as HTMLInputElement).checked).toBe(true);
     await user.click(within(sheet).getByRole("heading", { name: "11월 카드로 공유" }));
     expect(onClose).not.toHaveBeenCalled();
     await user.click(within(sheet).getByRole("button", { name: "닫기" }));

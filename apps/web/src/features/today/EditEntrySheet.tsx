@@ -33,7 +33,7 @@ export default function EditEntrySheet({ entry, onDone }: { entry: Entry; onDone
   return (
     <Sheet title={t("today.editTitle")} subtitle={day} closeLabel={t("app.close")} onClose={onDone} footer={save}>
       <form id={formId} className={styles.editForm} onSubmit={submit}>
-        <EntryFields title={t("today.editTitle")} titleHidden coach={false} mood={mood} onMood={setMood} note={note} onNote={setNote} />
+        <EntryFields title={t("today.editTitle")} titleHidden coach={false} mood={mood} onMood={setMood} note={note} onNote={setNote} savedNote={entry.note ?? ""} />
         {failed && (
           <p className={styles.error} role="alert">
             {t("today.saveFailed")}

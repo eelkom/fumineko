@@ -1,9 +1,7 @@
-import { createSegment } from "@fumineko/domain";
 import { cleanup, screen } from "@testing-library/react";
 import type { ReactNode } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { MonthlyCard } from "@/features/report/MonthlyCard";
-import { renderMe } from "@/features/me/testUtils";
 import { renderToday } from "@/features/today/testUtils";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
@@ -38,14 +36,6 @@ describe("화면마다 골목", () => {
     expect(postboxes(month)).toBe(0);
   });
 
-  it("AC-2 AC-4 후미 탭 놀기 무대 뒤에 골목이 있고 우체통은 없다", async () => {
-    atNight();
-    renderMe(createMemoryRepository(), NIGHT);
-    const play = await screen.findByRole("region", { name: "같이 놀기" });
-    expect(skies(play).map((s) => s.getAttribute("data-sky"))).toEqual(["night"]);
-    expect(postboxes(play)).toBe(0);
-  });
-
   it("AC-2 AC-4 오늘 화면 무대에만 우체통이 있고 하늘은 같은 시각을 따른다", async () => {
     atNight();
     renderToday(createMemoryRepository(), NIGHT);
@@ -56,22 +46,6 @@ describe("화면마다 골목", () => {
 });
 
 describe("놀기 무대 배율", () => {
-  it("AC-3 허리가 길면 놀기 무대가 넘침 표시를 켜 머리 쪽을 오른쪽에 붙이고, 짧으면 끈다", async () => {
-    const width = vi.spyOn(HTMLElement.prototype, "clientWidth", "get").mockReturnValue(375);
-    renderMe(createMemoryRepository(), NIGHT);
-    const stage = () => screen.getByRole("region", { name: "같이 놀기" }).querySelector("svg[data-character]")!.closest("[style]")!.parentElement!;
-    await screen.findByRole("region", { name: "같이 놀기" });
-    // 선물 마디 둘뿐인 짧은 허리
-    expect(stage().hasAttribute("data-overflow")).toBe(false);
-    cleanup();
-    const deps = clockAt(NIGHT);
-    const segments = Array.from({ length: 30 }, () => createSegment(deps, { source: "gift" }));
-    renderMe(createMemoryRepository({ segments }), NIGHT);
-    await screen.findByRole("region", { name: "같이 놀기" });
-    expect(stage().hasAttribute("data-overflow")).toBe(true);
-    width.mockRestore();
-  });
-
   it("AC-3 허리가 짧으면 무대 폭에 맞춰 줄이되 0.7배를 넘지 않는다", () => {
     expect(playScale(375, 300)).toEqual({ scale: 0.7, overflow: false });
     expect(playScale(375, 520).overflow).toBe(false);

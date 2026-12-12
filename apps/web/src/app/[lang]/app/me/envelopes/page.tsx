@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { use } from "react";
-import { EnvelopesScreen } from "@/features/me/EnvelopesScreen";
+import { EnvelopesScreen } from "@/features/report/EnvelopesScreen";
 
 export async function generateMetadata({ params }: { params: Promise<{ lang: string }> }): Promise<Metadata> {
   const { lang } = await params;

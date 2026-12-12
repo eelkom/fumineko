@@ -8,11 +8,11 @@ import { LazyDaySheet } from "@/entities/day/LazyDaySheet";
 import { appPath } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { entriesNewestFirst, groupByMonth } from "./selectors";
+import { entriesNewestFirst, groupByMonth } from "./recordSelectors";
 import styles from "./Records.module.css";
 
 /**
- * 보낸 봉투 목록. 후미 탭 내 기록의 보낸 봉투 줄로 여는 화면이고, 보낸 봉투를 최근 것부터 달마다 묶어 보인다.
+ * 보낸 봉투 목록. 돌아보기 맨 아래 보낸 봉투 줄로 여는 화면이고, 보낸 봉투를 최근 것부터 달마다 묶어 보인다.
  * 줄은 그날 기분 우표, 날짜와 요일, 한 줄(없으면 우표만 붙여 보냈다는 말)이고, 누르면 오늘 화면에서 그날 마디를 고른다.
  */
 export function EnvelopesScreen() {
@@ -32,7 +32,7 @@ export function EnvelopesScreen() {
   };
   return (
     <>
-      <BackHead title={t("me.entries")} backHref={appPath(locale, "/app/me")} backLabel={t("app.back")} aside={entries.length > 0 ? t("me.entriesCount", { n: entries.length }) : undefined} />
+      <BackHead title={t("me.entries")} backHref={appPath(locale, "/app/report")} backLabel={t("app.back")} aside={entries.length > 0 ? t("me.entriesCount", { n: entries.length }) : undefined} />
       <div className={styles.page}>
         {entries.length === 0 ? (
           <p className={styles.empty}>{t("me.entriesEmpty")}</p>

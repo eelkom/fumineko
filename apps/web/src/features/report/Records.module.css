@@ -135,3 +135,37 @@
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* 돌아보기 맨 아래 목록 줄 */
+.recordNav {
+  margin-top: var(--space-6);
+}
+.recordRows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.recordRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  min-height: 52px;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  font-size: var(--font-size-body);
+  color: var(--color-ink);
+  text-decoration: none;
+}
+.recordRow:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: -2px;
+}
+.recordValue {
+  font-size: var(--font-size-chip);
+  color: var(--color-ink-3);
+}
+/* 꺾쇠는 그림이라 화면 읽기 이름에서 뺀다(대체 글 비움) */
+.recordValue::after {
+  content: "›" / "";
+  margin-inline-start: var(--space-2);
+}

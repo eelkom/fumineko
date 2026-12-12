@@ -1,6 +1,6 @@
 "use client";
 
-import { addMonths, arrivalDate, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
+import { addMonths, arrivalDate, countRested, localDateToDate, monthlyReport, MOODS, notesEnabled, withSampleDays, type LocalDate } from "@fumineko/domain";
 import { useRestedOn } from "@/store/useRestToday";
 import { useFormatter, useLocale, useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
@@ -94,6 +94,8 @@ export function MonthlyCard() {
   const summary = t("letters", { n: report.recordedDays });
   // 범례: 그달 나온 기분과 그 기분의 날 수
   const moods = MOODS.map((mood, i) => ({ mood, days: report.moodCounts[i] ?? 0 })).filter(({ days }) => days > 0);
+  // 범례 끝 쉰 날 수는 보이는 달력 칸(예시 우표를 겹친 칸)으로 센다
+  const rested = countRested(days);
   // 이번 달에서는 다음 달로 가지 않는다
   const canGoNext = offset < 0;
   const locale = useLocale();
@@ -138,7 +140,7 @@ export function MonthlyCard() {
       <div className={styles.calendar} {...swipe}>
         <WallCalendar monthLabel={month} days={days} leadingBlanks={report.leadingBlanks} today={today} selected={shown?.date ?? null} seal={seal} onPick={setPicked} />
       </div>
-      {/* 기분이 하나도 없는 달은 줄 높이만 지킨다. 쉬어 간 날은 세지 않는다 */}
+      {/* 범례 끝에는 그달 쉬어 간 날(쉼 우표)의 수가 온다. 기분이 하나도 없는 달은 줄 높이만 지키고 쉬어 간 날도 세지 않는다 */}
       {moods.length > 0 ? (
         <ul className={styles.legend} data-mark="legend" aria-label={t("legend", { month })}>
           {moods.map(({ mood, days }) => (
@@ -147,6 +149,12 @@ export function MonthlyCard() {
               {t("legendItem", { mood: tMood(String(mood)), n: days })}
             </li>
           ))}
+          {rested > 0 && (
+            <li>
+              <Stamp kind="rest" size="S" className={styles.legendStamp} />
+              {t("legendRest", { n: rested })}
+            </li>
+          )}
         </ul>
       ) : (
         <div className={styles.legend} data-mark="legend" aria-hidden="true" />

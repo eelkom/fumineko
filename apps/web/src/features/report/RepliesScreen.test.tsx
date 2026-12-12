@@ -67,9 +67,9 @@ describe("받은 답장 목록 화면", () => {
     for (const word of ["Pro", "PRO", "결제", "구독", "가격", "₩", "업그레이드"]) expect(page.textContent).not.toContain(word);
   });
 
-  it("머리 오른쪽에 간직한 장 수가 있고, 뒤로는 후미 탭으로 간다", async () => {
+  it("AC-3 머리 오른쪽에 간직한 장 수가 있고, 뒤로는 돌아보기로 간다", async () => {
     await renderReplies(createMemoryRepository({ entries: [on("2026-11-20", { noteKept: true }), on("2026-11-24", { noteKept: true })] }));
     expect(screen.getByText("간직한 2장")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "뒤로" }).getAttribute("href")).toBe("/ko/app/me");
+    expect(screen.getByRole("link", { name: "뒤로" }).getAttribute("href")).toBe("/ko/app/report");
   });
 });

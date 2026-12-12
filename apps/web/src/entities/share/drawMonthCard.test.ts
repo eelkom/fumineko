@@ -145,7 +145,7 @@ describe("AC-4 AC-6 담장 선과 후미 그림", () => {
   it.each(["story", "feed"] as const)("AC-4 %s 위아래 담장 선은 끝이 둥근 갈색 선이고 굵기는 화면 담장 선(2)을 카드 폭에 맞춘 것이다. 곧은 막대로 칠하지 않는다", (ratio) => {
     const { ctx, fills, strokes } = fakeContext();
     drawMonthCard(ctx, { ...base, ratio });
-    const u = ({ story: 300, feed: 200 } as const)[ratio] * 3 / 322;
+    const u = ({ story: 300, feed: 214 } as const)[ratio] * 3 / 322;
     expect(strokes.filter((s) => s.cap === "round")).toEqual([
       { cap: "round", width: 2 * u, color: ColorBrown },
       { cap: "round", width: 2 * u, color: ColorBrown },

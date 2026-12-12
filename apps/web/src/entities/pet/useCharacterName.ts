@@ -11,11 +11,5 @@ function useNameOf(character: CharacterId): string {
   return t(character);
 }
 
-/** 답장을 쓰고 서명하는 후미의 이름. 짝꿍을 골랐어도 봉투는 후미에게 가고 편지는 후미가 쓴다 */
+/** 답장을 쓰고 서명하는 후미의 이름 */
 export const useCharacterName = (): string => useNameOf(LEAD);
-
-/** 짝꿍의 이름. 짝꿍이 없으면 null */
-export function useCompanionName(companion: CharacterId | null): string | null {
-  const t = useTranslations("character");
-  return companion ? t(companion) : null;
-}

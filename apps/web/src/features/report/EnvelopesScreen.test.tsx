@@ -38,7 +38,7 @@ describe("보낸 봉투 목록 화면", () => {
     fireEvent.click(rows[1]!);
     expect(await screen.findByRole("dialog", { name: "11월 22일 일요일" })).toBeTruthy();
     expect(screen.getByText("3통")).toBeTruthy();
-    expect(screen.getByRole("link", { name: "뒤로" }).getAttribute("href")).toBe("/ko/app/me");
+    expect(screen.getByRole("link", { name: "뒤로" }).getAttribute("href")).toBe("/ko/app/report");
   });
 
   it("AC-5 기록이 없으면 안내를 보이고 목록과 개수가 없다", async () => {

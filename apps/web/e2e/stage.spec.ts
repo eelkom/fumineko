@@ -181,24 +181,3 @@ for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en
   });
 }
 
-test("무대 AC-5 같이 놀기 무대는 흰 종이에 접힘선 1px, 그림자 없이 우체통 없는 골목이고 후미 발바닥이 땅 선 위에 선다", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-11-30T12:00:00+09:00"));
-  await page.goto("/ko/app/me");
-  await ready(page);
-  const frame = page.locator("#me-play").locator("xpath=following-sibling::div[1]");
-  const f = await frame.evaluate((el) => {
-    const s = getComputedStyle(el);
-    return { bg: s.backgroundColor, outline: `${s.outlineWidth} ${s.outlineStyle} ${s.outlineColor}`, shadow: s.boxShadow };
-  });
-  expect(f).toEqual({ bg: "rgb(255, 255, 255)", outline: "1px solid rgb(217, 211, 200)", shadow: "none" });
-  await expect(frame.locator("[data-part='postbox']")).toHaveCount(0);
-  await expect(frame.locator("[data-part='houses']")).toHaveCount(1);
-  // 발바닥은 후미 그림(높이 130) 안 y=108이고 땅 선(굵기 1.5) 윗변에 닿는다
-  const gap = () =>
-    frame.evaluate((el) => {
-      const ground = el.querySelector("[data-part='ground']")!.getBoundingClientRect();
-      const pet = el.querySelector('[data-mark="head"]')!.closest("svg")!.getBoundingClientRect();
-      return Math.round(Math.abs(pet.top + (pet.height * 108) / 130 - (ground.top + ground.height / 2 - 1)));
-    });
-  await expect.poll(gap).toBeLessThanOrEqual(1);
-});

@@ -9,11 +9,11 @@ import { LazyDaySheet } from "@/entities/day/LazyDaySheet";
 import { appPath } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { repliesOnScreen } from "./selectors";
+import { repliesOnScreen } from "./recordSelectors";
 import styles from "./Records.module.css";
 
 /**
- * 받은 답장 목록. 후미 탭 내 기록의 받은 답장 줄로 여는 화면이고, 간직한 답장을 최근 날부터 모두 카드로 보인다.
+ * 받은 답장 목록. 돌아보기 맨 아래 받은 답장 줄로 여는 화면이고, 간직한 답장을 최근 날부터 모두 카드로 보인다.
  * 언제나 무료로 다시 읽고 개수를 자르지 않는다. 개인 기록 본문은 싣지 않고 후미의 답장만 보인다.
  * 답장을 누르면 그 자리에서 그날 시트가 열린다.
  */
@@ -30,7 +30,7 @@ export function RepliesScreen() {
   const byDate = useMemo(() => latestEntryByDate(entries), [entries]);
   return (
     <>
-      <BackHead title={t("me.replies")} backHref={appPath(locale, "/app/me")} backLabel={t("app.back")} aside={replies.length > 0 ? t("me.repliesCount", { n: replies.length }) : undefined} />
+      <BackHead title={t("me.replies")} backHref={appPath(locale, "/app/report")} backLabel={t("app.back")} aside={replies.length > 0 ? t("me.repliesCount", { n: replies.length }) : undefined} />
       <div className={styles.page}>
         {replies.length === 0 ? (
           <p className={styles.empty}>{t("me.repliesEmpty", { name })}</p>

@@ -5,9 +5,10 @@ import { fitNoteText, isNoteId, NOTE_CARD_TEXT, NOTE_POOLS, noteSharePath, SHARE
 const wide: Measure = (text, size) => Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0);
 
 describe("AC-1 카드 크기", () => {
-  it("AC-1 스토리는 9:16, 피드는 4:5다", () => {
+  it("AC-1 스토리는 9:16(1080x1920), 피드는 3:4(1080x1440)다", () => {
     expect(SHARE_SIZES.story.width / SHARE_SIZES.story.height).toBeCloseTo(9 / 16);
-    expect(SHARE_SIZES.feed.width / SHARE_SIZES.feed.height).toBeCloseTo(4 / 5);
+    expect(SHARE_SIZES.feed).toEqual({ width: 1080, height: 1440 });
+    expect(SHARE_SIZES.story).toEqual({ width: 1080, height: 1920 });
   });
 });
 

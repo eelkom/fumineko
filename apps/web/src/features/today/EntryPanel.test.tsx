@@ -1,9 +1,12 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseCharacter, createEntry, createSegment, softDelete, updateProfile } from "@fumineko/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
+import { renderWithIntl } from "@/test/renderWithIntl";
+import { EntryFields } from "./EntryFields";
 import { renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
@@ -183,7 +186,9 @@ describe("오늘 기록", () => {
     renderToday(createMemoryRepository(), evening);
     expect(await screen.findByText("오늘 기분에 맞는 우표를 하나 붙여 보세요")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: "그럭저럭" }));
-    expect(screen.getByText("우표만 붙여도 닿아요")).toBeTruthy();
+    // 우표만 붙여도 된다는 말은 시안처럼 화면에 두지 않고 한 줄 칸의 설명으로 읽힌다
+    const described = screen.getByRole("textbox", { name: "한 줄 기록" }).getAttribute("aria-describedby")!;
+    expect(document.getElementById(described)?.textContent).toContain("우표만 붙여도 닿아요");
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 그럭저럭" })).toBeTruthy();
     expect(screen.getByText("우표만 붙여 보냈어요", { selector: "p" })).toBeTruthy();
@@ -256,6 +261,59 @@ describe("오늘 기록", () => {
   });
 });
 
+describe("AC-1 한 줄 글자 수", () => {
+  it("AC-1 한 줄은 30자까지 쓰고 칸 안에 16/30처럼 글자 수가 보인다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    const input = screen.getByRole("textbox", { name: "한 줄 기록" });
+    await user.type(input, "동네 한 바퀴 걸었어 볕 좋아");
+    expect(screen.getByText("16/30")).toBeTruthy();
+    const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toContain("30자 가운데 16자");
+    await user.type(input, "가".repeat(20));
+    expect((input as HTMLInputElement).value).toBe("동네 한 바퀴 걸었어 볕 좋아" + "가".repeat(14));
+    expect(screen.getByText("30/30")).toBeTruthy();
+  });
+
+  it("AC-1 영어 화면은 60자까지다", async () => {
+    const user = userEvent.setup();
+    function Field() {
+      const [note, setNote] = useState("");
+      return <EntryFields title="t" coach={false} mood={3} onMood={() => {}} note={note} onNote={setNote} />;
+    }
+    renderWithIntl(<Field />, "en");
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    await user.type(input, "a");
+    expect(screen.getByText("1/60")).toBeTruthy();
+    await user.type(input, "b".repeat(70));
+    expect(input.value).toHaveLength(60);
+    expect(screen.getByText("60/60")).toBeTruthy();
+  });
+
+  it("AC-1 80자 옛 한 줄은 고치기에서 잘리지 않고 그대로 저장된다", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
+    const old = "가".repeat(80);
+    const today = store.getState().entries[0];
+    if (!today) throw new Error("기록이 없다");
+    await act(() => repo.write({ entries: [{ ...today, note: old }] }));
+    await act(() => store.getState().reload());
+    await user.click(await screen.findByRole("button", { name: "고치기" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    const input = within(sheet).getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement;
+    expect(input.value).toBe(old);
+    expect(within(sheet).getByText("80/80")).toBeTruthy();
+    await user.type(input, "나");
+    expect(input.value).toBe(old);
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
+    expect((await repo.entries.getAll())[0]?.note).toBe(old);
+  });
+});
+
 describe("오늘은 쉬기", () => {
   it("AC-1 오늘은 쉬기를 누르면 기분 칸 대신 같이 쉬자는 카드가 나오고 마디는 그대로다. AC-2 기록하기로 다시 고를 수 있다", async () => {
     const user = userEvent.setup();
@@ -280,10 +338,19 @@ describe("오늘은 쉬기", () => {
     expect(links()).toBe(before + 1);
   });
 
-  it("AC-1 기분을 고른 뒤에는 오늘은 쉬기가 보이지 않는다", async () => {
+});
+
+describe("AC-6 쓰는 중 배치", () => {
+  it("AC-6 우표를 고른 뒤에도 오늘은 쉬기가 한 줄 칸과 보내기 사이에 남고, 누르면 쉬는 날이 된다", async () => {
     const user = userEvent.setup();
     renderToday(createMemoryRepository(), evening);
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
-    expect(screen.queryByRole("button", { name: "오늘은 쉬기" })).toBeNull();
+    const note = screen.getByRole("textbox", { name: "한 줄 기록" });
+    const rest = screen.getByRole("button", { name: "오늘은 쉬기" });
+    const send = screen.getByRole("button", { name: "후미에게 보내기" });
+    expect(note.compareDocumentPosition(rest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rest.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(rest);
+    expect(await screen.findByText("같이 쉬자.")).toBeTruthy();
   });
 });

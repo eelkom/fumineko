@@ -74,6 +74,9 @@ export function dayCells(dates: readonly LocalDate[], data: ReportData, today: L
   });
 }
 
+/** 쉼 우표로 보이는 날(후미가 온 뒤 기록하지 않고 지난 날, 쉬기를 누른 오늘)의 수. 예시 우표를 겹친 달력은 겹친 칸으로 센다 */
+export const countRested = (days: readonly { state: DayCell["state"] }[]): number => days.filter((d) => d.state === "rested").length;
+
 /** 칸들을 날 단위로 센다. 기분 개수는 기분 1~5 순서 */
 function countDays(days: readonly DayCell[]) {
   const recorded = days.filter((d) => d.state === "recorded");
@@ -81,6 +84,7 @@ function countDays(days: readonly DayCell[]) {
     recordedDays: recorded.length,
     noteCount: recorded.filter((d) => d.state === "recorded" && d.noteId).length,
     moodCounts: MOODS.map((m) => recorded.filter((d) => d.state === "recorded" && d.mood === m).length),
+    restedDays: countRested(days),
   };
 }
 

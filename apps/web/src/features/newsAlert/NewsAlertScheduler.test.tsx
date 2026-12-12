@@ -51,13 +51,13 @@ describe("소식 알림 걸어 두기", () => {
     expect(reschedule).toHaveBeenCalledTimes(opened + 2);
   });
 
-  it("AC-5 짝꿍이 없으면 후미가, 있으면 짝꿍이 봉투를 가져왔다는 제목이다", async () => {
+  it("AC-5 제목은 늘 후미가 봉투를 두고 갔다는 한 줄이다. 예전에 고른 짝꿍이 저장돼 있어도 같다", async () => {
     renderScheduler();
     await vi.waitFor(() => expect(reschedule.mock.calls.at(-1)?.[0]).toEqual({ newsOn: true, title: "후미가 봉투를 두고 갔어" }));
     cleanup();
     const deps = clockAt(new Date(2026, 11, 1, 9));
     renderScheduler(createMemoryRepository({ profiles: [chooseCharacter(undefined, "pote", deps)] }));
-    await vi.waitFor(() => expect(reschedule.mock.calls.at(-1)?.[0].title).toBe("포테가 봉투를 물고 왔어"));
+    await vi.waitFor(() => expect(reschedule.mock.calls.at(-1)?.[0].title).toBe("후미가 봉투를 두고 갔어"));
   });
 
   it("AC-4 소식 받기를 끄면 꺼진 상태로 다시 건다", async () => {

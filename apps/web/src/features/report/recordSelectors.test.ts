@@ -1,6 +1,6 @@
 import { createEntry, softDelete, type DomainDeps } from "@fumineko/domain";
 import { describe, expect, it } from "vitest";
-import { entriesNewestFirst, groupByMonth } from "./selectors";
+import { entriesNewestFirst, groupByMonth } from "./recordSelectors";
 
 let n = 0;
 const at = (d: Date): DomainDeps => ({ now: () => d, uuid: () => `40000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });

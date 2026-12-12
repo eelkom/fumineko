@@ -181,7 +181,7 @@ async function renderCard(
   fontVar: string,
   handVar: string,
   boxes: { face: HTMLDivElement | null; stage: HTMLDivElement | null },
-  content: Omit<NoteCardContent, "fontFamily" | "handFamily" | "face" | "alley" | "pet" | "companion">,
+  content: Omit<NoteCardContent, "fontFamily" | "handFamily" | "face" | "alley" | "pet">,
 ) {
   const root = getComputedStyle(document.documentElement);
   const fontList = root.getPropertyValue(fontVar).trim() || "sans-serif";
@@ -195,22 +195,15 @@ async function renderCard(
   ]);
   const alleySvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=alley] svg");
   const petSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=pet] svg");
-  const companionSvg = boxes.stage?.querySelector<SVGSVGElement>("[data-part=companion] svg");
-  const [face, alley, petImage, companionImage] = await Promise.all([
-    faceImage(boxes.face),
-    svgImage(sized(alleySvg, POSTCARD.stageWidth)),
-    svgImage(petSvg),
-    svgImage(companionSvg),
-  ]);
+  const [face, alley, petImage] = await Promise.all([faceImage(boxes.face), svgImage(sized(alleySvg, POSTCARD.stageWidth)), svgImage(petSvg)]);
   const asCard = (image: HTMLImageElement | undefined, svg: SVGSVGElement | null | undefined) =>
     image && svg ? { image, width: Number(svg.getAttribute("width")), height: Number(svg.getAttribute("height")) } : undefined;
   const pet = asCard(petImage, petSvg);
-  const companion = asCard(companionImage, companionSvg);
   const canvas = document.createElement("canvas");
   Object.assign(canvas, cardSize(content.ratio));
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
-  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: fontList, handFamily: handList ? `${handList}, ${fontList}` : fontList, face, alley, pet, companion });
+  const { fits } = drawNoteCard(ctx, { ...content, fontFamily: fontList, handFamily: handList ? `${handList}, ${fontList}` : fontList, face, alley, pet });
   const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
   // 손글씨가 실제로 그 글자를 그릴 수 있게 내려왔는지(대체 글꼴로 그리지 않았는지) 함께 알린다
   return blob ? { blob, fits, fontReady: document.fonts.check(noteFont, content.note) } : null;

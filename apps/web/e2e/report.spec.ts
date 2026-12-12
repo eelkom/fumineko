@@ -104,11 +104,11 @@ test("월간 카드 AC-1 AC-3 AC-4 쪽지 없이 담장 달력과 후미의 한 
   await expect(preview).toHaveAttribute("data-fits", "true");
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await sheet.getByRole("radio", { name: "피드 4:5" }).check();
+  await sheet.getByRole("radio", { name: "피드 3:4" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
-  expect(size).toEqual([1080, 1350]);
+  expect(size).toEqual([1080, 1440]);
   await expect(sheet.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^fumineko-\d{4}-\d{2}\.png$/);
 });
 
@@ -252,6 +252,8 @@ test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 �
 });
 
 test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 끝이 둥글고 살짝 기운 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
+  // 오늘 줄에 다른 우표(오지 않은 날의 빈 틀)가 있어야 줄 맞춤을 잴 수 있다. 토요일이면 오늘 줄에 오늘 우표만 남으므로 수요일로 둔다
+  await page.clock.setFixedTime(new Date("2026-11-25T12:00:00+09:00"));
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });

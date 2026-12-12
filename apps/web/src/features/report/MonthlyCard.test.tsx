@@ -110,7 +110,8 @@ describe("AC-2 담장 달력", () => {
     expect(within(root).getByText("편지 4통을 맡겼어요.")).toBeTruthy();
     const legend = within(root).getByRole("list", { name: "11월에 나온 기분" });
     // 예시 날은 세지 않는다
-    expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["힘들어 1", "좋아 2", "최고야 1"]);
+    // 끝에는 쉼 우표로 보이는 날의 수가 온다. 예시 우표를 겹친 날은 쉼으로 세지 않는다(쉼 우표가 아니라 예시 우표로 보이므로)
+    expect(within(legend).getAllByRole("listitem").map((li) => li.textContent)).toEqual(["힘들어 1", "좋아 2", "최고야 1", "쉼 18"]);
     // 길이는 아래 지나온 길만 말한다. 달력 부분에는 연속, 늘어난 길이, cm가 없다
     const calendarPart = root.textContent!.replace(within(root).getByRole("region", { name: "지나온 길" }).textContent!, "");
     expect(calendarPart).not.toMatch(/연속|늘어난|\d+cm/);

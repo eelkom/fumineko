@@ -17,6 +17,7 @@ import styles from "./Today.module.css";
 /**
  * 오늘 화면 머리(워드마크, 날짜, 웹 언어 버튼)와 최근 7일 날짜 띠. 기록한 날을 누르면 그날 시트가 열린다.
  * 띠 아래 한 줄은 7일 중 봉투를 보낸 날 수를 말하고, 하루도 없으면 숨는다(빠진 날을 세지 않는다).
+ * 어제 칸이 쉼 우표면 그 한 줄 대신 어제는 쉼 우표를 붙여 뒀다고 말한다.
  */
 export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => void }) {
   const t = useTranslations();
@@ -30,13 +31,22 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
   const name = useCharacterName();
   const days = useMemo(() => lastSevenDays({ entries, segments, timers, ...(restedOn ? { restedOn } : {}) }, today), [entries, segments, timers, restedOn, today]);
 
-  const sent = days.filter((d) => d.sent).length;
+  const sum = weekSummary(days);
+
+  /** 띠 아래 한 줄. 어제가 쉼 우표면 어제 이야기, 아니면 보낸 날 수, 둘 다 아니면 없다 */
+  function weekSummary(week: typeof days): string | null {
+    // 띠는 오늘로 끝나므로 끝에서 두 번째 칸이 어제다
+    if (week.at(-2)?.rested === true) return t("today.yesterdayRested");
+    const sent = week.filter((d) => d.sent).length;
+    if (sent > 0) return t("today.weekSent", { count: sent, name });
+    return null;
+  }
 
   return (
     <>
       {/* 앱은 언어를 설정의 언어 행에서만 바꾸고, 머리 언어 버튼은 웹에만 둔다 */}
       <TopBar title={todayLabel} action={isAppBuild ? undefined : <LanguageButton />} />
-      <ol className={sent > 0 ? styles.weekWithSum : styles.week} aria-label={t("today.week")}>
+      <ol className={sum !== null ? styles.weekWithSum : styles.week} aria-label={t("today.week")}>
         {days.map(({ date, mood, rested }) => {
           const d = localDateToDate(date);
           const state = mood ? t(`mood.${mood}`) : rested ? t("report.state.rested") : null;
@@ -55,7 +65,7 @@ export function TodayHeader({ onOpenDay }: { onOpenDay: (date: LocalDate) => voi
           );
         })}
       </ol>
-      {sent > 0 && <p className={styles.weekSent}>{t("today.weekSent", { count: sent, name })}</p>}
+      {sum !== null && <p className={styles.weekSent}>{sum}</p>}
     </>
   );
 }

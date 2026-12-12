@@ -36,7 +36,7 @@ const MOOD_COLORS: Record<Mood, string> = { 1: ColorMood1, 2: ColorMood2, 3: Col
 const S = 3;
 const LAYOUT = {
   story: { pad: [32, 24, 24], title: 26, calTop: 22, wall: 300, wall6: 280, cheer: 30, sign: 15, foot: 60, face: 44 },
-  feed: { pad: [22, 24, 18], title: 22, calTop: 8, wall: 200, wall6: 170, cheer: 24, sign: 13, foot: 48, face: 36 },
+  feed: { pad: [22, 24, 18], title: 22, calTop: 8, wall: 214, wall6: 184, cheer: 24, sign: 13, foot: 48, face: 36 },
 } as const;
 /** 제목과 후미의 말이 폭을 넘칠 때 줄여 가는 배율 */
 const TITLE_SCALES = [1, 0.9, 0.8, 0.7, 0.6] as const;
