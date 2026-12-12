@@ -35,6 +35,7 @@
     "moodGroup": "今日の気分",
     "notePlaceholder": "封筒にひとこと書いてもいいですよ",
     "noteOptional": "切手だけでも届きます",
+    "noteCount": "{max}文字のうち{count}文字",
     "yearLetter": "この手紙も1年後に受け取る",
     "noteLabel": "ひとこと",
     "leave": "{name, select, other {ポストに入れる}}",

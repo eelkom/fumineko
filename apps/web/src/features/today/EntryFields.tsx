@@ -1,7 +1,7 @@
 "use client";
 
-import { MOODS, NOTE_MAX, type Mood } from "@fumineko/domain";
-import { useTranslations } from "next-intl";
+import { clampNote, MOODS, noteInputMax, noteLength, type Mood } from "@fumineko/domain";
+import { useLocale, useTranslations } from "next-intl";
 import { useId, useRef, useState } from "react";
 import { Stamp } from "@/entities/stamp/Stamp";
 import { NotePrompts } from "./NotePrompts";
@@ -17,11 +17,14 @@ interface EntryFieldsProps {
   onMood: (mood: Mood) => void;
   note: string;
   onNote: (note: string) => void;
+  /** 고치는 기록에 이미 있던 한 줄. 지금 한도보다 길면 그 길이까지 그대로 둔다 */
+  savedNote?: string;
 }
 
 /** 새 봉투와 고치기가 함께 쓰는 입력: 기분 우표 다섯 칸, 그리고 우표를 고른 뒤에만 보이는 질문과 한 줄 */
-export function EntryFields({ title, titleHidden = false, coach, mood, onMood, note, onNote }: EntryFieldsProps) {
+export function EntryFields({ title, titleHidden = false, coach, mood, onMood, note, onNote, savedNote = "" }: EntryFieldsProps) {
   const t = useTranslations();
+  const max = noteInputMax(useLocale(), savedNote);
   const noteId = useId();
   const coachId = useId();
   const hintId = useId();
@@ -85,14 +88,17 @@ export function EntryFields({ title, titleHidden = false, coach, mood, onMood, n
               id={noteId}
               className={styles.note}
               value={note}
-              maxLength={NOTE_MAX}
               placeholder={prompt === null ? t("today.notePlaceholder") : t("today.promptPlaceholder", { prompt })}
               autoComplete="off"
               aria-describedby={hintId}
-              onChange={(e) => onNote(e.target.value)}
+              onChange={(e) => onNote(clampNote(e.target.value, max))}
             />
+            {/* 글자 수는 칸 안 오른쪽에 보인다. 칸의 설명으로 이어 두어 화면 낭독기가 칸에 들어갈 때 읽는다 */}
+            <span className={styles.count} aria-hidden="true">
+              {noteLength(note)}/{max}
+            </span>
             <p id={hintId} className={styles.hint}>
-              {t("today.noteOptional")}
+              {t("today.noteOptional")} <span className={styles.srOnly}>{t("today.noteCount", { count: noteLength(note), max })}</span>
             </p>
           </div>
         </>

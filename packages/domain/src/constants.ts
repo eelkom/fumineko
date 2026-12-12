@@ -1,6 +1,10 @@
 /** 마디 하나의 길이(cm). 허리 길이는 마디 수 × 이 값으로만 파생한다. */
 export const SEGMENT_CM = 5;
+/** 저장하는 한 줄의 최대 길이. 옛 기록이 이만큼까지 있어 그대로 읽고 다시 저장한다. 새로 쓰는 한도는 NOTE_INPUT_MAX */
 export const NOTE_MAX = 80;
+/** 새로 쓰는 한 줄의 한도(코드 포인트). 영어는 단어가 길어 두 배다 */
+export const NOTE_INPUT_MAX = 30;
+export const NOTE_INPUT_MAX_EN = 60;
 /** 새 사용자가 처음 받는 선물 마디 수. 예전에 두 개를 받은 사람의 마디는 그대로 남는다 */
 export const GIFT_SEGMENTS = 1;
 

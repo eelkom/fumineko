@@ -35,6 +35,7 @@
     "moodGroup": "오늘 기분",
     "notePlaceholder": "봉투에 한 줄 적어도 돼요",
     "noteOptional": "우표만 붙여도 닿아요",
+    "noteCount": "{max}자 가운데 {count}자",
     "yearLetter": "이 편지도 1년 뒤에 받을래요",
     "noteLabel": "한 줄 기록",
     "leave": "{name}에게 보내기",

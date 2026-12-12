@@ -1,9 +1,12 @@
 import "fake-indexeddb/auto";
 import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { useState } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { chooseCharacter, createEntry, createSegment, softDelete, updateProfile } from "@fumineko/domain";
 import { createMemoryRepository, openIndexedDbRepository, type WebRepository } from "@/platform/storage";
+import { renderWithIntl } from "@/test/renderWithIntl";
+import { EntryFields } from "./EntryFields";
 import { renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
@@ -253,6 +256,59 @@ describe("오늘 기록", () => {
     expect((within(sheet).getByRole("radio", { name: "최고야" }) as HTMLInputElement).checked).toBe(true);
     await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
     expect(await within(sheet).findByRole("alert")).toBeTruthy();
+  });
+});
+
+describe("AC-1 한 줄 글자 수", () => {
+  it("AC-1 한 줄은 30자까지 쓰고 칸 안에 16/30처럼 글자 수가 보인다", async () => {
+    const user = userEvent.setup();
+    renderToday(createMemoryRepository(), evening);
+    await user.click(await screen.findByRole("radio", { name: "좋아" }));
+    const input = screen.getByRole("textbox", { name: "한 줄 기록" });
+    await user.type(input, "동네 한 바퀴 걸었어 볕 좋아");
+    expect(screen.getByText("16/30")).toBeTruthy();
+    const hint = document.getElementById(input.getAttribute("aria-describedby") ?? "");
+    expect(hint?.textContent).toContain("30자 가운데 16자");
+    await user.type(input, "가".repeat(20));
+    expect((input as HTMLInputElement).value).toBe("동네 한 바퀴 걸었어 볕 좋아" + "가".repeat(14));
+    expect(screen.getByText("30/30")).toBeTruthy();
+  });
+
+  it("AC-1 영어 화면은 60자까지다", async () => {
+    const user = userEvent.setup();
+    function Field() {
+      const [note, setNote] = useState("");
+      return <EntryFields title="t" coach={false} mood={3} onMood={() => {}} note={note} onNote={setNote} />;
+    }
+    renderWithIntl(<Field />, "en");
+    const input = screen.getByRole("textbox") as HTMLInputElement;
+    await user.type(input, "a");
+    expect(screen.getByText("1/60")).toBeTruthy();
+    await user.type(input, "b".repeat(70));
+    expect(input.value).toHaveLength(60);
+    expect(screen.getByText("60/60")).toBeTruthy();
+  });
+
+  it("AC-1 80자 옛 한 줄은 고치기에서 잘리지 않고 그대로 저장된다", async () => {
+    const user = userEvent.setup();
+    const repo = createMemoryRepository();
+    const store = renderToday(repo, evening);
+    await user.click(await screen.findByRole("radio", { name: "별로야" }));
+    await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
+    const old = "가".repeat(80);
+    const today = store.getState().entries[0];
+    if (!today) throw new Error("기록이 없다");
+    await act(() => repo.write({ entries: [{ ...today, note: old }] }));
+    await act(() => store.getState().reload());
+    await user.click(await screen.findByRole("button", { name: "고치기" }));
+    const sheet = await screen.findByRole("dialog", { name: "오늘 봉투 고치기" });
+    const input = within(sheet).getByRole("textbox", { name: "한 줄 기록" }) as HTMLInputElement;
+    expect(input.value).toBe(old);
+    expect(within(sheet).getByText("80/80")).toBeTruthy();
+    await user.type(input, "나");
+    expect(input.value).toBe(old);
+    await user.click(within(sheet).getByRole("button", { name: "고친 기록 저장" }));
+    expect((await repo.entries.getAll())[0]?.note).toBe(old);
   });
 });
 

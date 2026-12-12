@@ -35,6 +35,7 @@
     "moodGroup": "Today's mood",
     "notePlaceholder": "You can write a line on the envelope",
     "noteOptional": "A stamp alone gets there",
+    "noteCount": "{count} of {max} characters",
     "yearLetter": "Get this letter back in a year too",
     "noteLabel": "One-line note",
     "leave": "Send to {name}",
