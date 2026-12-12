@@ -624,6 +624,63 @@
         "sweep": "You swept the leaves",
         "levelUp": "Fumi's heart reached level {level}"
       }
+    },
+    "part": {
+      "morning": "Morning",
+      "day": "Midday",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "clock": "{part} {time}",
+    "numbers": {
+      "label": "Fumi's numbers",
+      "met": "Since we met",
+      "metValue": "{n, plural, one {# day} other {# days}}",
+      "length": "Length",
+      "friends": "Friends met",
+      "friendsValue": "{n}"
+    },
+    "actions": {
+      "label": "Play with Fumi",
+      "pet": "Pet",
+      "lightsOff": "Lights off",
+      "sweep": "Sweep",
+      "mailbox": "Mailbox",
+      "unread": "There are unread letters"
+    },
+    "stage": {
+      "label": "Fumi's yard",
+      "home": "Fumi's",
+      "fumi": "Fumi",
+      "friend": "{friend}"
+    },
+    "heartCells": "Fumi's heart level {level}. {filled} of 5 filled, {faded} faded",
+    "friendLine": {
+      "soba": {
+        "a": "Fumi's back is warm.",
+        "b": "Perfect day for a nap.",
+        "c": "I want to stay a bit longer."
+      },
+      "pote": {
+        "a": "I'm guarding the mailbox.",
+        "b": "I'll tell you when a letter comes.",
+        "c": "The breeze smells nice today."
+      },
+      "yuzu": {
+        "a": "You can see everything from the wall.",
+        "b": "Look at that cloud.",
+        "c": "Fumi is long as ever."
+      }
+    },
+    "letters": {
+      "title": "Letters from Fumi",
+      "empty": "The mailbox is empty",
+      "close": "Close",
+      "lines": {
+        "a": "Yesterday the clouds drifted by slowly.",
+        "b": "It was windy in the yard. A few leaves piled up.",
+        "c": "I napped by the window thinking of you."
+      }
     }
   }
 }
