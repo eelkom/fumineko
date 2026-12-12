@@ -46,6 +46,12 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect(container.querySelector("[data-part='postbox']")).toBeNull();
   });
 
+  it("AC-2 후미네 마당에서 불을 끈 밤에는 후미네 집 창만 꺼진다", () => {
+    const { container } = render(<Alley sky="night" homeDark />);
+    expect(container.querySelector("[data-part='home-window']")?.getAttribute("data-window")).toBe("dark");
+    expect(container.querySelectorAll("[data-window='lit']")).toHaveLength(2);
+  });
+
   it("무대 AC-2 아침과 낮과 저녁은 해와 구름 셋과 굴뚝 연기, 밤은 달과 별 다섯과 불 켜진 창 셋이다", () => {
     const { container, rerender } = render(<Alley sky="morning" />);
     for (const sky of ["morning", "day", "dusk"] as const) {

@@ -150,9 +150,10 @@ function CrossWindow({ x, y, body, lit }: { x: number; y: number; body: string; 
 /**
  * 왼쪽의 낮고 통통한 집 세 채(세모 지붕과 굴뚝에 동그란 창, 둥근 지붕에 아치 문, 세모 지붕에 십자 창 둘).
  * 묶음은 지붕 위끝에서 땅 선까지 HOUSES_HEIGHT이고 아래 끝이 ground(땅 선 가운데)다. 벽과 아치 문이 땅 선에 닿아 집이 땅에 선다.
- * 몸통 선은 시안처럼 안쪽으로 그린다. 밤에는 창 넷 중 셋(동그란 창과 십자 창 둘)에 불이 켜지고, 낮에는 굴뚝 위에 연기 점 둘이 오른다
+ * 몸통 선은 시안처럼 안쪽으로 그린다. 밤에는 창 넷 중 셋(동그란 창과 십자 창 둘)에 불이 켜지고, 낮에는 굴뚝 위에 연기 점 둘이 오른다.
+ * homeDark면 맨 왼쪽 후미네 집 창만 꺼진다(후미네 마당에서 불을 끈 밤)
  */
-export function Houses({ ground, scene }: { ground: number; scene: Scene }) {
+export function Houses({ ground, scene, homeDark = false }: { ground: number; scene: Scene; homeDark?: boolean }) {
   const night = scene === "night";
   const body = night ? NIGHT_HOUSE : ColorStage;
   const half = LINE / 2;
@@ -164,7 +165,7 @@ export function Houses({ ground, scene }: { ground: number; scene: Scene }) {
       {box(32, 3, 5, 9)}
       <path d="M7.76 20C5.02 20 3.71 16.62 5.74 14.78L19.98 1.83C21.13 0.79 22.87 0.79 24.02 1.83L38.26 14.78C40.29 16.62 38.98 20 36.24 20H7.76Z" fill={body} />
       {box(3, 20, 38, HOUSES_HEIGHT - 20, "wall")}
-      <circle data-window={night ? "lit" : "dark"} cx="22" cy="32" r="3.9" strokeWidth={thin(1.2)} {...windowFill(night, body)} />
+      <circle data-part="home-window" data-window={night && !homeDark ? "lit" : "dark"} cx="22" cy="32" r="3.9" strokeWidth={thin(1.2)} {...windowFill(night && !homeDark, body)} />
       {box(62, 39, 26, HOUSES_HEIGHT - 39, "wall")}
       <path d="M59 39C59 30 66 25 75 25C84 25 91 30 91 39H59Z" fill={body} />
       <path data-part="door" data-window="dark" d="M72.1 94.4V89.5C72.1 87.9 73.4 86.6 75 86.6C76.6 86.6 77.9 87.9 77.9 89.5V94.4Z" fill={body} strokeWidth={thin(1.2)} />

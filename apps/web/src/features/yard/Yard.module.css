@@ -1,0 +1,89 @@
+/* 후미네 마당(Figma 252:4076). 무대 343x340 */
+/* 무대: 오늘 화면과 같은 액자. 위 232는 골목, 아래 108은 앞마당이다 */
+.stage {
+  position: relative;
+  height: 340px;
+  overflow: clip;
+  isolation: isolate;
+  outline: var(--hairline-width) solid var(--color-fold);
+  border-radius: var(--radius-frame);
+  background: var(--color-stage);
+}
+.alley {
+  position: relative;
+}
+/* 맨 왼쪽 집(후미네)의 문패 */
+.homePlate {
+  position: absolute;
+  left: 13px;
+  top: 150px;
+  padding: 0 3px;
+  border: 1.4px solid var(--color-brown);
+  background: var(--color-stage);
+  font-size: var(--font-size-eyebrow);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-brown);
+}
+.front {
+  position: absolute;
+  inset: 232px 0 0;
+}
+.leaf {
+  position: absolute;
+}
+/* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게 */
+.bubble {
+  position: absolute;
+  left: 56px;
+  top: 218px;
+  z-index: 2;
+  max-width: 70cqw;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-brown);
+  border-radius: var(--radius-bubble);
+  background: var(--color-stage);
+  box-shadow: 3px 3px 0 var(--color-flat-shadow);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+:global(html[lang="ja"]) .bubble,
+:global(html[lang="ja"]) .friendLine {
+  font-family: var(--font-family-hand-ja);
+}
+/* 짧은 후미: 앞마당 가운데 오른쪽. 그림(156x130) 아래 18은 빈 자리라 그만큼 내려 몸이 무대 아래에서 2에 놓인다. 몸 폭은 시안처럼 약 153 */
+.fumi,
+.friend {
+  position: absolute;
+  bottom: -18px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.fumi {
+  right: 14%;
+}
+.fumi svg {
+  display: block;
+  width: auto;
+  height: 143px;
+}
+.friend {
+  left: 6%;
+}
+.friend svg {
+  display: block;
+  width: auto;
+  height: 100px;
+}
+.friendLine {
+  position: absolute;
+  bottom: 70%;
+  left: 0;
+  white-space: nowrap;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-body);
+  color: var(--color-brown);
+}
