@@ -1,0 +1,286 @@
+/* 후미네 마당(Figma 252:4076). 숫자 셋, 마당 이름 줄, 무대 343x340, 아이콘 셋, 마음, 지금 후미는, 오늘 후미네 */
+.yard {
+  display: flex;
+  flex-direction: column;
+}
+
+/* 숫자 셋: 헤어라인 상자를 세로선 둘로 나누고 이름 13, 값 20 굵게 */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: var(--hairline-width) solid var(--color-line);
+}
+.numbers > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-3) var(--space-4);
+}
+.numbers > div + div {
+  border-left: var(--hairline-width) solid var(--color-line);
+}
+.numbers dt {
+  font-size: var(--font-size-label);
+  line-height: 16px;
+  color: var(--color-ink-3);
+}
+.numbers dd {
+  margin: 0;
+  font-size: var(--font-size-note);
+  font-weight: 700;
+  line-height: 24px;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin: var(--space-6) 0 var(--space-3);
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  line-height: 20px;
+}
+.clock {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
+/* 무대: 각진 흰 액자에 갈색 굵은 테. 위 232는 골목, 아래 108은 앞마당이다 */
+.stage {
+  position: relative;
+  height: 340px;
+  overflow: clip;
+  isolation: isolate;
+  outline: 2.5px solid var(--color-brown);
+  outline-offset: -2.5px;
+  container-type: inline-size;
+  border-radius: var(--radius-frame);
+  background: var(--color-stage);
+}
+.alley {
+  position: relative;
+}
+/* 앞마당 아래 선, 풀, 낙엽, 후미네 표시를 무대 전체 좌표로 그린다 */
+.yardArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+/* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게 */
+.bubble {
+  position: absolute;
+  left: 56px;
+  top: 218px;
+  z-index: 2;
+  max-width: 70cqw;
+  margin: 0;
+  padding: var(--space-2) var(--space-4);
+  border: 2px solid var(--color-brown);
+  border-radius: var(--radius-bubble);
+  background: var(--color-stage);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+:global(html[lang="ja"]) .bubble,
+:global(html[lang="ja"]) .friendLine {
+  font-family: var(--font-family-hand-ja);
+}
+/* 짧은 후미: 앞마당 가운데. 그림(156x130) 아래 약 17은 빈 자리라 그만큼 내려 몸이 무대 아래에서 13 위에 놓인다. 몸 폭은 시안처럼 약 138 */
+.fumi,
+.friend {
+  position: absolute;
+  bottom: -4px;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+.fumi {
+  right: 22%;
+}
+.fumi svg {
+  display: block;
+  width: auto;
+  height: 125px;
+}
+/* 자는 후미를 누르면 깨지 않고 한 번 뒤척인다 */
+.fumi[data-stir] svg {
+  transform-origin: 50% 100%;
+  animation: stir 700ms ease-in-out;
+}
+@keyframes stir {
+  30% {
+    rotate: -3deg;
+  }
+  60% {
+    rotate: 2deg;
+  }
+}
+.friend {
+  left: 6%;
+}
+.friend svg {
+  display: block;
+  width: auto;
+  height: 100px;
+}
+.friendLine {
+  position: absolute;
+  bottom: 70%;
+  left: 0;
+  white-space: nowrap;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-body);
+  color: var(--color-brown);
+}
+
+/* 아이콘 셋: 108x64 칸, 누를 수 있는 일, 쓰다듬기는 늘 첫째 */
+.actions {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-2);
+  margin-top: var(--space-5);
+}
+.action {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-1);
+  min-height: 64px;
+  border: var(--hairline-width) solid var(--color-fold);
+  border-radius: var(--radius-control);
+  background: var(--color-stage);
+  font-size: var(--font-size-caption);
+  font-weight: 500;
+  color: var(--color-ink);
+}
+.action:first-child {
+  border: 1.5px solid var(--color-ink);
+  background: var(--color-cream);
+  font-weight: 700;
+}
+.action:disabled {
+  color: var(--color-ink-3);
+}
+.action[aria-pressed="true"] {
+  background: var(--color-cream);
+}
+.mailIcon {
+  position: relative;
+  display: inline-flex;
+}
+/* 안 읽은 편지: 숫자 없는 빨간 점 */
+.dot {
+  position: absolute;
+  top: -2px;
+  right: -9px;
+  width: 9px;
+  height: 9px;
+  border-radius: var(--radius-pill);
+  background: var(--color-collar);
+}
+
+.heart {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.heartLabel {
+  font-size: var(--font-size-label);
+  font-weight: 500;
+}
+.hearts {
+  display: inline-flex;
+  gap: var(--space-1);
+}
+.hearts [data-cell="filled"] {
+  fill: var(--color-brown);
+  stroke: var(--color-brown);
+}
+.hearts [data-cell="faded"] {
+  fill: var(--color-cream);
+  stroke: var(--color-stamp-empty-dash);
+  stroke-dasharray: 2 2;
+}
+.hearts [data-cell="empty"] {
+  fill: var(--color-stage);
+  stroke: var(--color-stamp-empty-edge);
+}
+.heartCaption {
+  margin-left: auto;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
+.doing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-6);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+.doingTitle {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+.doing .hint {
+  font-size: var(--font-size-chip);
+}
+.hint {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  margin-top: var(--space-8);
+}
+.rows {
+  margin: var(--space-4) 0 var(--space-4);
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: baseline;
+  padding: 15px 0;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  font-size: var(--font-size-body);
+  line-height: 18px;
+}
+.when {
+  font-size: var(--font-size-chip);
+  color: var(--color-ink-3);
+}
+
+.letters {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.letter {
+  padding: var(--space-4);
+  background: var(--color-cream);
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-question);
+}

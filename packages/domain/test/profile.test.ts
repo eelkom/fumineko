@@ -95,6 +95,12 @@ describe("AC-5 옛 친구 id로 저장된 프로필을 새 id로 옮긴다", () 
 
   it("AC-5 옛 키와 새 키가 함께 있으면 새 키의 이름을 남긴다", () => {
     expect(migrateLegacyCharacters({ ...meta, character: "soba", names: { maki: "옛", soba: "새" } }).names).toEqual({ soba: "새" });
+    // 새 키가 먼저 적혀 있어도 옛 키가 덮지 않는다
+    expect(migrateLegacyCharacters({ ...meta, character: "soba", names: { soba: "새", maki: "옛" } }).names).toEqual({ soba: "새" });
+  });
+
+  it("AC-5 옛 캐릭터 id만 있고 지어 준 이름이 없는 프로필도 옮긴다", () => {
+    expect(migrateLegacyCharacters({ ...meta, character: "maki" })).toEqual({ ...meta, character: "soba" });
   });
 
   it("AC-5 바꿀 것이 없으면 받은 레코드를 그대로 돌려준다", () => {

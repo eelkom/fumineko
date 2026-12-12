@@ -24,11 +24,14 @@ export const Alley = memo(function Alley({
   height = H,
   postbox = true,
   paper = false,
+  homeDark = false,
 }: {
   sky: Sky;
   height?: number;
   postbox?: boolean;
   paper?: boolean;
+  /** 후미네 집 창만 끈다(후미네 마당에서 불을 끈 밤) */
+  homeDark?: boolean;
 }) {
   const scene = sceneOf(sky);
   const ground = height - ALLEY_GROUND_INSET;
@@ -47,7 +50,7 @@ export const Alley = memo(function Alley({
       {paper && <rect width="100%" height="100%" fill={ColorStage} />}
       <g filter={`url(#${wobbleId})`}>
         {scene === "night" ? <NightSky /> : <DaySky />}
-        <Houses ground={ground} scene={scene} />
+        <Houses ground={ground} scene={scene} homeDark={homeDark} />
         <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
         {postbox && (
           <svg x="100%" y={ground - POSTBOX.height} overflow="visible">

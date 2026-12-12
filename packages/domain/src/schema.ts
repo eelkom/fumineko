@@ -106,6 +106,8 @@ export const yardSchema = z.object({
   log: z.optional(z.array(z.object({ at: timestamp, kind: z.enum(YARD_LOG_KINDS), friend: z.optional(z.enum(FRIEND_IDS)) }))),
   /** 그날 처음 연 말을 건넨 날. 같은 날 다시 열면 시간대 말을 한다 */
   speechOn: z.optional(localDateSchema),
+  /** 마당을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 마당은 이 시각이 늦은 쪽을 남긴다 */
+  at: z.optional(timestamp),
 });
 export type YardLogItem = NonNullable<YardState["log"]>[number];
 export type YardState = z.infer<typeof yardSchema>;
@@ -140,5 +142,7 @@ export const profileSchema = z.extend(recordMetaSchema, {
   moveOutHintOn: z.optional(localDateSchema),
   /** 후미네 마당의 상태. 처음 마당을 열 때 생긴다 */
   yard: z.optional(yardSchema),
+  /** 마당 밖 칸(캐릭터, 알림, 쉬기 같은 설정)을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 이 칸들은 이 시각이 늦은 쪽을 남긴다 */
+  settingsAt: z.optional(timestamp),
 });
 export type Profile = z.infer<typeof profileSchema>;

@@ -137,16 +137,22 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 돌�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("함께한 날 AC-1 AC-3 AC-4 후미 탭 소개 세 칸이 있고, 우표첩은 없으며 axe 위반이 없다", async ({ page }) => {
+test("후미네 마당 AC-1 AC-2 AC-10 숫자 셋과 무대, 아이콘 셋이 있고 쓰다듬으면 오늘 후미네에 적히며, 동작 줄이기에서도 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "좋아");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "후미" })).toBeVisible();
-  const intro = page.getByRole("region", { name: "후미", exact: true });
-  await expect(intro.getByRole("term")).toHaveText(["함께한 날", "처음 만난 날", "지금 허리"]);
-  await expect(intro.getByRole("definition").first()).toHaveText("1일");
+  await expect(page.getByRole("heading", { name: "후미네 마당" })).toBeVisible();
+  await expect(page.locator("dl dt")).toHaveText(["만난 지", "허리", "만난 친구"]);
+  await expect(page.locator("dl dd").first()).toHaveText("1일");
+  await expect(page.getByRole("region", { name: "후미네 마당 무대" })).toBeVisible();
+  const actions = page.getByRole("group", { name: "후미와 놀기" }).getByRole("button");
+  await expect(actions).toHaveCount(3);
+  for (const action of await actions.all()) expect((await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await actions.first().click();
+  await expect(page.getByRole("region", { name: "오늘 후미네" })).toContainText("쓰다듬어 줬어요");
   await expect(page.locator("body")).not.toContainText("연속 기록");
   await expect(page.getByRole("region", { name: "후미 우표첩" })).toHaveCount(0);
   await settle(page);

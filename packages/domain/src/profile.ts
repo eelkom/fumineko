@@ -58,10 +58,57 @@ export const notesEnabled = (profiles: readonly Profile[]): boolean => !currentP
 
 type ProfileFields = Omit<Profile, "id" | "createdAt" | "updatedAt" | "deletedAt">;
 
-/** 프로필 일부를 바꾼다. 아직 없으면 기본값(후미)으로 만든다. 마디와 기록은 건드리지 않는다 */
+/**
+ * 프로필 일부를 바꾼다. 아직 없으면 기본값(후미)으로 만든다. 마디와 기록은 건드리지 않는다.
+ * 마당만 바꾸면 마당의 고친 시각을, 그 밖의 칸을 바꾸면(칸을 지우는 고치기도) 설정 고친 시각을 새로 남긴다
+ */
 export function updateProfile(profile: Profile | undefined, patch: Partial<ProfileFields>, deps: Pick<DomainDeps, "now">): Profile {
-  if (profile) return touch(profile, patch, deps.now());
-  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character: DEFAULT_CHARACTER, ...patch };
+  const at = deps.now().toISOString();
+  const { yard, ...settings } = patch;
+  const yardOnly = "yard" in patch && Object.keys(settings).length === 0;
+  const stamped = { ...patch, ...(yard ? { yard: { ...yard, at } } : {}), ...(yardOnly ? {} : { settingsAt: at }) };
+  if (profile) return touch(profile, stamped, deps.now());
+  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character: DEFAULT_CHARACTER, settingsAt: at, ...stamped };
+}
+
+const timeOf = (iso: string) => Date.parse(iso);
+const settingsTime = (p: Profile) => timeOf(p.settingsAt ?? p.updatedAt);
+const yardTime = (p: Profile) => (p.yard ? timeOf(p.yard.at ?? p.updatedAt) : Number.NEGATIVE_INFINITY);
+
+/**
+ * 같은 프로필의 두 판을 칸별로 합친다. 마당은 마당 고친 시각이, 그 밖의 칸은 설정 고친 시각이 늦은 쪽을 남긴다.
+ * 칸별 시각이 없는 옛 판은 레코드 고친 시각을 그 칸의 시각으로 본다. 칸 시각이 같으면 레코드를 늦게 고친 쪽을, 그것도 같으면 b(서버에서 받은 쪽)를 따른다.
+ * 한쪽이 두 칸 모두 이기면 그 판을 그대로 돌려주고, 두 판을 섞었으면 고친 시각을 둘보다 1ms 늦게 해 서버가 새 판으로 받게 한다.
+ * 지운 판이 끼면 칸을 나누지 않고 레코드 단위로 늦은 쪽(같으면 b)을 고른다
+ */
+export function mergeProfile(a: Profile, b: Profile): Profile {
+  const later = (time: (p: Profile) => number) => {
+    const diff = time(a) - time(b) || timeOf(a.updatedAt) - timeOf(b.updatedAt);
+    return diff > 0 ? a : b;
+  };
+  if (a.deletedAt !== undefined || b.deletedAt !== undefined) return timeOf(a.updatedAt) > timeOf(b.updatedAt) ? a : b;
+  const settings = later(settingsTime);
+  const yard = later(yardTime);
+  if (settings === yard) return settings;
+  const { yard: _yard, ...rest } = settings;
+  const updatedAt = new Date(Math.max(timeOf(a.updatedAt), timeOf(b.updatedAt)) + 1).toISOString();
+  return { ...rest, ...(yard.yard ? { yard: yard.yard } : {}), updatedAt };
+}
+
+/** 받은 프로필을 기기 프로필과 칸별로 합쳐, 기기에 쓸 것(기기와 다른 판)만 돌려준다. 기기에 없는 프로필은 받은 그대로다 */
+export function pulledProfiles(local: readonly Profile[], remote: readonly Profile[]): Profile[] {
+  const mine = new Map(local.map((p) => [p.id, p]));
+  const merged = new Map<string, Profile>();
+  for (const r of remote) {
+    const cur = merged.get(r.id);
+    merged.set(r.id, cur ? mergeProfile(cur, r) : r);
+  }
+  return [...merged.values()].flatMap((r) => {
+    const cur = mine.get(r.id);
+    if (!cur) return [r];
+    const next = mergeProfile(cur, r);
+    return JSON.stringify(next) === JSON.stringify(cur) ? [] : [next];
+  });
 }
 
 /** 캐릭터를 바꾼 프로필 */

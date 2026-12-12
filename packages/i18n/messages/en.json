@@ -179,11 +179,6 @@
     "records": "My records",
     "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
     "entryDay": "{weekday} {day}",
-    "togetherLabel": "Days together",
-    "daysValue": "{n, plural, one {# day} other {# days}}",
-    "firstMetLabel": "First met",
-    "firstMetValue": "{month}/{day}",
-    "lengthLabel": "Body now",
     "guestLine": "Your records live only in this browser",
     "guestLogin": "Sign in to keep them"
   },
@@ -516,50 +511,50 @@
       "recovered": "There you are. I missed you.",
       "sleep": "Good night, see you tomorrow",
       "time": {
-        "morning": [
-          "Good morning.",
-          "The morning air is chilly.",
-          "You came again today."
-        ],
-        "day": [
-          "Nice and sunny.",
-          "The yard is warm.",
-          "Want to sit with me a while?"
-        ],
-        "evening": [
-          "The sun is going down.",
-          "How was your day?",
-          "The evening breeze is nice."
-        ],
-        "night": [
-          "The night sky is quiet.",
-          "Getting sleepy.",
-          "Could you turn off the light?"
-        ]
+        "morning": {
+          "a": "Good morning.",
+          "b": "The morning air is chilly.",
+          "c": "You came again today."
+        },
+        "day": {
+          "a": "Nice and sunny.",
+          "b": "The yard is warm.",
+          "c": "Want to sit with me a while?"
+        },
+        "evening": {
+          "a": "The sun is going down.",
+          "b": "How was your day?",
+          "c": "The evening breeze is nice."
+        },
+        "night": {
+          "a": "The night sky is quiet.",
+          "b": "Getting sleepy.",
+          "c": "Could you turn off the light?"
+        }
       },
       "levelUp": "My heart grew a little more.",
       "anniversary": "It's day {day} since we met.",
       "season": {
-        "spring": [
-          "I can smell flowers.",
-          "The sun feels gentle now.",
-          "The breeze is soft today."
-        ],
-        "summer": [
-          "Hot again today.",
-          "The shade is nice and cool.",
-          "I can hear the cicadas."
-        ],
-        "autumn": [
-          "The breeze is cool.",
-          "A leaf just fell.",
-          "The sky looks so high."
-        ],
-        "winter": [
-          "Aren't your hands cold?",
-          "The window is all fogged up.",
-          "Let's stay somewhere warm."
-        ]
+        "spring": {
+          "a": "I can smell flowers.",
+          "b": "The sun feels gentle now.",
+          "c": "The breeze is soft today."
+        },
+        "summer": {
+          "a": "Hot again today.",
+          "b": "The shade is nice and cool.",
+          "c": "I can hear the cicadas."
+        },
+        "autumn": {
+          "a": "The breeze is cool.",
+          "b": "A leaf just fell.",
+          "c": "The sky looks so high."
+        },
+        "winter": {
+          "a": "Aren't your hands cold?",
+          "b": "The window is all fogged up.",
+          "c": "Let's stay somewhere warm."
+        }
       }
     },
     "doing": {
@@ -623,6 +618,63 @@
         "lightsOff": "You turned off the light and Fumi fell asleep",
         "sweep": "You swept the leaves",
         "levelUp": "Fumi's heart reached level {level}"
+      }
+    },
+    "part": {
+      "morning": "Morning",
+      "day": "Midday",
+      "evening": "Evening",
+      "night": "Night"
+    },
+    "clock": "{part} {time}",
+    "numbers": {
+      "label": "Fumi's numbers",
+      "met": "Since we met",
+      "metValue": "{n, plural, one {# day} other {# days}}",
+      "length": "Length",
+      "friends": "Friends met",
+      "friendsValue": "{n}"
+    },
+    "actions": {
+      "label": "Play with Fumi",
+      "pet": "Pet",
+      "lightsOff": "Lights off",
+      "sweep": "Sweep",
+      "mailbox": "Mailbox",
+      "unread": "There are unread letters"
+    },
+    "stage": {
+      "label": "Fumi's yard",
+      "home": "Fumi's",
+      "fumi": "Fumi",
+      "friend": "{friend}"
+    },
+    "heartCells": "Fumi's heart level {level}. {filled} of 5 filled, {faded} faded",
+    "friendLine": {
+      "soba": {
+        "a": "Fumi's back is warm.",
+        "b": "Perfect day for a nap.",
+        "c": "I want to stay a bit longer."
+      },
+      "pote": {
+        "a": "I'm guarding the mailbox.",
+        "b": "I'll tell you when a letter comes.",
+        "c": "The breeze smells nice today."
+      },
+      "yuzu": {
+        "a": "You can see everything from the wall.",
+        "b": "Look at that cloud.",
+        "c": "Fumi is long as ever."
+      }
+    },
+    "letters": {
+      "title": "Letters from Fumi",
+      "empty": "The mailbox is empty",
+      "close": "Close",
+      "lines": {
+        "a": "Yesterday the clouds drifted by slowly.",
+        "b": "It was windy in the yard. A few leaves piled up.",
+        "c": "I napped by the window thinking of you."
       }
     }
   }
