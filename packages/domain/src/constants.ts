@@ -61,3 +61,40 @@ export const NOTE_RECENT_EXCLUDE = 7;
 
 /** 예전에 사용자가 지어 준 캐릭터 이름의 최대 글자 수. 옛 프로필을 읽는 스키마만 쓴다. 코드 포인트 단위로 센다 */
 export const PET_NAME_MAX = 10;
+
+/** 마당에 놀러 오는 친구. 단골 차례도 이 순서로 돈다 */
+export const FRIEND_IDS = ["soba", "pote", "yuzu"] as const satisfies readonly CharacterId[];
+
+/** 시간대가 시작하는 시(기기 로컬 시각). 시작 시각을 포함하고 다음 시간대 시작 전까지다. 밤은 자정을 넘어 아침 전까지 이어진다 */
+export const DAY_PART_START = { morning: 6, day: 11, evening: 17, night: 21 } as const;
+/** 친구가 마당에 와 있는 시각. 아침이 시작할 때 오고 이 시가 되면 집에 간다 */
+export const FRIEND_HOME_HOUR = 21;
+/** 무료 사용자에게 친구가 처음 놀러 오는 날(후미와 만난 지 N일) */
+export const FREE_FRIEND_DAYS = { 7: "soba", 30: "pote", 100: "yuzu" } as const;
+/** 단골 마당에 셋이 모이는 날: 후미와 만난 지 이 수의 배수인 날 */
+export const GATHERING_EVERY = 7;
+
+/** 후미 마음을 채우는 일과 그 점수. 같은 일은 하루에 한 번만 센다(쓰다듬기는 그날 처음 쓰다듬을 때) */
+export const HEART_POINTS = { envelope: 2, pet: 1, lightsOff: 1, sweep: 1 } as const;
+export type YardAction = keyof typeof HEART_POINTS;
+export const YARD_ACTIONS = Object.keys(HEART_POINTS) as YardAction[];
+/** 한 칸을 채우는 점수. 그날 점수가 이만큼 모이면 칸이 차고, 모자란 점수는 다음 날로 넘어가지 않는다 */
+export const HEART_POINTS_PER_CELL = 3;
+/** 하루에 찰 수 있는 칸 수. 넘친 점수는 버린다 */
+export const HEART_CELLS_PER_DAY = 1;
+/** 한 단계의 칸 수. 다 차면 단계가 오르고 단계는 내려가지 않는다 */
+export const HEART_CELLS_PER_LEVEL = 5;
+/** 앱을 이만큼 이상 열지 않으면 찬 칸이 이만큼 흐려진다. 긴 쪽부터 본다 */
+export const HEART_FADE_RULES = [
+  { absentDays: 7, cells: 2 },
+  { absentDays: 3, cells: 1 },
+] as const;
+/** 흐려진 칸은 모두 합쳐 이만큼을 넘지 않는다 */
+export const HEART_FADED_MAX = 2;
+/** 이만큼 이상 비우고 돌아오면 후미가 시무룩하다 */
+export const SULKY_ABSENT_DAYS = 2;
+/** 비운 날마다 하나씩 쌓이는 흔적의 최대 수 */
+export const LEAVES_MAX = 5;
+export const UNREAD_LETTERS_MAX = 3;
+/** 후미가 나를 부르는 애칭의 저장 한도(UTF-16 단위). 화면은 10자까지 받고, 이모지처럼 두 단위인 글자도 들어가게 두 배로 둔다 */
+export const NICKNAME_MAX_UNITS = 20;

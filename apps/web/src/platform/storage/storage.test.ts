@@ -198,7 +198,21 @@ describe("IndexedDB 저장소", () => {
     old.close();
     const repo = await openRepo("db-v10");
     expect(await repo.profiles.getAll()).toEqual([profile]);
-    expect(DB_VERSION).toBe(11);
+  });
+
+  it("버전 11에 저장된 프로필은 버전 12에서도 그대로 읽히고, 마당 상태를 쓰면 다시 열어도 남는다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T10:00:00.000Z", character: "fumi" as const, restedOn: "2026-12-01" };
+    const old = await openDB("db-v11", 11, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 11) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v11");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const yard = { lastOpenedOn: "2026-12-10", cells: 6, level: 1, faded: 1, sulky: true as const, leaves: 3, unreadLetters: 2, friendsMet: ["soba" as const] };
+    const withYard = { ...profile, yard };
+    await repo.write({ profiles: [withYard] });
+    repo.close();
+    expect(await (await openRepo("db-v11")).profiles.getAll()).toEqual([withYard]);
+    expect(DB_VERSION).toBe(12);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
