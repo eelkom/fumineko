@@ -91,14 +91,18 @@ function LettersSheet({ count, day, onClose }: { count: number; day: number; onC
 }
 
 const ICON = { width: 24, height: 24, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.7, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
+/* 아이콘 셋은 Figma 252:4222, 252:4226, 252:4230의 선을 그대로 옮긴다 */
 const PawIcon = () => (
   <svg {...ICON}>
-    <path d="M8 13V6.5a1.5 1.5 0 0 1 3 0V12M11 11V5a1.5 1.5 0 0 1 3 0v6M14 11V6.5a1.5 1.5 0 0 1 3 0V14c0 3.3-2.2 6-5.5 6S6 18 5 15.5l-1-3a1.4 1.4 0 0 1 2.5-1.2L8 13.5" />
+    <path
+      transform="translate(4 3)"
+      d="M3 10V3.5a1.5 1.5 0 0 1 3 0V9M6 8V1.5a1.5 1.5 0 0 1 3 0V8V2.5a1.5 1.5 0 0 1 3 0V9V5.5a1.5 1.5 0 0 1 3 0V12c0 4-3 6.5-6.5 6.5-2.6 0-4.2-1.2-5.6-3.2L.3 11.6a1.5 1.5 0 0 1 2.4-1.8L4 11.5"
+    />
   </svg>
 );
 const BroomIcon = () => (
   <svg {...ICON}>
-    <path d="M14 3l-4 10M7 13h7l1 8H6l1-8ZM9 17v4M12 17v4" />
+    <path transform="translate(5 3)" d="M10 0L5.5 9M4 12l-1 6M7 12v6M10 12l1 6M2 9h8l2 9H0l2-9Z" />
   </svg>
 );
 const LampIcon = () => (
@@ -108,6 +112,9 @@ const LampIcon = () => (
 );
 const MailIcon = () => (
   <svg {...ICON}>
-    <path d="M7 21V10a5 5 0 0 1 10 0v11ZM7 21h10M10 13h4" />
+    <path
+      transform="translate(5 2.6)"
+      d="M4 7.4h6M0 18.4h14M1 18.4v-12c0-1.5.4-2.6 1-3.4V1c0-.9.9-1.3 1.5-.7l1.9 2.1h3.2L10.5.3c.6-.6 1.5-.2 1.5.7v2c.6.8 1 1.9 1 3.4v12Z"
+    />
   </svg>
 );

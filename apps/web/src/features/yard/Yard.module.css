@@ -2,7 +2,6 @@
 .yard {
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
 }
 
 /* 숫자 셋: 헤어라인 상자를 세로선 둘로 나누고 이름 13, 값 20 굵게 */
@@ -16,69 +15,61 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3);
+  padding: var(--space-3) var(--space-3) var(--space-4);
 }
 .numbers > div + div {
   border-left: var(--hairline-width) solid var(--color-line);
 }
 .numbers dt {
   font-size: var(--font-size-label);
+  line-height: 16px;
   color: var(--color-ink-3);
 }
 .numbers dd {
   margin: 0;
   font-size: var(--font-size-note);
   font-weight: 700;
+  line-height: 24px;
 }
 
 .titleRow {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  margin-top: var(--space-2);
+  margin: var(--space-6) 0 var(--space-3);
 }
 .title {
   margin: 0;
   font-size: var(--font-size-question);
   font-weight: 700;
+  line-height: 20px;
 }
 .clock {
   font-size: var(--font-size-label);
   color: var(--color-ink-3);
 }
 
-/* 무대: 오늘 화면과 같은 액자. 위 232는 골목, 아래 108은 앞마당이다 */
+/* 무대: 각진 흰 액자에 갈색 굵은 테. 위 232는 골목, 아래 108은 앞마당이다 */
 .stage {
   position: relative;
   height: 340px;
   overflow: clip;
   isolation: isolate;
-  outline: var(--hairline-width) solid var(--color-fold);
+  outline: 2.5px solid var(--color-brown);
+  outline-offset: -2.5px;
   border-radius: var(--radius-frame);
   background: var(--color-stage);
 }
 .alley {
   position: relative;
 }
-/* 맨 왼쪽 집(후미네)의 문패 */
-.homePlate {
+/* 앞마당 아래 선, 풀, 낙엽, 후미네 표시를 무대 전체 좌표로 그린다 */
+.yardArt {
   position: absolute;
-  left: 13px;
-  top: 150px;
-  padding: 0 3px;
-  border: 1.4px solid var(--color-brown);
-  background: var(--color-stage);
-  font-size: var(--font-size-eyebrow);
-  font-weight: 700;
-  line-height: 1.2;
-  color: var(--color-brown);
-}
-.front {
-  position: absolute;
-  inset: 232px 0 0;
-}
-.leaf {
-  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
 }
 /* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게 */
 .bubble {
@@ -92,7 +83,6 @@
   border: 2px solid var(--color-brown);
   border-radius: var(--radius-bubble);
   background: var(--color-stage);
-  box-shadow: 3px 3px 0 var(--color-flat-shadow);
   font-family: var(--font-family-hand);
   font-size: var(--font-size-question);
   font-weight: 700;
@@ -101,22 +91,22 @@
 :global(html[lang="ja"]) .friendLine {
   font-family: var(--font-family-hand-ja);
 }
-/* 짧은 후미: 앞마당 가운데 오른쪽. 그림(156x130) 아래 18은 빈 자리라 그만큼 내려 몸이 무대 아래에서 2에 놓인다. 몸 폭은 시안처럼 약 153 */
+/* 짧은 후미: 앞마당 가운데. 그림(156x130) 아래 약 17은 빈 자리라 그만큼 내려 몸이 무대 아래에서 13 위에 놓인다. 몸 폭은 시안처럼 약 138 */
 .fumi,
 .friend {
   position: absolute;
-  bottom: -18px;
+  bottom: -4px;
   padding: 0;
   border: 0;
   background: none;
 }
 .fumi {
-  right: 14%;
+  right: 22%;
 }
 .fumi svg {
   display: block;
   width: auto;
-  height: 143px;
+  height: 125px;
 }
 .friend {
   left: 6%;
@@ -141,6 +131,7 @@
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   gap: var(--space-2);
+  margin-top: var(--space-5);
 }
 .action {
   display: flex;
@@ -149,7 +140,7 @@
   justify-content: center;
   gap: var(--space-1);
   min-height: 64px;
-  border: var(--hairline-width) solid var(--color-line);
+  border: var(--hairline-width) solid var(--color-fold);
   border-radius: var(--radius-control);
   background: var(--color-stage);
   font-size: var(--font-size-caption);
@@ -186,6 +177,7 @@
   display: flex;
   align-items: center;
   gap: var(--space-4);
+  margin-top: var(--space-4);
 }
 .heartLabel {
   font-size: var(--font-size-label);
@@ -202,6 +194,7 @@
 .hearts [data-cell="faded"] {
   fill: var(--color-cream);
   stroke: var(--color-stamp-empty-dash);
+  stroke-dasharray: 2 2;
 }
 .hearts [data-cell="empty"] {
   fill: var(--color-stage);
@@ -216,7 +209,8 @@
 .doing {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: var(--space-2);
+  margin-top: var(--space-6);
 }
 .eyebrow {
   margin: 0;
@@ -229,6 +223,9 @@
   font-size: var(--font-size-question);
   font-weight: 700;
 }
+.doing .hint {
+  font-size: var(--font-size-chip);
+}
 .hint {
   margin: 0;
   font-size: var(--font-size-label);
@@ -238,11 +235,10 @@
 .log {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  margin-top: var(--space-4);
+  margin-top: var(--space-8);
 }
 .rows {
-  margin: 0;
+  margin: var(--space-4) 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
@@ -250,9 +246,10 @@
   display: grid;
   grid-template-columns: 80px 1fr;
   align-items: baseline;
-  padding: var(--space-3) 0;
+  padding: 15px 0;
   border-bottom: var(--hairline-width) solid var(--color-line);
   font-size: var(--font-size-body);
+  line-height: 18px;
 }
 .when {
   font-size: var(--font-size-chip);

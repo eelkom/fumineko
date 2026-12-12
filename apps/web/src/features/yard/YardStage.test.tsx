@@ -42,9 +42,12 @@ describe("후미네 마당 무대", () => {
     expect(windows[0]?.getAttribute("data-window")).toBe("dark");
   });
 
-  it("AC-3 쌓인 낙엽 수만큼 앞마당에 낙엽을 그린다", async () => {
-    await renderStage({ leaves: 3 });
-    expect(screen.getByRole("region", { name: "후미네 마당 무대" }).querySelectorAll("svg[width='14']")).toHaveLength(3);
+  it("AC-3 비운 날 하루에 낙엽 다섯 잎씩 쌓이고, 사흘이면 시안의 열네 잎이 다 쌓인다", async () => {
+    await renderStage({ leaves: 1 });
+    expect(document.querySelectorAll("[data-part='leaf']")).toHaveLength(5);
+    cleanup();
+    await renderStage({ leaves: 4 });
+    expect(document.querySelectorAll("[data-part='leaf']")).toHaveLength(14);
   });
 
   it("AC-6 와 있는 친구를 누르면 손글씨로 한마디 한다", async () => {

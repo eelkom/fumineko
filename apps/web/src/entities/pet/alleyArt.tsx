@@ -23,7 +23,7 @@ const SUN = "#FBE3A0";
 const NIGHT_LIGHT = "#F6D27A";
 const NIGHT_HOUSE = "#F1EBE1";
 const POSTBOX_RED = "#D9544A";
-const POSTBOX_EAR = "#F2A7A0";
+export const POSTBOX_EAR = "#F2A7A0";
 
 export type Scene = "day" | "night";
 /** 아침과 낮과 저녁은 낮 그림, 밤은 밤 그림이다 */

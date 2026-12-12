@@ -15,7 +15,7 @@ export function HeartRow({ state, caption }: { state: YardState; caption: string
       <span className={styles.hearts} role="img" aria-label={t("heartCells", { level: view.level + 1, filled: view.filled, faded: view.faded })}>
         {cells.map((cell, i) => (
           <svg key={i} data-cell={cell} width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-            <path d="M9 15.5C9 15.5 2 11.2 2 6.6C2 4.4 3.7 2.8 5.7 2.8C7.1 2.8 8.3 3.6 9 4.8C9.7 3.6 10.9 2.8 12.3 2.8C14.3 2.8 16 4.4 16 6.6C16 11.2 9 15.5 9 15.5Z" strokeWidth="1.6" strokeLinejoin="round" />
+            <path transform="translate(1.5 2.5)" d="M7.5 13C2.5 9.5 0 7 0 3.8 0 1.5 1.7 0 3.7 0c1.6 0 3 .9 3.8 2.3C8.3.9 9.7 0 11.3 0 13.3 0 15 1.5 15 3.8 15 7 12.5 9.5 7.5 13Z" strokeWidth="1.6" strokeLinejoin="round" />
           </svg>
         ))}
       </span>
