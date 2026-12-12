@@ -1,14 +1,13 @@
 "use client";
 
-import { latestEntryByDate, toLocalDate, type FriendId, type Mood } from "@fumineko/domain";
+import type { FriendId, Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import { Alley } from "@/entities/pet/Alley";
 import { POSTBOX_EAR } from "@/entities/pet/alleyArt";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { skyAt } from "@/entities/pet/sky";
-import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Yard.module.css";
 
 /** 골목 그림 높이. 그 아래는 앞마당이다 */
@@ -16,6 +15,14 @@ const ALLEY_HEIGHT = 232;
 /** 표정과 친구 한마디가 머무는 시간 */
 const SHOW_MS = 2400;
 const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as const satisfies Record<Mood, Expression>;
+
+/** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 누른 뒤 잠깐은 그날 기분 표정, 서운한 동안은 시무룩, 그 밖에는 좋은 얼굴이다 */
+function faceOf({ asleep, tapped, todayMood, sulky }: { asleep: boolean; tapped: boolean; todayMood: Mood | null; sulky: boolean }): Expression {
+  if (asleep) return "sleep";
+  if (tapped) return todayMood ? MOOD_FACE[todayMood] : "okay";
+  if (sulky) return "meh";
+  return "good";
+}
 /** 앞마당 낙엽(Figma 252:4148): 무대 안 가운데 자리(x는 무대 폭 343 기준), 기울기, 빛. 비운 날 하루에 다섯 잎씩, 사흘이면 다 쌓인다 */
 const LEAF_SPOTS = [
   [30, 330, 0, 1],
@@ -48,7 +55,7 @@ const pct = (x: number) => `${((x / STAGE_W) * 100).toFixed(2)}%`;
 
 /**
  * 후미네 마당 무대. 오늘 화면과 같은 골목(시각에 따른 하늘, 우체통)에 후미네 집 문패, 앞마당의 짧은 후미와 말풍선,
- * 와 있는 친구, 쌓인 낙엽을 그린다. 후미를 누르면 그날 기분 표정을 잠깐 짓고, 친구를 누르면 친구가 손글씨로 한마디 한다
+ * 와 있는 친구, 쌓인 낙엽을 그린다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다), 친구를 누르면 친구가 손글씨로 한마디 한다
  */
 export function YardStage({
   now,
@@ -57,6 +64,7 @@ export function YardStage({
   sulky,
   leaves,
   visitor,
+  todayMood,
   friendLine,
 }: {
   now: Date;
@@ -65,12 +73,11 @@ export function YardStage({
   sulky: boolean;
   leaves: number;
   visitor: FriendId | null;
+  todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
 }) {
   const t = useTranslations("yard");
   const tName = useTranslations("character");
-  const entries = useAppStore((s) => s.entries);
-  const todayMood = useMemo(() => latestEntryByDate(entries).get(toLocalDate(now))?.mood ?? null, [entries, now]);
   const [tapped, setTapped] = useState(false);
   const [talking, setTalking] = useState(false);
   useEffect(() => {
@@ -82,7 +89,7 @@ export function YardStage({
     return () => clearTimeout(timer);
   }, [tapped, talking]);
 
-  const face: Expression = asleep ? "sleep" : tapped ? (todayMood ? MOOD_FACE[todayMood] : "okay") : sulky ? "meh" : "good";
+  const face = faceOf({ asleep, tapped, todayMood, sulky });
   return (
     <section className={styles.stage} aria-label={t("stage.label")}>
       <div className={styles.alley}>
@@ -116,7 +123,15 @@ export function YardStage({
           {talking && <span className={styles.friendLine}>{friendLine(visitor)}</span>}
         </button>
       )}
-      <button type="button" className={styles.fumi} onClick={() => setTapped(true)} aria-label={t("stage.fumi")} data-press data-face={face}>
+      <button
+        type="button"
+        className={styles.fumi}
+        onClick={() => setTapped(true)}
+        aria-label={t("stage.fumi")}
+        data-press
+        data-face={face}
+        data-stir={asleep && tapped ? "" : undefined}
+      >
         <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
       </button>
     </section>

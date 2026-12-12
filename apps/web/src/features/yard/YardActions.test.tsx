@@ -1,4 +1,4 @@
-import { currentProfile, emptyYard, updateProfile, type YardState } from "@fumineko/domain";
+import { currentProfile, dayPart, emptyYard, lightsAreOff, toLocalDate, updateProfile, type YardState } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it } from "vitest";
@@ -15,7 +15,7 @@ afterEach(cleanup);
 /** 저장소의 마당 상태로 아이콘 셋을 그린다. 아이콘을 누르면 저장된 상태가 바뀌어 다시 그려진다 */
 function Actions({ now }: { now: Date }) {
   const state = useAppStore((s) => currentProfile(s.profiles)?.yard ?? emptyYard());
-  return <YardActions state={state} now={now} day={9} />;
+  return <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={dayPart(now.getHours()) === "night"} asleep={lightsAreOff(state, toLocalDate(now), now.getHours())} day={9} />;
 }
 
 async function renderActions(now: Date, yard: Partial<YardState>) {
@@ -69,7 +69,7 @@ describe("후미네 마당 아이콘 셋", () => {
 });
 
 describe("후미 마음 줄", () => {
-  it("AC-5 찬 칸, 흐려진 칸, 빈 칸을 차례로 그리고 읽기 프로그램에 칸 수를 알린다", () => {
+  it("AC-3 찬 칸, 흐려진 칸, 빈 칸을 차례로 그리고 읽기 프로그램에 칸 수를 알린다", () => {
     renderWithIntl(<HeartRow state={{ ...emptyYard(), cells: 1, faded: 1 }} caption="후미가 조금 서운했대요" />);
     const hearts = screen.getByRole("img", { name: "후미 마음 1단계. 다섯 칸 가운데 1칸이 찼고 1칸이 흐려졌어요" });
     expect([...hearts.querySelectorAll("svg")].map((s) => s.getAttribute("data-cell"))).toEqual(["filled", "faded", "empty", "empty", "empty"]);

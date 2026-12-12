@@ -57,6 +57,7 @@
   isolation: isolate;
   outline: 2.5px solid var(--color-brown);
   outline-offset: -2.5px;
+  container-type: inline-size;
   border-radius: var(--radius-frame);
   background: var(--color-stage);
 }
@@ -107,6 +108,19 @@
   display: block;
   width: auto;
   height: 125px;
+}
+/* 자는 후미를 누르면 깨지 않고 한 번 뒤척인다 */
+.fumi[data-stir] svg {
+  transform-origin: 50% 100%;
+  animation: stir 700ms ease-in-out;
+}
+@keyframes stir {
+  30% {
+    rotate: -3deg;
+  }
+  60% {
+    rotate: 2deg;
+  }
 }
 .friend {
   left: 6%;

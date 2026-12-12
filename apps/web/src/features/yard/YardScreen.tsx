@@ -1,6 +1,6 @@
 "use client";
 
-import { freeVisitor, friendsInYard, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
+import { dayPart, freeVisitor, friendsInYard, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { formatLength } from "@/shared/lib/formatLength";
@@ -21,25 +21,29 @@ export function YardScreen() {
   const tName = useTranslations("character");
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
-  const { scene, state, first, ready } = useYard();
+  const { scene, first, ready } = useYard();
+  const { state } = scene;
   const name = (id: FriendId) => tName(id);
   const today = toLocalDate(scene.now);
   const hour = scene.now.getHours();
   const asleep = lightsAreOff(state, today, hour);
-  const visitor = friendsInYard(hour) ? freeVisitor(metDay(scene.firstMet, today)) : null;
+  const night = dayPart(hour) === "night";
+  const day = metDay(scene.firstMet, today);
+  const todayMood = latestEntryByDate(scene.entries).get(today)?.mood ?? null;
+  const visitor = friendsInYard(hour) ? freeVisitor(day) : null;
   const status = yardStatus(scene);
   const doing = doingText(t, status.doing, name);
   const rows = useMemo(() => yardLog(scene), [scene]);
   const length = useMemo(() => formatLength(lengthCm(segments), locale), [segments, locale]);
   const logId = useId();
-  const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(metDay(scene.firstMet, today))}`);
+  const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(day)}`);
 
   return (
     <div className={styles.yard}>
       <dl className={styles.numbers} aria-label={t("numbers.label")}>
         <div>
           <dt>{t("numbers.met")}</dt>
-          <dd>{t("numbers.metValue", { n: metDay(scene.firstMet, today) })}</dd>
+          <dd>{t("numbers.metValue", { n: day })}</dd>
         </div>
         <div>
           <dt>{t("numbers.length")}</dt>
@@ -64,10 +68,11 @@ export function YardScreen() {
         sulky={state.sulky === true}
         leaves={state.leaves}
         visitor={visitor}
+        todayMood={todayMood}
         friendLine={friendLine}
       />
 
-      <YardActions state={state} now={scene.now} day={metDay(scene.firstMet, today)} />
+      <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} />
 
       <HeartRow state={state} caption={heartText(t, status.heart)} />
 
