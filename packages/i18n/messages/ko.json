@@ -157,7 +157,8 @@
     "nextMonth": "다음 달 보기",
     "noteEyebrow": "NOTE {date}",
     "legend": "{month}에 나온 기분",
-    "legendItem": "{mood} {n}"
+    "legendItem": "{mood} {n}",
+    "legendRest": "쉼 {n}"
   },
   "me": {
     "title": "마이페이지",

@@ -157,7 +157,8 @@
     "nextMonth": "次の月を見る",
     "noteEyebrow": "NOTE {date}",
     "legend": "{month}の気分",
-    "legendItem": "{mood} {n}"
+    "legendItem": "{mood} {n}",
+    "legendRest": "おやすみ {n}"
   },
   "me": {
     "title": "マイページ",

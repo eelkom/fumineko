@@ -157,7 +157,8 @@
     "nextMonth": "Next month",
     "noteEyebrow": "NOTE {date}",
     "legend": "Moods in {month}",
-    "legendItem": "{mood} {n}"
+    "legendItem": "{mood} {n}",
+    "legendRest": "Rest {n}"
   },
   "me": {
     "title": "My page",

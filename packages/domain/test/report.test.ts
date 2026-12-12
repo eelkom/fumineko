@@ -139,3 +139,21 @@ describe("월간 리포트", () => {
     expect(r.days.slice(0, 4).map((d) => d.state)).toEqual(["before", "before", "recorded", "rested"]);
   });
 });
+
+describe("AC-4 범례의 쉰 날 수", () => {
+  // 11-20에 처음 와서 11-21, 11-24에 기록했다. 오늘은 11-26
+  const data = { entries: [entry("2026-11-21", 3), entry("2026-11-24", 5)], segments: [segment("2026-11-20", { source: "gift" })], timers: [] };
+
+  it("AC-4 그달 쉼 우표로 보이는 지난 날을 센다. 후미가 오기 전 날, 아직 오지 않은 날, 기록한 날은 세지 않는다", () => {
+    // 11-20, 11-22, 11-23, 11-25가 쉼 우표다. 오늘(11-26)은 아직 쉬기를 누르지 않았다
+    expect(monthlyReport(data, "2026-11-26").restedDays).toBe(4);
+  });
+
+  it("AC-4 오늘 쉬기를 눌렀으면 오늘도 센다", () => {
+    expect(monthlyReport({ ...data, restedOn: "2026-11-26" }, "2026-11-26").restedDays).toBe(5);
+  });
+
+  it("AC-4 후미가 오기 전 달은 쉰 날이 없다", () => {
+    expect(monthlyReport(data, "2026-11-26", "2026-10-15").restedDays).toBe(0);
+  });
+});
