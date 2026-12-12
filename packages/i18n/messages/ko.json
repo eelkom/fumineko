@@ -68,7 +68,8 @@
       "before": "천천히 해. 여기 있을게.",
       "after": "봉투 잘 받았어."
     },
-    "weekSent": "7일 중 {count}일, {name}에게 봉투를 보냈어요"
+    "weekSent": "7일 중 {count}일, {name}에게 봉투를 보냈어요",
+    "yesterdayRested": "어제는 쉼 우표를 붙여 뒀어요"
   },
   "mood": {
     "1": "힘들어",

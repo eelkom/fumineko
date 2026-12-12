@@ -93,12 +93,12 @@ export function EntryFields({ title, titleHidden = false, coach, mood, onMood, n
               aria-describedby={hintId}
               onChange={(e) => onNote(clampNote(e.target.value, max))}
             />
-            {/* 글자 수는 칸 안 오른쪽에 보인다. 칸의 설명으로 이어 두어 화면 낭독기가 칸에 들어갈 때 읽는다 */}
+            {/* 글자 수는 칸 안 오른쪽에 보인다. 우표만 붙여도 된다는 말과 글자 수는 칸의 설명으로 이어 두어 화면 낭독기가 칸에 들어갈 때 읽는다 */}
             <span className={styles.count} aria-hidden="true">
               {noteLength(note)}/{max}
             </span>
-            <p id={hintId} className={styles.hint}>
-              {t("today.noteOptional")} <span className={styles.srOnly}>{t("today.noteCount", { count: noteLength(note), max })}</span>
+            <p id={hintId} className={styles.srOnly}>
+              {t("today.noteOptional")} {t("today.noteCount", { count: noteLength(note), max })}
             </p>
           </div>
         </>

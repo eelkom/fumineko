@@ -60,12 +60,10 @@ export function NewEntryForm({ coach, onMood, focusMoods = false }: { coach: boo
   return (
     <form ref={form} className={styles.form} onSubmit={(e) => (mood ? submit(e) : e.preventDefault())}>
       <EntryFields title={t("today.formTitle")} coach={coach} mood={mood} onMood={pick} note={note} onNote={setNote} />
-      {/* 기분을 고르기 전에만, 기록할 마음이 없는 날을 쉬는 날로 남기는 길 */}
-      {mood === null && (
-        <button type="button" className={styles.restLink} onClick={startRest}>
-          {t("today.rest")}
-        </button>
-      )}
+      {/* 기록할 마음이 없는 날을 쉬는 날로 남기는 길. 우표를 골랐어도 한 줄 칸 아래 오른쪽에 남는다 */}
+      <button type="button" className={styles.restLink} onClick={startRest} disabled={pending}>
+        {t("today.rest")}
+      </button>
       {mood !== null && (
         <button ref={submitButton} type="submit" className={styles.primary} disabled={pending}>
           {pending ? t("today.saving") : t("today.leave", { name: fumi })}

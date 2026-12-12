@@ -186,7 +186,9 @@ describe("오늘 기록", () => {
     renderToday(createMemoryRepository(), evening);
     expect(await screen.findByText("오늘 기분에 맞는 우표를 하나 붙여 보세요")).toBeTruthy();
     await user.click(screen.getByRole("radio", { name: "그럭저럭" }));
-    expect(screen.getByText("우표만 붙여도 닿아요")).toBeTruthy();
+    // 우표만 붙여도 된다는 말은 시안처럼 화면에 두지 않고 한 줄 칸의 설명으로 읽힌다
+    const described = screen.getByRole("textbox", { name: "한 줄 기록" }).getAttribute("aria-describedby")!;
+    expect(document.getElementById(described)?.textContent).toContain("우표만 붙여도 닿아요");
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     expect(await screen.findByRole("heading", { name: "오늘 보낸 봉투 그럭저럭" })).toBeTruthy();
     expect(screen.getByText("우표만 붙여 보냈어요", { selector: "p" })).toBeTruthy();
@@ -336,10 +338,19 @@ describe("오늘은 쉬기", () => {
     expect(links()).toBe(before + 1);
   });
 
-  it("AC-1 기분을 고른 뒤에는 오늘은 쉬기가 보이지 않는다", async () => {
+});
+
+describe("AC-6 쓰는 중 배치", () => {
+  it("AC-6 우표를 고른 뒤에도 오늘은 쉬기가 한 줄 칸과 보내기 사이에 남고, 누르면 쉬는 날이 된다", async () => {
     const user = userEvent.setup();
     renderToday(createMemoryRepository(), evening);
     await user.click(await screen.findByRole("radio", { name: "좋아" }));
-    expect(screen.queryByRole("button", { name: "오늘은 쉬기" })).toBeNull();
+    const note = screen.getByRole("textbox", { name: "한 줄 기록" });
+    const rest = screen.getByRole("button", { name: "오늘은 쉬기" });
+    const send = screen.getByRole("button", { name: "후미에게 보내기" });
+    expect(note.compareDocumentPosition(rest) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(rest.compareDocumentPosition(send) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await user.click(rest);
+    expect(await screen.findByText("같이 쉬자.")).toBeTruthy();
   });
 });

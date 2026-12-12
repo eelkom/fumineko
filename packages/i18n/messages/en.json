@@ -68,7 +68,8 @@
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
     },
-    "weekSent": "You sent {name} an envelope on {count} of the last 7 days"
+    "weekSent": "You sent {name} an envelope on {count} of the last 7 days",
+    "yesterdayRested": "Yesterday has a rest stamp"
   },
   "mood": {
     "1": "Rough",

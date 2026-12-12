@@ -45,7 +45,17 @@ describe("오늘 화면 위쪽", () => {
     expect(within(week).getByText("11월 22일 (일), 쉬는 날")).toBeTruthy();
     expect(within(week).queryByText("11월 20일 (금), 쉬는 날")).toBeNull();
     expect(within(week).getByText("11월 24일 (화)")).toBeTruthy();
-    expect(screen.getByText("7일 중 1일, 후미에게 봉투를 보냈어요")).toBeTruthy();
+    // 어제(23일)가 쉼 우표라 띠 아래 한 줄은 보낸 날 수 대신 어제 이야기를 한다
+    expect(screen.getByText("어제는 쉼 우표를 붙여 뒀어요")).toBeTruthy();
+    expect(screen.queryByText(/7일 중/)).toBeNull();
+  });
+
+  it("AC-6 어제 봉투를 보냈으면 띠 아래 한 줄은 7일 중 보낸 날 수다", async () => {
+    const deps = clockAt(new Date(2026, 10, 23, 21));
+    const entry = createEntry(deps, { mood: 4 });
+    renderToday(createMemoryRepository({ entries: [entry], segments: [createSegment(deps, { source: "daily_entry", refId: entry.id, mood: 4 })] }), new Date(2026, 10, 24, 9));
+    expect(await screen.findByText("7일 중 1일, 후미에게 봉투를 보냈어요")).toBeTruthy();
+    expect(screen.queryByText("어제는 쉼 우표를 붙여 뒀어요")).toBeNull();
   });
 
   it("마디를 고르면 그날의 기분과 한 줄을 보인다", async () => {
