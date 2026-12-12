@@ -104,11 +104,11 @@ test("월간 카드 AC-1 AC-3 AC-4 쪽지 없이 담장 달력과 후미의 한 
   await expect(preview).toHaveAttribute("data-fits", "true");
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await sheet.getByRole("radio", { name: "피드 4:5" }).check();
+  await sheet.getByRole("radio", { name: "피드 3:4" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
-  expect(size).toEqual([1080, 1350]);
+  expect(size).toEqual([1080, 1440]);
   await expect(sheet.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^fumineko-\d{4}-\d{2}\.png$/);
 });
 

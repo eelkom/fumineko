@@ -45,7 +45,7 @@ export const LINE_TEXT = { fontSize: 32, widthRatio: 0.84, maxLines: 3 } as cons
 export const POSTCARD = {
   pad: 64,
   top: { story: 200, feed: 64 },
-  pictureHeight: { story: 820, feed: 560 },
+  pictureHeight: { story: 820, feed: 650 },
   /** 서명 줄의 아래에서 높이. 그 위 64까지가 답장 글 자리다 */
   signFromBottom: { story: 160, feed: 112 },
   stageWidth: 420,

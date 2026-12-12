@@ -64,11 +64,11 @@ test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들�
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   // 마디와 오른쪽 위 우표가 좋아의 기분 색으로 그려진다
   expect(await pixelsNear(preview, GOOD_MOOD)).toBeGreaterThan(MOOD_AREA_MIN);
-  await panel.getByRole("radio", { name: "피드 4:5" }).check();
+  await panel.getByRole("radio", { name: "피드 3:4" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
-  expect(size).toEqual([1080, 1350]);
+  expect(size).toEqual([1080, 1440]);
 });
 
 test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", async ({ page }) => {

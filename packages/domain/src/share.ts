@@ -7,8 +7,8 @@ import { FIRST_NOTE, NEW_MONTH_NOTE, NOTE_POOLS, type NoteId } from "./constants
 export const SHARE_SIZES = {
   /** 스토리용 세로 9:16 */
   story: { width: 1080, height: 1920 },
-  /** 피드용 4:5 */
-  feed: { width: 1080, height: 1350 },
+  /** 피드용 세로 3:4 */
+  feed: { width: 1080, height: 1440 },
 } as const;
 export type ShareRatio = keyof typeof SHARE_SIZES;
 
