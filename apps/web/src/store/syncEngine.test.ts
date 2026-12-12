@@ -1,5 +1,5 @@
 import type { SyncRecord } from "@fumineko/contracts";
-import { chooseCharacter, createEntry, createGiftSegments, editEntry, type DomainDeps } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createGiftSegments, editEntry, emptyYard, updateProfile, type DomainDeps } from "@fumineko/domain";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { PullPage, SyncRepository } from "@/platform/supabase/types";
@@ -91,6 +91,27 @@ describe("동기화 엔진", () => {
     const accountGifts = server.rows("u1").filter((r) => r.kind === "segment").map((r) => r.body as { createdAt: string });
     expect(giftTimes(accountGifts)).toEqual(giftTimes(await a.segments.getAll()));
     expect(giftTimes(await b.segments.getAll())).toEqual(giftTimes(await a.segments.getAll()));
+  });
+
+  it("한 기기에서 쉬기를 누르고 다른 기기가 받기 전에 마당을 열어도 쉬기와 마당이 양쪽에 남는다", async () => {
+    const server = fakeServer();
+    const shared = updateProfile(undefined, { yard: { ...emptyYard(), lastOpenedOn: "2026-11-27" } }, deps);
+    const a = createMemoryRepository({ profiles: [shared] });
+    await sync(a, server.forUser("u1"), { consent: true });
+    const b = createMemoryRepository({ profiles: [shared] });
+    await sync(b, server.forUser("u1"));
+    tick(60);
+    // 기기 B에서 오늘은 쉬기를 누르고 올린다
+    await b.write({ profiles: [updateProfile((await b.profiles.getAll())[0], { restedOn: "2026-11-27" }, deps)] });
+    await sync(b, server.forUser("u1"));
+    tick(60);
+    // 기기 A는 받기 전에 마당에서 쓰다듬는다(고친 시각이 B보다 늦다)
+    const mine = (await a.profiles.getAll())[0];
+    await a.write({ profiles: [updateProfile(mine, { yard: { ...mine!.yard!, cells: 1 } }, deps)] });
+    await sync(a, server.forUser("u1"));
+    await sync(b, server.forUser("u1"));
+    for (const repo of [a, b]) expect((await repo.profiles.getAll())[0]).toMatchObject({ restedOn: "2026-11-27", yard: { cells: 1 } });
+    expect(server.rows("u1").find((r) => r.kind === "profile")?.body).toMatchObject({ restedOn: "2026-11-27", yard: { cells: 1 } });
   });
 
   it("AC-5 두 기기가 같은 기록을 고치면 늦게 고친 쪽이 양쪽에 남는다", async () => {
