@@ -61,3 +61,15 @@ export const NOTE_RECENT_EXCLUDE = 7;
 
 /** 예전에 사용자가 지어 준 캐릭터 이름의 최대 글자 수. 옛 프로필을 읽는 스키마만 쓴다. 코드 포인트 단위로 센다 */
 export const PET_NAME_MAX = 10;
+
+/** 마당에 놀러 오는 친구. 단골 차례도 이 순서로 돈다 */
+export const FRIEND_IDS = ["soba", "pote", "yuzu"] as const satisfies readonly CharacterId[];
+
+/** 시간대가 시작하는 시(기기 로컬 시각). 시작 시각을 포함하고 다음 시간대 시작 전까지다. 밤은 자정을 넘어 아침 전까지 이어진다 */
+export const DAY_PART_START = { morning: 6, day: 11, evening: 17, night: 21 } as const;
+/** 친구가 마당에 와 있는 시각. 아침이 시작할 때 오고 이 시가 되면 집에 간다 */
+export const FRIEND_HOME_HOUR = 21;
+/** 무료 사용자에게 친구가 처음 놀러 오는 날(후미와 만난 지 N일) */
+export const FREE_FRIEND_DAYS = { 7: "soba", 30: "pote", 100: "yuzu" } as const;
+/** 단골 마당에 셋이 모이는 날: 후미와 만난 지 이 수의 배수인 날 */
+export const GATHERING_EVERY = 7;

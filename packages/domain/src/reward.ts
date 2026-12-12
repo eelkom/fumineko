@@ -1,4 +1,4 @@
-import { FOCUS_PATTERN, MOOD_PATTERNS, type CharacterId, type Mood } from "./constants";
+import { FOCUS_PATTERN, FRIEND_IDS, MOOD_PATTERNS, type CharacterId, type Mood } from "./constants";
 import type { LocalDate } from "./localDate";
 import { latestEntryByDate } from "./note";
 import { currentCharacter } from "./profile";
@@ -14,8 +14,8 @@ export interface Pattern {
 export const patternFor = (mood?: Mood): Pattern => ({ rarity: "common", patternId: mood ? MOOD_PATTERNS[mood] : FOCUS_PATTERN });
 
 /** 흔적을 남기러 들르는 친구. 차례는 이 순서로 돈다 */
-export const FRIENDS = ["soba", "pote", "yuzu"] as const satisfies readonly CharacterId[];
-export type FriendId = (typeof FRIENDS)[number];
+export const FRIENDS = FRIEND_IDS;
+type FriendId = (typeof FRIENDS)[number];
 
 /**
  * 짝꿍: 후미 곁(무대 담장 위)에 사는 친구. 편지와 긴 몸은 늘 후미이고, 프로필에 고른 캐릭터가 친구면 그 친구가 짝꿍이다.
