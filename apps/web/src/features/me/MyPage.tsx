@@ -2,24 +2,24 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { appPath } from "@/shared/lib/appPaths";
 import { TabHead } from "@/shared/ui/TabHead";
 import { GuestLine } from "./GuestLine";
-import { ProfileHeader } from "./ProfileHeader";
 import styles from "./Me.module.css";
 
 /**
  * 후미 탭. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다. 머리 오른쪽 톱니가 설정 화면을 연다.
- * 위에서부터 소개와 로그인 전 한 줄이다.
+ * 머리 아래에 후미네 마당(children)이 오고, 맨 아래가 로그인 전 한 줄이다.
  */
-export function MyPage() {
+export function MyPage({ children }: { children?: ReactNode }) {
   const t = useTranslations("nav");
   const tSettings = useTranslations("settings");
   const locale = useLocale();
   return (
     <div className={styles.page}>
       <TabHead title={t("me")} action={<SettingsLink href={appPath(locale, "/app/me/settings")} label={tSettings("title")} />} />
-      <ProfileHeader />
+      {children}
       <GuestLine />
     </div>
   );

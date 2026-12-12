@@ -179,11 +179,6 @@
     "records": "내 기록",
     "entriesCount": "{n}통",
     "entryDay": "{day}일 {weekday}",
-    "togetherLabel": "함께한 날",
-    "daysValue": "{n}일",
-    "firstMetLabel": "처음 만난 날",
-    "firstMetValue": "{month}.{day}",
-    "lengthLabel": "지금 허리",
     "guestLine": "기록이 이 브라우저에만 있어요",
     "guestLogin": "로그인하고 지키기"
   },

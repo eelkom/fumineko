@@ -29,7 +29,7 @@ describe("정해진 캐릭터 이름", () => {
 
   it("AC-2 AC-3 후미 탭 머리는 후미이고 이름 짓기 버튼이 없다", async () => {
     renderMe(createMemoryRepository({ profiles: [legacyNamed()] }), evening);
-    expect(await screen.findByRole("heading", { level: 2, name: "후미" })).toBeTruthy();
+    expect(await screen.findByRole("heading", { level: 1, name: "후미" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /이름/ })).toBeNull();
     expect(screen.queryByText(/나비/)).toBeNull();
   });

@@ -179,11 +179,6 @@
     "records": "わたしの記録",
     "entriesCount": "{n}通",
     "entryDay": "{day}日 {weekday}",
-    "togetherLabel": "いっしょに過ごした日",
-    "daysValue": "{n}日",
-    "firstMetLabel": "はじめて会った日",
-    "firstMetValue": "{month}/{day}",
-    "lengthLabel": "いまの胴",
     "guestLine": "記録はこのブラウザにだけあります",
     "guestLogin": "ログインして守る"
   },

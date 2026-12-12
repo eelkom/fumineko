@@ -1,4 +1,52 @@
-/* 후미네 마당(Figma 252:4076). 무대 343x340, 아이콘 셋, 마음 */
+/* 후미네 마당(Figma 252:4076). 숫자 셋, 마당 이름 줄, 무대 343x340, 아이콘 셋, 마음, 지금 후미는, 오늘 후미네 */
+.yard {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+/* 숫자 셋: 헤어라인 상자를 세로선 둘로 나누고 이름 13, 값 20 굵게 */
+.numbers {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  margin: 0;
+  border: var(--hairline-width) solid var(--color-line);
+}
+.numbers > div {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3);
+}
+.numbers > div + div {
+  border-left: var(--hairline-width) solid var(--color-line);
+}
+.numbers dt {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+.numbers dd {
+  margin: 0;
+  font-size: var(--font-size-note);
+  font-weight: 700;
+}
+
+.titleRow {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: var(--space-2);
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+.clock {
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
 /* 무대: 오늘 화면과 같은 액자. 위 232는 골목, 아래 108은 앞마당이다 */
 .stage {
   position: relative;
@@ -162,6 +210,52 @@
 .heartCaption {
   margin-left: auto;
   font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
+.doing {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: 400;
+  color: var(--color-ink-3);
+}
+.doingTitle {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+}
+.hint {
+  margin: 0;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-3);
+}
+
+.log {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  margin-top: var(--space-4);
+}
+.rows {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.row {
+  display: grid;
+  grid-template-columns: 80px 1fr;
+  align-items: baseline;
+  padding: var(--space-3) 0;
+  border-bottom: var(--hairline-width) solid var(--color-line);
+  font-size: var(--font-size-body);
+}
+.when {
+  font-size: var(--font-size-chip);
   color: var(--color-ink-3);
 }
 

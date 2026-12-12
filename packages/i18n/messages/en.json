@@ -179,11 +179,6 @@
     "records": "My records",
     "entriesCount": "{n, plural, one {# envelope} other {# envelopes}}",
     "entryDay": "{weekday} {day}",
-    "togetherLabel": "Days together",
-    "daysValue": "{n, plural, one {# day} other {# days}}",
-    "firstMetLabel": "First met",
-    "firstMetValue": "{month}/{day}",
-    "lengthLabel": "Body now",
     "guestLine": "Your records live only in this browser",
     "guestLogin": "Sign in to keep them"
   },

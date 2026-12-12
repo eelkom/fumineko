@@ -57,10 +57,11 @@ describe.skip("1년 배달 설정", () => {
 });
 
 describe("후미 탭 구성", () => {
-  it("AC-5 소개만 있고 같이 놀기, 짝꿍, 우표첩은 없다", async () => {
-    renderMe(createMemoryRepository(), TODAY);
-    await screen.findByRole("region", { name: "후미" });
-    expect(screen.getAllByRole("region").map((r) => r.querySelector("h2")?.textContent)).toEqual(["후미"]);
+  it("AC-5 머리 아래에 받은 내용(후미네 마당)이 오고 같이 놀기, 짝꿍, 우표첩은 없다", async () => {
+    renderMe(createMemoryRepository(), TODAY, <p>마당 자리</p>);
+    const head = await screen.findByRole("heading", { level: 1, name: "후미" });
+    expect(head.compareDocumentPosition(screen.getByText("마당 자리")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    expect(screen.queryAllByRole("region")).toEqual([]);
     expect(screen.queryByText(/같이 놀기|짝꿍|우표첩/)).toBeNull();
   });
 });
@@ -82,10 +83,10 @@ describe("로그인 전 한 줄", () => {
     return calls;
   };
 
-  it("AC-3 로그인하지 않았으면 소개 아래에 한 줄이 있고, 로그인하고 지키기가 로그인을 시작한다", async () => {
+  it("AC-3 로그인하지 않았으면 머리 아래에 한 줄이 있고, 로그인하고 지키기가 로그인을 시작한다", async () => {
     const calls = renderWithSync("guest");
     const line = await screen.findByText(LINE);
-    const intro = screen.getByRole("region", { name: "후미" });
+    const intro = screen.getByRole("heading", { level: 1, name: "후미" });
     expect(intro.compareDocumentPosition(line) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "로그인하고 지키기" }));
     await waitFor(() => expect(calls.signIn).toHaveLength(1));
@@ -93,19 +94,19 @@ describe("로그인 전 한 줄", () => {
 
   it("AC-3 로그인했으면 한 줄이 없다", async () => {
     renderWithSync("signedIn");
-    await screen.findByRole("region", { name: "후미" });
+    await screen.findByRole("heading", { level: 1, name: "후미" });
     expect(screen.queryByText(LINE)).toBeNull();
   });
 
   it("AC-3 세션을 읽는 중이라 손님인지 모르면 한 줄을 보이지 않는다", async () => {
     renderWithSync("unknown");
-    await screen.findByRole("region", { name: "후미" });
+    await screen.findByRole("heading", { level: 1, name: "후미" });
     expect(screen.queryByText(LINE)).toBeNull();
   });
 
   it("AC-3 로그인을 쓸 수 없는 곳에서는 한 줄이 없다", async () => {
     renderMe(createMemoryRepository(), TODAY);
-    await screen.findByRole("region", { name: "후미" });
+    await screen.findByRole("heading", { level: 1, name: "후미" });
     expect(screen.queryByText(LINE)).toBeNull();
   });
 });
