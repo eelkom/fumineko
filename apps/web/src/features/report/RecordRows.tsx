@@ -5,11 +5,11 @@ import Link from "next/link";
 import { useMemo } from "react";
 import { appPath } from "@/shared/lib/appPaths";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { entriesNewestFirst, repliesOnScreen } from "./selectors";
-import styles from "./Me.module.css";
+import { entriesNewestFirst, repliesOnScreen } from "./recordSelectors";
+import styles from "./Records.module.css";
 
-/** 후미 탭 내 기록: 받은 답장(간직한 장 수)과 보낸 봉투(통 수) 줄. 누르면 그 목록 화면으로 간다 */
-export function MyRecordsSection() {
+/** 돌아보기 맨 아래: 받은 답장(간직한 장 수)과 보낸 봉투(통 수) 줄. 누르면 그 목록 화면으로 간다 */
+export function RecordRows() {
   const t = useTranslations("me");
   const locale = useLocale();
   const entries = useAppStore((s) => s.entries);
@@ -17,10 +17,7 @@ export function MyRecordsSection() {
   const replies = useMemo(() => repliesOnScreen(entries).length, [entries]);
   const envelopes = useMemo(() => entriesNewestFirst(entries).length, [entries]);
   return (
-    <section className={styles.section} aria-labelledby="me-records">
-      <h2 id="me-records" className={styles.heading}>
-        {t("records")}
-      </h2>
+    <nav className={styles.recordNav} aria-label={t("records")}>
       <ul className={styles.recordRows}>
         <li>
           <Link href={appPath(locale, "/app/me/replies")} className={styles.recordRow} data-press>
@@ -33,6 +30,6 @@ export function MyRecordsSection() {
           </Link>
         </li>
       </ul>
-    </section>
+    </nav>
   );
 }

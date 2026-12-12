@@ -58,8 +58,8 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
   const busyAfterLoad = await page.evaluate(() => (window as unknown as { __busy: number }).__busy);
 
   for (let i = 0; i < 2; i++) {
-    await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-    await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: /보낸 봉투/ }).click();
+    await nav(page).getByRole("link", { name: "돌아보기" }).click();
+    await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: /보낸 봉투/ }).click();
     await expect(page.getByText("새 산책 코스")).toBeVisible();
     await page.getByRole("link", { name: "뒤로" }).click();
     await nav(page).getByRole("link", { name: "오늘" }).click();
@@ -83,12 +83,12 @@ test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있�
   await expect(surf).not.toHaveAttribute("aria-disabled", "true");
 });
 
-test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
+test("AC-5 돌아보기 맨 아래 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "최고야", "첫 기록");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
   await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
   await expect(nav(page)).toHaveCount(0);
   await settle(page);
@@ -161,7 +161,7 @@ test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 
   await expect(page.getByRole("group", { name: "짝꿍" }).getByRole("radio", { name: /포테/ })).toBeChecked();
 });
 
-test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후미 탭 내 기록의 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
+test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 돌아보기 맨 아래 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -169,10 +169,10 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후�
   await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
   const sheet = page.getByRole("dialog", { name: "후미의 답장" });
   await sheet.getByRole("button", { name: "간직하기" }).click();
-  await expect(sheet.getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
+  await expect(sheet.getByText("간직한 답장은 돌아보기의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
   await page.keyboard.press("Escape");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "받은 답장 간직한 1장" }).click();
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: "받은 답장 간직한 1장" }).click();
   await expect(page).toHaveURL(/\/ko\/app\/me\/replies$/);
   const replies = page.getByRole("main");
   await expect(replies.getByRole("listitem")).toHaveCount(1);

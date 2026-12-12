@@ -23,15 +23,10 @@ const on = (y: number, m: number, d: number, extra: { isSample?: boolean } = {})
 const TODAY = new Date(2026, 10, 24, 9);
 
 describe("후미 탭 내 기록", () => {
-  it("AC-5 받은 답장(간직한 장 수)과 보낸 봉투(통 수) 줄이 각 목록 화면으로 간다. 예시와 지운 기록은 세지 않는다", async () => {
-    const entries = [{ ...on(2026, 11, 22), noteKept: true as const }, on(2026, 11, 24), on(2026, 11, 23, { isSample: true })];
-    renderMe(createMemoryRepository({ entries }), TODAY);
-    const records = await screen.findByRole("region", { name: "내 기록" });
-    const links = within(records).getAllByRole("link");
-    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual([
-      ["받은 답장 간직한 1장", "/ko/app/me/replies"],
-      ["보낸 봉투 2통", "/ko/app/me/envelopes"],
-    ]);
+  it("AC-3 받은 답장과 보낸 봉투 줄은 후미 탭에 없다(돌아보기로 옮겼다)", async () => {
+    renderMe(createMemoryRepository({ entries: [on(2026, 11, 24)] }), TODAY);
+    await screen.findByRole("heading", { level: 1, name: "후미" });
+    expect(screen.queryByRole("link", { name: /받은 답장|보낸 봉투/ })).toBeNull();
   });
 });
 
@@ -107,10 +102,10 @@ describe.skip("1년 배달 설정", () => {
 });
 
 describe("후미 탭 구성", () => {
-  it("AC-3 위에서부터 소개, 같이 놀기, 내 기록, 우표첩이다", async () => {
+  it("AC-3 위에서부터 소개, 같이 놀기, 우표첩이다", async () => {
     renderMe(createMemoryRepository(), TODAY);
     await screen.findByRole("region", { name: "후미 우표첩" });
-    expect(screen.getAllByRole("region").map((r) => r.querySelector("h2")?.textContent)).toEqual(["후미", "같이 놀기", "내 기록", "후미 우표첩"]);
+    expect(screen.getAllByRole("region").map((r) => r.querySelector("h2")?.textContent)).toEqual(["후미", "같이 놀기", "후미 우표첩"]);
   });
 });
 

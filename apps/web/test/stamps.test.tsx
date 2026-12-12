@@ -3,7 +3,7 @@ import { cleanup, screen, waitFor } from "@testing-library/react";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { EnvelopesScreen } from "@/features/me/EnvelopesScreen";
+import { EnvelopesScreen } from "@/features/report/EnvelopesScreen";
 import { MyPage } from "@/features/me/MyPage";
 import { ReportScreen } from "@/features/report/ReportScreen";
 import { TodayScreen } from "@/features/today/TodayScreen";

@@ -265,7 +265,7 @@
     "keptStamp": "KEPT",
     "postOffice": "Fumi Post Office",
     "close": "Close",
-    "keptHint": "You can reread kept replies anytime in Kept replies on the Fumi tab.",
+    "keptHint": "You can reread kept replies anytime in Kept replies under Look back.",
     "foldedCompanion": "{final, select, other {{companion} brought a reply from {name}}}"
   },
   "share": {

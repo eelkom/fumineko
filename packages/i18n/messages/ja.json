@@ -265,7 +265,7 @@
     "keptStamp": "とっておいた",
     "postOffice": "ふみ郵便局",
     "close": "閉じる",
-    "keptHint": "とっておいた返事は、ふみタブの「とっておいた返事」でいつでも読み返せます。",
+    "keptHint": "とっておいた返事は、ふりかえりの「とっておいた返事」でいつでも読み返せます。",
     "foldedCompanion": "{final, select, other {{companion}が{name}の返事をくわえてきました}}"
   },
   "share": {
