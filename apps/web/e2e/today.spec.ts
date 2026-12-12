@@ -234,37 +234,6 @@ test.skip("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-test.skip("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지가 옆으로 밀리지 않고 axe 위반이 없다", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
-  await page.goto("/ko/app");
-  await ready(page);
-  // 전날까지 마디가 2개(선물 둘은 오늘 받아 세지 않음)가 되도록 지난날 마디를 둘 더해, 오늘 기록하면 3 % 3 = 0 으로 소바가 온다
-  await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((res, rej) => {
-      const r = indexedDB.open("app-data");
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-    await new Promise((res, rej) => {
-      const tx = db.transaction("segments", "readwrite");
-      for (const [i, date] of ["2026-11-20", "2026-11-21"].entries())
-        tx.objectStore("segments").put({ id: `92000000-0000-4000-8000-00000000000${i}`, createdAt: `${date}T12:00:00.000Z`, updatedAt: `${date}T12:00:00.000Z`, source: "gift", patternId: "stripe", rarity: "common", earnedLocalDate: date });
-      tx.oncomplete = res;
-      tx.onerror = () => rej(tx.error);
-    });
-    db.close();
-  });
-  await page.reload();
-  await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  await settle(page);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
 test("후미의 소식 AC-1 AC-2 우체통의 소식 봉투를 열면 말풍선이 소식이 되고, 새로 고쳐도 그날은 봉투가 다시 오지 않으며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");

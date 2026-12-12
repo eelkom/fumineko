@@ -60,11 +60,6 @@ describe("AC-2 우표를 쓰는 곳은 모두 우표 컴포넌트를 쓴다", ()
     expect(stampsIn(screen.getByRole("list", { name: /기분/ }))).toEqual(["3 S", "4 S"]);
   });
 
-  it("AC-2 후미 탭 우표첩 열린 칸은 기분 4 L", async () => {
-    renderScreen("me", [on(26, 3), on(27, 4)]);
-    expect(stampsIn(await screen.findByRole("region", { name: "후미 우표첩" }))).toEqual(["4 L"]);
-  });
-
   it("AC-2 보낸 봉투 목록 화면은 M", async () => {
     renderScreen("envelopes", [on(26, 3), on(27, 4)]);
     const list = await screen.findByRole("list");

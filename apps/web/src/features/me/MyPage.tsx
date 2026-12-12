@@ -5,14 +5,12 @@ import Link from "next/link";
 import { appPath } from "@/shared/lib/appPaths";
 import { TabHead } from "@/shared/ui/TabHead";
 import { GuestLine } from "./GuestLine";
-import { PlaySection } from "./PlaySection";
 import { ProfileHeader } from "./ProfileHeader";
-import { StampBookSection } from "./StampBookSection";
 import styles from "./Me.module.css";
 
 /**
  * 후미 탭. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다. 머리 오른쪽 톱니가 설정 화면을 연다.
- * 위에서부터 소개, 로그인 전 한 줄, 같이 놀기, 우표첩이다.
+ * 위에서부터 소개와 로그인 전 한 줄이다.
  */
 export function MyPage() {
   const t = useTranslations("nav");
@@ -23,9 +21,6 @@ export function MyPage() {
       <TabHead title={t("me")} action={<SettingsLink href={appPath(locale, "/app/me/settings")} label={tSettings("title")} />} />
       <ProfileHeader />
       <GuestLine />
-      <PlaySection />
-      {/* 잠긴 우표첩은 탭 맨 아래에 늘 진열한다 */}
-      <StampBookSection />
     </div>
   );
 }

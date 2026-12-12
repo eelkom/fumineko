@@ -28,8 +28,6 @@ export interface NoteCardContent {
   /** 엽서 그림 면: 그 시각의 골목(그림 면과 같은 비율로 그린 것)과 지금 길이의 캐릭터 전신 */
   alley?: CanvasImageSource | undefined;
   pet?: CardImage | undefined;
-  /** 짝꿍이 있으면 그 보통 몸. 담장 갓돌 위 왼쪽에 앉힌다 */
-  companion?: CardImage | undefined;
 }
 
 const PAPER = ColorCream;
@@ -53,10 +51,6 @@ export const POSTCARD = {
   feetFromBottom: 22,
   feetY: 108,
   headInset: 68,
-  /** 짝꿍은 오늘 무대처럼 담장 갓돌(무대 아래에서 72) 위 왼쪽 8에, 키 54로 앉는다 */
-  wallFromBottom: 72,
-  companionHeight: 54,
-  companionLeft: 8,
   /** 그림 면 오른쪽 위 얼굴 우표(톱니 테두리 안에 우표 바탕과 얼굴) */
   stamp: { width: 132, height: 156, inset: 24 },
   /** 그림 면 아래 왼쪽 모서리에 걸친 소인(원)과 오른쪽으로 이어지는 물결 */
@@ -114,13 +108,6 @@ export function drawNoteCard(ctx: CanvasRenderingContext2D, c: NoteCardContent):
     const ph = c.pet.height * k;
     const feet = pic.y + pic.height - POSTCARD.feetFromBottom * k;
     ctx.drawImage(c.pet.image, pic.x + pic.width - POSTCARD.headInset * k - pw, feet - POSTCARD.feetY * k, pw, ph);
-  }
-  if (c.companion) {
-    const k = pic.width / POSTCARD.stageWidth;
-    const ch = POSTCARD.companionHeight * k;
-    const cw = (c.companion.width / c.companion.height) * ch;
-    const cap = pic.y + pic.height - POSTCARD.wallFromBottom * k;
-    ctx.drawImage(c.companion.image, pic.x + POSTCARD.companionLeft * k, cap - (POSTCARD.feetY / c.companion.height) * ch, cw, ch);
   }
   ctx.restore();
   ctx.strokeStyle = ColorBrown;

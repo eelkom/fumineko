@@ -73,16 +73,6 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
   expect(counts.busy).toBe(busyAfterLoad);
 });
 
-test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있다", async ({ page }) => {
-  await page.goto("/ko/app/me");
-  await ready(page);
-  const surf = page.getByRole("group", { name: "놀이 동작" }).getByRole("button", { name: "파도 타기" });
-  await surf.click();
-  await expect(surf).toHaveAttribute("aria-pressed", "true");
-  await expect(surf).toHaveAttribute("aria-pressed", "false", { timeout: 10_000 });
-  await expect(surf).not.toHaveAttribute("aria-disabled", "true");
-});
-
 test("AC-5 돌아보기 맨 아래 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
@@ -125,42 +115,6 @@ test("AC-7 오늘, 후미 탭, 설정에 axe 위반이 없다", async ({ page })
   }
 });
 
-// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 담장 위에 포테가 앉고 긴 몸은 후미이며, 새로 고침 뒤에도 남는다", async ({ page }) => {
-  await page.goto("/ko/app");
-  await ready(page);
-  await page.goto("/ko/app/me");
-  await ready(page);
-  const group = page.getByRole("group", { name: "짝꿍" });
-  await expect(group.getByRole("radio", { name: "후미만" })).toBeChecked();
-  await group.getByRole("radio", { name: "포테" }).check();
-  await expect(group.getByRole("radio", { name: /포테/ })).toBeChecked();
-  await expect(page.locator("body")).not.toContainText(/닥스|코기|먼치킨|오리엔탈/);
-  // 무대는 저장이 끝나 스토어가 바뀐 뒤에만 바뀐다. 그 뒤에 새로 고친다
-  await nav(page).getByRole("link", { name: "오늘" }).click();
-  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
-  await expect(stage.getByRole("img", { name: "짝꿍 포테" })).toBeVisible();
-  await page.reload();
-  await ready(page);
-  await expect(stage.getByRole("img", { name: "짝꿍 포테" })).toBeVisible();
-  await expect(stage.locator("[data-companion] svg")).toHaveAttribute("data-character", "pote");
-  await expect(stage.locator("svg[data-character]").first()).toHaveAttribute("data-character", "fumi");
-  await settle(page);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  // 짝꿍이 답장을 물어 오고, 엽서에는 후미 얼굴과 담장 위 짝꿍이 그려진다
-  await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /^포테가 후미의 답장을 물어 왔어요/ }).click();
-  await page.getByRole("dialog", { name: "후미의 답장" }).getByRole("button", { name: "친구에게 건네기" }).click();
-  const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
-  await expect(panel.getByRole("img", { name: /미리보기/ })).toBeVisible();
-  await expect(panel.locator("[data-part=pet] svg")).toHaveAttribute("data-character", "fumi");
-  await expect(panel.locator("[data-part=companion] svg")).toHaveAttribute("data-character", "pote");
-  await page.keyboard.press("Escape");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("group", { name: "짝꿍" }).getByRole("radio", { name: /포테/ })).toBeChecked();
-});
-
 test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 돌아보기 맨 아래 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
@@ -183,7 +137,7 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 돌�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("함께한 날 AC-1 AC-3 AC-4 AC-5 후미 탭 소개 세 칸이 있고, 가격 없는 잠긴 우표첩 아래 신청 없이 인스타그램 공지 한 줄이 있고 axe 위반이 없다", async ({ page }) => {
+test("함께한 날 AC-1 AC-3 AC-4 후미 탭 소개 세 칸이 있고, 우표첩은 없으며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -194,11 +148,7 @@ test("함께한 날 AC-1 AC-3 AC-4 AC-5 후미 탭 소개 세 칸이 있고, 가
   await expect(intro.getByRole("term")).toHaveText(["함께한 날", "처음 만난 날", "지금 허리"]);
   await expect(intro.getByRole("definition").first()).toHaveText("1일");
   await expect(page.locator("body")).not.toContainText("연속 기록");
-  const book = page.getByRole("region", { name: "후미 우표첩" });
-  await expect(book).toContainText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.");
-  await expect(book).not.toContainText("₩");
+  await expect(page.getByRole("region", { name: "후미 우표첩" })).toHaveCount(0);
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(book).toContainText("앱이 나오면 인스타그램으로 공지할게요. 조금만 기다려 주세요!");
-  await expect(book.getByRole("button")).toHaveCount(0);
 });

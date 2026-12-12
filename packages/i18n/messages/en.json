@@ -68,7 +68,6 @@
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
     },
-    "companion": "Companion {name}",
     "weekSent": "You sent {name} an envelope on {count} of the last 7 days"
   },
   "mood": {
@@ -164,15 +163,6 @@
     "title": "My page",
     "entries": "Sent envelopes",
     "entriesEmpty": "Envelopes you send will appear here, newest first.",
-    "play": "Play together",
-    "movesLabel": "Moves",
-    "moves": {
-      "surf": "Surf",
-      "stretch": "Stretch",
-      "roll": "Roll"
-    },
-    "character": "Companion",
-    "characterHint": "{final, select, other {{name} always writes the letters. Your companion lives on the wall beside {name} and brings the replies. Changing it keeps your segments and records.}}",
     "notes": "Get today's note",
     "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
     "yearLetters": "Get letters back a year later",
@@ -180,26 +170,6 @@
     "replies": "Kept replies",
     "repliesCount": "{n} kept",
     "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
-    "companionNone": "Just {name}",
-    "companionReplies": "Brought {n, plural, one {# reply} other {# replies}}",
-    "stampBook": "Fumi Stamp Book",
-    "stampSeason": "{season} stamp",
-    "stampMoodSet": "Five mood set",
-    "stampPastSeasons": "Past season stamps",
-    "stampPostmarks": "Pick a postmark",
-    "stampSeasonOutfits": "Season outfits",
-    "stampFree": "Gift",
-    "stampLocked": "Locked",
-    "stampBookHint": "One {season} stamp is a gift for everyone. The rest can be collected in the stamp book when the app comes out.",
-    "stampBookGift": "One {season} stamp is a gift for everyone.",
-    "stampBookFree": "Writing and replies stay free. Decorating and looking back open up in the app.",
-    "appNews": "We'll announce the app on Instagram when it's out. Stay tuned!",
-    "seasons": {
-      "spring": "Spring",
-      "summer": "Summer",
-      "autumn": "Autumn",
-      "winter": "Winter"
-    },
     "news": "Get news from Fumi",
     "newsHint": "Once a day, a story from the alley arrives in the postbox. Reading it does not change your segments.",
     "newsAlert": "News alerts",
@@ -214,8 +184,7 @@
     "firstMetValue": "{month}/{day}",
     "lengthLabel": "Body now",
     "guestLine": "Your records live only in this browser",
-    "guestLogin": "Sign in to keep them",
-    "stampBookCount": "{open} / {total}"
+    "guestLogin": "Sign in to keep them"
   },
   "character": {
     "fumi": "Fumi",
@@ -265,8 +234,7 @@
     "keptStamp": "KEPT",
     "postOffice": "Fumi Post Office",
     "close": "Close",
-    "keptHint": "You can reread kept replies anytime in Kept replies under Look back.",
-    "foldedCompanion": "{final, select, other {{companion} brought a reply from {name}}}"
+    "keptHint": "You can reread kept replies anytime in Kept replies under Look back."
   },
   "share": {
     "label": "Make a note card",
@@ -351,11 +319,6 @@
     "later": "Open later",
     "read": "When you're done, I'll fold it back up.",
     "close": "Close"
-  },
-  "friendTrace": {
-    "soba": "{name}'s paw prints",
-    "yuzu": "{name}'s ear tips peeking up behind the ground",
-    "pote": "{name}'s postmark, {date}"
   },
   "monthShare": {
     "open": "Share as a card",
@@ -524,8 +487,7 @@
     "ask": "Want a heads-up when news from Fumi arrives?",
     "yes": "Let me know",
     "no": "No thanks",
-    "titleLead": "Fumi left you an envelope",
-    "titleFriend": "{name} brought you an envelope"
+    "titleLead": "Fumi left you an envelope"
   },
   "widget": {
     "waiting": "Waiting for today's envelope",
