@@ -11,6 +11,7 @@ import {
   NOTE_MAX,
   PET_NAME_MAX,
   YARD_ACTIONS,
+  YARD_LOG_KINDS,
 } from "./constants";
 import { isLocalDate } from "./localDate";
 
@@ -101,7 +102,12 @@ export const yardSchema = z.object({
   friendsMet: z.optional(z.array(z.enum(FRIEND_IDS))),
   /** 후미가 나를 부르는 애칭. 개인 정보라 밖으로 보내지 않는다 */
   nickname: z.optional(z.string().check(z.minLength(1), z.maxLength(NICKNAME_MAX_UNITS))),
+  /** 오늘 마당에서 일어난 일과 그 시각. 다음 날 처음 열면 비운다 */
+  log: z.optional(z.array(z.object({ at: timestamp, kind: z.enum(YARD_LOG_KINDS), friend: z.optional(z.enum(FRIEND_IDS)) }))),
+  /** 그날 처음 연 말을 건넨 날. 같은 날 다시 열면 시간대 말을 한다 */
+  speechOn: z.optional(localDateSchema),
 });
+export type YardLogItem = NonNullable<YardState["log"]>[number];
 export type YardState = z.infer<typeof yardSchema>;
 
 /** 기기마다 하나인 프로필(고정 id). 고른 캐릭터(짝꿍)와 설정을 담는다 */

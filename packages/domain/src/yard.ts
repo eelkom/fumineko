@@ -15,9 +15,9 @@ import {
   UNREAD_LETTERS_MAX,
   type YardAction,
 } from "./constants";
-import { addDays, daysBetween, type LocalDate } from "./localDate";
+import { addDays, daysBetween, toLocalDate, type LocalDate } from "./localDate";
 import { isActive } from "./records";
-import type { Entry, YardState } from "./schema";
+import type { Entry, YardLogItem, YardState } from "./schema";
 
 export type FriendId = (typeof FRIEND_IDS)[number];
 
@@ -63,6 +63,10 @@ export function yardVisitors(input: { metDay: number; regular: boolean; hour: nu
 /** 처음 마당을 열기 전의 상태 */
 export const emptyYard = (): YardState => ({ cells: 0, level: 0, faded: 0, leaves: 0, unreadLetters: 0 });
 
+/** 오늘 후미네 기록 가운데 기기 로컬 날짜로 오늘 적힌 것. 자정을 넘겨 화면을 열어 둔 채여도 어제 일이 섞이지 않는다 */
+export const todayLog = (state: YardState, today: LocalDate): YardLogItem[] =>
+  (state.log ?? []).filter((item) => toLocalDate(new Date(item.at)) === today);
+
 /** 마지막으로 연 날 다음 날부터 오늘 전날까지, 앱을 열지 않은 날 수 */
 const absentDays = (lastOpenedOn: LocalDate, today: LocalDate): number => Math.max(0, daysBetween(lastOpenedOn, today) - 1);
 
@@ -74,7 +78,7 @@ const filledInLevel = (s: YardState): number => s.cells - s.level * HEART_CELLS_
  * 마당 탭을 열 때만 부르면 앱을 날마다 열어도 비운 날로 센다.
  * 비운 날이 있으면 찬 칸이 흐려지고, 후미가 시무룩해지고, 낙엽과 편지가 쌓인다.
  * 오늘은 쉬기는 앱을 열어야 누를 수 있으므로 쉰 날은 비운 날이 아니다. 단계는 내려가지 않고 흐려진 칸은 두 칸을 넘지 않는다.
- * 같은 날 다시 열거나 기기 시계가 마지막으로 연 날보다 앞서 있으면 그대로 둔다
+ * 날이 바뀌면 지난날의 오늘 후미네 기록을 비운다. 같은 날 다시 열거나 기기 시계가 마지막으로 연 날보다 앞서 있으면 그대로 둔다
  */
 export function openYard(state: YardState | undefined, today: LocalDate): YardState {
   const s = state ?? emptyYard();
@@ -84,9 +88,12 @@ export function openYard(state: YardState | undefined, today: LocalDate): YardSt
   const fade = HEART_FADE_RULES.find((r) => absent >= r.absentDays)?.cells ?? 0;
   const fading = Math.max(0, Math.min(fade, HEART_FADED_MAX - s.faded, filledInLevel(s)));
   const sulky = absent >= SULKY_ABSENT_DAYS || s.sulky ? { sulky: true as const } : {};
-  const { sulky: _old, ...rest } = s;
+  // 지난날의 오늘 후미네 기록은 비운다
+  const { sulky: _old, log: _log, ...rest } = s;
+  const log = todayLog(s, today);
   return {
     ...rest,
+    ...(log.length > 0 ? { log } : {}),
     ...sulky,
     lastOpenedOn: today,
     cells: s.cells - fading,
