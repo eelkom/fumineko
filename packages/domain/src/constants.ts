@@ -77,6 +77,15 @@ export const FRIEND_HOME_HOUR = 21;
 export const FREE_FRIEND_DAYS = { 7: "soba", 30: "pote", 100: "yuzu" } as const;
 /** 단골 마당에 셋이 모이는 날: 후미와 만난 지 이 수의 배수인 날 */
 export const GATHERING_EVERY = 7;
+/** 오늘 후미네 기록에 시각과 함께 남는 마당 일. 봉투는 기록에서 파생하므로 없다 */
+export const YARD_LOG_KINDS = ["arrived", "friend", "pet", "welcome", "lightsOff", "sweep", "levelUp"] as const;
+export type YardLogKind = (typeof YARD_LOG_KINDS)[number];
+/** 후미와 만난 지 N일 중 기념하는 날 */
+export const YARD_ANNIVERSARY_DAYS = [7, 30, 100] as const;
+/** 시간대마다, 계절마다 후미가 거는 말의 수. 만난 지 N일로 하나를 고른다 */
+export const YARD_TIME_LINES = 3;
+/** 오늘 후미네 기록의 줄이 이보다 적으면 다음에 올 무료 친구로 채운다 */
+export const YARD_LOG_MIN_ROWS = 3;
 
 /** 후미 마음을 채우는 일과 그 점수. 같은 일은 하루에 한 번만 센다(쓰다듬기는 그날 처음 쓰다듬을 때) */
 export const HEART_POINTS = { envelope: 2, pet: 1, lightsOff: 1, sweep: 1 } as const;

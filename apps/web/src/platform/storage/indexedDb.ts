@@ -70,6 +70,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
   () => {},
   // 프로필 레코드 모양(후미네 마당 상태)에 맞춘 버전. 마찬가지로 버전만 올린다
   () => {},
+  // 프로필 레코드 모양(오늘 후미네 기록, 그날 처음 말을 건넨 날)에 맞춘 버전. 마찬가지로 버전만 올린다
+  () => {},
 ];
 const SYNC_KEY = "state";
 export const DB_VERSION = UPGRADES.length;

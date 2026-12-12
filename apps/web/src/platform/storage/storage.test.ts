@@ -212,7 +212,21 @@ describe("IndexedDB 저장소", () => {
     await repo.write({ profiles: [withYard] });
     repo.close();
     expect(await (await openRepo("db-v11")).profiles.getAll()).toEqual([withYard]);
-    expect(DB_VERSION).toBe(12);
+  });
+
+  it("버전 12에 저장된 마당 상태는 버전 13에서도 그대로 읽히고, 오늘 후미네 기록과 말을 건넨 날을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-10", cells: 6, level: 1, faded: 1, leaves: 0, unreadLetters: 0 };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-10T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v12", 12, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 12) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v12");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const logged = { ...profile, yard: { ...yard, speechOn: "2026-12-10", log: [{ at: "2026-12-10T04:30:00.000Z", kind: "pet" as const }] } };
+    await repo.write({ profiles: [logged] });
+    repo.close();
+    expect(await (await openRepo("db-v12")).profiles.getAll()).toEqual([logged]);
+    expect(DB_VERSION).toBe(13);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
