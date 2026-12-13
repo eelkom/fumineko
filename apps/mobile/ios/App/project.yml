@@ -80,6 +80,26 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: ""
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks @executable_path/../../Frameworks
         SKIP_INSTALL: true
+  BillingTests:
+    type: bundle.unit-test
+    platform: iOS
+    sources:
+      - path: BillingTests
+      # StoreKit 부분만 가져온다. Capacitor 플러그인 껍데기는 앱 실행으로 본다
+      - path: ../../plugins/billing/ios/DangolStore.swift
+      - path: ../../../../packages/contracts/generated/Dangol.storekit
+        buildPhase: resources
+    dependencies:
+      - target: App
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID).billing-tests
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: true
+        INFOPLIST_FILE: ""
+        # StoreKit은 앱 번들 안에서 돈다
+        TEST_HOST: $(BUILT_PRODUCTS_DIR)/App.app/App
+        BUNDLE_LOADER: $(TEST_HOST)
   WidgetTests:
     type: bundle.unit-test
     platform: iOS
@@ -116,5 +136,6 @@ schemes:
       config: Debug
       targets:
         - WidgetTests
+        - BillingTests
     archive:
       config: Release
