@@ -1,6 +1,6 @@
 "use client";
 
-import { dayPart, freeVisitor, friendsInYard, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
+import { dayPart, freeVisitor, friendsInYard, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { isAppBuild } from "@/platform/buildTarget";
@@ -11,6 +11,7 @@ import { useYard } from "./useYard";
 import { DangolEntrances } from "./DangolEntrances";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
+import { usePetFumi } from "./usePetFumi";
 import { YardStage } from "./YardStage";
 import styles from "./Yard.module.css";
 
@@ -38,6 +39,7 @@ export function YardScreen() {
   const rows = useMemo(() => yardLog(scene), [scene]);
   const length = useMemo(() => formatLength(lengthCm(segments), locale), [segments, locale]);
   const logId = useId();
+  const pet = usePetFumi();
   const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(day)}`);
 
   return (
@@ -66,12 +68,12 @@ export function YardScreen() {
       <YardStage
         now={scene.now}
         speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""}
-        asleep={asleep}
-        sulky={state.sulky === true}
+        pose={fumiPose(scene)}
         leaves={state.leaves}
         visitor={visitor}
         todayMood={todayMood}
         friendLine={friendLine}
+        onRub={pet}
       />
 
       <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} />

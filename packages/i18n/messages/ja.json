@@ -653,7 +653,9 @@
       "label": "ふみの庭",
       "home": "ふみの家",
       "fumi": "ふみ",
-      "friend": "{friend}"
+      "friend": "{friend}",
+      "doze": "こっくり",
+      "purr": "ゴロゴロ"
     },
     "heartCells": "ふみの気持ち{level}段階。5マスのうち{filled}マスが色づき、{faded}マスが薄くなっています",
     "friendLine": {

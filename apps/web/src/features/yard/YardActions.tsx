@@ -2,9 +2,9 @@
 
 import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
-import { petHaptic } from "@/platform/haptics";
 import { Sheet } from "@/shared/ui/Sheet";
 import { useAppStore } from "@/store/AppStoreProvider";
+import { usePetFumi } from "./usePetFumi";
 import { lineKey } from "./yardText";
 import styles from "./Yard.module.css";
 
@@ -17,10 +17,7 @@ export function YardActions({ unreadLetters, leaves, night, asleep, day }: { unr
   const actInYard = useAppStore((s) => s.actInYard);
   const [letters, setLetters] = useState(false);
   const canSweep = !night && leaves > 0;
-  const pet = () => {
-    petHaptic();
-    void actInYard("pet");
-  };
+  const pet = usePetFumi();
   return (
     <div className={styles.actions} role="group" aria-label={t("actions.label")}>
       <button type="button" className={styles.action} onClick={pet} data-press>
