@@ -1,0 +1,137 @@
+/* 단골 결제 화면의 틀과 소개. Figma 252:6680, 혜택 카드는 252:5194 */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: var(--space-column);
+  height: 100%;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.screen[open] {
+  display: flex;
+  flex-direction: column;
+}
+.screen::backdrop {
+  background: var(--color-surround);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 60px;
+  padding: var(--safe-area-top) var(--space-3) 0 var(--space-2);
+  border-bottom: 2px solid var(--color-brown);
+}
+.close,
+.restore {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+.restore {
+  font-size: var(--font-size-label);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.restore:disabled {
+  color: var(--color-ink-3);
+}
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--space-6);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  color: var(--color-ink-3);
+}
+.title {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  line-height: 1.35;
+}
+.title span {
+  display: block;
+}
+.lead {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: var(--space-5);
+  border: 2px solid var(--color-brown);
+}
+.benefitsTitle {
+  margin: var(--space-8) 0 var(--space-4);
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  color: var(--color-brown);
+}
+.benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.benefit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border: 1px solid var(--color-line);
+  background: var(--color-stage);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.benefitArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+.benefitTitle,
+.benefitBody {
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+.benefitTitle {
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.benefitBody {
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}
+.keep {
+  margin: var(--space-5) 0 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+.close:focus-visible,
+.restore:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

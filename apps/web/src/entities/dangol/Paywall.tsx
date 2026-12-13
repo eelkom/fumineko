@@ -1,0 +1,126 @@
+"use client";
+
+import { LAUNCH_DATE } from "@fumineko/contracts/billing";
+import { foundingUntil, isFoundingOpen, toLocalDate, type LocalDate } from "@fumineko/domain";
+import { useLocale, useTranslations } from "next-intl";
+import { useEffect, useId, useRef, useState } from "react";
+import { billing } from "@/platform/billing/service";
+import type { DangolOffer } from "@/platform/billing/types";
+import type { Purchased } from "./paywallModel";
+import { PlanPanel, type StatusLine } from "./PlanPanel";
+import styles from "./Paywall.module.css";
+
+
+const BENEFITS_WIDE = ["friends", "sky", "decorate"] as const;
+const BENEFITS_SMALL = ["themes", "seasonal", "emoticons", "widgets", "icons", "card"] as const;
+type BenefitId = (typeof BENEFITS_WIDE)[number] | (typeof BENEFITS_SMALL)[number];
+
+/**
+ * 앱의 단골 결제 화면(Figma 252:6680). 머리(닫기, 구매 복원) 아래 스크롤되는 소개(제목, 대표 무대, 혜택 카드)와 화면에 붙은 결제 칸이다.
+ * 결제와 복원은 한 번에 하나만 하고, 결과는 결제 칸의 상태 줄로 알린다. 결제가 끝나면 onPurchased를 부른다.
+ */
+export function Paywall({ today = toLocalDate(new Date()), onClose, onPurchased }: { today?: LocalDate; onClose: () => void; onPurchased: (done: Purchased) => void }) {
+  const t = useTranslations("dangol.paywall");
+  const locale = useLocale();
+  const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
+  const [offers, setOffers] = useState<DangolOffer[] | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [line, setLine] = useState<StatusLine>(null);
+  // 다시 해 보기가 사는 상품. 고른 칸이 아니라 마지막으로 결제하려던 상품이다(평생 링크일 수 있다)
+  const [tried, setTried] = useState<DangolOffer["plan"] | null>(null);
+
+  useEffect(() => {
+    const before = document.activeElement instanceof HTMLElement ? document.activeElement : null;
+    const el = ref.current;
+    if (el && !el.open) el.showModal?.();
+    return () => before?.focus();
+  }, []);
+
+  useEffect(() => {
+    let alive = true;
+    void billing.offers().then((list) => alive && setOffers(list));
+    return () => {
+      alive = false;
+    };
+  }, []);
+
+  async function buy(plan: DangolOffer["plan"]) {
+    const offer = offers?.find((o) => o.plan === plan);
+    if (!offer || busy) return;
+    setBusy(true);
+    setLine(null);
+    setTried(plan);
+    const { outcome, status } = await billing.purchase(plan);
+    setBusy(false);
+    if (outcome === "purchased") return onPurchased({ status, offer });
+    setLine(outcome === "cancelled" ? null : outcome);
+  }
+
+  async function restore() {
+    if (busy) return;
+    setBusy(true);
+    setLine(null);
+    const { outcome } = await billing.restore();
+    setBusy(false);
+    setLine(outcome === "failed" ? "restoreFailed" : outcome);
+  }
+
+  const foundingOpen = LAUNCH_DATE !== null && isFoundingOpen(today, LAUNCH_DATE);
+  const foundingLastDay = foundingOpen && LAUNCH_DATE ? lastDayText(foundingUntil(LAUNCH_DATE), locale) : null;
+
+  return (
+    <dialog ref={ref} className={styles.screen} aria-labelledby={titleId} onCancel={(e) => (busy ? e.preventDefault() : onClose())}>
+      <header className={styles.head}>
+        <button type="button" className={styles.close} onClick={onClose} disabled={busy} aria-label={t("close")} data-press>
+          <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true">
+            <path d="M4 4l12 12M16 4L4 16" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+          </svg>
+        </button>
+        <button type="button" className={styles.restore} onClick={() => void restore()} disabled={busy} data-press>
+          {t("restore")}
+        </button>
+      </header>
+
+      <div className={styles.scroll}>
+        <p className={styles.eyebrow}>{t("eyebrow")}</p>
+        <h2 id={titleId} className={styles.title}>
+          <span>{t("titleTop")}</span> <span>{t("titleBottom")}</span>
+        </h2>
+        <p className={styles.lead}>{t("lead")}</p>
+        {/* eslint-disable-next-line @next/next/no-img-element -- 앱 묶음은 정적 내보내기라 이미지 최적화 서버가 없고, 그림은 2배 크기 webp로 미리 줄여 두었다 */}
+        <img className={styles.hero} src="/dangol/hero.webp" alt={t("heroAlt")} width={327} height={324} />
+
+        <h3 className={styles.benefitsTitle}>{t("benefitsTitle")}</h3>
+        <ul className={styles.benefits}>
+          {BENEFITS_WIDE.map((id) => (
+            <Benefit key={id} id={id} wide />
+          ))}
+          {BENEFITS_SMALL.map((id) => (
+            <Benefit key={id} id={id} />
+          ))}
+        </ul>
+        <p className={styles.keep}>{t("keep")}</p>
+      </div>
+
+      <PlanPanel offers={offers} busy={busy} line={line} foundingUntil={foundingLastDay} onBuy={(plan) => void buy(plan)} onRetry={tried ? () => void buy(tried) : null} />
+    </dialog>
+  );
+}
+
+/** 창립가 마지막 날(그 날 기기 날짜)을 그 언어의 월일 글로 적는다 */
+function lastDayText(day: LocalDate, locale: string): string {
+  return new Intl.DateTimeFormat(locale, { month: "long", day: "numeric", timeZone: "UTC" }).format(new Date(`${day}T00:00:00Z`));
+}
+
+function Benefit({ id, wide = false }: { id: BenefitId; wide?: boolean }) {
+  const t = useTranslations("dangol.paywall.benefits");
+  return (
+    <li className={wide ? `${styles.benefit} ${styles.wide}` : styles.benefit}>
+      {/* eslint-disable-next-line @next/next/no-img-element -- 앱 묶음은 정적 내보내기라 이미지 최적화 서버가 없고, 그림은 2배 크기 webp로 미리 줄여 두었다 */}
+      <img className={styles.benefitArt} src={`/dangol/${id}.webp`} alt="" width={wide ? 327 : 157} height={wide ? 128 : 108} loading="lazy" />
+      <p className={styles.benefitTitle}>{t(`${id}.title`)}</p>
+      <p className={styles.benefitBody}>{t(`${id}.body`)}</p>
+    </li>
+  );
+}
