@@ -3,6 +3,7 @@
 import { behaviorOpen, dayPart, freeVisitor, friendsInYard, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
+import { billing } from "@/platform/billing/service";
 import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -14,6 +15,7 @@ import { YardActions } from "./YardActions";
 import { usePetFumi } from "./usePetFumi";
 import { YardStage } from "./YardStage";
 import styles from "./Yard.module.css";
+
 
 /**
  * 후미 탭의 후미네 마당. 위에서부터 숫자 셋(만난 지 N일, 허리, 만난 친구), 마당 이름과 지금 시각, 무대, 아이콘 셋,
@@ -39,6 +41,8 @@ export function YardScreen() {
   const rows = useMemo(() => yardLog(scene), [scene]);
   const length = useMemo(() => formatLength(lengthCm(segments), locale), [segments, locale]);
   const logId = useId();
+  // 웹은 "단골은 앱에서 열려요" 시트, 결제할 수 있는 앱은 결제 화면을 연다. 결제가 없는 앱(Android)에는 두지 않는다
+  const showDangolEntrances = !isAppBuild || billing.available;
   const pet = usePetFumi();
   const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(day)}`);
 
@@ -103,8 +107,7 @@ export function YardScreen() {
         <p className={styles.hint}>{footerText(t, status.footer, name)}</p>
       </section>
 
-      {/* 앱의 단골 입구는 결제 화면을 연다. 앱 결제가 생기기 전까지 앱에서는 두지 않는다 */}
-      {!isAppBuild && <DangolEntrances />}
+      {showDangolEntrances && <DangolEntrances />}
     </div>
   );
 }
