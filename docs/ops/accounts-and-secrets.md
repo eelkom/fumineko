@@ -105,6 +105,7 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 | `NEXT_PUBLIC_SUPABASE_URL` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | Supabase 프로젝트 주소(`https://<프로젝트 ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 | Production, Preview, Development | publishable 키(`sb_publishable_`로 시작). 접근 통제는 RLS가 한다 |
 | `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID` | 공개 | 없음(앱 빌드 기기의 `.env`에만) | 앱 빌드의 네이티브 Google 로그인. 웹 빌드는 쓰지 않는다 |
+| `NEXT_PUBLIC_IOS_APP_ID` | 공개 | Production, Preview(앱이 App Store에 나온 뒤) | App Store 앱 ID(숫자). 웹의 단골 시트 앱 받기와 iPhone Safari 스마트 앱 배너가 쓴다. 비우면 둘 다 숨긴다 |
 
 secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.
 
