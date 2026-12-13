@@ -13,7 +13,7 @@ The Operator processes personal information only for the purposes below. If a pu
 3. Improving the Service: usage statistics analysis to improve the Service, and fixing errors
 4. Answering inquiries: to reply to your questions and requests
 5. Legal compliance: to record your agreement to the Terms and this policy and to prepare for disputes
-6. Confirming Regular purchases: to confirm the Regular (subscription or lifetime) you bought in the app and let you keep using it on other devices and in your signed-in account
+6. Confirming membership purchases: to confirm the membership (subscription or lifetime) you bought in the app and let you keep using it on other devices and in your signed-in account
 
 ## 2. Information we process
 
@@ -24,7 +24,7 @@ The Operator processes personal information only for the purposes below. If a pu
 | Consent record (required) | Versions of the Terms and this policy you agreed to, confirmation that you are 14 or older, time of agreement | When you sign in for the first time |
 | Collected automatically | Access logs (IP address, access time, browser and device type), country-level location estimated from the IP, error information, service usage records, anonymous device identifier | While you use the Service |
 | Inquiries | Email address and the content of your message | When you email us |
-| Regular purchases | Product bought, purchase and renewal times, whether a free trial was used, store transaction number, app user identifier (your account identifier if you are signed in) | When you buy Regular in the app or restore purchases |
+| Membership purchases | Product bought, purchase and renewal times, whether a free trial was used, store transaction number, app user identifier (your account identifier if you are signed in) | When you buy a membership in the app or restore purchases |
 
 We do not send personal records such as the text of your lines, character names or your email to analytics. Payment method details are handled by Apple; neither the Operator nor its processors receive them.
 
@@ -55,7 +55,7 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
 | Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) | Sign-in information, synced records, consent records | Asia-Pacific region and elsewhere | 30 days from when the backup was made (then deleted within a day) |
 | GitHub, Inc. (USA) | Running the backup job (GitHub Actions) | Sign-in information, synced records, consent records | USA and elsewhere | Destroyed as soon as the job ends |
-| RevenueCat, Inc. (USA) | Confirming Regular purchases and managing purchase records | Regular purchase items (section 2) | USA | Kept to confirm store payments and handle refunds; after you delete your account, we ask for deletion when you request it by email |
+| RevenueCat, Inc. (USA) | Confirming membership purchases and managing purchase records | Membership purchase items (section 2) | USA | Kept to confirm store payments and handle refunds; after you delete your account, we ask for deletion when you request it by email |
 | Google LLC (USA) | Sign-in, storing inquiry emails | Sign-in information, email address, content of your message | USA and elsewhere | Sign-in information until you delete your account; inquiries as in section 3, item 3 |
 
 1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service. A backup is made once a day, encrypted with a key only the Operator holds, and then sent to where it is stored.
