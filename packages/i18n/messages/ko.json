@@ -653,7 +653,9 @@
       "label": "후미네 마당 무대",
       "home": "후미네",
       "fumi": "후미",
-      "friend": "{friend}"
+      "friend": "{friend}",
+      "doze": "꾸벅",
+      "purr": "골골"
     },
     "heartCells": "후미 마음 {level}단계. 다섯 칸 가운데 {filled}칸이 찼고 {faded}칸이 흐려졌어요",
     "friendLine": {

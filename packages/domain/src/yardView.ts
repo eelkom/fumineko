@@ -45,6 +45,9 @@ export interface YardLogRow {
   what: YardLogWhat;
 }
 
+/** 마당이 세는 봉투. 지운 것과 예시는 뺀다 */
+const realEnvelopes = (entries: readonly Entry[]): Entry[] => entries.filter((e) => isActive(e) && !e.isSample);
+
 /** 화면이 함께 쓰는 지금의 사실 */
 function factsOf(scene: YardScene) {
   const today = toLocalDate(scene.now);
@@ -63,6 +66,24 @@ function factsOf(scene: YardScene) {
     welcomed: log.some((item) => item.kind === "welcome"),
     leveledUp: log.some((item) => item.kind === "levelUp"),
   };
+}
+
+/** 마당 후미의 자세. 확정 그림은 그대로 두고 표정, 자리, 작은 선으로만 나눈다 */
+export type FumiPose = "sleep" | "sulky" | "stretch" | "doze" | "sunset" | "drowsy" | "roll" | "nap" | "rest";
+
+const POSE_BEFORE = { morning: "stretch", day: "doze", evening: "sunset", night: "drowsy" } as const satisfies Record<DayPart, FumiPose>;
+const POSE_AFTER = { morning: "roll", day: "nap", evening: "rest", night: "drowsy" } as const satisfies Record<DayPart, FumiPose>;
+
+/**
+ * 지금 후미의 자세. 불을 끈 밤은 잠들고, 서운한 동안은 시무룩하다. 그 밖에는 시간대와 그날 봉투를 보냈는지로 정한다.
+ * 보내기 전은 아침 기지개, 낮 우체통 옆 꾸벅, 저녁 노을 보기, 밤 졸린 눈이고, 보낸 뒤는 아침 뒹굴기, 낮 낮잠, 저녁 쉬기, 밤 졸린 눈이다
+ */
+export function fumiPose(scene: YardScene): FumiPose {
+  const f = factsOf(scene);
+  if (f.asleep) return "sleep";
+  if (f.sulky) return "sulky";
+  const sent = realEnvelopes(scene.entries).some((e) => e.localDate === f.today);
+  return (sent ? POSE_AFTER : POSE_BEFORE)[f.part];
 }
 
 /**
@@ -119,7 +140,7 @@ function logWhat(item: YardLogItem, level: number): YardLogWhat {
 }
 
 /** 실제 봉투(예시와 지운 기록을 뺀)를 보낸 날 */
-const sentDays = (entries: readonly Entry[]): Set<LocalDate> => new Set(entries.filter((e) => isActive(e) && !e.isSample).map((e) => e.localDate));
+const sentDays = (entries: readonly Entry[]): Set<LocalDate> => new Set(realEnvelopes(entries).map((e) => e.localDate));
 
 /** 어제부터 거꾸로 이어진, 만난 뒤 봉투를 보내지 않은 날 수 */
 function restedBefore(today: LocalDate, firstMet: LocalDate | null, sent: Set<LocalDate>): number {
@@ -149,7 +170,7 @@ export function yardLog(scene: YardScene): YardLogRow[] {
   }
 
   const happened: { at: string; what: YardLogWhat }[] = f.log.map((item) => ({ at: item.at, what: logWhat(item, scene.state.level + 1) }));
-  const envelope = scene.entries.find((e) => isActive(e) && !e.isSample && e.localDate === f.today);
+  const envelope = realEnvelopes(scene.entries).find((e) => e.localDate === f.today);
   if (envelope) {
     const first = ![...sent].some((d) => d < f.today);
     happened.push({ at: envelope.createdAt, what: { key: first ? "envelopeFirst" : "envelope" } });

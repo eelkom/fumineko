@@ -653,7 +653,9 @@
       "label": "Fumi's yard",
       "home": "Fumi's",
       "fumi": "Fumi",
-      "friend": "{friend}"
+      "friend": "{friend}",
+      "doze": "nod",
+      "purr": "purr"
     },
     "heartCells": "Fumi's heart level {level}. {filled} of 5 filled, {faded} faded",
     "friendLine": {

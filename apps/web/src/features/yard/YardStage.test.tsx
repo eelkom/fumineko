@@ -1,6 +1,6 @@
-import { cleanup, screen } from "@testing-library/react";
+import { cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { YardStage } from "./YardStage";
 
@@ -10,12 +10,12 @@ const NOW = new Date(2026, 11, 9, 22, 10);
 type Props = Partial<Parameters<typeof YardStage>[0]>;
 
 function renderStage(props: Props = {}) {
-  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." asleep={false} sulky={false} leaves={0} visitor={null} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} {...props} />);
+  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" leaves={0} visitor={null} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
 }
 
 describe("후미네 마당 무대", () => {
   it("AC-1 후미를 누르면 그날 기분 표정을 잠깐 짓는다", async () => {
-    renderStage({ sulky: true });
+    renderStage({ pose: "sulky" });
     const fumi = screen.getByRole("button", { name: "후미" });
     expect(fumi.getAttribute("data-face")).toBe("meh");
     await userEvent.click(fumi);
@@ -23,7 +23,7 @@ describe("후미네 마당 무대", () => {
   });
 
   it("AC-2 불을 끈 밤에는 후미가 자고 후미네 집 창만 꺼진다", async () => {
-    renderStage({ asleep: true });
+    renderStage({ pose: "sleep" });
     const fumi = screen.getByRole("button", { name: "후미" });
     expect(fumi.getAttribute("data-face")).toBe("sleep");
     // 자는 후미를 누르면 깨지 않고 뒤척이기만 한다
@@ -48,5 +48,65 @@ describe("후미네 마당 무대", () => {
     expect(screen.queryByText("나 여기 좀 더 있을래.")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "소바" }));
     expect(screen.getByText("나 여기 좀 더 있을래.")).toBeTruthy();
+  });
+
+  it("AC-1 시간대 자세마다 Figma 시간대 판의 얼굴과 작은 선을 쓰고, 꾸벅과 졸린 눈은 z 없이 눈만 감는다", () => {
+    const cases = [
+      ["stretch", "good"],
+      ["doze", "sleep"],
+      ["sunset", "base"],
+      ["drowsy", "sleep"],
+      ["roll", "great"],
+      ["nap", "sleep"],
+      ["rest", "good"],
+    ] as const;
+    for (const [pose, face] of cases) {
+      renderStage({ pose });
+      const fumi = screen.getByRole("button", { name: "후미" });
+      expect([fumi.getAttribute("data-pose"), fumi.getAttribute("data-face")]).toEqual([pose, face]);
+      cleanup();
+    }
+    renderStage({ pose: "doze" });
+    expect(screen.getByText("꾸벅")).toBeTruthy();
+    // 꾸벅 졸다가 문지르면 골골만 남는다
+    const dozing = screen.getByRole("button", { name: "후미" });
+    fireEvent.pointerDown(dozing, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(dozing, { clientX: 70, clientY: 0 });
+    expect(screen.queryByText("꾸벅")).toBeNull();
+    expect(screen.getByText("골골")).toBeTruthy();
+  });
+
+  it("AC-2 후미를 문지르면 골골하고 한 번 쓰다듬은 것으로 세며, 문지르고 뗀 누르기는 기분 표정으로 바꾸지 않는다", () => {
+    const onRub = vi.fn();
+    renderStage({ pose: "sunset", onRub });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    fireEvent.pointerDown(fumi, { clientX: 100, clientY: 50 });
+    fireEvent.pointerMove(fumi, { clientX: 130, clientY: 50 });
+    expect(onRub).not.toHaveBeenCalled();
+    fireEvent.pointerMove(fumi, { clientX: 100, clientY: 50 });
+    expect(onRub).toHaveBeenCalledTimes(1);
+    expect(fumi.hasAttribute("data-purr")).toBe(true);
+    expect(fumi.getAttribute("data-face")).toBe("good");
+    expect(screen.getByText("골골")).toBeTruthy();
+    fireEvent.pointerUp(fumi);
+    fireEvent.click(fumi);
+    expect(fumi.getAttribute("data-face")).toBe("good");
+  });
+
+  it("AC-2 누르지 않고 지나가는 마우스와 자는 후미를 문지르는 것은 쓰다듬기로 세지 않는다", () => {
+    const onRub = vi.fn();
+    renderStage({ pose: "sunset", onRub });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    fireEvent.pointerMove(fumi, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(fumi, { clientX: 200, clientY: 0 });
+    expect(onRub).not.toHaveBeenCalled();
+    cleanup();
+    renderStage({ pose: "sleep", onRub });
+    const asleep = screen.getByRole("button", { name: "후미" });
+    fireEvent.pointerDown(asleep, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(asleep, { clientX: 100, clientY: 0 });
+    expect(onRub).not.toHaveBeenCalled();
+    expect(asleep.hasAttribute("data-stir")).toBe(true);
+    expect(asleep.hasAttribute("data-purr")).toBe(false);
   });
 });

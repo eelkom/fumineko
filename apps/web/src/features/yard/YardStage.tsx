@@ -1,6 +1,6 @@
 "use client";
 
-import type { FriendId, Mood } from "@fumineko/domain";
+import type { FriendId, FumiPose, Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useEffect, useState } from "react";
 import { Alley } from "@/entities/pet/Alley";
@@ -8,6 +8,7 @@ import { POSTBOX_EAR } from "@/entities/pet/alleyArt";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { skyAt } from "@/entities/pet/sky";
+import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
 
 /** 골목 그림 높이. 그 아래는 앞마당이다 */
@@ -16,13 +17,30 @@ const ALLEY_HEIGHT = 232;
 const SHOW_MS = 2400;
 const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as const satisfies Record<Mood, Expression>;
 
-/** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 누른 뒤 잠깐은 그날 기분 표정, 서운한 동안은 시무룩, 그 밖에는 좋은 얼굴이다 */
-function faceOf({ asleep, tapped, todayMood, sulky }: { asleep: boolean; tapped: boolean; todayMood: Mood | null; sulky: boolean }): Expression {
-  if (asleep) return "sleep";
+/**
+ * 자세마다의 얼굴(Figma 252:3041). 무료 마당은 기분 얼굴 다섯, 기다리는 얼굴(기본), 자는 얼굴만 쓴다.
+ * 꾸벅과 졸린 눈은 자는 얼굴을 쓰되 잠든 것이 아니라서 z를 CSS로 숨긴다(Yard.module.css)
+ */
+const POSE_FACE = {
+  sleep: "sleep",
+  sulky: "meh",
+  stretch: "good",
+  doze: "sleep",
+  sunset: "base",
+  drowsy: "sleep",
+  roll: "great",
+  nap: "sleep",
+  rest: "good",
+} as const satisfies Record<FumiPose, Expression>;
+
+/** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 누른 뒤 잠깐은 그날 기분 표정, 문지르는 동안은 좋은 얼굴, 그 밖에는 자세의 얼굴이다 */
+function faceOf({ pose, tapped, purring, todayMood }: { pose: FumiPose; tapped: boolean; purring: boolean; todayMood: Mood | null }): Expression {
+  if (pose === "sleep") return "sleep";
+  if (purring) return "good";
   if (tapped) return todayMood ? MOOD_FACE[todayMood] : "okay";
-  if (sulky) return "meh";
-  return "good";
+  return POSE_FACE[pose];
 }
+
 /** 앞마당 낙엽(Figma 252:4148): 무대 안 가운데 자리(x는 무대 폭 343 기준), 기울기, 빛. 비운 날 하루에 다섯 잎씩, 사흘이면 다 쌓인다 */
 const LEAF_SPOTS = [
   [30, 330, 0, 1],
@@ -55,26 +73,27 @@ const pct = (x: number) => `${((x / STAGE_W) * 100).toFixed(2)}%`;
 
 /**
  * 후미네 마당 무대. 오늘 화면과 같은 골목(시각에 따른 하늘, 우체통)에 후미네 집 문패, 앞마당의 짧은 후미와 말풍선,
- * 와 있는 친구, 쌓인 낙엽을 그린다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다), 친구를 누르면 친구가 손글씨로 한마디 한다
+ * 와 있는 친구, 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다),
+ * 문지르면 골골하며 쓰다듬은 것으로 센다(자는 동안은 뒤척이기만 한다). 친구를 누르면 친구가 손글씨로 한마디 한다
  */
 export function YardStage({
   now,
   speech,
-  asleep,
-  sulky,
+  pose,
   leaves,
   visitor,
   todayMood,
   friendLine,
+  onRub,
 }: {
   now: Date;
   speech: string;
-  asleep: boolean;
-  sulky: boolean;
+  pose: FumiPose;
   leaves: number;
   visitor: FriendId | null;
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
+  onRub: () => void;
 }) {
   const t = useTranslations("yard");
   const tName = useTranslations("character");
@@ -89,7 +108,11 @@ export function YardStage({
     return () => clearTimeout(timer);
   }, [tapped, talking]);
 
-  const face = faceOf({ asleep, tapped, todayMood, sulky });
+  const asleep = pose === "sleep";
+  // 자는 후미는 문질러도 깨지 않고 뒤척이기만 한다
+  const rub = useRub(asleep ? () => setTapped(true) : onRub);
+  const purring = rub.purring && !asleep;
+  const face = faceOf({ pose, tapped, purring, todayMood });
   return (
     <section className={styles.stage} aria-label={t("stage.label")}>
       <div className={styles.alley}>
@@ -126,15 +149,37 @@ export function YardStage({
       <button
         type="button"
         className={styles.fumi}
-        onClick={() => setTapped(true)}
+        onClick={() => {
+          if (!rub.consumeRubbed()) setTapped(true);
+        }}
+        {...rub.handlers}
         aria-label={t("stage.fumi")}
         data-press
         data-face={face}
+        data-pose={pose}
+        data-purr={purring ? "" : undefined}
         data-stir={asleep && tapped ? "" : undefined}
       >
+        <PoseMarks pose={pose} />
         <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
+        {pose === "doze" && !tapped && !purring && <span className={styles.poseWord}>{t("stage.doze")}</span>}
+        {purring && <span className={styles.poseWord}>{t("stage.purr")}</span>}
       </button>
     </section>
+  );
+}
+
+/** 자세의 작은 선(Figma 252:4258). 기지개는 양 끝에 쭉 뻗은 선, 뒹굴기는 양 끝에 흔들 선이다. 그림 좌표는 후미 그림(156x130)과 같다 */
+function PoseMarks({ pose }: { pose: FumiPose }) {
+  if (pose !== "stretch" && pose !== "roll") return null;
+  return (
+    <svg className={styles.marks} viewBox="0 0 156 130" aria-hidden="true">
+      {pose === "stretch" ? (
+        <path d="M2 82L-10 78M2 90H-12M2 98L-10 102M150 92H164M150 100L162 104" fill="none" stroke="var(--color-brown)" strokeWidth="2" strokeLinecap="round" />
+      ) : (
+        <path d="M-2 80C-8 88-8 98-2 106M-10 76C-18 88-18 100-10 110M152 78C158 86 158 96 152 104M160 74C168 86 168 98 160 108" fill="none" stroke="var(--color-brown)" strokeWidth="2" strokeLinecap="round" />
+      )}
+    </svg>
   );
 }
 

@@ -103,6 +103,8 @@
 }
 .fumi {
   right: 22%;
+  /* 손가락으로 옆으로 문지르면 골골하고, 위아래로 밀면 화면이 그대로 내려간다 */
+  touch-action: pan-y;
 }
 .fumi svg {
   display: block;
@@ -121,6 +123,62 @@
   60% {
     rotate: 2deg;
   }
+}
+/* 시간대 자세(Figma 252:3041, 252:4258). 확정 그림은 그대로 두고 기울기, 자리, 작은 선만 바꾼다 */
+.fumi[data-pose="doze"] {
+  right: 10%;
+}
+.fumi[data-pose="stretch"] svg:not(.marks) {
+  transform-origin: 30% 100%;
+  rotate: 2deg;
+}
+/* 꾸벅과 졸린 눈은 눈만 감고 z는 그리지 않는다 */
+.fumi[data-pose="doze"] [data-part="z"],
+.fumi[data-pose="drowsy"] [data-part="z"] {
+  display: none;
+}
+/* 뒹굴기: 몸을 살짝 들썩인다 */
+.fumi[data-pose="roll"] svg:not(.marks) {
+  animation: roll 1600ms ease-in-out infinite;
+}
+@keyframes roll {
+  50% {
+    translate: 0 -3px;
+    rotate: -1.5deg;
+  }
+}
+/* 문지르면 골골: 몸을 잘게 떤다 */
+.fumi[data-purr] svg:not(.marks) {
+  animation: purr 180ms linear 6;
+}
+@keyframes purr {
+  50% {
+    translate: 1px 0;
+  }
+}
+/* 자세의 작은 선. 후미 그림과 같은 좌표로 겹친다 */
+.fumi .marks {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+/* 꾸벅, 골골 같은 손글씨 한마디. 머리 위에 둔다 */
+.poseWord {
+  position: absolute;
+  top: 24%;
+  right: 22%;
+  font-family: var(--font-family-hand);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-brown);
+  white-space: nowrap;
+  pointer-events: none;
+}
+:global(html[lang="ja"]) .poseWord {
+  font-family: var(--font-family-hand-ja);
 }
 .friend {
   left: 6%;

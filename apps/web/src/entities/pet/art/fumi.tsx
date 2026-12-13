@@ -128,7 +128,9 @@ const FACES: Record<Expression, ReactNode> = {
       <Line d="M-17 1 H-9 M9 1 H17" w={2} />
       <Line d="M-2 7 H2" w={1.6} />
       <Blush />
-      <Line d="M26 -26 h7 l-7 8 h7 M38 -42 h10 l-10 12 h10" w={1.8} />
+      <g data-part="z">
+        <Line d="M26 -26 h7 l-7 8 h7 M38 -42 h10 l-10 12 h10" w={1.8} />
+      </g>
     </>
   ),
 };
