@@ -423,3 +423,33 @@ for (const lang of ["ko", "en", "ja"] as const) {
     expect(topVisible).toBe(true);
   });
 }
+
+test("단골 카드 AC-8 AC-10 375×812에서 첫 답장을 닫으면 탭 바 위에 카드가 오고, 끝까지 내리면 본문이 카드에 가리지 않으며, axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  const card = page.getByRole("complementary", { name: "후미네 마당에 친구가 놀러 와요" });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  const nav = (await page.getByRole("navigation").last().boundingBox())!;
+  expect((await card.boundingBox())!.y + (await card.boundingBox())!.height).toBeLessThanOrEqual(nav.y);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  // 빈자리와 화면 읽기 전용 글을 뺀 본문의 마지막 칸은 끝까지 내렸을 때 카드 위에서 끝난다
+  const overlap = await card.evaluate((el) => {
+    let last = el.previousElementSibling;
+    while (last && (last.getAttribute("aria-hidden") === "true" || last.getBoundingClientRect().height <= 1)) last = last.previousElementSibling;
+    return last!.getBoundingClientRect().bottom - el.getBoundingClientRect().top;
+  });
+  expect(overlap).toBeLessThanOrEqual(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await card.getByRole("button", { name: "닫기" }).click();
+  await expect(card).toHaveCount(0);
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});

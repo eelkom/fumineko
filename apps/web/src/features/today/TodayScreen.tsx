@@ -10,6 +10,7 @@ import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
 import { KeepSafeLine } from "./KeepSafeLine";
+import { DangolNudgeSlot, useNoteDangolNudge } from "./DangolNudgeSlot";
 import { LoginPromptLine } from "./LoginPromptLine";
 import { MoveOutLine } from "./MoveOutLine";
 import { NewsAlertLine } from "./NewsAlertLine";
@@ -72,9 +73,12 @@ export function TodayScreen() {
   const noteOpened = openedOn === today;
   // 답장 시트를 닫으면(쪽지가 펴진 채로 남는다) 스토어에 알린다. 처음 연 사람의 예시는 이때 말없이 걷힌다
   const replySheetClosed = useAppStore((s) => s.replySheetClosed);
-  const openNote = () => {
+  // 첫 답장 시트를 닫은 날 탭 바 위에 단골 카드가 한 번 온다
+  const noteDangolNudge = useNoteDangolNudge();
+  const onReplyClosed = () => {
     setOpenedOn(today);
     replySheetClosed();
+    noteDangolNudge();
   };
   // 기록한 날 쪽지 아래에 기록 지키기 안내가 하루 하나 온다. 처음 기록한 날은 로그인 권유, 다음 기록한 날은 홈 화면 안내다.
   // 쪽지를 끈 사람은 펼 쪽지가 없어 봉투를 보낸 직후 쪽지 자리에 온다
@@ -103,7 +107,7 @@ export function TodayScreen() {
     <div className={styles.screen}>
       <TodayHeader onOpenDay={openDaySheet} />
       <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} homeSeq={homeSeq} detailHidden={sheetDay !== null} />
-      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={openNote} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
+      {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={onReplyClosed} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
       {showBlocked && <MoveOutLine blocked />}
       {/* 오늘 소식 알림에 답했으면(answered) 그 자리는 그날 비고, 기록 지키기 안내는 다음 봉투를 보낸 날로 밀린다 */}
       {showKeepSafe && newsAsk === "ask" && <NewsAlertLine />}
@@ -112,6 +116,7 @@ export function TodayScreen() {
       {showRecall && <RecallCard recall={recall} onOpenDay={openDaySheet} />}
       {sheetDay && <LazyDaySheet initialDate={sheetDay} onDateChange={focusDate} onClose={closeDaySheet} />}
       <GrowthFeedback growth={growth} canCelebrate={canCelebrate} />
+      <DangolNudgeSlot />
     </div>
   );
 }

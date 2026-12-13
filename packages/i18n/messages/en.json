@@ -69,7 +69,13 @@
       "after": "Got your envelope."
     },
     "weekSent": "You sent {name} an envelope on {count} of the last 7 days",
-    "yesterdayRested": "Yesterday has a rest stamp"
+    "yesterdayRested": "Yesterday has a rest stamp",
+    "dangolNudge": {
+      "title": "Friends visit Fumi's yard",
+      "body": "As a Regular, Soba, Pote and Yuzu take turns visiting each day. The yearly plan starts with 7 days free.",
+      "cta": "See Regular perks",
+      "close": "Close"
+    }
   },
   "mood": {
     "1": "Rough",
@@ -707,6 +713,11 @@
       "appStore": "Get it on the App Store",
       "qr": "Point your phone camera here to open the App Store.",
       "qrLabel": "QR code to the App Store",
+      "close": "Close"
+    },
+    "appNotice": {
+      "title": "Keep going in the app",
+      "body": "Sign in to the app with the same account and everything you have written carries over. The app also has widgets, reminders and Regulars.",
       "close": "Close"
     }
   }

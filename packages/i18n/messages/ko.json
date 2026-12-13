@@ -69,7 +69,13 @@
       "after": "봉투 잘 받았어."
     },
     "weekSent": "7일 중 {count}일, {name}에게 봉투를 보냈어요",
-    "yesterdayRested": "어제는 쉼 우표를 붙여 뒀어요"
+    "yesterdayRested": "어제는 쉼 우표를 붙여 뒀어요",
+    "dangolNudge": {
+      "title": "후미네 마당에 친구가 놀러 와요",
+      "body": "단골이 되면 소바, 포테, 유즈가 하루씩 번갈아 놀러 와요. 연간은 7일 무료예요.",
+      "cta": "단골 혜택 보기",
+      "close": "닫기"
+    }
   },
   "mood": {
     "1": "힘들어",
@@ -707,6 +713,11 @@
       "appStore": "App Store에서 받기",
       "qr": "휴대폰 카메라로 비추면 App Store가 열려요.",
       "qrLabel": "App Store로 가는 QR 코드",
+      "close": "닫기"
+    },
+    "appNotice": {
+      "title": "앱에서도 이어서 써요",
+      "body": "같은 계정으로 앱에 로그인하면 지금까지의 기록이 그대로 이어져요. 앱에서는 위젯과 알림, 단골도 쓸 수 있어요.",
       "close": "닫기"
     }
   }

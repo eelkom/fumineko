@@ -240,7 +240,20 @@ describe("IndexedDB 저장소", () => {
     await repo.write({ profiles: [stamped] });
     repo.close();
     expect(await (await openRepo("db-v13")).profiles.getAll()).toEqual([stamped]);
-    expect(DB_VERSION).toBe(14);
+  });
+
+  it("버전 14에 저장된 프로필은 버전 15에서도 그대로 읽히고, 단골 카드가 온 날과 닫은 것을 쓰면 다시 열어도 남는다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-10T10:00:00.000Z", character: "fumi" as const, settingsAt: "2026-12-10T10:00:00.000Z" };
+    const old = await openDB("db-v14", 14, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 14) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v14");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const nudged = { ...profile, dangolNudgeOn: "2026-12-13", dangolNudgeClosed: true };
+    await repo.write({ profiles: [nudged] });
+    repo.close();
+    expect(await (await openRepo("db-v14")).profiles.getAll()).toEqual([nudged]);
+    expect(DB_VERSION).toBe(15);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {
