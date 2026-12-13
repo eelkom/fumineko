@@ -60,3 +60,19 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* 컴퓨터에서는 앱 받기 버튼 자리에 QR 코드와 안내 한 줄 */
+.qr {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+.qr svg {
+  flex: none;
+  border: 1px solid var(--color-fold);
+}
+.qrText {
+  margin: 0;
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}

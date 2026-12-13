@@ -29,6 +29,8 @@ export interface SyncViewState {
   syncedAt?: string | undefined;
   /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
   loginFailed: boolean;
+  /** 이 화면을 연 동안 로그인을 마쳤다(웹은 Google에서 막 돌아왔다). 로그인 직후 한 번 오는 안내가 쓴다 */
+  loginCompleted: boolean;
   /** 로그인했는지 알았는가. 로그인한 흔적이 있으면 세션을 읽을 때까지 거짓이다(그동안 signedIn은 거짓이어도 손님이라는 뜻이 아니다) */
   authKnown: boolean;
   /**
@@ -305,6 +307,7 @@ export function createSyncController({
     status: config ? "guest" : "unavailable",
     signedIn: false,
     loginFailed,
+    loginCompleted: false,
     authKnown: !hinted,
     lastMethod: config ? lastLoginMethod.get() : null,
     async signIn(returnTo, { screen, inApp, method = "google" }) {
@@ -324,7 +327,7 @@ export function createSyncController({
       if (result.kind === "cancelled") return;
       lastLoginMethod.save(method);
       view.setState({ lastMethod: method });
-      analytics.track("login_completed", {});
+      loginCompleted();
       setUser(result.user);
     },
     async agreeTerms({ ageConfirmed }) {
@@ -398,6 +401,12 @@ export function createSyncController({
     },
   }));
 
+  /** 이 화면을 연 동안 로그인을 마쳤다. 분석에 남기고 로그인 직후 안내가 볼 수 있게 한다 */
+  function loginCompleted() {
+    analytics.track("login_completed", {});
+    view.setState({ loginCompleted: true });
+  }
+
   const runSoon = () => {
     if (!canAutoSync()) return;
     clearTimeout(timer);
@@ -436,7 +445,7 @@ export function createSyncController({
       .then((s) => s.auth.current())
       .then((current) => {
         if (disposed) return;
-        if (current && returningFromLogin) analytics.track("login_completed", {});
+        if (current && returningFromLogin) loginCompleted();
         setUser(current);
         view.setState({ authKnown: true });
       })
