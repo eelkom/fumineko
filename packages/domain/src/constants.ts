@@ -116,3 +116,6 @@ export const LEAVES_MAX = 5;
 export const UNREAD_LETTERS_MAX = 3;
 /** 후미가 나를 부르는 애칭의 저장 한도(UTF-16 단위). 화면은 10자까지 받고, 이모지처럼 두 단위인 글자도 들어가게 두 배로 둔다 */
 export const NICKNAME_MAX_UNITS = 20;
+
+/** 출시 첫날부터 평생 창립가를 여는 날 수. 기간은 늘리지 않는다 */
+export const FOUNDING_DAYS = 14;
