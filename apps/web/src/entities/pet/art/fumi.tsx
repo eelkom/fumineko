@@ -140,7 +140,7 @@ function Head({ ol, expression = "base", front = false }: { ol: boolean; express
   const left = front ? -34 : -30;
   return (
     <g transform={HEAD_SHIFT}>
-      <g transform={HEAD_AT}>
+      <g transform={HEAD_AT} data-part="head">
         {EARS.map((d) => (
           <path key={d} {...paint(ol, C.base)} strokeWidth={ol ? HEAD_OL : undefined} d={d} />
         ))}

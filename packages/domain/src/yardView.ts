@@ -1,4 +1,4 @@
-import { FREE_FRIEND_DAYS, YARD_ANNIVERSARY_DAYS, YARD_LOG_MIN_ROWS, YARD_TIME_LINES, type YardLogKind } from "./constants";
+import { FREE_FRIEND_DAYS, YARD_ANNIVERSARY_DAYS, YARD_BEHAVIOR_LEVEL, YARD_LOG_MIN_ROWS, YARD_TIME_LINES, type YardLogKind } from "./constants";
 import { addDays, toLocalDate, type LocalDate } from "./localDate";
 import { isActive } from "./records";
 import type { Entry, YardLogItem, YardState } from "./schema";
@@ -15,7 +15,7 @@ export interface YardScene {
 }
 
 export type YardSpeech =
-  | { key: "firstDay" | "returned" | "recovered" | "sleep" | "levelUp" }
+  | { key: "firstDay" | "returned" | "recovered" | "sleep" | "levelUp" | "greet" }
   | { key: "friend"; friend: FriendId }
   | { key: "anniversary"; day: number }
   | { key: "season"; season: Season; index: number }
@@ -23,7 +23,7 @@ export type YardSpeech =
 
 export interface YardStatus {
   /** 지금 후미는 */
-  doing: { key: "sleeping" | "firstDay" | "returned" | "recovered" } | { key: "withFriend"; friend: FriendId } | { key: "time"; part: DayPart };
+  doing: { key: "sleeping" | "firstDay" | "returned" | "recovered" | "greeting" } | { key: "withFriend"; friend: FriendId } | { key: "time"; part: DayPart };
   /** 후미 마음 줄 오른쪽 설명 */
   heart: { key: "sulky" | "recovered" | "lightsOff" } | { key: "level"; level: number };
   /** 기록 아래 안내 한 줄 */
@@ -48,6 +48,12 @@ export interface YardLogRow {
 /** 마당이 세는 봉투. 지운 것과 예시는 뺀다 */
 const realEnvelopes = (entries: readonly Entry[]): Entry[] => entries.filter((e) => isActive(e) && !e.isSample);
 
+/** 후미 마음 단계로 열리는 행동 */
+export type YardBehavior = keyof typeof YARD_BEHAVIOR_LEVEL;
+
+/** 그 행동이 열렸는가. 단계는 내려가지 않으니 한 번 열린 행동은 흐려진 칸이 있어도 그대로다 */
+export const behaviorOpen = (state: YardState, behavior: YardBehavior): boolean => state.level + 1 >= YARD_BEHAVIOR_LEVEL[behavior];
+
 /** 화면이 함께 쓰는 지금의 사실 */
 function factsOf(scene: YardScene) {
   const today = toLocalDate(scene.now);
@@ -55,10 +61,15 @@ function factsOf(scene: YardScene) {
   const day = metDay(scene.firstMet, today);
   const visitor = friendsInYard(hour) ? freeVisitor(day) : null;
   const log = todayLog(scene.state, today);
+  const part = dayPart(hour);
+  const sent = realEnvelopes(scene.entries).some((e) => e.localDate === today);
   return {
     today,
     day,
-    part: dayPart(hour),
+    part,
+    sent,
+    /** 마중: 봉투를 보내기 전 아침에 마당 문 앞에서 기다린다. 친구가 온 아침은 친구가 먼저다 */
+    greeting: part === "morning" && !sent && visitor === null && behaviorOpen(scene.state, "greet"),
     visitor,
     asleep: lightsAreOff(scene.state, today, hour),
     sulky: scene.state.sulky === true,
@@ -69,26 +80,28 @@ function factsOf(scene: YardScene) {
 }
 
 /** 마당 후미의 자세. 확정 그림은 그대로 두고 표정, 자리, 작은 선으로만 나눈다 */
-export type FumiPose = "sleep" | "sulky" | "stretch" | "doze" | "sunset" | "drowsy" | "roll" | "nap" | "rest";
+export type FumiPose = "sleep" | "sulky" | "greet" | "stretch" | "doze" | "sunset" | "drowsy" | "roll" | "nap" | "rest";
 
 const POSE_BEFORE = { morning: "stretch", day: "doze", evening: "sunset", night: "drowsy" } as const satisfies Record<DayPart, FumiPose>;
 const POSE_AFTER = { morning: "roll", day: "nap", evening: "rest", night: "drowsy" } as const satisfies Record<DayPart, FumiPose>;
 
 /**
  * 지금 후미의 자세. 불을 끈 밤은 잠들고, 서운한 동안은 시무룩하다. 그 밖에는 시간대와 그날 봉투를 보냈는지로 정한다.
- * 보내기 전은 아침 기지개, 낮 우체통 옆 꾸벅, 저녁 노을 보기, 밤 졸린 눈이고, 보낸 뒤는 아침 뒹굴기, 낮 낮잠, 저녁 쉬기, 밤 졸린 눈이다
+ * 보내기 전은 아침 기지개, 낮 우체통 옆 꾸벅, 저녁 노을 보기, 밤 졸린 눈이고, 보낸 뒤는 아침 뒹굴기, 낮 낮잠, 저녁 쉬기, 밤 졸린 눈이다.
+ * 뒹굴기가 열리기 전 보낸 아침은 편히 쉬고, 마중이 열리면 보내기 전 아침에 마당 문 앞에서 기다린다
  */
 export function fumiPose(scene: YardScene): FumiPose {
   const f = factsOf(scene);
   if (f.asleep) return "sleep";
   if (f.sulky) return "sulky";
-  const sent = realEnvelopes(scene.entries).some((e) => e.localDate === f.today);
-  return (sent ? POSE_AFTER : POSE_BEFORE)[f.part];
+  if (f.greeting) return "greet";
+  const pose = (f.sent ? POSE_AFTER : POSE_BEFORE)[f.part];
+  return pose === "roll" && !behaviorOpen(scene.state, "roll") ? "rest" : pose;
 }
 
 /**
  * 무대 말풍선. 불을 끈 밤은 늘 잘 자라는 말이다. 그날 처음 열었으면 처음 온 날, 친구가 온 날, 기념일, 돌아온 날 순서로 먼저 거는 말을 하고,
- * 단계가 오른 날과 돌아와 쓰다듬은 날은 그 이야기를 하고, 그런 날이 아니면 계절 인사를 한다. 같은 날 다시 열면 시간대 말이다.
+ * 단계가 오른 날과 돌아와 쓰다듬은 날은 그 이야기를 하고, 마중하는 아침은 기다렸다고 하며, 그런 날이 아니면 계절 인사를 한다. 같은 날 다시 열면 시간대 말이다.
  * 그날 처음 연 화면에서 쓰다듬어 마음이 돌아오거나 단계가 오르면 그 자리에서 그 이야기로 바뀐다.
  * 같은 종류의 말이 여럿이면 만난 지 N일로 골라 같은 날 같은 때면 늘 같다
  */
@@ -102,6 +115,7 @@ export function yardSpeech(scene: YardScene, first: boolean): YardSpeech {
   if (first && f.sulky) return { key: "returned" };
   if (first && f.leveledUp) return { key: "levelUp" };
   if (first && f.welcomed) return { key: "recovered" };
+  if (first && f.greeting) return { key: "greet" };
   if (first) return { key: "season", season: seasonOf(f.today), index };
   return { key: "time", part: f.part, index };
 }
@@ -119,7 +133,9 @@ export function yardStatus(scene: YardScene): YardStatus {
           ? { key: "returned" }
           : f.welcomed
             ? { key: "recovered" }
-            : { key: "time", part: f.part };
+            : f.greeting
+              ? { key: "greeting" }
+              : { key: "time", part: f.part };
   const heart: YardStatus["heart"] = f.asleep ? { key: "lightsOff" } : f.sulky ? { key: "sulky" } : f.welcomed ? { key: "recovered" } : { key: "level", level: scene.state.level + 1 };
   const footer: YardStatus["footer"] = f.asleep
     ? { key: "sleeping" }
