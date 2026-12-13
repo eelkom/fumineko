@@ -62,7 +62,7 @@ export function useIndexedDbStore(): { store: AppStore | null; sync: SyncControl
         if (cancelled) return repo.close();
         const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received, utm }, { visitMemory: { recall, remember } });
         const stopDay = startDayWatch(next);
-        const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics, onUser: (id) => void billing.identify(id) });
+        const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics, onUser: (id, record) => void billing.identify(id, record) });
         cleanup = () => {
           stopDay();
           controller.getState().dispose();

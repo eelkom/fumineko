@@ -1,7 +1,8 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
+import { DANGOL_TRANSACTIONS_MAX } from "@fumineko/contracts";
 import { DANGOL_PLANS, DANGOL_PRODUCT_ID, type DangolPlan } from "@fumineko/contracts/billing";
 import { reportError } from "@/platform/reportError";
-import { type BillingService, type DangolOffer, type DangolStatus, NOT_DANGOL, type PurchaseOutcome, type RestoreOutcome } from "./types";
+import { type BillingService, type DangolOffer, type DangolRecorder, type DangolStatus, NOT_DANGOL, type PurchaseOutcome, type RestoreOutcome } from "./types";
 
 /** StoreKit 2가 준 상품 하나 */
 type StoreProduct = { id: string; displayPrice: string; price: number; currencyCode: string; introFree: boolean; trialEligible: boolean };
@@ -36,6 +37,13 @@ const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12
 
 const asError = (error: unknown, what: string) => new Error(`billing ${what} failed`, { cause: error });
 
+/**
+ * 구독이 끝나는 시각에 권한을 다시 읽는다. 기간이 그냥 끝나면 StoreKit이 거래 알림을 보내지 않아, 앱이 켜진 채면 단골로 남기 때문이다.
+ * 스토어가 만료를 반영할 틈을 조금 두고, setTimeout이 다룰 수 있는 것(약 24일)보다 먼 만료는 다음에 상태를 물을 때 다시 건다
+ */
+const EXPIRY_GRACE_MS = 5_000;
+const MAX_TIMER_MS = 2 ** 31 - 1;
+
 /** 플러그인을 받아 단골 결제 입구를 만든다. iOS 앱이 아니면 플러그인을 깨우지 않고 아무것도 팔지 않는다 */
 export function createBillingService(plugin: StoreKitPlugin, available: boolean): BillingService {
   const listeners = new Set<(status: DangolStatus) => void>();
@@ -43,19 +51,69 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
   let products = new Map<string, StoreProduct>();
   /** 로그인한 계정 id. 다음 구매에 appAccountToken으로 싣는다 */
   let account: string | null = null;
+  /** 로그인한 계정의 구매 기록에 남기는 곳. 로그인하지 않았으면 없다 */
+  let recorder: DangolRecorder | null = null;
+  /** 이 계정에 이미 보냈거나 보내는 중인 서명 거래. 같은 거래를 여러 번 보내지 않는다 */
+  const sent = new Set<string>();
+  /** 계정이 바뀔 때마다 올린다. 앞 계정으로 보낸 요청의 결과가 뒤 계정의 표시를 건드리지 않게 한다 */
+  let generation = 0;
+  let expiryTimer: ReturnType<typeof setTimeout> | undefined;
+
+  const notify = (status: DangolStatus) => {
+    for (const listener of listeners) listener(status);
+  };
+
+  /** 아직 이 계정에 보내지 않은 권한을 구매 기록에 남긴다. 실패하면 다음에 다시 보낸다 */
+  const upload = (entitlements: StoreEntitlement[]) => {
+    const record = recorder;
+    if (account === null || record === null) return;
+    const from = generation;
+    const fresh = entitlements.map((e) => e.jws).filter((jws) => !sent.has(jws)).slice(0, DANGOL_TRANSACTIONS_MAX);
+    if (fresh.length === 0) return;
+    for (const jws of fresh) sent.add(jws);
+    record(fresh).then(
+      (results) => {
+        // 다른 계정에 붙은 구매이거나 서버가 받지 않은 거래다. 거래 내용 없이 종류만 알린다
+        for (const result of new Set(results)) if (result === "other_account" || result === "invalid") reportError(new Error(`billing record: ${result}`));
+      },
+      (error: unknown) => {
+        if (from === generation) for (const jws of fresh) sent.delete(jws);
+        reportError(asError(error, "record"));
+      },
+    );
+  };
+
+  /** 다시 읽은 권한을 반영하고 듣는 쪽에 알린다 */
+  const refresh = async () => {
+    try {
+      notify(remember(await plugin.entitlements()));
+    } catch (error) {
+      reportError(asError(error, "refresh"));
+    }
+  };
+
+  /** 가장 먼저 끝나는 구독의 만료 뒤에 권한을 다시 읽도록 건다 */
+  const watchExpiry = (entitlements: StoreEntitlement[]) => {
+    clearTimeout(expiryTimer);
+    expiryTimer = undefined;
+    const now = Date.now();
+    const ends = entitlements.flatMap((e) => (e.expiresAt ? [Date.parse(e.expiresAt)] : [])).filter((t) => t > now);
+    if (ends.length === 0) return;
+    const delay = Math.min(...ends) - now + EXPIRY_GRACE_MS;
+    if (delay <= MAX_TIMER_MS) expiryTimer = setTimeout(() => void refresh(), delay);
+  };
 
   const remember = ({ entitlements }: Entitlements): DangolStatus => {
     last = statusOf(entitlements);
+    watchExpiry(entitlements);
+    upload(entitlements);
     return last;
   };
   let listening: Promise<unknown> | null = null;
   /** 앱 밖의 거래(갱신, 환불, 승인 뒤 결제)를 한 번만 듣기 시작한다. 실패하면 다음에 다시 건다 */
   const listen = () => {
     listening ??= plugin
-      .addListener("entitlementsChanged", (data) => {
-        const status = remember(data);
-        for (const listener of listeners) listener(status);
-      })
+      .addListener("entitlementsChanged", (data) => notify(remember(data)))
       .catch((error: unknown) => {
         listening = null;
         reportError(asError(error, "listen"));
@@ -142,11 +200,18 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
       });
       return restoring;
     },
-    identify(userId) {
+    async identify(userId, record) {
       // UUID가 아닌 id를 실으면 거래를 계정에 이을 수 없다. 싣지 않고 알린다
       if (userId !== null && !UUID_SHAPE.test(userId)) reportError(new Error("billing account id is not a UUID"));
-      account = userId !== null && UUID_SHAPE.test(userId) ? userId : null;
-      return Promise.resolve();
+      const next = userId !== null && UUID_SHAPE.test(userId) ? userId : null;
+      if (next !== account) {
+        sent.clear();
+        generation++;
+      }
+      account = next;
+      recorder = next === null ? null : (record ?? null);
+      // 단골인 채 로그인하면 지금 권한을 그 계정에 남긴다(로그인 전에 산 구매도 여기서 이어진다)
+      if (available && recorder !== null) await status();
     },
     subscribe(listener) {
       listeners.add(listener);

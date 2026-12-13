@@ -1,5 +1,5 @@
 import { DANGOL_PRODUCT_ID } from "@fumineko/contracts/billing";
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBillingService, type StoreEntitlement, type StoreKitPlugin } from "./service";
 import { NOT_DANGOL } from "./types";
 
@@ -182,5 +182,133 @@ describe("단골 결제 입구(StoreKit 2)", () => {
     expect(reported).toHaveLength(1);
     await Promise.all([billing.status(), billing.status(), billing.restore()]);
     expect(addListener).toHaveBeenCalledTimes(2);
+  });
+
+  describe("계정의 구매 기록", () => {
+    const ME = "6f1c2d3e-0000-4000-8000-000000000001";
+    const recorder = () => vi.fn(async (transactions: readonly string[]) => transactions.map(() => "applied" as const));
+
+    it("AC-8 단골인 채 로그인하면 지금 권한의 서명 거래를 그 계정에 남긴다", async () => {
+      const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.lifetime, { jws: "jws-life" })] })) });
+      const record = recorder();
+      await createBillingService(plugin, true).identify(ME, record);
+      await vi.waitFor(() => expect(record).toHaveBeenCalledWith(["jws-life"]));
+    });
+
+    it("AC-8 로그인한 채 사거나 복원하면 그 거래를 남기고, 이미 보낸 거래는 다시 보내지 않는다", async () => {
+      const { plugin } = fakePlugin({ restore: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-month" })] })) });
+      const record = recorder();
+      const billing = createBillingService(plugin, true);
+      await billing.identify(ME, record);
+      vi.mocked(plugin.purchase).mockResolvedValueOnce({ result: "purchased", entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-month" })] });
+      await billing.purchase("monthly");
+      await billing.restore();
+      await billing.status();
+      expect(record.mock.calls).toEqual([[["jws-month"]]]);
+    });
+
+    it("AC-8 앱 밖의 갱신(새 서명 거래)도 남긴다", async () => {
+      const { plugin, push } = fakePlugin();
+      const record = recorder();
+      const billing = createBillingService(plugin, true);
+      await billing.identify(ME, record);
+      push([owned(DANGOL_PRODUCT_ID.yearly, { jws: "jws-renewed" })]);
+      expect(record).toHaveBeenLastCalledWith(["jws-renewed"]);
+    });
+
+    it("AC-8 로그인하지 않았거나 로그아웃하면 남기지 않는다", async () => {
+      const { plugin } = fakePlugin({
+        purchase: vi.fn(async ({ id }: { id: string }) => ({ result: "purchased" as const, entitlements: [owned(id, { jws: `jws-${id}` })] })),
+        entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-before-login" })] })),
+      });
+      const record = recorder();
+      const billing = createBillingService(plugin, true);
+      await billing.purchase("monthly");
+      expect(record).not.toHaveBeenCalled();
+      await billing.identify(ME, record);
+      await billing.identify(null, record);
+      await billing.purchase("yearly");
+      expect(record.mock.calls).toEqual([[["jws-before-login"]]]);
+    });
+
+    it("AC-8 남기지 못하면 알리고 다음에 다시 보낸다. 다른 계정의 구매나 받지 않은 거래는 내용 없이 종류만 알린다", async () => {
+      const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-secret" })] })) });
+      const record = vi.fn<(t: readonly string[]) => Promise<readonly ("applied" | "other_account")[]>>().mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce(["other_account"]);
+      const billing = createBillingService(plugin, true);
+      await billing.identify(ME, record);
+      await vi.waitFor(() => expect(reported.map((e) => e.message)).toEqual(["billing record failed"]));
+      await billing.status();
+      await vi.waitFor(() => expect(reported.map((e) => e.message)).toEqual(["billing record failed", "billing record: other_account"]));
+      expect(record).toHaveBeenCalledTimes(2);
+      expect(reported.some((e) => e.message.includes("jws-secret"))).toBe(false);
+    });
+  });
+
+  describe("보내는 중에 계정이 바뀌면", () => {
+    const A = "6f1c2d3e-0000-4000-8000-00000000000a";
+    const B = "6f1c2d3e-0000-4000-8000-00000000000b";
+
+    it("AC-8 뒤 계정에도 지금 권한을 보내고, 앞 계정의 실패가 뒤 계정의 보낸 표시를 지우지 않는다", async () => {
+      const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-1" })] })) });
+      let failFirst: (e: Error) => void = () => {};
+      const forA = vi.fn(() => new Promise<readonly "applied"[]>((_, reject) => (failFirst = reject)));
+      const forB = vi.fn(async (t: readonly string[]) => t.map(() => "applied" as const));
+      const billing = createBillingService(plugin, true);
+      await billing.identify(A, forA);
+      await billing.identify(B, forB);
+      expect(forB).toHaveBeenCalledWith(["jws-1"]);
+      failFirst(new Error("offline"));
+      await vi.waitFor(() => expect(reported).toHaveLength(1));
+      await billing.status();
+      expect(forB).toHaveBeenCalledTimes(1);
+    });
+
+    it("A에서 로그아웃했다 다시 A가 되어도 앞 요청의 실패가 지금 보내는 중인 거래를 다시 보내게 하지 않는다", async () => {
+      const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.monthly, { jws: "jws-1" })] })) });
+      const rejects: ((e: Error) => void)[] = [];
+      const record = vi.fn(() => new Promise<readonly "applied"[]>((_, reject) => rejects.push(reject)));
+      const billing = createBillingService(plugin, true);
+      await billing.identify(A, record);
+      await billing.identify(null);
+      await billing.identify(A, record);
+      expect(record).toHaveBeenCalledTimes(2);
+      rejects[0]?.(new Error("offline"));
+      await vi.waitFor(() => expect(reported).toHaveLength(1));
+      await billing.status();
+      expect(record).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  describe("앱이 켜진 채 끝나는 구독", () => {
+    beforeEach(() => {
+      vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "Date"] });
+      vi.setSystemTime(new Date("2026-12-14T00:00:00Z"));
+    });
+    afterEach(() => {
+      vi.useRealTimers();
+    });
+
+    it("AC-8 구독이 끝나는 시각이 지나면 권한을 다시 읽어 단골이 끝났다고 알린다", async () => {
+      const trial = owned(DANGOL_PRODUCT_ID.yearly, { isTrial: true, expiresAt: "2026-12-21T00:00:00Z", willRenew: false });
+      const entitlements = vi.fn<StoreKitPlugin["entitlements"]>().mockResolvedValueOnce({ entitlements: [trial] }).mockResolvedValue({ entitlements: [] });
+      const { plugin } = fakePlugin({ entitlements });
+      const billing = createBillingService(plugin, true);
+      const seen: boolean[] = [];
+      billing.subscribe((s) => seen.push(s.active));
+      expect((await billing.status()).active).toBe(true);
+      await vi.advanceTimersByTimeAsync(7 * 86_400_000 - 1000);
+      expect(seen).toEqual([]);
+      await vi.advanceTimersByTimeAsync(10_000);
+      expect(seen).toEqual([false]);
+      expect(entitlements).toHaveBeenCalledTimes(2);
+    });
+
+    it("AC-8 평생이나 아주 먼 만료는 다시 읽기를 걸지 않는다", async () => {
+      const { plugin } = fakePlugin({
+        entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.lifetime), owned(DANGOL_PRODUCT_ID.yearly, { expiresAt: "2027-12-14T00:00:00Z" })] })),
+      });
+      await createBillingService(plugin, true).status();
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 });

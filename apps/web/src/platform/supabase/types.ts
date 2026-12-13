@@ -1,4 +1,4 @@
-import type { SyncRecord } from "@fumineko/contracts";
+import type { DangolTransactionResult, SyncRecord } from "@fumineko/contracts";
 
 /** 로그인 수단. 웹은 Google 하나, iOS 앱은 Google과 Apple이다 */
 export type LoginMethod = "google" | "apple";
@@ -48,4 +48,10 @@ export interface LegalConsentRepository {
   record(consent: { terms: string; privacy: string; ageConfirmed: boolean }): Promise<void>;
 }
 
-export type SupabaseServices = { auth: AuthService; sync: SyncRepository; legal: LegalConsentRepository };
+/** 계정의 단골 구매 기록. 단골 판정은 기기가 하고, 이것은 계정에 근거를 남긴다 */
+export interface DangolPurchaseRepository {
+  /** 현재 권한의 서명 거래(StoreKit 2 JWS)를 로그인한 계정에 남기고 거래마다의 결과를 요청 순서대로 돌려준다 */
+  record(transactions: readonly string[]): Promise<DangolTransactionResult[]>;
+}
+
+export type SupabaseServices = { auth: AuthService; sync: SyncRepository; legal: LegalConsentRepository; dangol: DangolPurchaseRepository };

@@ -1,4 +1,12 @@
-import { PULL_PAGE_SIZE, REVOKE_APPLE_TOKEN_FUNCTION, type RevokeAppleTokenRequest } from "@fumineko/contracts";
+import {
+  DANGOL_TRANSACTION_RESULTS,
+  DANGOL_TRANSACTIONS_FUNCTION,
+  type DangolTransactionResult,
+  type DangolTransactionsRequest,
+  PULL_PAGE_SIZE,
+  REVOKE_APPLE_TOKEN_FUNCTION,
+  type RevokeAppleTokenRequest,
+} from "@fumineko/contracts";
 import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
@@ -48,6 +56,14 @@ const APPLE_CODE_REUSE_MS = 4 * 60 * 1000;
 
 /** 서버 함수 오류의 종류. 응답 본문은 보내지 않는다 */
 const functionErrorKind = (error: unknown) => (error instanceof Error ? error.name : "error");
+
+/** 서버가 돌려준 거래별 결과. 모양이 다르면 던진다 */
+function readResults(data: unknown, count: number): DangolTransactionResult[] {
+  const results: unknown = (data as { results?: unknown } | null)?.results;
+  const known = (value: unknown): value is DangolTransactionResult => (DANGOL_TRANSACTION_RESULTS as readonly unknown[]).includes(value);
+  if (!Array.isArray(results) || results.length !== count || !results.every(known)) throw new Error("supabase dangol record: unexpected response");
+  return results;
+}
 
 /**
  * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
@@ -165,6 +181,14 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
       async record({ terms, privacy, ageConfirmed }) {
         const { error } = await client.rpc("record_legal_consent", { terms_version: terms, privacy_version: privacy, age_confirmed: ageConfirmed });
         throwIfError("consent", error);
+      },
+    },
+    dangol: {
+      async record(transactions) {
+        const body: DangolTransactionsRequest = { transactions: [...transactions] };
+        const { data, error } = await client.functions.invoke(DANGOL_TRANSACTIONS_FUNCTION, { body });
+        if (error) throw new Error(`supabase dangol record: ${functionErrorKind(error)}`);
+        return readResults(data, transactions.length);
       },
     },
     sync: {
