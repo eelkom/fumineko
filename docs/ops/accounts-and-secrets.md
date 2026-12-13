@@ -101,8 +101,8 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 
 단골은 StoreKit 2로 앱에서 사고, 계정에 남기는 기록과 App Store 알림은 Supabase Edge Function이 받는다(ADR 0020, `infra/supabase/README.md` "Edge Function"). 따로 넣는 비밀 값은 없다.
 
-- [ ] Supabase에 마이그레이션 `dangol_purchases`를 적용하고 `dangol-transactions`, `app-store-notifications`를 배포한다
-- [ ] App Store Connect → 앱 → 앱 정보 → App Store 서버 알림에 프로덕션 서버 URL과 Sandbox 서버 URL을 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/app-store-notifications`로, 버전 2로 넣는다. 같은 프로젝트가 두 환경을 함께 받고 기록의 `environment`로 가른다
+- [x] Supabase에 마이그레이션 `dangol_purchases`를 적용하고 `dangol-transactions`, `app-store-notifications`를 배포한다
+- [x] App Store Connect → 앱 → 앱 정보 → App Store 서버 알림에 프로덕션 서버 URL과 Sandbox 서버 URL을 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/app-store-notifications`로, 버전 2로 넣는다. 같은 프로젝트가 두 환경을 함께 받고 기록의 `environment`로 가른다
 - [ ] 넣은 뒤 Sandbox로 테스트 알림을 보내 함수 로그에 `type=TEST`가 남는지 본다
 
 ### 환경 변수

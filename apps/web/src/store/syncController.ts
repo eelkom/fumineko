@@ -6,7 +6,7 @@ import { localLastLoginMethod, type LastLoginMethod } from "@/platform/lastLogin
 import { createMutex } from "@/platform/storage/mutex";
 import type { WebRepository } from "@/platform/storage/types";
 import { hasAuthHint, isLoginReturn, supabaseConfig, type SupabaseConfig } from "@/platform/supabase/config";
-import type { AuthUser, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
+import type { AuthUser, DangolPurchaseRepository, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
@@ -88,8 +88,8 @@ type Deps = {
   loginAttempt?: LoginAttempt;
   /** 이 기기에서 마지막으로 쓴 로그인 수단 */
   lastLoginMethod?: LastLoginMethod;
-  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 단골 구매 기록을 계정으로 옮기는 데 쓴다 */
-  onUser?: (userId: string | null) => void;
+  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다 */
+  onUser?: (userId: string | null, record?: DangolPurchaseRepository["record"]) => void;
 };
 
 /** 로그인하러 보낸 표지. 꺼내면 지워진다 */
@@ -183,7 +183,9 @@ export function createSyncController({
     // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 동의를 버린다(두 계정이 섞이지 않게)
     generation++;
     pendingConsent = false;
-    onUser(next?.id ?? null);
+    // 보내는 곳은 이 계정에 묶는다. 보내기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내지 않는다
+    if (next) onUser(next.id, (transactions) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(transactions) : [])));
+    else onUser(null);
     if (next) {
       view.setState({ signedIn: true, email: next.email, method: next.method });
       void runQueued();

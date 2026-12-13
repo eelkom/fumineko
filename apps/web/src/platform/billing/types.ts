@@ -1,3 +1,4 @@
+import type { DangolTransactionResult } from "@fumineko/contracts";
 import type { DangolPlan } from "@fumineko/contracts/billing";
 
 /** 스토어가 준 단골 상품 하나. 화면은 priceString(현지 가격 글)을 그대로 쓴다 */
@@ -27,6 +28,9 @@ export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
 /** 구매 복원 결과. 복원했지만 단골 기록이 없으면 none이다 */
 export type RestoreOutcome = "restored" | "none" | "failed";
 
+/** 서명 거래를 로그인한 계정의 구매 기록에 남기고 거래별 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
+export type DangolRecorder = (transactions: readonly string[]) => Promise<readonly DangolTransactionResult[]>;
+
 /** 단골 결제의 입구. 화면은 이 약속으로만 묻고, 결제 SDK는 이 폴더 밖에서 가져오지 않는다 */
 export interface BillingService {
   /** 이 빌드에서 살 수 있는가(iOS 앱). 웹은 false다 */
@@ -37,8 +41,11 @@ export interface BillingService {
   offers(): Promise<DangolOffer[]>;
   purchase(plan: DangolPlan): Promise<{ outcome: PurchaseOutcome; status: DangolStatus }>;
   restore(): Promise<{ outcome: RestoreOutcome; status: DangolStatus }>;
-  /** 로그인하면 계정 id를 다음 구매에 싣고, 로그아웃하면 뺀다 */
-  identify(userId: string | null): Promise<void>;
+  /**
+   * 로그인하면 계정 id를 다음 구매에 싣고, 로그아웃하면 뺀다.
+   * record를 주면 지금 권한과 앞으로 바뀌는 권한(구매, 복원, 갱신)의 서명 거래를 그 계정의 구매 기록에 남긴다
+   */
+  identify(userId: string | null, record?: DangolRecorder): Promise<void>;
   /** 단골 상태가 바뀔 때마다(체험 끝, 해지, 다른 기기 구매) 부른다. 돌려준 함수로 그만 듣는다 */
   subscribe(listener: (status: DangolStatus) => void): () => void;
 }
