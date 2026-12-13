@@ -7,6 +7,7 @@ import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { clockAt } from "@/test/clock";
 import { fakeSync } from "@/test/fakeSync";
 import { renderWithIntl } from "@/test/renderWithIntl";
+import { axeViolations } from "@/test/axe";
 import { AppNotice } from "./AppNotice";
 
 afterEach(cleanup);
@@ -31,6 +32,7 @@ describe("로그인 직후 앱 안내", () => {
     sync.setState({ status: "synced", signedIn: true, loginCompleted: true });
     const sheet = await screen.findByRole("dialog", { name: "앱에서도 이어서 써요" });
     expect(within(sheet).getByRole("link", { name: "App Store에서 받기" }).getAttribute("href")).toBe(URL);
+    expect(await axeViolations(document.body)).toEqual([]);
     await userEvent.click(within(sheet).getByRole("button", { name: "닫기" }));
     await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
     await expect.poll(async () => (await repo.profiles.getAll())[0]?.appInviteOn).toBe("2026-12-13");

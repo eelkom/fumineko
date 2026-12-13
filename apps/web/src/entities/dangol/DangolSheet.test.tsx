@@ -8,6 +8,7 @@ import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { clockAt } from "@/test/clock";
 import { fakeSync } from "@/test/fakeSync";
 import { renderWithIntl } from "@/test/renderWithIntl";
+import { axeViolations } from "@/test/axe";
 import { DangolSheet } from "./DangolSheet";
 
 afterEach(cleanup);
@@ -60,6 +61,7 @@ describe("단골은 앱에서 열려요 시트", () => {
       expect(within(dialog).queryByRole("link", { name: "App Store에서 받기" })).toBeNull();
       expect(within(dialog).getByRole("img", { name: "App Store로 가는 QR 코드" })).toBeTruthy();
       expect(dialog.textContent).toContain("휴대폰 카메라로 비추면 App Store가 열려요.");
+      expect(await axeViolations(document.body)).toEqual([]);
     } finally {
       vi.unstubAllGlobals();
     }
