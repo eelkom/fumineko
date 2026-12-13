@@ -26,14 +26,17 @@ function statusOf(list: StoreEntitlement[]): DangolStatus {
   for (const plan of PRIORITY) {
     const e = list.find((x) => x.productId === DANGOL_PRODUCT_ID[plan]);
     if (!e) continue;
-    const trialEndsAt = e.isTrial && e.expiresAt ? new Date(e.expiresAt) : null;
-    return { active: true, plan, trialEndsAt, willRenew: e.willRenew };
+    const periodEndsAt = e.expiresAt ? new Date(e.expiresAt) : null;
+    return { active: true, plan, trialEndsAt: e.isTrial ? periodEndsAt : null, willRenew: e.willRenew, periodEndsAt };
   }
   return NOT_DANGOL;
 }
 
 /** StoreKit의 appAccountToken은 UUID만 받는다 */
 const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+/** App Store의 구독 관리 화면. 앱 웹뷰에서 열면 App Store가 받는다 */
+const APP_STORE_SUBSCRIPTIONS = "https://apps.apple.com/account/subscriptions";
 
 const asError = (error: unknown, what: string) => new Error(`billing ${what} failed`, { cause: error });
 
@@ -183,6 +186,7 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
 
   return {
     available,
+    manageUrl: available ? APP_STORE_SUBSCRIPTIONS : null,
     status,
     offers,
     isPro: async () => (await status()).active,

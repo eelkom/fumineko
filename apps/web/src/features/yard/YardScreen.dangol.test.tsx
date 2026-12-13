@@ -19,7 +19,7 @@ vi.mock("@/platform/billing/service", () => ({
     get available() {
       return build.pay;
     },
-    status: async () => ({ active: false, plan: null, trialEndsAt: null, willRenew: false }),
+    status: async () => ({ active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null }),
     subscribe: () => () => undefined,
   },
 }));

@@ -19,9 +19,11 @@ export type DangolStatus = {
   trialEndsAt: Date | null;
   /** 구독이 다음 결제로 이어지는가. 해지했거나 평생이면 false */
   willRenew: boolean;
+  /** 구독의 이번 기간이 끝나는 시각(이어지면 갱신일, 해지했으면 끝나는 날). 평생이면 null */
+  periodEndsAt: Date | null;
 };
 
-export const NOT_DANGOL: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false };
+export const NOT_DANGOL: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
 
 /** 결제 결과. 사람이 닫았으면 cancelled, 승인을 기다리면(자녀 구매 승인 등) pending이다 */
 export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
@@ -35,6 +37,8 @@ export type DangolRecorder = (transactions: readonly string[]) => Promise<readon
 export interface BillingService {
   /** 이 빌드에서 살 수 있는가(iOS 앱). 웹은 false다 */
   readonly available: boolean;
+  /** 스토어의 구독 관리 화면 주소. 살 수 없는 빌드는 null이다 */
+  readonly manageUrl: string | null;
   isPro(): Promise<boolean>;
   status(): Promise<DangolStatus>;
   /** 연간, 월간, 평생 순서. 상품을 받지 못하면 빈 목록이다 */
