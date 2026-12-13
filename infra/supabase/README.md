@@ -12,7 +12,7 @@
 프로젝트는 하나(`fumineko`, 서울)이고 공개 주소와 로컬 개발이 함께 쓴다(ADR 0011). 그래서 적용 전에 `test/run.sh`가 통과해야 한다.
 
 1. Supabase 대시보드 → SQL Editor에서 새 마이그레이션 파일 내용을 그대로 실행한다. 또는 Supabase CLI로 `supabase link` 뒤 `supabase db push`
-2. Database → Tables에서 `sync_records`의 RLS가 켜져 있는지 본다
+2. Database → Tables에서 새 표의 RLS가 켜져 있는지 본다
 
 ## 되돌리기
 
@@ -30,6 +30,8 @@
 - `push_records(jsonb)`: 올리기. 고친 시각이 늦은 쪽, 같으면 지운 쪽을 남긴다. 부른 사람의 권한(RLS)으로 돈다
 - `delete_my_account()`: 부른 사람의 행과 로그인 사용자를 지운다. 브라우저에는 공개 키만 있어 정의자 권한으로 돈다
 - 표 `app_version_policies`와 함수 `app_version_policy(platform)`: 앱 플랫폼마다 최소 지원 버전과 스토어 주소(`packages/contracts`의 `appVersion`). 로그인하지 않은 사람(`anon`)도 함수로 `{ minVersion, storeUrl }`을 읽고, 표는 직접 읽거나 쓰지 못한다. 값은 SQL Editor에서 바꾼다(`update public.app_version_policies set min_version = '1.1', updated_at = now() where platform = 'ios'`). 스토어 주소는 iOS면 `https://apps.apple.com/`으로 시작해야 앱이 버튼을 둔다. 최소 버전을 올리기 전에 그 버전이 스토어에 공개되었는지 본다
+
+- 표 `dangol_purchases`와 함수 `record_dangol_transaction(...)`: 계정의 단골 구매 기록(ADR 0020). 원거래 번호 하나가 한 행이고 한 계정에만 붙는다. 상품, 환경(`Production`, `Sandbox`), 지금 반영한 거래, 구매 시각, 이번 기간 끝(평생은 비어 있다), 환불 시각, 체험으로 시작했는지, 지금 판의 서명 시각을 둔다. 쓰기는 Apple 서명을 검증한 Edge Function이 `service_role`로 함수를 불러서만 하고, 로그인한 사람은 자기 행을 읽기만 한다. 함수는 같은 원거래를 잠금으로 줄 세운다. 거래끼리는 구매 시각이 뒤인 쪽(같으면 만료가 뒤인 쪽)이 환불 여부까지 통째로 바꾸고, 같은 거래의 판(환불 전, 환불, 환불 취소)끼리는 Apple 서명 시각이 늦은 쪽이 이긴다. 그래서 순서가 뒤바뀌어 온 알림이 환불을 걷거나 되살리지 못하고, 업그레이드 전 옛 거래의 환불은 기록을 흔들지 않는다. 결과는 `applied`, `stale`, `unknown`(계정 없이 왔는데 기록이 없다), `other_account`(다른 계정에 붙은 원거래)다. 계정을 지우면 함께 지워진다
 
 ## Edge Function
 
