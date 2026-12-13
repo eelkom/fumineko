@@ -110,6 +110,7 @@ schemes:
         Widget: all
     run:
       config: Debug
+      storeKitConfiguration: ../../../../packages/contracts/generated/Dangol.storekit
     test:
       config: Debug
       targets:

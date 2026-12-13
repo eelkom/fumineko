@@ -1,0 +1,86 @@
+{
+  "identifier": "dangol",
+  "nonRenewingSubscriptions": [],
+  "products": [
+    {
+      "displayPrice": "99000",
+      "familyShareable": false,
+      "internalID": "com.fumineko.app.dangol.lifetime",
+      "localizations": [
+        {
+          "description": "단골 lifetime",
+          "displayName": "단골 lifetime",
+          "locale": "ko"
+        }
+      ],
+      "productID": "com.fumineko.app.dangol.lifetime",
+      "referenceName": "dangol lifetime",
+      "type": "NonConsumable"
+    }
+  ],
+  "settings": {
+    "_locale": "ko",
+    "_storefront": "KOR"
+  },
+  "subscriptionGroups": [
+    {
+      "id": "dangol",
+      "localizations": [],
+      "name": "dangol",
+      "subscriptions": [
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "39000",
+          "familyShareable": false,
+          "groupNumber": 1,
+          "internalID": "com.fumineko.app.dangol.yearly",
+          "introductoryOffer": {
+            "internalID": "com.fumineko.app.dangol.yearly.trial",
+            "paymentMode": "free",
+            "subscriptionPeriod": "P7D"
+          },
+          "localizations": [
+            {
+              "description": "단골 yearly",
+              "displayName": "단골 yearly",
+              "locale": "ko"
+            }
+          ],
+          "productID": "com.fumineko.app.dangol.yearly",
+          "recurringSubscriptionPeriod": "P1Y",
+          "referenceName": "dangol yearly",
+          "subscriptionGroupID": "dangol",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        },
+        {
+          "adHocOffers": [],
+          "codeOffers": [],
+          "displayPrice": "5900",
+          "familyShareable": false,
+          "groupNumber": 2,
+          "internalID": "com.fumineko.app.dangol.monthly",
+          "introductoryOffer": null,
+          "localizations": [
+            {
+              "description": "단골 monthly",
+              "displayName": "단골 monthly",
+              "locale": "ko"
+            }
+          ],
+          "productID": "com.fumineko.app.dangol.monthly",
+          "recurringSubscriptionPeriod": "P1M",
+          "referenceName": "dangol monthly",
+          "subscriptionGroupID": "dangol",
+          "type": "RecurringSubscription",
+          "winbackOffers": []
+        }
+      ]
+    }
+  ],
+  "version": {
+    "major": 4,
+    "minor": 0
+  }
+}

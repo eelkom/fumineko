@@ -10,7 +10,7 @@ let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
-function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn() } = {}) {
+function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn(), onUser = vi.fn() } = {}) {
   const repo = createMemoryRepository();
   const store = createAppStore(repo, deps);
   const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: outcome }));
@@ -30,8 +30,8 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
     legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
   };
   const loadServices = vi.fn(async () => services);
-  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod() });
-  return { repo, store, engine, services, loadServices, controller, listeners };
+  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod(), onUser });
+  return { repo, store, engine, services, loadServices, controller, listeners, onUser };
 }
 
 function memoryLastMethod() {
@@ -119,6 +119,15 @@ describe("동기화 시점", () => {
     await controller.getState().deleteAccount({ keepLocal: true });
     expect(await repo.entries.getAll()).toEqual([entry]);
     expect(await repo.syncState.get()).toBeUndefined();
+  });
+
+  it("#479 AC-8 로그인한 사람이 바뀔 때마다 단골 구매 기록을 옮기도록 알리고, 같은 사람이면 다시 알리지 않는다", async () => {
+    const { controller, listeners, onUser } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    listeners.forEach((l) => l({ id: "u1", email: "a@example.com" } as AuthUser));
+    listeners.forEach((l) => l(null));
+    listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
+    expect(onUser.mock.calls).toEqual([["u1"], [null], ["u2"]]);
   });
 
   it("다른 탭에서 로그아웃하면 손님으로 돌아가고 기록이 바뀌어도 동기화하지 않는다", async () => {

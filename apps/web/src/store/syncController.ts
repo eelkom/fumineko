@@ -88,6 +88,8 @@ type Deps = {
   loginAttempt?: LoginAttempt;
   /** 이 기기에서 마지막으로 쓴 로그인 수단 */
   lastLoginMethod?: LastLoginMethod;
+  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 단골 구매 기록을 계정으로 옮기는 데 쓴다 */
+  onUser?: (userId: string | null) => void;
 };
 
 /** 로그인하러 보낸 표지. 꺼내면 지워진다 */
@@ -148,6 +150,7 @@ export function createSyncController({
   loginReturn = isLoginReturn,
   loginAttempt = sessionLoginAttempt,
   lastLoginMethod = localLastLoginMethod,
+  onUser = () => {},
 }: Deps) {
   // SDK가 주소의 ?code=를 지우기 전에 본다
   const returningFromLogin = config !== null && loginReturn();
@@ -180,6 +183,7 @@ export function createSyncController({
     // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 동의를 버린다(두 계정이 섞이지 않게)
     generation++;
     pendingConsent = false;
+    onUser(next?.id ?? null);
     if (next) {
       view.setState({ signedIn: true, email: next.email, method: next.method });
       void runQueued();

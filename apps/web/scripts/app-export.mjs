@@ -87,6 +87,9 @@ const SERVICE_KEYS = ["NEXT_PUBLIC_POSTHOG_KEY", "NEXT_PUBLIC_SENTRY_DSN"];
 /** 비어 있는 분석, 오류 수집 키의 이름 */
 export const missingServiceKeys = (env) => SERVICE_KEYS.filter((key) => !env[key]);
 
+/** 앱에서 단골을 팔려면 있어야 하는 키 */
+export const BILLING_KEY = "NEXT_PUBLIC_REVENUECAT_IOS_KEY";
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const outDir = resolve(process.argv[2] ?? "out");
   const removed = pruneAppExport(outDir);
@@ -97,4 +100,5 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   nextEnv.loadEnvConfig(process.cwd(), false, { info: () => {}, error: console.error });
   const missing = missingServiceKeys(process.env);
   if (missing.length > 0) console.warn(`경고: 비어 있는 키(${missing.join(", ")}) 때문에 이 앱 묶음은 오류와 이용 분석을 보내지 않는다`);
+  if (!process.env[BILLING_KEY]) console.warn(`경고: 비어 있는 키(${BILLING_KEY}) 때문에 이 앱 묶음은 단골을 팔지 않는다`);
 }
