@@ -1,6 +1,6 @@
 # 0018. 첫 iOS 버전은 결제 없이 무료로 내고, Pro는 유료화 구성이 정해진 뒤 업데이트로 더한다
 
-- 상태: Accepted (2026-12-06)
+- 상태: Superseded by [ADR 0019](0019-ios-release-with-dangol.md) (2026-12-13)
 - 관련: [ADR 0016](0016-mobile-capacitor-wraps-web-app.md)("첫 출시의 네이티브 기능" 중 인앱 결제를 이 결정이 대체), [ADR 0017](0017-ios-app-on-supabase-first.md), `docs/product/requirements.md` FR-BILLING-01·02·03
 
 ## 맥락
