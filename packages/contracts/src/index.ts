@@ -2,6 +2,7 @@
 export * from "./sync";
 export * from "./stampBook";
 export * from "./appleRevoke";
+export * from "./dangolPurchase";
 export * from "./appVersion";
 export * from "./widget";
 export * from "./billing";

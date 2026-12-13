@@ -97,6 +97,14 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 - [x] Identifiers의 `com.fumineko.app`과 `com.fumineko.app.widget`(없으면 만든다)에 App Groups를 켜고 위 그룹을 고른다
 - [x] 빌드 기기의 `Config/Local.xcconfig`에 그룹 ID와 팀 ID를 넣는다
 
+### 단골 결제
+
+단골은 StoreKit 2로 앱에서 사고, 계정에 남기는 기록과 App Store 알림은 Supabase Edge Function이 받는다(ADR 0020, `infra/supabase/README.md` "Edge Function"). 따로 넣는 비밀 값은 없다.
+
+- [ ] Supabase에 마이그레이션 `dangol_purchases`를 적용하고 `dangol-transactions`, `app-store-notifications`를 배포한다
+- [ ] App Store Connect → 앱 → 앱 정보 → App Store 서버 알림에 프로덕션 서버 URL과 Sandbox 서버 URL을 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/app-store-notifications`로, 버전 2로 넣는다. 같은 프로젝트가 두 환경을 함께 받고 기록의 `environment`로 가른다
+- [ ] 넣은 뒤 Sandbox로 테스트 알림을 보내 함수 로그에 `type=TEST`가 남는지 본다
+
 ### 환경 변수
 
 | 변수 | 종류 | Vercel 환경 | 쓰임 |
@@ -169,4 +177,4 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 - 비밀 값 없는 `terraform.tfvars`와 `.terraform.lock.hcl`은 커밋한다.
 - DNS를 Cloudflare 무료 플랜에 두면 프록시를 켜지 않는다(DNS만 사용).
 - DB는 시점 복구(PITR)와 삭제 보호를 켜고, 로그는 사용자와 가까운 리전에 둔다.
-- 결제를 직접 연동으로 옮길 때는 App Store Server Notifications와 Google Play 실시간 개발자 알림(RTDN)을 받을 엔드포인트가 필요하다.
+- App Store Server Notifications는 Supabase Edge Function이 받는다(위 "단골 결제"). Android 결제를 붙일 때는 Google Play 실시간 개발자 알림(RTDN)을 받을 엔드포인트가 필요하다.
