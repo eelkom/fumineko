@@ -137,6 +137,13 @@ describe("한 번만 오는 안내 표시는 어느 기기에서 남겼든 합�
     }
   });
 
+  it("AC-7 첫 친구 방문 다음 날의 권유를 받은 기기가 있으면 합친 뒤에도 남아 다시 권하지 않는다", () => {
+    const offered = updateProfile(base(), { friendOfferOn: "2026-12-08" }, at(T1));
+    for (const [a, b] of [[offered, laterSettings], [laterSettings, offered]] as const) {
+      expect(mergeProfile(a, b).friendOfferOn).toBe("2026-12-08");
+    }
+  });
+
   it("AC-8 두 기기가 다른 날 카드를 받았으면 먼저 온 날을 남겨 다시 보이지 않는다", () => {
     const first = updateProfile(base(), { dangolNudgeOn: "2026-12-11" }, at(T1));
     const second = updateProfile(base(), { dangolNudgeOn: "2026-12-12" }, at(T2));

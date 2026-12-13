@@ -146,6 +146,8 @@ export const profileSchema = z.extend(recordMetaSchema, {
   dangolNudgeClosed: z.optional(z.boolean()),
   /** 웹에서 로그인한 직후 앱 안내가 보인 날. 한 번만 온다 */
   appInviteOn: z.optional(localDateSchema),
+  /** 후미 탭에서 첫 친구 다음 날의 단골 권유가 보인 날. 한 번만 온다 */
+  friendOfferOn: z.optional(localDateSchema),
   /** 후미네 마당의 상태. 처음 마당을 열 때 생긴다 */
   yard: z.optional(yardSchema),
   /** 마당 밖 칸(캐릭터, 알림, 쉬기 같은 설정)을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 이 칸들은 이 시각이 늦은 쪽을 남긴다 */
