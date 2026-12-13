@@ -25,7 +25,7 @@ afterEach(() => {
 
 const YEARLY: DangolOffer = { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true };
 const LIFETIME: DangolOffer = { plan: "lifetime", priceString: "99,000원", price: 99000, currencyCode: "KRW", trial: false };
-const TRIAL: DangolStatus = { active: true, plan: "yearly", trialEndsAt: new Date(2026, 11, 19, 10), willRenew: true };
+const TRIAL: DangolStatus = { active: true, plan: "yearly", trialEndsAt: new Date(2026, 11, 19, 10), willRenew: true, periodEndsAt: new Date(2026, 11, 19, 10) };
 
 function wrap(ui: React.ReactNode, signedIn = false) {
   const repo = createMemoryRepository();
@@ -62,7 +62,7 @@ describe("단골이 되었어요 창", () => {
   });
 
   it("AC-5 로그인했으면 로그인 줄 없이 마당으로 가기만 있고, 평생은 다시 결제하지 않는다고 말한다", async () => {
-    wrap(<Welcome done={{ status: { ...TRIAL, plan: "lifetime", trialEndsAt: null, willRenew: false }, offer: LIFETIME }} onClose={vi.fn()} />, true);
+    wrap(<Welcome done={{ status: { ...TRIAL, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null }, offer: LIFETIME }} onClose={vi.fn()} />, true);
     const dialog = await screen.findByRole("dialog", { name: "단골이 되었어요" });
     expect(dialog.textContent).toContain("오늘부터 평생 단골이에요. 다시 결제하지 않아요.");
     expect(dialog.textContent).not.toContain("로그인해 두면");

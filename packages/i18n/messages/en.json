@@ -472,7 +472,18 @@
     "notices": "Notifications",
     "privacy": "Privacy",
     "analytics": "Usage analytics",
-    "analyticsHint": "We count anonymously how the app is used to make it better. What you write is never sent."
+    "analyticsHint": "We count anonymously how the app is used to make it better. What you write is never sent.",
+    "dangol": {
+      "title": "Membership",
+      "row": "Membership",
+      "free": "Using for free",
+      "lifetime": "Lifetime",
+      "renews": "{plan}, renews {date}",
+      "ends": "{plan}, ends {date}",
+      "manage": "Manage subscription",
+      "manageValue": "App Store",
+      "restore": "Restore purchases"
+    }
   },
   "day": {
     "prev": "Previous day",
