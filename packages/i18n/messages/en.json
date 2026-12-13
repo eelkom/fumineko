@@ -72,8 +72,8 @@
     "yesterdayRested": "Yesterday has a rest stamp",
     "dangolNudge": {
       "title": "Friends visit Fumi's yard",
-      "body": "As a Regular, Soba, Pote and Yuzu take turns visiting each day. The yearly plan starts with 7 days free.",
-      "cta": "See Regular perks",
+      "body": "With a membership, Soba, Pote and Yuzu take turns visiting each day. The yearly plan starts with 7 days free.",
+      "cta": "See member perks",
       "close": "Close"
     }
   },
@@ -691,8 +691,8 @@
     "decorate": {
       "title": "Dress up",
       "emoticon": "Stickers",
-      "locked": "Open to Regulars",
-      "benefits": "See Regular perks",
+      "locked": "Open to members",
+      "benefits": "See member perks",
       "items": {
         "hat": "Pom-pom hat",
         "scarf": "Yellow scarf",
@@ -710,7 +710,7 @@
   },
   "dangol": {
     "sheet": {
-      "title": "Regulars open in the app",
+      "title": "Membership opens in the app",
       "body": "In the app, friends visit Fumi's yard every day and you can dress Fumi up. Sign in with the same account and everything you've written carries over.",
       "stepLogin": "Keep your letters in your account",
       "stepApp": "Get the app",
@@ -722,22 +722,22 @@
     },
     "appNotice": {
       "title": "Keep going in the app",
-      "body": "Sign in to the app with the same account and everything you have written carries over. The app also has widgets, reminders and Regulars.",
+      "body": "Sign in to the app with the same account and everything you have written carries over. The app also has widgets, reminders and membership.",
       "close": "Close"
     },
     "paywall": {
       "close": "Close",
       "restore": "Restore purchases",
-      "eyebrow": "FUMINEKO Regular",
-      "titleTop": "Become a Regular",
+      "eyebrow": "FUMINEKO Membership",
+      "titleTop": "Become a member",
       "titleBottom": "and Fumi's yard gets lively",
-      "lead": "Your records stay free. Regulars get more ways to play with Fumi.",
+      "lead": "Your records stay free. Members get more ways to play with Fumi.",
       "heroAlt": "Fumi's yard on an evening when friends come to visit",
-      "benefitsTitle": "What Regulars get",
+      "benefitsTitle": "What members get",
       "benefits": {
         "friends": {
           "title": "Three friends take turns visiting",
-          "body": "One comes each day and stays all day. Without Regular, they come only on days 7, 30 and 100."
+          "body": "One comes each day and stays all day. Without a membership, they come only on days 7, 30 and 100."
         },
         "sky": {
           "title": "The yard sky changes with the hour",
@@ -753,7 +753,7 @@
         },
         "seasonal": {
           "title": "Seasonal gifts",
-          "body": "One set each season. Paid Regulars keep them after canceling"
+          "body": "One set each season. Paying members keep them after canceling"
         },
         "emoticons": {
           "title": "20 emoticons",
@@ -772,7 +772,7 @@
           "body": "Today's yard as a card, with a line of your own"
         }
       },
-      "keep": "Even after the trial ends, the outfits and yard you set up are kept in the Regular box.",
+      "keep": "Even after the trial ends, the outfits and yard you set up are kept in the member box.",
       "plans": "Plans",
       "yearly": "Yearly",
       "monthly": "Monthly",
@@ -783,8 +783,8 @@
       "yearlyRenew": "Renews every year",
       "monthlyRenew": "Renews every month",
       "perMonth": "About {price} a month",
-      "lifetime": "Lifetime Regular {price} (one payment)",
-      "lifetimeFounding": "Lifetime Regular {price} (one payment, launch price until {until})",
+      "lifetime": "Lifetime membership {price} (one payment)",
+      "lifetimeFounding": "Lifetime membership {price} (one payment, launch price until {until})",
       "cta": {
         "pick": "Choose a plan",
         "trial": "Start {days} days free",
@@ -805,16 +805,16 @@
         "failed": "The payment didn't go through. Try again?",
         "retry": "Try again",
         "pending": "Waiting for approval. It opens as soon as it's approved.",
-        "restored": "We found your Regular again. Your decorated yard is just as you left it.",
-        "none": "There's no Regular purchase to restore on this Apple account.",
+        "restored": "We found your membership again. Your decorated yard is just as you left it.",
+        "none": "There's no membership purchase to restore on this Apple account.",
         "restoreFailed": "We couldn't restore purchases. Please try again in a moment."
       }
     },
     "welcome": {
-      "title": "You're a Regular now",
+      "title": "You're a member now",
       "trial": "Enjoy {days} days free starting today. {price} will be billed on {date}, and we'll remind you two days before. Cancel during the trial and you won't be charged.",
-      "subscribed": "You're a Regular from today. You can cancel anytime in your App Store subscription settings.",
-      "lifetime": "You're a Regular for life from today. You won't be charged again.",
+      "subscribed": "You're a member from today. You can cancel anytime in your App Store subscription settings.",
+      "lifetime": "You're a lifetime member from today. You won't be charged again.",
       "login": "Sign in and your decorated yard stays the same even on a new phone.",
       "toYard": "Go to the yard",
       "loginCta": "Sign in"
