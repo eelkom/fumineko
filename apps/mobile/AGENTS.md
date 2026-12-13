@@ -1,6 +1,6 @@
 # apps/mobile
 
-루트 `AGENTS.md`에 더하는 모바일 앱 껍데기 전용 규칙이다. 웹 앱 화면을 Capacitor로 감싸 앱 안에 묶는 구성은 ADR 0016, 첫 버전에 단골 결제를 넣어 내는 것은 ADR 0019(ADR 0018을 대체).
+루트 `AGENTS.md`에 더하는 모바일 앱 껍데기 전용 규칙이다. 웹 앱 화면을 Capacitor로 감싸 앱 안에 묶는 구성은 ADR 0016, 첫 버전에 단골 결제를 넣어 내는 것은 ADR 0019(ADR 0018을 대체), 결제를 StoreKit 2와 Supabase로 직접 관리하는 것은 ADR 0020.
 
 ## 명령
 
