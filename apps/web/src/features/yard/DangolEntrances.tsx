@@ -2,14 +2,14 @@
 
 import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
-import { LazyDangolSheet } from "@/entities/dangol/LazyDangolSheet";
+import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { Pet } from "@/entities/pet/Pet";
 import { DECOR_ART, DECOR_ITEMS, DECOR_PLACE, FUMI_HEIGHT, type DecorItem } from "./decorArt";
 import styles from "./Dangol.module.css";
 
 /**
  * 무료 마당 맨 아래의 단골 입구. 잠긴 꾸미기 칸(흐린 첫 벌 다섯 가지와 자물쇠, 제목 옆 이모티콘, 아래 단골 혜택 보기)과 "후미네 마당이 북적여요" 카드다.
- * 웹은 결제가 없어 어느 쪽을 눌러도 "단골은 앱에서 열려요" 시트를 연다
+ * 어느 쪽을 눌러도 단골 창을 연다. 결제할 수 있는 앱은 결제 화면, 결제가 없는 웹은 "단골은 앱에서 열려요" 시트다
  */
 export function DangolEntrances() {
   const t = useTranslations("yard");
@@ -56,7 +56,7 @@ export function DangolEntrances() {
         </button>
       </section>
 
-      {open && <LazyDangolSheet onClose={() => setOpen(false)} />}
+      {open && <DangolDoor onClose={() => setOpen(false)} />}
     </>
   );
 }
