@@ -1,0 +1,159 @@
+/*
+ * 꾸미기 칸은 Figma 252:2572~252:2639(단골 마당의 꾸미기 줄)의 크기와 간격에, 무료 모양(흐린 칸, 자물쇠, 이모티콘, 단골 혜택 보기)은 design-system.md 6절 후미 탭 7번에 맞춘다.
+ * 카드는 252:4246~252:4251(무료 마당 맨 아래)이다
+ */
+.decorate {
+  margin-top: 38px;
+}
+.decorHead {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+.decorTitle {
+  margin: 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--color-ink);
+}
+.emoticon,
+.benefits {
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  color: var(--color-ink-warm);
+  cursor: pointer;
+}
+.benefits {
+  margin-top: var(--space-1);
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.emoticon:focus-visible,
+.benefits:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* 칸은 테두리를 넣어 62px, 그림 자리는 60px이다 */
+.items {
+  --thumb: 62px;
+  display: grid;
+  grid-template-columns: repeat(5, var(--thumb));
+  justify-content: space-between;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+.item {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  cursor: pointer;
+}
+.item:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.thumb {
+  position: relative;
+  overflow: hidden;
+  width: var(--thumb);
+  height: var(--thumb);
+  border: 1px solid var(--color-fold);
+}
+/* 잠긴 칸은 그림을 흐리게 둔다. 자물쇠는 흐리지 않는다 */
+.thumbFumi,
+.thumbItem {
+  opacity: 0.45;
+}
+.thumbFumi {
+  position: absolute;
+}
+.thumbFumi svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.thumbItem {
+  position: absolute;
+}
+.lock {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  color: var(--color-ink-warm);
+}
+/* 긴 이름(en, ja)은 칸 폭 안에서 두 줄까지 줄을 바꾼다 */
+.itemName {
+  max-width: var(--thumb);
+  font-size: var(--font-size-eyebrow);
+  line-height: 13px;
+  text-align: center;
+  color: var(--color-ink-warm);
+  overflow-wrap: anywhere;
+}
+/* 320px 폰에서는 다섯 칸이 내용 폭에 들도록 칸 전체를 줄인다 */
+@media (max-width: 359px) {
+  .items {
+    --thumb: 54.5px;
+  }
+  .thumb {
+    zoom: 0.88;
+    width: 62px;
+    height: 62px;
+  }
+}
+
+.card {
+  margin-top: var(--space-6);
+  padding: 17px;
+  border: 1px solid var(--color-line);
+  background: var(--color-cream);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: 500;
+  line-height: 13px;
+  letter-spacing: 0.12em;
+  color: var(--color-ink-warm);
+}
+.cardTitle {
+  margin: 7px 0 0;
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--color-ink);
+}
+.cardBody {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-chip);
+  line-height: 17px;
+  color: var(--color-ink-warm);
+}
+.cta {
+  width: 100%;
+  min-height: var(--size-tap);
+  margin-top: 17px;
+  border: 1px solid var(--color-fold);
+  background: var(--color-stage);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.cta:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

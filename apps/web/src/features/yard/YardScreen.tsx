@@ -3,10 +3,12 @@
 import { dayPart, freeVisitor, friendsInYard, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
+import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { clock, doingText, footerText, heartText, lineKey, logText, speechText } from "./yardText";
 import { useYard } from "./useYard";
+import { DangolEntrances } from "./DangolEntrances";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
 import { YardStage } from "./YardStage";
@@ -14,7 +16,7 @@ import styles from "./Yard.module.css";
 
 /**
  * 후미 탭의 후미네 마당. 위에서부터 숫자 셋(만난 지 N일, 허리, 만난 친구), 마당 이름과 지금 시각, 무대, 아이콘 셋,
- * 후미 마음, 지금 후미는, 오늘 후미네 기록과 안내 한 줄이다. 무엇을 말하고 적을지는 domain 규칙(yardSpeech, yardStatus, yardLog)이 고른다
+ * 후미 마음, 지금 후미는, 오늘 후미네 기록과 안내 한 줄, 맨 아래 단골 입구(잠긴 꾸미기와 카드)다. 무엇을 말하고 적을지는 domain 규칙(yardSpeech, yardStatus, yardLog)이 고른다
  */
 export function YardScreen() {
   const t = useTranslations("yard");
@@ -98,6 +100,8 @@ export function YardScreen() {
         <p className={styles.hint}>{footerText(t, status.footer, name)}</p>
       </section>
 
+      {/* 앱의 단골 입구는 결제 화면을 연다. 앱 결제가 생기기 전까지 앱에서는 두지 않는다 */}
+      {!isAppBuild && <DangolEntrances />}
     </div>
   );
 }

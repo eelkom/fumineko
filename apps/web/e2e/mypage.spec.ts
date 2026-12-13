@@ -144,7 +144,7 @@ test("후미네 마당 AC-1 AC-2 AC-10 숫자 셋과 무대, 아이콘 셋이 �
   await ready(page);
   await record(page, "좋아");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("heading", { name: "후미네 마당" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "후미네 마당", exact: true })).toBeVisible();
   await expect(page.locator("dl dt")).toHaveText(["만난 지", "허리", "만난 친구"]);
   await expect(page.locator("dl dd").first()).toHaveText("1일");
   await expect(page.getByRole("region", { name: "후미네 마당 무대" })).toBeVisible();
@@ -157,4 +157,35 @@ test("후미네 마당 AC-1 AC-2 AC-10 숫자 셋과 무대, 아이콘 셋이 �
   await expect(page.getByRole("region", { name: "후미 우표첩" })).toHaveCount(0);
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("단골 입구 AC-7 AC-10 무료 마당 맨 아래 잠긴 꾸미기와 카드가 단골은 앱에서 열려요 시트를 열고, 가격이 없으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const decorate = page.getByRole("region", { name: "꾸미기" });
+  await expect(decorate.getByRole("listitem")).toHaveCount(5);
+  for (const item of await decorate.getByRole("button").all()) expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await decorate.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
+  const sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+  await expect(sheet).toContainText("같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.");
+  await expect(sheet).not.toContainText(/원|₩/);
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await sheet.getByRole("button", { name: "닫기" }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.getByRole("button", { name: "7일 무료로 해 보기" }).click();
+  await expect(page.getByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeVisible();
+});
+
+test("단골 입구 320px 폰에서도 꾸미기 다섯 칸이 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const decorate = page.getByRole("region", { name: "꾸미기" });
+  await expect(decorate.getByRole("listitem")).toHaveCount(5);
+  const box = await decorate.boundingBox();
+  const last = await decorate.getByRole("listitem").last().boundingBox();
+  expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) + 0.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });
