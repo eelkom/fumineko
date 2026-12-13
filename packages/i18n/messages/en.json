@@ -724,6 +724,100 @@
       "title": "Keep going in the app",
       "body": "Sign in to the app with the same account and everything you have written carries over. The app also has widgets, reminders and Regulars.",
       "close": "Close"
+    },
+    "paywall": {
+      "close": "Close",
+      "restore": "Restore purchases",
+      "eyebrow": "FUMINEKO Regular",
+      "titleTop": "Become a Regular",
+      "titleBottom": "and Fumi's yard gets lively",
+      "lead": "Your records stay free. Regulars get more ways to play with Fumi.",
+      "heroAlt": "Fumi's yard on an evening when friends come to visit",
+      "benefitsTitle": "What Regulars get",
+      "benefits": {
+        "friends": {
+          "title": "Three friends take turns visiting",
+          "body": "One comes each day and stays all day. Without Regular, they come only on days 7, 30 and 100."
+        },
+        "sky": {
+          "title": "The yard sky changes with the hour",
+          "body": "Morning sunrise, daytime sun, evening glow, lilac night sky"
+        },
+        "decorate": {
+          "title": "Dress up Fumi",
+          "body": "Pompom hat, yellow scarf, green scarf, red beret, nightcap, cherry blossom pin, ribbon"
+        },
+        "themes": {
+          "title": "Yard themes",
+          "body": "Snowy yard, cherry blossom yard"
+        },
+        "seasonal": {
+          "title": "Seasonal gifts",
+          "body": "One set each season. Paid Regulars keep them after canceling"
+        },
+        "emoticons": {
+          "title": "20 emoticons",
+          "body": "Save them and send them in messages"
+        },
+        "widgets": {
+          "title": "Widgets",
+          "body": "Yard, letters, mood calendar. New widgets now and then"
+        },
+        "icons": {
+          "title": "App icons",
+          "body": "4 more besides the default. New icons now and then"
+        },
+        "card": {
+          "title": "Yard snapshot cards",
+          "body": "Today's yard as a card, with a line of your own"
+        }
+      },
+      "keep": "Even after the trial ends, the outfits and yard you set up are kept in the Regular box.",
+      "plans": "Plans",
+      "yearly": "Yearly",
+      "monthly": "Monthly",
+      "trialBadge": "{days} days free",
+      "yearlyTrial": "Billed after a {days}-day free trial",
+      "yearlyNow": "Starts right away",
+      "monthlyNow": "Starts right away, no trial",
+      "yearlyRenew": "Renews every year",
+      "monthlyRenew": "Renews every month",
+      "perMonth": "About {price} a month",
+      "lifetime": "Lifetime Regular {price} (one payment)",
+      "lifetimeFounding": "Lifetime Regular {price} (one payment, launch price until {until})",
+      "cta": {
+        "pick": "Choose a plan",
+        "trial": "Start {days} days free",
+        "yearly": "Start yearly for {price}",
+        "monthly": "Start monthly for {price}",
+        "busy": "Processing payment"
+      },
+      "notes": {
+        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. We'll let you know when the trial starts and two days before it ends. You can cancel anytime in your App Store subscription settings. Prices include tax.",
+        "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your App Store subscription settings. Prices include tax.",
+        "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your App Store subscription settings. Prices include tax."
+      },
+      "terms": "Terms of Service",
+      "privacy": "Privacy Policy",
+      "loading": "Loading plans",
+      "unavailable": "We couldn't load the plans right now. Please open this again in a moment.",
+      "status": {
+        "failed": "The payment didn't go through. Try again?",
+        "retry": "Try again",
+        "pending": "Waiting for approval. It opens as soon as it's approved.",
+        "restored": "We found your Regular again. Your decorated yard is just as you left it.",
+        "none": "There's no Regular purchase to restore on this Apple account.",
+        "restoreFailed": "We couldn't restore purchases. Please try again in a moment."
+      }
+    },
+    "welcome": {
+      "title": "You're a Regular now",
+      "trial": "Enjoy {days} days free starting today. {price} will be billed on {date}, and we'll remind you two days before. Cancel during the trial and you won't be charged.",
+      "subscribed": "You're a Regular from today. You can cancel anytime in your App Store subscription settings.",
+      "lifetime": "You're a Regular for life from today. You won't be charged again.",
+      "login": "Sign in and your decorated yard stays the same even on a new phone.",
+      "toYard": "Go to the yard",
+      "loginCta": "Sign in"
     }
   }
 }
