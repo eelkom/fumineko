@@ -472,7 +472,18 @@
     "notices": "お知らせ",
     "privacy": "プライバシー",
     "analytics": "利用分析",
-    "analyticsHint": "使われ方を匿名で数えて、サービスの改善に使います。記録の内容は送りません。"
+    "analyticsHint": "使われ方を匿名で数えて、サービスの改善に使います。記録の内容は送りません。",
+    "dangol": {
+      "title": "常連さん",
+      "row": "常連さん",
+      "free": "無料で利用中",
+      "lifetime": "ずっと",
+      "renews": "{plan}、{date}に更新",
+      "ends": "{plan}、{date}に終了",
+      "manage": "サブスクリプションの管理",
+      "manageValue": "App Store",
+      "restore": "購入を復元"
+    }
   },
   "day": {
     "prev": "前の日",
