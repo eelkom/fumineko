@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { DANGOL_ENTITLEMENT, DANGOL_PLANS, DANGOL_PRICES, DANGOL_PRODUCT_ID, DANGOL_TRIAL_DAYS, LAUNCH_DATE } from "../src/billing";
+import { DANGOL_PLANS, DANGOL_PRICES, DANGOL_PRODUCT_ID, DANGOL_TRIAL_DAYS, LAUNCH_DATE } from "../src/billing";
 
 describe("AC-1 단골 상품과 가격", () => {
   it("AC-1 상품은 연간, 월간, 평생 셋이고 모두 단골 엔타이틀먼트 하나를 연다", () => {
@@ -9,7 +9,6 @@ describe("AC-1 단골 상품과 가격", () => {
       monthly: "com.fumineko.app.dangol.monthly",
       lifetime: "com.fumineko.app.dangol.lifetime",
     });
-    expect(DANGOL_ENTITLEMENT).toBe("dangol");
     expect(DANGOL_TRIAL_DAYS).toBe(7);
   });
 

@@ -1,5 +1,5 @@
 // 앱(Capacitor)에 묶는 정적 빌드를 마무리한다. `next build`가 `out/`에 내보낸 뒤 돈다.
-// 앱 화면과 약관만 남기고 웹에만 필요한 것(공유 쪽지와 미리보기 이미지, robots, sitemap, 매니페스트, 웹 아이콘)을 지운 다음,
+// 앱 화면, 약관, 단골 결제 화면 그림만 남기고 웹에만 필요한 것(공유 쪽지와 미리보기 이미지, robots, sitemap, 매니페스트, 웹 아이콘)을 지운 다음,
 // 기기 언어를 골라 그 언어의 오늘 화면을 여는 첫 파일(index.html)을 쓴다. 소스맵은 앱에 넣지 않고(Sentry에는 빌드가 올린다),
 // 분석이나 오류 수집 키가 비었으면 경고한다.
 import { readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -16,8 +16,8 @@ import { LICENSES_PATH } from "../src/shared/lib/legalLinkOrder.ts";
 /** 앱에 묶는 페이지(언어를 뺀 경로). 웹 앱 화면 전부와 약관 */
 export const APP_PAGES = ["/app", ...Object.values(LEGAL_PATHS), LICENSES_PATH];
 
-/** 언어 폴더 밖에서 남기는 것. 화면의 JS·CSS·글꼴이다 */
-const KEEP_AT_ROOT = new Set(["_next"]);
+/** 언어 폴더 밖에서 남기는 것. 화면의 JS·CSS·글꼴과 단골 결제 화면 그림이다 */
+const KEEP_AT_ROOT = new Set(["_next", "dangol"]);
 
 /** 앱을 켜면 처음 여는 파일. 고른 언어, 기기 언어, 기본 언어 순으로 골라 그 언어의 오늘 화면으로 바로 옮긴다 */
 export function launcherHtml() {
@@ -87,8 +87,6 @@ const SERVICE_KEYS = ["NEXT_PUBLIC_POSTHOG_KEY", "NEXT_PUBLIC_SENTRY_DSN"];
 /** 비어 있는 분석, 오류 수집 키의 이름 */
 export const missingServiceKeys = (env) => SERVICE_KEYS.filter((key) => !env[key]);
 
-/** 앱에서 단골을 팔려면 있어야 하는 키 */
-export const BILLING_KEY = "NEXT_PUBLIC_REVENUECAT_IOS_KEY";
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const outDir = resolve(process.argv[2] ?? "out");
@@ -100,5 +98,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   nextEnv.loadEnvConfig(process.cwd(), false, { info: () => {}, error: console.error });
   const missing = missingServiceKeys(process.env);
   if (missing.length > 0) console.warn(`경고: 비어 있는 키(${missing.join(", ")}) 때문에 이 앱 묶음은 오류와 이용 분석을 보내지 않는다`);
-  if (!process.env[BILLING_KEY]) console.warn(`경고: 비어 있는 키(${BILLING_KEY}) 때문에 이 앱 묶음은 단골을 팔지 않는다`);
 }

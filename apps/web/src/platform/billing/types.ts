@@ -10,7 +10,7 @@ export type DangolOffer = {
   trial: boolean;
 };
 
-/** 지금 단골인가. 스토어 구매 기록(엔타이틀먼트)이 정본이다 */
+/** 지금 단골인가. 기기의 StoreKit 현재 권한이 정본이다 */
 export type DangolStatus = {
   active: boolean;
   plan: DangolPlan | null;
@@ -29,7 +29,7 @@ export type RestoreOutcome = "restored" | "none" | "failed";
 
 /** 단골 결제의 입구. 화면은 이 약속으로만 묻고, 결제 SDK는 이 폴더 밖에서 가져오지 않는다 */
 export interface BillingService {
-  /** 이 빌드에서 살 수 있는가(앱이고 결제 키가 있다). 웹은 false다 */
+  /** 이 빌드에서 살 수 있는가(iOS 앱). 웹은 false다 */
   readonly available: boolean;
   isPro(): Promise<boolean>;
   status(): Promise<DangolStatus>;
@@ -37,7 +37,7 @@ export interface BillingService {
   offers(): Promise<DangolOffer[]>;
   purchase(plan: DangolPlan): Promise<{ outcome: PurchaseOutcome; status: DangolStatus }>;
   restore(): Promise<{ outcome: RestoreOutcome; status: DangolStatus }>;
-  /** 로그인하면 계정 id로 구매 기록을 옮기고, 로그아웃하면 기기 익명 id로 돌아간다 */
+  /** 로그인하면 계정 id를 다음 구매에 싣고, 로그아웃하면 뺀다 */
   identify(userId: string | null): Promise<void>;
   /** 단골 상태가 바뀔 때마다(체험 끝, 해지, 다른 기기 구매) 부른다. 돌려준 함수로 그만 듣는다 */
   subscribe(listener: (status: DangolStatus) => void): () => void;
