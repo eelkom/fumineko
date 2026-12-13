@@ -24,6 +24,7 @@ const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as c
 const POSE_FACE = {
   sleep: "sleep",
   sulky: "meh",
+  greet: "good",
   stretch: "good",
   doze: "sleep",
   sunset: "base",

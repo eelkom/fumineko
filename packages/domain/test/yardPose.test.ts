@@ -27,7 +27,9 @@ describe("AC-1 후미 시간대 자세", () => {
 
   it("AC-1 오늘 봉투를 보낸 뒤에는 아침 뒹굴기, 낮 볕에서 낮잠, 저녁 편히 쉬기, 밤 졸린 눈이다", () => {
     const sent = [entryAt(at(7))];
-    expect([at(8), at(13), at(18), at(22)].map((now) => fumiPose(scene(now, sent)))).toEqual(["roll", "nap", "rest", "drowsy"]);
+    // 뒹굴기는 3단계에 열린다
+    const rolling = { ...open(), level: 2, cells: 10 };
+    expect([at(8), at(13), at(18), at(22)].map((now) => fumiPose(scene(now, sent, rolling)))).toEqual(["roll", "nap", "rest", "drowsy"]);
   });
 
   it("AC-1 어제 보낸 봉투, 지운 봉투, 예시 봉투는 오늘 보낸 것으로 세지 않는다", () => {

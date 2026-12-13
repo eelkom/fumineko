@@ -97,6 +97,11 @@ export const HEART_POINTS_PER_CELL = 3;
 export const HEART_CELLS_PER_DAY = 1;
 /** 한 단계의 칸 수. 다 차면 단계가 오르고 단계는 내려가지 않는다 */
 export const HEART_CELLS_PER_LEVEL = 5;
+/**
+ * 후미 마음 단계마다 열리는 행동과 그 단계(화면에 보이는 1부터의 단계). 열린 행동은 사라지지 않는다.
+ * 고개 움직이기는 쓰다듬는 손 쪽으로 고개를 돌리기, 뒹굴기는 봉투를 보낸 아침, 애칭은 나를 부르는 이름, 마중은 봉투를 보내기 전 아침에 마당 문 앞에서 기다리기다
+ */
+export const YARD_BEHAVIOR_LEVEL = { headTurn: 2, roll: 3, nickname: 4, greet: 5 } as const;
 /** 앱을 이만큼 이상 열지 않으면 찬 칸이 이만큼 흐려진다. 긴 쪽부터 본다 */
 export const HEART_FADE_RULES = [
   { absentDays: 7, cells: 2 },

@@ -561,7 +561,8 @@
           "b": "The window is all fogged up.",
           "c": "Let's stay somewhere warm."
         }
-      }
+      },
+      "greet": "There you are. I was waiting."
     },
     "doing": {
       "label": "Fumi is",
@@ -583,8 +584,10 @@
         "returned": "Pet Fumi to color the faded hearts again",
         "recovered": "Sweep the leaves to brighten the yard",
         "day": "Pet Fumi to fill Fumi's heart",
-        "night": "Turn off the light and Fumi falls asleep"
-      }
+        "night": "Turn off the light and Fumi falls asleep",
+        "greeting": "Pet Fumi to fill Fumi's heart"
+      },
+      "greeting": "waiting at the yard gate"
     },
     "heart": {
       "label": "Fumi's heart",
