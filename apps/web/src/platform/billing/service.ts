@@ -1,120 +1,91 @@
-import { Capacitor } from "@capacitor/core";
-import { DANGOL_ENTITLEMENT, DANGOL_PLANS, DANGOL_PRODUCT_ID, type DangolPlan } from "@fumineko/contracts/billing";
-import { Purchases } from "@revenuecat/purchases-capacitor";
+import { Capacitor, registerPlugin } from "@capacitor/core";
+import { DANGOL_PLANS, DANGOL_PRODUCT_ID, type DangolPlan } from "@fumineko/contracts/billing";
 import { reportError } from "@/platform/reportError";
 import { type BillingService, type DangolOffer, type DangolStatus, NOT_DANGOL, type PurchaseOutcome, type RestoreOutcome } from "./types";
 
-type Entitlement = { isActive: boolean; willRenew: boolean; periodType: string; expirationDate: string | null; productIdentifier: string };
-type CustomerInfo = { entitlements: { active: Record<string, Entitlement> } };
-type StoreProduct = { identifier: string; price: number; priceString: string; currencyCode: string; introPrice: { price: number } | null };
+/** StoreKit 2가 준 상품 하나 */
+type StoreProduct = { id: string; displayPrice: string; price: number; currencyCode: string; introFree: boolean; trialEligible: boolean };
+/** Apple 서명 검증을 통과한 현재 권한 하나. jws와 originalId는 계정 기록을 남길 때 그대로 보낸다 */
+export type StoreEntitlement = { productId: string; originalId: string; expiresAt?: string; isTrial: boolean; willRenew: boolean; jws: string };
+type Entitlements = { entitlements: StoreEntitlement[] };
 
-/** 이 입구가 쓰는 RevenueCat Capacitor SDK의 부분. 테스트는 같은 모양의 가짜를 넣는다 */
-export interface PurchasesSdk {
-  configure(options: { apiKey: string }): Promise<void>;
-  getCustomerInfo(): Promise<{ customerInfo: CustomerInfo }>;
-  getProducts(options: { productIdentifiers: string[] }): Promise<{ products: StoreProduct[] }>;
-  checkTrialOrIntroductoryPriceEligibility(options: { productIdentifiers: string[] }): Promise<Record<string, { status: number }>>;
-  purchaseStoreProduct(options: { product: StoreProduct }): Promise<{ customerInfo: CustomerInfo }>;
-  restorePurchases(): Promise<{ customerInfo: CustomerInfo }>;
-  logIn(options: { appUserID: string }): Promise<{ customerInfo: CustomerInfo }>;
-  logOut(): Promise<{ customerInfo: CustomerInfo }>;
-  isAnonymous(): Promise<{ isAnonymous: boolean }>;
-  addCustomerInfoUpdateListener(listener: (info: CustomerInfo) => void): Promise<string>;
+/** 자체 플러그인 `apps/mobile/plugins/billing`의 JS 쪽 모양. 테스트는 같은 모양의 가짜를 넣는다 */
+export interface StoreKitPlugin {
+  products(options: { ids: string[] }): Promise<{ products: StoreProduct[] }>;
+  entitlements(): Promise<Entitlements>;
+  purchase(options: { id: string; appAccountToken?: string }): Promise<Entitlements & { result: "purchased" | "cancelled" | "pending" }>;
+  restore(): Promise<Entitlements>;
+  addListener(event: "entitlementsChanged", listener: (data: Entitlements) => void): Promise<{ remove(): Promise<void> }>;
 }
 
-/** RevenueCat 체험 자격 값. 확인된 자격만 체험으로 본다 */
-const INTRO_ELIGIBLE = 2;
-/** RevenueCat 오류 코드. 사람이 닫음, 승인 기다림 */
-const CANCELLED = "1";
-const PENDING = "20";
+/** 권한이 여럿이면(평생을 산 뒤 구독이 남은 때) 평생, 연간, 월간 순으로 하나를 고른다 */
+const PRIORITY: DangolPlan[] = ["lifetime", "yearly", "monthly"];
 
-const planOf = (productId: string): DangolPlan | null => DANGOL_PLANS.find((plan) => DANGOL_PRODUCT_ID[plan] === productId) ?? null;
-
-function statusOf(info: CustomerInfo): DangolStatus {
-  const e = info.entitlements.active[DANGOL_ENTITLEMENT];
-  if (!e?.isActive) return NOT_DANGOL;
-  const trialEndsAt = e.periodType === "TRIAL" && e.expirationDate ? new Date(e.expirationDate) : null;
-  return { active: true, plan: planOf(e.productIdentifier), trialEndsAt, willRenew: e.willRenew };
+function statusOf(list: StoreEntitlement[]): DangolStatus {
+  for (const plan of PRIORITY) {
+    const e = list.find((x) => x.productId === DANGOL_PRODUCT_ID[plan]);
+    if (!e) continue;
+    const trialEndsAt = e.isTrial && e.expiresAt ? new Date(e.expiresAt) : null;
+    return { active: true, plan, trialEndsAt, willRenew: e.willRenew };
+  }
+  return NOT_DANGOL;
 }
 
-const codeOf = (error: unknown): { code?: string; userCancelled?: boolean | null } => (typeof error === "object" && error !== null ? error : {});
+/** StoreKit의 appAccountToken은 UUID만 받는다 */
+const UUID_SHAPE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 const asError = (error: unknown, what: string) => new Error(`billing ${what} failed`, { cause: error });
 
-/** SDK를 받아 단골 결제 입구를 만든다. 키가 없으면 SDK를 깨우지 않고 아무것도 팔지 않는다 */
-export function createBillingService(sdk: PurchasesSdk, apiKey: string): BillingService {
-  const available = apiKey !== "";
+/** 플러그인을 받아 단골 결제 입구를 만든다. iOS 앱이 아니면 플러그인을 깨우지 않고 아무것도 팔지 않는다 */
+export function createBillingService(plugin: StoreKitPlugin, available: boolean): BillingService {
   const listeners = new Set<(status: DangolStatus) => void>();
   let last: DangolStatus = NOT_DANGOL;
   let products = new Map<string, StoreProduct>();
-  let configured: Promise<void> | null = null;
+  /** 로그인한 계정 id. 다음 구매에 appAccountToken으로 싣는다 */
+  let account: string | null = null;
 
-  const remember = (info: CustomerInfo): DangolStatus => {
-    last = statusOf(info);
+  const remember = ({ entitlements }: Entitlements): DangolStatus => {
+    last = statusOf(entitlements);
     return last;
   };
-  let listening: Promise<string> | null = null;
-  // 계정을 바꾸는 일(identify)과 단골 여부 읽기(status)는 차례로 한다. 늦게 끝난 앞일이 새 계정의 상태를 덮지 않게
-  let queue: Promise<unknown> = Promise.resolve();
-  const inOrder = <T>(task: () => Promise<T>): Promise<T> => {
-    const run = queue.then(task, task);
-    queue = run.catch(() => {});
-    return run;
+  let listening: Promise<unknown> | null = null;
+  /** 앱 밖의 거래(갱신, 환불, 승인 뒤 결제)를 한 번만 듣기 시작한다. 실패하면 다음에 다시 건다 */
+  const listen = () => {
+    listening ??= plugin
+      .addListener("entitlementsChanged", (data) => {
+        const status = remember(data);
+        for (const listener of listeners) listener(status);
+      })
+      .catch((error: unknown) => {
+        listening = null;
+        reportError(asError(error, "listen"));
+      });
+    return listening;
   };
   /** 결제와 복원은 한 번에 하나다. 두 번 누르면 도는 것의 결과를 함께 받는다 */
   let paying: Promise<{ outcome: PurchaseOutcome; status: DangolStatus }> | null = null;
   let restoring: Promise<{ outcome: RestoreOutcome; status: DangolStatus }> | null = null;
 
-  /** SDK를 한 번 설정하고 상태 변화를 듣는다. 실패하면 다음에 부를 때 실패한 단계부터 다시 한다 */
-  const ready = async () => {
-    configured ??= sdk.configure({ apiKey }).catch((error: unknown) => {
-      configured = null;
-      throw error;
-    });
-    await configured;
-    listening ??= sdk
-      .addCustomerInfoUpdateListener((info) => {
-        const status = remember(info);
-        for (const listener of listeners) listener(status);
-      })
-      .catch((error: unknown) => {
-        listening = null;
-        throw error;
-      });
-    await listening;
-  };
-
-  const status = (): Promise<DangolStatus> => {
-    if (!available) return Promise.resolve(NOT_DANGOL);
-    return inOrder(async () => {
-      try {
-        await ready();
-        return remember((await sdk.getCustomerInfo()).customerInfo);
-      } catch (error) {
-        reportError(asError(error, "status"));
-        return last;
-      }
-    });
-  };
-
-  async function trialEligible(): Promise<boolean> {
+  async function status(): Promise<DangolStatus> {
+    if (!available) return NOT_DANGOL;
+    await listen();
     try {
-      const result = await sdk.checkTrialOrIntroductoryPriceEligibility({ productIdentifiers: [DANGOL_PRODUCT_ID.yearly] });
-      return result[DANGOL_PRODUCT_ID.yearly]?.status === INTRO_ELIGIBLE;
-    } catch {
-      return false;
+      return remember(await plugin.entitlements());
+    } catch (error) {
+      reportError(asError(error, "status"));
+      return last;
     }
   }
 
   async function offers(): Promise<DangolOffer[]> {
     if (!available) return [];
     try {
-      await ready();
-      const [{ products: list }, trial] = await Promise.all([sdk.getProducts({ productIdentifiers: DANGOL_PLANS.map((plan) => DANGOL_PRODUCT_ID[plan]) }), trialEligible()]);
-      products = new Map(list.map((p) => [p.identifier, p]));
+      const { products: list } = await plugin.products({ ids: DANGOL_PLANS.map((plan) => DANGOL_PRODUCT_ID[plan]) });
+      products = new Map(list.map((p) => [p.id, p]));
       return DANGOL_PLANS.flatMap((plan) => {
         const p = products.get(DANGOL_PRODUCT_ID[plan]);
         if (!p) return [];
-        return [{ plan, priceString: p.priceString, price: p.price, currencyCode: p.currencyCode, trial: plan === "yearly" && trial && p.introPrice?.price === 0 }];
+        return [{ plan, priceString: p.displayPrice, price: p.price, currencyCode: p.currencyCode, trial: plan === "yearly" && p.introFree && p.trialEligible }];
       });
     } catch (error) {
       reportError(asError(error, "offers"));
@@ -123,28 +94,28 @@ export function createBillingService(sdk: PurchasesSdk, apiKey: string): Billing
   }
 
   async function buy(plan: DangolPlan): Promise<{ outcome: PurchaseOutcome; status: DangolStatus }> {
-    if (!products.has(DANGOL_PRODUCT_ID[plan])) await offers();
-    const product = products.get(DANGOL_PRODUCT_ID[plan]);
-    if (!product) return { outcome: "failed", status: last };
+    const id = DANGOL_PRODUCT_ID[plan];
+    if (!products.has(id)) await offers();
+    if (!products.has(id)) return { outcome: "failed", status: last };
+    await listen();
     try {
-      const status = remember((await sdk.purchaseStoreProduct({ product })).customerInfo);
+      const { result, ...rest } = await plugin.purchase(account === null ? { id } : { id, appAccountToken: account });
+      const status = remember(rest);
+      if (result !== "purchased") return { outcome: result, status };
       if (status.active) return { outcome: "purchased", status };
-      // 결제는 됐는데 단골이 열리지 않았다(상품이 엔타이틀먼트에 묶이지 않은 설정 실수). 성공으로 보이지 않고 알린다
-      reportError(new Error(`billing purchase did not open ${DANGOL_ENTITLEMENT}`));
+      // 결제는 됐는데 권한이 보이지 않는다. 성공으로 보이지 않고 알린다
+      reportError(new Error("billing purchase did not open dangol"));
       return { outcome: "failed", status };
     } catch (error) {
-      const { code, userCancelled } = codeOf(error);
-      if (code === CANCELLED || userCancelled === true) return { outcome: "cancelled", status: last };
-      if (code === PENDING) return { outcome: "pending", status: last };
       reportError(asError(error, "purchase"));
       return { outcome: "failed", status: last };
     }
   }
 
   async function restoreNow(): Promise<{ outcome: RestoreOutcome; status: DangolStatus }> {
+    await listen();
     try {
-      await ready();
-      const status = remember((await sdk.restorePurchases()).customerInfo);
+      const status = remember(await plugin.restore());
       return { outcome: status.active ? "restored" : "none", status };
     } catch (error) {
       reportError(asError(error, "restore"));
@@ -172,16 +143,10 @@ export function createBillingService(sdk: PurchasesSdk, apiKey: string): Billing
       return restoring;
     },
     identify(userId) {
-      if (!available) return Promise.resolve();
-      return inOrder(async () => {
-        try {
-          await ready();
-          if (userId !== null) remember((await sdk.logIn({ appUserID: userId })).customerInfo);
-          else if (!(await sdk.isAnonymous()).isAnonymous) remember((await sdk.logOut()).customerInfo);
-        } catch (error) {
-          reportError(asError(error, "identify"));
-        }
-      });
+      // UUID가 아닌 id를 실으면 거래를 계정에 이을 수 없다. 싣지 않고 알린다
+      if (userId !== null && !UUID_SHAPE.test(userId)) reportError(new Error("billing account id is not a UUID"));
+      account = userId !== null && UUID_SHAPE.test(userId) ? userId : null;
+      return Promise.resolve();
     },
     subscribe(listener) {
       listeners.add(listener);
@@ -190,8 +155,5 @@ export function createBillingService(sdk: PurchasesSdk, apiKey: string): Billing
   };
 }
 
-/** 앱 묶음을 브라우저로 열었으면 스토어가 없다 */
-const apiKey = Capacitor.isNativePlatform() ? (process.env.NEXT_PUBLIC_REVENUECAT_IOS_KEY ?? "") : "";
-
-/** 앱의 단골 결제 입구. 웹 빌드는 `service.web.ts`(SDK 없음)를 쓴다 */
-export const billing: BillingService = createBillingService(Purchases, apiKey);
+/** 앱의 단골 결제 입구. 앱 묶음을 브라우저로 열었거나 Android면 스토어가 없다. 웹 빌드는 `service.web.ts`를 쓴다 */
+export const billing: BillingService = createBillingService(registerPlugin<StoreKitPlugin>("FuminekoBilling"), Capacitor.getPlatform() === "ios");

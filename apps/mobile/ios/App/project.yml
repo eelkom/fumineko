@@ -43,6 +43,7 @@ targets:
         buildPhase: resources
         optional: true
       - path: ../../plugins/widget/ios
+      - path: ../../plugins/billing/ios
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
     dependencies:
       - package: CapApp-SPM
