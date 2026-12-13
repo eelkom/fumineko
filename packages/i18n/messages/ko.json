@@ -676,6 +676,38 @@
         "b": "마당에 바람이 많이 불었어. 낙엽이 조금 쌓였어.",
         "c": "네 생각 하면서 창가에서 낮잠 잤어."
       }
+    },
+    "decorate": {
+      "title": "꾸미기",
+      "emoticon": "이모티콘",
+      "locked": "단골에게 열려요",
+      "benefits": "단골 혜택 보기",
+      "items": {
+        "hat": "방울 모자",
+        "scarf": "노란 목도리",
+        "beret": "빨간 베레모",
+        "nightcap": "잠옷 고깔",
+        "pin": "벚꽃 핀"
+      }
+    },
+    "dangolCard": {
+      "eyebrow": "FUMINEKO 단골",
+      "title": "후미네 마당이 북적여요",
+      "body": "친구가 매일 번갈아 놀러 와요. 꾸미기도 열려요",
+      "cta": "7일 무료로 해 보기"
+    }
+  },
+  "dangol": {
+    "sheet": {
+      "title": "단골은 앱에서 열려요",
+      "body": "앱에서는 후미네 마당에 매일 친구가 놀러 오고, 후미를 꾸밀 수 있어요. 같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.",
+      "stepLogin": "기록을 계정에 올려 두기",
+      "stepApp": "앱 받기",
+      "login": "Google로 로그인",
+      "appStore": "App Store에서 받기",
+      "qr": "휴대폰 카메라로 비추면 App Store가 열려요.",
+      "qrLabel": "App Store로 가는 QR 코드",
+      "close": "닫기"
     }
   }
 }

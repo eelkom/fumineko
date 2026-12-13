@@ -676,6 +676,38 @@
         "b": "It was windy in the yard. A few leaves piled up.",
         "c": "I napped by the window thinking of you."
       }
+    },
+    "decorate": {
+      "title": "Dress up",
+      "emoticon": "Stickers",
+      "locked": "Open to Regulars",
+      "benefits": "See Regular perks",
+      "items": {
+        "hat": "Pom-pom hat",
+        "scarf": "Yellow scarf",
+        "beret": "Red beret",
+        "nightcap": "Nightcap",
+        "pin": "Blossom pin"
+      }
+    },
+    "dangolCard": {
+      "eyebrow": "FUMINEKO REGULAR",
+      "title": "Fumi's yard gets lively",
+      "body": "Friends take turns visiting every day. Dress up opens too",
+      "cta": "Try 7 days free"
+    }
+  },
+  "dangol": {
+    "sheet": {
+      "title": "Regulars open in the app",
+      "body": "In the app, friends visit Fumi's yard every day and you can dress Fumi up. Sign in with the same account and everything you've written carries over.",
+      "stepLogin": "Keep your letters in your account",
+      "stepApp": "Get the app",
+      "login": "Sign in with Google",
+      "appStore": "Get it on the App Store",
+      "qr": "Point your phone camera here to open the App Store.",
+      "qrLabel": "QR code to the App Store",
+      "close": "Close"
     }
   }
 }
