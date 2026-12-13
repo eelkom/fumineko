@@ -140,6 +140,12 @@ export const profileSchema = z.extend(recordMetaSchema, {
   homeScreenHintOn: z.optional(localDateSchema),
   /** 앱 안 브라우저에서 바깥 브라우저로 옮기기 안내가 보인 날. 한 번만 온다 */
   moveOutHintOn: z.optional(localDateSchema),
+  /** 첫 답장을 편 뒤 오늘 탭에 단골 카드가 온 날. 한 번만 온다 */
+  dangolNudgeOn: z.optional(localDateSchema),
+  /** 단골 카드를 닫았거나 단골 혜택 보기를 눌렀으면 true. 다시 보이지 않는다 */
+  dangolNudgeClosed: z.optional(z.boolean()),
+  /** 웹에서 로그인한 직후 앱 안내가 보인 날. 한 번만 온다 */
+  appInviteOn: z.optional(localDateSchema),
   /** 후미네 마당의 상태. 처음 마당을 열 때 생긴다 */
   yard: z.optional(yardSchema),
   /** 마당 밖 칸(캐릭터, 알림, 쉬기 같은 설정)을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 이 칸들은 이 시각이 늦은 쪽을 남긴다 */
