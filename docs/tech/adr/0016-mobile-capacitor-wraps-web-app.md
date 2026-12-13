@@ -1,6 +1,6 @@
 # 0016. 모바일 앱은 웹 앱 화면을 Capacitor로 감싸 만들고, 네이티브가 꼭 필요한 부분만 Swift·Kotlin으로 쓴다
 
-- 상태: "첫 출시의 네이티브 기능" 중 인앱 결제는 Superseded by [ADR 0018](0018-first-ios-release-free.md) (2026-12-06)였고, ADR 0018은 [ADR 0019](0019-ios-release-with-dangol.md) (2026-12-13)가 대체해 인앱 결제가 첫 출시에 다시 들어간다. 나머지는 Accepted (2026-12-01)
+- 상태: "첫 출시의 네이티브 기능" 중 인앱 결제는 Superseded by [ADR 0018](0018-first-ios-release-free.md) (2026-12-06)였고, ADR 0018은 [ADR 0019](0019-ios-release-with-dangol.md) (2026-12-13)가 대체해 인앱 결제가 첫 출시에 다시 들어간다. 인앱 결제를 RevenueCat SDK로 한다는 부분은 [ADR 0020](0020-dangol-billing-self-managed.md)이 StoreKit 2 직접 관리로 대체한다(Superseded in part by ADR 0020). 나머지는 Accepted (2026-12-01)
 - 관련: [ADR 0002](0002-mobile-expo-react-native.md)(이 결정이 대체), [ADR 0006](0006-web-app-state-and-parity.md)("웹과 앱을 같게 하는 기준" 절을 이 결정이 대체), [ADR 0004](0004-web-app-nextjs-first.md), [ADR 0012](0012-app-login-google-apple.md), [ADR 0014](0014-web-app-layers.md), `docs/tech/architecture.md`
 
 ## 맥락

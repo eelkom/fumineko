@@ -25,4 +25,4 @@ git config core.hooksPath .githooks
 
 ## 기술 스택
 
-Next.js(TypeScript), Zustand, IndexedDB(기기 우선 저장), Supabase(로그인·동기화). 모바일은 Capacitor로 같은 웹 앱 화면을 감싸고, 위젯·탭 바는 SwiftUI·Kotlin, 결제는 RevenueCat(BillingService 인터페이스 뒤에 둠).
+Next.js(TypeScript), Zustand, IndexedDB(기기 우선 저장), Supabase(로그인·동기화). 모바일은 Capacitor로 같은 웹 앱 화면을 감싸고, 위젯·탭 바는 SwiftUI·Kotlin, 결제는 StoreKit 2와 Supabase로 직접 관리(BillingService 인터페이스 뒤에 둠, ADR 0020).

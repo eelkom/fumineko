@@ -88,7 +88,7 @@ fumineko/
 │  │  └─ plugins/<기능>/                자체 플러그인 (iOS 탭 바 등)
 │  ├─ prototype/                        브라우저 인터랙션 프로토타입
 │  └─ web/                              웹 앱과 약관·공유 링크. 모바일 앱 화면도 여기서
-│     └─ src/platform/billing/          BillingService 인터페이스 + 웹 결제·RevenueCat 어댑터
+│     └─ src/platform/billing/          BillingService 인터페이스 + 웹(결제 없음)·StoreKit 2 플러그인 어댑터
 └─ scripts/                             커밋 메시지 검사 등 저장소 도구
 ```
 
@@ -98,7 +98,7 @@ fumineko/
 
 번호는 미리 잡지 않고 쓸 때 다음 번호를 쓴다. 쓴 것은 `docs/tech/adr/`에 있다.
 
-- 결제는 RevenueCat으로 시작하되 BillingService 인터페이스 뒤에 숨긴다
+- 결제는 StoreKit 2와 Supabase로 직접 관리하고 BillingService 인터페이스 뒤에 숨긴다(ADR 0020)
 - 사용자 식별·익명 계정 전략
 - local-first SQLite + 백업 포맷 버전 관리
 
@@ -117,5 +117,5 @@ fumineko/
 - [Claude Code 메모리](https://code.claude.com/docs/en/memory), [Claude Code 모범 사례](https://code.claude.com/docs/en/best-practices)
 - [ADR (Martin Fowler)](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html), [MADR](https://github.com/adr/madr)
 - [Amplitude 데이터 플래닝](https://amplitude.com/docs/data/data-planning-playbook), [Segment 트래킹 플랜](https://www.twilio.com/docs/segment/protocols/tracking-plan/best-practices)
-- [RevenueCat Entitlements](https://www.revenuecat.com/docs/getting-started/entitlements), [Offerings](https://www.revenuecat.com/docs/offerings/overview)
+- [StoreKit 2](https://developer.apple.com/documentation/storekit/in-app-purchase), [App Store Server Notifications V2](https://developer.apple.com/documentation/appstoreservernotifications)
 - [W3C Design Tokens 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/), [Expo Apple 개인정보 가이드](https://docs.expo.dev/guides/apple-privacy/)

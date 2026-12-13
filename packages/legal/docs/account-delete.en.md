@@ -14,6 +14,7 @@ You can use Fumineko without signing in. If you created an account by signing in
 - Your account (email, name, profile picture URL, account identifier)
 - Records uploaded to your account (mood stamps, lines on envelopes, segments, rest records, character names, settings)
 - Your record of agreeing to the Terms and the Privacy Policy
+- Your membership purchase records (product, period, transaction number)
 
 This information is deleted from the Service as soon as you tap Delete account and cannot be restored. Copies left in backups are covered under "What remains" below. Records stored on your device stay or are deleted as you chose.
 
@@ -28,6 +29,7 @@ See the [Privacy Policy](/privacy) for details.
 
 ## Good to know
 
+- Deleting your account does not cancel your App Store subscription. Cancel your membership in your device Settings under your Apple Account's Subscriptions. With the same Apple Account, you can still get your membership back in the app with Restore purchases.
 - Logging out does not delete your account. The account and its records stay.
 - Records left on other devices or browsers must be deleted there. Deleting that browser's site data deletes them too.
 - If you sign in again with the same Google account after deleting, you start with a new, empty account.

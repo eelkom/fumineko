@@ -68,7 +68,7 @@ describe("원문", () => {
 
   it("AC-8 처리방침이 백업을 맡은 곳과 보관 기간을 위탁 표에 밝힌다", () => {
     const rows = {
-      ko: ["| Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |", "| GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) |"],
+      ko: ["| Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록, 단골 구매 항목 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |", "| GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) |"],
       en: ["| Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) |", "| 30 days from when the backup was made (then deleted within a day) |", "| GitHub, Inc. (USA) | Running the backup job (GitHub Actions) |"],
       ja: ["| Cloudflare, Inc.（米国） | 暗号化したバックアップの保管（Cloudflare R2） |", "| バックアップを作った日から30日（過ぎると1日以内に削除） |", "| GitHub, Inc.（米国） | バックアップ作業の実行（GitHub Actions） |"],
     } as const;
