@@ -81,6 +81,7 @@ export function YardStage({
   now,
   speech,
   pose,
+  headTurn,
   leaves,
   visitor,
   todayMood,
@@ -90,6 +91,8 @@ export function YardStage({
   now: Date;
   speech: string;
   pose: FumiPose;
+  /** 고개 움직이기가 열렸는가. 열리면 문지르는 동안 손가락 쪽으로 고개를 돌린다 */
+  headTurn: boolean;
   leaves: number;
   visitor: FriendId | null;
   todayMood: Mood | null;
@@ -113,6 +116,8 @@ export function YardStage({
   // 자는 후미는 문질러도 깨지 않고 뒤척이기만 한다
   const rub = useRub(asleep ? () => setTapped(true) : onRub);
   const purring = rub.purring && !asleep;
+  /** 문지르는 손가락 쪽으로 고개를 돌리는 중(고개 움직이기가 열렸을 때만) */
+  const turning = purring && headTurn;
   const face = faceOf({ pose, tapped, purring, todayMood });
   return (
     <section className={styles.stage} aria-label={t("stage.label")}>
@@ -147,39 +152,46 @@ export function YardStage({
           {talking && <span className={styles.friendLine}>{friendLine(visitor)}</span>}
         </button>
       )}
-      <button
-        type="button"
-        className={styles.fumi}
-        onClick={() => {
-          if (!rub.consumeRubbed()) setTapped(true);
-        }}
-        {...rub.handlers}
-        aria-label={t("stage.fumi")}
-        data-press
-        data-face={face}
-        data-pose={pose}
-        data-purr={purring ? "" : undefined}
-        data-stir={asleep && tapped ? "" : undefined}
-      >
-        <PoseMarks pose={pose} />
-        <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
-        {pose === "doze" && !tapped && !purring && <span className={styles.poseWord}>{t("stage.doze")}</span>}
-        {purring && <span className={styles.poseWord}>{t("stage.purr")}</span>}
-      </button>
+      <div className={styles.fumiSpot} data-pose={pose}>
+        <button
+          type="button"
+          className={styles.fumi}
+          onClick={() => {
+            if (!rub.consumeRubbed()) setTapped(true);
+          }}
+          {...rub.handlers}
+          aria-label={t("stage.fumi")}
+          data-press
+          data-face={face}
+          data-pose={pose}
+          data-purr={purring ? "" : undefined}
+          data-turn={turning ? "" : undefined}
+          data-stir={asleep && tapped ? "" : undefined}
+        >
+          <PoseMarks pose={pose} />
+          <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
+        </button>
+        {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
+        {purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.purr")}</span>}
+      </div>
     </section>
   );
 }
 
-/** 자세의 작은 선(Figma 252:4258). 기지개는 양 끝에 쭉 뻗은 선, 뒹굴기는 양 끝에 흔들 선이다. 그림 좌표는 후미 그림(156x130)과 같다 */
+const TAIL_WIGGLE = "M-2 80C-8 88-8 98-2 106M-10 76C-18 88-18 100-10 110";
+const POSE_MARKS: Partial<Record<FumiPose, string>> = {
+  stretch: "M2 82L-10 78M2 90H-12M2 98L-10 102M150 92H164M150 100L162 104",
+  roll: `${TAIL_WIGGLE}M152 78C158 86 158 96 152 104M160 74C168 86 168 98 160 108`,
+  greet: TAIL_WIGGLE,
+};
+
+/** 자세의 작은 선(Figma 252:4258, 252:4883). 기지개는 양 끝에 쭉 뻗은 선, 뒹굴기는 양 끝에 흔들 선, 마중은 꼬리 쪽 흔들 선이다. 그림 좌표는 후미 그림(156x130)과 같다 */
 function PoseMarks({ pose }: { pose: FumiPose }) {
-  if (pose !== "stretch" && pose !== "roll") return null;
+  const d = POSE_MARKS[pose];
+  if (!d) return null;
   return (
     <svg className={styles.marks} viewBox="0 0 156 130" aria-hidden="true">
-      {pose === "stretch" ? (
-        <path d="M2 82L-10 78M2 90H-12M2 98L-10 102M150 92H164M150 100L162 104" fill="none" stroke="var(--color-brown)" strokeWidth="2" strokeLinecap="round" />
-      ) : (
-        <path d="M-2 80C-8 88-8 98-2 106M-10 76C-18 88-18 100-10 110M152 78C158 86 158 96 152 104M160 74C168 86 168 98 160 108" fill="none" stroke="var(--color-brown)" strokeWidth="2" strokeLinecap="round" />
-      )}
+      <path d={d} fill="none" stroke="var(--color-brown)" strokeWidth="2" strokeLinecap="round" />
     </svg>
   );
 }

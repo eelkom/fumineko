@@ -1,6 +1,6 @@
 "use client";
 
-import { dayPart, freeVisitor, friendsInYard, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
+import { behaviorOpen, dayPart, freeVisitor, friendsInYard, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useMemo } from "react";
 import { isAppBuild } from "@/platform/buildTarget";
@@ -69,6 +69,7 @@ export function YardScreen() {
         now={scene.now}
         speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""}
         pose={fumiPose(scene)}
+        headTurn={behaviorOpen(state, "headTurn")}
         leaves={state.leaves}
         visitor={visitor}
         todayMood={todayMood}

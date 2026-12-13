@@ -93,16 +93,24 @@
   font-family: var(--font-family-hand-ja);
 }
 /* 짧은 후미: 앞마당 가운데. 그림(156x130) 아래 약 17은 빈 자리라 그만큼 내려 몸이 무대 아래에서 13 위에 놓인다. 몸 폭은 시안처럼 약 138 */
-.fumi,
+.fumiSpot,
 .friend {
   position: absolute;
   bottom: -4px;
+}
+.fumi,
+.friend {
   padding: 0;
   border: 0;
   background: none;
 }
-.fumi {
+/* 후미 자리. 후미 버튼과 그 위 손글씨 한마디(꾸벅, 골골)를 함께 옮긴다. 한마디는 버튼 밖에 두어 버튼 이름("후미")과 섞이지 않는다 */
+.fumiSpot {
   right: 22%;
+}
+.fumi {
+  position: relative;
+  display: block;
   /* 손가락으로 옆으로 문지르면 골골하고, 위아래로 밀면 화면이 그대로 내려간다 */
   touch-action: pan-y;
 }
@@ -125,8 +133,21 @@
   }
 }
 /* 시간대 자세(Figma 252:3041, 252:4258). 확정 그림은 그대로 두고 기울기, 자리, 작은 선만 바꾼다 */
-.fumi[data-pose="doze"] {
+.fumiSpot[data-pose="doze"] {
   right: 10%;
+}
+/* 마중: 마당 문 앞(무대 앞쪽 왼편)에 나와 기다린다 */
+.fumiSpot[data-pose="greet"] {
+  right: 44%;
+}
+/* 고개 움직이기: 문지르는 손가락 쪽(위)으로 고개를 살짝 돌린다 */
+.fumi [data-part="head"] {
+  transform-box: fill-box;
+  transform-origin: 30% 90%;
+  transition: rotate 300ms ease-out;
+}
+.fumi[data-turn] [data-part="head"] {
+  rotate: -10deg;
 }
 .fumi[data-pose="stretch"] svg:not(.marks) {
   transform-origin: 30% 100%;
@@ -168,8 +189,8 @@
 /* 꾸벅, 골골 같은 손글씨 한마디. 머리 위에 둔다 */
 .poseWord {
   position: absolute;
-  top: 24%;
-  right: 22%;
+  top: 16%;
+  right: 14%;
   font-family: var(--font-family-hand);
   font-size: var(--font-size-caption);
   font-weight: 700;

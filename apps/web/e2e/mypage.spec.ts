@@ -159,6 +159,31 @@ test("후미네 마당 AC-1 AC-2 AC-10 숫자 셋과 무대, 아이콘 셋이 �
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
+test("후미네 마당 AC-1 AC-2 AC-10 아침 후미는 기지개를 켜고, 문지르면 골골하며 쓰다듬기로 적히고, 동작 줄이기에서는 떨지 않으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-12-10T08:10:00+09:00"));
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const fumi = page.getByRole("region", { name: "후미네 마당 무대" }).getByRole("button", { name: "후미", exact: true });
+  await expect(fumi).toHaveAttribute("data-pose", "stretch");
+  const box = (await fumi.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (const dx of [30, -30, 30, -30]) await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(fumi).toHaveAttribute("data-purr", "");
+  await expect(page.getByRole("region", { name: "후미네 마당 무대" })).toContainText("골골");
+  // 동작 줄이기에서는 골골해도 후미 그림이 떨지 않는다(글자 "골골"만 남는다)
+  const shake = await fumi.locator("svg[data-character]").evaluate((el) => ({ purring: el.closest("[data-purr]") !== null, name: getComputedStyle(el).animationName }));
+  expect(shake).toEqual({ purring: true, name: "none" });
+  await expect(page.getByRole("region", { name: "오늘 후미네" })).toContainText("쓰다듬어 줬어요");
+  // 1단계는 아직 고개 움직이기가 열리지 않았다
+  await expect(fumi).not.toHaveAttribute("data-turn", "");
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
 test("단골 입구 AC-7 AC-10 무료 마당 맨 아래 잠긴 꾸미기와 카드가 단골은 앱에서 열려요 시트를 열고, 가격이 없으며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app/me");

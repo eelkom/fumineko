@@ -10,7 +10,7 @@ const NOW = new Date(2026, 11, 9, 22, 10);
 type Props = Partial<Parameters<typeof YardStage>[0]>;
 
 function renderStage(props: Props = {}) {
-  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" leaves={0} visitor={null} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
+  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitor={null} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
 }
 
 describe("후미네 마당 무대", () => {
@@ -59,6 +59,7 @@ describe("후미네 마당 무대", () => {
       ["roll", "great"],
       ["nap", "sleep"],
       ["rest", "good"],
+      ["greet", "good"],
     ] as const;
     for (const [pose, face] of cases) {
       renderStage({ pose });
@@ -108,5 +109,18 @@ describe("후미네 마당 무대", () => {
     expect(onRub).not.toHaveBeenCalled();
     expect(asleep.hasAttribute("data-stir")).toBe(true);
     expect(asleep.hasAttribute("data-purr")).toBe(false);
+  });
+
+  it("AC-2 고개 움직이기가 열리면 문지르는 동안 손가락 쪽으로 고개를 돌리고, 열리기 전에는 정면을 본다", () => {
+    for (const headTurn of [false, true]) {
+      renderStage({ pose: "sunset", headTurn });
+      const fumi = screen.getByRole("button", { name: "후미" });
+      expect(fumi.hasAttribute("data-turn")).toBe(false);
+      fireEvent.pointerDown(fumi, { clientX: 0, clientY: 0 });
+      fireEvent.pointerMove(fumi, { clientX: 70, clientY: 0 });
+      expect(fumi.hasAttribute("data-turn")).toBe(headTurn);
+      expect(fumi.querySelector("[data-part='head']")).not.toBeNull();
+      cleanup();
+    }
   });
 });
