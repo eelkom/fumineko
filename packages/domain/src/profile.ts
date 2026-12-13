@@ -89,10 +89,26 @@ export function mergeProfile(a: Profile, b: Profile): Profile {
   if (a.deletedAt !== undefined || b.deletedAt !== undefined) return timeOf(a.updatedAt) > timeOf(b.updatedAt) ? a : b;
   const settings = later(settingsTime);
   const yard = later(yardTime);
-  if (settings === yard) return settings;
+  const updatedAt = () => new Date(Math.max(timeOf(a.updatedAt), timeOf(b.updatedAt)) + 1).toISOString();
   const { yard: _yard, ...rest } = settings;
-  const updatedAt = new Date(Math.max(timeOf(a.updatedAt), timeOf(b.updatedAt)) + 1).toISOString();
-  return { ...rest, ...(yard.yard ? { yard: yard.yard } : {}), updatedAt };
+  const merged = settings === yard ? settings : { ...rest, ...(yard.yard ? { yard: yard.yard } : {}), updatedAt: updatedAt() };
+  const once = onceMarks(a, b);
+  if (ONCE_KEYS.every((key) => merged[key] === once[key])) return merged;
+  return { ...merged, ...once, updatedAt: updatedAt() };
+}
+
+/** 한 번만 오는 안내 표시. 설정 칸과 함께 고친 시각을 쓰지만, 설정이 늦은 쪽이 이겨도 어느 기기에서 남겼든 남겨야 다시 오지 않는다 */
+const ONCE_KEYS = ["dangolNudgeOn", "dangolNudgeClosed", "appInviteOn"] as const;
+
+// sort는 undefined를 맨 뒤로 보내므로 날짜가 하나라도 있으면 가장 이른 날이 앞에 온다
+const earlier = (...days: (LocalDate | undefined)[]): LocalDate | undefined => days.sort()[0];
+
+/** 두 판의 한 번 표시를 합친다. 날짜는 먼저 온 날, 닫았는지는 어느 한쪽이라도 닫았으면 닫은 것이다 */
+function onceMarks(a: Profile, b: Profile): Pick<Profile, (typeof ONCE_KEYS)[number]> {
+  const dangolNudgeOn = earlier(a.dangolNudgeOn, b.dangolNudgeOn);
+  const appInviteOn = earlier(a.appInviteOn, b.appInviteOn);
+  const closed = a.dangolNudgeClosed === true || b.dangolNudgeClosed === true;
+  return { ...(dangolNudgeOn ? { dangolNudgeOn } : {}), ...(appInviteOn ? { appInviteOn } : {}), ...(closed ? { dangolNudgeClosed: true } : {}) };
 }
 
 /** 받은 프로필을 기기 프로필과 칸별로 합쳐, 기기에 쓸 것(기기와 다른 판)만 돌려준다. 기기에 없는 프로필은 받은 그대로다 */

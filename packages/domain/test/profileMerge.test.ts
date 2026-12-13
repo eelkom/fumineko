@@ -121,3 +121,37 @@ describe("받은 프로필", () => {
     expect(pulledProfiles([], [theirs])).toEqual([theirs]);
   });
 });
+
+describe("한 번만 오는 안내 표시는 어느 기기에서 남겼든 합친 뒤에도 남는다", () => {
+  const marked = updateProfile(base(), { appInviteOn: "2026-12-11", dangolNudgeOn: "2026-12-11", dangolNudgeClosed: true }, at(T1));
+  const laterSettings = setNotesEnabled(base(), false, at(T2));
+
+  it("AC-9 앱 안내를 본 기기보다 설정을 늦게 고친 기기가 이겨도 안내 표시와 단골 카드 표시는 남는다", () => {
+    for (const [a, b] of [[marked, laterSettings], [laterSettings, marked]] as const) {
+      const merged = mergeProfile(a, b);
+      expect(merged.notesOff).toBe(true);
+      expect(merged.appInviteOn).toBe("2026-12-11");
+      expect(merged.dangolNudgeOn).toBe("2026-12-11");
+      expect(merged.dangolNudgeClosed).toBe(true);
+      expect(Date.parse(merged.updatedAt)).toBeGreaterThan(Date.parse(T2));
+    }
+  });
+
+  it("AC-8 두 기기가 다른 날 카드를 받았으면 먼저 온 날을 남겨 다시 보이지 않는다", () => {
+    const first = updateProfile(base(), { dangolNudgeOn: "2026-12-11" }, at(T1));
+    const second = updateProfile(base(), { dangolNudgeOn: "2026-12-12" }, at(T2));
+    expect(mergeProfile(first, second).dangolNudgeOn).toBe("2026-12-11");
+    expect(mergeProfile(second, first).dangolNudgeOn).toBe("2026-12-11");
+  });
+
+  it("표시가 같으면 이긴 쪽을 그대로 돌려주고, 받은 판이 기기와 같으면 쓸 것이 없다", () => {
+    const same = updateProfile(marked, { notesOff: true }, at(T2));
+    expect(mergeProfile(marked, same)).toBe(same);
+    expect(pulledProfiles([same], [marked])).toEqual([]);
+  });
+
+  it("지운 프로필은 표시를 합치지 않는다", () => {
+    const gone = softDelete(laterSettings, new Date(T2));
+    expect(mergeProfile(marked, gone)).toBe(gone);
+  });
+});

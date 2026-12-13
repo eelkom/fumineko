@@ -8,6 +8,7 @@ import { AppStoreProvider } from "@/store/AppStoreProvider";
 import { clockAt } from "@/test/clock";
 import { fakeSync } from "@/test/fakeSync";
 import { renderWithIntl } from "@/test/renderWithIntl";
+import { axeViolations } from "@/test/axe";
 import { DangolSheet } from "./DangolSheet";
 
 afterEach(cleanup);
@@ -51,5 +52,18 @@ describe("단골은 앱에서 열려요 시트", () => {
     expect(within(dialog).getAllByRole("listitem")).toHaveLength(1);
     await userEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
     await vi.waitFor(() => expect(onClose).toHaveBeenCalled());
+  });
+
+  it("AC-7 컴퓨터에서는 앱 받기 버튼 대신 App Store로 가는 QR 코드를 보인다", async () => {
+    vi.stubGlobal("matchMedia", (q: string) => ({ matches: q.includes("pointer: fine"), media: q, addEventListener() {}, removeEventListener() {} }));
+    try {
+      const { dialog } = await open();
+      expect(within(dialog).queryByRole("link", { name: "App Store에서 받기" })).toBeNull();
+      expect(within(dialog).getByRole("img", { name: "App Store로 가는 QR 코드" })).toBeTruthy();
+      expect(dialog.textContent).toContain("휴대폰 카메라로 비추면 App Store가 열려요.");
+      expect(await axeViolations(document.body)).toEqual([]);
+    } finally {
+      vi.unstubAllGlobals();
+    }
   });
 });

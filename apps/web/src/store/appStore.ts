@@ -27,6 +27,9 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  markDangolNudgeShown,
+  markAppNoticeShown,
+  closeDangolNudge as withDangolNudgeClosed,
   markMoveOutHintShown as withMoveOutHintShown,
   loginPromptAttempt,
   setYearLettersEnabled as withYearLetters,
@@ -101,6 +104,12 @@ export interface AppState {
   noteHomeScreenHintShown(): Promise<void>;
   /** 오늘 바깥 브라우저로 옮기기 안내가 보였다. 다시 오지 않는다 */
   noteMoveOutHintShown(): Promise<void>;
+  /** 답장 시트를 닫았다. 첫 답장이면 그날 단골 카드가 온다. 실패해도 화면은 그대로다 */
+  noteDangolNudge(): Promise<void>;
+  /** 단골 카드를 닫거나 단골 혜택 보기를 눌렀다. 다시 오지 않는다 */
+  closeDangolNudge(): Promise<void>;
+  /** 로그인 직후 앱 안내가 보였다. 다시 오지 않는다 */
+  noteAppNoticeShown(): Promise<void>;
   /** 예시를 걷는다(다시 보기의 접기). 저장소는 건드리지 않는다 */
   foldSample(): void;
   /** 오늘 답장 시트를 닫았다. 처음 연 사람의 예시는 첫 답장 시트를 닫는 순간 걷는다(시트가 열린 동안 뒤 화면을 바꾸지 않는다) */
@@ -402,6 +411,18 @@ export function createAppStore(
 
       noteMoveOutHintShown() {
         return writeProfile((p) => withMoveOutHintShown(p, get().today, deps));
+      },
+
+      noteDangolNudge() {
+        return writeProfile((p) => markDangolNudgeShown(p, get().today, deps)).catch(reportUnknown);
+      },
+
+      closeDangolNudge() {
+        return writeProfile((p) => withDangolNudgeClosed(p, deps)).catch(reportUnknown);
+      },
+
+      noteAppNoticeShown() {
+        return writeProfile((p) => markAppNoticeShown(p, get().today, deps)).catch(reportUnknown);
       },
 
       foldSample() {

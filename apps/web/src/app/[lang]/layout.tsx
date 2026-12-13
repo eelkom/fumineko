@@ -6,6 +6,7 @@ import type { ReactNode } from "react";
 import { AppUpdateGate } from "@/features/appUpdate/AppUpdateGate";
 import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
+import { iosAppId, smartAppBanner } from "@/platform/appStore";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
 import { isAppBuild } from "@/platform/buildTarget";
 import { LockScrollWhenFits } from "@/platform/LockScrollWhenFits";
@@ -31,6 +32,8 @@ export async function generateMetadata({ params }: Omit<Props, "children">): Pro
     metadataBase: new URL(siteUrl()),
     // 앱 빌드는 설치된 앱이라 웹 매니페스트를 싣지 않는다
     ...(!isAppBuild && { manifest: `/${lang}/manifest.webmanifest` }),
+    // iPhone Safari의 스마트 앱 배너. App Store 앱 ID가 있는 웹 빌드에만 둔다
+    ...smartAppBanner(isAppBuild ? null : iosAppId()),
     icons: { icon: FAVICON, apple: APPLE_TOUCH_ICON },
     title: { default: t("name"), template: `%s | ${t("name")}` },
     description: t("description"),
