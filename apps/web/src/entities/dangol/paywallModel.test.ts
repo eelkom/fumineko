@@ -49,6 +49,14 @@ describe("연간의 한 달 값", () => {
     expect(perMonthOf(yearlyAt("A$54.99", 54.99, "AUD"))).toBe("A$4.58");
   });
 
+  it("AC-2 스토어가 준 숫자 값이 가격 글과 어긋나도(StoreKit 시험 환경은 ₩39,000을 39로 준다) 사용자가 보는 가격 글로 나눈다", () => {
+    expect(perMonthOf(yearlyAt("₩39,000", 39, "KRW"))).toBe("₩3,250");
+    expect(perMonthOf(yearlyAt("¥4,800", 4.8, "JPY"))).toBe("¥400");
+    expect(perMonthOf(yearlyAt("1.234,56 €", 0, "EUR"))).toBe("102,88 €");
+    expect(perMonthOf(yearlyAt("CHF 1'234.50", 0, "CHF"))).toBe("CHF 102.88");
+    expect(perMonthOf(yearlyAt("CHF 1’234.50", 0, "CHF"))).toBe("CHF 102.88");
+  });
+
   it("숫자가 없는 가격 글은 그대로 둔다", () => {
     expect(perMonthOf(yearlyAt("free", 0, "USD"))).toBe("free");
   });

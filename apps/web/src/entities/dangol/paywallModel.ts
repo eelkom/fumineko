@@ -30,17 +30,20 @@ export function notesOf(picked: PickedPlan, offers: readonly DangolOffer[]): Tex
 
 /**
  * 연간 가격을 한 달로 나눈 값을 스토어 가격 글과 같은 모양으로 적는다. 스토어 글의 숫자 자리만 바꾸므로
- * 통화 기호의 자리("39,000원", "₩39,000", "34,99 €"), 자릿점, 소수점이 스토어와 같다. 값은 그 글의 소수 자리에서 반올림한다
+ * 통화 기호의 자리("39,000원", "₩39,000", "34,99 €"), 자릿점, 소수점이 스토어와 같다. 값은 그 글의 소수 자리에서 반올림한다.
+ * 나누는 값도 가격 글에서 읽는다. 사용자가 보는 금액이 기준이고, 스토어의 숫자 값은 환경에 따라 단위가 어긋난다(StoreKit 시험 환경은 ₩39,000을 39로 준다)
  */
 export function perMonthOf(offer: DangolOffer): string {
-  const number = /\d[\d.,\s\u00a0\u202f']*\d|\d/.exec(offer.priceString);
+  const number = /\d[\d.,\s\u00a0\u202f'\u2019]*\d|\d/.exec(offer.priceString);
   if (!number) return offer.priceString;
   const text = number[0];
   const decimal = /[.,](\d{1,2})$/.exec(text);
   const digits = decimal ? decimal[1]!.length : 0;
-  const group = /\d([.,\s\u00a0\u202f'])\d{3}(?!\d)/.exec(decimal ? text.slice(0, -decimal[0].length) : text)?.[1] ?? "";
+  const integer = decimal ? text.slice(0, -decimal[0].length) : text;
+  const group = /\d([.,\s\u00a0\u202f'\u2019])\d{3}(?!\d)/.exec(integer)?.[1] ?? "";
   const unit = 10 ** digits;
-  const value = Math.round((offer.price / 12) * unit);
+  const minor = Number(integer.replace(/\D/g, "")) * unit + (decimal ? Number(decimal[1]!.padEnd(digits, "0")) : 0);
+  const value = Math.round(minor / 12);
   const whole = String(Math.floor(value / unit)).replace(/\B(?=(\d{3})+(?!\d))/g, group);
   const fraction = digits ? decimal![0][0] + String(value % unit).padStart(digits, "0") : "";
   return offer.priceString.replace(text, whole + fraction);
