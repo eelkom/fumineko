@@ -13,7 +13,6 @@ export const DANGOL_PRODUCT_ID = {
   lifetime: "com.fumineko.app.dangol.lifetime",
 } as const satisfies Record<DangolPlan, string>;
 
-export const DANGOL_ENTITLEMENT = "dangol";
 export const DANGOL_TRIAL_DAYS = 7;
 
 /** 가격을 직접 정한 나라와 지역. 그 밖의 나라는 미국 가격에서 App Store Connect가 제안한 값이다 */
