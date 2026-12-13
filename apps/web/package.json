@@ -29,6 +29,7 @@
     "@fumineko/legal": "workspace:^",
     "@fumineko/pet-geometry": "workspace:^",
     "@fumineko/tokens": "workspace:^",
+    "@revenuecat/purchases-capacitor": "^15.2.0",
     "@sentry/nextjs": "^11.18.0",
     "@supabase/supabase-js": "^2.119.2",
     "@vercel/analytics": "^2.0.1",
