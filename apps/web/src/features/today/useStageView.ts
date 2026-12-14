@@ -23,12 +23,16 @@ export function useStageView(
     const el = scroller.current;
     if (!el) return;
     let frame = 0;
+    // 마디 우표는 한 번에 모아 번호(data-k)로 찾는다. 마디마다 무대 전체를 다시 뒤지면 긴 허리에서 마디 수의 제곱만큼 느려진다
     const measure = () => {
       const origin = el.getBoundingClientRect().left - el.scrollLeft;
+      const stamps = new Map<string, Element>();
+      for (const stamp of el.querySelectorAll(partSelector(PART.pattern))) {
+        const k = stamp.getAttribute("data-k");
+        if (k !== null && !stamps.has(k)) stamps.set(k, stamp);
+      }
       centers.current = Array.from({ length: count }, (_, k) => {
-        const box = el
-          .querySelector(partSelector(PART.pattern, k))
-          ?.getBoundingClientRect();
+        const box = stamps.get(String(k))?.getBoundingClientRect();
         return box ? box.left - origin + box.width / 2 : NaN;
       });
     };
