@@ -50,6 +50,11 @@ export interface FigmaTarget {
   frame: string;
   /** 검사할 화면 경로 */
   path: string;
+  /**
+   * 이 화면의 모양을 정하는 소스 폴더(저장소 루트 기준). 이 안의 CSS·TSX가 바뀐 PR에서만 이 대상을 돌린다(`scripts/figma-affected.mjs`).
+   * 토큰, 공용 화면 부품, 앱 레이아웃은 모든 대상에 걸리므로 적지 않는다
+   */
+  sources: string[];
   /** y를 잴 때 0으로 삼는 노드(nodes의 열쇠) */
   origin: string;
   /** 붙인 이미지로 남길 세로 범위. 기준 노드 위에서 위아래로 몇 px까지인가 */
@@ -84,6 +89,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     name: "yard-numbers",
     frame: "252:4076",
     path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/"],
     origin: "box",
     capture: { above: 12, below: 90 },
     nodes: {
@@ -102,6 +108,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     name: "yard-decorate",
     frame: "252:2402",
     path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/", "apps/web/src/entities/pet/"],
     origin: "title",
     capture: { above: 12, below: 132 },
     nodes: {

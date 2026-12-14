@@ -15,7 +15,8 @@
     "storybook": "storybook dev -p 6006",
     "build-storybook": "storybook build -o storybook-static",
     "e2e": "playwright test",
-    "figma:snapshot": "node scripts/figma-snapshot.mjs"
+    "figma:snapshot": "node scripts/figma-snapshot.mjs",
+    "figma:affected": "node scripts/list-figma-targets.mjs"
   },
   "dependencies": {
     "@capacitor/app": "^9.0.2",
