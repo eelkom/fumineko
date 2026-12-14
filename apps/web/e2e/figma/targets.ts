@@ -246,10 +246,15 @@ async function sendToday(page: Page) {
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
 }
-/** 오늘 보내고 후미 탭에서 불을 끈다 */
-async function sendAndLightsOff(page: Page, yard: string) {
+/** 오늘 보내고 후미 탭에서 불을 끈다. 단골 마당은 그 계절 처음 열 때 뜨는 계절 선물 시트를 먼저 닫는다 */
+async function sendAndLightsOff(page: Page, yard: string, dangol = false) {
   await sendToday(page);
   await page.goto(yard);
+  if (dangol) {
+    await page.getByRole("dialog", { name: /선물이 도착했어요$/ }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: /선물이 도착했어요$/ }).waitFor({ state: "detached" });
+  }
   await action(page, 1).click();
   await action(page, 1).and(page.locator('[aria-pressed="true"]')).waitFor();
 }
@@ -782,7 +787,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     path: "/ko/app/",
     build: "app",
     app: { dangol: true },
-    prepare: (page) => sendAndLightsOff(page, "/ko/app/me/"),
+    prepare: (page) => sendAndLightsOff(page, "/ko/app/me/", true),
     labelNote: LIGHTS_NOTE,
     ids: { first: "252:3969", second: "252:3973", activeLabel: [1, "252:3977", "불 끄기"], caption: "252:3993", doingTitle: "252:3955", doingHint: "252:3956" },
   }),
