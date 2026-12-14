@@ -25,6 +25,20 @@
 | iOS 홈 화면 위젯(후미, 감정 달력, 후미의 편지) | 페이지 "위젯 1 iOS 시안" `156:338` | [006 위젯 스펙](../specs/006-ios-widget/spec.md) |
 | 무대 분위기 D6(흰 종이, 선 그림 집과 하늘, 고양이 귀 우체통) | 페이지 "위젯 1 iOS 시안": 낮 `157:11615`, 밤 `157:11978`, 비교 `156:6728`, 후미 탭 `157:12448` | 5 무대 |
 
+### Figma 대조 검사
+
+Figma를 따르는 웹 화면은 수치로 대조한다(설계: [007 스펙](../specs/007-figma-drift-check/spec.md)). 대조할 화면과 노드는 `apps/web/e2e/figma/targets.ts`가 잇고, Figma 수치와 그림은 `apps/web/e2e/figma/snapshots/`에 저장해 Figma 없이 검사한다.
+
+```bash
+pnpm --filter @fumineko/web figma:snapshot [대상]                          # Figma 플러그인을 켜고 스냅샷을 뽑는다
+E2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium   # 375 폭에서 대조, 다르면 표로 실패
+```
+
+- 화면을 Figma에 맞춰 만들거나 고치면 그 화면이 대상에 없을 때 `targets.ts`에 더하고 스냅샷을 뽑는다. 노드는 역할과 이름으로 찾는다.
+- Figma가 바뀌었으면 스냅샷을 다시 뽑는다. 스냅샷 JSON의 diff가 Figma에서 무엇이 바뀌었는지 보인다.
+- 실패 표(노드, 속성, Figma 값, 화면 값)와 `apps/web/test-results/figma/<대상>.png`(위 Figma, 아래 화면)를 본다. 그림 윤곽과 비율처럼 수치로 대조하지 않는 것은 붙인 이미지로 본다.
+- 화면이 일부러 Figma와 다르면 이 문서에 근거가 있을 때만 `targets.ts`의 `accept`(화면 값)와 `note`(근거)를 적는다. 표에 "예외"로 남는다. 근거가 없으면 화면을 고치거나, 맞는 쪽이 Figma가 아니면 Figma를 먼저 고친다.
+
 페이지 1~11은 검토 과정(이전, 이후, 근거 원칙)이다. 확정은 페이지 12 하나이고, 무대 분위기만 "위젯 1 iOS 시안"의 D6가 페이지 12를 대신한다. 담장 달력과 지나온 길 그림은 Figma에서 캡처 이미지이므로 구현은 코드에 있는 원래 SVG를 쓴다.
 
 ## 1. 시각

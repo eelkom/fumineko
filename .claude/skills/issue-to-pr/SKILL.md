@@ -76,8 +76,11 @@ git switch -c <type>/<짧은-영문-이름> origin/main
     - 리뷰 뒤 더한 테스트: "리뷰 뒤 더함"이라고 적고, 할 수 있으면 고치기 전 코드에서도 실패하는지 확인해 함께 적는다.
     - 예: `| AC-5 | 예 | "AC-5 동의 기록이 없는 계정이면 동기화하지 않는다". 레드: expected 'synced' to be 'needs_terms'. 그린: syncController.test.ts 통과 | 충족 |`
 
+- **Figma를 따르는 화면**: 배치·크기·글자·색을 만들거나 고치기 전에 그 화면이 Figma 대조 대상(`apps/web/e2e/figma/targets.ts`)에 있는지 보고, 없으면 대상과 스냅샷을 더한다. 화면을 고치는 동안 대조 검사를 돌려 표가 비게 만든다. 명령과 규칙은 `docs/design/design-system.md` "Figma 대조 검사". Figma 플러그인이 연결되지 않으면 사용자에게 Figma 데스크톱에서 "syncrun local bridge"를 켜 달라고 한다.
+
 ## 6. 검토한다
 
+- Figma를 따르는 화면을 바꿨으면 Figma 대조 검사(`e2e figma --project=chromium`)를 돌리고, 결과 표와 붙인 이미지(`apps/web/test-results/figma/<대상>.png`)를 PR "검증" 칸에 남긴다. 실패한 채로 PR을 열지 않는다.
 - `git-workflow.md` "검증 범위" 표가 정한 검사만 돌리고 결과를 남긴다. 무거운 검사는 하나씩 돌린다.
 - `packages/domain/src`의 규칙 파일(`schema.ts`·`index.ts`·`deps.ts`·`repository.ts` 밖)이 바뀌었으면 바뀐 파일에만 뮤테이션 테스트를 돌려 생존 목록을 리뷰어 입력으로 남긴다. 다른 무거운 실행이 없을 때 돌린다(`pgrep -fl 'vitest|playwright|next (dev|build)|stryker'`).
   ```bash

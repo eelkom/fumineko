@@ -74,7 +74,7 @@ PR마다 변경 성격에 맞는 것만 로컬에서 돌린다. 무거운 검사
 | --- | --- |
 | 문서만 | 커밋 훅 |
 | 테스트 파일만 | 그 테스트 파일 |
-| 한 화면의 CSS·문구 | 바뀐 패키지 검사, 그 화면의 E2E 파일, 바뀐 화면의 390px 스크린샷을 PR에 |
+| 한 화면의 CSS·문구 | 바뀐 패키지 검사, 그 화면의 E2E 파일, 바뀐 화면의 390px 스크린샷을 PR에. Figma를 따르는 화면이면 Figma 대조 검사(`e2e figma --project=chromium`)와 붙인 이미지(`test-results/figma/`)도 PR에 |
 | 한 기능 | 바뀐 패키지 검사, 관련 E2E 파일과 `@core` |
 | 여러 화면이 함께 쓰는 곳(`globals.css`, `shared/ui`, `packages/tokens`, 레이아웃, `store`, `platform/`) | 위에 더해 전체 E2E 한 번, 오늘·돌아보기·후미 탭 스크린샷 |
 | `REVIEW.md` 1~5번 영역 | 위에 더해 커밋별 검사("커밋 나누기"), `packages/domain` 규칙이면 뮤테이션(`issue-to-pr` 6단계) |
