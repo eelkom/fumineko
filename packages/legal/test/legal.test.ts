@@ -77,6 +77,17 @@ describe("원문", () => {
     expect(LEGAL_SOURCES.privacy.ko).toContain("| Cloudflare, Inc.(미국) | 문의 메일 전달 |");
   });
 
+  it("Apple 로그인 AC-1 AC-2 처리방침이 Apple 로그인으로 받는 정보와 Apple을 위탁 표에 세 언어 모두 적는다", () => {
+    const expected = {
+      ko: ["Apple 계정 이메일(이용자가 이메일 가리기를 고르면 Apple이 만든 전달용 주소)", "| Google이나 Apple로 로그인할 때 |", "| Apple Inc.(미국) | 로그인 수단 | 로그인 정보 |"],
+      en: ["Apple account email (or a relay address made by Apple if you choose Hide My Email)", "| When you sign in with Google or Apple |", "| Apple Inc. (USA) | Sign-in | Sign-in information |"],
+      ja: ["Appleアカウントのメールアドレス（「メールを非公開」を選ぶとAppleが作る転送用アドレス）", "| GoogleまたはAppleでログインするとき |", "| Apple Inc.（米国） | ログイン手段 | ログイン情報 |"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) for (const text of expected[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(text);
+    // 앱은 Apple에 이메일만 요청하므로 Apple이 넘겨주는 이름은 적지 않는다
+    expect(LEGAL_SOURCES.privacy.ko).not.toContain("이름(Apple이 넘겨주는 값)");
+  });
+
   it("Vercel 방문 통계 AC-5 처리방침이 방문 통계의 목적, 항목, 1개월 보관, 쿠키 없음을 적는다", () => {
     const says = {
       ko: ["웹 서비스 호스팅, 방문 통계 |", "방문한 화면 주소, 들어온 사이트", "방문 통계 1개월 |", "방문 통계도 쿠키를 쓰지 않고"],

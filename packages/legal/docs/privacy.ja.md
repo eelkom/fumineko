@@ -19,7 +19,7 @@
 
 | 区分 | 項目 | いつ |
 | --- | --- | --- |
-| ログイン（必須） | Googleアカウントのメールアドレス、名前とプロフィール画像のURL（Googleから渡される値）、アカウント識別子 | Googleでログインするとき |
+| ログイン（必須） | Googleでログインすると、Googleアカウントのメールアドレス、名前とプロフィール画像のURL（Googleから渡される値）。Appleでログインすると、Appleアカウントのメールアドレス（「メールを非公開」を選ぶとAppleが作る転送用アドレス）。どちらの場合もアカウント識別子 | GoogleまたはAppleでログインするとき |
 | 同期（必須） | 気分の切手と封筒のひとこと、節、休んだ記録、キャラクターの名前、サービスの設定 | ログインして記録を同期するとき |
 | 同意の記録（必須） | 同意した利用規約とポリシーの版、14歳以上の確認、同意した日時 | 初めてログインするとき |
 | 自動収集 | アクセス記録（IPアドレス、アクセス日時、ブラウザと端末の種類）、IPから推定した国単位の位置、エラー情報、サービスの利用記録、匿名の端末識別子 | サービスを使っているあいだ |
@@ -55,10 +55,11 @@
 | Cloudflare, Inc.（米国） | お問い合わせメールの転送 | メールアドレス、お問い合わせの内容 | 米国など | 転送後すぐに破棄 |
 | Cloudflare, Inc.（米国） | 暗号化したバックアップの保管（Cloudflare R2） | ログイン情報、同期した記録、同意の記録、常連さんの購入の項目 | アジア太平洋地域など | バックアップを作った日から30日（過ぎると1日以内に削除） |
 | GitHub, Inc.（米国） | バックアップ作業の実行（GitHub Actions） | ログイン情報、同期した記録、同意の記録、常連さんの購入の項目 | 米国など | 作業が終わるとすぐに破棄 |
+| Apple Inc.（米国） | ログイン手段 | ログイン情報 | 米国など | アカウントを削除するまで |
 | Google LLC（米国） | ログイン手段、お問い合わせメールの保管 | ログイン情報、メールアドレス、お問い合わせの内容 | 米国など | ログイン情報はアカウントを削除するまで、お問い合わせは「3. 保有期間と破棄」の第3号と同じ |
 
 1. 移転の時期と方法：サービスを使っているあいだ、必要なときに暗号化したネットワークで送ります。バックアップは1日1回作り、運営者だけが持つ鍵で暗号化してから保管先へ送ります。
-2. 委託先の個人情報のお問い合わせ先：Supabase privacy@supabase.com、Vercel privacy@vercel.com、PostHog 確認後に記載します、Sentry compliance@sentry.io、Cloudflare privacyquestions@cloudflare.com、GitHub https://support.github.com/contact/privacy、Google https://support.google.com/policies?p=privpol_privts
+2. 委託先の個人情報のお問い合わせ先：Supabase privacy@supabase.com、Vercel privacy@vercel.com、PostHog 確認後に記載します、Sentry compliance@sentry.io、Cloudflare privacyquestions@cloudflare.com、GitHub https://support.github.com/contact/privacy、Apple https://www.apple.com/legal/privacy/contact/、Google https://support.google.com/policies?p=privpol_privts
 3. 分析とエラー情報には、アカウント識別子、メールアドレス、記録の本文を含めません。ログインすると、アカウント識別子そのものではなく、変換した値（仮名）でそのアカウントの端末をまとめます。接続元のIPは国単位の位置を推定するためにだけ使い、保存しません。
 4. 拒否の方法とその効果：ログインせずに使えば、ログイン、同期、同意の記録、常連さんの購入に関する移転は起こらず、記録は端末にだけ残ります。アカウントを削除すると、それ以降は移転しません。利用分析は設定画面の「プライバシー」でオフにでき、オフにするとそのブラウザは利用分析と訪問統計を送らず、保存された匿名の端末識別子を削除します。ブラウザがGlobal Privacy Control（GPC）の信号を送る場合も送りません。オフにしてもサービスはそのまま使えます。エラーの収集はサービスを安定して提供し、改善するために必要な最小限の情報なので、個別にオフにする設定はありません。
 5. 委託先が変わるときは、このポリシーを改めてお知らせします。
