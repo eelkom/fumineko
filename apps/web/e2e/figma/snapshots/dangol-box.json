@@ -1,0 +1,241 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:6456",
+    "name": "단골 상자 (체험 끝)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 4,
+    "height": 556,
+    "scale": 2
+  },
+  "frames": {
+    "252:6456": {
+      "name": "단골 상자 (체험 끝)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:6458": {
+      "name": "단골 상자",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 150,
+      "y": 20,
+      "w": 67,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골 상자",
+        "color": "#2e261f",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:6459": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:6456",
+      "x": 0,
+      "y": 60,
+      "w": 375,
+      "h": 2,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:6460": {
+      "name": "체험 때 고른 옷과 마당을 잘 넣어 뒀어요",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 84,
+      "w": 294,
+      "h": 22,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "체험 때 고른 옷과 마당을 잘 넣어 뒀어요",
+        "color": "#2e261f",
+        "fontSize": 18,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:6461": {
+      "name": "다시 단골이 되면 바로 입힐 수 있어요. 사라지지 않아요.",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 112,
+      "w": 294,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "다시 단골이 되면 바로 입힐 수 있어요. 사라지지 않아요.",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6462": {
+      "name": "옷 빨간 베레모",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 150,
+      "w": 100,
+      "h": 112,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:6463": {
+      "name": "그림",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 30,
+      "y": 156,
+      "w": 88,
+      "h": 100,
+      "fill": "#f7f4ef",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:6473": {
+      "name": "개어 둠",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 30,
+      "y": 156,
+      "w": 42,
+      "h": 18,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1
+    },
+    "252:6474": {
+      "name": "입던 것",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 36,
+      "y": 159,
+      "w": 30,
+      "h": 12,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "입던 것",
+        "color": "#3a1d0e",
+        "fontSize": 10,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:6475": {
+      "name": "빨간 베레모",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 38.5,
+      "y": 268,
+      "w": 58,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "빨간 베레모",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6676": {
+      "name": "방울 모자",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 268,
+      "y": 418,
+      "w": 47,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "방울 모자",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6565": {
+      "name": "옷 잠옷 고깔",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 300,
+      "w": 100,
+      "h": 112,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:6490": {
+      "name": "옷 눈 오는 마당",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 248,
+      "y": 150,
+      "w": 100,
+      "h": 112,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:6677": {
+      "name": "계절 선물은 결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요.",
+      "type": "TEXT",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 470,
+      "w": 315,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "계절 선물은 결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6678": {
+      "name": "다시 단골 되기",
+      "type": "FRAME",
+      "frame": "252:6456",
+      "x": 24,
+      "y": 700,
+      "w": 327,
+      "h": 46,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    }
+  }
+}

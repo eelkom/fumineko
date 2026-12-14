@@ -7,6 +7,28 @@
   padding-top: 3px;
 }
 
+/* 단골 상자로 가는 크림 한 줄. 무대 위 12에 온다 */
+.boxLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 var(--space-3);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.boxLine::after {
+  content: "›";
+  color: var(--color-ink-warm);
+}
+.boxLine:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* 미리보기 무대: 마당 골목과 같은 높이 232, 얇은 갈색 테두리 */
 .preview {
   position: relative;

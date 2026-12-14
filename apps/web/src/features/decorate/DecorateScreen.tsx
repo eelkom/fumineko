@@ -1,13 +1,15 @@
 "use client";
 
-import { currentProfile, HEAD_WEAR, NECK_WEAR, shownWear, YARD_THEMES, type Wear, type WearSlot, type YardTheme } from "@fumineko/domain";
+import { canPick, currentProfile, HEAD_WEAR, NECK_WEAR, shownWear, YARD_THEMES, type Wear, type WearSlot, type YardTheme } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useId, useState, useSyncExternalStore } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { useRegular } from "@/entities/dangol/useRegular";
 import { useSky } from "@/entities/pet/Alley";
 import type { DecorItem } from "@/entities/pet/decorArt";
 import { DecorThumb, StageScene } from "@/entities/pet/StageScene";
+import { useHasBox } from "@/entities/pet/useHasBox";
 import { appPath, DECORATE_NECK_HASH } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -26,13 +28,16 @@ const hashSlot = (): WearSlot => (window.location.hash === DECORATE_NECK_HASH ? 
 
 /**
  * 꾸미기 화면(Figma 252:9163, 목 탭 252:9627, 무료 252:10033). 위 미리보기 무대에서 짧은 후미가 입은 것을 보고,
+ * 단골이 아니고 단골 상자에 넣어 둔 것이 있으면 맨 위 한 줄이 단골 상자로 간다.
  * 머리와 목 탭에서 하나씩 고르면 바로 마당에 입혀지고, 마당 탭(252:9733)에서 고른 테마는 마당 무대를 바꾼다. 단골이 아니면 칸이 잠겨 있고, 잠긴 칸과 "단골 혜택 보기"가 단골 창을 연다
  */
 export function DecorateScreen() {
   const t = useTranslations("yard.decorate");
   const tApp = useTranslations("app");
+  const tBox = useTranslations("yard.box");
   const locale = useLocale();
   const regular = useRegular();
+  const hasBox = useHasBox();
   const yard = useAppStore((s) => currentProfile(s.profiles)?.yard);
   const wearIt = useAppStore((s) => s.wear);
   const fromHash = useSyncExternalStore(subscribeHash, hashSlot, () => "head" as const);
@@ -47,18 +52,28 @@ export function DecorateScreen() {
     return item ? t(`items.${item as DecorItem}`) : t("none");
   };
 
+  // 단골이 아니어도 결제한 적이 있으면 받은 계절 선물은 고를 수 있다. 없음 칸은 잠기지 않는다
+  const isLocked = (item: DecorItem | YardTheme | null) => item !== null && !canPick(yard, regular, item);
   const choose = (item: DecorItem | YardTheme | null) => {
-    if (!regular) {
-      if (item !== null) setDoor(true);
+    if (isLocked(item)) {
+      setDoor(true);
       return;
     }
+    // 단골이 아닐 때 없음 칸은 보이는 것(입힌 계절 선물)을 벗길 때만 쓴다. 감춰 둔 옷은 상자에 그대로 둔다
+    if (item === null && !regular && worn === null) return;
     void wearIt(slot, item as Wear[typeof slot] | null);
   };
+  const boxed = !regular && hasBox;
 
   return (
     <>
       <BackHead title={t("title")} backHref={appPath(locale, "/app/me")} backLabel={tApp("back")} />
       <div className={styles.page}>
+        {boxed && (
+          <Link href={appPath(locale, "/app/me/decorate/box")} className={styles.boxLine} data-press>
+            {tBox("entry")}
+          </Link>
+        )}
         <Preview wear={wear} regular={regular} label={t("preview")} />
 
         <div className={styles.tabs} role="tablist">
@@ -73,7 +88,7 @@ export function DecorateScreen() {
           {[null, ...CHOICES[slot]].map((item) => {
             const on = item === worn;
             const name = nameOf(slot, item);
-            const locked = !regular && item !== null;
+            const locked = isLocked(item);
             return (
               <div key={item ?? "none"} className={styles.cell}>
                 <button
