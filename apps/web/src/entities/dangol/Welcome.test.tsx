@@ -44,7 +44,7 @@ describe("단골이 되었어요 창", () => {
     const onClose = vi.fn();
     wrap(<Welcome done={{ status: TRIAL, offer: YEARLY }} onClose={onClose} />);
     const dialog = await screen.findByRole("dialog", { name: "단골이 되었어요" });
-    expect(dialog.textContent).toContain("오늘부터 7일 동안 무료로 지내 봐요. 12월 19일에 39,000원이 결제되고, 이틀 전에 알려 드릴게요. 체험 중에 해지하면 결제되지 않아요.");
+    expect(dialog.textContent).toContain("오늘부터 7일 동안 무료로 지내 봐요. 12월 19일에 39,000원이 결제돼요. 체험 중에 해지하면 결제되지 않아요.");
     expect(dialog.textContent).toContain("로그인해 두면 폰을 바꿔도 꾸민 마당이 그대로예요.");
     expect(within(dialog).getByRole("button", { name: "로그인하기" })).toBeTruthy();
     await userEvent.click(within(dialog).getByRole("button", { name: "마당으로 가기" }));

@@ -804,7 +804,7 @@
         "busy": "Processing payment"
       },
       "notes": {
-        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. We'll let you know when the trial starts and two days before it ends. You can cancel anytime in your App Store subscription settings. Prices include tax.",
+        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. You can cancel anytime in your App Store subscription settings. Prices include tax.",
         "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your App Store subscription settings. Prices include tax.",
         "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your App Store subscription settings. Prices include tax."
       },
@@ -823,7 +823,7 @@
     },
     "welcome": {
       "title": "You're a member now",
-      "trial": "Enjoy {days} days free starting today. {price} will be billed on {date}, and we'll remind you two days before. Cancel during the trial and you won't be charged.",
+      "trial": "Enjoy {days} days free starting today. {price} will be billed on {date}. Cancel during the trial and you won't be charged.",
       "subscribed": "You're a member from today. You can cancel anytime in your App Store subscription settings.",
       "lifetime": "You're a lifetime member from today. You won't be charged again.",
       "login": "Sign in and your decorated yard stays the same even on a new phone.",

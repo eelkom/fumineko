@@ -30,7 +30,7 @@ describe("결제 칸", () => {
     expect(plans[1]!.textContent).toBe("월간5,900원체험 없이 바로 시작매달 자동 갱신");
     expect(cta()).toHaveProperty("disabled", true);
     expect(cta().textContent).toBe("요금제를 골라 주세요");
-    expect(region.textContent).toContain("연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 체험 시작 때와 끝나기 이틀 전에 알려 드려요.");
+    expect(region.textContent).toContain("연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요.");
     expect(within(region).getByRole("link", { name: "이용약관" }).getAttribute("href")).toBe("/ko/terms");
     expect(within(region).getByRole("link", { name: "개인정보처리방침" }).getAttribute("href")).toBe("/ko/privacy");
     expect(await axeViolations(region)).toEqual([]);
