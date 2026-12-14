@@ -79,10 +79,10 @@ test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", 
   expect(red).toBeGreaterThan(POSTBOX_AREA_MIN);
 });
 
-test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(클레 원)로 그린다", async ({ page }) => {
+test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(하치마루 팝)로 그린다", async ({ page }) => {
   await recordAndShare(page, "ja", "いい感じ", "ポストに入れる", /返事が届きました/, "友だちに渡す");
   const preview = page.getByRole("img", { name: /返事カードのプレビュー/ });
-  await expect(preview).toHaveAttribute("data-font", "--font-klee-one");
+  await expect(preview).toHaveAttribute("data-font", "--font-hachi-maru-pop");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });
