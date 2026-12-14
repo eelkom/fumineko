@@ -106,6 +106,8 @@ export const YARD_BEHAVIOR_LEVEL = { headTurn: 2, roll: 3, nickname: 4, greet: 5
 /** 꾸미기 첫 벌. 자리마다 꾸미기 화면에 놓는 칸 순서다(없음 칸 다음). scarf는 노란 목도리다 */
 export const HEAD_WEAR = ["hat", "beret", "nightcap", "pin", "ribbon"] as const;
 export const NECK_WEAR = ["scarf", "greenScarf"] as const;
+/** 마당 테마 첫 벌. 기본 마당은 테마가 없는 것이고, 꾸미기 화면 마당 탭의 칸 순서다(기본 마당 칸 다음) */
+export const YARD_THEMES = ["snow", "blossom"] as const;
 
 /** 앱을 이만큼 이상 열지 않으면 찬 칸이 이만큼 흐려진다. 긴 쪽부터 본다 */
 export const HEART_FADE_RULES = [

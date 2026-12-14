@@ -15,7 +15,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Decorate.module.css";
 
 /** 자리마다 고르는 칸. 맨 앞은 없음 칸이다 */
-const CHOICES: Readonly<Record<WearSlot, readonly DecorItem[]>> = { head: HEAD_WEAR, neck: NECK_WEAR };
+const CHOICES: Readonly<Record<WearSlot, readonly DecorItem[]>> = { head: HEAD_WEAR, neck: NECK_WEAR, yard: [] };
 const SLOTS: readonly WearSlot[] = ["head", "neck"];
 /** 미리보기 무대 높이(Figma 252:9167). 마당 무대의 골목과 같다 */
 const PREVIEW_HEIGHT = 232;
