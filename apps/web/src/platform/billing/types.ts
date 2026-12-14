@@ -41,6 +41,11 @@ export interface BillingService {
   readonly manageUrl: string | null;
   isPro(): Promise<boolean>;
   status(): Promise<DangolStatus>;
+  /**
+   * 스토어가 답한 단골 상태. status와 달리 스토어에 묻지 못해 답을 모르면 단골이 아니라고 하지 않고 null이다.
+   * 한 번 답한 뒤 묻지 못하면 마지막 답을 준다. 단골이 끝났다고 되돌리는 일(앱 아이콘)처럼 모름과 아님을 갈라야 할 때 쓴다
+   */
+  storeStatus(): Promise<DangolStatus | null>;
   /** 연간, 월간, 평생 순서. 상품을 받지 못하면 빈 목록이다 */
   offers(): Promise<DangolOffer[]>;
   purchase(plan: DangolPlan): Promise<{ outcome: PurchaseOutcome; status: DangolStatus }>;

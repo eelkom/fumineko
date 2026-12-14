@@ -1,0 +1,148 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "291:647",
+    "name": "앱 아이콘 (단골, 밤을 쓰는 중)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 44,
+    "height": 416,
+    "scale": 2
+  },
+  "frames": {
+    "291:647": {
+      "name": "앱 아이콘 (단골, 밤을 쓰는 중)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "291:651": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "291:647",
+      "x": 0,
+      "y": 100,
+      "w": 375,
+      "h": 1.5,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:672": {
+      "name": "안내",
+      "type": "TEXT",
+      "frame": "291:647",
+      "x": 24,
+      "y": 124,
+      "w": 171,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "홈 화면에 보일 아이콘을 골라요.",
+        "color": "#6b5e55",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": 16
+      }
+    },
+    "291:674": {
+      "name": "칸",
+      "type": "RECTANGLE",
+      "frame": "291:647",
+      "x": 24,
+      "y": 162,
+      "w": 100,
+      "h": 100,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "291:676": {
+      "name": "이름",
+      "type": "TEXT",
+      "frame": "291:647",
+      "x": 24,
+      "y": 268,
+      "w": 100,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기본",
+        "color": "#6b5e55",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 14
+      }
+    },
+    "291:686": {
+      "name": "칸",
+      "type": "RECTANGLE",
+      "frame": "291:647",
+      "x": 24,
+      "y": 300,
+      "w": 100,
+      "h": 100,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "291:688": {
+      "name": "이름",
+      "type": "TEXT",
+      "frame": "291:647",
+      "x": 24,
+      "y": 406,
+      "w": 100,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "밤",
+        "color": "#111111",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": 14
+      }
+    },
+    "291:689": {
+      "name": "쓰는 중",
+      "type": "FRAME",
+      "frame": "291:647",
+      "x": 29,
+      "y": 305,
+      "w": 42,
+      "h": 18,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1
+    },
+    "291:695": {
+      "name": "안내 아래",
+      "type": "TEXT",
+      "frame": "291:647",
+      "x": 24,
+      "y": 448,
+      "w": 327,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "고르면 바로 홈 화면 아이콘이 바뀌어요.",
+        "color": "#6b5e55",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 18
+      }
+    }
+  }
+}

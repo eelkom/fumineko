@@ -76,6 +76,7 @@
   --radius-frame: 0px; /** 무대 액자. 각진 모서리 */
   --radius-pill: 99px;
   --radius-bubble: 18px; /** 후미의 말풍선 */
+  --radius-app-icon: 16px; /** 앱 아이콘 화면의 72px 아이콘 그림. 홈 화면 아이콘 모서리를 줄인 것 */
   --hairline-width: 1px;
   --motion-duration-instant: 0.1s; /** 누르는 순간 줄어듦 */
   --motion-duration-face: 0.12s; /** 후미 표정이 바뀌는 시간 */

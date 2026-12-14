@@ -1,5 +1,5 @@
 // 앱(Capacitor)에 묶는 정적 빌드를 마무리한다. `next build`가 `out/`에 내보낸 뒤 돈다.
-// 앱 화면, 약관, 단골 결제 화면 그림만 남기고 웹에만 필요한 것(공유 쪽지와 미리보기 이미지, robots, sitemap, 매니페스트, 웹 아이콘)을 지운 다음,
+// 앱 화면, 약관, 단골 결제 화면과 앱 아이콘 화면 그림만 남기고 웹에만 필요한 것(공유 쪽지와 미리보기 이미지, robots, sitemap, 매니페스트, 웹 아이콘)을 지운 다음,
 // 기기 언어를 골라 그 언어의 오늘 화면을 여는 첫 파일(index.html)을 쓴다. 소스맵은 앱에 넣지 않고(Sentry에는 빌드가 올린다),
 // 분석이나 오류 수집 키가 비었으면 경고한다.
 import { readdirSync, rmSync, writeFileSync } from "node:fs";
@@ -16,8 +16,8 @@ import { LICENSES_PATH } from "../src/shared/lib/legalLinkOrder.ts";
 /** 앱에 묶는 페이지(언어를 뺀 경로). 웹 앱 화면 전부와 약관 */
 export const APP_PAGES = ["/app", ...Object.values(LEGAL_PATHS), LICENSES_PATH];
 
-/** 언어 폴더 밖에서 남기는 것. 화면의 JS·CSS·글꼴과 단골 결제 화면 그림이다 */
-const KEEP_AT_ROOT = new Set(["_next", "dangol"]);
+/** 언어 폴더 밖에서 남기는 것. 화면의 JS·CSS·글꼴, 단골 결제 화면 그림, 앱 아이콘 화면 그림이다 */
+const KEEP_AT_ROOT = new Set(["_next", "dangol", "app-icons"]);
 
 /** 앱을 켜면 처음 여는 파일. 고른 언어, 기기 언어(앱이 넘긴 목록 전체, 없으면 웹뷰 언어), 기본 언어 순으로 골라 그 언어의 오늘 화면으로 바로 옮긴다 */
 export function launcherHtml() {

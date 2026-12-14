@@ -6,3 +6,4 @@ export * from "./dangolPurchase";
 export * from "./appVersion";
 export * from "./widget";
 export * from "./billing";
+export * from "./appIcon";

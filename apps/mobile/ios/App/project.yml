@@ -44,6 +44,7 @@ targets:
         optional: true
       - path: ../../plugins/widget/ios
       - path: ../../plugins/billing/ios
+      - path: ../../plugins/appIcon/ios
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
     dependencies:
       - package: CapApp-SPM
@@ -56,6 +57,8 @@ targets:
         INFOPLIST_FILE: App/Info.plist
         CODE_SIGN_ENTITLEMENTS: App/App.entitlements
         ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        # 단골 아이콘. 이름은 packages/contracts의 APP_ICONS와 같다(테스트가 대조한다)
+        ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES: AppIconLong AppIconShort AppIconNight AppIconWinter
         GOOGLE_REVERSED_CLIENT_ID: com.googleusercontent.apps.260374525272-iu2h6qfinnqk9mdn2ctm5ouki6f8c28p
         LD_RUNPATH_SEARCH_PATHS: $(inherited) @executable_path/Frameworks
       configs:
