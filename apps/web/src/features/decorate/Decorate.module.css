@@ -7,6 +7,28 @@
   padding-top: 3px;
 }
 
+/* 단골 상자로 가는 크림 한 줄. 무대 위 12에 온다 */
+.boxLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 var(--space-3);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.boxLine::after {
+  content: "›";
+  color: var(--color-ink-warm);
+}
+.boxLine:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
 /* 미리보기 무대: 마당 골목과 같은 높이 232, 얇은 갈색 테두리 */
 .preview {
   position: relative;
@@ -15,31 +37,6 @@
   border: var(--hairline-width) solid var(--color-brown);
   background: var(--color-stage);
 }
-.previewArt {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-/* 후미는 우체통 쪽 오른쪽에서 62, 아래에서 10에 눕는다(Figma 252:9227). 우체통이 무대 오른쪽에 px로 붙어 후미도 px로 둔다 */
-.previewFumi {
-  position: absolute;
-  right: 62px;
-  bottom: 10px;
-  height: 114px;
-}
-.previewFumi svg,
-.art svg {
-  display: block;
-  width: auto;
-  height: 100%;
-}
-.previewFumi .wear,
-.art .wear {
-  position: absolute;
-  inset: 0;
-}
-
 .tabs {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -94,40 +91,6 @@
 }
 .choice[aria-pressed="true"] {
   box-shadow: inset 0 0 0 2px var(--color-brown);
-}
-/* 칸 안 짧은 후미. 머리가 칸 오른쪽에 오고 꼬리는 왼쪽 밖으로 잘린다. 목 탭은 목도리가 보이게 30 오른쪽에 둔다 */
-.art {
-  position: absolute;
-  top: -17px;
-  left: -38px;
-  height: 120px;
-}
-.grid[data-slot="neck"] .art {
-  left: -8px;
-}
-.art[data-locked],
-.thumbStage[data-locked] {
-  opacity: 0.45;
-}
-/* 마당 탭 칸 그림: 343x232 무대를 0.42로 줄여 칸 위쪽에 둔다(Figma 252:9816, 144x97 at -32.5, 4) */
-.thumbStage {
-  position: absolute;
-  top: 4px;
-  left: -32.5px;
-  width: 144px;
-  height: 97px;
-  overflow: clip;
-  border: 0.42px solid var(--color-brown);
-  background: var(--color-stage);
-}
-.thumbScene {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 343px;
-  height: 232px;
-  transform: scale(0.42);
-  transform-origin: 0 0;
 }
 .name {
   position: absolute;

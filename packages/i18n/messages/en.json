@@ -482,7 +482,8 @@
       "ends": "{plan}, ends {date}",
       "manage": "Manage subscription",
       "manageValue": "App Store",
-      "restore": "Restore purchases"
+      "restore": "Restore purchases",
+      "box": "Member box"
     }
   },
   "day": {
@@ -728,13 +729,34 @@
       "yardNote": "The snowy yard is the winter seasonal gift.",
       "lockedNote": "Members can dress up the head, the neck and the yard.\nWhen the trial ends, what you picked stays in the member box.",
       "cta": "See member perks",
-      "preview": "Dress-up preview"
+      "preview": "Dress-up preview",
+      "join": ", "
     },
     "dangolCard": {
       "eyebrow": "FUMINEKO REGULAR",
       "title": "Fumi's yard gets lively",
       "body": "Friends take turns visiting every day. Dress up opens too",
       "cta": "Try 7 days free"
+    },
+    "box": {
+      "title": "Member box",
+      "trialHead": "We put away what you picked during the trial",
+      "endedHead": "Your membership ended, so we put your outfits and yard away",
+      "regularHead": "The outfits and yards you have picked",
+      "lead": "Become a member again to put them on right away. They won’t disappear.",
+      "regularLead": "You can put them on from Dress up.",
+      "worn": "Last worn",
+      "empty": "Nothing is in the box yet.",
+      "trialNote": "If you paid for membership, seasonal gifts stay yours after you cancel.",
+      "keptNote": "Seasonal gifts ({items}) are still yours to use.",
+      "again": "Become a member again",
+      "go": "Go to Dress up",
+      "entry": "Your outfits and yards are in the member box"
+    },
+    "gift": {
+      "winter": "A winter gift has arrived",
+      "keep": "If you paid for membership, you can keep using it after you cancel",
+      "go": "Try it on"
     }
   },
   "dangol": {

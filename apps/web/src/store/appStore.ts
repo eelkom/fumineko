@@ -46,6 +46,9 @@ import {
   updateProfile,
   visitYard,
   wearInYard,
+  receiveSeasonGift,
+  markPaid,
+  seeGift,
   type WearSlot,
   type Wear,
   type YardState,
@@ -134,8 +137,12 @@ export interface AppState {
   actInYard(action: "pet" | "lightsOff" | "sweep"): Promise<void>;
   /** 우체통의 후미 편지를 읽었다 */
   readYardLetters(): Promise<void>;
-  /** 꾸미기 화면에서 한 자리의 옷을 입거나(item) 벗는다(null). 단골로 확인된 뒤에만 부른다 */
+  /** 꾸미기 화면에서 한 자리의 옷을 입거나(item) 벗는다(null). 그것을 고를 수 있을 때(canPick)만 부른다 */
   wear<S extends WearSlot>(slot: S, item: Wear[S] | null): Promise<void>;
+  /** 단골 마당을 열었다. 이 계절의 선물을 받고, 체험이 아닌 결제로 단골이면(paid) 결제한 적을 남긴다. 단골로 확인된 뒤에만 부른다 */
+  keepSeasonGift(paid: boolean): Promise<void>;
+  /** 계절 선물을 알렸다 */
+  seeSeasonGift(key: string): Promise<void>;
 }
 
 const reportUnknown = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));
@@ -496,6 +503,17 @@ export function createAppStore(
 
       wear(slot, item) {
         return writeYard((yard) => wearInYard(withYardOpened(yard, now()), slot, item)).catch(reportUnknown);
+      },
+
+      keepSeasonGift(paid) {
+        return writeYard((yard) => {
+          const gifted = receiveSeasonGift(withYardOpened(yard, now()), now());
+          return paid ? markPaid(gifted) : gifted;
+        }).catch(reportUnknown);
+      },
+
+      seeSeasonGift(key) {
+        return writeYard((yard) => seeGift(withYardOpened(yard, now()), key)).catch(reportUnknown);
       },
     };
   });

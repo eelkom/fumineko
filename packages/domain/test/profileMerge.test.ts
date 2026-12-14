@@ -161,4 +161,48 @@ describe("한 번만 오는 안내 표시는 어느 기기에서 남겼든 합�
     const gone = softDelete(laterSettings, new Date(T2));
     expect(mergeProfile(marked, gone)).toBe(gone);
   });
+
+  it("AC-7 AC-8 늦게 연 기기의 마당이 이겨도 단골 상자, 받은 계절 선물, 결제한 적은 두 기기 것을 합쳐 남긴다", () => {
+    const paidPhone = updateProfile(base(), { yard: { ...emptyYard(), tried: ["beret", "snow"], gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true } }, at(T1));
+    const laterWeb = updateProfile(base(), { yard: { ...emptyYard(), lastOpenedOn: "2026-12-12", tried: ["nightcap", "beret"] } }, at(T2));
+    for (const merged of [mergeProfile(paidPhone, laterWeb), mergeProfile(laterWeb, paidPhone)]) {
+      expect(merged.yard).toMatchObject({ lastOpenedOn: "2026-12-12", tried: ["nightcap", "beret", "snow"], gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true });
+    }
+  });
+
+  it.each([
+    ["단골 상자", { tried: ["beret"] }, { tried: ["beret"] }],
+    ["받은 계절 선물", { gifts: ["winter-2026"] }, { gifts: ["winter-2026"] }],
+    ["알린 선물", { giftSeen: "winter-2026" }, { giftSeen: "winter-2026" }],
+    ["결제한 적", { paid: true }, { paid: true }],
+  ])("AC-7 AC-8 일찍 고친 기기에만 있는 %s도 남긴다", (_name, early, kept) => {
+    const a = updateProfile(base(), { yard: { ...emptyYard(), ...early } }, at(T1));
+    const b = updateProfile(base(), { yard: { ...emptyYard(), cells: 3 } }, at(T2));
+    for (const merged of [mergeProfile(a, b), mergeProfile(b, a)]) {
+      expect(merged.yard).toMatchObject({ cells: 3, ...kept });
+      // 어느 쪽도 결제한 적이 없으면 결제한 적을 만들지 않는다
+      expect(merged.yard?.paid).toBe("paid" in kept ? true : undefined);
+    }
+  });
+
+  it("AC-8 늦게 고친 기기에 결제한 적이 있으면 진 쪽에 없어도 남는다", () => {
+    const early = updateProfile(base(), { yard: { ...emptyYard(), tried: ["beret"] } }, at(T1));
+    const late = updateProfile(base(), { yard: { ...emptyYard(), cells: 3, paid: true } }, at(T2));
+    expect(mergeProfile(early, late).yard).toMatchObject({ cells: 3, paid: true, tried: ["beret"] });
+  });
+
+  it("AC-8 두 기기 모두 결제한 적이 있고 나머지가 같으면 늦은 쪽을 새 판 없이 그대로 고른다", () => {
+    const yard = { ...emptyYard(), tried: ["beret"], gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true };
+    const early = updateProfile(base(), { yard: { ...yard, cells: 1 } }, at(T1));
+    const late = updateProfile(base(), { yard: { ...yard, cells: 2 } }, at(T2));
+    expect(mergeProfile(early, late)).toBe(late);
+    expect(mergeProfile(late, early)).toBe(late);
+  });
+
+  it("AC-7 두 기기 모두 상자와 선물이 없으면 늦은 쪽 마당을 그대로 고른다", () => {
+    const early = updateProfile(base(), { yard: { ...emptyYard(), cells: 1 } }, at(T1));
+    const late = updateProfile(base(), { yard: { ...emptyYard(), cells: 2 } }, at(T2));
+    expect(mergeProfile(early, late)).toBe(late);
+  });
 });
+

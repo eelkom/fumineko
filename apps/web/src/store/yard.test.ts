@@ -1,8 +1,11 @@
 import "fake-indexeddb/auto";
 import { currentProfile, type DomainDeps } from "@fumineko/domain";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
+import { reportError } from "@/platform/reportError";
 import { createAppStore } from "./appStore";
+
+vi.mock("@/platform/reportError", () => ({ reportError: vi.fn() }));
 
 function clock(start: Date) {
   let t = start;
@@ -139,4 +142,32 @@ describe("후미네 마당 저장", () => {
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" });
     expect((await yardOf(repo))?.wear).toEqual({ head: "hat" });
   });
+
+  it("AC-8 단골이 마당을 열면 이 계절의 선물을 받고, 결제한 단골이면 결제한 적을 남긴다. 알리면 다시 알리지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const c = clock(new Date(2026, 11, 14, 13));
+    const store = createAppStore(repo, c.deps);
+    await store.getState().init();
+    await store.getState().keepSeasonGift(false);
+    expect(await yardOf(repo)).toMatchObject({ gifts: ["winter-2026"] });
+    expect((await yardOf(repo))?.paid).toBeUndefined();
+    await store.getState().keepSeasonGift(true);
+    expect(await yardOf(repo)).toMatchObject({ gifts: ["winter-2026"], paid: true });
+    await store.getState().seeSeasonGift("winter-2026");
+    expect((await yardOf(repo))?.giftSeen).toBe("winter-2026");
+  });
+
+  it("AC-8 계절 선물을 저장하지 못하면 오류를 알리고 넘어가며, 화면의 마당 상태는 그대로다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 11, 14, 13)).deps);
+    await store.getState().init();
+    const before = store.getState().profiles;
+    repo.write = () => Promise.reject(new Error("disk full"));
+    vi.mocked(reportError).mockClear();
+    await expect(store.getState().keepSeasonGift(true)).resolves.toBeUndefined();
+    await expect(store.getState().seeSeasonGift("winter-2026")).resolves.toBeUndefined();
+    expect(vi.mocked(reportError).mock.calls.map(([e]) => e.message)).toEqual(["disk full", "disk full"]);
+    expect(store.getState().profiles).toBe(before);
+  });
 });
+

@@ -197,7 +197,7 @@ for (const target of FIGMA_TARGETS) {
     ).toBe(true);
 
     // Figma 프레임의 시각에 맞춰 화면의 시간대 모습을 고정하고, 프레임과 같은 상태로 만든다
-    if (target.build === "app") await installAppBridge(page);
+    if (target.build === "app") await installAppBridge(page, { regular: target.regular === true });
     await page.clock.setFixedTime(new Date(target.now ?? DEFAULT_NOW));
     await page.goto(target.path);
     await ready(page);

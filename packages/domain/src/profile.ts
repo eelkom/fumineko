@@ -2,7 +2,7 @@ import { CHARACTERS, DEFAULT_CHARACTER, type CharacterId } from "./constants";
 import type { LocalDate } from "./localDate";
 import type { DomainDeps } from "./deps";
 import { isActive, newMeta, touch } from "./records";
-import type { Entry, Profile } from "./schema";
+import type { Entry, Profile, YardState } from "./schema";
 
 /**
  * 프로필은 기기마다 하나다. id를 고정해 두 탭이 함께 처음 써도, 게스트 기록을 계정에 합쳐도
@@ -91,10 +91,31 @@ export function mergeProfile(a: Profile, b: Profile): Profile {
   const yard = later(yardTime);
   const updatedAt = () => new Date(Math.max(timeOf(a.updatedAt), timeOf(b.updatedAt)) + 1).toISOString();
   const { yard: _yard, ...rest } = settings;
-  const merged = settings === yard ? settings : { ...rest, ...(yard.yard ? { yard: yard.yard } : {}), updatedAt: updatedAt() };
+  const kept = keptYard(yard.yard, (yard === a ? b : a).yard);
+  const merged = settings === yard && kept === yard.yard ? settings : { ...rest, ...(kept ? { yard: kept } : {}), updatedAt: updatedAt() };
   const once = onceMarks(a, b);
   if (ONCE_KEYS.every((key) => merged[key] === once[key])) return merged;
   return { ...merged, ...once, updatedAt: updatedAt() };
+}
+
+/** 두 목록을 이긴 쪽 순서로 잇고 진 쪽에만 있는 것을 뒤에 붙인다 */
+const union = (win: string[] | undefined, lose: string[] | undefined): string[] | undefined => {
+  const extra = (lose ?? []).filter((x) => !win?.includes(x));
+  return extra.length > 0 ? [...(win ?? []), ...extra] : win;
+};
+
+/**
+ * 늦게 고친 기기의 마당(win)이 이겨도 사라지면 안 되는 것을 진 쪽(lose)에서 더한다.
+ * 단골 상자와 받은 계절 선물은 합집합, 결제한 적은 어느 한쪽이라도 있으면 있고, 알린 선물은 이긴 쪽이 없을 때 진 쪽을 쓴다. 더할 것이 없으면 win을 그대로 돌려준다
+ */
+function keptYard(win: YardState | undefined, lose: YardState | undefined): YardState | undefined {
+  if (!win || !lose) return win;
+  const tried = union(win.tried, lose.tried);
+  const gifts = union(win.gifts, lose.gifts);
+  const giftSeen = win.giftSeen ?? lose.giftSeen;
+  const addPaid = lose.paid === true && win.paid !== true;
+  if (tried === win.tried && gifts === win.gifts && giftSeen === win.giftSeen && !addPaid) return win;
+  return { ...win, ...(tried ? { tried } : {}), ...(gifts ? { gifts } : {}), ...(giftSeen ? { giftSeen } : {}), ...(addPaid ? { paid: true } : {}) };
 }
 
 /** 한 번만 오는 안내 표시. 설정 칸과 함께 고친 시각을 쓰지만, 설정이 늦은 쪽이 이겨도 어느 기기에서 남겼든 남겨야 다시 오지 않는다 */

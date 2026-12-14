@@ -5,7 +5,7 @@
 /** 하단 내비의 탭 화면 */
 export type AppTab = "/app" | "/app/report" | "/app/me";
 /** 후미 탭에서 화면 이동으로 여는 화면(하단 내비 없이 뒤로 버튼) */
-export type AppSubScreen = "/app/me/settings" | "/app/me/replies" | "/app/me/envelopes" | "/app/me/decorate";
+export type AppSubScreen = "/app/me/settings" | "/app/me/replies" | "/app/me/envelopes" | "/app/me/decorate" | "/app/me/decorate/box";
 export type AppScreen = AppTab | AppSubScreen;
 export const APP_TABS: readonly AppTab[] = ["/app", "/app/report", "/app/me"];
 /** 언어와 끝 빗금을 뗀 경로. 앱 묶음은 주소 끝에 빗금이 붙는다(`/ko/app/me/` → `/app/me`) */

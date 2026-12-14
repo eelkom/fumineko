@@ -108,6 +108,8 @@ export const HEAD_WEAR = ["hat", "beret", "nightcap", "pin", "ribbon"] as const;
 export const NECK_WEAR = ["scarf", "greenScarf"] as const;
 /** 마당 테마 첫 벌. 기본 마당은 테마가 없는 것이고, 꾸미기 화면 마당 탭의 칸 순서다(기본 마당 칸 다음) */
 export const YARD_THEMES = ["snow", "blossom"] as const;
+/** 계절 선물. 단골인 동안 그 달에 앱을 열면 한 벌이 온다. 겨울은 12월~2월이고 12월의 해로 한 겨울을 센다 */
+export const SEASON_GIFTS = [{ season: "winter", months: [12, 1, 2], items: ["hat", "scarf", "snow"] }] as const;
 
 /** 앱을 이만큼 이상 열지 않으면 찬 칸이 이만큼 흐려진다. 긴 쪽부터 본다 */
 export const HEART_FADE_RULES = [

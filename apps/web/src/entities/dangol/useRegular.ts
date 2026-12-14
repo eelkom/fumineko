@@ -10,8 +10,14 @@ import { useDangolStatus } from "./useDangolStatus";
  * 단골인지 아직 모르는 동안과 웹, 결제가 없는 앱은 false(무료 마당)다
  */
 export function useRegular(): boolean {
+  return useRegularStatus().regular;
+}
+
+/** 단골 마당인가(regular)와, 체험이 아닌 결제로 단골인가(paid). paid는 regular일 때만 true다 */
+export function useRegularStatus(): { regular: boolean; paid: boolean } {
   const { status } = useDangolStatus();
   const segments = useAppStore((s) => s.segments);
   const met = useMemo(() => firstMetOn(segments) !== null, [segments]);
-  return isAppBuild && billing.available && status?.active === true && met;
+  const regular = isAppBuild && billing.available && status?.active === true && met;
+  return { regular, paid: regular && status?.trialEndsAt === null };
 }

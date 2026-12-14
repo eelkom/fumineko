@@ -3,7 +3,7 @@
 import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, shownWear, toLocalDate, yardLog, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo } from "react";
-import { useRegular } from "@/entities/dangol/useRegular";
+import { useRegularStatus } from "@/entities/dangol/useRegular";
 import { billing } from "@/platform/billing/service";
 import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
@@ -12,6 +12,7 @@ import { clock, doingText, footerText, heartText, lineKey, logText, speechText }
 import { useYard } from "./useYard";
 import { DangolEntrances } from "./DangolEntrances";
 import { FriendDayOffer } from "./FriendDayOffer";
+import { SeasonGift } from "./SeasonGift";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
 import { usePetFumi } from "./usePetFumi";
@@ -30,7 +31,7 @@ export function YardScreen() {
   const segments = useAppStore((s) => s.segments);
   const { scene: seen, first, ready } = useYard();
   // 단골이면 날마다 친구가 오고 하늘이 바뀌며 입힌 옷이 보인다
-  const regular = useRegular();
+  const { regular, paid } = useRegularStatus();
   const scene = useMemo(() => ({ ...seen, regular }), [seen, regular]);
   const { state } = scene;
   const name = (id: FriendId) => tName(id);
@@ -120,6 +121,7 @@ export function YardScreen() {
 
       {showDangolEntrances && <DangolEntrances regular={regular} />}
       {isAppBuild && billing.available && <FriendDayOffer day={day} />}
+      {isAppBuild && billing.available && <SeasonGift regular={regular} paid={paid} today={today} />}
     </div>
   );
 }
