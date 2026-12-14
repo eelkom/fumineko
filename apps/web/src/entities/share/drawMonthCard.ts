@@ -30,7 +30,8 @@ export interface MonthCardContent {
   stamps?: Partial<Record<StampFace, CanvasImageSource>> | undefined;
 }
 
-const MOOD_COLORS: Record<Mood, string> = { 1: ColorMood1, 2: ColorMood2, 3: ColorMood3, 4: ColorMood4, 5: ColorMood5 };
+/** 기분마다 카드에 칠하는 색 */
+export const MOOD_COLORS: Record<Mood, string> = { 1: ColorMood1, 2: ColorMood2, 3: ColorMood3, 4: ColorMood4, 5: ColorMood5 };
 
 // 시안(360폭) 값에 3을 곱한 카드 픽셀. 스토리와 피드는 여백, 제목, 담장 폭, 후미의 말 크기만 다르다. 6줄 달인 달은 담장을 wall6으로 줄여 한 줄이 든다
 const S = 3;
