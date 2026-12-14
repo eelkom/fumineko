@@ -1,0 +1,137 @@
+/*
+ * 이모티콘 화면. 자리와 크기는 Figma 256:24833의 값이다.
+ * 머리선 아래에 안내 한 줄, 그 아래 14에 78 칸 4열 격자가 양 끝을 맞춰 놓이고, 화면 아래에 저장과 보내기 버튼 줄이 붙는다
+ */
+.page {
+  padding-bottom: 108px;
+}
+.lead {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}
+/* 칸 78, 칸 사이와 줄 사이 같은 간격(Figma 88.33 걸음) */
+.grid {
+  --cell: 78px;
+  display: grid;
+  grid-template-columns: repeat(4, var(--cell));
+  justify-content: space-between;
+  row-gap: 10.33px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+/* 칸: 흰 바탕에 얇은 테두리, 고른 칸은 굵은 갈색 테두리. 컷을 칸 크기로 줄여 담는다 */
+.cell {
+  position: relative;
+  display: block;
+  width: var(--cell);
+  height: var(--cell);
+  overflow: clip;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 1px var(--color-line);
+  background: var(--color-stage);
+  cursor: pointer;
+}
+.cell[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-brown);
+}
+.cell:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.cellArt {
+  position: absolute;
+  top: 0;
+  left: 0;
+  transform: scale(calc(78 / 360));
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+/* 칸 안의 컷은 칸 바탕을 그대로 쓴다. 저장하는 그림만 종이 바탕을 칠한다 */
+.cellArt .cut {
+  background: none;
+}
+
+/* 컷 하나(360). 위쪽에 손글씨 컷 글, 아래에 그림 */
+.cut {
+  position: relative;
+  width: 360px;
+  height: 360px;
+  background: var(--color-bg);
+}
+/* 자리와 크기는 컷 글 줄 값(EmoticonCut의 CAPTION)이 style로 준다 */
+.caption {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--font-family-hand);
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--color-brown);
+}
+.art {
+  position: absolute;
+  inset: 0;
+  overflow: visible;
+}
+
+/* 아래 버튼 줄: 위 16에 48 버튼 둘(테두리 버튼, 갈색 면 버튼), 아래 44 */
+.bar {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 13px;
+  max-width: var(--space-column);
+  margin: 0 auto;
+  padding: 16px var(--space-4) max(44px, calc(var(--safe-area-bottom) + 10px));
+  border-top: 1px solid var(--color-line);
+  background: var(--color-bg);
+}
+.save,
+.send,
+.join {
+  height: 48px;
+  padding: 0;
+  border: 1.5px solid var(--color-brown);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.save {
+  background: var(--color-stage);
+  color: var(--color-brown);
+}
+.send,
+.join {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+.save:disabled,
+.send:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.save:focus-visible,
+.send:focus-visible,
+.join:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+.join {
+  width: 100%;
+  margin-top: 16px;
+}
+/* 고른 컷 그림을 만들지 못했을 때 격자 아래 한 줄 */
+.failed {
+  margin: 14px 0 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}
