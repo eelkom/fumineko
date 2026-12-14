@@ -1,0 +1,138 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:4076",
+    "name": "무료 낮 (돌아온 날, 기본 무대)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 696,
+    "height": 192,
+    "scale": 2
+  },
+  "frames": {
+    "252:4076": {
+      "name": "무료 낮 (돌아온 날, 기본 무대)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:4206": {
+      "name": "지금 후미는",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 708,
+      "w": 54,
+      "h": 13,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "지금 후미는",
+        "color": "#6b6159",
+        "fontSize": 11,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4207": {
+      "name": "반갑게 맞아 주는 중",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 728,
+      "w": 137,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "반갑게 맞아 주는 중",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4208": {
+      "name": "쓰다듬어 주면 흐려진 칸이 다시 물들어요",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 756,
+      "w": 235,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "쓰다듬어 주면 흐려진 칸이 다시 물들어요",
+        "color": "#6b6159",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4209": {
+      "name": "오늘 후미네",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 808,
+      "w": 83,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "오늘 후미네",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4210": {
+      "name": "어제까지",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 858,
+      "w": 52,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "어제까지",
+        "color": "#6b6159",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4211": {
+      "name": "사흘 동안 쉼 우표를 붙여 뒀어요",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 96,
+      "y": 858,
+      "w": 197,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "사흘 동안 쉼 우표를 붙여 뒀어요",
+        "color": "#2e2620",
+        "fontSize": 15,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

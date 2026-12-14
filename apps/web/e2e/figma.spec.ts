@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS, type FigmaProp, type FigmaTarget, type MeasureKind } from "./figma/targets";
+import { FIGMA_COLOR_AS_TOKEN, FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS, type FigmaProp, type FigmaTarget, type MeasureKind } from "./figma/targets";
 import { ready, settle } from "./welcome";
 
 /**
@@ -11,6 +11,8 @@ import { ready, settle } from "./welcome";
 
 /** 위치·크기는 Figma 소수 좌표와 브라우저 반올림 차이만큼 1px까지(0.1px 단위로 반올림해) 본다. 글자 크기·굵기는 정확히 같아야 한다 */
 const TOLERANCE_PX = 1;
+/** 글자 폭은 Figma와 Chrome의 글자 모양 계산 차이가 글자 수만큼 쌓여 2%까지 본다(268px 줄에서 4px) */
+const TEXT_WIDTH_RATIO = 0.02;
 /**
  * 색은 채널마다 4/255까지 같은 색으로 본다. Figma의 색은 토큰을 눈으로 옮겨 칠해 한두 단계 어긋나 있고(#d9d2c8과 fold #d9d3c8),
  * 그 차이는 눈에 보이지 않는다. 토큰이 다른 색(#2e2620과 ink #111111)은 크게 어긋나 잡힌다
@@ -50,8 +52,14 @@ interface Row {
 const snapshotDir = path.join(import.meta.dirname, "figma", "snapshots");
 const readSnapshot = (name: string): Snapshot => JSON.parse(readFileSync(path.join(snapshotDir, `${name}.json`), "utf8"));
 
-/** Figma 노드에서 속성의 기대값. 글자 상자 높이는 줄 높이가 정해져 있으면 그 값, 자동이면 노드 높이다 */
+/** Figma 노드에서 속성의 기대값. 손으로 칠한 색은 토큰 색으로 읽는다 */
 function expected(node: SnapshotNode, prop: FigmaProp, origin: SnapshotNode): number | string | null {
+  const v = figmaValue(node, prop, origin);
+  return typeof v === "string" ? (FIGMA_COLOR_AS_TOKEN[v.toLowerCase()] ?? v) : v;
+}
+
+/** 글자 상자 높이는 줄 높이가 정해져 있으면 그 값, 자동이면 노드 높이다 */
+function figmaValue(node: SnapshotNode, prop: FigmaProp, origin: SnapshotNode): number | string | null {
   switch (prop) {
     case "y":
       return node.y - origin.y;
@@ -88,20 +96,39 @@ const measure = (loc: Locator, kind: MeasureKind) =>
     const place = (x: number, w: number) => ({ x, w, right: x + w, cx: x + w / 2 });
     if (kind === "edgeLeft") return { ...place(r.left, parseFloat(cs.borderLeftWidth)), y: r.top, h: r.height, fill: hex(cs.borderLeftColor) };
     if (kind === "box") {
-      const bw = cs.borderTopStyle === "none" ? 0 : parseFloat(cs.borderTopWidth);
+      // 브라우저가 테두리를 정수 px로 내려 그려 소수 굵기는 같은 색 안쪽 그림자로 더한다. 그 그림자까지 굵기로 센다
+      const inset = cs.boxShadow.match(/^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset$/);
+      const border = cs.borderTopStyle === "none" ? 0 : parseFloat(cs.borderTopWidth);
+      const bw = border + (inset && border && inset[1] === cs.borderTopColor ? Number(inset[2]) : 0);
       return { ...place(r.left, r.width), y: r.top, h: r.height, fill: hex(cs.backgroundColor), stroke: bw ? hex(cs.borderTopColor) : null, strokeWidth: bw || null };
     }
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const t = range.getBoundingClientRect();
-    const lh = cs.lineHeight === "normal" ? t.height : parseFloat(cs.lineHeight);
-    return { ...place(t.left, t.width), y: t.top + t.height / 2 - lh / 2, h: lh, color: hex(cs.color), fontSize: parseFloat(cs.fontSize), fontWeight: Number(cs.fontWeight) };
+    // 글자 노드만 잰다(버튼 속 아이콘 같은 다른 요소는 빼고). 글자 모양은 글자를 직접 품은 요소에서 읽는다
+    const texts: Text[] = [];
+    const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+    for (let n = walker.nextNode(); n; n = walker.nextNode()) if ((n.textContent ?? "").trim()) texts.push(n as Text);
+    if (texts.length === 0) return {};
+    const rects = texts.map((n) => {
+      const range = document.createRange();
+      range.selectNodeContents(n);
+      return range.getBoundingClientRect();
+    });
+    const left = Math.min(...rects.map((r) => r.left));
+    const right = Math.max(...rects.map((r) => r.right));
+    const top = Math.min(...rects.map((r) => r.top));
+    const bottom = Math.max(...rects.map((r) => r.bottom));
+    const ts = getComputedStyle(texts[0]!.parentElement ?? el);
+    const lh = ts.lineHeight === "normal" ? bottom - top : parseFloat(ts.lineHeight);
+    return { ...place(left, right - left), y: (top + bottom) / 2 - lh / 2, h: lh, color: hex(ts.color), fontSize: parseFloat(ts.fontSize), fontWeight: Number(ts.fontWeight) };
   }, kind);
 
 const fmt = (v: number | string | null) => (typeof v === "number" ? String(Math.round(v * 100) / 100) : (v ?? "없음"));
 const channels = (hex: string) => (/^#[0-9a-f]{6}([0-9a-f]{2})?$/i.test(hex) ? (hex.slice(1).match(/../g) ?? []).map((c) => parseInt(c, 16)) : null);
-const same = (prop: FigmaProp, a: number | string | null, b: number | string | null) => {
-  if (typeof a === "number" && typeof b === "number") return POSITION_PROPS.includes(prop) ? Math.round(Math.abs(a - b) * 10) / 10 <= TOLERANCE_PX : Math.abs(a - b) < 0.01;
+const same = (prop: FigmaProp, a: number | string | null, b: number | string | null, kind?: MeasureKind) => {
+  if (typeof a === "number" && typeof b === "number") {
+    if (!POSITION_PROPS.includes(prop)) return Math.abs(a - b) < 0.01;
+    const tolerance = kind === "text" && prop === "w" ? Math.max(TOLERANCE_PX, a * TEXT_WIDTH_RATIO) : TOLERANCE_PX;
+    return Math.round(Math.abs(a - b) * 10) / 10 <= tolerance;
+  }
   if (typeof a === "string" && typeof b === "string") {
     const [ca, cb] = [channels(a), channels(b)];
     if (ca && cb && ca.length === cb.length) return ca.every((v, i) => Math.abs(v - (cb[i] ?? 0)) <= COLOR_TOLERANCE);
@@ -153,6 +180,8 @@ for (const target of FIGMA_TARGETS) {
       stale.length === 0 && snapshot.frame.id === target.frame && snapshot.capture.top === expectedTop,       `스냅샷이 targets.ts와 다르다(한쪽에만 있는 노드: ${stale.join(", ") || "없음"}, 프레임이나 기준 노드·찍는 범위가 바뀌었을 수 있다). 다시 뽑는다: pnpm --filter @fumineko/web figma:snapshot ${target.name}`,
     ).toBe(true);
 
+    // Figma 마당 프레임의 시각(낮 1:30)에 맞춰 화면의 시간대 모습을 고정한다
+    await page.clock.setFixedTime(new Date("2026-12-14T13:30:00+09:00"));
     await page.goto(target.path);
     await ready(page);
     await page.evaluate(() => document.fonts.ready);
@@ -180,8 +209,8 @@ for (const target of FIGMA_TARGETS) {
         const figma = expected(node, prop, originNode);
         const actual = prop === "y" ? (web.y as number) - (webOrigin.y as number) : (web[prop] ?? null);
         const accepted = check.accept?.[prop];
-        if (accepted !== undefined) rows.push({ node: `${key} ${check.id}`, prop, figma, web: actual, ok: same(prop, accepted, actual), accepted: true });
-        else rows.push({ node: `${key} ${check.id}`, prop, figma, web: actual, ok: same(prop, figma, actual) });
+        if (accepted !== undefined) rows.push({ node: `${key} ${check.id}`, prop, figma, web: actual, ok: same(prop, accepted, actual, check.kind), accepted: true });
+        else rows.push({ node: `${key} ${check.id}`, prop, figma, web: actual, ok: same(prop, figma, actual, check.kind) });
       }
     }
 
