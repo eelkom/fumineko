@@ -523,7 +523,30 @@
       "calendarName": "Mood calendar",
       "calendarAbout": "See the mood stamps you put on each day as a calendar",
       "letterName": "Letter from Fumi",
-      "letterAbout": "Read today's letter Fumi left for you"
+      "letterAbout": "Read today's letter Fumi left for you",
+      "yardName": "Fumi's yard",
+      "yardAbout": "See Fumi and visiting friends in your regular yard"
+    },
+    "yard": {
+      "label": "FUMI'S YARD",
+      "met": "{n, plural, one {# day} other {# days}} together",
+      "metLong": "{final, select, other {{n, plural, one {# day} other {# days}} with {name}}}",
+      "hour": "{part} {hour}:00",
+      "title": {
+        "friend": "{final, select, other {{friend}\ncame to play}}",
+        "all": "All the friends\ncame to play",
+        "snow": "A snowy day\nin the yard",
+        "blossom": "Cherry petals\nin the yard",
+        "morning": "A big morning\nstretch",
+        "day": "Sunbathing\nin the yard",
+        "evening": "Watching\nthe sunset",
+        "night": "Waiting with\nsleepy eyes",
+        "sleep": "Lights out,\nfast asleep"
+      }
+    },
+    "lock": {
+      "body": "Opens for regulars",
+      "action": "Tap to see regular perks"
     }
   },
   "yard": {

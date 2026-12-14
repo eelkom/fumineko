@@ -12,6 +12,8 @@ import { WidgetSync } from "./WidgetSync";
 
 const save = vi.hoisted(() => vi.fn<(json: string) => Promise<void>>(async () => undefined));
 vi.mock("@/platform/widget/widgetBridge", () => ({ widgetBridge: { save } }));
+const regularStatus = vi.hoisted(() => ({ current: { regular: false, paid: false, known: true, until: null as Date | null } }));
+vi.mock("@/entities/dangol/useRegular", () => ({ useRegularStatus: () => regularStatus.current }));
 const reported = vi.hoisted(() => vi.fn());
 vi.mock("@/platform/reportError", () => ({ reportError: reported }));
 
@@ -33,6 +35,7 @@ afterEach(() => {
   save.mockReset();
   save.mockResolvedValue(undefined);
   reported.mockClear();
+  regularStatus.current = { regular: false, paid: false, known: true, until: null };
 });
 
 describe("위젯에 자료 넘기기", () => {
@@ -54,6 +57,24 @@ describe("위젯에 자료 넘기기", () => {
     if (!sent.ok) throw new Error("기록하지 못했다");
     await act(() => store.getState().editEntry(sent.entry.id, { mood: 5 }));
     await vi.waitFor(() => expect(last().days[0]!.fumi.stamp).toBe("mood5"));
+  });
+
+  it("FR-WIDGET-06 AC-7 단골인지 아직 모르는 동안에는 넘기지 않고, 알면 단골 여부와 끝나는 시각을 넘긴다", async () => {
+    regularStatus.current = { regular: false, paid: false, known: false, until: null };
+    const store = createAppStore(createMemoryRepository(), clockAt(new Date(2026, 11, 8, 9)));
+    renderWithIntl(
+      <AppStoreProvider store={store}>
+        <WidgetSync />
+      </AppStoreProvider>,
+    );
+    await vi.waitFor(() => expect(store.getState().status).toBe("ready"));
+    await act(async () => undefined);
+    expect(save).not.toHaveBeenCalled();
+    regularStatus.current = { regular: true, paid: false, known: true, until: new Date("2026-12-20T09:30:00Z") };
+    // 스토어에 단골 답이 오면 화면이 다시 그려진다. 여기서는 봉투 하나로 다시 그리게 한다
+    await act(() => store.getState().addEntry({ mood: 4 }));
+    await vi.waitFor(() => expect(save).toHaveBeenCalled());
+    expect(last().dangol).toEqual({ regular: true, until: "2026-12-20T09:30:00.000Z" });
   });
 
   it("저장소를 다시 읽어도 자료가 같으면 다시 넘기지 않는다", async () => {

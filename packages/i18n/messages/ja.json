@@ -523,7 +523,30 @@
       "calendarName": "気分カレンダー",
       "calendarAbout": "毎日貼った気分の切手をカレンダーで見られます",
       "letterName": "ふみの手紙",
-      "letterAbout": "ふみが置いていった今日の手紙を読めます"
+      "letterAbout": "ふみが置いていった今日の手紙を読めます",
+      "yardName": "ふみの庭",
+      "yardAbout": "常連さんの庭のふみと遊びに来た友だちを見られます"
+    },
+    "yard": {
+      "label": "FUMI'S YARD",
+      "met": "出会って{n}日",
+      "metLong": "{final, select, other {{name}と出会って{n}日}}",
+      "hour": "{part}{hour}時",
+      "title": {
+        "friend": "{final, select, other {{friend}が\n遊びに来ました}}",
+        "all": "友だちみんなが\n遊びに来ました",
+        "snow": "雪の降る日の\n庭です",
+        "blossom": "桜の舞う日の\n庭です",
+        "morning": "朝の光で\nのびをしています",
+        "day": "庭で\nひなたぼっこ中です",
+        "evening": "夕日を\n見ています",
+        "night": "ねむそうに\n待っています",
+        "sleep": "灯りを消して\nすやすや眠っています"
+      }
+    },
+    "lock": {
+      "body": "常連さんになると開きます",
+      "action": "タップして常連さんの特典を見る"
     }
   },
   "yard": {

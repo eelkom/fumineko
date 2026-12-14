@@ -13,9 +13,9 @@ const resolveTs = `export async function resolve(specifier, context, next) {
 }`;
 register(`data:text/javascript,${encodeURIComponent(resolveTs)}`);
 
-const { WIDGET_SNAPSHOT_FILE, WIDGET_SNAPSHOT_VERSION } = await import("./src/widget.ts");
+const { WIDGET_FACES, WIDGET_SNAPSHOT_FILE, WIDGET_SNAPSHOT_VERSION } = await import("./src/widget.ts");
 const { DANGOL_PRICES, DANGOL_PRODUCT_ID, DANGOL_TRIAL_DAYS } = await import("./src/billing.ts");
-const { EPIC_PATTERNS, FOCUS_PATTERN, GIFT_PATTERN, MOOD_PATTERNS, WIDGET_STAMPS, patternIdSchema } = await import(
+const { DAY_PARTS, EPIC_PATTERNS, FOCUS_PATTERN, FRIEND_IDS, GIFT_PATTERN, HEAD_WEAR, MOOD_PATTERNS, NECK_WEAR, WIDGET_STAMPS, WIDGET_TONES, YARD_THEMES, patternIdSchema } = await import(
   "@fumineko/domain"
 );
 const moodCases = Object.entries(MOOD_PATTERNS)
@@ -52,6 +52,40 @@ ${moodCases}
 
     /// 바탕색 없이 무늬 그림만 있는 특별 무늬
     var isEpic: Bool { [${EPIC_PATTERNS.map((p) => `.${p}`).join(", ")}].contains(self) }
+}
+
+/// 마당 위젯 무대의 하늘(시간대)
+enum WidgetSky: String, Decodable, CaseIterable {
+    case ${DAY_PARTS.join(", ")}
+}
+
+/// 마당 위젯 후미 표정. 그림 이름은 yard-fumi-<표정>
+enum WidgetFace: String, Decodable, CaseIterable {
+    case ${WIDGET_FACES.join(", ")}
+}
+
+/// 마당에 놀러 오는 친구. 그림 이름은 yard-friend-<친구>
+enum WidgetFriend: String, Decodable, CaseIterable {
+    case ${FRIEND_IDS.join(", ")}
+}
+
+/// 마당 위젯 캡션 우표 색
+enum WidgetTone: String, Decodable, CaseIterable {
+    case ${WIDGET_TONES.join(", ")}
+}
+
+/// 짧은 후미가 머리와 목에 입는 옷. 그림 이름은 yard-wear-<옷>
+enum WidgetHeadWear: String, Decodable, CaseIterable {
+    case ${HEAD_WEAR.join(", ")}
+}
+
+enum WidgetNeckWear: String, Decodable, CaseIterable {
+    case ${NECK_WEAR.join(", ")}
+}
+
+/// 마당 테마. 그림 이름은 yard-theme-<테마>
+enum WidgetYardTheme: String, Decodable, CaseIterable {
+    case ${YARD_THEMES.join(", ")}
 }
 `;
 

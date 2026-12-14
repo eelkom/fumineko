@@ -6,6 +6,10 @@ describe("위젯이 여는 주소", () => {
     expect(screenOfWidgetUrl("fumineko://today")).toBe("/app");
   });
 
+  it("FR-WIDGET-06 AC-6 fumineko://yard는 후미 탭이다(마당 위젯과 잠긴 단골 위젯)", () => {
+    expect(screenOfWidgetUrl("fumineko://yard")).toBe("/app/me");
+  });
+
   it("AC-10 fumineko://report는 돌아보기 화면이다", () => {
     expect(screenOfWidgetUrl("fumineko://report")).toBe("/app/report");
   });
