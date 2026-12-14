@@ -281,7 +281,21 @@ describe("IndexedDB 저장소", () => {
     await repo.write({ profiles: [themed] });
     repo.close();
     expect(await (await openRepo("db-v16")).profiles.getAll()).toEqual([themed]);
-    expect(DB_VERSION).toBe(17);
+  });
+
+  it("AC-7 버전 17에 저장된 프로필은 버전 18에서도 그대로 읽히고, 단골 상자와 계절 선물을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-14", cells: 2, level: 0, faded: 0, leaves: 0, unreadLetters: 0, at: "2026-12-14T00:00:00.000Z", wear: { head: "hat" as const, yard: "snow" as const } };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-14T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v17", 17, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 17) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v17");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const boxed = { ...profile, yard: { ...yard, tried: ["hat", "snow"], gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true } };
+    await repo.write({ profiles: [boxed] });
+    repo.close();
+    expect(await (await openRepo("db-v17")).profiles.getAll()).toEqual([boxed]);
+    expect(DB_VERSION).toBe(18);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {

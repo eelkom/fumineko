@@ -80,6 +80,8 @@ export const UPGRADES: ((db: IDBPDatabase<Schema>, tx: UpgradeTx) => void | Prom
   () => {},
   // 프로필 레코드 모양(고른 마당 테마)에 맞춘 버전. 마찬가지로 버전만 올린다
   () => {},
+  // 프로필 레코드 모양(단골 상자, 계절 선물, 결제한 적)에 맞춘 버전. 마찬가지로 버전만 올린다
+  () => {},
 ];
 const SYNC_KEY = "state";
 export const DB_VERSION = UPGRADES.length;

@@ -117,6 +117,14 @@ export const yardSchema = z.object({
       yard: z.optional(z.catch(z.optional(z.enum(YARD_THEMES)), undefined)),
     }),
   ),
+  /** 단골일 때 골라 본 옷과 마당(단골 상자). 고른 순서대로 한 번씩 남고, 모르는 값은 상자가 보이지 않게 거른다 */
+  tried: z.optional(z.array(z.string())),
+  /** 받은 계절 선물(winter-2026처럼 계절과 해) */
+  gifts: z.optional(z.array(z.string())),
+  /** 마지막으로 알린 계절 선물 */
+  giftSeen: z.optional(z.string()),
+  /** 체험이 아닌 결제로 단골이었던 적이 있다. 해지한 뒤에도 받은 계절 선물을 입힌다 */
+  paid: z.optional(z.boolean()),
   /** 마당을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 마당은 이 시각이 늦은 쪽을 남긴다 */
   at: z.optional(timestamp),
 });
