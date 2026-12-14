@@ -158,6 +158,10 @@ test("모서리 AC-2 AC-3 세 탭의 테두리 있는 상자는 모두 모서리
       await page.getByRole("article", { name: /월의 후미$/ }).getByRole("button", { name: /, 최고야$/ }).click();
       await expect(page.getByText("그날 기록 보기")).toBeVisible();
     }
-    expect(await rounded(), tab).toEqual([]);
+    // 후미 탭은 후미네 마당이라 무대에 후미의 말풍선(18)이 있다. 말풍선 밖의 둥근 상자는 없어야 한다
+    const found = await rounded();
+    const bubble = (t: string) => tab === "후미" && t.startsWith("P 18px");
+    expect(found.filter((t) => !bubble(t)), tab).toEqual([]);
+    if (tab === "후미") expect(found.some(bubble), tab).toBe(true);
   }
 });
