@@ -168,6 +168,57 @@ const pickDeco = (tab: string, cell?: RegExp) => async (page: Page) => {
   if (cell) await decoCell(page, cell).click();
 };
 const DANGOL_PREVIEW = { accept: { stroke: "#3a1d0e" }, note: "미리보기 테두리는 무료 프레임(252:10037)과 같은 갈색 color.brown이다. 단골 프레임만 손칠 #3d332b로 남아 있다" };
+const heartCaption = (page: Page) => page.getByText("후미 마음", { exact: true }).locator("xpath=following-sibling::span[2]");
+/** 다른 날의 후미 탭. 같은 배치에서 날마다 바뀌는 것(눌린 행동 칸과 이름, 후미 마음 한 줄, 지금 후미는)만 본다 */
+function yardDay(o: {
+  name: string;
+  frame: string;
+  now: string;
+  build?: "app";
+  app?: AppState;
+  path?: string;
+  prepare?: (page: Page) => Promise<void>;
+  /** 행동 칸 셋(쓰다듬기, 가운데, 우체통)과 눌린 칸 이름, 후미 마음 한 줄, 지금 후미는 제목과 한 줄 */
+  ids: { first: string; second: string; activeLabel: [number, string, string]; caption: string; doingTitle: string; doingHint: string };
+  /** 눌린 칸 이름의 예외 근거 */
+  labelNote?: string;
+}): FigmaTarget {
+  const [at, labelId, label] = o.ids.activeLabel;
+  return {
+    name: o.name,
+    frame: o.frame,
+    path: o.path ?? "/ko/app/me",
+    ...(o.build ? { build: o.build } : {}),
+    ...(o.app ? { app: o.app } : {}),
+    now: o.now,
+    sources: ["apps/web/src/features/yard/"],
+    origin: "first",
+    capture: { above: 12, below: 190 },
+    ...(o.prepare ? { prepare: o.prepare } : {}),
+    nodes: {
+      first: { id: o.ids.first, kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 0) },
+      second: { id: o.ids.second, kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 1) },
+      activeLabel: { id: labelId, kind: "text", props: TEXT_CENTER, find: (p) => action(p, at).getByText(label, { exact: true }), ...(o.labelNote ? { note: o.labelNote } : {}) },
+      caption: { id: o.ids.caption, kind: "text", props: ["right", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => heartCaption(p), note: "후미 마음 한 줄은 그날 상태 문구라 폭 대신 오른쪽 끝을 본다" },
+      doingTitle: { id: o.ids.doingTitle, kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(0) },
+      doingHint: { id: o.ids.doingHint, kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(1) },
+    },
+  };
+}
+const LIGHTS_NOTE = "끈 불은 아침에 저절로 켜지고 다시 켜는 버튼은 없다(requirements 후미 탭). 그래서 Figma의 \"불 켜기\" 대신 눌린 \"불 끄기\" 칸 이름을 본다. 두 이름은 글자 수와 폭이 같다";
+/** 오늘 탭에서 기분을 골라 보낸다 */
+async function sendToday(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+}
+/** 오늘 보내고 후미 탭에서 불을 끈다 */
+async function sendAndLightsOff(page: Page, yard: string) {
+  await sendToday(page);
+  await page.goto(yard);
+  await action(page, 1).click();
+  await action(page, 1).and(page.locator('[aria-pressed="true"]')).waitFor();
+}
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -670,4 +721,35 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       hero: { id: "252:7951", kind: "box", props: ["x", "y", "w"], find: (p) => friendPaywall(p).locator("img").first(), note: "대표 무대는 Figma 그림을 옮긴 이미지라 테두리는 그림 안에 있고, 아래 끝은 밑에 붙는 결제 칸에 가려 높이는 붙인 이미지로 본다" },
     },
   },
+  yardDay({
+    name: "yard-first-day",
+    frame: "256:21276",
+    now: "2026-12-14T13:30:00+09:00",
+    path: "/ko/app",
+    prepare: async (page) => {
+      await sendToday(page);
+      await page.goto("/ko/app/me");
+    },
+    ids: { first: "256:21421", second: "256:21425", activeLabel: [0, "256:21424", "쓰다듬기"], caption: "256:21435", doingTitle: "256:21407", doingHint: "256:21408" },
+  }),
+  yardDay({
+    name: "yard-night",
+    frame: "252:2666",
+    now: "2026-12-14T23:20:00+09:00",
+    path: "/ko/app",
+    prepare: (page) => sendAndLightsOff(page, "/ko/app/me"),
+    labelNote: LIGHTS_NOTE,
+    ids: { first: "252:2754", second: "252:2758", activeLabel: [1, "252:2762", "불 끄기"], caption: "252:2778", doingTitle: "252:2734", doingHint: "252:2735" },
+  }),
+  yardDay({
+    name: "yard-dangol-night",
+    frame: "252:3864",
+    now: "2026-12-14T23:20:00+09:00",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    prepare: (page) => sendAndLightsOff(page, "/ko/app/me/"),
+    labelNote: LIGHTS_NOTE,
+    ids: { first: "252:3969", second: "252:3973", activeLabel: [1, "252:3977", "불 끄기"], caption: "252:3993", doingTitle: "252:3955", doingHint: "252:3956" },
+  }),
 ];
