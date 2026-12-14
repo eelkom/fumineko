@@ -1,4 +1,4 @@
-import { createSegment } from "@fumineko/domain";
+import { createSegment, emptyYard, updateProfile, type Wear } from "@fumineko/domain";
 import { cleanup, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -32,12 +32,13 @@ afterEach(() => {
 });
 
 /** 12월 1일에 처음 만나 12월 14일(만난 지 14일, 셋이 모이는 날) 낮 1시에 마당을 연다 */
-async function renderYard(hour = 13) {
+async function renderYard(hour = 13, wear?: Wear) {
   const now = new Date(2026, 11, 14, hour);
   vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
   vi.setSystemTime(now);
   const met = new Date(2026, 11, 1, 9);
-  const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "71000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
+  const profiles = wear ? [updateProfile(undefined, { yard: { ...emptyYard(), wear } }, { now: () => met })] : [];
+  const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "71000000-0000-4000-8000-000000000001" }, { source: "gift" })], profiles });
   renderWithIntl(
     <AppStoreProvider store={createAppStore(repo, clockAt(now))}>
       <YardScreen />
@@ -74,5 +75,17 @@ describe("단골 마당의 날마다 친구", () => {
     await waitFor(() => expect(screen.getByText("1명")).toBeTruthy());
     for (const name of ["소바", "포테", "유즈"]) expect(screen.queryByRole("button", { name })).toBeNull();
     expect(document.querySelector("[data-part='sun-beams']")).toBeNull();
+  });
+
+  it("AC-3 입은 옷은 단골 마당에서만 보이고, 단골이 아니면 감춘다", async () => {
+    Object.assign(build, { app: true, active: true, pending: false });
+    await renderYard(13, { head: "hat" });
+    await waitFor(() => expect(screen.getByText("3명")).toBeTruthy());
+    expect(screen.getByRole("button", { name: "후미" }).querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    cleanup();
+    Object.assign(build, { app: true, active: false, pending: false });
+    await renderYard(13, { head: "hat" });
+    await waitFor(() => expect(screen.getByText("1명")).toBeTruthy());
+    expect(document.querySelector("[data-wear]")).toBeNull();
   });
 });

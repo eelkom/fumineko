@@ -1,6 +1,6 @@
 "use client";
 
-import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
+import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, shownWear, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo } from "react";
 import { useDangolStatus } from "@/entities/dangol/useDangolStatus";
@@ -87,6 +87,7 @@ export function YardScreen() {
         leaves={state.leaves}
         visitors={visitors}
         regular={regular}
+        wear={shownWear(scene.state, regular)}
         todayMood={todayMood}
         friendLine={friendLine}
         onRub={pet}

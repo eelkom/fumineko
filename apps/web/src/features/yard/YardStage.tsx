@@ -1,11 +1,12 @@
 "use client";
 
-import type { FriendId, FumiPose, Mood } from "@fumineko/domain";
+import type { FriendId, FumiPose, Mood, Wear } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { Alley } from "@/entities/pet/Alley";
 import { POSTBOX_EAR, SUN_BEAM } from "@/entities/pet/alleyArt";
+import { PetWear } from "@/entities/pet/decorArt";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { skyAt } from "@/entities/pet/sky";
@@ -89,6 +90,7 @@ export function YardStage({
   leaves,
   visitors,
   regular = false,
+  wear = {},
   todayMood,
   friendLine,
   onRub,
@@ -102,6 +104,8 @@ export function YardStage({
   visitors: readonly FriendId[];
   /** 단골이면 시간대 하늘 효과(아침 해돋이, 낮 햇살, 저녁 노을, 밤 연보라)를 더한다 */
   regular?: boolean;
+  /** 지금 보이는 옷(단골이 입힌 것). 짧은 후미에 겹친다 */
+  wear?: Wear;
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
   onRub: () => void;
@@ -179,6 +183,7 @@ export function YardStage({
         >
           <PoseMarks pose={pose} />
           <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
+          <PetWear className={styles.wear} head={wear.head} neck={wear.neck} />
         </button>
         {visitors.includes("soba") && spot("soba")}
         {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
