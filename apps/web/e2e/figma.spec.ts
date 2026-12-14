@@ -2,6 +2,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { DEFAULT_NOW, FIGMA_COLOR_AS_TOKEN, FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS, type FigmaProp, type FigmaTarget, type MeasureKind } from "./figma/targets";
+import { installAppBridge } from "./figma/appBridge";
 import { ready, settle } from "./welcome";
 
 /**
@@ -58,7 +59,7 @@ function expected(node: SnapshotNode, prop: FigmaProp, origin: SnapshotNode): nu
   return typeof v === "string" ? (FIGMA_COLOR_AS_TOKEN[v.toLowerCase()] ?? v) : v;
 }
 
-/** 글자 상자 높이는 줄 높이가 정해져 있으면 그 값, 자동이면 노드 높이다 */
+/** 글자 상자 높이는 줄 높이가 정해져 있으면 줄 높이 x 줄 수, 자동이면 노드 높이다 */
 function figmaValue(node: SnapshotNode, prop: FigmaProp, origin: SnapshotNode): number | string | null {
   switch (prop) {
     case "y":
@@ -67,8 +68,11 @@ function figmaValue(node: SnapshotNode, prop: FigmaProp, origin: SnapshotNode): 
       return node.x + node.w;
     case "cx":
       return node.x + node.w / 2;
-    case "h":
-      return node.text?.lineHeight ?? node.h;
+    case "h": {
+      // 줄 높이가 정해진 여러 줄 글은 줄 높이 x 줄 수다(Figma 글 상자 높이)
+      const lh = node.text?.lineHeight;
+      return lh ? Math.max(1, Math.round(node.h / lh)) * lh : node.h;
+    }
     case "color":
       return node.text?.color ?? null;
     case "fontSize":
@@ -176,6 +180,8 @@ for (const target of FIGMA_TARGETS) {
     test.skip(testInfo.project.name !== "chromium", "Figma 프레임 폭 375 한 가지로 본다");
     // CI(리눅스 글꼴)에서는 글자 상자가 맥과 달라 상관없는 PR에도 경고가 뜬다. 이 검사는 figma:affected가 고른 때 로컬에서만 돈다
     test.skip(!!process.env.CI, "Figma 대조는 로컬에서 figma:affected가 고른 때만 돈다");
+    // 웹 E2E는 웹 대상만, e2e:app은 앱 대상만 돈다(빌드가 다르다)
+    test.skip((target.build ?? "web") !== (process.env.E2E_BUILD ?? "web"), "다른 빌드의 대상이다");
 
     const snapshot = readSnapshot(target.name);
     const ids = Object.values(target.nodes).map((n) => n.id);
@@ -191,6 +197,7 @@ for (const target of FIGMA_TARGETS) {
     ).toBe(true);
 
     // Figma 프레임의 시각에 맞춰 화면의 시간대 모습을 고정하고, 프레임과 같은 상태로 만든다
+    if (target.build === "app") await installAppBridge(page);
     await page.clock.setFixedTime(new Date(target.now ?? DEFAULT_NOW));
     await page.goto(target.path);
     await ready(page);

@@ -3,7 +3,8 @@
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-6) calc(var(--safe-area-bottom) + var(--space-3));
+  /* 테두리 2 안쪽에서 카드가 위 12, 좌우 24에 온다. 아래는 홈 막대 자리(34)나 12 중 큰 쪽이다 */
+  padding: calc(var(--space-3) - 2px) calc(var(--space-6) - 2px) max(var(--safe-area-bottom), var(--space-3));
   border: 2px solid var(--color-brown);
   background: var(--color-stage);
 }
@@ -19,12 +20,14 @@
   grid-template-columns: 1fr 1fr;
   gap: 11px;
 }
+/* 카드 테두리 1.2는 1px 테두리에 같은 색 안쪽 그림자 0.2를 더해 그린다. 글은 테두리 바깥에서 위 12, 왼쪽 14에 오고, 마지막 줄 아래는 띄우지 않는다 */
 .plan {
   display: flex;
   flex-direction: column;
-  gap: 2px;
-  padding: var(--space-3) 14px;
-  border: 1.2px solid var(--color-line);
+  gap: var(--space-1);
+  padding: calc(var(--space-3) - var(--hairline-width)) calc(14px - var(--hairline-width)) 0;
+  border: var(--hairline-width) solid var(--color-line);
+  box-shadow: inset 0 0 0 0.2px var(--color-line);
   border-radius: var(--radius-control);
   background: var(--color-stage);
   color: var(--color-ink);
@@ -34,7 +37,8 @@
 }
 .plan[aria-checked="true"] {
   border: 2px solid var(--color-brown);
-  padding: calc(var(--space-3) - 0.8px) calc(14px - 0.8px);
+  box-shadow: none;
+  padding: calc(var(--space-3) - 2px) calc(14px - 2px) 0;
 }
 .planHead {
   display: flex;
@@ -45,23 +49,29 @@
   flex: none;
   width: 16px;
   height: 16px;
-  border: 1.5px solid var(--color-stamp-empty-edge);
+  /* 1.5 굵기: 1px 테두리에 같은 색 안쪽 그림자 0.5 */
+  border: var(--hairline-width) solid var(--color-stamp-empty-edge);
+  box-shadow: inset 0 0 0 0.5px var(--color-stamp-empty-edge);
   border-radius: var(--radius-pill);
 }
 .plan[aria-checked="true"] .dot {
   border-color: var(--color-brown);
+  box-shadow: inset 0 0 0 0.5px var(--color-brown);
   background: radial-gradient(circle, var(--color-brown) 0 4px, var(--color-stage) 4.5px);
 }
 .planName {
   font-size: var(--font-size-body);
   font-weight: 700;
+  line-height: 18px;
+  color: var(--color-brown);
 }
 .badge {
   margin-left: auto;
-  padding: 2px 6px;
+  padding: 2px 5px;
   background: var(--color-cream);
   font-size: var(--font-size-eyebrow);
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 14px;
   color: var(--color-brown);
 }
 .price {
@@ -72,24 +82,25 @@
 .planBody {
   display: flex;
   flex-direction: column;
-  font-size: var(--font-size-eyebrow);
-  line-height: 1.3;
+  font-size: var(--font-size-caption);
+  line-height: 15px;
   color: var(--color-ink-warm);
 }
 .planLead {
-  margin-bottom: 2px;
+  margin-bottom: var(--hairline-width);
   font-size: var(--font-size-caption);
   font-weight: 700;
   color: var(--color-brown);
 }
 .lifetime {
   align-self: flex-start;
-  padding: var(--space-1) 0;
+  padding: 2px 0 var(--space-1);
   border: 0;
   background: none;
   font: inherit;
   font-size: var(--font-size-label);
-  font-weight: 700;
+  font-weight: 500;
+  line-height: 16px;
   color: var(--color-brown);
   text-decoration: underline;
   text-underline-offset: 3px;
@@ -124,8 +135,10 @@
   text-decoration: underline;
   cursor: pointer;
 }
+/* 말은 Figma처럼 가운데보다 2 위에 둔다 */
 .cta {
   min-height: 46px;
+  padding: 0 0 var(--space-1);
   border: 0;
   border-radius: var(--radius-control);
   background: var(--color-brown);
@@ -133,6 +146,7 @@
   font: inherit;
   font-size: var(--font-size-body);
   font-weight: 700;
+  line-height: 18px;
   cursor: pointer;
 }
 .cta:disabled {
@@ -147,10 +161,13 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* Figma 글 상자 폭 314에서 낱말 사이로 줄이 나뉜다 */
 .notes {
+  max-width: 314px;
+  word-break: keep-all;
   margin: 0;
   font-size: var(--font-size-eyebrow);
-  line-height: 1.5;
+  line-height: 16px;
   color: var(--color-ink-3);
 }
 .links {
@@ -159,9 +176,10 @@
   gap: var(--space-4);
   margin: 0;
   font-size: var(--font-size-eyebrow);
+  line-height: 13px;
 }
 .links a {
-  color: var(--color-ink-3);
+  color: var(--color-ink-2);
 }
 /* 누르는 높이는 44를 지키되 줄 높이는 글자만큼만 차지한다 */
 .later {

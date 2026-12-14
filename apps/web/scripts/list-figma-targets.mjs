@@ -6,7 +6,7 @@
  */
 import { execFileSync } from "node:child_process";
 import { FIGMA_TARGETS } from "../e2e/figma/targets.ts";
-import { pickFigmaTargets } from "./figma-affected.mjs";
+import { figmaCommands, pickFigmaTargets } from "./figma-affected.mjs";
 
 const base = process.argv[2] || "origin/main";
 const git = (...args) => execFileSync("git", args, { encoding: "utf8" }).split("\n").filter(Boolean);
@@ -25,5 +25,6 @@ if (picked.length === 0) {
   console.log("Figma 대조 대상 없음: 이 변경은 대조 대상 화면의 모양을 바꾸지 않는다. 검사를 돌리지 않는다.");
 } else {
   for (const p of picked) console.log(`Figma 대조 대상: ${p.name} (${p.reason})`);
-  console.log(`\nE2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium -g "${picked.map((p) => p.name).join("|")}"`);
+  // 웹과 앱 빌드를 함께 쓰므로 명령은 하나씩 차례로 돌린다
+  console.log(`\n${figmaCommands(picked, FIGMA_TARGETS).join("\n")}`);
 }

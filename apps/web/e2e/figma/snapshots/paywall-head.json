@@ -1,0 +1,124 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:6680",
+    "name": "단골 결제 화면 3판 (첫 화면, 결제 칸은 밑에 붙음)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 0,
+    "height": 360,
+    "scale": 2
+  },
+  "frames": {
+    "252:6680": {
+      "name": "단골 결제 화면 3판 (첫 화면, 결제 칸은 밑에 붙음)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:6684": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:6680",
+      "x": 0,
+      "y": 60,
+      "w": 375,
+      "h": 2,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:6682": {
+      "name": "구매 복원",
+      "type": "TEXT",
+      "frame": "252:6680",
+      "x": 298,
+      "y": 22,
+      "w": 51,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "구매 복원",
+        "color": "#555555",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6685": {
+      "name": "FUMINEKO 단골",
+      "type": "TEXT",
+      "frame": "252:6680",
+      "x": 24,
+      "y": 80,
+      "w": 80,
+      "h": 13,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "FUMINEKO 단골",
+        "color": "#6e6e6e",
+        "fontSize": 11,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    },
+    "252:6686": {
+      "name": "단골이 되면 후미네 마당이 북적여요",
+      "type": "TEXT",
+      "frame": "252:6680",
+      "x": 24,
+      "y": 98,
+      "w": 251,
+      "h": 62,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되면\n후미네 마당이 북적여요",
+        "color": "#111111",
+        "fontSize": 26,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:6687": {
+      "name": "기록은 계속 무료예요. 단골은 후미와 노는 게 늘어나요.",
+      "type": "TEXT",
+      "frame": "252:6680",
+      "x": 24,
+      "y": 170,
+      "w": 327,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기록은 계속 무료예요. 단골은 후미와 노는 게 늘어나요.",
+        "color": "#6b5e55",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6688": {
+      "name": "대표 무대 (친구가 놀러 온 저녁)",
+      "type": "FRAME",
+      "frame": "252:6680",
+      "x": 24,
+      "y": 196,
+      "w": 327,
+      "h": 323.6,
+      "fill": null,
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    }
+  }
+}
