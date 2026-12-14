@@ -65,6 +65,35 @@ describe("꾸미기 화면", () => {
     expect(screen.getByText("고르면 바로 마당에 입혀져요.")).toBeTruthy();
   });
 
+  it("AC-5 단골은 마당 탭에서 테마를 고르면 미리보기에 눈이 내리고, 기본 마당을 고르면 그친다", async () => {
+    Object.assign(build, { app: true, active: true });
+    const store = renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "방울 모자" }));
+    await userEvent.click(screen.getByRole("tab", { name: "마당" }));
+    expect(choices()).toEqual(["기본 마당", "눈 오는 마당", "벚꽃 마당"]);
+    expect(screen.getByRole("button", { name: "기본 마당" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText("눈 오는 마당은 겨울 계절 선물이에요.")).toBeTruthy();
+    // 칸 그림은 멈춘 한 장면이다
+    expect(screen.getByRole("button", { name: "벚꽃 마당" }).querySelector("[data-weather]")?.hasAttribute("data-still")).toBe(true);
+    await userEvent.click(screen.getByRole("button", { name: "눈 오는 마당" }));
+    await waitFor(() => expect(preview().querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("snow"));
+    expect(preview().querySelector("[data-weather]")?.hasAttribute("data-still")).toBe(false);
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat", yard: "snow" });
+    await userEvent.click(screen.getByRole("button", { name: "기본 마당" }));
+    await waitFor(() => expect(preview().querySelector("[data-weather]")).toBeNull());
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" });
+  });
+
+  it("AC-5 무료는 마당 탭의 테마 칸도 잠겨 있고 누르면 단골 창을 연다", async () => {
+    Object.assign(build, { app: false, active: false });
+    const store = renderScreen();
+    await userEvent.click(await screen.findByRole("tab", { name: "마당" }));
+    expect(choices()).toEqual(["기본 마당", "눈 오는 마당 단골에게 열려요", "벚꽃 마당 단골에게 열려요"]);
+    await userEvent.click(screen.getByRole("button", { name: "벚꽃 마당 단골에게 열려요" }));
+    expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
+  });
+
   it("AC-1 목 탭에서 목도리를 고르고, 없음을 고르면 그 자리만 벗는다", async () => {
     Object.assign(build, { app: true, active: true });
     const store = renderScreen();

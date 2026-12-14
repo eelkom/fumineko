@@ -46,7 +46,7 @@
   gap: var(--space-1);
   margin-top: 18px;
 }
-/* 탭 칸 셋 가운데 마당 탭은 아직 없어 두 칸만 쓴다. 고른 탭은 흰 바탕에 굵은 갈색 테두리와 굵은 글자다 */
+/* 머리, 목, 마당 탭 셋. 고른 탭은 흰 바탕에 굵은 갈색 테두리와 굵은 글자다 */
 .tab {
   height: 36px;
   padding: 0;
@@ -105,8 +105,29 @@
 .grid[data-slot="neck"] .art {
   left: -8px;
 }
-.art[data-locked] {
+.art[data-locked],
+.thumbStage[data-locked] {
   opacity: 0.45;
+}
+/* 마당 탭 칸 그림: 343x232 무대를 0.42로 줄여 칸 위쪽에 둔다(Figma 252:9816, 144x97 at -32.5, 4) */
+.thumbStage {
+  position: absolute;
+  top: 4px;
+  left: -32.5px;
+  width: 144px;
+  height: 97px;
+  overflow: clip;
+  border: 0.42px solid var(--color-brown);
+  background: var(--color-stage);
+}
+.thumbScene {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 343px;
+  height: 232px;
+  transform: scale(0.42);
+  transform-origin: 0 0;
 }
 .name {
   position: absolute;

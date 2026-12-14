@@ -167,4 +167,14 @@ describe("후미네 마당 무대", () => {
     renderStage();
     expect(document.querySelector("[data-wear]")).toBeNull();
   });
+
+  it("AC-5 고른 마당 테마는 무대 안에 날씨를 내리고 옷 그림에는 섞이지 않는다. 기본 마당은 날씨가 없다", () => {
+    renderStage({ wear: { head: "hat", yard: "blossom" } });
+    const stage = screen.getByRole("region", { name: "후미네 마당 무대" });
+    expect(stage.querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("blossom");
+    expect(stage.querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    cleanup();
+    renderStage({ wear: { head: "hat" } });
+    expect(document.querySelector("[data-weather]")).toBeNull();
+  });
 });

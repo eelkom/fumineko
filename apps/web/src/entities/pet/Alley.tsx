@@ -5,6 +5,8 @@ import { memo, useId, useSyncExternalStore } from "react";
 import { DaySky, Houses, INK, LINE, NightSky, POSTBOX, PostBox, SKY_GLOW, sceneOf } from "./alleyArt";
 import { skyAt, type Sky } from "./sky";
 
+/** 후미네 마당 무대와 꾸미기 미리보기의 골목 높이(Figma 252:9167). 둘은 같은 골목을 그린다 */
+export const YARD_ALLEY_HEIGHT = 232;
 /** 골목 기본 높이. 돌아보기 담장 뒤 하늘처럼 높이를 주지 않은 곳이 쓴다 */
 const H = 172;
 /** 땅 선(가운데)이 무대 아래에서 떨어진 거리. 후미 발바닥이 이 선 바로 위에 선다 */

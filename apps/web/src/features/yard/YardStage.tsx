@@ -4,12 +4,13 @@ import type { FriendId, FumiPose, Mood, Wear } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
-import { Alley } from "@/entities/pet/Alley";
+import { Alley, YARD_ALLEY_HEIGHT } from "@/entities/pet/Alley";
 import { SUN_BEAM } from "@/entities/pet/alleyArt";
 import { PetWear } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
+import { YardWeather } from "@/entities/pet/YardWeather";
 import { skyAt } from "@/entities/pet/sky";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
@@ -18,7 +19,9 @@ import styles from "./Yard.module.css";
 const YardFriendArt = dynamic(() => import("./YardFriendArt"), { ssr: false });
 
 /** 골목 그림 높이. 그 아래는 앞마당이다 */
-const ALLEY_HEIGHT = 232;
+const ALLEY_HEIGHT = YARD_ALLEY_HEIGHT;
+/** 마당 앞뜰의 땅 선. 마당 테마의 눈과 꽃잎이 이 선에서 사라진다 */
+const YARD_GROUND = 322;
 /** 표정과 친구 한마디가 머무는 시간 */
 const SHOW_MS = 2400;
 const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as const satisfies Record<Mood, Expression>;
@@ -144,7 +147,7 @@ export function YardStage({
       </div>
       <svg className={styles.yardArt} aria-hidden="true">
         {regular && sky === "day" && <SunBeams />}
-        <line x1="0" x2="100%" y1="322" y2="322" stroke="var(--color-brown)" strokeWidth="2.1" />
+        <line x1="0" x2="100%" y1={YARD_GROUND} y2={YARD_GROUND} stroke="var(--color-brown)" strokeWidth="2.1" />
         {TUFTS.map(([x, y]) => (
           <svg key={`${x}`} x={pct(x)} y={y} overflow="visible">
             <path d="M0 5C1.3-.3 2.7-.3 4 5 5.3-1.7 6.7-1.7 8 5 9.3.3 10.7.3 12 5" fill="none" stroke="var(--color-brown)" strokeWidth="1.6" strokeLinecap="round" />
@@ -190,6 +193,7 @@ export function YardStage({
         {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
         {purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.purr")}</span>}
       </div>
+      {wear.yard && <YardWeather theme={wear.yard} ground={YARD_GROUND} />}
     </section>
   );
 }
