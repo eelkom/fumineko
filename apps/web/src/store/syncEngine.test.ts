@@ -1,5 +1,5 @@
 import type { SyncRecord } from "@fumineko/contracts";
-import { chooseCharacter, createEntry, createGiftSegments, editEntry, emptyYard, updateProfile, wearInYard, type DomainDeps, type Profile, type YardState } from "@fumineko/domain";
+import { chooseCharacter, createEntry, createGiftSegments, editEntry, emptyYard, markPaid, updateProfile, wearInYard, type DomainDeps, type Profile, type YardState } from "@fumineko/domain";
 import { describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { PullPage, SyncRepository } from "@/platform/supabase/types";
@@ -276,6 +276,41 @@ describe("마당 상태 동기화", () => {
       expect(yard).toMatchObject({ wear: { head: "hat", neck: "greenScarf", yard: "blossom" }, nickname: "보리" });
       expect([...(yard?.tried ?? [])].sort()).toEqual(["beret", "blossom", "greenScarf", "hat", "scarf", "snow"]);
     }
+  });
+
+  it("#550 AC-3 나중에 고친 기기가 먼저 올려도, 먼저 고친 기기가 늦게 동기화할 때 나중 쪽을 따른다", async () => {
+    const server = fakeServer();
+    const a = createMemoryRepository();
+    await dress(a, dressed);
+    await sync(a, server.forUser("u1"), { consent: true });
+    const b = createMemoryRepository();
+    await sync(b, server.forUser("u1"));
+    tick(1);
+    await dress(b, (y) => wearInYard(y, "head", "beret"));
+    tick(1);
+    await dress(a, (y) => ({ ...wearInYard(y, "head", "nightcap"), nickname: "보리" }));
+    await sync(a, server.forUser("u1"));
+    await sync(b, server.forUser("u1"));
+    await sync(a, server.forUser("u1"));
+    for (const repo of [a, b]) {
+      const yard = await yardOf(repo);
+      expect(yard).toMatchObject({ wear: { head: "nightcap" }, nickname: "보리" });
+      expect(yard?.tried).toContain("beret");
+    }
+  });
+
+  it("#550 로그인 전에 새 기기에서 결제하고 꾸몄으면 계정에 붙을 때 그 단골 상자와 결제한 적이 지워지지 않고 계정에도 올라간다", async () => {
+    const server = fakeServer();
+    const a = createMemoryRepository();
+    await dress(a, dressed);
+    await sync(a, server.forUser("u1"), { consent: true });
+    tick(60);
+    const b = createMemoryRepository();
+    await dress(b, (y) => markPaid(wearInYard(y, "head", "ribbon")));
+    await sync(b, server.forUser("u1"));
+    const box = ["hat", "scarf", "snow", "ribbon"];
+    expect(await yardOf(b)).toMatchObject({ wear: { head: "hat", neck: "scarf", yard: "snow" }, tried: box, paid: true, nickname: "콩이" });
+    expect(server.rows("u1").find((r) => r.kind === "profile")?.body).toMatchObject({ yard: { tried: box, paid: true } });
   });
 
   it("#550 올리기가 실패해도 고친 마당은 기기에 남고, 다음 동기화에 올라간다", async () => {

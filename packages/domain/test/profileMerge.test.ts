@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emptyYard, mergeProfile, pulledProfiles, setNotesEnabled, softDelete, updateProfile, type Profile } from "../src";
+import { emptyYard, joinedProfile, markPaid, mergeProfile, pulledProfiles, wearInYard, setNotesEnabled, softDelete, updateProfile, type Profile } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 const T0 = "2026-12-10T00:00:00.000Z";
@@ -206,3 +206,38 @@ describe("한 번만 오는 안내 표시는 어느 기기에서 남겼든 합�
   });
 });
 
+
+describe("처음 계정에 붙는 기기의 프로필", () => {
+  const account = (): Profile => updateProfile(base(), { yard: wearInYard(wearInYard(emptyYard(), "head", "beret"), "neck", "scarf") }, at(T1));
+  /** 로그인 전에 결제하고 꾸민 새 기기. 계정보다 늦게 고쳤다 */
+  const device = (): Profile => updateProfile(undefined, { yard: markPaid({ ...wearInYard(emptyYard(), "head", "ribbon"), gifts: ["winter-2026"] }) }, at(T2));
+
+  it("#550 계정의 마당을 따르되 기기에서 골라 본 단골 상자, 받은 선물, 결제한 적은 더하고, 서버가 받게 고친 시각을 늦춘다", () => {
+    const joined = joinedProfile(account(), device());
+    expect(joined.yard?.wear).toEqual({ head: "beret", neck: "scarf" });
+    expect(joined.yard?.tried).toEqual(["beret", "scarf", "ribbon"]);
+    expect(joined.yard?.gifts).toEqual(["winter-2026"]);
+    expect(joined.yard?.paid).toBe(true);
+    expect(joined.character).toBe(account().character);
+    expect(Date.parse(joined.updatedAt)).toBeGreaterThan(Date.parse(T2));
+  });
+
+  it("#550 기기에 더할 것이 없으면 계정 프로필을 그대로 받는다", () => {
+    const acc = account();
+    expect(joinedProfile(acc, base())).toBe(acc);
+    expect(joinedProfile(acc, undefined)).toBe(acc);
+  });
+
+  it("#550 계정에 마당이 없으면 기기의 마당을 남긴다", () => {
+    const acc = updateProfile(undefined, { restedOn: "2026-12-10" }, at(T1));
+    const joined = joinedProfile(acc, device());
+    expect(joined.restedOn).toBe("2026-12-10");
+    expect(joined.yard).toEqual(device().yard);
+    expect(Date.parse(joined.updatedAt)).toBeGreaterThan(Date.parse(T2));
+  });
+
+  it("#550 계정 프로필이 지워졌으면 기기 것을 더하지 않는다", () => {
+    const gone = softDelete(account(), new Date(T1));
+    expect(joinedProfile(gone, device())).toBe(gone);
+  });
+});
