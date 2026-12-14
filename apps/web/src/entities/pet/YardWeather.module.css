@@ -1,0 +1,68 @@
+/* 마당 테마 날씨. 무대 안을 덮되 누르기를 막지 않고, 후미와 집 앞을 지나간다 */
+.weather {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.flake,
+.petal {
+  position: absolute;
+  display: block;
+  line-height: 0;
+  translate: -50% -50%;
+  animation: fall var(--fall-seconds) linear var(--fall-delay) infinite;
+}
+.flake svg,
+.petal svg {
+  display: block;
+  overflow: visible;
+}
+/* 눈은 좌우 6px 안쪽에서 천천히 흔들린다 */
+.sway {
+  display: block;
+  animation: sway 2.6s ease-in-out var(--fall-delay) infinite alternate;
+}
+/* 꽃잎은 그림의 기운 각도에서 시작해 3초에 한 바퀴 돈다 */
+.spin {
+  display: block;
+  rotate: var(--turn);
+  animation: spin 3s linear infinite;
+}
+
+@keyframes fall {
+  from {
+    transform: translate(var(--drift-from), var(--fall-from));
+  }
+  to {
+    transform: translate(var(--drift-to), var(--fall-to));
+  }
+}
+@keyframes sway {
+  from {
+    transform: translateX(-3px);
+  }
+  to {
+    transform: translateX(3px);
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* 꾸미기 칸 그림, 화면 밖, 앱이 뒤에 있을 때는 멈춘다. 동작 줄이기면 움직이지 않고 그림 자리에 둔다 */
+.weather[data-still] *,
+.weather[data-offscreen] *,
+.weather[data-hidden] * {
+  animation-play-state: paused !important;
+}
+.weather[data-still] * {
+  animation: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  .weather * {
+    animation: none !important;
+  }
+}
