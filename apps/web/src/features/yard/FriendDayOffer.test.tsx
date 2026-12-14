@@ -36,15 +36,22 @@ vi.mock("@/platform/billing/service", () => ({
 
 const ACTIVE: DangolStatus = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 14) };
 const OFFER_TITLE = "매일 친구가 놀러 오는 마당, 7일 무료로 지내 볼래요?";
+/** 시험의 지금(12월 14일 오후 1시). 마당 화면은 저장소 시계가 아니라 실제 시계로 오늘을 정해, 시스템 시각도 이 시각에 둔다 */
+const NOW = new Date(2026, 11, 14, 13);
 
 beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
+  vi.setSystemTime(NOW);
   Object.assign(fake, { app: true, pay: true, status: NOT_DANGOL, yearlyTrial: true, noOffers: false });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 /** 만난 지 metDay일째 오후 1시에 후미 탭을 연다. 첫 마디가 만난 날이다 */
 async function openYard(metDay: number) {
-  const now = new Date(2026, 11, 14, 13);
+  const now = NOW;
   const met = new Date(2026, 11, 14 - (metDay - 1), 9);
   const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "70000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
   const store = createAppStore(repo, clockAt(now));
@@ -86,7 +93,7 @@ describe("첫 친구 다음 날의 권유", () => {
   });
 
   it("AC-7 보였다는 기록을 저장하지 못해도 닫은 창을 다시 열지 않는다", async () => {
-    const now = new Date(2026, 11, 14, 13);
+    const now = NOW;
     const met = new Date(2026, 11, 7, 9);
     const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "70000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
     const store = createAppStore(repo, clockAt(now));
@@ -116,7 +123,7 @@ describe("첫 친구 다음 날의 권유", () => {
   });
 
   it("AC-7 힘들어를 고른 날에도 숨기지 않는다", async () => {
-    const now = new Date(2026, 11, 14, 13);
+    const now = NOW;
     const met = new Date(2026, 11, 7, 9);
     const hard = createEntry({ now: () => now, uuid: () => "70000000-0000-4000-8000-000000000002" }, { mood: 1 });
     const repo = createMemoryRepository({
