@@ -11,6 +11,7 @@ pnpm --filter @fumineko/web storybook   # http://localhost:6006 컴포넌트 카
 pnpm --filter @fumineko/web e2e         # 빌드를 띄워 Playwright·axe. 처음엔 npx playwright install chromium
 E2E_PORT=3101 pnpm --filter @fumineko/web e2e   # 포트를 바꾼다(기본 3100). 다른 세션과 동시에 돌릴 때 세션마다 다른 포트
 pnpm --filter @fumineko/web size        # 빌드 뒤 웹 앱 첫 진입 JS를 예산과 비교
+pnpm --filter @fumineko/web figma:affected   # 이 브랜치에서 Figma 대조 검사를 돌릴 대상과 명령(없으면 돌리지 않는다)
 pnpm --filter @fumineko/web figma:snapshot   # Figma 플러그인을 켜고 대조 대상의 Figma 스냅샷을 뽑는다
 E2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium   # 화면을 Figma 스냅샷과 대조(docs/design/design-system.md "Figma 대조 검사")
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
