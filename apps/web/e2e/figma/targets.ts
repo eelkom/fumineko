@@ -122,6 +122,8 @@ const nudge = (page: Page) => page.getByRole("complementary", { name: "후미네
 const dangolSheet = (page: Page) => page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
 const settingsHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "설정" }) });
 const boxHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "단골 상자" }) });
+const emoticonHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "이모티콘" }) });
+const emoticonCell = (page: Page, name: string) => page.getByRole("list").getByRole("button", { name, exact: true });
 const giftSheet = (page: Page) => page.getByRole("dialog", { name: "겨울 선물이 도착했어요" });
 const boxItem = (page: Page, i: number) => page.getByRole("list").getByRole("listitem").nth(i);
 const boxCell = (page: Page, i: number) => boxItem(page, i).locator("> span").first();
@@ -866,6 +868,67 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
         find: (p) => giftSheet(p).getByText("결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요", { exact: false }),
         accept: { x: 28, y: 266 },
         note: "안내는 무대 왼쪽에서 4, 땅 선 4 아래로 Figma와 같다. 무대가 시트 여백 24에서 시작하고 Figma 무대는 343 무대를 0.98로 줄인 그림이라 땅 선이 9 높아 자리가 그만큼 다르다",
+      },
+    },
+  },
+  {
+    name: "emoticons",
+    frame: "256:24833",
+    path: "/ko/app/me/emoticons/",
+    build: "app",
+    app: { dangol: true },
+    sources: ["apps/web/src/features/emoticons/", "apps/web/src/entities/pet/YardFriendArt.tsx", "apps/web/src/entities/pet/heartArt.ts"],
+    origin: "rule",
+    capture: { above: 56, below: 712 },
+    prepare: async (p) => {
+      await p.getByRole("button", { name: "사진에 저장" }).and(p.locator(":enabled")).waitFor();
+    },
+    nodes: {
+      title: {
+        id: "256:24835",
+        kind: "text",
+        props: ["x", "w", "color", "fontSize", "fontWeight"],
+        find: (p) => emoticonHead(p).getByRole("heading", { level: 1, name: "이모티콘" }),
+        accept: { x: 52 },
+        note: "화면 이동 머리는 디자인 기준 7절대로 제목이 뒤로 버튼(누르는 영역 44) 오른쪽 52에서 시작한다(설정 256:24510과 같다). 머리 세로 자리와 선 굵기는 설정 대상이 본다",
+      },
+      rule: { id: "256:24836", kind: "edgeBottom", props: ["x", "w", "fill"], find: (p) => emoticonHead(p), note: "머리선 굵기와 높이는 설정 대상(256:24511)이 본다. 아래 노드의 y는 선 위 끝에서 잰다" },
+      lead: {
+        id: "256:24837",
+        kind: "text",
+        props: TEXT_NO_W,
+        find: (p) => p.getByText("하나를 골라 사진에 저장하거나 메시지로 보내요.", { exact: true }),
+        accept: { y: 17.25 },
+        note: "본문 열은 머리 아래 열 간격 16을 그대로 써서, Figma(1.5 선 위 끝에서 16)보다 1.25 아래에 온다",
+      },
+      firstCell: { id: "256:24838", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => emoticonCell(p, "안녕") },
+      secondCell: { id: "256:24844", kind: "box", props: ["x", "y", "w", "h"], find: (p) => emoticonCell(p, "좋아") },
+      lastCell: { id: "256:25040", kind: "box", props: ["x", "y", "w", "h"], find: (p) => emoticonCell(p, "토닥토닥") },
+      caption: {
+        id: "256:24843",
+        kind: "text",
+        props: ["cx", "color", "fontWeight"],
+        find: (p) => emoticonCell(p, "안녕").locator("[data-part=caption]"),
+        note: "칸 안 컷은 360 컷을 78/360으로 줄여 그려 글자 크기와 세로 상자는 줄이기 전 값으로 읽힌다. 가운데와 색만 대조한다",
+      },
+      bar: { id: "256:25048", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "사진에 저장" }).locator(".."), accept: { y: 647 }, note: "아래 줄은 Figma처럼 화면 아래 끝에 붙는다(위끝이 화면 위에서 703~704). Figma 프레임은 맨 위 상태 막대 44를 그려 머리선이 100에 있고, 화면은 머리선이 56에 있어 선에서 잰 자리가 44 다르다" },
+      save: {
+        id: "256:25049",
+        kind: "box",
+        props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"],
+        find: (p) => p.getByRole("button", { name: "사진에 저장" }),
+        accept: { y: 664, strokeWidth: 1 },
+        note: "아래 줄은 Figma처럼 화면 아래 끝에 붙는다(위끝이 화면 위에서 703~704). Figma 프레임은 맨 위 상태 막대 44를 그려 머리선이 100에 있고, 화면은 머리선이 56에 있어 선에서 잰 자리가 44 다르다. 테두리 1.5는 기기 화소 1에서 1로 그려진다",
+      },
+      saveLabel: { id: "256:25050", kind: "text", props: ["cx", "color", "fontSize", "fontWeight"], find: (p) => p.getByRole("button", { name: "사진에 저장" }) },
+      send: { id: "256:25051", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "메시지로 보내기" }), accept: { y: 664 }, note: "아래 줄은 Figma처럼 화면 아래 끝에 붙는다(위끝이 화면 위에서 703~704). Figma 프레임은 맨 위 상태 막대 44를 그려 머리선이 100에 있고, 화면은 머리선이 56에 있어 선에서 잰 자리가 44 다르다" },
+      sendLabel: {
+        id: "256:25052",
+        kind: "text",
+        props: ["cx", "color", "fontSize", "fontWeight"],
+        find: (p) => p.getByRole("button", { name: "메시지로 보내기" }),
+        accept: { color: "#fcfaf6" },
+        note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)",
       },
     },
   },

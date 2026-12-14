@@ -13,11 +13,15 @@ export function useRegular(): boolean {
   return useRegularStatus().regular;
 }
 
-/** 단골 마당인가(regular)와, 체험이 아닌 결제로 단골인가(paid). paid는 regular일 때만 true다 */
-export function useRegularStatus(): { regular: boolean; paid: boolean } {
+/**
+ * 단골 마당인가(regular)와, 체험이 아닌 결제로 단골인가(paid). paid는 regular일 때만 true다.
+ * known은 답이 정해졌는가다. 결제가 있는 앱은 스토어에 물은 답이 오기 전까지 false이고, 결제가 없으면 늘 true다
+ */
+export function useRegularStatus(): { regular: boolean; paid: boolean; known: boolean } {
   const { status } = useDangolStatus();
   const segments = useAppStore((s) => s.segments);
   const met = useMemo(() => firstMetOn(segments) !== null, [segments]);
-  const regular = isAppBuild && billing.available && status?.active === true && met;
-  return { regular, paid: regular && status?.trialEndsAt === null };
+  const asks = isAppBuild && billing.available;
+  const regular = asks && status?.active === true && met;
+  return { regular, paid: regular && status?.trialEndsAt === null, known: !asks || status !== null };
 }

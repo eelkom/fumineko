@@ -11,7 +11,7 @@ import styles from "./Dangol.module.css";
 
 /**
  * 후미 탭 맨 아래의 꾸미기 줄과 단골 입구. 꾸미기 칸은 꾸미기 화면으로 가고(목도리는 목 탭), 무료면 칸이 잠긴 채 보여 잠긴 꾸미기 화면이 열린다.
- * 무료에는 제목 옆 이모티콘과 "후미네 마당이 북적여요" 카드도 있고, 둘은 단골 창을 연다. 결제할 수 있는 앱은 결제 화면, 결제가 없는 웹은 "단골은 앱에서 열려요" 시트다
+ * 제목 옆 이모티콘은 단골이면 이모티콘 화면으로 가고, 무료면 잠긴 채 단골 창을 연다. 무료에는 "후미네 마당이 북적여요" 카드도 있어 단골 창을 연다. 결제할 수 있는 앱은 결제 화면, 결제가 없는 웹은 "단골은 앱에서 열려요" 시트다
  */
 export function DangolEntrances({ regular }: { regular: boolean }) {
   const t = useTranslations("yard");
@@ -27,7 +27,11 @@ export function DangolEntrances({ regular }: { regular: boolean }) {
           <h3 id={decorId} className={styles.decorTitle}>
             {t("decorate.title")}
           </h3>
-          {!regular && (
+          {regular ? (
+            <Link href={appPath(locale, "/app/me/emoticons")} className={styles.emoticon} data-press>
+              {t("decorate.emoticon")}
+            </Link>
+          ) : (
             <button type="button" className={styles.emoticon} onClick={show} aria-label={`${t("decorate.emoticon")} ${t("decorate.locked")}`} data-press>
               {t("decorate.emoticon")}
             </button>

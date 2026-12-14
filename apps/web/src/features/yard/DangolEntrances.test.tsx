@@ -47,10 +47,16 @@ describe("무료 마당의 단골 입구", () => {
     expect(screen.getByRole("link", { name: "노란 목도리 단골에게 열려요" }).getAttribute("href")).toBe("/ko/app/me/decorate#neck");
   });
 
-  it("AC-1 단골은 잠금 없는 꾸미기 칸만 보이고, 이모티콘과 권유 카드가 없다", async () => {
+  it("AC-1 단골은 잠금 없는 꾸미기 칸과 이모티콘 화면 링크만 보이고, 권유 카드가 없다", async () => {
     renderEntrances(true);
     const decorate = await screen.findByRole("region", { name: "꾸미기" });
-    expect(within(decorate).getAllByRole("link").map((a) => a.getAttribute("aria-label"))).toEqual(["방울 모자", "노란 목도리", "빨간 베레모", "잠옷 고깔", "벚꽃 핀"]);
+    expect(within(decorate).getByRole("link", { name: "이모티콘" }).getAttribute("href")).toBe("/ko/app/me/emoticons");
+    expect(
+      within(decorate)
+        .getAllByRole("link")
+        .filter((a) => a.hasAttribute("aria-label"))
+        .map((a) => a.getAttribute("aria-label")),
+    ).toEqual(["방울 모자", "노란 목도리", "빨간 베레모", "잠옷 고깔", "벚꽃 핀"]);
     expect(decorate.querySelector("[data-lock]")).toBeNull();
     expect(within(decorate).queryByRole("button")).toBeNull();
     expect(screen.queryByRole("region", { name: "후미네 마당이 북적여요" })).toBeNull();

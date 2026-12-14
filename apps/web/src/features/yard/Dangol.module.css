@@ -25,6 +25,8 @@
   color: var(--color-ink);
 }
 .emoticon {
+  display: inline-flex;
+  align-items: center;
   min-height: var(--size-tap);
   margin-block: calc((var(--decor-head) - var(--size-tap)) / 2);
   padding: 0;
@@ -34,6 +36,7 @@
   font-size: var(--font-size-label);
   line-height: 16px;
   color: var(--color-ink-warm);
+  text-decoration: none;
   cursor: pointer;
 }
 .emoticon:focus-visible {

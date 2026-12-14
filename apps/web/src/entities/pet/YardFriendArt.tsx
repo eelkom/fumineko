@@ -1,7 +1,7 @@
 import type { FriendId } from "@fumineko/domain";
 import { SobaNap } from "@/entities/pet/SobaNap";
 
-/** 후미네 마당에 놀러 온 친구의 자리 그림. 소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위다. 선은 Figma 마당 무대의 친구 그림(포테 252:2269, 유즈 252:3734)을 옮긴다 */
+/** 후미네 마당에 놀러 온 친구의 자리 그림. 소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위다. 이모티콘 컷도 포테와 유즈를 가져다 쓴다. 선은 Figma 마당 무대의 친구 그림(포테 252:2269, 유즈 252:3734)을 옮긴다 */
 const BROWN = "var(--color-brown)";
 
 export default function YardFriendArt({ friend }: { friend: FriendId }) {
@@ -10,7 +10,7 @@ export default function YardFriendArt({ friend }: { friend: FriendId }) {
 }
 
 /** 우체통 옆에 엎드린 포테 */
-function PoteByPost() {
+export function PoteByPost() {
   return (
     <svg width="92" height="46" viewBox="0 0 92 46" fill="none" aria-hidden="true">
       <path opacity="0.0" d="M39.5 43.4C59.3 43.4 75.4 42.7 75.4 41.8C75.4 40.9 59.3 40.2 39.5 40.2C19.7 40.2 3.6 40.9 3.6 41.8C3.6 42.7 19.7 43.4 39.5 43.4Z" fill="#2B3D2E"/>
@@ -41,7 +41,7 @@ function PoteByPost() {
 }
 
 /** 담장(땅 선) 위에 누운 유즈 */
-function YuzuOnFence() {
+export function YuzuOnFence() {
   return (
     <svg width="88" height="39" viewBox="0 0 88 39" fill="none" aria-hidden="true">
       <path d="M10.0 27.6C10.0 27.6 9.9 27.4 9.6 27.2C9.4 27.0 9.1 26.8 8.8 26.7C8.5 26.5 8.2 26.4 8.0 26.2C7.8 26.0 7.6 25.8 7.3 25.5C7.1 25.3 6.8 25.1 6.5 24.8C6.2 24.5 6.0 24.3 5.8 24.0C5.7 23.7 5.5 23.4 5.4 23.2C5.3 23.0 5.2 22.8 5.0 22.4C4.9 22.1 4.8 21.8 4.7 21.4C4.5 21.1 4.4 20.8 4.2 20.5C4.1 20.3 3.9 20.0 3.8 19.7C3.7 19.4 3.7 19.1 3.6 18.8C3.6 18.5 3.5 18.1 3.5 17.7C3.5 17.3 3.4 17.0 3.4 16.7C3.3 16.5 3.3 16.2 3.3 15.8C3.4 15.5 3.5 15.2 3.5 14.9C3.6 14.6 3.6 14.2 3.6 13.8C3.7 13.5 3.7 13.1 3.7 12.8C3.7 12.4 3.7 12.1 3.8 11.9C3.9 11.7 4.0 11.4 4.0 11.0C4.1 10.6 4.2 10.3 4.3 10.1C4.4 9.8 4.5 9.5 4.7 9.2C4.9 8.9 5.1 8.5 5.4 8.3C5.6 8.0 5.8 7.8 5.8 7.7L5.9 7.6" strokeWidth="2.9" stroke={BROWN}/>
