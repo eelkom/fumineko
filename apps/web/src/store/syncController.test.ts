@@ -56,6 +56,18 @@ describe("동기화 시점", () => {
     expect(loadServices).not.toHaveBeenCalled();
   });
 
+  it("#550 AC-4 로그인하지 않으면 마당을 꾸며도 기기에만 남고 아무것도 보내지 않는다", async () => {
+    const { loadServices, engine, services, controller, store, repo } = setup({ hint: false, user: null });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("guest"));
+    await store.getState().init();
+    await store.getState().wear("head", "hat");
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect((await repo.profiles.getAll())[0]?.yard?.wear).toEqual({ head: "hat" });
+    expect(loadServices).not.toHaveBeenCalled();
+    expect(engine).not.toHaveBeenCalled();
+    expect(services.sync.push).not.toHaveBeenCalled();
+  });
+
   it("로그인한 흔적이 있으면 세션을 읽을 때까지 로그인 여부를 모르고, 흔적이 없으면 처음부터 손님으로 안다", async () => {
     const hinted = setup();
     expect(hinted.controller.getState().authKnown).toBe(false);
