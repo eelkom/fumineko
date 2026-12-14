@@ -167,7 +167,7 @@ const pickDeco = (tab: string, cell?: RegExp) => async (page: Page) => {
   await decoTab(page, tab).click();
   if (cell) await decoCell(page, cell).click();
 };
-const DANGOL_PREVIEW = { accept: { stroke: "#3a1d0e" }, note: "미리보기 테두리는 무료 프레임(252:10037)과 같은 갈색 color.brown이다. 단골 프레임만 손칠 #3d332b로 남아 있다" };
+const DANGOL_PREVIEW = { accept: { stroke: "#3a1d0e" }, note: "미리보기 테두리는 1px color.brown이다(디자인 기준 6 꾸미기 화면, 무료 프레임 252:10037). 단골 프레임만 손칠 #3d332b로 남아 있다" };
 const heartCaption = (page: Page) => page.getByText("후미 마음", { exact: true }).locator("xpath=following-sibling::span[2]");
 /** 다른 날의 후미 탭. 같은 배치에서 날마다 바뀌는 것(눌린 행동 칸과 이름, 후미 마음 한 줄, 지금 후미는)만 본다 */
 function yardDay(o: {
@@ -550,7 +550,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       scarf: { id: "252:10262", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^노란 목도리/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
       greenName: { id: "252:10284", kind: "text", props: TEXT, find: (p) => decoName(p, /^초록 목도리/, "초록 목도리"), accept: { x: 258 }, note: DECO_GRID },
       badge: { id: "252:10271", kind: "box", props: ["y", "w", "h", "fill"], find: (p) => decoPanel(p).locator("[data-lock]").first() },
-      note: { id: "252:10290", kind: "text", props: ["x", "w", "h", "color", "fontSize", "fontWeight"], find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/), note: "칸 줄 아래 안내의 세로 자리는 머리 탭 무료 프레임(252:10033, 칸 아래 22)을 따른다. 목 탭 무료 프레임은 안내와 버튼이 화면 아래에 따로 놓인 옛 배치다" },
+      note: { id: "252:10290", kind: "text", props: ["x", "w", "h", "color", "fontSize", "fontWeight"], find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/), note: "칸 줄 아래 안내의 세로 자리는 디자인 기준 6 꾸미기 화면(무료 두 줄 안내는 칸 아래 22)을 따른다. 목 탭 무료 프레임은 안내와 버튼이 화면 아래에 따로 놓인 옛 배치다" },
     },
   },
   {
