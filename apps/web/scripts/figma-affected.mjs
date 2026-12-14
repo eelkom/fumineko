@@ -8,14 +8,15 @@ const isStyleSource = (file) => /\.(css|tsx)$/.test(file) && !/\.(test|stories)\
 
 /**
  * 모든 대상의 모양에 퍼지는 변경. 하나라도 있으면 대상 전부를 돌린다.
- * 토큰과 앱 레이아웃(글꼴, globals.css 포함)은 어느 파일이든, 공용 화면 부품은 CSS·TSX만, 그리고 검사 자체다
+ * 토큰, 화면 문구(글자 폭과 로케이터가 바뀐다), 앱 레이아웃(글꼴, globals.css 포함)은 어느 파일이든, 공용 화면 부품은 CSS·TSX만,
+ * 그리고 검사 자체와 검사가 쓰는 E2E 도우미·설정이다
  */
 const isGlobal = (file) =>
   file.startsWith("packages/tokens/") ||
+  file.startsWith("packages/i18n/messages/") ||
   (file.startsWith("apps/web/src/app/") && !/\.test\.tsx?$/.test(file)) ||
   (file.startsWith("apps/web/src/shared/ui/") && isStyleSource(file)) ||
-  file === "apps/web/e2e/figma/targets.ts" ||
-  file === "apps/web/e2e/figma.spec.ts";
+  ["apps/web/e2e/figma/targets.ts", "apps/web/e2e/figma.spec.ts", "apps/web/e2e/welcome.ts", "apps/web/playwright.config.ts"].includes(file);
 
 /**
  * @param {string[]} changed 바뀐 파일

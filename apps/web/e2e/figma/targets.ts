@@ -108,7 +108,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     name: "yard-decorate",
     frame: "252:2402",
     path: "/ko/app/me",
-    sources: ["apps/web/src/features/yard/", "apps/web/src/entities/pet/"],
+    sources: ["apps/web/src/features/yard/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"],
     origin: "title",
     capture: { above: 12, below: 132 },
     nodes: {

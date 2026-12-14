@@ -137,6 +137,8 @@ test.use({ viewport: { width: FRAME_WIDTH, height: 812 }, deviceScaleFactor: 2 }
 for (const target of FIGMA_TARGETS) {
   test(`@figma ${target.name} 화면이 Figma 정본 수치와 허용 오차 안에서 맞다`, async ({ page }, testInfo) => {
     test.skip(testInfo.project.name !== "chromium", "Figma 프레임 폭 375 한 가지로 본다");
+    // CI(리눅스 글꼴)에서는 글자 상자가 맥과 달라 상관없는 PR에도 경고가 뜬다. 이 검사는 figma:affected가 고른 때 로컬에서만 돈다
+    test.skip(!!process.env.CI, "Figma 대조는 로컬에서 figma:affected가 고른 때만 돈다");
 
     const snapshot = readSnapshot(target.name);
     const ids = Object.values(target.nodes).map((n) => n.id);
@@ -145,7 +147,11 @@ for (const target of FIGMA_TARGETS) {
       .filter(([, n]) => n.accept && !n.note)
       .map(([k]) => k);
     expect(unexplained, "accept를 쓴 노드는 note에 근거를 적는다").toEqual([]);
-    expect(stale.length === 0 && snapshot.frame.id === target.frame, `스냅샷이 targets.ts와 다르다(한쪽에만 있는 노드: ${stale.join(", ") || "없음"}). 다시 뽑는다: pnpm --filter @fumineko/web figma:snapshot ${target.name}`).toBe(true);
+    const originId = target.nodes[target.origin]?.id;
+    const expectedTop = originId && snapshot.nodes[originId] ? Math.max(0, Math.floor(snapshot.nodes[originId].y - target.capture.above)) : NaN;
+    expect(
+      stale.length === 0 && snapshot.frame.id === target.frame && snapshot.capture.top === expectedTop,       `스냅샷이 targets.ts와 다르다(한쪽에만 있는 노드: ${stale.join(", ") || "없음"}, 프레임이나 기준 노드·찍는 범위가 바뀌었을 수 있다). 다시 뽑는다: pnpm --filter @fumineko/web figma:snapshot ${target.name}`,
+    ).toBe(true);
 
     await page.goto(target.path);
     await ready(page);
@@ -181,6 +187,8 @@ for (const target of FIGMA_TARGETS) {
 
     // 붙인 이미지: 기준 노드에서 스냅샷과 같은 범위를 화면에서 찍는다
     const top = (webOrigin.y as number) - (originNode.y - snapshot.capture.top);
+    const viewportHeight = page.viewportSize()?.height ?? 0;
+    expect(top >= 0 && top + snapshot.capture.height <= viewportHeight, `붙인 이미지 범위(${Math.round(top)}~${Math.round(top + snapshot.capture.height)})가 화면(${viewportHeight}) 밖이다. capture를 줄이거나 ORIGIN_TOP을 고친다`).toBe(true);
     const webPng = await page.screenshot({ clip: { x: 0, y: top, width: FRAME_WIDTH, height: snapshot.capture.height } });
     const figmaPng = readFileSync(path.join(snapshotDir, `${target.name}.png`));
     const composite = await sideBySide(page, figmaPng, webPng, target, snapshot.frame);

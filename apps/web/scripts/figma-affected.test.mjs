@@ -18,8 +18,16 @@ describe("Figma 대조 검사를 돌릴 대상 고르기", () => {
     expect(names(["apps/web/src/features/yard/useYard.ts", "apps/web/src/features/yard/Yard.test.tsx", "apps/web/src/features/yard/Yard.stories.tsx", "docs/design/design-system.md"])).toEqual([]);
   });
 
-  it("토큰, 공용 화면 부품, 앱 레이아웃이나 검사 자체가 바뀌면 대상 전부를 고른다", () => {
-    for (const f of ["packages/tokens/src/tokens.json", "apps/web/src/shared/ui/Sheet.module.css", "apps/web/src/app/fonts.ts", "apps/web/e2e/figma/targets.ts"]) {
+  it("토큰, 화면 문구, 공용 화면 부품, 앱 레이아웃이나 검사 자체가 바뀌면 대상 전부를 고른다", () => {
+    for (const f of [
+      "packages/tokens/src/tokens.json",
+      "packages/i18n/messages/ko.json",
+      "apps/web/src/shared/ui/Sheet.module.css",
+      "apps/web/src/app/fonts.ts",
+      "apps/web/e2e/figma/targets.ts",
+      "apps/web/e2e/welcome.ts",
+      "apps/web/playwright.config.ts",
+    ]) {
       expect(names([f])).toEqual(["yard-numbers", "yard-decorate", "today-note"]);
     }
   });
