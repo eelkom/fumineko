@@ -1,0 +1,121 @@
+/*
+ * 꾸미기 화면. 자리와 크기는 Figma 252:9163(목 탭 252:9627, 무료 252:10033)의 값이다.
+ * 머리 아래 18에 미리보기 무대, 그 아래 18에 탭, 그 아래 18에 고르는 칸이 온다
+ */
+/* 본문 열이 좌우 여백과 머리 아래 간격(16)을 준다. Figma는 머리선(2px) 아래 18에 무대가 와서, 1px 머리선 아래 19가 되도록 3을 더한다 */
+.page {
+  padding-top: 3px;
+}
+
+/* 미리보기 무대: 마당 골목과 같은 높이 232, 얇은 갈색 테두리 */
+.preview {
+  position: relative;
+  height: 232px;
+  overflow: clip;
+  border: var(--hairline-width) solid var(--color-brown);
+  background: var(--color-stage);
+}
+.previewArt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+/* 후미는 우체통 쪽 오른쪽에서 62, 아래에서 10에 눕는다(Figma 252:9227). 우체통이 무대 오른쪽에 px로 붙어 후미도 px로 둔다 */
+.previewFumi {
+  position: absolute;
+  right: 62px;
+  bottom: 10px;
+  height: 114px;
+}
+.previewFumi svg,
+.art svg {
+  display: block;
+  width: auto;
+  height: 100%;
+}
+.previewFumi .wear,
+.art .wear {
+  position: absolute;
+  inset: 0;
+}
+
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin-top: 18px;
+}
+/* 탭 칸 셋 가운데 마당 탭은 아직 없어 두 칸만 쓴다. 고른 탭은 흰 바탕에 굵은 갈색 테두리와 굵은 글자다 */
+.tab {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-line);
+  background: var(--color-bg);
+  font: inherit;
+  font-size: 14px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-brown);
+  background: var(--color-stage);
+  font-weight: 700;
+}
+.tab:focus-visible,
+.choice:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 고르는 칸: 3열, 칸 사이 8, 줄 사이 22, 칸 높이 128 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px var(--space-2);
+  margin-top: 18px;
+}
+.choice {
+  position: relative;
+  height: 128px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-fold);
+  background: var(--color-stage);
+  font: inherit;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.choice[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-brown);
+}
+/* 칸 안 짧은 후미. 머리가 칸 오른쪽에 오고 꼬리는 왼쪽 밖으로 잘린다. 목 탭은 목도리가 보이게 30 오른쪽에 둔다 */
+.art {
+  position: absolute;
+  top: -17px;
+  left: -38px;
+  height: 120px;
+}
+.grid[data-slot="neck"] .art {
+  left: -8px;
+}
+.name {
+  position: absolute;
+  left: var(--space-2);
+  bottom: 10px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.choice[aria-pressed="true"] .name {
+  font-weight: 700;
+}
+/* 안내 한 줄은 칸 아래 28에 온다(Figma 252:9307) */
+.note {
+  margin: 28px 0 0;
+  font-size: 12px;
+  line-height: 18px;
+  color: var(--color-ink-warm);
+  white-space: pre-line;
+}

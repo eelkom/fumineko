@@ -708,8 +708,17 @@
         "scarf": "노란 목도리",
         "beret": "빨간 베레모",
         "nightcap": "잠옷 고깔",
-        "pin": "벚꽃 핀"
-      }
+        "pin": "벚꽃 핀",
+        "ribbon": "리본",
+        "greenScarf": "초록 목도리"
+      },
+      "tabs": {
+        "head": "머리",
+        "neck": "목"
+      },
+      "none": "없음",
+      "note": "고르면 바로 마당에 입혀져요.",
+      "preview": "꾸미기 미리보기"
     },
     "dangolCard": {
       "eyebrow": "FUMINEKO 단골",

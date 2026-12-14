@@ -708,8 +708,17 @@
         "scarf": "Yellow scarf",
         "beret": "Red beret",
         "nightcap": "Nightcap",
-        "pin": "Blossom pin"
-      }
+        "pin": "Blossom pin",
+        "ribbon": "Ribbon",
+        "greenScarf": "Green scarf"
+      },
+      "tabs": {
+        "head": "Head",
+        "neck": "Neck"
+      },
+      "none": "None",
+      "note": "What you pick shows up in the yard right away.",
+      "preview": "Dress-up preview"
     },
     "dangolCard": {
       "eyebrow": "FUMINEKO REGULAR",

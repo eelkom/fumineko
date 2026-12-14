@@ -1,0 +1,95 @@
+import { createSegment, currentProfile } from "@fumineko/domain";
+import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { createMemoryRepository } from "@/platform/storage";
+import { createAppStore } from "@/store/appStore";
+import { AppStoreProvider } from "@/store/AppStoreProvider";
+import { clockAt } from "@/test/clock";
+import { renderWithIntl } from "@/test/renderWithIntl";
+import { DecorateScreen } from "./DecorateScreen";
+
+const build = vi.hoisted(() => ({ app: true, active: true }));
+vi.mock("@/platform/buildTarget", () => ({
+  get isAppBuild() {
+    return build.app;
+  },
+}));
+vi.mock("@/platform/billing/service", () => ({
+  billing: {
+    get available() {
+      return build.app;
+    },
+    status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
+    subscribe: () => () => undefined,
+    offers: () => Promise.resolve([]),
+  },
+}));
+
+afterEach(() => {
+  cleanup();
+  window.location.hash = "";
+});
+
+const NOW = new Date(2026, 11, 14, 13);
+
+function renderScreen() {
+  const met = new Date(2026, 11, 1, 9);
+  const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "72000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
+  const store = createAppStore(repo, clockAt(NOW));
+  renderWithIntl(
+    <AppStoreProvider store={store}>
+      <DecorateScreen />
+    </AppStoreProvider>,
+  );
+  return store;
+}
+
+const preview = () => screen.getByRole("img", { name: "꾸미기 미리보기" });
+const choices = () =>
+  within(screen.getByRole("tabpanel"))
+    .getAllByRole("button")
+    .map((b) => b.getAttribute("aria-label") ?? b.textContent);
+
+describe("꾸미기 화면", () => {
+  it("AC-1 단골은 머리 탭에서 고르면 미리보기에 바로 입혀지고 마당 상태에 남는다", async () => {
+    Object.assign(build, { app: true, active: true });
+    const store = renderScreen();
+    expect(await screen.findByRole("tab", { name: "머리", selected: true })).toBeTruthy();
+    await waitFor(() => expect(choices()).toEqual(["없음", "방울 모자", "빨간 베레모", "잠옷 고깔", "벚꽃 핀", "리본"]));
+    await userEvent.click(screen.getByRole("button", { name: "리본" }));
+    await waitFor(() => expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("ribbon"));
+    expect(screen.getByRole("button", { name: "리본" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByRole("button", { name: "없음" }).getAttribute("aria-pressed")).toBe("false");
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "ribbon" });
+    expect(screen.getByText("고르면 바로 마당에 입혀져요.")).toBeTruthy();
+  });
+
+  it("AC-1 목 탭에서 목도리를 고르고, 없음을 고르면 그 자리만 벗는다", async () => {
+    Object.assign(build, { app: true, active: true });
+    const store = renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "방울 모자" }));
+    await userEvent.click(screen.getByRole("tab", { name: "목" }));
+    expect(choices()).toEqual(["없음", "노란 목도리", "초록 목도리"]);
+    await userEvent.click(screen.getByRole("button", { name: "초록 목도리" }));
+    await waitFor(() => expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat", neck: "greenScarf" }));
+    await userEvent.click(screen.getByRole("button", { name: "없음" }));
+    await waitFor(() => expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" }));
+    expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+  });
+
+  it("AC-1 주소의 #neck으로 열면 목 탭이 먼저 열린다", async () => {
+    Object.assign(build, { app: true, active: true });
+    window.location.hash = "#neck";
+    renderScreen();
+    expect(await screen.findByRole("tab", { name: "목", selected: true })).toBeTruthy();
+  });
+
+  it("AC-3 단골이 아니면 고를 수 없고 미리보기에도 입히지 않는다", async () => {
+    Object.assign(build, { app: false, active: false });
+    const store = renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "방울 모자" }));
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
+    expect(preview().querySelector("[data-wear]")).toBeNull();
+  });
+});

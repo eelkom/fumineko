@@ -708,8 +708,17 @@
         "scarf": "黄色のマフラー",
         "beret": "赤いベレー帽",
         "nightcap": "ナイトキャップ",
-        "pin": "さくらのピン"
-      }
+        "pin": "さくらのピン",
+        "ribbon": "リボン",
+        "greenScarf": "緑のマフラー"
+      },
+      "tabs": {
+        "head": "あたま",
+        "neck": "くび"
+      },
+      "none": "なし",
+      "note": "選ぶとすぐ庭のふみに着せます。",
+      "preview": "きせかえのプレビュー"
     },
     "dangolCard": {
       "eyebrow": "FUMINEKO 常連さん",
