@@ -1,9 +1,13 @@
+import { DAY_PART_START, FRIEND_HOME_HOUR } from "./constants";
 import { lengthCm, orderSegments } from "./growth";
 import { addDays, type LocalDate } from "./localDate";
 import { newsFor, type NewsId } from "./news";
 import { latestEntryByDate } from "./note";
 import { dayCells, monthlyReport, type DayCell, type ReportData } from "./report";
-import type { PatternId } from "./schema";
+import type { Entry, PatternId, YardState } from "./schema";
+import { dayPart, metDay, yardVisitors, type DayPart, type FriendId } from "./yard";
+import { fumiPose, type FumiPose } from "./yardView";
+import { shownWear, type Wear, type YardTheme } from "./yardWear";
 
 /** 앱이 한 번에 미리 계산해 위젯에 넘기는 날 수. 그 뒤로 앱을 열지 않으면 위젯은 마지막 날 모습에 머문다 */
 export const WIDGET_DAYS = 14;
@@ -105,3 +109,62 @@ export function widgetDays(data: ReportData, today: LocalDate, count: number = W
   });
 }
 
+
+/** 마당 위젯 무대가 바뀌는 시(0~23). 하루의 시작, 시간대가 바뀌는 때, 친구가 집에 가는 때다. 위젯은 이 사이에서 같은 무대를 그린다 */
+export const WIDGET_YARD_HOURS: readonly number[] = [...new Set([0, ...Object.values(DAY_PART_START), FRIEND_HOME_HOUR])].sort((a, b) => a - b);
+
+/** 마당 위젯 캡션 우표 색. 눈 오는 마당 하늘색, 벚꽃 마당 분홍, 테마 없는 밤 남색, 그 밖 노랑 */
+export const WIDGET_TONES = ["yellow", "winter", "night", "blossom"] as const;
+export type WidgetTone = (typeof WIDGET_TONES)[number];
+
+/** 마당 위젯이 from시부터 다음 칸 앞까지 그리는 무대 */
+export interface WidgetYardSlot {
+  from: number;
+  part: DayPart;
+  pose: FumiPose;
+  friends: FriendId[];
+  tone: WidgetTone;
+}
+
+/** 마당 위젯이 그날 하루 동안 보이는 사실 */
+export interface WidgetYardDay {
+  /** 그날이 후미와 만난 지 며칠째인가 */
+  metDay: number;
+  wear: Pick<Wear, "head" | "neck">;
+  theme: YardTheme | null;
+  /** WIDGET_YARD_HOURS마다 하나, from 순서 */
+  slots: WidgetYardSlot[];
+}
+
+const toneOf = (theme: YardTheme | null, part: DayPart): WidgetTone => {
+  if (theme === "snow") return "winter";
+  if (theme === "blossom") return "blossom";
+  return part === "night" ? "night" : "yellow";
+};
+
+/** 그날 그 시의 기기 로컬 시각 */
+const atHour = (date: LocalDate, hour: number): Date => {
+  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
+  return new Date(y, m - 1, d, hour);
+};
+
+/**
+ * 마당 위젯의 하루. 단골 마당과 같은 규칙(그날 차례 친구, 시간대 자세, 불 끈 밤, 시무룩)을 무대가 바뀌는 시마다 미리 정한다.
+ * 마당 위젯은 단골만 쓰므로 단골 마당으로 셈하고, 입힌 옷과 테마도 다 싣는다. 앞날은 마당 상태를 지금 그대로 두고 그날 봉투는 보내기 전이다
+ */
+export function widgetYardDay(yard: { state: YardState; firstMet: LocalDate | null; entries: readonly Entry[] }, date: LocalDate): WidgetYardDay {
+  const day = metDay(yard.firstMet, date);
+  const { head, neck, yard: theme } = shownWear(yard.state, true);
+  const slots = WIDGET_YARD_HOURS.map((from): WidgetYardSlot => {
+    const part = dayPart(from);
+    const now = atHour(date, from);
+    return {
+      from,
+      part,
+      pose: fumiPose({ ...yard, now, regular: true }),
+      friends: yardVisitors({ metDay: day, regular: true, hour: from }),
+      tone: toneOf(theme ?? null, part),
+    };
+  });
+  return { metDay: day, wear: { ...(head ? { head } : {}), ...(neck ? { neck } : {}) }, theme: theme ?? null, slots };
+}
