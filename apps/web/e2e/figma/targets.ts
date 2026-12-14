@@ -59,8 +59,15 @@ export interface FigmaTarget {
   origin: string;
   /** 붙인 이미지로 남길 세로 범위. 기준 노드 위에서 위아래로 몇 px까지인가 */
   capture: { above: number; below: number };
+  /** 화면을 여는 기기 시각(ISO). 없으면 `DEFAULT_NOW`. Figma 프레임의 시간대 모습에 맞춘다 */
+  now?: string;
+  /** 화면을 연 뒤 Figma 프레임과 같은 상태로 만든다(기분 고르기, 답장 닫기 등). 화면에서 사람이 하듯 누른다 */
+  prepare?: (page: Page) => Promise<void>;
   nodes: Record<string, FigmaNodeCheck>;
 }
+
+/** Figma 마당 프레임의 시각(낮 1:30) */
+export const DEFAULT_NOW = "2026-12-14T13:30:00+09:00";
 
 const TEXT: FigmaProp[] = ["x", "y", "w", "h", "color", "fontSize", "fontWeight"];
 /** 글자가 Figma 예시와 다른 노드(값, 다른 낱말)는 폭을 대조하지 않는다 */
@@ -77,6 +84,24 @@ export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#11111
 const DIVIDER_NOTE = "세로선은 바깥 테두리 안쪽에만 그린다. Figma 세로선은 위아래 1px이 같은 색 테두리와 겹쳐 보이는 모양이 같아 y와 h는 뺀다";
 /** Figma 버튼 줄은 오른쪽 끝이 356으로 다른 줄(359)보다 3px 안쪽이다. 화면은 좌우 여백 16(디자인 기준 5 무대)의 내용 폭 끝에 맞춘다 */
 const ROW_END = { accept: { x: 250 }, note: "Figma 버튼 줄 오른쪽 끝(356)이 다른 줄(359)과 어긋나 화면은 디자인 기준 5 무대의 좌우 여백 16 끝에 맞춘다" };
+/**
+ * Figma 오늘 C 프레임에는 우표를 고른 뒤 보이는 질문 줄(requirements의 기록 FR)이 없고, 쉬기와 보내기 버튼이 누르는 영역 44(NFR 접근성)보다 낮다.
+ * 그래서 한 줄 칸 아래 줄들의 세로 자리와 보내기 높이는 대조하지 않고, 쉬기는 다른 줄처럼 내용 폭 끝(359)에 맞춘다
+ */
+const COMPOSE_ROWS = { note: "Figma 오늘 C 프레임에 질문 줄이 없고 버튼이 누르는 영역 44보다 낮아(requirements 기록 FR, NFR 접근성) 세로 자리는 빼고, 쉬기는 내용 폭 끝 359에 맞춘다" };
+/** Figma 글자 상자가 글자보다 넓은 고정 폭이라 폭은 대조하지 않는다 */
+const FIXED_WIDTH = { note: "Figma 글자 상자가 글자보다 넓은 고정 폭(카드와 시트 안 폭)이라 폭은 빼고 왼쪽 끝과 줄 높이로 본다" };
+/** 오늘 탭에서 기분을 골라 보내고, 답장 시트를 펴서 닫는다(첫 답장 뒤 작은 카드가 오는 상태) */
+async function sendAndCloseReply(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).click();
+  await page.getByRole("dialog", { name: /의 답장$/ }).waitFor();
+  await page.keyboard.press("Escape");
+  await page.getByRole("dialog", { name: /의 답장$/ }).waitFor({ state: "detached" });
+}
+const nudge = (page: Page) => page.getByRole("complementary", { name: "후미네 마당에 친구가 놀러 와요" });
+const dangolSheet = (page: Page) => page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -210,6 +235,86 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       body: { id: "252:4249", kind: "text", props: TEXT, find: (p) => card(p).locator("p").nth(1) },
       cta: { id: "252:4250", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => card(p).getByRole("button") },
       ctaLabel: { id: "252:4251", kind: "text", props: TEXT_CENTER, find: (p) => card(p).getByRole("button") },
+    },
+  },
+  {
+    name: "today-compose",
+    frame: "252:5131",
+    path: "/ko/app",
+    sources: ["apps/web/src/features/today/"],
+    origin: "note",
+    capture: { above: 12, below: 124 },
+    prepare: async (page) => {
+      await page.getByRole("radio", { name: "좋아" }).check();
+      const note = page.getByRole("textbox", { name: "한 줄 기록" });
+      await note.fill("볕이 좋아서 동네 한 바퀴 걸었어");
+      await note.blur();
+    },
+    nodes: {
+      note: { id: "252:5135", kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => p.getByRole("textbox", { name: "한 줄 기록" }) },
+      count: {
+        id: "252:5137",
+        kind: "text",
+        props: ["right", "y", "h", "color", "fontSize", "fontWeight"],
+        accept: { color: "#6e6e6e" },
+        note: "Figma 글자 수 색 #b2a89e는 흰 칸 위 2.3:1이라 NFR 접근성(본문 4.5:1)에 맞춰 color.ink-3으로 둔다", find: (p) => p.getByRole("textbox", { name: "한 줄 기록" }).locator("xpath=following-sibling::span[1]"),
+      },
+      rest: { id: "252:5142", kind: "text", props: ["right", "h", "color", "fontSize", "fontWeight"], find: (p) => p.getByRole("button", { name: "오늘은 쉬기" }), ...COMPOSE_ROWS, accept: { right: 359 } },
+      send: { id: "252:5138", kind: "box", props: ["x", "w", "fill"], find: (p) => p.getByRole("button", { name: "후미에게 보내기" }), ...COMPOSE_ROWS },
+      sendLabel: {
+        id: "252:5139",
+        kind: "text",
+        props: ["cx", "h", "color", "fontSize", "fontWeight"],
+        find: (p) => p.getByRole("button", { name: "후미에게 보내기" }),
+        accept: { color: "#fcfaf6" },
+        note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)",
+      },
+    },
+  },
+  {
+    name: "today-nudge",
+    frame: "252:5144",
+    path: "/ko/app",
+    sources: ["apps/web/src/features/today/", "apps/web/src/entities/dangol/"],
+    origin: "card",
+    capture: { above: 12, below: 132 },
+    prepare: sendAndCloseReply,
+    nodes: {
+      card: { id: "252:5152", kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => nudge(p) },
+      art: { id: "252:5153", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => nudge(p).locator("div").first() },
+      title: { id: "252:5176", kind: "text", props: TEXT_NO_W, find: (p) => nudge(p).locator("p").nth(0), ...FIXED_WIDTH },
+      body: { id: "252:5177", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => nudge(p).locator("p").nth(1), ...FIXED_WIDTH },
+      cta: { id: "252:5178", kind: "text", props: TEXT, find: (p) => nudge(p).getByRole("button", { name: "단골 혜택 보기" }) },
+    },
+  },
+  {
+    name: "dangol-sheet",
+    frame: "256:24638",
+    path: "/ko/app/me",
+    sources: ["apps/web/src/entities/dangol/", "apps/web/src/shared/ui/"],
+    origin: "sheet",
+    capture: { above: 12, below: 150 },
+    prepare: async (page) => {
+      await page.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
+      await dangolSheet(page).waitFor();
+    },
+    nodes: {
+      sheet: {
+        id: "256:24816",
+        kind: "box",
+        props: ["x", "w", "fill"],
+        find: (p) => dangolSheet(p),
+        note: "검사 빌드는 로그인과 App Store 주소가 없어 두 단계 버튼이 빠지므로 시트 높이(와 화면 아래에 붙은 위 끝)는 대조하지 않는다",
+      },
+      grip: {
+        id: "256:24817",
+        kind: "box",
+        props: ["y", "w", "h", "fill"],
+        find: (p) => dangolSheet(p).locator("[class*='grip']"),
+        note: "손잡이는 디자인 기준 7절대로 가운데에 둔다. Figma 손잡이는 왼쪽 24에 붙어 있어 가로 자리는 대조하지 않는다",
+      },
+      title: { id: "256:24819", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByRole("heading", { name: "단골은 앱에서 열려요" }), ...FIXED_WIDTH },
+      body: { id: "256:24821", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByText(/^앱에서는 후미네 마당에/), ...FIXED_WIDTH },
     },
   },
 ];

@@ -79,6 +79,7 @@ export const FontSizeChip = "14px"; // 질문 칩
 export const FontSizeBody = "15px";
 export const FontSizeQuestion = "17px"; // 오늘 화면 질문, 7일 줄 날짜
 export const FontSizeNote = "20px"; // 펼친 쪽지 글
+export const FontSizeSheetTitle = "20px"; // 시트 제목
 export const FontSizeRecall = "16px"; // 돌아보기에서 다시 읽는 쪽지 글
 export const FontSizeOffer = "22px"; // 그날만 쓰는 권유 문구를 단 결제 화면 제목
 export const FontSizeTitle = "26px";

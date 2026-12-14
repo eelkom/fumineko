@@ -1,7 +1,7 @@
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { expect, test, type Locator, type Page } from "@playwright/test";
-import { FIGMA_COLOR_AS_TOKEN, FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS, type FigmaProp, type FigmaTarget, type MeasureKind } from "./figma/targets";
+import { DEFAULT_NOW, FIGMA_COLOR_AS_TOKEN, FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS, type FigmaProp, type FigmaTarget, type MeasureKind } from "./figma/targets";
 import { ready, settle } from "./welcome";
 
 /**
@@ -97,7 +97,7 @@ const measure = (loc: Locator, kind: MeasureKind) =>
     if (kind === "edgeLeft") return { ...place(r.left, parseFloat(cs.borderLeftWidth)), y: r.top, h: r.height, fill: hex(cs.borderLeftColor) };
     if (kind === "box") {
       // 브라우저가 테두리를 정수 px로 내려 그려 소수 굵기는 같은 색 안쪽 그림자로 더한다. 그 그림자까지 굵기로 센다
-      const inset = cs.boxShadow.match(/^(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset$/);
+      const inset = cs.boxShadow.match(/(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/);
       const border = cs.borderTopStyle === "none" ? 0 : parseFloat(cs.borderTopWidth);
       const bw = border + (inset && border && inset[1] === cs.borderTopColor ? Number(inset[2]) : 0);
       return { ...place(r.left, r.width), y: r.top, h: r.height, fill: hex(cs.backgroundColor), stroke: bw ? hex(cs.borderTopColor) : null, strokeWidth: bw || null };
@@ -107,18 +107,21 @@ const measure = (loc: Locator, kind: MeasureKind) =>
     const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
     for (let n = walker.nextNode(); n; n = walker.nextNode()) if ((n.textContent ?? "").trim()) texts.push(n as Text);
     if (texts.length === 0) return {};
-    const rects = texts.map((n) => {
+    // 줄마다의 글자 상자. 여러 줄이면 첫 줄과 끝 줄 가운데에서 줄 높이만큼 넓혀 Figma 글자 상자(줄 높이 x 줄 수)와 맞춘다
+    const rects = texts.flatMap((n) => {
       const range = document.createRange();
       range.selectNodeContents(n);
-      return range.getBoundingClientRect();
+      return [...range.getClientRects()].filter((r) => r.width > 0);
     });
+    if (rects.length === 0) return {};
     const left = Math.min(...rects.map((r) => r.left));
     const right = Math.max(...rects.map((r) => r.right));
-    const top = Math.min(...rects.map((r) => r.top));
-    const bottom = Math.max(...rects.map((r) => r.bottom));
+    const centers = rects.map((r) => r.top + r.height / 2);
+    const first = Math.min(...centers);
+    const last = Math.max(...centers);
     const ts = getComputedStyle(texts[0]!.parentElement ?? el);
-    const lh = ts.lineHeight === "normal" ? bottom - top : parseFloat(ts.lineHeight);
-    return { ...place(left, right - left), y: (top + bottom) / 2 - lh / 2, h: lh, color: hex(ts.color), fontSize: parseFloat(ts.fontSize), fontWeight: Number(ts.fontWeight) };
+    const lh = ts.lineHeight === "normal" ? rects[0]!.height : parseFloat(ts.lineHeight);
+    return { ...place(left, right - left), y: first - lh / 2, h: last - first + lh, color: hex(ts.color), fontSize: parseFloat(ts.fontSize), fontWeight: Number(ts.fontWeight) };
   }, kind);
 
 const fmt = (v: number | string | null) => (typeof v === "number" ? String(Math.round(v * 100) / 100) : (v ?? "없음"));
@@ -180,10 +183,11 @@ for (const target of FIGMA_TARGETS) {
       stale.length === 0 && snapshot.frame.id === target.frame && snapshot.capture.top === expectedTop,       `스냅샷이 targets.ts와 다르다(한쪽에만 있는 노드: ${stale.join(", ") || "없음"}, 프레임이나 기준 노드·찍는 범위가 바뀌었을 수 있다). 다시 뽑는다: pnpm --filter @fumineko/web figma:snapshot ${target.name}`,
     ).toBe(true);
 
-    // Figma 마당 프레임의 시각(낮 1:30)에 맞춰 화면의 시간대 모습을 고정한다
-    await page.clock.setFixedTime(new Date("2026-12-14T13:30:00+09:00"));
+    // Figma 프레임의 시각에 맞춰 화면의 시간대 모습을 고정하고, 프레임과 같은 상태로 만든다
+    await page.clock.setFixedTime(new Date(target.now ?? DEFAULT_NOW));
     await page.goto(target.path);
     await ready(page);
+    await target.prepare?.(page);
     await page.evaluate(() => document.fonts.ready);
     const originCheck = target.nodes[target.origin];
     const originNode = originCheck && snapshot.nodes[originCheck.id];
