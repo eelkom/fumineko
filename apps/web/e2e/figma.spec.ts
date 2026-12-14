@@ -95,6 +95,13 @@ const measure = (loc: Locator, kind: MeasureKind) =>
     const r = el.getBoundingClientRect();
     const place = (x: number, w: number) => ({ x, w, right: x + w, cx: x + w / 2 });
     if (kind === "edgeLeft") return { ...place(r.left, parseFloat(cs.borderLeftWidth)), y: r.top, h: r.height, fill: hex(cs.borderLeftColor) };
+    if (kind === "edgeBottom") {
+      // 소수 굵기 아래 선은 1px 테두리 위에 같은 색 안쪽 그림자(아래만)를 더해 그린다. 그 그림자까지 굵기로 센다
+      const inset = cs.boxShadow.match(/(rgba?\([^)]*\)) 0px -([\d.]+)px 0px(?: 0px)? inset/);
+      const border = cs.borderBottomStyle === "none" ? 0 : parseFloat(cs.borderBottomWidth);
+      const bw = border + (inset && border && inset[1] === cs.borderBottomColor ? Number(inset[2]) : 0);
+      return { ...place(r.left, r.width), y: r.bottom - bw, h: bw, fill: hex(cs.borderBottomColor) };
+    }
     if (kind === "box") {
       // 브라우저가 테두리를 정수 px로 내려 그려 소수 굵기는 같은 색 안쪽 그림자로 더한다. 그 그림자까지 굵기로 센다
       const inset = cs.boxShadow.match(/(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/);

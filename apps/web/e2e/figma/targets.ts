@@ -25,8 +25,9 @@ export const POSITION_PROPS: readonly FigmaProp[] = ["x", "right", "cx", "y", "w
  * - box: 요소의 상자와 배경·테두리
  * - text: 글자 범위의 가로 범위와, 글자 세로 가운데에서 line-height만큼의 상자(Figma 글자 상자와 같다)
  * - edgeLeft: 요소의 왼쪽 테두리를 1px 막대 노드로 본다(세로선이 이웃 칸의 테두리인 경우)
+ * - edgeBottom: 요소의 아래 테두리를 가로 막대 노드로 본다(머리 아래 선)
  */
-export type MeasureKind = "box" | "text" | "edgeLeft";
+export type MeasureKind = "box" | "text" | "edgeLeft" | "edgeBottom";
 
 export interface FigmaNodeCheck {
   /** Figma 노드 ID */
@@ -102,6 +103,8 @@ async function sendAndCloseReply(page: Page) {
 }
 const nudge = (page: Page) => page.getByRole("complementary", { name: "후미네 마당에 친구가 놀러 와요" });
 const dangolSheet = (page: Page) => page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+const settingsHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "설정" }) });
+const accountGroup = (page: Page) => page.getByRole("region", { name: "계정" });
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -315,6 +318,28 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       },
       title: { id: "256:24819", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByRole("heading", { name: "단골은 앱에서 열려요" }), ...FIXED_WIDTH },
       body: { id: "256:24821", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByText(/^앱에서는 후미네 마당에/), ...FIXED_WIDTH },
+    },
+  },
+{
+    name: "settings",
+    frame: "256:24507",
+    path: "/ko/app/me/settings",
+    sources: ["apps/web/src/features/me/"],
+    origin: "head",
+    capture: { above: 0, below: 160 },
+    nodes: {
+      head: { id: "256:24508", kind: "box", props: ["x", "w"], find: (p) => settingsHead(p), note: "Figma 머리 높이에는 아래 선(256:24511)이 빠져 있어 높이는 선의 y로 본다" },
+      title: {
+        id: "256:24510",
+        kind: "text",
+        props: TEXT,
+        find: (p) => settingsHead(p).getByRole("heading", { level: 1, name: "설정" }),
+        accept: { x: 52 },
+        note: "Figma 뒤로 꺾쇠는 글자 하나(폭 8)라 제목이 28에서 시작한다. 화면은 뒤로 버튼이 누르는 영역 44(NFR 접근성)라 제목이 52에서 시작한다",
+      },
+      rule: { id: "256:24511", kind: "edgeBottom", props: ["x", "y", "w", "h", "fill"], find: (p) => settingsHead(p) },
+      groupName: { id: "256:24514", kind: "text", props: TEXT_NO_W, find: (p) => accountGroup(p).getByRole("heading", { level: 2, name: "계정" }), note: "Figma 묶음 이름은 글자보다 넓은 고정 폭(343)이라 폭은 뺀다" },
+      text: { id: "256:24516", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => accountGroup(p).locator("p").first(), note: "웹 E2E는 동기화가 없어 앱의 로그인 전 안내 대신 이 브라우저에만 저장된다는 안내가 보인다. 글이 달라 폭과 줄 수(높이)는 뺀다" },
     },
   },
 ];

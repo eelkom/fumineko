@@ -1,0 +1,105 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:24507",
+    "name": "설정 (앱, 로그인 전, 무료)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 44,
+    "height": 160,
+    "scale": 2
+  },
+  "frames": {
+    "256:24507": {
+      "name": "설정 (앱, 로그인 전, 무료)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "256:24508": {
+      "name": "머리",
+      "type": "FRAME",
+      "frame": "256:24507",
+      "x": 0,
+      "y": 44,
+      "w": 375,
+      "h": 56,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:24510": {
+      "name": "설정",
+      "type": "TEXT",
+      "frame": "256:24507",
+      "x": 28,
+      "y": 59,
+      "w": 32,
+      "h": 26,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "설정",
+        "color": "#111111",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:24511": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "256:24507",
+      "x": 0,
+      "y": 100,
+      "w": 375,
+      "h": 1.5,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:24514": {
+      "name": "계정",
+      "type": "TEXT",
+      "frame": "256:24507",
+      "x": 16,
+      "y": 122,
+      "w": 343,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "계정",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    },
+    "256:24516": {
+      "name": "지금 기록은 이 폰에만 있어요. 로그인하면 다른 폰이나 웹에서도 그대로 이어져요.",
+      "type": "TEXT",
+      "frame": "256:24507",
+      "x": 16,
+      "y": 146,
+      "w": 343,
+      "h": 40,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "지금 기록은 이 폰에만 있어요. 로그인하면 다른 폰이나 웹에서도 그대로 이어져요.",
+        "color": "#111111",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}
