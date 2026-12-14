@@ -49,6 +49,35 @@
   line-height: 16px;
   color: var(--color-ink-warm);
 }
+/* 시계와 찍기를 한 줄에 둔다 */
+.titleSide {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+/* 찍기: 시계 오른쪽 굵은 갈색 글. 눌리는 높이는 44를 지키되 제목 줄 높이는 늘리지 않는다 */
+.snap {
+  min-height: var(--size-tap);
+  margin-block: calc((16px - var(--size-tap)) / 2);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-brown);
+  cursor: pointer;
+}
+/* 단골이 아니면 잠긴 혜택처럼 옅게 */
+.snap[data-locked] {
+  font-weight: 400;
+  color: var(--color-ink-warm);
+}
+.snap:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
 
 /* 무대: 각진 흰 액자에 갈색 굵은 테. 위 232는 골목, 아래 108은 앞마당이다 */
 .stage {

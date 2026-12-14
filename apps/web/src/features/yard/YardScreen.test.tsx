@@ -88,3 +88,15 @@ describe("후미네 마당 화면", () => {
     expect(numbers()[2]).toEqual(["만난 친구", "1명"]);
   });
 });
+
+describe("마당 찍기 입구(웹)", () => {
+  it("AC-1 단골이 아니면 시계 옆 찍기가 잠긴 채 보이고, 누르면 단골은 앱에서 열려요 시트가 열린다", async () => {
+    await renderYard(new Date(2026, 11, 3, 13));
+    const row = screen.getByRole("heading", { name: "후미네 마당" }).parentElement!;
+    const snap = within(row).getByRole("button", { name: "찍기 단골에게 열려요" });
+    expect(snap.textContent).toBe("찍기");
+    await userEvent.click(snap);
+    expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "마당 찍기" })).toBeNull();
+  });
+});
