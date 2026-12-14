@@ -489,7 +489,26 @@
       "manage": "Manage subscription",
       "manageValue": "App Store",
       "restore": "Restore purchases",
-      "box": "Member box"
+      "box": "Member box",
+      "appIcon": "App icon"
+    },
+    "appIcon": {
+      "title": "App icon",
+      "lead": "Pick the icon for your Home Screen.",
+      "current": "In use",
+      "locked": "Open to members",
+      "badge": "Member",
+      "names": {
+        "basic": "Basic",
+        "long": "Stamps",
+        "short": "Yellow",
+        "night": "Night",
+        "winter": "Winter"
+      },
+      "note": "Your Home Screen icon changes as soon as you pick.",
+      "lockedNote": "Members can pick from four more icons.\nWhen membership ends, the basic icon comes back.",
+      "cta": "See member perks",
+      "failed": "We couldn’t change the icon. Try again?"
     }
   },
   "day": {

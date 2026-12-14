@@ -20,6 +20,7 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FuminekoWidgetPlugin())
         bridge?.registerPluginInstance(FuminekoBillingPlugin())
+        bridge?.registerPluginInstance(FuminekoAppIconPlugin())
         // 첫 파일이 언어를 고르기 전에 기기 언어 목록 전체를 넣는다. 웹뷰의 navigator.languages는 첫 언어 하나뿐이다
         webView?.configuration.userContentController.addUserScript(
             WKUserScript(source: Self.deviceLanguagesScript(Locale.preferredLanguages), injectionTime: .atDocumentStart, forMainFrameOnly: true)

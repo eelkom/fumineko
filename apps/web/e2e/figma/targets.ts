@@ -52,6 +52,8 @@ export interface AppState {
   trial?: boolean;
   /** 결제 버튼을 눌렀을 때 스토어의 답. failed는 스토어 오류다 */
   purchase?: "purchased" | "pending" | "cancelled" | "failed";
+  /** 지금 홈 화면 아이콘의 대체 아이콘 이름(`APP_ICONS`의 값). 없으면 기본 아이콘이다 */
+  appIcon?: string;
 }
 
 export interface FigmaTarget {
@@ -277,6 +279,24 @@ const THUMBS = [
   ["nightcap", "잠옷 고깔", "252:2610", "252:2623"],
   ["pin", "벚꽃 핀", "252:2624", "252:2639"],
 ] as const;
+
+const iconHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "앱 아이콘" }) });
+const iconChoice = (page: Page, name: string) => page.getByRole("list").getByRole("button", { name, exact: true });
+const iconThumb = (page: Page, name: string) => iconChoice(page, name).locator("> span").first();
+const iconName = (page: Page, name: string) => iconChoice(page, name).locator("> span").last();
+const ICON_SOURCES = ["apps/web/src/features/appIcon/"];
+/** Figma 칸 이름은 칸 폭(100) 글 상자에 가운데 맞춘 글이라 폭은 빼고 가운데 자리로 본다 */
+const ICON_NAME_NOTE = "Figma 칸 이름은 칸 폭(100) 글 상자에 가운데 맞춘 글이라 폭은 빼고 가운데 자리로 본다";
+/** 앱 아이콘 화면은 설정에서 여는 화면 이동이라 머리는 설정 대상(256:24507)과 같다 */
+const ICON_TITLE_NOTE = "Figma 뒤로 꺾쇠는 글자 하나(폭 8)라 제목이 28에서 시작한다. 화면은 뒤로 버튼이 누르는 영역 44(NFR 접근성)라 제목이 52에서 시작한다(설정 대상과 같다)";
+/** 단골 마당은 후미를 만난 뒤에 열린다. 오늘 탭에서 한 번 보내고 앱 아이콘 화면으로 간다 */
+async function openAppIconAsDangol(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+  await page.goto("/ko/app/me/settings/icon/");
+  await iconChoice(page, "밤").and(page.locator("[aria-pressed=true]")).waitFor();
+}
 
 export const FIGMA_TARGETS: FigmaTarget[] = [
   {
@@ -936,6 +956,85 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
         find: (p) => p.getByRole("button", { name: "메시지로 보내기" }),
         accept: { color: "#fcfaf6" },
         note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)",
+      },
+    },
+  },
+  {
+    name: "app-icon-free",
+    frame: "291:584",
+    path: "/ko/app/me/settings/icon/",
+    build: "app",
+    sources: ICON_SOURCES,
+    origin: "rule",
+    capture: { above: 56, below: 460 },
+    prepare: async (page) => {
+      await iconChoice(page, "기본").and(page.locator("[aria-pressed=true]")).waitFor();
+    },
+    nodes: {
+      rule: { id: "291:588", kind: "edgeBottom", props: ["x", "w", "h", "fill"], find: (p) => iconHead(p) },
+      title: { id: "291:587", kind: "text", props: ["x", "color", "fontSize", "fontWeight"], find: (p) => iconHead(p).getByRole("heading", { level: 1, name: "앱 아이콘" }), accept: { x: 52 }, note: ICON_TITLE_NOTE },
+      lead: { id: "291:609", kind: "text", props: TEXT, find: (p) => p.getByText("홈 화면에 보일 아이콘을 골라요.", { exact: true }) },
+      basic: { id: "291:611", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => iconThumb(p, "기본") },
+      basicIcon: { id: "291:612", kind: "box", props: ["x", "y", "w", "h"], find: (p) => iconThumb(p, "기본").locator("img") },
+      basicName: { id: "291:613", kind: "text", props: ["cx", "y", "h", "color", "fontSize", "fontWeight"], note: ICON_NAME_NOTE, find: (p) => iconName(p, "기본") },
+      current: { id: "291:614", kind: "box", props: ["x", "y", "h", "fill", "stroke"], find: (p) => p.getByText("쓰는 중", { exact: true }) },
+      long: { id: "291:617", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => iconThumb(p, "우표 허리 단골에게 열려요") },
+      longName: { id: "291:619", kind: "text", props: ["cx", "y", "h", "color", "fontSize", "fontWeight"], note: ICON_NAME_NOTE, find: (p) => iconName(p, "우표 허리 단골에게 열려요") },
+      badge: { id: "291:620", kind: "box", props: ["right", "y", "h", "fill"], find: (p) => p.locator("[data-lock]").first() },
+      night: { id: "291:631", kind: "box", props: ["x", "y", "w", "h"], find: (p) => iconThumb(p, "밤 단골에게 열려요") },
+      note: { id: "291:644", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => p.getByText(/^단골이 되면 아이콘 넷을/) },
+      cta: { id: "291:645", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }) },
+      ctaLabel: { id: "291:646", kind: "text", props: TEXT, find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }) },
+    },
+  },
+  {
+    name: "app-icon-dangol",
+    frame: "291:647",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true, appIcon: "AppIconNight" },
+    sources: ICON_SOURCES,
+    origin: "rule",
+    capture: { above: 56, below: 360 },
+    prepare: openAppIconAsDangol,
+    nodes: {
+      rule: { id: "291:651", kind: "edgeBottom", props: ["x", "w", "h", "fill"], find: (p) => iconHead(p) },
+      lead: { id: "291:672", kind: "text", props: TEXT, find: (p) => p.getByText("홈 화면에 보일 아이콘을 골라요.", { exact: true }) },
+      basic: { id: "291:674", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => iconThumb(p, "기본") },
+      basicName: { id: "291:676", kind: "text", props: ["cx", "y", "h", "color", "fontSize", "fontWeight"], note: ICON_NAME_NOTE, find: (p) => iconName(p, "기본") },
+      night: { id: "291:686", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => iconThumb(p, "밤") },
+      nightName: { id: "291:688", kind: "text", props: ["cx", "y", "h", "color", "fontSize", "fontWeight"], note: ICON_NAME_NOTE, find: (p) => iconName(p, "밤") },
+      current: { id: "291:689", kind: "box", props: ["x", "y", "h", "fill", "stroke"], find: (p) => p.getByText("쓰는 중", { exact: true }) },
+      note: { id: "291:695", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => p.getByText("고르면 바로 홈 화면 아이콘이 바뀌어요.", { exact: true }) },
+    },
+  },
+  {
+    name: "settings-app-icon",
+    frame: "291:554",
+    path: "/ko/app/me/settings/",
+    build: "app",
+    sources: ["apps/web/src/features/me/"],
+    origin: "group",
+    capture: { above: 20, below: 170 },
+    prepare: async (page) => {
+      await page.getByRole("link", { name: /^앱 아이콘/ }).getByText("기본", { exact: true }).waitFor();
+    },
+    nodes: {
+      group: { id: "291:567", kind: "text", props: ["x", "color", "fontSize", "fontWeight"], find: (p) => p.getByRole("heading", { level: 2, name: "단골" }), note: "Figma 묶음 이름은 글자보다 넓은 고정 폭(343)이라 폭은 뺀다" },
+      row: {
+        id: "291:579",
+        kind: "box",
+        props: ["y", "h"],
+        find: (p) => p.getByRole("link", { name: /^앱 아이콘/ }),
+        note: "Figma 줄 틀은 화면 폭(375)에 글을 16 안쪽에 둔다. 화면 줄은 본문 열 안(16~359)에 있어 가로는 글자로 본다(설정의 다른 줄과 같다)",
+      },
+      label: { id: "291:580", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => p.getByRole("link", { name: /^앱 아이콘/ }).getByText("앱 아이콘", { exact: true }), note: "Figma 줄 이름은 값 앞까지 넓은 고정 폭이라 폭과 줄 높이는 뺀다" },
+      value: {
+        id: "291:581",
+        kind: "text",
+        props: ["y"],
+        find: (p) => p.getByRole("link", { name: /^앱 아이콘/ }).getByText("기본", { exact: true }),
+        note: "값 글자는 설정의 다른 값(단골 행의 무료로 쓰는 중)과 같은 설정 줄 값 모양(color.ink-3, 14, 꺾쇠 앞 8)을 따른다. Figma 설정 프레임(256:24507)의 값 모양(13, 꺾쇠 앞 8)과의 차이는 이 행만의 것이 아니어서 세로 자리만 본다",
       },
     },
   },

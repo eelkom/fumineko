@@ -49,6 +49,24 @@ describe("단골 결제 입구(StoreKit 2)", () => {
     expect((await createBillingService(noIntro.plugin, true).offers())[0]?.trial).toBe(false);
   });
 
+  it("스토어에 묻지 못하면 storeStatus는 단골이 아니라고 하지 않고 모름(null)이다", async () => {
+    const { plugin } = fakePlugin({ entitlements: vi.fn(async () => Promise.reject(new Error("store down"))) });
+    const billing = createBillingService(plugin, true);
+    await expect(billing.storeStatus()).resolves.toBeNull();
+    await expect(billing.status()).resolves.toEqual(NOT_DANGOL);
+  });
+
+  it("storeStatus는 스토어가 답한 상태를 주고, 한 번 답한 뒤 묻지 못하면 마지막 답을 준다", async () => {
+    const entitlements = vi.fn<StoreKitPlugin["entitlements"]>().mockResolvedValueOnce({ entitlements: [] }).mockRejectedValue(new Error("store down"));
+    const billing = createBillingService(fakePlugin({ entitlements }).plugin, true);
+    await expect(billing.storeStatus()).resolves.toEqual(NOT_DANGOL);
+    await expect(billing.storeStatus()).resolves.toEqual(NOT_DANGOL);
+  });
+
+  it("살 수 없는 빌드의 storeStatus는 모름(null)이다", async () => {
+    await expect(createBillingService(fakePlugin().plugin, false).storeStatus()).resolves.toBeNull();
+  });
+
   it("상품을 받지 못하면 빈 목록이고 오류를 알린다", async () => {
     const { plugin } = fakePlugin({ products: vi.fn(async () => Promise.reject(new Error("store down"))) });
     await expect(createBillingService(plugin, true).offers()).resolves.toEqual([]);

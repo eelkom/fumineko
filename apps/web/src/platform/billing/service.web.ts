@@ -6,6 +6,7 @@ export const billing: BillingService = {
   manageUrl: null,
   isPro: async () => false,
   status: async () => NOT_DANGOL,
+  storeStatus: async () => null,
   offers: async () => [],
   purchase: async () => ({ outcome: "failed", status: NOT_DANGOL }),
   restore: async () => ({ outcome: "failed", status: NOT_DANGOL }),

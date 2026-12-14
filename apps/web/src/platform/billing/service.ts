@@ -51,6 +51,8 @@ const MAX_TIMER_MS = 2 ** 31 - 1;
 export function createBillingService(plugin: StoreKitPlugin, available: boolean): BillingService {
   const listeners = new Set<(status: DangolStatus) => void>();
   let last: DangolStatus = NOT_DANGOL;
+  /** 이번 실행에서 스토어가 한 번이라도 권한을 답했는가. 아니면 last는 답이 아니라 처음 값이다 */
+  let answered = false;
   let products = new Map<string, StoreProduct>();
   /** 로그인한 계정 id. 다음 구매에 appAccountToken으로 싣는다 */
   let account: string | null = null;
@@ -108,6 +110,7 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
 
   const remember = ({ entitlements }: Entitlements): DangolStatus => {
     last = statusOf(entitlements);
+    answered = true;
     watchExpiry(entitlements);
     upload(entitlements);
     return last;
@@ -136,6 +139,12 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
       reportError(asError(error, "status"));
       return last;
     }
+  }
+
+  async function storeStatus(): Promise<DangolStatus | null> {
+    if (!available) return null;
+    const next = await status();
+    return answered ? next : null;
   }
 
   async function offers(): Promise<DangolOffer[]> {
@@ -188,6 +197,7 @@ export function createBillingService(plugin: StoreKitPlugin, available: boolean)
     available,
     manageUrl: available ? APP_STORE_SUBSCRIPTIONS : null,
     status,
+    storeStatus,
     offers,
     isPro: async () => (await status()).active,
     purchase(plan) {

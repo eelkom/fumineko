@@ -1,0 +1,234 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "291:584",
+    "name": "앱 아이콘 (무료, 잠금)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 44,
+    "height": 516,
+    "scale": 2
+  },
+  "frames": {
+    "291:584": {
+      "name": "앱 아이콘 (무료, 잠금)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "291:588": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "291:584",
+      "x": 0,
+      "y": 100,
+      "w": 375,
+      "h": 1.5,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:587": {
+      "name": "앱 아이콘",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 28,
+      "y": 59,
+      "w": 67,
+      "h": 26,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "앱 아이콘",
+        "color": "#111111",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "291:609": {
+      "name": "안내",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 24,
+      "y": 124,
+      "w": 171,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "홈 화면에 보일 아이콘을 골라요.",
+        "color": "#6b5e55",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": 16
+      }
+    },
+    "291:611": {
+      "name": "칸",
+      "type": "RECTANGLE",
+      "frame": "291:584",
+      "x": 24,
+      "y": 162,
+      "w": 100,
+      "h": 100,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "291:612": {
+      "name": "아이콘",
+      "type": "RECTANGLE",
+      "frame": "291:584",
+      "x": 38,
+      "y": 176,
+      "w": 72,
+      "h": 72,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:613": {
+      "name": "이름",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 24,
+      "y": 268,
+      "w": 100,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기본",
+        "color": "#111111",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": 14
+      }
+    },
+    "291:614": {
+      "name": "쓰는 중",
+      "type": "FRAME",
+      "frame": "291:584",
+      "x": 29,
+      "y": 167,
+      "w": 42,
+      "h": 18,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1
+    },
+    "291:617": {
+      "name": "칸",
+      "type": "RECTANGLE",
+      "frame": "291:584",
+      "x": 136,
+      "y": 162,
+      "w": 100,
+      "h": 100,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "291:619": {
+      "name": "이름",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 136,
+      "y": 268,
+      "w": 100,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "우표 허리",
+        "color": "#6b5e55",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 14
+      }
+    },
+    "291:620": {
+      "name": "단골 딱지",
+      "type": "FRAME",
+      "frame": "291:584",
+      "x": 188,
+      "y": 168,
+      "w": 42,
+      "h": 16,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:631": {
+      "name": "칸",
+      "type": "RECTANGLE",
+      "frame": "291:584",
+      "x": 24,
+      "y": 300,
+      "w": 100,
+      "h": 100,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "291:644": {
+      "name": "잠긴 안내",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 24,
+      "y": 448,
+      "w": 327,
+      "h": 36,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되면 아이콘 넷을 더 고를 수 있어요.\n단골이 끝나면 기본 아이콘으로 돌아와요.",
+        "color": "#6b5e55",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 18
+      }
+    },
+    "291:645": {
+      "name": "버튼 단골 혜택 보기",
+      "type": "FRAME",
+      "frame": "291:584",
+      "x": 24,
+      "y": 504,
+      "w": 327,
+      "h": 48,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:646": {
+      "name": "단골 혜택 보기",
+      "type": "TEXT",
+      "frame": "291:584",
+      "x": 142.5,
+      "y": 519,
+      "w": 90,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골 혜택 보기",
+        "color": "#fcfaf6",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": 18
+      }
+    }
+  }
+}

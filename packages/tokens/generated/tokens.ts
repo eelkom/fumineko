@@ -108,6 +108,7 @@ export const RadiusCard = "0px"; // 쪽지 카드와 고른 날 카드. 각진 �
 export const RadiusFrame = "0px"; // 무대 액자. 각진 모서리
 export const RadiusPill = "99px";
 export const RadiusBubble = "18px"; // 후미의 말풍선
+export const RadiusAppIcon = "16px"; // 앱 아이콘 화면의 72px 아이콘 그림. 홈 화면 아이콘 모서리를 줄인 것
 export const HairlineWidth = "1px";
 export const MotionDurationInstant = { value: 100, unit: "ms" }; // 누르는 순간 줄어듦
 export const MotionDurationFace = { value: 120, unit: "ms" }; // 후미 표정이 바뀌는 시간

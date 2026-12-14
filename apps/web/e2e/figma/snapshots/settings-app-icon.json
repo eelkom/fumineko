@@ -1,0 +1,93 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "291:554",
+    "name": "설정 (앱, 무료, 앱 아이콘 행)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 254,
+    "height": 190,
+    "scale": 2
+  },
+  "frames": {
+    "291:554": {
+      "name": "설정 (앱, 무료, 앱 아이콘 행)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "291:567": {
+      "name": "단골",
+      "type": "TEXT",
+      "frame": "291:554",
+      "x": 16,
+      "y": 274,
+      "w": 343,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    },
+    "291:579": {
+      "name": "행 앱 아이콘",
+      "type": "FRAME",
+      "frame": "291:554",
+      "x": 0,
+      "y": 351,
+      "w": 375,
+      "h": 52,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "291:580": {
+      "name": "앱 아이콘",
+      "type": "TEXT",
+      "frame": "291:554",
+      "x": 16,
+      "y": 365.5,
+      "w": 297,
+      "h": 23,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "앱 아이콘",
+        "color": "#111111",
+        "fontSize": 15,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "291:581": {
+      "name": "기본",
+      "type": "TEXT",
+      "frame": "291:554",
+      "x": 321,
+      "y": 367,
+      "w": 24,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기본",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}
