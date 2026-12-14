@@ -89,6 +89,8 @@ const ROW_END = { accept: { x: 250 }, note: "Figma 버튼 줄 오른쪽 끝(356)
  * 그래서 한 줄 칸 아래 줄들의 세로 자리와 보내기 높이는 대조하지 않고, 쉬기는 다른 줄처럼 내용 폭 끝(359)에 맞춘다
  */
 const COMPOSE_ROWS = { note: "Figma 오늘 C 프레임에 질문 줄이 없고 버튼이 누르는 영역 44보다 낮아(requirements 기록 FR, NFR 접근성) 세로 자리는 빼고, 쉬기는 내용 폭 끝 359에 맞춘다" };
+/** Figma 글자 상자가 글자보다 넓은 고정 폭이라 폭은 대조하지 않는다 */
+const FIXED_WIDTH = { note: "Figma 글자 상자가 글자보다 넓은 고정 폭(카드와 시트 안 폭)이라 폭은 빼고 왼쪽 끝과 줄 높이로 본다" };
 /** 오늘 탭에서 기분을 골라 보내고, 답장 시트를 펴서 닫는다(첫 답장 뒤 작은 카드가 오는 상태) */
 async function sendAndCloseReply(page: Page) {
   await page.getByRole("radio", { name: "좋아" }).check();
@@ -280,8 +282,8 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     nodes: {
       card: { id: "252:5152", kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => nudge(p) },
       art: { id: "252:5153", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => nudge(p).locator("div").first() },
-      title: { id: "252:5176", kind: "text", props: TEXT_NO_W, find: (p) => nudge(p).locator("p").nth(0) },
-      body: { id: "252:5177", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => nudge(p).locator("p").nth(1) },
+      title: { id: "252:5176", kind: "text", props: TEXT_NO_W, find: (p) => nudge(p).locator("p").nth(0), ...FIXED_WIDTH },
+      body: { id: "252:5177", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => nudge(p).locator("p").nth(1), ...FIXED_WIDTH },
       cta: { id: "252:5178", kind: "text", props: TEXT, find: (p) => nudge(p).getByRole("button", { name: "단골 혜택 보기" }) },
     },
   },
@@ -297,9 +299,22 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       await dangolSheet(page).waitFor();
     },
     nodes: {
-      sheet: { id: "256:24816", kind: "box", props: ["x", "w", "fill"], find: (p) => dangolSheet(p) },
-      title: { id: "256:24819", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByRole("heading", { name: "단골은 앱에서 열려요" }) },
-      body: { id: "256:24821", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByText(/^앱에서는 후미네 마당에/) },
+      sheet: {
+        id: "256:24816",
+        kind: "box",
+        props: ["x", "w", "fill"],
+        find: (p) => dangolSheet(p),
+        note: "검사 빌드는 로그인과 App Store 주소가 없어 두 단계 버튼이 빠지므로 시트 높이(와 화면 아래에 붙은 위 끝)는 대조하지 않는다",
+      },
+      grip: {
+        id: "256:24817",
+        kind: "box",
+        props: ["y", "w", "h", "fill"],
+        find: (p) => dangolSheet(p).locator("[class*='grip']"),
+        note: "손잡이는 디자인 기준 7절대로 가운데에 둔다. Figma 손잡이는 왼쪽 24에 붙어 있어 가로 자리는 대조하지 않는다",
+      },
+      title: { id: "256:24819", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByRole("heading", { name: "단골은 앱에서 열려요" }), ...FIXED_WIDTH },
+      body: { id: "256:24821", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByText(/^앱에서는 후미네 마당에/), ...FIXED_WIDTH },
     },
   },
 ];

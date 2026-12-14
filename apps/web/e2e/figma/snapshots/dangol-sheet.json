@@ -32,6 +32,18 @@
       "stroke": null,
       "strokeWidth": null
     },
+    "256:24817": {
+      "name": "손잡이",
+      "type": "FRAME",
+      "frame": "256:24638",
+      "x": 24,
+      "y": 453,
+      "w": 40,
+      "h": 5,
+      "fill": "#d9d3c8",
+      "stroke": null,
+      "strokeWidth": null
+    },
     "256:24819": {
       "name": "단골은 앱에서 열려요",
       "type": "TEXT",
