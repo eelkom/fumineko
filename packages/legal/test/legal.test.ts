@@ -136,3 +136,32 @@ describe("parseLegal", () => {
     ]);
   });
 });
+
+describe("이용약관의 단골과 변경", () => {
+  const terms = LEGAL_SOURCES.terms;
+
+  it("AC-1 단골 조항이 결제, 갱신, 해지, 가격, 체험, 환불을 앱 마켓 절차와 법령에 맡긴다", () => {
+    for (const title of ["제8조 단골", "제9조 결제, 갱신과 해지", "제10조 무료 체험", "제11조 청약철회와 환불", "제12조 단골이 끝난 뒤"]) expect(terms.ko).toContain(`## ${title}`);
+    expect(terms.ko).toContain("결제, 자동 갱신, 해지는 앱 마켓의 정책과 절차를 따릅니다.");
+    expect(terms.ko).toContain("청약철회와 환불은 관련 법령과 앱 마켓의 환불 정책을 따르며");
+    expect(terms.ko).toContain("평생 단골은 운영자가 서비스를 운영하는 동안 단골 기능을 쓸 수 있습니다.");
+    expect(terms.ko).toContain("유료 전환의 안내와 동의는 관련 법령과 앱 마켓의 절차를 따릅니다.");
+    expect(terms.ko).toContain("법령이 정한 청약철회 권리는 이 조로 제한되지 않고");
+    expect(terms.ko).not.toContain("바뀌는 것(바뀌는 때, 가격, 결제 방법)에 동의한 것으로 봅니다");
+    expect(terms.en).not.toContain("deemed to agree that, as shown");
+    expect(terms.ja).not.toContain("同意したものとみなします。\n3. 体験中");
+  });
+
+  it("AC-2 AC-3 약관 변경과 서비스 종료에 고정된 일수가 없고, 불리하지 않은 변경은 바로 시행할 수 있다", () => {
+    for (const locale of LEGAL_LOCALES) expect(terms[locale], locale).not.toMatch(/\d+\s*(일 전|days? (before|in advance)|日前)/);
+    expect(terms.ko).toContain("이용자에게 불리하지 않은 변경은 실은 때부터 시행할 수 있습니다.");
+    expect(terms.ko).toContain("이용자에게 불리한 변경은 시행 전에 상당한 기간을 두고");
+    expect(terms.ko).toContain("서비스를 끝내려면 미리 알리고");
+  });
+
+  it("AC-4 계정과 로그인 수단은 Google과 Apple이다", () => {
+    expect(terms.ko).toContain("Google이나 Apple 로그인으로");
+    expect(terms.en).toContain("signing in with Google or Apple");
+    expect(terms.ja).toContain("GoogleまたはAppleのログイン");
+  });
+});
