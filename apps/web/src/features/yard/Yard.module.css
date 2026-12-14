@@ -94,8 +94,7 @@
   font-family: var(--font-family-hand-ja);
 }
 /* 짧은 후미: 앞마당 가운데. 그림(156x130) 아래 약 17은 빈 자리라 그만큼 내려 몸이 무대 아래에서 13 위에 놓인다. 몸 폭은 시안처럼 약 138 */
-.fumiSpot,
-.friend {
+.fumiSpot {
   position: absolute;
   bottom: -4px;
 }
@@ -202,13 +201,34 @@
 :global(html[lang="ja"]) .poseWord {
   font-family: var(--font-family-hand-ja);
 }
+/* 친구 자리(Figma 252:4439). 땅 선(아래에서 129)을 기준으로 Figma와 같은 높이에 둔다.
+   포테는 우체통 왼편, 유즈는 담장 위 같은 자리이고 셋이 모이는 날(data-gathered) 유즈는 포테 왼편으로 비킨다.
+   우체통이 무대 오른쪽에서 px로 붙으므로 포테와 유즈도 px로 둔다. 소바는 후미 자리 안에서 후미 폭에 대한 비율로 등 위에 엎드린다 */
 .friend {
-  left: 6%;
+  position: absolute;
+  z-index: 1;
 }
 .friend svg {
   display: block;
-  width: auto;
-  height: 100px;
+}
+.friend[data-friend="pote"] {
+  right: 39px;
+  bottom: 122px;
+}
+.friend[data-friend="yuzu"] {
+  right: 48px;
+  bottom: 120px;
+}
+.friend[data-friend="yuzu"][data-gathered] {
+  right: 130px;
+}
+.friend[data-friend="soba"] {
+  left: 16%;
+  bottom: 47px;
+}
+.friend[data-friend="soba"] svg {
+  width: 78px;
+  height: auto;
 }
 .friendLine {
   position: absolute;

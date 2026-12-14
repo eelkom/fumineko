@@ -1,8 +1,9 @@
 "use client";
 
-import { behaviorOpen, dayPart, freeVisitor, friendsInYard, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, type FriendId } from "@fumineko/domain";
+import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
-import { useId, useMemo } from "react";
+import { useEffect, useId, useMemo } from "react";
+import { useDangolStatus } from "@/entities/dangol/useDangolStatus";
 import { billing } from "@/platform/billing/service";
 import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
@@ -27,7 +28,11 @@ export function YardScreen() {
   const tName = useTranslations("character");
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
-  const { scene, first, ready } = useYard();
+  const { scene: seen, first, ready } = useYard();
+  // 단골이면 날마다 친구가 온다. 결제가 있는 앱에서 단골로 확인되고 후미를 만난 뒤에만 단골 마당이고, 모르는 동안과 웹은 무료 마당이다
+  const { status: dangol } = useDangolStatus();
+  const regular = isAppBuild && billing.available && dangol?.active === true && seen.firstMet !== null;
+  const scene = useMemo(() => ({ ...seen, regular }), [seen, regular]);
   const { state } = scene;
   const name = (id: FriendId) => tName(id);
   const today = toLocalDate(scene.now);
@@ -36,7 +41,11 @@ export function YardScreen() {
   const night = dayPart(hour) === "night";
   const day = metDay(scene.firstMet, today);
   const todayMood = latestEntryByDate(scene.entries).get(today)?.mood ?? null;
-  const visitor = friendsInYard(hour) ? freeVisitor(day) : null;
+  const visitors = yardVisitors({ metDay: day, regular, hour });
+  const meetRegularFriends = useAppStore((s) => s.meetRegularFriends);
+  useEffect(() => {
+    if (regular) void meetRegularFriends();
+  }, [regular, today, meetRegularFriends]);
   const status = yardStatus(scene);
   const doing = doingText(t, status.doing, name);
   const rows = useMemo(() => yardLog(scene), [scene]);
@@ -76,7 +85,7 @@ export function YardScreen() {
         pose={fumiPose(scene)}
         headTurn={behaviorOpen(state, "headTurn")}
         leaves={state.leaves}
-        visitor={visitor}
+        visitors={visitors}
         todayMood={todayMood}
         friendLine={friendLine}
         onRub={pet}

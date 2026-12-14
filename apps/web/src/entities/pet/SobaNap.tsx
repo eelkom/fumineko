@@ -1,4 +1,4 @@
-/** 첫 답장 뒤 단골 카드의 그림. 후미 허리 위에서 낮잠 자는 소바이고, 선은 Figma 252:5154를 옮긴다 */
+/** 후미 허리 위에서 낮잠 자는 소바. 첫 답장 뒤 단골 카드와 후미네 마당이 쓰고, 선은 Figma 252:5154를 옮긴다 */
 const BROWN = "var(--color-brown)";
 
 export function SobaNap() {

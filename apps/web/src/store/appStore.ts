@@ -125,6 +125,8 @@ export interface AppState {
   openYard(): Promise<void>;
   /** 마당 화면을 열었다. 그날 처음 연 말을 건넬 차례면 true다 */
   greetYard(): Promise<boolean>;
+  /** 단골 마당을 열었다. 그날 온 친구를 만난 친구에 더한다. 단골로 확인된 뒤에만 부르고, 같은 날 여러 번 불러도 한 번만 적힌다 */
+  meetRegularFriends(): Promise<void>;
   /** 마당에서 한 일 */
   actInYard(action: "pet" | "lightsOff" | "sweep"): Promise<void>;
   /** 우체통의 후미 편지를 읽었다 */
@@ -473,6 +475,10 @@ export function createAppStore(
           return greeted.state;
         });
         return first;
+      },
+
+      meetRegularFriends() {
+        return writeYard((yard) => visitYard(withYardOpened(yard, now()), deps.now(), firstMetOn(get().segments), { regular: true })).catch(reportUnknown);
       },
 
       actInYard(action) {

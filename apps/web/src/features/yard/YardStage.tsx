@@ -2,6 +2,7 @@
 
 import type { FriendId, FumiPose, Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
 import { Alley } from "@/entities/pet/Alley";
 import { POSTBOX_EAR } from "@/entities/pet/alleyArt";
@@ -10,6 +11,9 @@ import { Pet } from "@/entities/pet/Pet";
 import { skyAt } from "@/entities/pet/sky";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
+
+/** 친구 그림은 친구가 온 날에만 받는다 */
+const YardFriendArt = dynamic(() => import("./YardFriendArt"), { ssr: false });
 
 /** 골목 그림 높이. 그 아래는 앞마당이다 */
 const ALLEY_HEIGHT = 232;
@@ -74,7 +78,7 @@ const pct = (x: number) => `${((x / STAGE_W) * 100).toFixed(2)}%`;
 
 /**
  * 후미네 마당 무대. 오늘 화면과 같은 골목(시각에 따른 하늘, 우체통)에 후미네 집 문패, 앞마당의 짧은 후미와 말풍선,
- * 와 있는 친구, 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다),
+ * 와 있는 친구(소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위. 셋이 모이는 날 유즈는 포테 왼편으로 비킨다), 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다),
  * 문지르면 골골하며 쓰다듬은 것으로 센다(자는 동안은 뒤척이기만 한다). 친구를 누르면 친구가 손글씨로 한마디 한다
  */
 export function YardStage({
@@ -83,7 +87,7 @@ export function YardStage({
   pose,
   headTurn,
   leaves,
-  visitor,
+  visitors,
   todayMood,
   friendLine,
   onRub,
@@ -94,7 +98,7 @@ export function YardStage({
   /** 고개 움직이기가 열렸는가. 열리면 문지르는 동안 손가락 쪽으로 고개를 돌린다 */
   headTurn: boolean;
   leaves: number;
-  visitor: FriendId | null;
+  visitors: readonly FriendId[];
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
   onRub: () => void;
@@ -102,12 +106,12 @@ export function YardStage({
   const t = useTranslations("yard");
   const tName = useTranslations("character");
   const [tapped, setTapped] = useState(false);
-  const [talking, setTalking] = useState(false);
+  const [talking, setTalking] = useState<FriendId | null>(null);
   useEffect(() => {
     if (!tapped && !talking) return;
     const timer = setTimeout(() => {
       setTapped(false);
-      setTalking(false);
+      setTalking(null);
     }, SHOW_MS);
     return () => clearTimeout(timer);
   }, [tapped, talking]);
@@ -119,6 +123,11 @@ export function YardStage({
   /** 문지르는 손가락 쪽으로 고개를 돌리는 중(고개 움직이기가 열렸을 때만) */
   const turning = purring && headTurn;
   const face = faceOf({ pose, tapped, purring, todayMood });
+  // 소바는 후미 등 위에 엎드리므로 자세마다 자리를 옮기는 후미 자리 안에 두고, 포테와 유즈는 무대에 바로 둔다
+  const gathered = visitors.length > 1;
+  const spot = (friend: FriendId) => (
+    <FriendSpot key={friend} friend={friend} gathered={gathered} name={tName(friend)} line={talking === friend ? friendLine(friend) : null} onTalk={setTalking} />
+  );
   return (
     <section className={styles.stage} aria-label={t("stage.label")}>
       <div className={styles.alley}>
@@ -146,12 +155,7 @@ export function YardStage({
           {speech}
         </p>
       )}
-      {visitor && (
-        <button type="button" className={styles.friend} onClick={() => setTalking(true)} aria-label={tName(visitor)} data-press>
-          <Pet links={[]} character={visitor} moodColor="var(--color-mood-4)" />
-          {talking && <span className={styles.friendLine}>{friendLine(visitor)}</span>}
-        </button>
-      )}
+      {visitors.filter((f) => f !== "soba").map(spot)}
       <div className={styles.fumiSpot} data-pose={pose}>
         <button
           type="button"
@@ -171,10 +175,21 @@ export function YardStage({
           <PoseMarks pose={pose} />
           <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
         </button>
+        {visitors.includes("soba") && spot("soba")}
         {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
         {purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.purr")}</span>}
       </div>
     </section>
+  );
+}
+
+/** 와 있는 친구 하나. 누르면 손글씨로 한마디 한다. 자리는 data-friend로 CSS가 정한다 */
+function FriendSpot({ friend, gathered, name, line, onTalk }: { friend: FriendId; gathered: boolean; name: string; line: string | null; onTalk: (friend: FriendId) => void }) {
+  return (
+    <button type="button" className={styles.friend} onClick={() => onTalk(friend)} aria-label={name} data-press data-friend={friend} data-gathered={gathered ? "" : undefined}>
+      <YardFriendArt friend={friend} />
+      {line && <span className={styles.friendLine}>{line}</span>}
+    </button>
   );
 }
 
