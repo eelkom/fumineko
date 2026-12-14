@@ -522,6 +522,14 @@
   },
   "yard": {
     "title": "Fumi's yard",
+    "snapshot": {
+      "open": "Snap",
+      "title": "Snap the yard",
+      "close": "Close",
+      "preview": "Yard card preview",
+      "message": "One line",
+      "loadLine": "Use today's line"
+    },
     "speech": {
       "firstDay": "This is our yard.",
       "friend": "{friend} came to play.",
