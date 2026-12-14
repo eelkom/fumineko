@@ -16,7 +16,7 @@ import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
 
 /** 친구 그림은 친구가 온 날에만 받는다 */
-const YardFriendArt = dynamic(() => import("./YardFriendArt"), { ssr: false });
+const YardFriendArt = dynamic(() => import("@/entities/pet/YardFriendArt"), { ssr: false });
 
 /** 골목 그림 높이. 그 아래는 앞마당이다 */
 const ALLEY_HEIGHT = YARD_ALLEY_HEIGHT;
