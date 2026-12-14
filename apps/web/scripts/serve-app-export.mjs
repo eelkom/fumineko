@@ -20,7 +20,12 @@ const TYPES = {
 
 /** 주소를 out 안의 파일로 바꾼다. out 밖을 가리키거나 없으면 null */
 function fileOf(url) {
-  const path = normalize(decodeURIComponent(new URL(url, "http://local").pathname));
+  let path;
+  try {
+    path = normalize(decodeURIComponent(new URL(url, "http://local").pathname));
+  } catch {
+    return null;
+  }
   const file = join(root, path);
   if (!file.startsWith(root)) return null;
   for (const candidate of [file, join(file, "index.html"), `${file}.html`]) {

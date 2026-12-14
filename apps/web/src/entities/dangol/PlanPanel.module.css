@@ -161,9 +161,10 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
-/* Figma 글 상자 폭 314에서 문장마다 줄이 나뉜다 */
+/* Figma 글 상자 폭 314에서 낱말 사이로 줄이 나뉜다 */
 .notes {
   max-width: 314px;
+  word-break: keep-all;
   margin: 0;
   font-size: var(--font-size-eyebrow);
   line-height: 16px;

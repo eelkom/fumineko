@@ -40,7 +40,7 @@ E2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium   # 375 �
 - Figma가 바뀌었으면 스냅샷을 다시 뽑는다. 스냅샷 JSON의 diff가 Figma에서 무엇이 바뀌었는지 보인다.
 - 실패 표(노드, 속성, Figma 값, 화면 값)와 `apps/web/test-results/figma/<대상>.png`(위 Figma, 아래 화면)를 본다. 그림 윤곽과 비율처럼 수치로 대조하지 않는 것은 붙인 이미지로 본다.
 - Figma 프레임이 화면을 찍은 그림 한 장이면(오늘 탭 위쪽, 돌아보기 달력, 하단 내비) 대조할 노드가 없어 대상에 넣지 않는다. 그 화면은 Figma에서 노드로 다시 그린 뒤 더한다. 그림 위에 얹은 노드(오늘 C 프레임의 한 줄 칸과 보내기)만 대조한다.
-- 앱에서만 열리는 화면(단골 결제)은 `build: "app"` 대상이다. 앱용 정적 빌드를 띄우고 Capacitor 사용자 지정 플랫폼으로 iOS 앱처럼 보이게 한 뒤 가짜 결제 플러그인(한국 가격 상품, 권한 없음)을 넣어 연다(`apps/web/e2e/figma/appBridge.ts`). 웹 E2E는 앱 대상을 건너뛰고, 앱 대상은 `E2E_PORT=3105 pnpm --filter @fumineko/web e2e:app`로 돈다. 빌드 폴더를 함께 쓰므로 웹 E2E와 동시에 돌리지 않는다.
+- 앱에서만 열리는 화면(단골 결제)은 `build: "app"` 대상이다. 앱용 정적 빌드를 띄우고 Capacitor 사용자 지정 플랫폼으로 iOS 앱처럼 보이게 한 뒤 가짜 결제 플러그인(한국 가격 상품, 권한 없음)을 넣어 연다(`apps/web/e2e/figma/appBridge.ts`). 웹 E2E는 앱 대상을 건너뛰고, 앱 대상은 `E2E_PORT=3105 pnpm --filter @fumineko/web e2e:app`로 돈다. 빌드 폴더를 함께 쓰므로 웹 E2E와 동시에 돌리지 않는다. 결과는 `apps/web/test-results-app/figma/`에 남는다.
 - 설정은 로그인 전 무료 프레임(`256:24507`)의 머리와 계정 묶음만 대조한다. 웹에는 단골 묶음이 없고(결제할 수 있는 앱에만 있다), 검사 화면은 로그인하지 않아 로그인 뒤 프레임(`256:24549`)은 대조하지 않는다.
 - 화면이 일부러 Figma와 다르면 이 문서에 근거가 있을 때만 `targets.ts`의 `accept`(화면 값)와 `note`(근거)를 적는다. 표에 "예외"로 남는다. 근거가 없으면 화면을 고치거나, 맞는 쪽이 Figma가 아니면 Figma를 먼저 고친다.
 

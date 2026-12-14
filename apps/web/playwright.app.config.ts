@@ -13,6 +13,8 @@ process.env.E2E_BUILD = "app";
 export default defineConfig({
   ...base,
   testMatch: "figma.spec.ts",
+  // 웹 E2E는 돌 때마다 test-results를 비우므로 앱 대상의 결과(붙인 이미지, 대조 표)는 따로 둔다
+  outputDir: "test-results-app",
   projects: [base.projects![0]!],
   webServer: {
     command: `pnpm build:app && node scripts/serve-app-export.mjs out ${PORT}`,
