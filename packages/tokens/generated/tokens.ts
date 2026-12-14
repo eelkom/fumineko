@@ -67,7 +67,7 @@ export const FontFamilyHand = [
   "sans-serif",
 ]; // 후미의 말(답장, 서명, 말풍선)에만 쓰는 손글씨. 한국어와 영어
 export const FontFamilyHandJa = [
-  "Klee One",
+  "Hachi Maru Pop",
   "Noto Sans JP",
   "system-ui",
   "sans-serif",

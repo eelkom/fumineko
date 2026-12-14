@@ -5,8 +5,8 @@
 export const FONT_VAR = { ko: "--font-noto-sans-kr", ja: "--font-noto-sans-jp", en: "--font-inter-tight" } as const;
 export const fontVarOf = (locale: string): string => (locale in FONT_VAR ? FONT_VAR[locale as keyof typeof FONT_VAR] : FONT_VAR.ko);
 
-/** 후미의 말(답장, 서명)을 그리는 손글씨. 한국어와 영어는 개구, 일본어는 클레 원 */
-export const HAND_VAR = { ko: "--font-gaegu", ja: "--font-klee-one", en: "--font-gaegu" } as const;
+/** 후미의 말(답장, 서명)을 그리는 손글씨. 한국어와 영어는 개구, 일본어는 하치마루 팝 */
+export const HAND_VAR = { ko: "--font-gaegu", ja: "--font-hachi-maru-pop", en: "--font-gaegu" } as const;
 export const handVarOf = (locale: string): string => (locale in HAND_VAR ? HAND_VAR[locale as keyof typeof HAND_VAR] : HAND_VAR.ko);
 
 /**
