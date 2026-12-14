@@ -3,7 +3,7 @@ import { addDays, toLocalDate, type LocalDate } from "./localDate";
 import { isActive } from "./records";
 import type { Entry, YardLogItem, YardState } from "./schema";
 import { seasonOf, type Season } from "./together";
-import { dayPart, freeVisitor, friendsInYard, lightsAreOff, metDay, todayLog, type DayPart, type FriendId } from "./yard";
+import { dayPart, freeVisitor, lightsAreOff, metDay, todayLog, yardVisitors, type DayPart, type FriendId } from "./yard";
 
 /** 마당 화면이 보일 말을 고르는 데 쓰는 지금의 모든 것 */
 export interface YardScene {
@@ -12,6 +12,8 @@ export interface YardScene {
   /** 후미와 처음 만난 날. 아직 없으면 null */
   firstMet: LocalDate | null;
   entries: readonly Entry[];
+  /** 단골인가. 단골 마당에는 날마다 친구가 온다. 모르면 무료 마당이다 */
+  regular?: boolean;
 }
 
 export type YardSpeech =
@@ -59,7 +61,9 @@ function factsOf(scene: YardScene) {
   const today = toLocalDate(scene.now);
   const hour = scene.now.getHours();
   const day = metDay(scene.firstMet, today);
-  const visitor = friendsInYard(hour) ? freeVisitor(day) : null;
+  const regular = scene.regular === true;
+  /** 지금 마당에 있는 친구 가운데 먼저 말을 걸 친구. 셋이 모이는 날은 차례의 첫 친구다 */
+  const visitor = yardVisitors({ metDay: day, regular, hour })[0] ?? null;
   const log = todayLog(scene.state, today);
   const part = dayPart(hour);
   const sent = realEnvelopes(scene.entries).some((e) => e.localDate === today);
@@ -68,8 +72,9 @@ function factsOf(scene: YardScene) {
     day,
     part,
     sent,
-    /** 마중: 봉투를 보내기 전 아침에 마당 문 앞에서 기다린다. 친구가 온 아침은 친구가 먼저다 */
-    greeting: part === "morning" && !sent && visitor === null && behaviorOpen(scene.state, "greet"),
+    regular,
+    /** 마중: 봉투를 보내기 전 아침에 마당 문 앞에서 기다린다. 무료는 친구가 처음 온 아침에 친구가 먼저이고, 친구가 날마다 오는 단골은 마중도 본다 */
+    greeting: part === "morning" && !sent && (visitor === null || regular) && behaviorOpen(scene.state, "greet"),
     visitor,
     asleep: lightsAreOff(scene.state, today, hour),
     sulky: scene.state.sulky === true,
@@ -171,7 +176,7 @@ const FREE_FRIENDS = Object.entries(FREE_FRIEND_DAYS).map(([day, friend]) => [Nu
 
 /**
  * 오늘 후미네 기록. 지난날(어제까지 쉰 날, 어제나 그저께 다녀간 친구), 오늘 일(시각 순서), 지금(우체통 편지) 순서이고,
- * 세 줄이 안 차면 다음에 올 무료 친구로 채운다
+ * 세 줄이 안 차면 다음에 올 무료 친구로 채운다. 단골은 친구가 날마다 오므로 지난 방문과 다음에 올 친구를 적지 않는다
  */
 export function yardLog(scene: YardScene): YardLogRow[] {
   const f = factsOf(scene);
@@ -180,7 +185,7 @@ export function yardLog(scene: YardScene): YardLogRow[] {
 
   const rested = restedBefore(f.today, scene.firstMet, sent);
   if (rested > 0) rows.push({ when: { kind: rested > 1 ? "untilYesterday" : "yesterday" }, what: { key: "rested", n: rested } });
-  for (const [ago, kind] of [[1, "yesterday"], [2, "dayBefore"]] as const) {
+  for (const [ago, kind] of f.regular ? [] : ([[1, "yesterday"], [2, "dayBefore"]] as const)) {
     const friend = freeVisitor(f.day - ago);
     if (friend) rows.push({ when: { kind }, what: { key: "friendVisited", friend } });
   }
@@ -196,7 +201,7 @@ export function yardLog(scene: YardScene): YardLogRow[] {
 
   if (scene.state.unreadLetters > 0) rows.push({ when: { kind: "now" }, what: { key: "letters", n: scene.state.unreadLetters } });
 
-  const coming = FREE_FRIENDS.find(([day]) => day > f.day);
+  const coming = f.regular ? undefined : FREE_FRIENDS.find(([day]) => day > f.day);
   if (rows.length < YARD_LOG_MIN_ROWS && coming) rows.push({ when: { kind: "onDay", day: coming[0] }, what: { key: "friendComing", friend: coming[1] } });
   return rows;
 }
