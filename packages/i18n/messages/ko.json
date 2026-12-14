@@ -522,6 +522,14 @@
   },
   "yard": {
     "title": "후미네 마당",
+    "snapshot": {
+      "open": "찍기",
+      "title": "마당 찍기",
+      "close": "닫기",
+      "preview": "마당 찍기 카드 미리보기",
+      "message": "메시지 한 줄",
+      "loadLine": "오늘 한 줄 불러오기"
+    },
     "speech": {
       "firstDay": "여기가 우리 마당이야.",
       "friend": "{friend}가 놀러 왔어.",

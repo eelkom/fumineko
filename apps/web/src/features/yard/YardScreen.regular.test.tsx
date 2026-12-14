@@ -23,6 +23,8 @@ vi.mock("@/platform/billing/service", () => ({
         ? new Promise(() => undefined)
         : Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
     subscribe: () => () => undefined,
+    // 결제 화면이 묻는 상품 목록. 이 시험은 결제 화면이 열리는지만 본다
+    offers: () => new Promise(() => undefined),
   },
 }));
 
@@ -99,5 +101,25 @@ describe("단골 마당의 날마다 친구", () => {
     await renderYard(13, { yard: "snow" });
     await waitFor(() => expect(screen.getByText("1명")).toBeTruthy());
     expect(document.querySelector("[data-weather]")).toBeNull();
+  });
+});
+
+describe("마당 찍기 입구", () => {
+  it("AC-1 단골이 제목 줄의 찍기를 누르면 마당 찍기 창이 열린다", async () => {
+    Object.assign(build, { app: true, active: true, pending: false });
+    await renderYard();
+    const snap = await screen.findByRole("button", { name: "찍기" });
+    snap.click();
+    expect(await screen.findByRole("dialog", { name: "마당 찍기" })).toBeTruthy();
+  });
+
+  it("AC-1 단골이 아니면 찍기는 잠긴 채 보이고 누르면 마당 찍기 대신 결제 화면으로 간다", async () => {
+    Object.assign(build, { app: true, active: false, pending: false });
+    await renderYard();
+    const snap = await screen.findByRole("button", { name: "찍기 단골에게 열려요" });
+    expect(snap.hasAttribute("data-locked")).toBe(true);
+    snap.click();
+    expect(await screen.findByRole("dialog")).toBeTruthy();
+    expect(screen.queryByRole("dialog", { name: "마당 찍기" })).toBeNull();
   });
 });

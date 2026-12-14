@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { fitNoteText, isNoteId, NOTE_CARD_TEXT, NOTE_POOLS, noteSharePath, SHARE_SIZES, wrapText, type Measure } from "../src";
+import { clipYardCardMessage, fitNoteText, isNoteId, NOTE_CARD_TEXT, NOTE_POOLS, noteSharePath, SHARE_SIZES, wrapText, yardCardMessageMax, type Measure } from "../src";
 
 /** 넉넉하게 잡은 글자 폭: 한글과 가나, 한자는 글자 크기만큼, 라틴 문자는 0.62배 */
 const wide: Measure = (text, size) => Array.from(text).reduce((w, ch) => w + (/[\u0000-ɏ]/.test(ch) ? 0.62 : 1) * size, 0);
@@ -44,5 +44,19 @@ describe("AC-4 공유 링크", () => {
   it("AC-4 쪽지 풀에 없는 id는 링크로 받지 않는다", () => {
     expect(isNoteId("c01")).toBe(true);
     expect(isNoteId("2026-11-26")).toBe(false);
+  });
+});
+
+describe("마당 찍기 카드 메시지", () => {
+  it("AC-3 한국어와 일본어는 30자, 영어는 60자까지 쓴다", () => {
+    expect(yardCardMessageMax("ko")).toBe(30);
+    expect(yardCardMessageMax("ja")).toBe(30);
+    expect(yardCardMessageMax("en")).toBe(60);
+  });
+
+  it("AC-3 넘친 메시지는 글자(이모지 포함) 단위로 자른다", () => {
+    expect(clipYardCardMessage("가".repeat(31), "ko")).toBe("가".repeat(30));
+    expect(clipYardCardMessage(`${"a".repeat(59)}😺b`, "en")).toBe(`${"a".repeat(59)}😺`);
+    expect(clipYardCardMessage("짧은 말", "ja")).toBe("짧은 말");
   });
 });

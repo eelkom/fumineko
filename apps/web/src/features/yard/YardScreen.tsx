@@ -4,6 +4,7 @@ import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAre
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo } from "react";
 import { useRegularStatus } from "@/entities/dangol/useRegular";
+import { LEAD } from "@/entities/pet/useCharacter";
 import { billing } from "@/platform/billing/service";
 import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
@@ -16,6 +17,7 @@ import { SeasonGift } from "./SeasonGift";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
 import { usePetFumi } from "./usePetFumi";
+import { YardSnapshot } from "./YardSnapshot";
 import { YardStage } from "./YardStage";
 import styles from "./Yard.module.css";
 
@@ -40,7 +42,8 @@ export function YardScreen() {
   const asleep = lightsAreOff(state, today, hour);
   const night = dayPart(hour) === "night";
   const day = metDay(scene.firstMet, today);
-  const todayMood = latestEntryByDate(scene.entries).get(today)?.mood ?? null;
+  const todayEntry = latestEntryByDate(scene.entries).get(today);
+  const todayMood = todayEntry?.mood ?? null;
   const visitors = yardVisitors({ metDay: day, regular, hour });
   const meetRegularFriends = useAppStore((s) => s.meetRegularFriends);
   useEffect(() => {
@@ -55,6 +58,16 @@ export function YardScreen() {
   const showDangolEntrances = !isAppBuild || billing.available;
   const pet = usePetFumi();
   const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(day)}`);
+  const stageProps = {
+    now: scene.now,
+    pose: fumiPose(scene),
+    headTurn: behaviorOpen(state, "headTurn"),
+    leaves: state.leaves,
+    visitors,
+    regular,
+    wear: shownWear(scene.state, regular),
+    todayMood,
+  };
 
   return (
     <div className={styles.yard}>
@@ -75,23 +88,23 @@ export function YardScreen() {
 
       <div className={styles.titleRow}>
         <h2 className={styles.title}>{t("title")}</h2>
-        <time className={styles.clock} dateTime={scene.now.toISOString()}>
-          {clock(t, scene.now)}
-        </time>
+        <span className={styles.titleSide}>
+          <time className={styles.clock} dateTime={scene.now.toISOString()}>
+            {clock(t, scene.now)}
+          </time>
+          {(regular || showDangolEntrances) && (
+            <YardSnapshot
+              regular={regular}
+              stage={<YardStage {...stageProps} still speech="" friendLine={() => ""} onRub={() => {}} />}
+              stampFace={visitors[0] ?? LEAD}
+              mood={todayMood}
+              todayLine={todayEntry?.note || null}
+              today={today}
+            />
+          )}
+        </span>
       </div>
-      <YardStage
-        now={scene.now}
-        speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""}
-        pose={fumiPose(scene)}
-        headTurn={behaviorOpen(state, "headTurn")}
-        leaves={state.leaves}
-        visitors={visitors}
-        regular={regular}
-        wear={shownWear(scene.state, regular)}
-        todayMood={todayMood}
-        friendLine={friendLine}
-        onRub={pet}
-      />
+      <YardStage {...stageProps} speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""} friendLine={friendLine} onRub={pet} />
 
       <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} />
 

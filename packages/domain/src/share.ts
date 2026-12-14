@@ -66,3 +66,9 @@ export function fitNoteText(text: string, cardWidth: number, measure: Measure): 
   const fontSize = NOTE_CARD_TEXT.fontSizes.at(-1)!;
   return { fontSize, lines: wrapText(text, fontSize, maxWidth, measure), fits: false };
 }
+
+/** 마당 찍기 카드에 단골이 적는 메시지 한 줄의 글자 수 상한. 라틴 글자는 폭이 좁아 영어는 두 배다 */
+export const yardCardMessageMax = (locale: string): number => (locale === "en" ? 60 : 30);
+
+/** 상한을 넘친 메시지를 글자(이모지 한 개는 한 글자) 단위로 자른다 */
+export const clipYardCardMessage = (text: string, locale: string): string => Array.from(text).slice(0, yardCardMessageMax(locale)).join("");

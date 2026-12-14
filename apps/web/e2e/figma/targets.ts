@@ -343,7 +343,14 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     capture: { above: 12, below: 380 },
     nodes: {
       title: { id: "252:4087", kind: "text", props: TEXT, find: (p) => yardTitle(p) },
-      clock: { id: "252:4088", kind: "text", props: ["right", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => yardTitle(p).locator("xpath=following-sibling::time") },
+      clock: {
+        id: "252:4088",
+        kind: "text",
+        props: ["right", "y", "h", "color", "fontSize", "fontWeight"],
+        find: (p) => yardTitle(p).locator("xpath=following-sibling::*//time"),
+        accept: { right: 323.08 },
+        note: "Figma 마당 판에는 찍기가 없다. 시계 오른쪽에 찍기(마당 찍기 입구)를 두어 시계는 그만큼 왼쪽으로 간다",
+      },
       stage: { id: "252:4089", kind: "box", props: ["x", "y", "w", "h"], find: (p) => yardTitle(p).locator("xpath=../following-sibling::*[1]") },
     },
   },

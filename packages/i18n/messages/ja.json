@@ -522,6 +522,14 @@
   },
   "yard": {
     "title": "ふみの庭",
+    "snapshot": {
+      "open": "撮る",
+      "title": "庭を撮る",
+      "close": "閉じる",
+      "preview": "庭のカードのプレビュー",
+      "message": "ひとこと",
+      "loadLine": "今日のひとことを使う"
+    },
     "speech": {
       "firstDay": "ここがぼくたちの庭だよ。",
       "friend": "{friend}が遊びに来たよ。",

@@ -98,6 +98,7 @@ export function YardStage({
   todayMood,
   friendLine,
   onRub,
+  still = false,
 }: {
   now: Date;
   speech: string;
@@ -113,6 +114,8 @@ export function YardStage({
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
   onRub: () => void;
+  /** 카드에 옮기려고 숨겨 그리는 판. 말풍선과 한마디 없이 지금 자세 그대로 멈춰 있고, 누를 수도 읽힐 수도 없다 */
+  still?: boolean;
 }) {
   const t = useTranslations("yard");
   const tName = useTranslations("character");
@@ -141,7 +144,7 @@ export function YardStage({
     <FriendSpot key={friend} friend={friend} gathered={gathered} name={tName(friend)} line={talking === friend ? friendLine(friend) : null} onTalk={setTalking} />
   );
   return (
-    <section className={styles.stage} aria-label={t("stage.label")}>
+    <section className={styles.stage} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
       <div className={styles.alley}>
         <Alley sky={sky} height={ALLEY_HEIGHT} homeDark={asleep} glow={regular} />
       </div>
@@ -163,7 +166,7 @@ export function YardStage({
         ))}
         <HomeMark label={t("stage.home")} />
       </svg>
-      {speech && (
+      {speech && !still && (
         <p className={styles.bubble} aria-live="polite">
           {speech}
         </p>
