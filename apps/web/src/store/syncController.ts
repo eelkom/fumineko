@@ -10,7 +10,7 @@ import type { AuthUser, DangolPurchaseRepository, LoginMethod, SupabaseServices 
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
-/** 로그인을 누른 곳(쪽지 아래 권유, 마이페이지, 단골 시트). 분석 이벤트 login_started의 from 목록이 정본이다 */
+/** 로그인을 누른 곳(쪽지 아래 권유, 마이페이지, 단골 시트, 첫 봉투 전 전에 쓰던 기록 불러오기). 분석 이벤트 login_started의 from 목록이 정본이다 */
 export type LoginScreen = EventMap["login_started"]["from"];
 
 export type SyncStatus = "unavailable" | "guest" | "needs_terms" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";

@@ -477,3 +477,21 @@
     animation: none;
   }
 }
+
+/* 첫 봉투 전 봉투 칸 아래 "전에 쓰던 기록이 있어요": 눈에 덜 띄는 밑줄 글자 버튼 */
+.returning {
+  display: flex;
+  justify-content: center;
+}
+.returningLogin {
+  min-height: var(--size-tap);
+  padding: 0 var(--space-2);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  color: var(--color-ink);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}

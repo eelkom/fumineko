@@ -128,3 +128,12 @@ export function markMoveOutHintShown(profile: Profile | undefined, today: LocalD
 /** 로그인 권유를 닫았다. 그날은 다시 보이지 않는다 */
 export const closeLoginPrompt = (profile: Profile | undefined, today: LocalDate, deps: Pick<DomainDeps, "now">): Profile =>
   updateProfile(profile, { loginPromptClosedOn: today }, deps);
+
+/**
+ * 첫 봉투 전 오늘 화면에 "전에 쓰던 기록이 있어요"를 보이는가. 로그인을 먼저 받지 않으므로 다시 깐 사람이 기록을 불러올 길이다.
+ * 로그인했는지 알고(authKnown), 로그인할 수 있고, 로그인하지 않았고, 보낸 봉투가 없을 때(예시와 지운 기록은 세지 않는다)만 보인다.
+ */
+export function returningLoginOffered(input: { entries: readonly Entry[]; canLogin: boolean; signedIn: boolean; authKnown: boolean }): boolean {
+  if (!input.authKnown || !input.canLogin || input.signedIn) return false;
+  return !input.entries.some((e) => isActive(e) && !e.isSample);
+}
