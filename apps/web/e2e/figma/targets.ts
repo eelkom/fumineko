@@ -52,6 +52,11 @@ export interface FigmaTarget {
   /** 검사할 화면 경로 */
   path: string;
   /**
+   * 화면을 띄우는 빌드. 없으면 웹 빌드다. app이면 앱용 정적 빌드를 iOS 앱처럼 띄워(가짜 결제 플러그인) 앱에서만 열리는 화면을 본다.
+   * app 대상은 `e2e:app`(playwright.app.config.ts)만 돌린다. 정적 빌드라 경로 끝에 /를 붙인다
+   */
+  build?: "app";
+  /**
    * 이 화면의 모양을 정하는 소스 폴더(저장소 루트 기준). 이 안의 CSS·TSX가 바뀐 PR에서만 이 대상을 돌린다(`scripts/figma-affected.mjs`).
    * 토큰, 공용 화면 부품, 앱 레이아웃은 모든 대상에 걸리므로 적지 않는다
    */
@@ -105,6 +110,14 @@ const nudge = (page: Page) => page.getByRole("complementary", { name: "후미네
 const dangolSheet = (page: Page) => page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
 const settingsHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "설정" }) });
 const accountGroup = (page: Page) => page.getByRole("region", { name: "계정" });
+const paywall = (page: Page) => page.getByRole("dialog", { name: "단골이 되면 후미네 마당이 북적여요" });
+const plans = (page: Page) => paywall(page).getByRole("region", { name: "요금제" });
+const planCard = (page: Page, name: string) => plans(page).getByRole("radio", { name: new RegExp(`^${name}`) });
+/** 앱에서 꾸미기 잠금 칸을 눌러 단골 결제 화면을 연다(웹이면 단골 시트가 열리는 같은 입구) */
+async function openPaywall(page: Page) {
+  await page.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
+  await plans(page).getByRole("radio").first().waitFor();
+}
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -340,6 +353,60 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       rule: { id: "256:24511", kind: "edgeBottom", props: ["x", "y", "w", "h", "fill"], find: (p) => settingsHead(p) },
       groupName: { id: "256:24514", kind: "text", props: TEXT_NO_W, find: (p) => accountGroup(p).getByRole("heading", { level: 2, name: "계정" }), note: "Figma 묶음 이름은 글자보다 넓은 고정 폭(343)이라 폭은 뺀다" },
       text: { id: "256:24516", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => accountGroup(p).locator("p").first(), note: "웹 E2E는 동기화가 없어 앱의 로그인 전 안내 대신 이 브라우저에만 저장된다는 안내가 보인다. 글이 달라 폭과 줄 수(높이)는 뺀다" },
+    },
+  },
+  {
+    name: "paywall-head",
+    frame: "252:6680",
+    path: "/ko/app/me/",
+    build: "app",
+    sources: ["apps/web/src/entities/dangol/"],
+    origin: "rule",
+    capture: { above: 60, below: 300 },
+    prepare: openPaywall,
+    nodes: {
+      rule: { id: "252:6684", kind: "edgeBottom", props: ["x", "w", "h", "fill"], find: (p) => paywall(p).locator("header") },
+      restore: { id: "252:6682", kind: "text", props: ["right", "y", "w", "h", "color", "fontSize", "fontWeight"], find: (p) => paywall(p).getByRole("button", { name: "구매 복원" }) },
+      eyebrow: { id: "252:6685", kind: "text", props: TEXT, find: (p) => paywall(p).getByText("FUMINEKO 단골", { exact: true }) },
+      title: { id: "252:6686", kind: "text", props: TEXT, find: (p) => paywall(p).getByRole("heading", { level: 2 }) },
+      lead: { id: "252:6687", kind: "text", props: TEXT_NO_W, note: "Figma 글 상자가 글보다 넓은 고정 폭(327)이라 폭은 뺀다", find: (p) => paywall(p).getByRole("heading", { level: 2 }).locator("xpath=following-sibling::p[1]") },
+      hero: { id: "252:6688", kind: "box", props: ["x", "y", "w"], find: (p) => paywall(p).locator("img").first(), note: "대표 무대는 Figma 그림을 옮긴 이미지라 테두리는 그림 안에 있고, 아래 끝은 밑에 붙는 결제 칸에 가려 높이는 붙인 이미지로 본다" },
+    },
+  },
+  {
+    name: "paywall-plans",
+    frame: "252:6680",
+    path: "/ko/app/me/",
+    build: "app",
+    sources: ["apps/web/src/entities/dangol/"],
+    origin: "panel",
+    capture: { above: 2, below: 300 },
+    prepare: openPaywall,
+    nodes: {
+      panel: {
+        id: "252:7917",
+        kind: "box",
+        props: ["x", "w", "h", "fill"],
+        find: (p) => plans(p),
+        accept: { h: 303 },
+        note: "Figma 결제 칸 아래 34는 iPhone 홈 막대 자리다. 화면은 아래를 홈 막대 자리와 12 중 큰 쪽만큼 띄워(디자인 기준 6 결제 화면) 홈 막대가 없는 검사 화면에서는 21 낮다",
+      },
+      yearly: { id: "252:7918", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearlyName: { id: "252:7919", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("연간", { exact: true }) },
+      yearlyPrice: { id: "252:7920", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("39,000원", { exact: true }) },
+      dot: { id: "252:7923", kind: "box", props: ["x", "y", "w", "h", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
+      badge: { id: "252:7921", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간").getByText("7일 무료", { exact: true }) },
+      yearlyLead: { id: "252:7924", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("7일 무료 체험 뒤 결제", { exact: true }) },
+      yearlyRenew: { id: "252:7925", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("1년마다 자동 갱신", { exact: true }) },
+      perMonth: { id: "252:7926", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText(/꼴$/) },
+      monthly: { id: "252:7927", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간") },
+      monthlyPrice: { id: "252:7929", kind: "text", props: TEXT, find: (p) => planCard(p, "월간").getByText("5,900원", { exact: true }) },
+      lifetime: { id: "252:7933", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: /^평생 단골/ }) },
+      cta: { id: "252:7935", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "요금제를 골라 주세요" }) },
+      ctaLabel: { id: "252:7936", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "요금제를 골라 주세요" }) },
+      notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+      terms: { id: "252:7938", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "이용약관" }) },
+      privacy: { id: "252:7940", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "개인정보처리방침" }) },
     },
   },
 ];
