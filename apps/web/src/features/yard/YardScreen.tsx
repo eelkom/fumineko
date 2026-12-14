@@ -118,7 +118,7 @@ export function YardScreen() {
         <p className={styles.hint}>{footerText(t, status.footer, name)}</p>
       </section>
 
-      {showDangolEntrances && <DangolEntrances />}
+      {showDangolEntrances && <DangolEntrances regular={regular} />}
       {isAppBuild && billing.available && <FriendDayOffer day={day} />}
     </div>
   );

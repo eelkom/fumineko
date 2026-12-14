@@ -1,18 +1,21 @@
 "use client";
 
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useId, useState } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { Pet } from "@/entities/pet/Pet";
 import { DECOR_ART, DECOR_ITEMS, DECOR_PLACE, FUMI_HEIGHT, type DecorItem } from "@/entities/pet/decorArt";
+import { appPath, DECORATE_NECK_HASH } from "@/shared/lib/appPaths";
 import styles from "./Dangol.module.css";
 
 /**
- * 무료 마당 맨 아래의 단골 입구. 잠긴 꾸미기 칸(흐린 첫 벌 다섯 가지와 잠금 딱지, 제목 옆 이모티콘)과 "후미네 마당이 북적여요" 카드다.
- * 어느 쪽을 눌러도 단골 창을 연다. 결제할 수 있는 앱은 결제 화면, 결제가 없는 웹은 "단골은 앱에서 열려요" 시트다
+ * 후미 탭 맨 아래의 꾸미기 줄과 단골 입구. 꾸미기 칸은 꾸미기 화면으로 가고(목도리는 목 탭), 무료면 칸이 잠긴 채 보여 잠긴 꾸미기 화면이 열린다.
+ * 무료에는 제목 옆 이모티콘과 "후미네 마당이 북적여요" 카드도 있고, 둘은 단골 창을 연다. 결제할 수 있는 앱은 결제 화면, 결제가 없는 웹은 "단골은 앱에서 열려요" 시트다
  */
-export function DangolEntrances() {
+export function DangolEntrances({ regular }: { regular: boolean }) {
   const t = useTranslations("yard");
+  const locale = useLocale();
   const [open, setOpen] = useState(false);
   const decorId = useId();
   const cardId = useId();
@@ -24,52 +27,61 @@ export function DangolEntrances() {
           <h3 id={decorId} className={styles.decorTitle}>
             {t("decorate.title")}
           </h3>
-          <button type="button" className={styles.emoticon} onClick={show} aria-label={`${t("decorate.emoticon")} ${t("decorate.locked")}`} data-press>
-            {t("decorate.emoticon")}
-          </button>
+          {!regular && (
+            <button type="button" className={styles.emoticon} onClick={show} aria-label={`${t("decorate.emoticon")} ${t("decorate.locked")}`} data-press>
+              {t("decorate.emoticon")}
+            </button>
+          )}
         </div>
         <ul className={styles.items}>
           {DECOR_ITEMS.map((item) => (
             <li key={item}>
-              <button type="button" className={styles.item} onClick={show} aria-label={`${t(`decorate.items.${item}`)} ${t("decorate.locked")}`} data-press>
-                <DecorThumb item={item} />
+              <Link
+                href={`${appPath(locale, "/app/me/decorate")}${item === "scarf" ? DECORATE_NECK_HASH : ""}`}
+                className={styles.item}
+                aria-label={regular ? t(`decorate.items.${item}`) : `${t(`decorate.items.${item}`)} ${t("decorate.locked")}`}
+                data-press
+              >
+                <DecorThumb item={item} locked={!regular} />
                 <span className={styles.itemName} aria-hidden="true">
                   {t(`decorate.items.${item}`)}
                 </span>
-              </button>
+              </Link>
             </li>
           ))}
         </ul>
       </section>
 
-      <section className={styles.card} aria-labelledby={cardId}>
-        <p className={styles.eyebrow}>{t("dangolCard.eyebrow")}</p>
-        <h3 id={cardId} className={styles.cardTitle}>
-          {t("dangolCard.title")}
-        </h3>
-        <p className={styles.cardBody}>{t("dangolCard.body")}</p>
-        <button type="button" className={styles.cta} onClick={show} data-press>
-          {t("dangolCard.cta")}
-        </button>
-      </section>
+      {!regular && (
+        <section className={styles.card} aria-labelledby={cardId}>
+          <p className={styles.eyebrow}>{t("dangolCard.eyebrow")}</p>
+          <h3 id={cardId} className={styles.cardTitle}>
+            {t("dangolCard.title")}
+          </h3>
+          <p className={styles.cardBody}>{t("dangolCard.body")}</p>
+          <button type="button" className={styles.cta} onClick={show} data-press>
+            {t("dangolCard.cta")}
+          </button>
+        </section>
+      )}
 
       {open && <DangolDoor onClose={() => setOpen(false)} />}
     </>
   );
 }
 
-/** 잠긴 꾸미기 칸 그림. 짧은 후미 위에 소품을 얹고 귀퉁이에 잠금 딱지를 둔다. 썸네일의 후미는 Figma처럼 좋아 기분 색과 웃는 얼굴이다 */
-function DecorThumb({ item }: { item: DecorItem }) {
+/** 꾸미기 칸 그림. 짧은 후미 위에 소품을 얹고, 잠겼으면 흐리게 두고 귀퉁이에 잠금 딱지를 둔다. 썸네일의 후미는 Figma처럼 좋아 기분 색과 웃는 얼굴이다 */
+function DecorThumb({ item, locked }: { item: DecorItem; locked: boolean }) {
   const { fumi, item: box } = DECOR_PLACE[item];
   return (
-    <span className={styles.thumb} aria-hidden="true">
+    <span className={styles.thumb} aria-hidden="true" data-locked={locked ? "" : undefined}>
       <span className={styles.thumbFumi} style={{ left: fumi.x, top: fumi.y, height: FUMI_HEIGHT }}>
         <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
       </span>
       <svg className={styles.thumbItem} style={{ left: box.x, top: box.y }} width={box.w} height={box.h} viewBox={`0 0 ${box.w} ${box.h}`} fill="none">
         {DECOR_ART[item]}
       </svg>
-      <LockIcon />
+      {locked && <LockIcon />}
     </span>
   );
 }
