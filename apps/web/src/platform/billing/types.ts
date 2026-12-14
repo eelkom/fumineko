@@ -1,0 +1,55 @@
+import type { DangolTransactionResult } from "@fumineko/contracts";
+import type { DangolPlan } from "@fumineko/contracts/billing";
+
+/** 스토어가 준 단골 상품 하나. 화면은 priceString(현지 가격 글)을 그대로 쓴다 */
+export type DangolOffer = {
+  plan: DangolPlan;
+  priceString: string;
+  price: number;
+  currencyCode: string;
+  /** 이 사람이 무료 체험을 받을 수 있다고 스토어가 확인했다. 모르면 false라 체험 문장을 숨긴다 */
+  trial: boolean;
+};
+
+/** 지금 단골인가. 기기의 StoreKit 현재 권한이 정본이다 */
+export type DangolStatus = {
+  active: boolean;
+  plan: DangolPlan | null;
+  /** 무료 체험 중이면 체험이 끝나는 시각 */
+  trialEndsAt: Date | null;
+  /** 구독이 다음 결제로 이어지는가. 해지했거나 평생이면 false */
+  willRenew: boolean;
+  /** 구독의 이번 기간이 끝나는 시각(이어지면 갱신일, 해지했으면 끝나는 날). 평생이면 null */
+  periodEndsAt: Date | null;
+};
+
+export const NOT_DANGOL: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
+
+/** 결제 결과. 사람이 닫았으면 cancelled, 승인을 기다리면(자녀 구매 승인 등) pending이다 */
+export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
+/** 구매 복원 결과. 복원했지만 단골 기록이 없으면 none이다 */
+export type RestoreOutcome = "restored" | "none" | "failed";
+
+/** 서명 거래를 로그인한 계정의 구매 기록에 남기고 거래별 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
+export type DangolRecorder = (transactions: readonly string[]) => Promise<readonly DangolTransactionResult[]>;
+
+/** 단골 결제의 입구. 화면은 이 약속으로만 묻고, 결제 SDK는 이 폴더 밖에서 가져오지 않는다 */
+export interface BillingService {
+  /** 이 빌드에서 살 수 있는가(iOS 앱). 웹은 false다 */
+  readonly available: boolean;
+  /** 스토어의 구독 관리 화면 주소. 살 수 없는 빌드는 null이다 */
+  readonly manageUrl: string | null;
+  isPro(): Promise<boolean>;
+  status(): Promise<DangolStatus>;
+  /** 연간, 월간, 평생 순서. 상품을 받지 못하면 빈 목록이다 */
+  offers(): Promise<DangolOffer[]>;
+  purchase(plan: DangolPlan): Promise<{ outcome: PurchaseOutcome; status: DangolStatus }>;
+  restore(): Promise<{ outcome: RestoreOutcome; status: DangolStatus }>;
+  /**
+   * 로그인하면 계정 id를 다음 구매에 싣고, 로그아웃하면 뺀다.
+   * record를 주면 지금 권한과 앞으로 바뀌는 권한(구매, 복원, 갱신)의 서명 거래를 그 계정의 구매 기록에 남긴다
+   */
+  identify(userId: string | null, record?: DangolRecorder): Promise<void>;
+  /** 단골 상태가 바뀔 때마다(체험 끝, 해지, 다른 기기 구매) 부른다. 돌려준 함수로 그만 듣는다 */
+  subscribe(listener: (status: DangolStatus) => void): () => void;
+}

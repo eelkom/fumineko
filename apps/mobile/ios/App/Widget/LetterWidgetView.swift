@@ -15,7 +15,7 @@ struct LetterWidgetView: View {
     }
 
     private func content(_ letter: WidgetDay.Letter) -> some View {
-        let peek = Peek(x: 237.75, y: 56.9, width: 124.2)
+        let peek = Peek(centerX: 306.5, y: 87.6, width: 101.4)
         return WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             Text(letter.date)
                 .font(.system(size: 11, weight: .medium))
@@ -37,10 +37,8 @@ struct LetterWidgetView: View {
                 .lineLimit(1)
                 .frame(width: 200, alignment: .leading)
                 .offset(x: 18, y: 121)
-            Art("peek-back").at(peek.x, peek.y, peek.width, peek.height)
-            Art("face-base").at(peek.faceX, peek.faceY, peek.faceSize, peek.faceSize)
-            WallLine().at(18, 150, 328, 2.7)
-            Art("peek-front").at(peek.x, peek.y, peek.width, peek.height)
+            WallLine(lineWidth: 2.7).at(18, peek.wallY - 2, 328, 4)
+            Art("peek").at(peek.x, peek.y, peek.width, peek.height)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(letter.body) \(letter.sign)"))

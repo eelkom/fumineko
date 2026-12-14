@@ -1,8 +1,8 @@
-import { CHARACTERS, DEFAULT_CHARACTER, PET_NAME_MAX, type CharacterId } from "./constants";
+import { CHARACTERS, DEFAULT_CHARACTER, type CharacterId } from "./constants";
 import type { LocalDate } from "./localDate";
 import type { DomainDeps } from "./deps";
 import { isActive, newMeta, touch } from "./records";
-import type { Entry, Profile } from "./schema";
+import type { Entry, Profile, YardState } from "./schema";
 
 /**
  * 프로필은 기기마다 하나다. id를 고정해 두 탭이 함께 처음 써도, 게스트 기록을 계정에 합쳐도
@@ -58,10 +58,95 @@ export const notesEnabled = (profiles: readonly Profile[]): boolean => !currentP
 
 type ProfileFields = Omit<Profile, "id" | "createdAt" | "updatedAt" | "deletedAt">;
 
-/** 프로필 일부를 바꾼다. 아직 없으면 기본값(후미)으로 만든다. 마디와 기록은 건드리지 않는다 */
+/**
+ * 프로필 일부를 바꾼다. 아직 없으면 기본값(후미)으로 만든다. 마디와 기록은 건드리지 않는다.
+ * 마당만 바꾸면 마당의 고친 시각을, 그 밖의 칸을 바꾸면(칸을 지우는 고치기도) 설정 고친 시각을 새로 남긴다
+ */
 export function updateProfile(profile: Profile | undefined, patch: Partial<ProfileFields>, deps: Pick<DomainDeps, "now">): Profile {
-  if (profile) return touch(profile, patch, deps.now());
-  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character: DEFAULT_CHARACTER, ...patch };
+  const at = deps.now().toISOString();
+  const { yard, ...settings } = patch;
+  const yardOnly = "yard" in patch && Object.keys(settings).length === 0;
+  const stamped = { ...patch, ...(yard ? { yard: { ...yard, at } } : {}), ...(yardOnly ? {} : { settingsAt: at }) };
+  if (profile) return touch(profile, stamped, deps.now());
+  return { ...newMeta({ now: deps.now, uuid: () => PROFILE_ID }), character: DEFAULT_CHARACTER, settingsAt: at, ...stamped };
+}
+
+const timeOf = (iso: string) => Date.parse(iso);
+const settingsTime = (p: Profile) => timeOf(p.settingsAt ?? p.updatedAt);
+const yardTime = (p: Profile) => (p.yard ? timeOf(p.yard.at ?? p.updatedAt) : Number.NEGATIVE_INFINITY);
+
+/**
+ * 같은 프로필의 두 판을 칸별로 합친다. 마당은 마당 고친 시각이, 그 밖의 칸은 설정 고친 시각이 늦은 쪽을 남긴다.
+ * 칸별 시각이 없는 옛 판은 레코드 고친 시각을 그 칸의 시각으로 본다. 칸 시각이 같으면 레코드를 늦게 고친 쪽을, 그것도 같으면 b(서버에서 받은 쪽)를 따른다.
+ * 한쪽이 두 칸 모두 이기면 그 판을 그대로 돌려주고, 두 판을 섞었으면 고친 시각을 둘보다 1ms 늦게 해 서버가 새 판으로 받게 한다.
+ * 지운 판이 끼면 칸을 나누지 않고 레코드 단위로 늦은 쪽(같으면 b)을 고른다
+ */
+export function mergeProfile(a: Profile, b: Profile): Profile {
+  const later = (time: (p: Profile) => number) => {
+    const diff = time(a) - time(b) || timeOf(a.updatedAt) - timeOf(b.updatedAt);
+    return diff > 0 ? a : b;
+  };
+  if (a.deletedAt !== undefined || b.deletedAt !== undefined) return timeOf(a.updatedAt) > timeOf(b.updatedAt) ? a : b;
+  const settings = later(settingsTime);
+  const yard = later(yardTime);
+  const updatedAt = () => new Date(Math.max(timeOf(a.updatedAt), timeOf(b.updatedAt)) + 1).toISOString();
+  const { yard: _yard, ...rest } = settings;
+  const kept = keptYard(yard.yard, (yard === a ? b : a).yard);
+  const merged = settings === yard && kept === yard.yard ? settings : { ...rest, ...(kept ? { yard: kept } : {}), updatedAt: updatedAt() };
+  const once = onceMarks(a, b);
+  if (ONCE_KEYS.every((key) => merged[key] === once[key])) return merged;
+  return { ...merged, ...once, updatedAt: updatedAt() };
+}
+
+/** 두 목록을 이긴 쪽 순서로 잇고 진 쪽에만 있는 것을 뒤에 붙인다 */
+const union = (win: string[] | undefined, lose: string[] | undefined): string[] | undefined => {
+  const extra = (lose ?? []).filter((x) => !win?.includes(x));
+  return extra.length > 0 ? [...(win ?? []), ...extra] : win;
+};
+
+/**
+ * 늦게 고친 기기의 마당(win)이 이겨도 사라지면 안 되는 것을 진 쪽(lose)에서 더한다.
+ * 단골 상자와 받은 계절 선물은 합집합, 결제한 적은 어느 한쪽이라도 있으면 있고, 알린 선물은 이긴 쪽이 없을 때 진 쪽을 쓴다. 더할 것이 없으면 win을 그대로 돌려준다
+ */
+function keptYard(win: YardState | undefined, lose: YardState | undefined): YardState | undefined {
+  if (!win || !lose) return win;
+  const tried = union(win.tried, lose.tried);
+  const gifts = union(win.gifts, lose.gifts);
+  const giftSeen = win.giftSeen ?? lose.giftSeen;
+  const addPaid = lose.paid === true && win.paid !== true;
+  if (tried === win.tried && gifts === win.gifts && giftSeen === win.giftSeen && !addPaid) return win;
+  return { ...win, ...(tried ? { tried } : {}), ...(gifts ? { gifts } : {}), ...(giftSeen ? { giftSeen } : {}), ...(addPaid ? { paid: true } : {}) };
+}
+
+/** 한 번만 오는 안내 표시. 설정 칸과 함께 고친 시각을 쓰지만, 설정이 늦은 쪽이 이겨도 어느 기기에서 남겼든 남겨야 다시 오지 않는다 */
+const ONCE_KEYS = ["dangolNudgeOn", "dangolNudgeClosed", "appInviteOn", "friendOfferOn"] as const;
+
+// sort는 undefined를 맨 뒤로 보내므로 날짜가 하나라도 있으면 가장 이른 날이 앞에 온다
+const earlier = (...days: (LocalDate | undefined)[]): LocalDate | undefined => days.sort()[0];
+
+/** 두 판의 한 번 표시를 합친다. 날짜는 먼저 온 날, 닫았는지는 어느 한쪽이라도 닫았으면 닫은 것이다 */
+function onceMarks(a: Profile, b: Profile): Pick<Profile, (typeof ONCE_KEYS)[number]> {
+  const dangolNudgeOn = earlier(a.dangolNudgeOn, b.dangolNudgeOn);
+  const appInviteOn = earlier(a.appInviteOn, b.appInviteOn);
+  const friendOfferOn = earlier(a.friendOfferOn, b.friendOfferOn);
+  const closed = a.dangolNudgeClosed === true || b.dangolNudgeClosed === true;
+  return { ...(dangolNudgeOn ? { dangolNudgeOn } : {}), ...(appInviteOn ? { appInviteOn } : {}), ...(friendOfferOn ? { friendOfferOn } : {}), ...(closed ? { dangolNudgeClosed: true } : {}) };
+}
+
+/** 받은 프로필을 기기 프로필과 칸별로 합쳐, 기기에 쓸 것(기기와 다른 판)만 돌려준다. 기기에 없는 프로필은 받은 그대로다 */
+export function pulledProfiles(local: readonly Profile[], remote: readonly Profile[]): Profile[] {
+  const mine = new Map(local.map((p) => [p.id, p]));
+  const merged = new Map<string, Profile>();
+  for (const r of remote) {
+    const cur = merged.get(r.id);
+    merged.set(r.id, cur ? mergeProfile(cur, r) : r);
+  }
+  return [...merged.values()].flatMap((r) => {
+    const cur = mine.get(r.id);
+    if (!cur) return [r];
+    const next = mergeProfile(cur, r);
+    return JSON.stringify(next) === JSON.stringify(cur) ? [] : [next];
+  });
 }
 
 /** 캐릭터를 바꾼 프로필 */
@@ -84,25 +169,6 @@ export function setYearLettersEnabled(profile: Profile | undefined, enabled: boo
   if (!enabled) return next;
   const { yearLettersOff: _off, ...rest } = next;
   return rest;
-}
-
-/** 이름 칸에 쓴 글을 저장할 이름으로. 앞뒤 공백을 지우고 최대 글자 수로 자른다. 비면 null(건너뛰기와 같다) */
-export function normalizePetName(raw: string): string | null {
-  const name = Array.from(raw.trim()).slice(0, PET_NAME_MAX).join("").trim();
-  return name || null;
-}
-
-/** 지어 준 이름. 없으면 null이고 화면은 언어별 기본 이름을 쓴다 */
-export const petName = (profiles: readonly Profile[], character: CharacterId): string | null => currentProfile(profiles)?.names?.[character] ?? null;
-
-/** 펼친 쪽지 아래 이름 칸을 보일 때. 정하거나 건너뛴 적이 없을 때만이다. 이름 칸이 생기기 전부터 쓰던 사람은 다음에 펴는 쪽지 아래에서 한 번 본다 */
-export const shouldAskName = (profiles: readonly Profile[]): boolean => !currentProfile(profiles)?.namePromptDone;
-
-/** 이름 칸을 끝낸 프로필. 이름이 null이면 건너뛰기라 기본 이름이 남는다 */
-export function namePet(profile: Profile | undefined, character: CharacterId, raw: string | null, deps: Pick<DomainDeps, "now">): Profile {
-  const name = raw === null ? null : normalizePetName(raw);
-  const names = name ? { ...profile?.names, [character]: name } : profile?.names;
-  return updateProfile(profile, { namePromptDone: true, ...(names ? { names } : {}) }, deps);
 }
 
 /** "오늘은 쉬기"를 누른 프로필. 그날 기록이 없으면 그날은 쉬는 날이고 마디는 자라지 않는다 */

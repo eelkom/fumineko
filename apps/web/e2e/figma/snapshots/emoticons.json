@@ -1,0 +1,203 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:24833",
+    "name": "이모티콘 (단골, 저장과 보내기)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 44,
+    "height": 768,
+    "scale": 2
+  },
+  "frames": {
+    "256:24833": {
+      "name": "이모티콘 (단골, 저장과 보내기)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "256:24835": {
+      "name": "이모티콘",
+      "type": "TEXT",
+      "frame": "256:24833",
+      "x": 40,
+      "y": 58,
+      "w": 63,
+      "h": 26,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "이모티콘",
+        "color": "#111111",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:24836": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "256:24833",
+      "x": 0,
+      "y": 100,
+      "w": 375,
+      "h": 1.5,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:24837": {
+      "name": "하나를 골라 사진에 저장하거나 메시지로 보내요.",
+      "type": "TEXT",
+      "frame": "256:24833",
+      "x": 16,
+      "y": 116,
+      "w": 343,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "하나를 골라 사진에 저장하거나 메시지로 보내요.",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "256:24838": {
+      "name": "칸 01 안녕",
+      "type": "RECTANGLE",
+      "frame": "256:24833",
+      "x": 16,
+      "y": 150,
+      "w": 78,
+      "h": 78,
+      "fill": "#ffffff",
+      "stroke": "#e8e4de",
+      "strokeWidth": 1
+    },
+    "256:24844": {
+      "name": "칸 02 좋아",
+      "type": "RECTANGLE",
+      "frame": "256:24833",
+      "x": 104.33,
+      "y": 150,
+      "w": 78,
+      "h": 78,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "256:25040": {
+      "name": "칸 20 토닥토닥",
+      "type": "RECTANGLE",
+      "frame": "256:24833",
+      "x": 281,
+      "y": 503.33,
+      "w": 78,
+      "h": 78,
+      "fill": "#ffffff",
+      "stroke": "#e8e4de",
+      "strokeWidth": 1
+    },
+    "256:24843": {
+      "name": "안녕",
+      "type": "TEXT",
+      "frame": "256:24833",
+      "x": 20.33,
+      "y": 157.37,
+      "w": 69.33,
+      "h": 12,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "안녕",
+        "color": "#3a1d0e",
+        "fontSize": 9.966667175292969,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:25048": {
+      "name": "아래 고정 줄",
+      "type": "RECTANGLE",
+      "frame": "256:24833",
+      "x": 0,
+      "y": 704,
+      "w": 375,
+      "h": 108,
+      "fill": "#fcfaf6",
+      "stroke": "#e8e4de",
+      "strokeWidth": 1
+    },
+    "256:25049": {
+      "name": "버튼 사진에 저장",
+      "type": "FRAME",
+      "frame": "256:24833",
+      "x": 16,
+      "y": 720,
+      "w": 165,
+      "h": 48,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1.5
+    },
+    "256:25050": {
+      "name": "사진에 저장",
+      "type": "TEXT",
+      "frame": "256:24833",
+      "x": 62,
+      "y": 735,
+      "w": 73,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "사진에 저장",
+        "color": "#3a1d0e",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:25051": {
+      "name": "버튼 메시지로 보내기",
+      "type": "FRAME",
+      "frame": "256:24833",
+      "x": 194,
+      "y": 720,
+      "w": 165,
+      "h": 48,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:25052": {
+      "name": "메시지로 보내기",
+      "type": "TEXT",
+      "frame": "256:24833",
+      "x": 226.5,
+      "y": 735,
+      "w": 100,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "메시지로 보내기",
+        "color": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

@@ -198,7 +198,104 @@ describe("IndexedDB 저장소", () => {
     old.close();
     const repo = await openRepo("db-v10");
     expect(await repo.profiles.getAll()).toEqual([profile]);
-    expect(DB_VERSION).toBe(11);
+  });
+
+  it("버전 11에 저장된 프로필은 버전 12에서도 그대로 읽히고, 마당 상태를 쓰면 다시 열어도 남는다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-01T10:00:00.000Z", character: "fumi" as const, restedOn: "2026-12-01" };
+    const old = await openDB("db-v11", 11, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 11) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v11");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const yard = { lastOpenedOn: "2026-12-10", cells: 6, level: 1, faded: 1, sulky: true as const, leaves: 3, unreadLetters: 2, friendsMet: ["soba" as const] };
+    const withYard = { ...profile, yard };
+    await repo.write({ profiles: [withYard] });
+    repo.close();
+    expect(await (await openRepo("db-v11")).profiles.getAll()).toEqual([withYard]);
+  });
+
+  it("버전 12에 저장된 마당 상태는 버전 13에서도 그대로 읽히고, 오늘 후미네 기록과 말을 건넨 날을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-10", cells: 6, level: 1, faded: 1, leaves: 0, unreadLetters: 0 };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-10T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v12", 12, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 12) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v12");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const logged = { ...profile, yard: { ...yard, speechOn: "2026-12-10", log: [{ at: "2026-12-10T04:30:00.000Z", kind: "pet" as const }] } };
+    await repo.write({ profiles: [logged] });
+    repo.close();
+    expect(await (await openRepo("db-v12")).profiles.getAll()).toEqual([logged]);
+  });
+
+  it("버전 13에 저장된 프로필은 버전 14에서도 그대로 읽히고, 설정과 마당 고친 시각을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-10", cells: 6, level: 1, faded: 1, leaves: 0, unreadLetters: 0 };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-10T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v13", 13, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 13) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v13");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const stamped = { ...profile, settingsAt: "2026-12-01T09:00:00.000Z", yard: { ...yard, at: "2026-12-10T10:00:00.000Z" } };
+    await repo.write({ profiles: [stamped] });
+    repo.close();
+    expect(await (await openRepo("db-v13")).profiles.getAll()).toEqual([stamped]);
+  });
+
+  it("버전 14에 저장된 프로필은 버전 15에서도 그대로 읽히고, 단골 카드가 온 날과 닫은 것을 쓰면 다시 열어도 남는다", async () => {
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-10T10:00:00.000Z", character: "fumi" as const, settingsAt: "2026-12-10T10:00:00.000Z" };
+    const old = await openDB("db-v14", 14, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 14) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v14");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const nudged = { ...profile, dangolNudgeOn: "2026-12-13", dangolNudgeClosed: true };
+    await repo.write({ profiles: [nudged] });
+    repo.close();
+    expect(await (await openRepo("db-v14")).profiles.getAll()).toEqual([nudged]);
+  });
+
+  it("AC-2 버전 15에 저장된 프로필은 버전 16에서도 그대로 읽히고, 입은 옷을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-14", cells: 2, level: 0, faded: 0, leaves: 0, unreadLetters: 0, at: "2026-12-14T00:00:00.000Z" };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-14T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v15", 15, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 15) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v15");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const dressed = { ...profile, yard: { ...yard, wear: { head: "hat" as const, neck: "greenScarf" as const } } };
+    await repo.write({ profiles: [dressed] });
+    repo.close();
+    expect(await (await openRepo("db-v15")).profiles.getAll()).toEqual([dressed]);
+  });
+
+  it("AC-5 버전 16에 저장된 프로필은 버전 17에서도 그대로 읽히고, 고른 마당 테마를 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-14", cells: 2, level: 0, faded: 0, leaves: 0, unreadLetters: 0, at: "2026-12-14T00:00:00.000Z", wear: { head: "hat" as const } };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-14T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v16", 16, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 16) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v16");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const themed = { ...profile, yard: { ...yard, wear: { head: "hat" as const, yard: "snow" as const } } };
+    await repo.write({ profiles: [themed] });
+    repo.close();
+    expect(await (await openRepo("db-v16")).profiles.getAll()).toEqual([themed]);
+  });
+
+  it("AC-7 버전 17에 저장된 프로필은 버전 18에서도 그대로 읽히고, 단골 상자와 계절 선물을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-14", cells: 2, level: 0, faded: 0, leaves: 0, unreadLetters: 0, at: "2026-12-14T00:00:00.000Z", wear: { head: "hat" as const, yard: "snow" as const } };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-14T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v17", 17, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 17) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v17");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const boxed = { ...profile, yard: { ...yard, tried: ["hat", "snow"], gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true } };
+    await repo.write({ profiles: [boxed] });
+    repo.close();
+    expect(await (await openRepo("db-v17")).profiles.getAll()).toEqual([boxed]);
+    expect(DB_VERSION).toBe(18);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {

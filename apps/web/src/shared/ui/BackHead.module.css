@@ -1,4 +1,4 @@
-/* 화면 이동 머리: 시안 높이 61, 뒤로 44는 왼쪽 4, 제목 17 굵게. 위에 붙고 헤어라인으로 본문과 나눈다 */
+/* 화면 이동 머리: 높이 56, 뒤로 44는 왼쪽 4, 제목 17 굵게. 위에 붙고 갈색 머리선(1.5)으로 본문과 나눈다 */
 .head {
   position: sticky;
   top: 0;
@@ -7,12 +7,14 @@
   display: flex;
   align-items: center;
   gap: var(--space-1);
-  min-height: calc(61px + var(--safe-area-top));
+  min-height: calc(var(--space-12) + var(--space-2) + var(--hairline-width) * 1.5 + var(--safe-area-top));
   padding: 0 var(--app-gutter) 0 var(--space-1);
   /* 화면 끝까지 그리는 앱에서는 상태 막대 높이만큼 바탕색 띠를 둔다. 브라우저에서는 0이다 */
   border-top: var(--safe-area-top) solid var(--color-bg);
   background: var(--color-bg);
-  border-bottom: var(--hairline-width) solid var(--color-line);
+  /* 1.5 굵기는 1px 테두리에 같은 색 안쪽 그림자 0.5를 아래에만 더해 그린다 */
+  border-bottom: var(--hairline-width) solid var(--color-primary);
+  box-shadow: inset 0 calc(var(--hairline-width) * -0.5) 0 var(--color-primary);
 }
 .back {
   flex: none;

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { entry } from "./fixtures";
-import { CHARACTERS, chooseCharacter, namePet, normalizePetName, petName, shouldAskName, notesEnabled, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, LEGACY_CHARACTER_IDS, mergeRecords, migrateLegacyCharacters, PROFILE_ID, profileSchema, softDelete } from "../src";
+import { CHARACTERS, chooseCharacter, notesEnabled, updateProfile, setNotesEnabled, currentCharacter, DEFAULT_CHARACTER, isCharacterId, LEGACY_CHARACTER_IDS, mergeRecords, migrateLegacyCharacters, PROFILE_ID, profileSchema, softDelete } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 
@@ -63,26 +63,9 @@ describe("예전 환영 표시와 이름", () => {
     expect(profileSchema.parse(old)).toEqual(old);
   });
 
-  it("AC-2 이름은 앞뒤 공백을 지우고 10글자로 자르며, 비면 건너뛰기와 같다", () => {
-    expect(normalizePetName("  콩이  ")).toBe("콩이");
-    expect(normalizePetName("   ")).toBeNull();
-    expect(normalizePetName("가나다라마바사아자차카")).toBe("가나다라마바사아자차");
-    expect(normalizePetName("🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱🐱")).toBe("🐱".repeat(10));
-  });
-
-  it("AC-2 건너뛰면 이름 칸이 끝나고 기본 이름이 남는다", () => {
-    expect(shouldAskName([])).toBe(true);
-    const skipped = namePet(undefined, "fumi", null, at("2026-11-26T09:00:00.000Z"));
-    expect(shouldAskName([skipped])).toBe(false);
-    expect(petName([skipped], "fumi")).toBeNull();
-    expect(namePet(undefined, "fumi", "   ", at("2026-11-26T09:00:00.000Z")).names).toBeUndefined();
-  });
-
-  it("AC-3 정한 이름은 그 캐릭터에만 붙는다", () => {
-    const named = namePet(undefined, "fumi", "콩이", at("2026-11-26T09:00:00.000Z"));
-    expect(profileSchema.parse(named)).toEqual(named);
-    expect(petName([named], "fumi")).toBe("콩이");
-    expect(petName([named], "soba")).toBeNull();
+  it("예전에 지어 준 이름이 남은 프로필도 그대로 읽힌다", () => {
+    const old = updateProfile(undefined, { names: { fumi: "콩이", pote: "콩떡" }, namePromptDone: true }, at("2026-11-26T09:00:00.000Z"));
+    expect(profileSchema.parse(old)).toEqual(old);
   });
 });
 
@@ -112,6 +95,12 @@ describe("AC-5 옛 친구 id로 저장된 프로필을 새 id로 옮긴다", () 
 
   it("AC-5 옛 키와 새 키가 함께 있으면 새 키의 이름을 남긴다", () => {
     expect(migrateLegacyCharacters({ ...meta, character: "soba", names: { maki: "옛", soba: "새" } }).names).toEqual({ soba: "새" });
+    // 새 키가 먼저 적혀 있어도 옛 키가 덮지 않는다
+    expect(migrateLegacyCharacters({ ...meta, character: "soba", names: { soba: "새", maki: "옛" } }).names).toEqual({ soba: "새" });
+  });
+
+  it("AC-5 옛 캐릭터 id만 있고 지어 준 이름이 없는 프로필도 옮긴다", () => {
+    expect(migrateLegacyCharacters({ ...meta, character: "maki" })).toEqual({ ...meta, character: "soba" });
   });
 
   it("AC-5 바꿀 것이 없으면 받은 레코드를 그대로 돌려준다", () => {

@@ -1,0 +1,203 @@
+/* 결제 칸. Figma 252:6680 아래(고르기 전), 256:21668(연간 고른 뒤), 256:22834(체험 자격 없음), 256:24248(상태 줄), 258:25057(창립가) */
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  /* 테두리 2 안쪽에서 카드가 위 12, 좌우 24에 온다. 아래는 홈 막대 자리(34)나 12 중 큰 쪽이다 */
+  padding: calc(var(--space-3) - 2px) calc(var(--space-6) - 2px) max(var(--safe-area-bottom), var(--space-3));
+  border: 2px solid var(--color-brown);
+  background: var(--color-stage);
+}
+.waiting {
+  margin: 0;
+  padding: var(--space-6) 0;
+  font-size: var(--font-size-label);
+  text-align: center;
+  color: var(--color-ink-3);
+}
+.plans {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 11px;
+}
+/* 카드 테두리 1.2는 1px 테두리에 같은 색 안쪽 그림자 0.2를 더해 그린다. 글은 테두리 바깥에서 위 12, 왼쪽 14에 오고, 마지막 줄 아래는 띄우지 않는다 */
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding: calc(var(--space-3) - var(--hairline-width)) calc(14px - var(--hairline-width)) 0;
+  border: var(--hairline-width) solid var(--color-line);
+  box-shadow: inset 0 0 0 0.2px var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-stage);
+  color: var(--color-ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* 고른 칸의 2px 테두리는 1px 테두리에 안쪽 그림자 1px을 더해 그려 칸 크기와 글 자리가 바뀌지 않는다 */
+.plan[aria-checked="true"] {
+  border-color: var(--color-brown);
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-brown);
+}
+.planHead {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.dot {
+  flex: none;
+  width: 16px;
+  height: 16px;
+  /* 1.5 굵기: 1px 테두리에 같은 색 안쪽 그림자 0.5 */
+  border: var(--hairline-width) solid var(--color-stamp-empty-edge);
+  box-shadow: inset 0 0 0 0.5px var(--color-stamp-empty-edge);
+  border-radius: var(--radius-pill);
+}
+.plan[aria-checked="true"] .dot {
+  border-color: var(--color-brown);
+  box-shadow: inset 0 0 0 0.5px var(--color-brown);
+  background: var(--color-brown);
+}
+.planName {
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--color-brown);
+}
+.badge {
+  margin-left: auto;
+  padding: 2px 5px;
+  background: var(--color-cream);
+  font-size: var(--font-size-eyebrow);
+  font-weight: 500;
+  line-height: 14px;
+  color: var(--color-brown);
+}
+.price {
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.planBody {
+  display: flex;
+  flex-direction: column;
+  font-size: var(--font-size-caption);
+  line-height: 15px;
+  color: var(--color-ink-warm);
+}
+.planLead {
+  margin-bottom: var(--hairline-width);
+  font-size: var(--font-size-caption);
+  font-weight: 700;
+  color: var(--color-brown);
+}
+.lifetime {
+  align-self: flex-start;
+  padding: 2px 0 var(--space-1);
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 500;
+  line-height: 16px;
+  color: var(--color-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+/* 결제 실패, 승인 기다림, 복원 결과. 비었으면 자리를 차지하지 않는다 */
+.status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+}
+/* 한 줄 칸(Figma 256:24251): 높이 46, 글은 테두리 안쪽 왼쪽 14에 13 크기로 온다 */
+.status[data-line] {
+  min-height: 46px;
+  padding: var(--space-2) calc(var(--space-4) - 2px);
+  font-size: var(--font-size-label);
+  border: 1px solid var(--color-fold);
+  background: var(--color-cream);
+}
+.status:empty {
+  display: none;
+}
+.retry {
+  flex: none;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  cursor: pointer;
+}
+/* 말은 Figma처럼 가운데보다 2 위에 둔다 */
+.cta {
+  min-height: 46px;
+  padding: 0 0 var(--space-1);
+  border: 0;
+  border-radius: var(--radius-control);
+  background: var(--color-brown);
+  color: var(--color-stage);
+  font: inherit;
+  font-size: var(--font-size-body);
+  font-weight: 700;
+  line-height: 18px;
+  cursor: pointer;
+}
+.cta:disabled {
+  background: var(--color-line);
+  color: var(--color-ink-3);
+  cursor: default;
+}
+.plan:focus-visible,
+.lifetime:focus-visible,
+.retry:focus-visible,
+.cta:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* Figma 글 상자 폭 314에서 낱말 사이로 줄이 나뉜다 */
+.notes {
+  max-width: 314px;
+  word-break: keep-all;
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  line-height: 16px;
+  color: var(--color-ink-3);
+}
+.links {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  line-height: 13px;
+}
+.links a {
+  color: var(--color-ink-2);
+}
+/* 누르는 높이는 44를 지키되 줄 높이는 글자만큼만 차지한다 */
+.later {
+  margin: calc((var(--font-size-label) * 1.2 - var(--size-tap)) / 2) 0 calc((var(--font-size-label) * 1.2 - var(--size-tap)) / 2) auto;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.later:focus-visible {
+  outline: 2px solid var(--color-brown);
+  outline-offset: 2px;
+}

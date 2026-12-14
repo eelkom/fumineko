@@ -1,0 +1,124 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:4076",
+    "name": "무료 낮 (돌아온 날, 기본 무대)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 1046,
+    "height": 184,
+    "scale": 2
+  },
+  "frames": {
+    "252:4076": {
+      "name": "무료 낮 (돌아온 날, 기본 무대)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:4246": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 1058,
+      "w": 343,
+      "h": 160,
+      "fill": "#f4f1ec",
+      "stroke": "#e4ded6",
+      "strokeWidth": 1
+    },
+    "252:4247": {
+      "name": "FUMINEKO 단골",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 33,
+      "y": 1076,
+      "w": 93,
+      "h": 13,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "FUMINEKO 단골",
+        "color": "#6b6159",
+        "fontSize": 11,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    },
+    "252:4248": {
+      "name": "후미네 마당이 북적여요",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 33,
+      "y": 1096,
+      "w": 165,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "후미네 마당이 북적여요",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4249": {
+      "name": "친구가 매일 번갈아 놀러 와요. 꾸미기도 열려요",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 33,
+      "y": 1124,
+      "w": 268,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "친구가 매일 번갈아 놀러 와요. 꾸미기도 열려요",
+        "color": "#6b6159",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4250": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 33,
+      "y": 1158,
+      "w": 309,
+      "h": 44,
+      "fill": "#ffffff",
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "252:4251": {
+      "name": "7일 무료로 해 보기",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 129.5,
+      "y": 1170,
+      "w": 116,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "7일 무료로 해 보기",
+        "color": "#2e2620",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

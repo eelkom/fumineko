@@ -105,22 +105,33 @@ interface LinkStampProps {
   /** 허리 띠의 위아래 y. 우표는 그 가운데에 붙는다 */
   top: number;
   bottom: number;
+  /** 누운 몸이면 마디 번호. 작은 스티커로 삐뚤게 붙인다 */
+  sticker?: number | undefined;
 }
 
 /**
  * 마디 하나의 우표(마디 안쪽 좌표 x 0..linkW). 기록 마디는 그날 기분 우표, 선물 마디는 선물 우표다.
  * 우표 종류에 없는 집중 마디는 같은 틀에 집중 색과 지그재그를, 예전에 받은 특별 무늬는 받은 그대로 그린다.
  */
-export function LinkStamp({ source, patternId, rarity, mood, ground, top, bottom }: LinkStampProps) {
+/** 누운 몸 위 스티커 우표의 크기(허리 띠 우표에 대한 배율) */
+const STICKER_SCALE = 0.68;
+
+export function LinkStamp({ source, patternId, rarity, mood, ground, top, bottom, sticker }: LinkStampProps) {
   // 등급 표시(금빛 테두리)는 그리지 않는다. 예전에 받은 특별 무늬(epic)만 받은 무늬 그대로 그린다
   if (rarity === "epic") return <Motif patternId={patternId} ink="#fff" />;
   // 허리 띠 우표만 흰 톱니다
   const box = { size: "M" as const, x: (FRAME.linkW - LINK_STAMP.w) / 2, y: (top + bottom - LINK_STAMP.h) / 2, width: LINK_STAMP.w, height: LINK_STAMP.h, edge: BODY_EDGE };
   const kind = stampKindOf(source, patternId, mood);
-  if (kind) return <SvgStamp kind={kind} {...box} />;
-  return (
+  const stamp = kind ? (
+    <SvgStamp kind={kind} {...box} />
+  ) : (
     <SvgStampFrame ground={ground ?? linkColor("focus")} {...box}>
       <Motif patternId={patternId} ink="#fff" />
     </SvgStampFrame>
   );
+  if (sticker === undefined) return stamp;
+  // 누운 흰 몸 위에는 작은 스티커가 마디마다 -3, 0, 3도로 돌아가며 삐뚤게 붙는다
+  const cx = FRAME.linkW / 2;
+  const cy = (top + bottom) / 2;
+  return <g transform={`translate(${cx} ${cy}) rotate(${(sticker % 3) * 3 - 3}) scale(${STICKER_SCALE}) translate(${-cx} ${-cy})`}>{stamp}</g>;
 }

@@ -70,9 +70,11 @@ test("AC-3 동작 줄이기에서는 자리를 옮기지 않고 불투명도만 
 
   await page.getByRole("navigation").getByRole("link", { name: ko.nav.me }).click();
   await expect(page).toHaveURL(/\/app\/me$/);
+  await page.getByRole("link", { name: "설정" }).click();
+  await expect(page).toHaveURL(/\/app\/me\/settings$/);
 
-  // 누름: 크기 대신 불투명도 0.7. 놓으면 시트가 열린다
-  expect(await pressed(page, "이름 지어 주기")).toEqual({ scale: "1", opacity: "0.7" });
+  // 누름: 크기 대신 불투명도 0.7. 놓으면 언어 시트가 열린다
+  expect(await pressed(page, "언어 한국어")).toEqual({ scale: "1", opacity: "0.7" });
 
   // 시트: 올라오지 않고 fast로 나타난다
   const sheet = page.getByRole("dialog");
@@ -132,6 +134,6 @@ test("AC-2 AC-3 탭, 설정, 목록, 달과 날 넘기기에는 모션이 없고
   await expect(day).toBeHidden();
 
   // 누름: 0.97로 준다
-  await page.goto("/ko/app/me");
-  expect(await pressed(page, "이름 지어 주기")).toEqual({ scale: "0.97", opacity: "1" });
+  await page.goto("/ko/app/me/settings");
+  expect(await pressed(page, "언어 한국어")).toEqual({ scale: "0.97", opacity: "1" });
 });

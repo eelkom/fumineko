@@ -1,0 +1,27 @@
+import { firstMetOn } from "@fumineko/domain";
+import { useMemo } from "react";
+import { billing } from "@/platform/billing/service";
+import { isAppBuild } from "@/platform/buildTarget";
+import { useAppStore } from "@/store/AppStoreProvider";
+import { useDangolStatus } from "./useDangolStatus";
+
+/**
+ * 단골 마당인가. 결제가 있는 앱에서 단골로 확인되고 후미를 만난 뒤에만 true다.
+ * 단골인지 아직 모르는 동안과 웹, 결제가 없는 앱은 false(무료 마당)다
+ */
+export function useRegular(): boolean {
+  return useRegularStatus().regular;
+}
+
+/**
+ * 단골 마당인가(regular)와, 체험이 아닌 결제로 단골인가(paid). paid는 regular일 때만 true다.
+ * known은 답이 정해졌는가다. 결제가 있는 앱은 스토어에 물은 답이 오기 전까지 false이고, 결제가 없으면 늘 true다
+ */
+export function useRegularStatus(): { regular: boolean; paid: boolean; known: boolean } {
+  const { status } = useDangolStatus();
+  const segments = useAppStore((s) => s.segments);
+  const met = useMemo(() => firstMetOn(segments) !== null, [segments]);
+  const asks = isAppBuild && billing.available;
+  const regular = asks && status?.active === true && met;
+  return { regular, paid: regular && status?.trialEndsAt === null, known: !asks || status !== null };
+}

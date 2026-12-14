@@ -1,4 +1,4 @@
-import { ALL_NOTE_IDS, chooseCharacter, namePet, createEntry, createSegment, markHomeScreenHintShown, markMoveOutHintShown, NOTE_POOLS, setNotesEnabled, type Profile } from "@fumineko/domain";
+import { ALL_NOTE_IDS, createEntry, createSegment, markHomeScreenHintShown, markMoveOutHintShown, NOTE_POOLS, setNotesEnabled, type Profile } from "@fumineko/domain";
 import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -145,29 +145,6 @@ describe("오늘의 답장과 편지 시트", () => {
     expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 접어 둘게.");
     expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 접어 둘게\. \S/);
     expect(sheet.textContent).not.toContain("새 산책 코스");
-  });
-
-  // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-  it.skip.each([
-    ["soba", "소바가 후미의 답장을 물어 왔어요"],
-    ["pote", "포테가 후미의 답장을 물어 왔어요"],
-    ["yuzu", "유즈가 후미의 답장을 물어 왔어요"],
-  ] as const)("짝꿍 AC-3 짝꿍 %s가 있으면 접힌 답장은 짝꿍이 후미의 답장을 물어 온다", async (companion, folded) => {
-    renderToday(createMemoryRepository({ profiles: [chooseCharacter(undefined, companion, clockAt(evening))] }), evening);
-    await record("좋아");
-    expect(await screen.findByRole("button", { name: new RegExp(`^${folded}`) })).toBeTruthy();
-  });
-
-  // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-  it.skip("짝꿍 AC-3 AC-5 짝꿍에게 지어 준 이름 끝 받침에 맞춰 조사를 고르고, 서명은 후미다", async () => {
-    const deps = clockAt(evening);
-    const profile = namePet(namePet(chooseCharacter(undefined, "pote", deps), "pote", "콩떡", deps), "fumi", "나비", deps);
-    renderToday(createMemoryRepository({ profiles: [profile] }), evening);
-    const user = userEvent.setup();
-    await user.click(await screen.findByRole("radio", { name: "좋아" }));
-    await user.click(screen.getByRole("button", { name: "나비에게 보내기" }));
-    await user.click(await screen.findByRole("button", { name: /^콩떡이 나비의 답장을 물어 왔어요/ }));
-    expect(within(await letterSheet()).getByText("나비", { selector: "p" })).toBeTruthy();
   });
 });
 

@@ -1,6 +1,7 @@
 import type { Handoff } from "@fumineko/domain";
 import { useEffect, useState } from "react";
 import { analytics } from "@/platform/analytics";
+import { billing } from "@/platform/billing/service";
 import { currentLanding, readChannel, type Utm } from "@/platform/analytics/utm";
 import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
@@ -61,7 +62,7 @@ export function useIndexedDbStore(): { store: AppStore | null; sync: SyncControl
         if (cancelled) return repo.close();
         const next = createAppStore(repo, browserDeps, analytics, { inApp, linked, handoff: received, utm }, { visitMemory: { recall, remember } });
         const stopDay = startDayWatch(next);
-        const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics });
+        const controller = createSyncController({ store: next, repo, now: browserDeps.now, analytics, onUser: (id, record) => void billing.identify(id, record) });
         cleanup = () => {
           stopDay();
           controller.getState().dispose();

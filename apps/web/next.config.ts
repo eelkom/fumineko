@@ -48,6 +48,7 @@ export const webOnly: NextConfig = {
       "@/platform/LockScrollWhenFits": "./src/platform/LockScrollWhenFits.web.ts",
       "@/platform/haptics": "./src/platform/haptics.web.ts",
       "@/platform/newsAlert/localAlerts": "./src/platform/newsAlert/localAlerts.web.ts",
+      "@/platform/billing/service": "./src/platform/billing/service.web.ts",
       "@/features/newsAlert/NewsAlertScheduler": "./src/features/newsAlert/NewsAlertScheduler.web.ts",
       "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
       "@/platform/widget/widgetBridge": "./src/platform/widget/widgetBridge.web.ts",

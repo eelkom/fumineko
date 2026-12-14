@@ -68,13 +68,24 @@ describe("원문", () => {
 
   it("AC-8 처리방침이 백업을 맡은 곳과 보관 기간을 위탁 표에 밝힌다", () => {
     const rows = {
-      ko: ["| Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |", "| GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) |"],
+      ko: ["| Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록, 단골 구매 항목 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |", "| GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) |"],
       en: ["| Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) |", "| 30 days from when the backup was made (then deleted within a day) |", "| GitHub, Inc. (USA) | Running the backup job (GitHub Actions) |"],
       ja: ["| Cloudflare, Inc.（米国） | 暗号化したバックアップの保管（Cloudflare R2） |", "| バックアップを作った日から30日（過ぎると1日以内に削除） |", "| GitHub, Inc.（米国） | バックアップ作業の実行（GitHub Actions） |"],
     } as const;
     for (const locale of LEGAL_LOCALES) for (const row of rows[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(row);
     // 메일 전달은 그대로 Cloudflare가 맡는다
     expect(LEGAL_SOURCES.privacy.ko).toContain("| Cloudflare, Inc.(미국) | 문의 메일 전달 |");
+  });
+
+  it("Apple 로그인 AC-1 AC-2 처리방침이 Apple 로그인으로 받는 정보와 Apple을 위탁 표에 세 언어 모두 적는다", () => {
+    const expected = {
+      ko: ["Apple 계정 이메일(이용자가 이메일 가리기를 고르면 Apple이 만든 전달용 주소)", "| Google이나 Apple로 로그인할 때 |", "| Apple Inc.(미국) | 로그인 수단 | 로그인 정보 |"],
+      en: ["Apple account email (or a relay address made by Apple if you choose Hide My Email)", "| When you sign in with Google or Apple |", "| Apple Inc. (USA) | Sign-in | Sign-in information |"],
+      ja: ["Appleアカウントのメールアドレス（「メールを非公開」を選ぶとAppleが作る転送用アドレス）", "| GoogleまたはAppleでログインするとき |", "| Apple Inc.（米国） | ログイン手段 | ログイン情報 |"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) for (const text of expected[locale]) expect(LEGAL_SOURCES.privacy[locale], locale).toContain(text);
+    // 앱은 Apple에 이메일만 요청하므로 Apple이 넘겨주는 이름은 적지 않는다
+    expect(LEGAL_SOURCES.privacy.ko).not.toContain("이름(Apple이 넘겨주는 값)");
   });
 
   it("Vercel 방문 통계 AC-5 처리방침이 방문 통계의 목적, 항목, 1개월 보관, 쿠키 없음을 적는다", () => {
@@ -111,6 +122,19 @@ describe("원문", () => {
     }
   });
 
+  it("Apple 계정 탈퇴 AC-1 AC-2 회원탈퇴 안내가 설정에서 탈퇴하는 길, Apple 연결 끊기, 이메일 가리기 주소로 요청하는 길을 세 언어로 적는다", () => {
+    const says = {
+      ko: ["Google이나 Apple로 로그인해 계정을 만들었다면", "오른쪽 위 톱니를 눌러 설정을 엽니다", "3. 계정에서 회원탈퇴를 누릅니다.", "Apple 확인 창이 한 번 더 뜨고", "로그인 및 보안의 Apple로 로그인 목록에서 후미냥을 지웁니다", "그 전달용 주소를 적어 주세요"],
+      en: ["signing in with Google or Apple", "tap the gear at the top right to open Settings", "3. Under Account, tap Delete account.", "an Apple confirmation appears once more", "go to Sign-In & Security, and remove Fumineko from the Sign in with Apple list", "please include that relay address in your email"],
+      ja: ["GoogleまたはAppleでログインしてアカウントを作った場合は", "右上の歯車を押して「設定」を開きます", "3. 「アカウント」で「退会」を押します。", "Appleの確認画面がもう一度表示され", "「サインインとセキュリティ」の「Appleでサインイン」の一覧からふみねこを削除します", "メールにその転送用アドレスを書いてください"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) {
+      for (const text of says[locale]) expect(LEGAL_SOURCES["account-delete"][locale], locale).toContain(text);
+      // 지금 화면에 없는 자리(기록 지키기)로 안내하지 않는다
+      expect(LEGAL_SOURCES["account-delete"][locale], locale).not.toMatch(/기록 지키기|Keep your records|記録のバックアップ/);
+    }
+  });
+
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {
     expect(JSON.stringify(LEGAL_SOURCES)).not.toMatch(/[–—·]/);
   });
@@ -134,5 +158,34 @@ describe("parseLegal", () => {
       { kind: "list", ordered: false, items: [[{ kind: "text", text: "점" }]] },
       { kind: "table", head: [[{ kind: "text", text: "가" }], [{ kind: "text", text: "나" }]], rows: [[[{ kind: "text", text: "1" }], [{ kind: "text", text: "2" }]]] },
     ]);
+  });
+});
+
+describe("이용약관의 단골과 변경", () => {
+  const terms = LEGAL_SOURCES.terms;
+
+  it("AC-1 단골 조항이 결제, 갱신, 해지, 가격, 체험, 환불을 앱 마켓 절차와 법령에 맡긴다", () => {
+    for (const title of ["제8조 단골", "제9조 결제, 갱신과 해지", "제10조 무료 체험", "제11조 청약철회와 환불", "제12조 단골이 끝난 뒤"]) expect(terms.ko).toContain(`## ${title}`);
+    expect(terms.ko).toContain("결제, 자동 갱신, 해지는 앱 마켓의 정책과 절차를 따릅니다.");
+    expect(terms.ko).toContain("청약철회와 환불은 관련 법령과 앱 마켓의 환불 정책을 따르며");
+    expect(terms.ko).toContain("평생 단골은 운영자가 서비스를 운영하는 동안 단골 기능을 쓸 수 있습니다.");
+    expect(terms.ko).toContain("유료 전환의 안내와 동의는 관련 법령과 앱 마켓의 절차를 따릅니다.");
+    expect(terms.ko).toContain("법령이 정한 청약철회 권리는 이 조로 제한되지 않고");
+    expect(terms.ko).not.toContain("바뀌는 것(바뀌는 때, 가격, 결제 방법)에 동의한 것으로 봅니다");
+    expect(terms.en).not.toContain("deemed to agree that, as shown");
+    expect(terms.ja).not.toContain("同意したものとみなします。\n3. 体験中");
+  });
+
+  it("AC-2 AC-3 약관 변경과 서비스 종료에 고정된 일수가 없고, 불리하지 않은 변경은 바로 시행할 수 있다", () => {
+    for (const locale of LEGAL_LOCALES) expect(terms[locale], locale).not.toMatch(/\d+\s*(일 전|days? (before|in advance)|日前)/);
+    expect(terms.ko).toContain("이용자에게 불리하지 않은 변경은 실은 때부터 시행할 수 있습니다.");
+    expect(terms.ko).toContain("이용자에게 불리한 변경은 시행 전에 상당한 기간을 두고");
+    expect(terms.ko).toContain("서비스를 끝내려면 미리 알리고");
+  });
+
+  it("AC-4 계정과 로그인 수단은 Google과 Apple이다", () => {
+    expect(terms.ko).toContain("Google이나 Apple 로그인으로");
+    expect(terms.en).toContain("signing in with Google or Apple");
+    expect(terms.ja).toContain("GoogleまたはAppleのログイン");
   });
 });

@@ -84,7 +84,7 @@ test("AC-8 돌아보기는 기록 전후로 axe 위반이 없다", async ({ page
   expect((await new AxeBuilder({ page }).analyze()).violations, "기록 뒤").toEqual([]);
 });
 
-test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
+test("월간 카드 AC-1 AC-3 AC-4 쪽지 없이 담장 달력과 후미의 한 줄로 두 비율 카드가 그려지고 넘치지 않으며, 시트에 axe 위반이 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });
@@ -95,17 +95,20 @@ test("월간 카드 AC-1 AC-2 AC-4 간직한 쪽지와 함께 두 비율 카드�
   await nav(page).getByRole("link", { name: "돌아보기" }).click();
   await monthly(page).getByRole("button", { name: "카드로 공유" }).click();
   const sheet = page.getByRole("dialog", { name: /월 카드로 공유$/ });
-  await expect(sheet.getByText("간직한 쪽지 1장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeVisible();
+  // 간직한 쪽지가 있어도 카드에 쪽지를 넣지 않으니 장수 안내와 한 줄 기록 스위치가 없다
+  await expect(sheet.getByRole("img", { name: /카드 미리보기$/ })).toBeVisible();
+  await expect(sheet.getByText(/간직한 쪽지/)).toHaveCount(0);
+  await expect(sheet.getByRole("switch")).toHaveCount(0);
   const preview = sheet.getByRole("img", { name: /카드 미리보기$/ });
   await expect(preview).toHaveAttribute("data-ratio", "story");
   await expect(preview).toHaveAttribute("data-fits", "true");
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await sheet.getByRole("radio", { name: "피드 4:5" }).check();
+  await sheet.getByRole("radio", { name: "피드 3:4" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
-  expect(size).toEqual([1080, 1350]);
+  expect(size).toEqual([1080, 1440]);
   await expect(sheet.getByRole("link", { name: "이미지 저장" })).toHaveAttribute("download", /^fumineko-\d{4}-\d{2}\.png$/);
 });
 
@@ -248,7 +251,9 @@ test("달력 밀기 AC-2 AC-3 담장 달력을 손가락으로 오른쪽으로 �
   await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
 });
 
-test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같은 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
+test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 끝이 둥글고 살짝 기운 짧은 갈색 막대가 있고 우표 줄은 그대로다", async ({ page }) => {
+  // 오늘 줄에 다른 우표(오지 않은 날의 빈 틀)가 있어야 줄 맞춤을 잴 수 있다. 토요일이면 오늘 줄에 오늘 우표만 남으므로 수요일로 둔다
+  await page.clock.setFixedTime(new Date("2026-11-25T12:00:00+09:00"));
   await page.goto("/ko/app");
   await ready(page);
   await recordToday(page, "좋아", { read: false });
@@ -262,7 +267,7 @@ test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같
     return {
       weight: getComputedStyle(day).fontWeight,
       color: getComputedStyle(day).color,
-      bar: { width: bar.width, height: bar.height, background: bar.backgroundColor },
+      bar: { width: bar.width, height: Math.round(parseFloat(bar.height) * 10) / 10, background: bar.backgroundColor, radius: bar.borderTopLeftRadius, tilted: bar.transform !== "none" },
       shadow: getComputedStyle(stamp).boxShadow,
     };
   });
@@ -277,22 +282,26 @@ test("AC-1 AC-2 AC-3 AC-4 담장 달력의 오늘 숫자 아래에 위젯과 같
     };
     return { ink: read("--color-ink"), brown: read("--color-brown") };
   });
+  // 오늘 막대: 16×2.8, 3도 기운다(DayStamp.module.css)
+  const BAR = { width: 16, height: 2.8, tilt: 3 };
   expect(look).toEqual({
     weight: "700",
     color: tokens.ink,
-    bar: { width: "14px", height: "2px", background: tokens.brown },
+    bar: { width: `${BAR.width}px`, height: BAR.height, background: tokens.brown, radius: "99px", tilted: true },
     shadow: "none",
   });
   // 막대는 숫자 가운데 아래에 있고 우표와 겹치지 않는다
-  const place = await today.evaluate((el) => {
+  const place = await today.evaluate((el, BAR) => {
     const day = el.querySelector("[data-tone='today']")!;
     const r = day.getBoundingClientRect();
     const bar = getComputedStyle(day, "::after");
     const left = r.left + parseFloat(bar.left) + parseFloat(bar.marginLeft);
     const top = r.top + parseFloat(bar.top);
     const stampTop = el.querySelector("[data-stamp]")!.getBoundingClientRect().top;
-    return { offCenter: Math.abs(left + 7 - (r.left + r.width / 2)), gapBelow: stampTop - (top + 2) };
-  });
+    // 기운 막대는 끝이 세로로 폭 × sin(기울기) / 2 만큼 더 내려온다
+    const tiltDrop = (BAR.width * Math.sin((BAR.tilt * Math.PI) / 180)) / 2;
+    return { offCenter: Math.abs(left + BAR.width / 2 - (r.left + r.width / 2)), gapBelow: stampTop - (top + BAR.height + tiltDrop) };
+  }, BAR);
   expect(place.offCenter).toBeLessThanOrEqual(0.5);
   expect(place.gapBelow).toBeGreaterThanOrEqual(1);
   // 오늘이 아닌 칸에는 막대가 없다

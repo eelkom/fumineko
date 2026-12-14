@@ -1,0 +1,74 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:4076",
+    "name": "무료 낮 (돌아온 날, 기본 무대)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 180,
+    "height": 392,
+    "scale": 2
+  },
+  "frames": {
+    "252:4076": {
+      "name": "무료 낮 (돌아온 날, 기본 무대)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:4087": {
+      "name": "후미네 마당",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 192,
+      "w": 83,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "후미네 마당",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4088": {
+      "name": "낮 1:30",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 318,
+      "y": 195,
+      "w": 41,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "낮 1:30",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4089": {
+      "name": "마당 무대",
+      "type": "FRAME",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 224,
+      "w": 343,
+      "h": 340,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2.5
+    }
+  }
+}

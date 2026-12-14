@@ -1,6 +1,6 @@
-/* 확인 창: 화면 가운데 뜨는 크림 상자, 갈색 테두리, 세로로 쌓은 버튼. 디자인 기준 7절 */
+/* 확인 창: 화면 가운데 뜨는 크림 상자, 갈색 테두리, 세로로 쌓은 버튼. 디자인 기준 7절(Figma 256:24217: 폭 327, 좌우 여백 24) */
 .dialog {
-  width: min(320px, calc(100% - var(--space-12)));
+  width: min(327px, calc(100% - var(--space-12)));
   max-height: calc(100% - var(--space-12));
   margin: auto;
   padding: 0;
@@ -52,12 +52,14 @@
   margin: 0;
   font-size: var(--font-size-note);
   font-weight: 700;
+  line-height: 1.5;
 }
 .lead {
   margin: 0;
-  font-size: var(--font-size-chip);
-  line-height: 1.6;
-  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  /* Figma 13 크기 1.5배 줄은 한 줄 20으로 쌓인다 */
+  line-height: 20px;
+  color: var(--color-ink-warm);
 }
 .actions {
   display: flex;

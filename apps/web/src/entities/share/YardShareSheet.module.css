@@ -1,0 +1,34 @@
+/* 메시지 칸: 이름 한 줄, 입력 칸, 그 아래 오늘 한 줄 불러오기 */
+.field {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+}
+.label {
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  color: var(--color-ink-warm);
+}
+.input {
+  min-height: 44px;
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-control);
+  background: var(--color-stage);
+  font-family: var(--font-family-hand);
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--color-brown);
+}
+.load {
+  justify-self: start;
+  min-height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}

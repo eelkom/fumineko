@@ -74,6 +74,9 @@ export function dayCells(dates: readonly LocalDate[], data: ReportData, today: L
   });
 }
 
+/** 쉼 우표로 보이는 날(후미가 온 뒤 기록하지 않고 지난 날, 쉬기를 누른 오늘)의 수. 예시 우표를 겹친 달력은 겹친 칸으로 센다 */
+export const countRested = (days: readonly { state: DayCell["state"] }[]): number => days.filter((d) => d.state === "rested").length;
+
 /** 칸들을 날 단위로 센다. 기분 개수는 기분 1~5 순서 */
 function countDays(days: readonly DayCell[]) {
   const recorded = days.filter((d) => d.state === "recorded");
@@ -81,6 +84,7 @@ function countDays(days: readonly DayCell[]) {
     recordedDays: recorded.length,
     noteCount: recorded.filter((d) => d.state === "recorded" && d.noteId).length,
     moodCounts: MOODS.map((m) => recorded.filter((d) => d.state === "recorded" && d.mood === m).length),
+    restedDays: countRested(days),
   };
 }
 
@@ -121,18 +125,3 @@ export function monthlyReport(data: ReportData, today: LocalDate, month: LocalDa
 }
 export type MonthlyReport = ReturnType<typeof monthlyReport>;
 
-/**
- * 월간 카드에 넣을 그달 간직한 쪽지. report.days는 날짜 오름차순이라 뒤에서부터 본다. 쪽지가 있는 기록한 날 가운데 그날 기록의 쪽지를 간직한 날을 최근 것부터 max장 고른다.
- * 그날 한 줄(line)은 카드가 켤 때만 쓴다.
- */
-export function keptNotes(report: MonthlyReport, entries: readonly Entry[], max: number): { date: LocalDate; noteId: NoteId; line?: string }[] {
-  const byDate = latestEntryByDate(entries);
-  const picked: { date: LocalDate; noteId: NoteId; line?: string }[] = [];
-  for (const day of [...report.days].reverse()) {
-    if (picked.length >= max) break;
-    const entry = byDate.get(day.date);
-    if (day.state !== "recorded" || !day.noteId || !entry?.noteKept) continue;
-    picked.push({ date: day.date, noteId: day.noteId, ...(entry.note ? { line: entry.note } : {}) });
-  }
-  return picked;
-}

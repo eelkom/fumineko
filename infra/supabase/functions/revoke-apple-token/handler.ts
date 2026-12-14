@@ -19,23 +19,8 @@ export type Deps = {
   now(): number;
 };
 
-/**
- * 함수가 Supabase Auth를 부를 때 쓰는 공개 키. 플랫폼이 주는 `SUPABASE_PUBLISHABLE_KEYS`(이름과 키의 JSON)에서 `default`나 첫 키를 고르고,
- * 그것이 없는 환경(옛 로컬 CLI)에서만 옛 `SUPABASE_ANON_KEY`를 쓴다
- */
-export function publishableKey(keys: string | undefined, legacy: string | undefined): string | undefined {
-  try {
-    const parsed: unknown = keys ? JSON.parse(keys) : null;
-    if (parsed && typeof parsed === "object") {
-      const named = parsed as Record<string, unknown>;
-      const key = named["default"] ?? Object.values(named)[0];
-      if (typeof key === "string" && key) return key;
-    }
-  } catch {
-    // 읽을 수 없으면 옛 키로 간다
-  }
-  return legacy || undefined;
-}
+/** 함수가 Supabase Auth를 부를 때 쓰는 공개 키 */
+export { pickKey as publishableKey } from "../_shared/supabaseKeys.ts";
 
 export const APPLE_AUTH = "https://appleid.apple.com";
 const CLIENT_SECRET_SECONDS = 300;

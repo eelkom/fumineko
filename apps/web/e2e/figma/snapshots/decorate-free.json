@@ -1,0 +1,253 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:10033",
+    "name": "꾸미기 화면 무료 (잠금)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 78,
+    "height": 714,
+    "scale": 2
+  },
+  "frames": {
+    "252:10033": {
+      "name": "꾸미기 화면 무료 (잠금)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:10037": {
+      "name": "미리보기 (꾸밈 없음, 기본 마당)",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 80,
+      "w": 343,
+      "h": 232,
+      "fill": null,
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1
+    },
+    "252:10094": {
+      "name": "탭 머리",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 330,
+      "w": 110,
+      "h": 36,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:10095": {
+      "name": "머리",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 58,
+      "y": 338,
+      "w": 26,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "머리",
+        "color": "#2e261f",
+        "fontSize": 14,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:10096": {
+      "name": "탭 목",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 130,
+      "y": 330,
+      "w": 110,
+      "h": 36,
+      "fill": "#fcfaf6",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:10097": {
+      "name": "목",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 178.5,
+      "y": 338,
+      "w": 13,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "목",
+        "color": "#2e261f",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:10100": {
+      "name": "고르기 없음",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:10104": {
+      "name": "없음",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 24,
+      "y": 488,
+      "w": 23,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "없음",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:10105": {
+      "name": "고르기 방울 모자",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 132,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:10129": {
+      "name": "빨간 베레모",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 256,
+      "y": 488,
+      "w": 58,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "빨간 베레모",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:10116": {
+      "name": "잠금 딱지 단골",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 192,
+      "y": 390,
+      "w": 42,
+      "h": 16,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:10120": {
+      "name": "단골",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 209,
+      "y": 392,
+      "w": 19,
+      "h": 12,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골",
+        "color": "#ffffff",
+        "fontSize": 10,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:10135": {
+      "name": "고르기 잠옷 고깔",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 534,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:10187": {
+      "name": "단골이 되면 머리, 목, 마당을 꾸밀 수 있어요. 체험이 끝나도 입혀 둔 옷과 마당은 단골 상자에 남아요.",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 684,
+      "w": 268,
+      "h": 36,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되면 머리, 목, 마당을 꾸밀 수 있어요.\n체험이 끝나도 입혀 둔 옷과 마당은 단골 상자에 남아요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": 18
+      }
+    },
+    "252:10188": {
+      "name": "버튼 단골 혜택 보기",
+      "type": "FRAME",
+      "frame": "252:10033",
+      "x": 16,
+      "y": 740,
+      "w": 343,
+      "h": 48,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:10189": {
+      "name": "단골 혜택 보기",
+      "type": "TEXT",
+      "frame": "252:10033",
+      "x": 142.5,
+      "y": 755,
+      "w": 90,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골 혜택 보기",
+        "color": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

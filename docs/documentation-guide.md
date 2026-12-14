@@ -14,7 +14,7 @@
 
 ## AI가 읽기 좋게 쓰는 법
 
-- **상시 로드되는 파일은 작게.** `AGENTS.md`는 200줄 미만. 길어지면 앱별 `AGENTS.md`나 문서로 옮기고 "이 작업 전에 이 문서를 읽어라" 포인터만 남긴다. `@import`는 정리용일 뿐 읽는 양을 줄이지 않는다.
+- **상시 로드되는 파일은 작게.** `AGENTS.md`는 120줄 안쪽. 길어지면 앱별 `AGENTS.md`나 문서로 옮기고 "이 작업 전에 이 문서를 읽어라" 포인터만 남긴다. `@import`는 정리용일 뿐 읽는 양을 줄이지 않는다.
 - **규칙은 확인할 수 있는 명령형으로.** "깔끔하게"가 아니라 "커밋 전 `pnpm turbo run test --affected`를 실행한다". 이유가 비자명하면 한 줄 덧붙인다.
 - **꼭 지켜야 하는 규칙은 문서가 아니라 도구로 강제한다.** 훅, 린트, 타입, CI. 문서는 맥락일 뿐 강제가 아니다.
 - **같은 내용을 두 곳에 쓰지 않는다.** 복사하지 않고 링크한다. 두 문서가 다르게 말하면 에이전트가 아무 쪽이나 고른다.
@@ -47,7 +47,7 @@ P0 = MVP 착수 전, P1 = 출시 전, P2 = 출시 후.
 
 ```
 fumineko/
-├─ AGENTS.md                        P0  AI 공통 규칙 (200줄 이내)
+├─ AGENTS.md                        P0  AI 공통 규칙 (120줄 안쪽)
 ├─ CLAUDE.md                        P0  @AGENTS.md + Claude 전용 메모
 ├─ docs/
 │  ├─ README.md                     P0  문서 지도
@@ -88,7 +88,7 @@ fumineko/
 │  │  └─ plugins/<기능>/                자체 플러그인 (iOS 탭 바 등)
 │  ├─ prototype/                        브라우저 인터랙션 프로토타입
 │  └─ web/                              웹 앱과 약관·공유 링크. 모바일 앱 화면도 여기서
-│     └─ src/platform/billing/          BillingService 인터페이스 + 웹 결제·RevenueCat 어댑터
+│     └─ src/platform/billing/          BillingService 인터페이스 + 웹(결제 없음)·StoreKit 2 플러그인 어댑터
 └─ scripts/                             커밋 메시지 검사 등 저장소 도구
 ```
 
@@ -98,7 +98,7 @@ fumineko/
 
 번호는 미리 잡지 않고 쓸 때 다음 번호를 쓴다. 쓴 것은 `docs/tech/adr/`에 있다.
 
-- 결제는 RevenueCat으로 시작하되 BillingService 인터페이스 뒤에 숨긴다
+- 결제는 StoreKit 2와 Supabase로 직접 관리하고 BillingService 인터페이스 뒤에 숨긴다(ADR 0020)
 - 사용자 식별·익명 계정 전략
 - local-first SQLite + 백업 포맷 버전 관리
 
@@ -117,5 +117,5 @@ fumineko/
 - [Claude Code 메모리](https://code.claude.com/docs/en/memory), [Claude Code 모범 사례](https://code.claude.com/docs/en/best-practices)
 - [ADR (Martin Fowler)](https://www.martinfowler.com/bliki/ArchitectureDecisionRecord.html), [MADR](https://github.com/adr/madr)
 - [Amplitude 데이터 플래닝](https://amplitude.com/docs/data/data-planning-playbook), [Segment 트래킹 플랜](https://www.twilio.com/docs/segment/protocols/tracking-plan/best-practices)
-- [RevenueCat Entitlements](https://www.revenuecat.com/docs/getting-started/entitlements), [Offerings](https://www.revenuecat.com/docs/offerings/overview)
+- [StoreKit 2](https://developer.apple.com/documentation/storekit/in-app-purchase), [App Store Server Notifications V2](https://developer.apple.com/documentation/appstoreservernotifications)
 - [W3C Design Tokens 2025.10](https://www.w3.org/community/reports/design-tokens/CG-FINAL-format-20251028/), [Expo Apple 개인정보 가이드](https://docs.expo.dev/guides/apple-privacy/)

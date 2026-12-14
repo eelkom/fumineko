@@ -10,7 +10,7 @@ let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
-function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn() } = {}) {
+function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn(), onUser = vi.fn() } = {}) {
   const repo = createMemoryRepository();
   const store = createAppStore(repo, deps);
   const engine = vi.fn<typeof runSync>(async () => (outcome === "synced" ? { status: "synced", pulled: 0, pushed: 0 } : { status: outcome }));
@@ -28,10 +28,11 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
     },
     sync: { push: vi.fn(), pull: vi.fn() },
     legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
+    dangol: { record: vi.fn(async (transactions: readonly string[]) => transactions.map(() => "applied" as const)) },
   };
   const loadServices = vi.fn(async () => services);
-  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod() });
-  return { repo, store, engine, services, loadServices, controller, listeners };
+  const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod(), onUser });
+  return { repo, store, engine, services, loadServices, controller, listeners, onUser };
 }
 
 function memoryLastMethod() {
@@ -121,6 +122,33 @@ describe("동기화 시점", () => {
     expect(await repo.syncState.get()).toBeUndefined();
   });
 
+  it("#479 AC-8 로그인한 사람이 바뀔 때마다 단골 구매 기록을 옮기도록 알리고, 같은 사람이면 다시 알리지 않는다", async () => {
+    const { controller, listeners, onUser } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    listeners.forEach((l) => l({ id: "u1", email: "a@example.com" } as AuthUser));
+    listeners.forEach((l) => l(null));
+    listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
+    expect(onUser.mock.calls.map(([id]) => id)).toEqual(["u1", null, "u2"]);
+    expect(onUser.mock.calls[1]).toEqual([null]);
+  });
+
+  it("AC-8 로그인하면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다", async () => {
+    const { controller, onUser, services } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    const record = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
+    await expect(record(["jws-1"])).resolves.toEqual(["applied"]);
+    expect(services.dangol.record).toHaveBeenCalledWith(["jws-1"]);
+  });
+
+  it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 곳이 아무것도 보내지 않는다", async () => {
+    const { controller, onUser, services, listeners } = setup();
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    const forFirst = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
+    listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
+    await expect(forFirst(["jws-1"])).resolves.toEqual([]);
+    expect(services.dangol.record).not.toHaveBeenCalled();
+  });
+
   it("다른 탭에서 로그아웃하면 손님으로 돌아가고 기록이 바뀌어도 동기화하지 않는다", async () => {
     const { engine, controller, listeners, store } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
@@ -204,7 +232,7 @@ describe("동기화 시점", () => {
       lock: (fn) => fn(),
     });
     controller.getState().dispose();
-    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signIn: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
+    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signIn: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } });
     await vi.advanceTimersByTimeAsync(10);
     expect(onChange).not.toHaveBeenCalled();
     expect(engine).not.toHaveBeenCalled();
@@ -217,7 +245,7 @@ describe("동기화 시점", () => {
     const loadServices = vi
       .fn()
       .mockRejectedValueOnce(new Error("chunk"))
-      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } });
+      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } });
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
     await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("chunk");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
@@ -309,7 +337,7 @@ describe("로그인 시작", () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
     const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "redirected" }));
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
     expect(signIn).toHaveBeenCalledWith("google", "/ko/app");
@@ -405,7 +433,7 @@ describe("앱 네이티브 로그인", () => {
     const repo = createMemoryRepository();
     const store = { get: vi.fn(() => "google" as const), save: vi.fn() };
     const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "signed_in", user: { id: "u1", method: "apple" } }));
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, loadEngine: async () => vi.fn(async () => ({ status: "synced" as const, pulled: 0, pushed: 0 })), lock: (fn) => fn(), lastLoginMethod: store });
     expect(controller.getState().lastMethod).toBe("google");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false, method: "apple" });

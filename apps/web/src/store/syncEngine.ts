@@ -1,5 +1,5 @@
 import { PUSH_BATCH_MAX, syncable, syncRecordSchema, toSyncRecord, type SyncKind, type SyncRecord } from "@fumineko/contracts";
-import { GIFT_SEGMENT_IDS, PROFILE_ID, pulledWinners, type RecordBatch, type RecordMeta } from "@fumineko/domain";
+import { GIFT_SEGMENT_IDS, PROFILE_ID, pulledProfiles, pulledWinners, type Profile, type RecordBatch, type RecordMeta } from "@fumineko/domain";
 import { reportError } from "@/platform/reportError";
 import type { SyncState } from "@/platform/storage/syncState";
 import type { WebRepository } from "@/platform/storage/types";
@@ -50,7 +50,8 @@ function applyIncoming(repo: WebRepository, received: readonly SyncRecord[], joi
       const incoming = received.filter((r) => r.kind === kind).map((r) => r.body as RecordMeta);
       if (!incoming.length) continue;
       const mine = joining ? local[kind].filter((r) => !SHARED_IDS.has(r.id)) : local[kind];
-      const winners = pulledWinners(mine, incoming);
+      // 프로필은 마당과 설정을 칸별로 합친다. 한 기기가 마당을 여는 사이 다른 기기에서 바꾼 설정이 지워지지 않게 한다
+      const winners = kind === "profile" ? pulledProfiles(mine as Profile[], incoming as Profile[]) : pulledWinners(mine, incoming);
       if (!winners.length) continue;
       batch[STORE_OF[kind]] = winners;
       count += winners.length;

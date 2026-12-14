@@ -16,7 +16,7 @@
 | `apps/prototype` | 정적 HTML 프로토타입 | Artifact | 있음 |
 | `packages/domain` | 도메인 스키마(zod)와 규칙 함수, 저장소 인터페이스. 플랫폼 의존 없음. 모델의 의도는 [data-model.md](data-model.md) | 앱에 포함 | 있음 |
 | `packages/pet-geometry` | 캐릭터 그림 계산(ADR 0006이 `dachs-geometry`라 부른 패키지. 캐릭터가 여럿이라 pet으로 둔다. 마디 배치, 이음선·선물 덩이, 자라는 모션의 이징 곡선, 파도·기지개·앞구르기 곡선, 걷기 박자). 의존성 없는 순수 함수. 그림 자체(부위 모양, 무늬)는 웹 DOM 컴포넌트(`apps/web/src/entities/pet`)에 두고 모바일 앱도 그 컴포넌트를 그대로 쓴다(ADR 0016) | 앱에 포함 | 있음 |
-| `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약, Apple 토큰 취소 함수 계약 있음. 서버 API·결제는 그 작업 때 |
+| `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약, Apple 토큰 취소 함수 계약, 결제 상품과 나라별 가격 있음. 서버 API는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
 | `packages/legal` | 이용약관, 개인정보처리방침, 계정 삭제 안내 원문(ko 정본, en·ja 번역 마크다운)과 문서마다 판·시행일, 운영자 정보, 웹 주소. `pnpm gen`이 원문을 `generated/sources.ts`로 묶는다 | 앱에 포함 | 웹 있음 |
@@ -39,7 +39,7 @@ iOS와 Android는 저장소나 앱을 나누지 않는다. 플랫폼마다 다�
 | 네이티브가 쓰는 도메인 상수 | `packages/domain` | iOS 위젯(Swift), Android 모듈(Kotlin) | 생성 스크립트가 `Generated*.swift`·`Generated*.kt`를 만들고 커밋 |
 | API 계약 | `packages/contracts` (zod) | server, mobile, web | import. OpenAPI 문서는 생성물 |
 | 앱이 iOS 위젯에 넘기는 자료(JSON 모양, 버전) | `packages/contracts`의 `widget` (zod) | web(앱 빌드), iOS 위젯(Swift) | 앱은 import해 App Group에 JSON을 쓴다. 파일 이름, 버전, 우표 종류는 `pnpm gen`이 `generated/WidgetContract.swift`로 내고 앱 플러그인과 위젯이 함께 쓴다. 날짜 규칙은 `packages/domain`의 `widgetDays`가 정하고 위젯은 그날 자료를 고르기만 한다 |
-| 결제 상품 ID·엔타이틀먼트 | `packages/contracts` | web(앱 빌드 포함), server | import. 스토어 콘솔·RevenueCat 설정은 출시 체크리스트로 대조 |
+| 결제 상품 ID·엔타이틀먼트·나라별 가격·출시일 | `packages/contracts` | web(앱 빌드 포함), server | import. 스토어 콘솔 설정은 출시 체크리스트로 대조 |
 | 문구 | `packages/i18n` | mobile, web, iOS 위젯 | import. 위젯용 문자열 파일과 웹 오류 화면용 오류 문구(`generated/errorMessages.ts`)는 생성물. 웹 브라우저 코드는 진입점 대신 `/locales`·`/error-messages`만 가져온다. 웹 빌드는 문구 JSON을 미리 컴파일해(next-intl `messages.precompile`) 브라우저에서 ICU 파서를 뺀다. 그래서 진입점은 JSON import 속성을 두지 않고, Node가 바로 읽는 스크립트(Playwright)는 `/node`를 쓴다 |
 | 디자인 토큰 | `packages/tokens` | mobile, web, iOS 위젯 | Style Dictionary로 TS·CSS·Swift 생성 |
 | 약관·처리방침 원문, 판과 시행일, 원문에 끼우는 운영자 정보(언어별 표기) | `packages/legal` | mobile, web | import. 원문 묶음(`generated/sources.ts`)은 생성물. 브라우저 코드는 원문을 싣지 않도록 `/versions`만 가져온다 |
@@ -104,7 +104,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | --- | --- | --- |
 | 커밋 메시지 훅 | `.githooks/commit-msg`로 형식·대시·AI 공동 작성자 표기 검사 | 있음 |
 | 규칙 파일 짝 훅 | `.githooks/pre-commit`으로 `AGENTS.md`마다 `@AGENTS.md`로 불러오는 `CLAUDE.md`가 있는지, 하위 `AGENTS.md`가 루트 라우팅 표에 있는지 검사(Claude Code는 `AGENTS.md`를 직접 읽지 않고, 하위 규칙은 그 폴더 파일을 읽을 때에야 불러온다) | 있음 |
-| Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, `.env`·스토어 키 접근 차단. 작업이 끝날 때마다 typecheck·test를 도는 훅은 두지 않는다(RAM 8GB에서 턴마다 무겁고, 검사는 `AGENTS.md` "검증 범위"와 독립 리뷰어의 직접 실행이 맡는다) | 앱 첫 출시 전 |
+| Claude Code 훅 | 파일 수정 뒤 포맷·빠른 린트, `.env`·스토어 키 접근 차단. 작업이 끝날 때마다 typecheck·test를 도는 훅은 두지 않는다(RAM 8GB에서 턴마다 무겁고, 검사는 `docs/tech/git-workflow.md` "검증 범위"와 독립 리뷰어의 직접 실행이 맡는다) | 앱 첫 출시 전 |
 | GitHub Actions CI | `ci.yml`(PR·main 푸시. 문서만 바뀌면 시작하지 않는다. 문서는 `docs/`(번들 예산을 테스트가 읽는 `docs/product/non-functional.md` 제외), 모든 `README.md`, `REVIEW.md`, `.claude/skills/`·`.claude/agents/`, 이슈·PR 양식이고 약관 원문과 `AGENTS.md`·`CLAUDE.md`는 문서로 치지 않는다): 생성 파일 검사, `turbo run lint typecheck test`(PR은 `--affected`, main 푸시는 전체이고 바뀌지 않은 패키지는 turbo 캐시가 건너뛴다), 웹이 영향받으면(main 푸시는 늘) 빌드 뒤 번들 크기 검사, 저장소 스크립트 테스트와 규칙 파일 짝 검사, PR에서만 도는 `db` job이 러너의 PostgreSQL로 띄운 임시 DB에서 `infra/supabase/test/run.sh`(마이그레이션 두 번 적용, 사용자 격리, 충돌 규칙, 겹친 올리기, 동의 기록)와 `infra/supabase/backup/test.sh`(백업 덤프, 확인, 암호화, 풀기, 복원 왕복). main 푸시에서 이 job들이 실패하면 `main-red` 라벨 이슈를 열거나 댓글을 달고, 다시 초록이 되면 닫는다(main 푸시에서 건너뛴 `db`·`e2e`는 실패로 세지 않는다. 문서만 바뀐 푸시는 워크플로가 돌지 않아 열린 이슈가 다음 코드 푸시까지 남는다). `pr.yml`(PR, 본문을 고쳐도 다시 돈다): 모든 커밋 메시지와 "수용 기준" 표의 "독립 리뷰" 칸이 채워졌고 최종 판정에 미해결이 없는지(문서만 바뀐 PR은 건너뜀). 체크아웃은 `fetch-depth: 0`과 `filter: blob:none`(얕은 클론이면 모든 패키지를 바뀐 것으로 본다) | 있음 |
 | 비밀 값 검사 | gitleaks를 CI와 커밋 훅에. 비공개 개인 저장소에서는 GitHub push protection을 쓸 수 없다 | 앱 첫 출시 전 |
 | 웹 E2E CI | `ci.yml`의 `e2e` job: `verify`가 웹이 영향받았다고 판정한 draft 아닌 PR에서 프로덕션 빌드를 한 번 띄워 Playwright·axe를 모두 돌린다(Desktop Chrome, Pixel 7). CI에서만 실패한 테스트를 한 번 다시 돌린다. **핵심(필수)**: `@core` 태그를 붙인 기록 보존 검사(`today.spec.ts`의 기록 저장과 새로고침 복원, 두 탭 동시 기록 뒤 새로고침해도 마디가 하나). `scripts/check-e2e-core.mjs`가 JSON 보고서에서 재시도 뒤 최종 결과를 보고, 실패하거나 건너뛰었거나 보고서가 없거나 보고서 맨 위에 실행 오류가 있으면(빌드·브라우저 설치 실패, 핵심 밖 spec 파일의 불러오기 오류 포함. 이때는 핵심이 돌았다고 믿을 수 없다) job을 붉힌다. 재시도로 통과하면 "핵심 E2E 흔들림" 경고를 남기고 이슈로 추적한다. 핵심에는 UI 배치와 무관하게 기록이 사라지지 않음을 보는 검사만 붙이고, 붙이기 전 CI 기록에서 실패와 흔들림이 없음을 확인한다. **전체(비필수)**: 그 밖의 실패와 흔들림은 job을 붉히지 않고 다른 제목의 경고로 남기며 실패한 시도의 `test-results/`를 `e2e-trace` 아티팩트로 14일 둔다. 두 결과는 job 요약("웹 E2E 결과")에 따로 적히므로 워크플로 초록만으로 전체 E2E 통과를 말하지 않는다. 전체를 필수로 올리는 조건: 웹 화면이 시안 배치에 맞춰졌고, 그 뒤 4주 동안 테스트나 환경 탓의 실패와 흔들림 경고가 없을 때(실제 결함을 잡은 실패는 세지 않는다) | 있음(핵심 필수, 전체 비필수) |
@@ -119,7 +119,7 @@ TypeScript는 `strict`와 `noUncheckedIndexedAccess`를 켠다.
 | 라이브 업데이트 | 웹 빌드만 내려받아 바꾸는 장치. 출시 뒤 고칠 일이 잦아지면 들이고, 같은 네이티브 빌드에만 내보낸다(NFR-REL-02) | 출시 뒤 필요할 때 |
 | 모바일 E2E | Maestro로 핵심 흐름 1~2개 | 첫 내부 테스트 |
 | 코드 리뷰 | PR 전 `/code-review`를 `REVIEW.md` 기준으로 실행 | 지금 |
-| 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`AGENTS.md` Git 규칙 7, `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
+| 프론트엔드 코드 품질 리뷰 | 토스 Frontend Fundamentals 플러그인(`/frontend-fundamentals:review`, 응집도·결합도·예측 가능성·가독성)과 Vercel 스킬 대조를 `/code-review`와 함께 프론트엔드 PR에서 실행하고 PR "코드 리뷰" 표에 출처와 함께 적는다(`REVIEW.md` "리뷰 고르기", `issue-to-pr` 6단계). 플러그인은 `.claude/settings.json`이 커밋으로 고정하고 처음 열 때 설치를 승인한다. 접근성은 이 플러그인에 없어 axe가 맡는다 | 있음 |
 | 분석·오류 수집 | 웹: PostHog(`analytics.track`이 보내는 표의 이벤트만, SDK는 첫 이벤트에서 늦게 불러온다), Vercel Web Analytics(공개 화면 방문, 운영 배포에서만 붙고 주소를 다듬어 보내며 내 기기와 GPC는 뺀다), Sentry(오류에 커밋, 기기, 시간대를 남기고 사용자와 요청 정보는 뺀다, SDK는 페이지를 다 받은 뒤 불러온다). 두 SDK는 `src/platform`과 instrumentation 파일 밖에서 가져오지 못하게 ESLint가 막는다. 앱 빌드도 같은 프로젝트로 PostHog 이벤트와 Sentry 오류를 보내고 environment·`deploy_env` `app`으로 웹과 나눠 보며, Vercel Web Analytics는 싣지 않는다. 계정과 변수는 `docs/ops/accounts-and-secrets.md` | 웹·앱 있음 |
 | React·Next.js 에이전트 스킬 | Vercel `vercel-react-best-practices`를 내용 확인 뒤 `.claude/skills/`에 넣었다(출처와 이 저장소에서 읽는 법은 그 폴더의 `SOURCE.md`). `next-best-practices`는 스킬에서 빠지고 Next.js 내장 문서(`next/dist/docs`)로 옮겨 가서 `apps/web/AGENTS.md`가 그 문서를 가리킨다. 코드 나누는 원칙은 ADR 0004·0006이 우선 | 있음 |
 | GitHub issue types·fields | 개인 저장소에서도 쓸 수 있다. FR-ID·영향 범위·배포 유형을 필드로 두는 것을 검토 | 저장소 연결 후 |

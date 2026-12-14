@@ -1,0 +1,85 @@
+/* Figma 252:5152. 탭 바 위 8px에 뜨는 343px 카드, 갈색 1.5 테두리와 그림자, 왼쪽 84px 그림 칸, 오른쪽 위 닫기 */
+.card {
+  position: fixed;
+  inset: auto 0 calc(var(--app-bottom-inset) + var(--space-2)) 0;
+  z-index: 1;
+  display: flex;
+  gap: var(--space-3);
+  width: calc(100% - var(--app-gutter) * 2);
+  max-width: calc(var(--space-column) - var(--app-gutter) * 2);
+  margin-inline: auto;
+  /* 그림 칸과 글은 카드 왼쪽 끝에서 14. 1.5 테는 1px 테두리와 안쪽 그림자 0.5px(디자인 기준 1 시각) */
+  padding: var(--space-4) var(--space-8) var(--space-4) calc(var(--space-3) + var(--hairline-width));
+  border: var(--hairline-width) solid var(--color-brown);
+  background: var(--color-stage);
+  box-shadow:
+    inset 0 0 0 0.5px var(--color-brown),
+    0 4px 14px var(--color-shadow);
+}
+.art {
+  display: grid;
+  flex: none;
+  place-items: center;
+  width: 84px;
+  height: 84px;
+  background: var(--color-cream);
+}
+.text {
+  display: grid;
+  align-content: start;
+  gap: calc(var(--space-1) * 1.5);
+  min-width: 0;
+}
+.title {
+  margin: 0;
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 17px;
+  color: var(--color-brown);
+}
+.body {
+  margin: 0;
+  font-size: var(--font-size-caption);
+  line-height: 14px;
+  color: var(--color-ink-warm);
+}
+.cta {
+  justify-self: start;
+  min-height: var(--size-tap);
+  /* 글은 설명 아래 14, 누르는 영역 44는 위아래로 넘친다 */
+  margin: calc(var(--space-1) * -1) 0 calc(var(--space-3) * -1);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  line-height: 16px;
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.close {
+  position: absolute;
+  top: 0;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: var(--size-tap);
+  height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-ink-warm);
+  cursor: pointer;
+}
+.cta:focus-visible,
+.close:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+/* 떠 있는 카드 높이(그림 칸 84px와 위아래 여백)와 탭 바 사이 간격만큼의 빈자리 */
+.room {
+  height: calc(84px + var(--space-4) * 2 + var(--space-2));
+}

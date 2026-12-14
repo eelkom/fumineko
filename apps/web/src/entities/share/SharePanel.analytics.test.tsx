@@ -29,7 +29,6 @@ async function openPostcard() {
         localDate="2026-11-28"
         day="11.28"
         name="후미"
-        askName={false}
         kept={false}
         keeping={false}
         keepFailed={false}

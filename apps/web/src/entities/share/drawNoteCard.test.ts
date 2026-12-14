@@ -131,21 +131,10 @@ describe("받은 답장 엽서", () => {
     expect(x! + w!).toBeCloseTo(pic.x + pic.width - 68 * k);
   });
 
-  // 오늘 무대처럼 짝꿍은 담장 갓돌(무대 아래에서 72) 위 왼쪽 8에 키 54로 앉는다(Today.module.css .companion, 확정 시안 22, 24)
-  it("짝꿍 AC-2 짝꿍이 있으면 그림 면 왼쪽 담장 갓돌 위에 보통 몸으로 앉고, 없으면 그리지 않는다", () => {
-    const pic = pictureRect("feed");
-    const k = pic.width / 420;
-    const without = fakeContext();
-    drawNoteCard(without.ctx, { ...base, ratio: "feed", alley: fakeImage, pet: { image: fakeImage, width: 400, height: 130 } });
-    expect(without.images).toHaveLength(2);
+  it("AC-5 짝꿍 그림은 없다. 그림 면에는 골목과 후미만 그린다", () => {
     const { ctx, images } = fakeContext();
-    drawNoteCard(ctx, { ...base, ratio: "feed", alley: fakeImage, pet: { image: fakeImage, width: 400, height: 130 }, companion: { image: fakeImage, width: 150, height: 130 } });
-    const [x, y, w, h] = images[2]!;
-    expect(x).toBeCloseTo(pic.x + 8 * k);
-    expect(h).toBeCloseTo(54 * k);
-    expect(w).toBeCloseTo((150 / 130) * 54 * k);
-    // 발바닥(그림 y=108)이 갓돌 선에 닿는다
-    expect(y! + (108 / 130) * h!).toBeCloseTo(pic.y + pic.height - 72 * k);
+    drawNoteCard(ctx, { ...base, ratio: "feed", alley: fakeImage, pet: { image: fakeImage, width: 400, height: 130 } });
+    expect(images).toHaveLength(2);
   });
 
   it("한 줄은 켤 때만 들어가고, 가장 긴 한 줄(80자)도 잘리지 않는다", () => {

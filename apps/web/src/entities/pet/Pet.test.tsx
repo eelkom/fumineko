@@ -6,6 +6,8 @@ import { CHARACTERS } from "@fumineko/domain";
 import { MotionDurationBump } from "@fumineko/tokens";
 import { readFileSync } from "node:fs";
 import { INK } from "./art/common";
+import { CHARACTER_ART } from "./art/index";
+import { CharacterFace } from "./CharacterFace";
 import { EXPRESSIONS } from "./expression";
 import { MARK, PART, partSelector } from "./parts";
 import { Pet } from "./Pet";
@@ -132,27 +134,20 @@ describe("AC-8 동작 줄이기", () => {
 
 describe("후미와 친구 캐릭터", () => {
   const mark = (c: Element, m: string) => c.querySelectorAll(`[data-mark="${m}"]`);
-  // 머리 모양 표시는 모든 캐릭터에 있고, 나머지는 후미만의 표시다
-  const FUMI_ONLY = [MARK.stripes, MARK.collar, MARK.envelope, MARK.seal];
 
-  it("AC-1 캐릭터를 주지 않으면 후미이고 알아보는 표시 넷이 보인다", () => {
+  it("AC-1 캐릭터를 주지 않으면 후미이고, 다리 없이 누운 흰 몸에 우표 마디가 이어진다", () => {
     const { container } = render(<Pet links={sampleLinks(3)} moodColor="var(--color-mood-4)" />);
+    expect(container.firstElementChild!.getAttribute("data-character")).toBe("fumi");
     // 한 몸 허리에 마디 우표 셋
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.waist)}`)).toHaveLength(1);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
-    // 이마 세 줄 무늬는 한 획에 세 줄이다
-    const stripes = mark(container, MARK.stripes);
-    expect(stripes).toHaveLength(1);
-    expect(stripes[0]!.getAttribute("d")!.match(/M/g)).toHaveLength(3);
-    expect(mark(container, MARK.collar)).toHaveLength(1);
-    expect(mark(container, MARK.envelope)).toHaveLength(1);
-    expect(mark(container, MARK.seal)[0]!.getAttribute("fill")).toBe("var(--color-mood-4)");
+    // 다리가 없다
+    expect(container.querySelector("[class*=leg]")).toBeNull();
     expect(mark(container, MARK.head).length).toBeGreaterThan(0);
   });
 
-  it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s는 후미의 무늬와 봉투를 쓰지 않는다", (c) => {
+  it.each(["soba", "pote", "yuzu"] as const)("AC-1 친구 %s도 머리 모양과 마디 우표를 그린다", (c) => {
     const { container } = render(<Pet character={c} links={sampleLinks(3)} moodColor="red" />);
-    for (const m of FUMI_ONLY) expect(mark(container, m), m).toHaveLength(0);
     expect(mark(container, MARK.head).length).toBeGreaterThan(0);
     expect(container.querySelectorAll(`[data-layer=fill] ${partSelector(PART.pattern)}`)).toHaveLength(3);
   });
@@ -186,7 +181,7 @@ describe("FR-REWARD-01 FR-DOG-01 후미 몸은 한 몸 허리에 마디마다 M 
     const { container } = render(<Pet links={sampleLinks(4)} moodColor="red" />);
     const seams = [...fill(container).querySelectorAll(partSelector(PART.seam))];
     expect(seams).toHaveLength(5);
-    for (const l of seams) expect([l.getAttribute("stroke"), l.getAttribute("stroke-opacity"), l.getAttribute("stroke-width")]).toEqual(["#3A1D0E", "0.3", "1.6"]);
+    for (const l of seams) expect([l.getAttribute("stroke")?.toUpperCase(), l.getAttribute("stroke-opacity"), l.getAttribute("stroke-width")]).toEqual(["#3A1D0E", "0.3", "1.6"]);
   });
 
   it("AC-4 마디 가운데에 35×21.6 M 우표가 붙고, 선물 마디는 크래프트색 선물 우표, 기록 마디는 그날 기분 우표다", () => {
@@ -280,6 +275,29 @@ describe("FR-DOG-03 후미 표정 아홉 가지", () => {
     expect(eyeRadii("meh")).toHaveLength(2);
   });
 
+  it("AC-2 후미 왼쪽 수염 두 가닥은 머리 윤곽 안쪽에서 시작한다", () => {
+    const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" />);
+    const head = container.querySelector('[data-layer="fill"] [data-mark="head"]')!;
+    const whiskers = [...head.parentElement!.querySelectorAll("path")].find((p) => p.getAttribute("stroke-width") === "1.3")!;
+    // 머리 왼쪽 끝은 x -33이다. 왼쪽 수염 두 가닥이 그보다 안쪽에서 시작한다
+    const starts = [...whiskers.getAttribute("d")!.matchAll(/M(-?\d+(?:\.\d+)?) /g)].map((m) => Number(m[1])).filter((x) => x < 0);
+    expect(starts).toHaveLength(2);
+    for (const x of starts) expect(x).toBeGreaterThan(-33);
+  });
+
+  it("AC-3 얼굴만 그린 후미는 왼쪽과 오른쪽 수염 시작점이 머리 가운데에서 같은 거리다", () => {
+    const { Face } = CHARACTER_ART.fumi;
+    const { container } = render(
+      <svg>
+        <Face />
+      </svg>,
+    );
+    const whiskers = [...container.querySelectorAll("path")].find((p) => p.getAttribute("stroke-width") === "1.3")!;
+    const starts = [...whiskers.getAttribute("d")!.matchAll(/M(-?\d+(?:\.\d+)?) /g)].map((m) => Number(m[1]));
+    expect(new Set(starts.filter((x) => x < 0))).toEqual(new Set([-34]));
+    expect(new Set(starts.filter((x) => x > 0))).toEqual(new Set([34]));
+  });
+
   it("AC-1 얼굴은 채움 층에만 있고 외곽선 층에는 없다", () => {
     const { container } = render(<Pet links={sampleLinks(2)} moodColor="red" expression="sleep" />);
     expect(container.querySelectorAll("[data-expression]")).toHaveLength(1);
@@ -327,5 +345,52 @@ describe("화면 밖 몸짓 멈춤", () => {
   it("AC-4 멈춤 표시가 붙으면 그림 안의 모든 몸짓이 멈춘다", () => {
     const css = readFileSync("src/entities/pet/Pet.module.css", "utf8");
     expect(css).toMatch(/\.pet\[data-offscreen\],\s*\.pet\[data-offscreen\] \*\s*\{\s*animation-play-state: paused !important;/);
+  });
+});
+
+describe("손 선", () => {
+  /** svg 안의 손 선 필터 값과, 그 필터를 쓰는 묶음이 같은 svg 안에 있는지 */
+  const handLines = (root: ParentNode) =>
+    [...root.querySelectorAll("svg")].flatMap((svg) =>
+      [...svg.querySelectorAll(":scope > defs > filter")].map((filter) => ({
+        id: filter.id,
+        used: svg.querySelector(`[filter="url(#${filter.id})"]`) !== null,
+        baseFrequency: Number(filter.querySelector("feTurbulence")!.getAttribute("baseFrequency")),
+        numOctaves: Number(filter.querySelector("feTurbulence")!.getAttribute("numOctaves")),
+        seed: Number(filter.querySelector("feTurbulence")!.getAttribute("seed")),
+        scale: Number(filter.querySelector("feDisplacementMap")!.getAttribute("scale")),
+      })),
+    );
+
+  it("AC-1 얼굴만 그린 후미도 오늘 무대 후미와 같은 흔들림으로 그린다", () => {
+    const { container } = render(
+      <>
+        <Pet links={sampleLinks(2)} moodColor="red" />
+        <CharacterFace character="fumi" size={72} />
+      </>,
+    );
+    const lines = handLines(container);
+    expect(lines).toHaveLength(2);
+    for (const line of lines) {
+      expect(line.used).toBe(true);
+      expect(line).toMatchObject({ baseFrequency: 0.05, numOctaves: 2, seed: 3, scale: 2.2 });
+    }
+    // 얼굴 그림은 모두 손 선 묶음 안에 있다
+    const face = container.querySelectorAll("svg")[1]!;
+    expect(face.querySelectorAll("[data-hand-line] path").length).toBeGreaterThan(0);
+    expect([...face.querySelectorAll("path")].filter((p) => !p.closest("[data-hand-line]"))).toHaveLength(0);
+  });
+
+  it("AC-3 한 화면에 그림이 여럿이어도 필터 id가 겹치지 않는다", () => {
+    const { container } = render(
+      <>
+        <Pet links={sampleLinks(2)} moodColor="red" />
+        <CharacterFace character="fumi" size={72} />
+        <CharacterFace character="fumi" size={40} expression="great" />
+      </>,
+    );
+    const ids = handLines(container).map((l) => l.id);
+    expect(ids).toHaveLength(3);
+    expect(new Set(ids).size).toBe(3);
   });
 });

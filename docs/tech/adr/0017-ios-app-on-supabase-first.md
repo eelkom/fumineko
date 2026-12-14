@@ -1,6 +1,6 @@
 # 0017. iOS 앱을 Supabase 백엔드로 먼저 출시하고, 자체 서버 이전은 나중에 한다
 
-- 상태: Accepted (2026-12-06)
+- 상태: Accepted (2026-12-06). 결제(RevenueCat) 부분은 [ADR 0020](0020-dangol-billing-self-managed.md)이 대체한다(Superseded in part by ADR 0020)
 - 관련: [ADR 0005](0005-auth-sync-supabase-first.md)("옮기는 순서"를 이 결정이 대체. Supabase로 시작하는 결정과 어댑터 원칙은 그대로), [ADR 0011](0011-supabase-seoul-single-project.md), [ADR 0012](0012-app-login-google-apple.md), [ADR 0016](0016-mobile-capacitor-wraps-web-app.md), `docs/product/non-functional.md` NFR-COMPAT-02·NFR-DATA-01, `docs/ops/db-backup.md`
 
 ## 맥락

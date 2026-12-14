@@ -19,7 +19,7 @@ function open(entries: Entry[], { notesOn = true, onClose = vi.fn() } = {}) {
   const store = createAppStore(createMemoryRepository({ ...data, profiles: notesOn ? [] : [setNotesEnabled(undefined, false, at(1))] }), clockAt(new Date(2026, 10, 26, 9)));
   renderWithIntl(
     <AppStoreProvider store={store}>
-      <MonthShareSheet report={monthlyReport(data, "2026-11-26")} entries={entries} month="11월" title="11월의 후미" summary="편지 3통을 맡겼어요." notesOn={notesOn} onClose={onClose} />
+      <MonthShareSheet report={monthlyReport(data, "2026-11-26")} today="2026-11-26" month="11월" title="11월의 후미" summary="편지 3통을 맡겼어요." onClose={onClose} />
     </AppStoreProvider>,
   );
   return onClose;
@@ -32,34 +32,18 @@ describe("월간 카드 공유 시트", () => {
     const sheet = await screen.findByRole("dialog", { name: "11월 카드로 공유" });
     const ratio = within(sheet).getByRole("radiogroup", { name: "카드 비율" });
     expect((within(ratio).getByRole("radio", { name: "스토리 9:16" }) as HTMLInputElement).checked).toBe(true);
-    await user.click(within(ratio).getByRole("radio", { name: "피드 4:5" }));
-    expect((within(ratio).getByRole("radio", { name: "피드 4:5" }) as HTMLInputElement).checked).toBe(true);
+    await user.click(within(ratio).getByRole("radio", { name: "피드 3:4" }));
+    expect((within(ratio).getByRole("radio", { name: "피드 3:4" }) as HTMLInputElement).checked).toBe(true);
     await user.click(within(sheet).getByRole("heading", { name: "11월 카드로 공유" }));
     expect(onClose).not.toHaveBeenCalled();
     await user.click(within(sheet).getByRole("button", { name: "닫기" }));
     expect(onClose).toHaveBeenCalledOnce();
   });
 
-  it("AC-2 간직한 쪽지 장수를 알린다(스토리 두 장, 피드 한 장)", async () => {
+  it("AC-2 AC-3 쪽지를 넣지 않으니 쪽지 장수 안내와 한 줄 기록 스위치가 없다", async () => {
     open([kept(3), kept(10), kept(24)]);
-    const user = userEvent.setup();
     const sheet = await screen.findByRole("dialog");
-    expect(within(sheet).getByText("간직한 쪽지 2장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeTruthy();
-    await user.click(within(sheet).getByRole("radio", { name: "피드 4:5" }));
-    expect(within(sheet).getByText("간직한 쪽지 1장이 들어가요. 한 줄 기록은 켤 때만 들어가요.")).toBeTruthy();
-  });
-
-  it("AC-3 한 줄 기록 넣기는 꺼진 채 열리고, 간직한 쪽지가 없거나 쪽지를 껐으면 달력만 들어간다고 알린다", async () => {
-    open([createEntry(at(3), { mood: 4 })]);
-    const user = userEvent.setup();
-    const sheet = await screen.findByRole("dialog");
-    const toggle = within(sheet).getByRole("switch", { name: "한 줄 기록 넣기" });
-    expect(toggle.getAttribute("aria-checked")).toBe("false");
-    expect(within(sheet).getByText("간직한 쪽지가 없어 달력만 들어가요.")).toBeTruthy();
-    await user.click(toggle);
-    expect(toggle.getAttribute("aria-checked")).toBe("true");
-    cleanup();
-    open([kept(3)], { notesOn: false });
-    expect(within(await screen.findByRole("dialog")).getByText("간직한 쪽지가 없어 달력만 들어가요.")).toBeTruthy();
+    expect(within(sheet).queryByRole("switch")).toBeNull();
+    expect(within(sheet).queryByText(/간직한 쪽지/)).toBeNull();
   });
 });
