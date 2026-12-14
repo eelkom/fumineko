@@ -23,8 +23,9 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  min-height: 60px;
-  padding: var(--safe-area-top) var(--space-3) 0 var(--space-2);
+  /* 위에서 머리선까지 60, 머리선 2 */
+  min-height: calc(var(--safe-area-top) + 62px);
+  padding: var(--safe-area-top) calc(var(--space-6) + 2px) 0 var(--space-2);
   border-bottom: 2px solid var(--color-brown);
 }
 .close,
@@ -37,8 +38,12 @@
   font: inherit;
   cursor: pointer;
 }
+/* 구매 복원은 글 오른쪽 끝이 화면 끝에서 26 안쪽이다 */
 .restore {
+  padding: 0;
   font-size: var(--font-size-label);
+  line-height: 16px;
+  color: var(--color-ink-2);
   text-decoration: underline;
   text-underline-offset: 4px;
 }
@@ -49,18 +54,20 @@
   flex: 1;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: var(--space-6) var(--space-6);
+  padding: calc(var(--space-4) + 2px) var(--space-6) var(--space-6);
 }
 .eyebrow {
   margin: 0;
   font-size: var(--font-size-eyebrow);
+  font-weight: 500;
+  line-height: 13px;
   color: var(--color-ink-3);
 }
 .title {
-  margin: var(--space-2) 0 0;
+  margin: calc(var(--space-1) + var(--hairline-width)) 0 0;
   font-size: var(--font-size-title);
   font-weight: 700;
-  line-height: 1.35;
+  line-height: 1.2;
 }
 /* 첫 친구 다음 날의 머리말(Figma 252:7943): 그날 말이 먼저 굵게 오고 제목이 조금 작다 */
 .offerEyebrow {
@@ -81,16 +88,16 @@
   display: block;
 }
 .lead {
-  margin: var(--space-2) 0 0;
+  margin: calc(var(--space-2) + 2px) 0 0;
   font-size: var(--font-size-label);
-  line-height: 1.5;
+  line-height: 16px;
   color: var(--color-ink-warm);
 }
 .hero {
   display: block;
   width: 100%;
   height: auto;
-  margin-top: var(--space-5);
+  margin-top: calc(var(--space-2) + 2px);
   border: 2px solid var(--color-brown);
 }
 .benefitsTitle {
