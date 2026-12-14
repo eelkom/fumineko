@@ -160,7 +160,8 @@ test("모서리 AC-2 AC-3 세 탭의 테두리 있는 상자는 모두 모서리
     }
     // 후미 탭은 후미네 마당이라 무대에 후미의 말풍선(18)이 있다. 말풍선 밖의 둥근 상자는 없어야 한다
     const found = await rounded();
-    expect(found.filter((t) => !t.startsWith("P 18px")), tab).toEqual([]);
-    if (tab === "후미") expect(found.some((t) => t.startsWith("P 18px")), tab).toBe(true);
+    const bubble = (t: string) => tab === "후미" && t.startsWith("P 18px");
+    expect(found.filter((t) => !bubble(t)), tab).toEqual([]);
+    if (tab === "후미") expect(found.some(bubble), tab).toBe(true);
   }
 });
