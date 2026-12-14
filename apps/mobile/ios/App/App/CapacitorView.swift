@@ -20,6 +20,10 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FuminekoWidgetPlugin())
         bridge?.registerPluginInstance(FuminekoBillingPlugin())
+        // 첫 파일이 언어를 고르기 전에 기기 언어 목록 전체를 넣는다. 웹뷰의 navigator.languages는 첫 언어 하나뿐이다
+        webView?.configuration.userContentController.addUserScript(
+            WKUserScript(source: Self.deviceLanguagesScript(Locale.preferredLanguages), injectionTime: .atDocumentStart, forMainFrameOnly: true)
+        )
         // 문서를 다 읽으면 마지막 안전 영역을 한 번 더 넣는다. 첫 실행에서 값이 첫 문서보다 먼저 정해져 빈 문서에 들어간 경우를 덮는다
         loadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] webView, change in
             guard change.newValue == false, let insets = self?.injectedSafeArea else { return }
@@ -53,6 +57,12 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
             WKUserScript(source: source, injectionTime: .atDocumentStart, forMainFrameOnly: true)
         )
         webView.evaluateJavaScript(source)
+    }
+
+    /// 기기 언어 목록을 `window.fuminekoDeviceLanguages`로 넣는다. 이름은 `apps/web/src/platform/appLocale.ts`의 `APP_DEVICE_LANGUAGES`다
+    static func deviceLanguagesScript(_ languages: [String]) -> String {
+        let data = (try? JSONSerialization.data(withJSONObject: languages)) ?? Data("[]".utf8)
+        return "window.fuminekoDeviceLanguages = \(String(decoding: data, as: UTF8.self));"
     }
 
     private static func safeAreaScript(_ insets: UIEdgeInsets) -> String {

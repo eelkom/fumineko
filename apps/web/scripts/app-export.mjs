@@ -9,7 +9,7 @@ import nextEnv from "@next/env";
 import { DEFAULT_LOCALE, LOCALES } from "@fumineko/i18n/locales";
 import { LEGAL_PATHS } from "@fumineko/legal/versions";
 import { ColorBg } from "@fumineko/tokens";
-import { APP_LOCALE_MEMORY, pickStartLocale } from "../src/platform/appLocale.ts";
+import { APP_DEVICE_LANGUAGES, APP_LOCALE_MEMORY, pickStartLocale } from "../src/platform/appLocale.ts";
 import { deviceMemoryKey } from "../src/platform/deviceMemory.ts";
 import { LICENSES_PATH } from "../src/shared/lib/legalLinkOrder.ts";
 
@@ -19,13 +19,15 @@ export const APP_PAGES = ["/app", ...Object.values(LEGAL_PATHS), LICENSES_PATH];
 /** 언어 폴더 밖에서 남기는 것. 화면의 JS·CSS·글꼴과 단골 결제 화면 그림이다 */
 const KEEP_AT_ROOT = new Set(["_next", "dangol"]);
 
-/** 앱을 켜면 처음 여는 파일. 고른 언어, 기기 언어, 기본 언어 순으로 골라 그 언어의 오늘 화면으로 바로 옮긴다 */
+/** 앱을 켜면 처음 여는 파일. 고른 언어, 기기 언어(앱이 넘긴 목록 전체, 없으면 웹뷰 언어), 기본 언어 순으로 골라 그 언어의 오늘 화면으로 바로 옮긴다 */
 export function launcherHtml() {
   const pick = `(${pickStartLocale.toString()})`;
   const script = [
     "var saved = null;",
     `try { saved = localStorage.getItem(${JSON.stringify(deviceMemoryKey(APP_LOCALE_MEMORY))}); } catch (e) {}`,
-    "var languages = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];",
+    // iOS 앱은 기기 언어 목록 전체를 넣어 둔다. 웹뷰의 navigator.languages는 첫 언어 하나뿐이다
+    `var device = typeof window !== "undefined" && window[${JSON.stringify(APP_DEVICE_LANGUAGES)}];`,
+    "var languages = device && device.length ? device : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];",
     `var locale = ${pick}(saved, languages, ${JSON.stringify(LOCALES)}, ${JSON.stringify(DEFAULT_LOCALE)});`,
     // 정적 빌드는 페이지마다 폴더의 index.html이라 끝에 /를 붙인다
     'location.replace("/" + locale + "/app/");',

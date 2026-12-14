@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join, relative } from "node:path";
 import { runInNewContext } from "node:vm";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { pickStartLocale } from "@/platform/appLocale";
+import { APP_DEVICE_LANGUAGES, pickStartLocale } from "@/platform/appLocale";
 import { PUBLIC_PAGES } from "@/seo/publicPages";
 import { appExport } from "../next.config";
 // @ts-expect-error 저장소 스크립트(.mjs)라 타입이 없다
@@ -37,6 +37,27 @@ describe("앱을 켤 때 여는 언어", () => {
     expect(run({ "app-device:locale": "ja" }, ["en-US"])).toBe("/ja/app/");
     expect(run({}, ["zh-Hans-CN"])).toBe("/en/app/");
     expect(run({}, ["fr"])).toBe("/en/app/");
+  });
+
+  it("앱이 넘긴 기기 언어 목록이 있으면 웹뷰가 알려 주는 첫 언어 대신 그 목록 전체로 고른다", () => {
+    const html = launcherHtml();
+    const script = html.slice(html.indexOf("<script>") + "<script>".length, html.indexOf("</script>"));
+    const run = (stored: Record<string, string>, device: string[] | undefined, webView: string[]) => {
+      const location = { replace: (to: string) => (location.to = to), to: "" };
+      const localStorage = { getItem: (key: string) => stored[key] ?? null };
+      const window: Record<string, unknown> = device ? { [APP_DEVICE_LANGUAGES]: device } : {};
+      runInNewContext(script, { window, location, localStorage, navigator: { languages: webView, language: webView[0] } });
+      return location.to;
+    };
+    // AC-1 기기 언어가 "중국어, 일본어" 순이면 웹뷰는 중국어만 알려 주지만 일본어로 연다
+    expect(run({}, ["zh-Hans-KR", "ja-KR"], ["zh-Hans-KR"])).toBe("/ja/app/");
+    // AC-2 중국어뿐이면 영어
+    expect(run({}, ["zh-Hans-KR"], ["zh-Hans-KR"])).toBe("/en/app/");
+    // AC-3 앱 안에서 고른 언어가 먼저다
+    expect(run({ "app-device:locale": "ko" }, ["zh-Hans-KR", "ja-KR"], ["zh-Hans-KR"])).toBe("/ko/app/");
+    // 목록이 비었거나 없으면 웹뷰 언어로 고른다
+    expect(run({}, [], ["ja-JP"])).toBe("/ja/app/");
+    expect(run({}, undefined, ["ja-JP"])).toBe("/ja/app/");
   });
 });
 
