@@ -44,6 +44,16 @@ export interface FigmaNodeCheck {
   accept?: Partial<Record<FigmaProp, string | number>>;
 }
 
+/** 앱 대상의 가짜 스토어 상태 */
+export interface AppState {
+  /** 연간 구독 단골 권한이 있다 */
+  dangol?: boolean;
+  /** false면 연간 체험 자격이 없다(이미 쓴 계정) */
+  trial?: boolean;
+  /** 결제 버튼을 눌렀을 때 스토어의 답. failed는 스토어 오류다 */
+  purchase?: "purchased" | "pending" | "cancelled" | "failed";
+}
+
 export interface FigmaTarget {
   /** 스냅샷 파일 이름(영문 소문자와 -) */
   name: string;
@@ -56,6 +66,8 @@ export interface FigmaTarget {
    * app 대상은 `e2e:app`(playwright.app.config.ts)만 돌린다. 정적 빌드라 경로 끝에 /를 붙인다
    */
   build?: "app";
+  /** 앱 대상의 가짜 스토어 상태(`e2e/figma/appBridge.ts`). 없으면 연간 체험 자격이 있는 무료 계정이고 결제는 취소된다 */
+  app?: AppState;
   /**
    * 이 화면의 모양을 정하는 소스 폴더(저장소 루트 기준). 이 안의 CSS·TSX가 바뀐 PR에서만 이 대상을 돌린다(`scripts/figma-affected.mjs`).
    * 토큰, 공용 화면 부품, 앱 레이아웃은 모든 대상에 걸리므로 적지 않는다
@@ -82,10 +94,10 @@ const TEXT_NO_W: FigmaProp[] = ["x", "y", "h", "color", "fontSize", "fontWeight"
 const TEXT_CENTER: FigmaProp[] = ["cx", "y", "w", "h", "color", "fontSize", "fontWeight"];
 /**
  * Figma 그림에 변수 대신 손으로 칠한 색을 토큰 색으로 읽는다(`docs/design/design-system.md` 1 시각).
- * 새 후미 페이지의 본문 글자 #2e2620·#2e261f는 color.ink(#111111), 카드 테두리 #e4ded6은 color.line(#e6e6e6)으로 구현한다.
+ * 새 후미 페이지의 본문 글자 #2e2620·#2e261f는 color.ink(#111111), 카드 테두리 #e4ded6은 color.line(#e6e6e6), 고르는 칸 테두리 #e0d9cf는 color.fold(#d9d3c8)로 구현한다.
  * 보조 글자 #6b6159는 기존 토큰 color.ink-warm(#6b5e55)과 같은 색으로 본다(색 허용 안)
  */
-export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#111111", "#2e261f": "#111111", "#e4ded6": "#e6e6e6" };
+export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#111111", "#2e261f": "#111111", "#e4ded6": "#e6e6e6", "#e0d9cf": "#d9d3c8" };
 
 const DIVIDER_NOTE = "세로선은 바깥 테두리 안쪽에만 그린다. Figma 세로선은 위아래 1px이 같은 색 테두리와 겹쳐 보이는 모양이 같아 y와 h는 뺀다";
 /** Figma 버튼 줄은 오른쪽 끝이 356으로 다른 줄(359)보다 3px 안쪽이다. 화면은 좌우 여백 16(디자인 기준 5 무대)의 내용 폭 끝에 맞춘다 */
@@ -118,6 +130,16 @@ async function openPaywall(page: Page) {
   await page.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
   await plans(page).getByRole("radio").first().waitFor();
 }
+const decoTab = (page: Page, name: string) => page.getByRole("tab", { name });
+const decoPanel = (page: Page) => page.getByRole("tabpanel");
+const decoCell = (page: Page, name: RegExp) => decoPanel(page).getByRole("button", { name });
+const decoName = (page: Page, name: RegExp, text: string) => decoCell(page, name).getByText(text, { exact: true });
+/** 꾸미기 화면 머리는 디자인 기준 7절(Figma 256:24507)의 화면 이동 머리라 옛 Figma 꾸미기 프레임의 가운데 제목은 대조하지 않는다 */
+const DECO_BOX: FigmaProp[] = ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"];
+/** Figma 꾸미기 탭(110)과 칸(108) 줄은 오른쪽 끝이 354, 356에서 끝난다. 화면은 내용 폭 343을 셋으로 나눈다(디자인 기준 6 꾸미기 화면) */
+const DECO_GRID = "Figma 탭과 칸 줄이 내용 폭 끝(359)보다 안쪽에서 끝나 화면은 내용 폭을 셋으로 나눈다(디자인 기준 6 꾸미기 화면). 둘째, 셋째 열은 그만큼 오른쪽에 온다";
+/** 고른 칸 이름은 굵다(단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 남아 있다 */
+const DECO_PICKED = "고른 칸 이름은 굵다(디자인 기준 6 꾸미기 화면, 단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 그려져 있다";
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -407,6 +429,31 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
       terms: { id: "252:7938", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "이용약관" }) },
       privacy: { id: "252:7940", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "개인정보처리방침" }) },
+    },
+  },
+  {
+    name: "decorate-free",
+    frame: "252:10033",
+    path: "/ko/app/me/decorate",
+    sources: ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/"],
+    origin: "preview",
+    capture: { above: 2, below: 712 },
+    nodes: {
+      preview: { id: "252:10037", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }) },
+      tabHead: { id: "252:10094", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "머리"), accept: { w: 111.67 }, note: DECO_GRID },
+      tabHeadLabel: { id: "252:10095", kind: "text", props: TEXT, find: (p) => decoTab(p, "머리") },
+      tabNeck: { id: "252:10096", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      tabNeckLabel: { id: "252:10097", kind: "text", props: TEXT, find: (p) => decoTab(p, "목"), accept: { x: 181 }, note: DECO_GRID },
+      none: { id: "252:10100", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      noneName: { id: "252:10104", kind: "text", props: TEXT, find: (p) => decoName(p, /^없음$/, "없음"), accept: { fontWeight: 700 }, note: DECO_PICKED },
+      hat: { id: "252:10105", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^방울 모자/) },
+      beretName: { id: "252:10129", kind: "text", props: TEXT, find: (p) => decoName(p, /^빨간 베레모/, "빨간 베레모"), accept: { x: 258 }, note: DECO_GRID },
+      badge: { id: "252:10116", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => decoPanel(p).locator("[data-lock]").first(), accept: { x: 194.6 }, note: DECO_GRID },
+      badgeText: { id: "252:10120", kind: "text", props: TEXT, find: (p) => decoPanel(p).locator("[data-lock]").first(), accept: { x: 211.6 }, note: DECO_GRID },
+      nightcap: { id: "252:10135", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^잠옷 고깔/) },
+      note: { id: "252:10187", kind: "text", props: TEXT, find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/) },
+      cta: { id: "252:10188", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }) },
+      ctaLabel: { id: "252:10189", kind: "text", props: TEXT, find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }), accept: { color: "#fcfaf6" }, note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)" },
     },
   },
 ];
