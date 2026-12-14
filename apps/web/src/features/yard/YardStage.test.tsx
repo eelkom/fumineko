@@ -178,3 +178,14 @@ describe("후미네 마당 무대", () => {
     expect(document.querySelector("[data-weather]")).toBeNull();
   });
 });
+
+describe("후미네 마당 골목 자리", () => {
+  it("AC-1 골목 땅 선이 Figma처럼 무대 위에서 206이고 집 세 채와 우체통이 그 위에 서서, 후미네 집 귀가 지붕 비탈에 닿는다", () => {
+    renderStage();
+    expect(document.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe("206");
+    // 집 묶음 위끝(지붕 위끝)은 땅 선보다 95 위다
+    expect(document.querySelector("[data-part='houses']")?.getAttribute("transform")).toBe("translate(5 111)");
+    // 우체통(높이 63)은 땅 선 위에 선다(Figma 위끝 143.7)
+    expect(document.querySelector("[data-part='postbox-spot']")?.getAttribute("y")).toBe("143");
+  });
+});

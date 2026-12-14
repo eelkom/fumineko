@@ -159,3 +159,10 @@ describe("단골 하늘 효과(glow)", () => {
     }
   });
 });
+
+describe("골목 땅 선 자리", () => {
+  it("AC-3 높이만 주면 땅 선은 무대 아래에서 21이다(오늘, 놀기 무대)", () => {
+    const { container } = render(<Alley sky="day" height={232} />);
+    expect(container.querySelector("[data-part='ground']")?.getAttribute("y1")).toBe("211");
+  });
+});

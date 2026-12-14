@@ -6,10 +6,10 @@
   border: var(--hairline-width) solid var(--color-brown);
   background: var(--color-stage);
 }
-/* 안내는 무대 안, 골목 땅 선(무대 아래에서 21) 4 아래에 11 크기로 놓인다(Figma 252:9624). 무대 왼쪽에서 4 */
+/* 안내는 무대 안, 골목 땅 선(무대 위에서 206, YARD_ALLEY) 4 아래에 11 크기로 놓인다(Figma 252:9624). 무대 왼쪽에서 4 */
 .keep {
   position: relative;
-  margin: calc(-232px + 211px + 4px) 0 0;
+  margin: calc(-232px + 206px + 4px) 0 0;
   padding-left: 4px;
   font-size: 11px;
   line-height: 13px;
