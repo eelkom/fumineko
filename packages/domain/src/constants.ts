@@ -102,6 +102,11 @@ export const HEART_CELLS_PER_LEVEL = 5;
  * 고개 움직이기는 쓰다듬는 손 쪽으로 고개를 돌리기, 뒹굴기는 봉투를 보낸 아침, 애칭은 나를 부르는 이름, 마중은 봉투를 보내기 전 아침에 마당 문 앞에서 기다리기다
  */
 export const YARD_BEHAVIOR_LEVEL = { headTurn: 2, roll: 3, nickname: 4, greet: 5 } as const;
+
+/** 꾸미기 첫 벌. 자리마다 꾸미기 화면에 놓는 칸 순서다(없음 칸 다음). scarf는 노란 목도리다 */
+export const HEAD_WEAR = ["hat", "beret", "nightcap", "pin", "ribbon"] as const;
+export const NECK_WEAR = ["scarf", "greenScarf"] as const;
+
 /** 앱을 이만큼 이상 열지 않으면 찬 칸이 이만큼 흐려진다. 긴 쪽부터 본다 */
 export const HEART_FADE_RULES = [
   { absentDays: 7, cells: 2 },

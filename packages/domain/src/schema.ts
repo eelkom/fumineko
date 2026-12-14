@@ -5,8 +5,10 @@ import {
   FOCUS_PATTERN,
   FRIEND_IDS,
   GIFT_PATTERN,
+  HEAD_WEAR,
   MOOD_PATTERNS,
   MOODS,
+  NECK_WEAR,
   NICKNAME_MAX_UNITS,
   NOTE_MAX,
   PET_NAME_MAX,
@@ -106,6 +108,13 @@ export const yardSchema = z.object({
   log: z.optional(z.array(z.object({ at: timestamp, kind: z.enum(YARD_LOG_KINDS), friend: z.optional(z.enum(FRIEND_IDS)) }))),
   /** 그날 처음 연 말을 건넨 날. 같은 날 다시 열면 시간대 말을 한다 */
   speechOn: z.optional(localDateSchema),
+  /** 짧은 후미가 입은 것. 다른 판의 앱이 쓴 모르는 옷은 프로필을 버리지 않고 그 자리만 비운다 */
+  wear: z.optional(
+    z.object({
+      head: z.optional(z.catch(z.optional(z.enum(HEAD_WEAR)), undefined)),
+      neck: z.optional(z.catch(z.optional(z.enum(NECK_WEAR)), undefined)),
+    }),
+  ),
   /** 마당을 마지막으로 바꾼 시각. 두 기기의 프로필을 합칠 때 마당은 이 시각이 늦은 쪽을 남긴다 */
   at: z.optional(timestamp),
 });

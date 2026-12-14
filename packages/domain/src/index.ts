@@ -27,5 +27,6 @@ export * from "./widget";
 export * from "./yard";
 export * from "./yardEvents";
 export * from "./yardView";
+export * from "./yardWear";
 export * from "./founding";
 export * from "./dangolOffer";
