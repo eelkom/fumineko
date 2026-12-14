@@ -753,6 +753,37 @@
       "go": "Go to Dress up",
       "entry": "Your outfits and yards are in the member box"
     },
+    "emoticons": {
+      "title": "Stickers",
+      "lead": "Pick one to save to Photos or send in a message.",
+      "save": "Save to Photos",
+      "send": "Send",
+      "failed": "Couldn't make the picture. Pick another one, then try this one again.",
+      "locked": "Stickers open for regulars. Save 20 Fumi stickers to Photos and send them in messages.",
+      "join": "About regulars",
+      "cuts": {
+        "hello": "Hi",
+        "good": "Nice",
+        "great": "The best!",
+        "okay": "So-so",
+        "meh": "Meh",
+        "hard": "Rough day",
+        "letter": "You got mail",
+        "dayOff": "Day off",
+        "goodNight": "Good night",
+        "thanks": "Thank you",
+        "love": "Love you",
+        "cheerUp": "Hang in there",
+        "rooting": "Go for it",
+        "hmm": "Hmm...",
+        "play": "Let's play",
+        "napTogether": "Nap buddies",
+        "congrats": "Congrats!",
+        "sent": "Sent it?",
+        "bestDay": "Best day ever",
+        "pat": "There, there"
+      }
+    },
     "gift": {
       "winter": "A winter gift has arrived",
       "keep": "If you paid for membership, you can keep using it after you cancel",

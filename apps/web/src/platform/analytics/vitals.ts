@@ -21,6 +21,7 @@ const SCREENS: Record<AppScreen, VitalProps["screen"]> = {
   "/app/me/settings": "me",
   "/app/me/decorate": "me",
   "/app/me/decorate/box": "me",
+  "/app/me/emoticons": "me",
   "/app/me/replies": "me",
   "/app/me/envelopes": "me",
 };
