@@ -54,6 +54,12 @@ describe("FR-WIDGET-06 마당 위젯의 하루", () => {
     expect(widgetYardDay(yard(), "2026-12-10")).toMatchObject({ wear: {}, theme: null });
   });
 
+  it("AC-2 단골 마당이라 친구가 와 있는 아침에도 인사 행동이 열렸으면 반갑게 인사한다", () => {
+    // 7일째는 무료 마당에도 소바가 오는 날이라 무료 규칙이면 인사하지 않는다
+    const greets = open({ level: 9, lastOpenedOn: "2026-12-07" });
+    expect(slotAt(widgetYardDay(yard(greets), "2026-12-07"), 6)).toMatchObject({ part: "morning", friends: ["soba", "pote", "yuzu"], pose: "greet" });
+  });
+
   it("AC-4 우표 색은 눈 하늘색, 벚꽃 분홍, 테마 없는 밤 남색, 그 밖에는 노랑이다", () => {
     expect(widgetYardDay(yard(), "2026-12-10").slots.map((s) => s.tone)).toEqual(["night", "yellow", "yellow", "yellow", "night"]);
     expect(new Set(widgetYardDay(yard(open({ wear: { yard: "snow" } })), "2026-12-10").slots.map((s) => s.tone))).toEqual(new Set(["winter"]));

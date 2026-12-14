@@ -1,6 +1,6 @@
 import { DAY_PART_START, FRIEND_HOME_HOUR } from "./constants";
 import { orderSegments } from "./growth";
-import { addDays, type LocalDate } from "./localDate";
+import { addDays, localDateAtHour, type LocalDate } from "./localDate";
 import { newsFor, type NewsId } from "./news";
 import { latestEntryByDate } from "./note";
 import { dayCells, monthlyReport, type DayCell, type ReportData } from "./report";
@@ -145,11 +145,6 @@ const toneOf = (theme: YardTheme | null, part: DayPart): WidgetTone => {
 };
 
 /** 그날 그 시의 기기 로컬 시각 */
-const atHour = (date: LocalDate, hour: number): Date => {
-  const [y, m, d] = date.split("-").map(Number) as [number, number, number];
-  return new Date(y, m - 1, d, hour);
-};
-
 /**
  * 마당 위젯의 하루. 단골 마당과 같은 규칙(그날 차례 친구, 시간대 자세, 불 끈 밤, 시무룩)을 무대가 바뀌는 시마다 미리 정한다.
  * 마당 위젯은 단골만 쓰므로 단골 마당으로 셈하고, 입힌 옷과 테마도 다 싣는다. 앞날은 마당 상태를 지금 그대로 두고 그날 봉투는 보내기 전이다
@@ -159,7 +154,7 @@ export function widgetYardDay(yard: { state: YardState; firstMet: LocalDate | nu
   const { head, neck, yard: theme } = shownWear(yard.state, true);
   const slots = WIDGET_YARD_HOURS.map((from): WidgetYardSlot => {
     const part = dayPart(from);
-    const now = atHour(date, from);
+    const now = localDateAtHour(date, from);
     return {
       from,
       part,

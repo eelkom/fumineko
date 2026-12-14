@@ -121,16 +121,43 @@ final class WidgetYardTests: XCTestCase {
         XCTAssertFalse(snapshot.isRegular(at: at("2026-12-02 20:30:00")))
     }
 
-    func testAC8_마당_칸이_빈_날이_있으면_자료_없음이다() throws {
+    private func fixtureJSON() throws -> [String: Any] {
         let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "widget-snapshot", withExtension: "json"))
-        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        return try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+    }
+
+    private func decode(_ json: [String: Any]) throws -> WidgetSnapshot? {
+        WidgetSnapshot.decode(try JSONSerialization.data(withJSONObject: json))
+    }
+
+    func testAC8_마당_칸이_빈_날이_있으면_자료_없음이다() throws {
+        var json = try fixtureJSON()
         var days = json["days"] as! [[String: Any]]
         var yard = days[0]["yard"] as! [String: Any]
         yard["slots"] = []
         days[0]["yard"] = yard
         json["days"] = days
-        XCTAssertNil(WidgetSnapshot.decode(try JSONSerialization.data(withJSONObject: json)))
+        XCTAssertNil(try decode(json))
+    }
+
+    func testAC8_단골_여부가_없으면_자료_없음이다() throws {
+        var json = try fixtureJSON()
+        XCTAssertNotNil(try decode(json))
         json.removeValue(forKey: "dangol")
-        XCTAssertNil(WidgetSnapshot.decode(try JSONSerialization.data(withJSONObject: json)))
+        XCTAssertNil(try decode(json))
+    }
+
+    func testAC8_예전_판_자료는_자료_없음이다() throws {
+        // 2판은 단골 여부와 마당 자료가 없고 버전이 2다
+        var json = try fixtureJSON()
+        json["version"] = WidgetContract.version - 1
+        XCTAssertNil(try decode(json), "버전만 예전")
+        json.removeValue(forKey: "dangol")
+        json.removeValue(forKey: "yard")
+        json.removeValue(forKey: "lock")
+        var days = json["days"] as! [[String: Any]]
+        for index in days.indices { days[index].removeValue(forKey: "yard") }
+        json["days"] = days
+        XCTAssertNil(try decode(json), "2판 모양")
     }
 }

@@ -61,6 +61,12 @@ export function localDateToDate(d: LocalDate): Date {
   return new Date(y, m - 1, day, 12);
 }
 
+/** 그 날짜의 기기 시간대 hour시(0~23). 서머타임으로 없는 시각이면 그 뒤 첫 시각이다 */
+export function localDateAtHour(d: LocalDate, hour: number): Date {
+  const [y, m, day] = parts(d);
+  return new Date(y, m - 1, day, hour);
+}
+
 /** 월요일 0 ~ 일요일 6 */
 export function weekdayMon0(d: LocalDate): number {
   const [y, m, day] = parts(d);
