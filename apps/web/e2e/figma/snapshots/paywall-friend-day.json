@@ -1,0 +1,105 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:7943",
+    "name": "본 제안 날 결제 화면 (첫 친구 방문 다음 날)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 0,
+    "height": 220,
+    "scale": 2
+  },
+  "frames": {
+    "252:7943": {
+      "name": "본 제안 날 결제 화면 (첫 친구 방문 다음 날)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:7947": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:7943",
+      "x": 0,
+      "y": 60,
+      "w": 375,
+      "h": 2,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:7948": {
+      "name": "어제 소바가 처음 놀러 왔었죠",
+      "type": "TEXT",
+      "frame": "252:7943",
+      "x": 24,
+      "y": 80,
+      "w": 156,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "어제 소바가 처음 놀러 왔었죠",
+        "color": "#6e6e6e",
+        "fontSize": 13,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:7949": {
+      "name": "매일 친구가 놀러 오는 마당, 7일 무료로 지내 볼래요?",
+      "type": "TEXT",
+      "frame": "252:7943",
+      "x": 24,
+      "y": 98,
+      "w": 250,
+      "h": 52,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "매일 친구가 놀러 오는 마당,\n7일 무료로 지내 볼래요?",
+        "color": "#111111",
+        "fontSize": 22,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:7950": {
+      "name": "기록은 계속 무료예요. 체험 중에 해지하면 결제되지 않아요.",
+      "type": "TEXT",
+      "frame": "252:7943",
+      "x": 24,
+      "y": 158,
+      "w": 327,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기록은 계속 무료예요. 체험 중에 해지하면 결제되지 않아요.",
+        "color": "#6b5e55",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:7951": {
+      "name": "대표 무대 (친구가 놀러 온 저녁)",
+      "type": "FRAME",
+      "frame": "252:7943",
+      "x": 24,
+      "y": 196,
+      "w": 327,
+      "h": 323.6,
+      "fill": null,
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    }
+  }
+}

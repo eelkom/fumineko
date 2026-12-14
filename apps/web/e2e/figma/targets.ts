@@ -44,6 +44,16 @@ export interface FigmaNodeCheck {
   accept?: Partial<Record<FigmaProp, string | number>>;
 }
 
+/** 앱 대상의 가짜 스토어 상태 */
+export interface AppState {
+  /** 연간 구독 단골 권한이 있다 */
+  dangol?: boolean;
+  /** false면 연간 체험 자격이 없다(이미 쓴 계정) */
+  trial?: boolean;
+  /** 결제 버튼을 눌렀을 때 스토어의 답. failed는 스토어 오류다 */
+  purchase?: "purchased" | "pending" | "cancelled" | "failed";
+}
+
 export interface FigmaTarget {
   /** 스냅샷 파일 이름(영문 소문자와 -) */
   name: string;
@@ -56,8 +66,8 @@ export interface FigmaTarget {
    * app 대상은 `e2e:app`(playwright.app.config.ts)만 돌린다. 정적 빌드라 경로 끝에 /를 붙인다
    */
   build?: "app";
-  /** app 대상에서 결제한 연간 단골로 연다. 없으면 무료다 */
-  regular?: boolean;
+  /** 앱 대상의 가짜 스토어 상태(`e2e/figma/appBridge.ts`). 없으면 연간 체험 자격이 있는 무료 계정이고 결제는 취소된다 */
+  app?: AppState;
   /**
    * 이 화면의 모양을 정하는 소스 폴더(저장소 루트 기준). 이 안의 CSS·TSX가 바뀐 PR에서만 이 대상을 돌린다(`scripts/figma-affected.mjs`).
    * 토큰, 공용 화면 부품, 앱 레이아웃은 모든 대상에 걸리므로 적지 않는다
@@ -84,10 +94,10 @@ const TEXT_NO_W: FigmaProp[] = ["x", "y", "h", "color", "fontSize", "fontWeight"
 const TEXT_CENTER: FigmaProp[] = ["cx", "y", "w", "h", "color", "fontSize", "fontWeight"];
 /**
  * Figma 그림에 변수 대신 손으로 칠한 색을 토큰 색으로 읽는다(`docs/design/design-system.md` 1 시각).
- * 새 후미 페이지의 본문 글자 #2e2620·#2e261f는 color.ink(#111111), 카드 테두리 #e4ded6은 color.line(#e6e6e6)으로 구현한다.
+ * 새 후미 페이지의 본문 글자 #2e2620·#2e261f는 color.ink(#111111), 카드 테두리 #e4ded6은 color.line(#e6e6e6), 고르는 칸 테두리 #e0d9cf는 color.fold(#d9d3c8)로 구현한다.
  * 보조 글자 #6b6159는 기존 토큰 color.ink-warm(#6b5e55)과 같은 색으로 본다(색 허용 안)
  */
-export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#111111", "#2e261f": "#111111", "#e4ded6": "#e6e6e6" };
+export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#111111", "#2e261f": "#111111", "#e4ded6": "#e6e6e6", "#e0d9cf": "#d9d3c8" };
 
 const DIVIDER_NOTE = "세로선은 바깥 테두리 안쪽에만 그린다. Figma 세로선은 위아래 1px이 같은 색 테두리와 겹쳐 보이는 모양이 같아 y와 h는 뺀다";
 /** Figma 버튼 줄은 오른쪽 끝이 356으로 다른 줄(359)보다 3px 안쪽이다. 화면은 좌우 여백 16(디자인 기준 5 무대)의 내용 폭 끝에 맞춘다 */
@@ -153,6 +163,100 @@ const planCard = (page: Page, name: string) => plans(page).getByRole("radio", { 
 async function openPaywall(page: Page) {
   await page.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
   await plans(page).getByRole("radio").first().waitFor();
+}
+const decoTab = (page: Page, name: string) => page.getByRole("tab", { name });
+const decoPanel = (page: Page) => page.getByRole("tabpanel");
+const decoCell = (page: Page, name: RegExp) => decoPanel(page).getByRole("button", { name });
+const decoName = (page: Page, name: RegExp, text: string) => decoCell(page, name).getByText(text, { exact: true });
+/** 꾸미기 화면 머리는 디자인 기준 7절(Figma 256:24507)의 화면 이동 머리라 옛 Figma 꾸미기 프레임의 가운데 제목은 대조하지 않는다 */
+const DECO_BOX: FigmaProp[] = ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"];
+/** Figma 꾸미기 탭(110)과 칸(108) 줄은 오른쪽 끝이 354, 356에서 끝난다. 화면은 내용 폭 343을 셋으로 나눈다(디자인 기준 6 꾸미기 화면) */
+const DECO_GRID = "Figma 탭과 칸 줄이 내용 폭 끝(359)보다 안쪽에서 끝나 화면은 내용 폭을 셋으로 나눈다(디자인 기준 6 꾸미기 화면). 둘째, 셋째 열은 그만큼 오른쪽에 온다";
+/** 고른 칸 이름은 굵다(단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 남아 있다 */
+const DECO_PICKED = "고른 칸 이름은 굵다(디자인 기준 6 꾸미기 화면, 단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 그려져 있다";
+/** 결제 화면을 열고 요금제를 고른다 */
+const pickPlan = (plan: string) => async (page: Page) => {
+  await openPaywall(page);
+  await planCard(page, plan).click();
+};
+/** 연간을 골라 결제 버튼을 누른다(가짜 스토어의 결제 답이 화면에 온다) */
+async function buyYearly(page: Page) {
+  await pickPlan("연간")(page);
+  await plans(page).getByRole("button", { name: /시작하기$/ }).click();
+}
+/** 첫 친구 다음 날 결제 화면. 제목이 그날 말이라 이름이 다르다 */
+const friendPaywall = (page: Page) => page.getByRole("dialog", { name: /^매일 친구가 놀러 오는 마당/ });
+const welcome = (page: Page) => page.getByRole("dialog", { name: "단골이 되었어요" });
+const PAY_SOURCES = ["apps/web/src/entities/dangol/"];
+const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
+/** 단골 마당은 후미를 만난 뒤에 열린다. 오늘 탭에서 한 번 보내고 꾸미기 화면으로 간다 */
+async function openDecorateAsDangol(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+  await page.goto("/ko/app/me/decorate/");
+}
+/** 꾸미기 화면에서 탭을 고르고, 칸이 있으면 눌러 입힌다 */
+const pickDeco = (tab: string, cell?: RegExp) => async (page: Page) => {
+  await decoTab(page, tab).click();
+  if (cell) await decoCell(page, cell).click();
+};
+const DANGOL_PREVIEW = { accept: { stroke: "#3a1d0e" }, note: "미리보기 테두리는 1px color.brown이다(디자인 기준 6 꾸미기 화면, 무료 프레임 252:10037). 단골 프레임만 손칠 #3d332b로 남아 있다" };
+const heartCaption = (page: Page) => page.getByText("후미 마음", { exact: true }).locator("xpath=following-sibling::span[2]");
+/** 다른 날의 후미 탭. 같은 배치에서 날마다 바뀌는 것(눌린 행동 칸과 이름, 후미 마음 한 줄, 지금 후미는)만 본다 */
+function yardDay(o: {
+  name: string;
+  frame: string;
+  now: string;
+  build?: "app";
+  app?: AppState;
+  path?: string;
+  prepare?: (page: Page) => Promise<void>;
+  /** 행동 칸 셋(쓰다듬기, 가운데, 우체통)과 눌린 칸 이름, 후미 마음 한 줄, 지금 후미는 제목과 한 줄 */
+  ids: { first: string; second: string; activeLabel: [number, string, string]; caption: string; doingTitle: string; doingHint: string };
+  /** 눌린 칸 이름의 예외 근거 */
+  labelNote?: string;
+}): FigmaTarget {
+  const [at, labelId, label] = o.ids.activeLabel;
+  return {
+    name: o.name,
+    frame: o.frame,
+    path: o.path ?? "/ko/app/me",
+    ...(o.build ? { build: o.build } : {}),
+    ...(o.app ? { app: o.app } : {}),
+    now: o.now,
+    sources: ["apps/web/src/features/yard/"],
+    origin: "first",
+    capture: { above: 12, below: 190 },
+    ...(o.prepare ? { prepare: o.prepare } : {}),
+    nodes: {
+      first: { id: o.ids.first, kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 0) },
+      second: { id: o.ids.second, kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 1) },
+      activeLabel: { id: labelId, kind: "text", props: TEXT_CENTER, find: (p) => action(p, at).getByText(label, { exact: true }), ...(o.labelNote ? { note: o.labelNote } : {}) },
+      caption: { id: o.ids.caption, kind: "text", props: ["right", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => heartCaption(p), note: "후미 마음 한 줄은 그날 상태 문구라 폭 대신 오른쪽 끝을 본다" },
+      doingTitle: { id: o.ids.doingTitle, kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(0) },
+      doingHint: { id: o.ids.doingHint, kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(1) },
+    },
+  };
+}
+const LIGHTS_NOTE = "끈 불은 아침에 저절로 켜지고 다시 켜는 버튼은 없다(requirements 후미 탭). 그래서 Figma의 \"불 켜기\" 대신 눌린 \"불 끄기\" 칸 이름을 본다. 두 이름은 글자 수와 폭이 같다";
+/** 오늘 탭에서 기분을 골라 보낸다 */
+async function sendToday(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+}
+/** 오늘 보내고 후미 탭에서 불을 끈다. 단골 마당은 그 계절 처음 열 때 뜨는 계절 선물 시트를 먼저 닫는다 */
+async function sendAndLightsOff(page: Page, yard: string, dangol = false) {
+  await sendToday(page);
+  await page.goto(yard);
+  if (dangol) {
+    await page.getByRole("dialog", { name: /선물이 도착했어요$/ }).waitFor();
+    await page.keyboard.press("Escape");
+    await page.getByRole("dialog", { name: /선물이 도착했어요$/ }).waitFor({ state: "detached" });
+  }
+  await action(page, 1).click();
+  await action(page, 1).and(page.locator('[aria-pressed="true"]')).waitFor();
 }
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
@@ -446,6 +550,248 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     },
   },
   {
+    name: "decorate-free",
+    frame: "252:10033",
+    path: "/ko/app/me/decorate",
+    sources: ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/"],
+    origin: "preview",
+    capture: { above: 2, below: 712 },
+    nodes: {
+      preview: { id: "252:10037", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }) },
+      tabHead: { id: "252:10094", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "머리"), accept: { w: 111.67 }, note: DECO_GRID },
+      tabHeadLabel: { id: "252:10095", kind: "text", props: TEXT, find: (p) => decoTab(p, "머리") },
+      tabNeck: { id: "252:10096", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      tabNeckLabel: { id: "252:10097", kind: "text", props: TEXT, find: (p) => decoTab(p, "목"), accept: { x: 181 }, note: DECO_GRID },
+      none: { id: "252:10100", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      noneName: { id: "252:10104", kind: "text", props: TEXT, find: (p) => decoName(p, /^없음$/, "없음"), accept: { fontWeight: 700 }, note: DECO_PICKED },
+      hat: { id: "252:10105", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^방울 모자/) },
+      beretName: { id: "252:10129", kind: "text", props: TEXT, find: (p) => decoName(p, /^빨간 베레모/, "빨간 베레모"), accept: { x: 258 }, note: DECO_GRID },
+      badge: { id: "252:10116", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => decoPanel(p).locator("[data-lock]").first(), accept: { x: 194.6 }, note: DECO_GRID },
+      badgeText: { id: "252:10120", kind: "text", props: TEXT, find: (p) => decoPanel(p).locator("[data-lock]").first(), accept: { x: 211.6 }, note: DECO_GRID },
+      nightcap: { id: "252:10135", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^잠옷 고깔/) },
+      note: { id: "252:10187", kind: "text", props: TEXT, find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/) },
+      cta: { id: "252:10188", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }) },
+      ctaLabel: { id: "252:10189", kind: "text", props: TEXT, find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }), accept: { color: "#fcfaf6" }, note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)" },
+    },
+  },
+  {
+    name: "decorate-free-neck",
+    frame: "252:10190",
+    path: "/ko/app/me/decorate#neck",
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 500 },
+    nodes: {
+      preview: { id: "252:10194", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }) },
+      tabNeck: { id: "252:10253", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      tabNeckLabel: { id: "252:10254", kind: "text", props: TEXT, find: (p) => decoTab(p, "목"), accept: { x: 181 }, note: DECO_GRID },
+      none: { id: "252:10257", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      scarf: { id: "252:10262", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^노란 목도리/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      greenName: { id: "252:10284", kind: "text", props: TEXT, find: (p) => decoName(p, /^초록 목도리/, "초록 목도리"), accept: { x: 258 }, note: DECO_GRID },
+      badge: { id: "252:10271", kind: "box", props: ["y", "w", "h", "fill"], find: (p) => decoPanel(p).locator("[data-lock]").first() },
+      note: { id: "252:10290", kind: "text", props: ["x", "w", "h", "color", "fontSize", "fontWeight"], find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/), note: "칸 줄 아래 안내의 세로 자리는 디자인 기준 6 꾸미기 화면(무료 두 줄 안내는 칸 아래 22)을 따른다. 목 탭 무료 프레임은 안내와 버튼이 화면 아래에 따로 놓인 옛 배치다" },
+    },
+  },
+  {
+    name: "decorate-dangol",
+    frame: "252:9163",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 630 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("머리", /^방울 모자/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9167", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabHead: { id: "252:9239", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "머리"), accept: { w: 111.67 }, note: DECO_GRID },
+      tabHeadLabel: { id: "252:9240", kind: "text", props: TEXT, find: (p) => decoTab(p, "머리") },
+      none: { id: "252:9245", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      noneName: { id: "252:9249", kind: "text", props: TEXT, find: (p) => decoName(p, /^없음$/, "없음") },
+      hat: { id: "252:9250", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^방울 모자/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      hatName: { id: "252:9260", kind: "text", props: TEXT, find: (p) => decoName(p, /^방울 모자/, "방울 모자"), accept: { x: 141.67 }, note: DECO_GRID },
+      nightcap: { id: "252:9270", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^잠옷 고깔/) },
+      note: { id: "252:9307", kind: "text", props: TEXT, find: (p) => p.getByText("고르면 바로 마당에 입혀져요.", { exact: true }) },
+    },
+  },
+  {
+    name: "decorate-dangol-neck",
+    frame: "252:9627",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 480 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("목", /^노란 목도리/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9631", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabNeck: { id: "252:9705", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      none: { id: "252:9709", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      scarf: { id: "252:9714", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^노란 목도리/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      scarfName: { id: "252:9722", kind: "text", props: TEXT, find: (p) => decoName(p, /^노란 목도리/, "노란 목도리"), accept: { x: 141.67 }, note: DECO_GRID },
+      note: { id: "252:9732", kind: "text", props: TEXT, find: (p) => p.getByText("고르면 바로 마당에 입혀져요.", { exact: true }) },
+    },
+  },
+  {
+    name: "decorate-dangol-yard",
+    frame: "252:9733",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 480 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("마당", /^눈 오는 마당/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9737", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabYard: { id: "252:9813", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "마당"), accept: { x: 247.33, w: 111.67 }, note: DECO_GRID },
+      basic: { id: "252:9815", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^기본 마당/) },
+      basicThumb: { id: "252:9816", kind: "box", props: ["x", "y", "w", "h"], find: (p) => decoCell(p, /^기본 마당/).locator("span").first() },
+      basicName: { id: "252:9873", kind: "text", props: TEXT, find: (p) => decoName(p, /^기본 마당/, "기본 마당") },
+      snow: { id: "252:9874", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^눈 오는 마당/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      snowName: { id: "252:9947", kind: "text", props: TEXT, find: (p) => decoName(p, /^눈 오는 마당/, "눈 오는 마당"), accept: { x: 141.67 }, note: DECO_GRID },
+      note: { id: "252:10032", kind: "text", props: TEXT, find: (p) => p.getByText("눈 오는 마당은 겨울 계절 선물이에요.", { exact: true }) },
+    },
+  },
+  {
+    name: "paywall-yearly",
+    frame: "256:21668",
+    path: "/ko/app/me/",
+    build: "app",
+    sources: PAY_SOURCES,
+    origin: "panel",
+    capture: { above: 2, below: 300 },
+    prepare: pickPlan("연간"),
+    nodes: {
+      panel: { id: "256:22809", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
+      yearly: { id: "256:22810", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      dot: { id: "256:22815", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
+      monthly: { id: "256:22819", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간") },
+      cta: { id: "256:22827", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
+      ctaLabel: { id: "256:22828", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
+      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+    },
+  },
+  {
+    name: "paywall-no-trial",
+    frame: "256:22834",
+    path: "/ko/app/me/",
+    build: "app",
+    app: { trial: false },
+    sources: PAY_SOURCES,
+    origin: "panel",
+    capture: { above: 2, below: 300 },
+    prepare: pickPlan("연간"),
+    nodes: {
+      panel: { id: "256:23975", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
+      yearly: { id: "256:23976", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearlyLead: { id: "256:23982", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("바로 시작", { exact: true }) },
+      perMonth: { id: "256:23984", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText(/꼴$/) },
+      cta: { id: "256:23993", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
+      ctaLabel: { id: "256:23994", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
+      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+    },
+  },
+  {
+    name: "dangol-welcome",
+    frame: "256:24000",
+    path: "/ko/app/me/",
+    build: "app",
+    app: { purchase: "purchased" },
+    sources: PAY_SOURCES,
+    origin: "dialog",
+    capture: { above: 12, below: 240 },
+    prepare: async (page) => {
+      await buyYearly(page);
+      await welcome(page).waitFor();
+    },
+    nodes: {
+      dialog: {
+        id: "256:24217",
+        kind: "box",
+        props: ["x", "w", "fill", "stroke", "strokeWidth"],
+        find: (p) => welcome(p),
+        note: "검사 빌드는 로그인 설정이 없어 로그인 권유 줄과 로그인 버튼이 빠지므로 창 높이는 대조하지 않는다",
+      },
+      title: { id: "256:24218", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => welcome(p).getByRole("heading", { name: "단골이 되었어요" }) },
+      lead: { id: "256:24219", kind: "text", props: TEXT_NO_W, find: (p) => welcome(p).locator("p").first(), note: "결제되는 날은 가짜 스토어의 체험 끝 날이라 글자가 달라 폭은 대조하지 않는다" },
+      toYard: {
+        id: "256:24222",
+        kind: "box",
+        props: ["x", "w", "h", "fill"],
+        find: (p) => welcome(p).getByRole("button", { name: "마당으로 가기" }),
+        accept: { h: 52 },
+        note: "대화상자 버튼 높이는 size.button(52)이다(디자인 기준 7 대화상자). 세로 자리는 검사 빌드에 로그인 권유 줄이 없어 대조하지 않는다",
+      },
+    },
+  },
+  {
+    name: "paywall-friend-day",
+    frame: "252:7943",
+    path: "/ko/app/",
+    build: "app",
+    sources: [...PAY_SOURCES, "apps/web/src/features/yard/"],
+    origin: "rule",
+    capture: { above: 60, below: 160 },
+    prepare: async (page) => {
+      // 오늘 후미를 만나고, 첫 친구가 온 날(7일째)의 다음 날 후미 탭을 연다
+      await page.getByRole("radio", { name: "좋아" }).check();
+      await page.getByRole("button", { name: "후미에게 보내기" }).click();
+      await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+      await page.clock.setFixedTime(new Date("2026-12-21T13:30:00+09:00"));
+      await page.goto("/ko/app/me/");
+      await friendPaywall(page).waitFor();
+    },
+    nodes: {
+      rule: { id: "252:7947", kind: "edgeBottom", props: ["x", "w", "h", "fill"], find: (p) => friendPaywall(p).locator("header") },
+      eyebrow: { id: "252:7948", kind: "text", props: TEXT, find: (p) => friendPaywall(p).getByText("어제 소바가 처음 놀러 왔었죠", { exact: true }) },
+      title: { id: "252:7949", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => friendPaywall(p).getByRole("heading", { level: 2 }) },
+      lead: { id: "252:7950", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => friendPaywall(p).getByRole("heading", { level: 2 }).locator("xpath=following-sibling::p[1]") },
+      hero: { id: "252:7951", kind: "box", props: ["x", "y", "w"], find: (p) => friendPaywall(p).locator("img").first(), note: "대표 무대는 Figma 그림을 옮긴 이미지라 테두리는 그림 안에 있고, 아래 끝은 밑에 붙는 결제 칸에 가려 높이는 붙인 이미지로 본다" },
+    },
+  },
+  yardDay({
+    name: "yard-first-day",
+    frame: "256:21276",
+    now: "2026-12-14T13:30:00+09:00",
+    path: "/ko/app",
+    prepare: async (page) => {
+      await sendToday(page);
+      await page.goto("/ko/app/me");
+    },
+    ids: { first: "256:21421", second: "256:21425", activeLabel: [0, "256:21424", "쓰다듬기"], caption: "256:21435", doingTitle: "256:21407", doingHint: "256:21408" },
+  }),
+  yardDay({
+    name: "yard-night",
+    frame: "252:2666",
+    now: "2026-12-14T23:20:00+09:00",
+    path: "/ko/app",
+    prepare: (page) => sendAndLightsOff(page, "/ko/app/me"),
+    labelNote: LIGHTS_NOTE,
+    ids: { first: "252:2754", second: "252:2758", activeLabel: [1, "252:2762", "불 끄기"], caption: "252:2778", doingTitle: "252:2734", doingHint: "252:2735" },
+  }),
+  yardDay({
+    name: "yard-dangol-night",
+    frame: "252:3864",
+    now: "2026-12-14T23:20:00+09:00",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    prepare: (page) => sendAndLightsOff(page, "/ko/app/me/", true),
+    labelNote: LIGHTS_NOTE,
+    ids: { first: "252:3969", second: "252:3973", activeLabel: [1, "252:3977", "불 끄기"], caption: "252:3993", doingTitle: "252:3955", doingHint: "252:3956" },
+  }),
+  {
     name: "dangol-box",
     frame: "252:6456",
     path: "/ko/app/me/decorate/box",
@@ -495,7 +841,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     frame: "252:9549",
     path: "/ko/app/me/",
     build: "app",
-    regular: true,
+    app: { dangol: true },
     sources: ["apps/web/src/features/yard/SeasonGift.tsx", "apps/web/src/features/yard/SeasonGift.module.css", "apps/web/src/entities/pet/StageScene.tsx", "apps/web/src/entities/pet/StageScene.module.css"],
     origin: "title",
     capture: { above: 18, below: 290 },

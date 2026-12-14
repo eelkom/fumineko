@@ -110,6 +110,8 @@ const measure = (loc: Locator, kind: MeasureKind) =>
       // 브라우저가 테두리를 정수 px로 내려 그려 소수 굵기는 같은 색 안쪽 그림자로 더한다. 그 그림자까지 굵기로 센다
       const inset = cs.boxShadow.match(/(rgba?\([^)]*\)) 0px 0px 0px ([\d.]+)px inset/);
       const border = cs.borderTopStyle === "none" ? 0 : parseFloat(cs.borderTopWidth);
+      // 테두리 없이 안쪽 그림자로만 그린 테두리(누르는 칸)는 그 그림자를 테두리로 본다
+      if (!border && inset) return { ...place(r.left, r.width), y: r.top, h: r.height, fill: hex(cs.backgroundColor), stroke: hex(inset[1]!), strokeWidth: Number(inset[2]) };
       const bw = border + (inset && border && inset[1] === cs.borderTopColor ? Number(inset[2]) : 0);
       return { ...place(r.left, r.width), y: r.top, h: r.height, fill: hex(cs.backgroundColor), stroke: bw ? hex(cs.borderTopColor) : null, strokeWidth: bw || null };
     }
@@ -197,7 +199,7 @@ for (const target of FIGMA_TARGETS) {
     ).toBe(true);
 
     // Figma 프레임의 시각에 맞춰 화면의 시간대 모습을 고정하고, 프레임과 같은 상태로 만든다
-    if (target.build === "app") await installAppBridge(page, { regular: target.regular === true });
+    if (target.build === "app") await installAppBridge(page, target.app);
     await page.clock.setFixedTime(new Date(target.now ?? DEFAULT_NOW));
     await page.goto(target.path);
     await ready(page);

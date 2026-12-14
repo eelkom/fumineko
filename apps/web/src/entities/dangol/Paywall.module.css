@@ -74,14 +74,17 @@
   margin: 0;
   font-size: var(--font-size-label);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 16px;
   color: var(--color-ink-3);
 }
 .offerTitle {
-  margin: 0;
+  margin: 2px 0 0;
   font-size: var(--font-size-offer);
   font-weight: 700;
-  line-height: 1.2;
+  line-height: 26px;
+}
+.offerTitle + .lead {
+  margin-top: var(--space-2);
 }
 .title span,
 .offerTitle span {
@@ -99,6 +102,10 @@
   height: auto;
   margin-top: calc(var(--space-2) + 2px);
   border: 2px solid var(--color-brown);
+}
+/* 첫 친구 다음 날은 안내 아래를 더 띄워 대표 무대를 둔다(Figma 252:7951) */
+.offerTitle ~ .hero {
+  margin-top: calc(var(--space-5) + 2px);
 }
 .benefitsTitle {
   margin: var(--space-8) 0 var(--space-4);

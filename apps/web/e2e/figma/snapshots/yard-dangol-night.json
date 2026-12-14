@@ -1,0 +1,124 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:3864",
+    "name": "단골 밤 (불 끈 뒤, 하늘 효과)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 572,
+    "height": 202,
+    "scale": 2
+  },
+  "frames": {
+    "252:3864": {
+      "name": "단골 밤 (불 끈 뒤, 하늘 효과)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:3969": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:3864",
+      "x": 16,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#ffffff",
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "252:3973": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:3864",
+      "x": 133.33,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#f4f1ec",
+      "stroke": "#2e2620",
+      "strokeWidth": 1.5
+    },
+    "252:3977": {
+      "name": "불 켜기",
+      "type": "TEXT",
+      "frame": "252:3864",
+      "x": 169.5,
+      "y": 624,
+      "w": 36,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "불 켜기",
+        "color": "#2e2620",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:3993": {
+      "name": "불 꺼 줘서 마음이 찼어요",
+      "type": "TEXT",
+      "frame": "252:3864",
+      "x": 227,
+      "y": 664,
+      "w": 132,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "불 꺼 줘서 마음이 찼어요",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:3955": {
+      "name": "불 끄고 쿨쿨 자는 중",
+      "type": "TEXT",
+      "frame": "252:3864",
+      "x": 16,
+      "y": 728,
+      "w": 141,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "불 끄고 쿨쿨 자는 중",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:3956": {
+      "name": "아침 7시쯤 일어나요",
+      "type": "TEXT",
+      "frame": "252:3864",
+      "x": 16,
+      "y": 756,
+      "w": 118,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "아침 7시쯤 일어나요",
+        "color": "#6b6159",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

@@ -35,10 +35,10 @@
   text-align: left;
   cursor: pointer;
 }
+/* 고른 칸의 2px 테두리는 1px 테두리에 안쪽 그림자 1px을 더해 그려 칸 크기와 글 자리가 바뀌지 않는다 */
 .plan[aria-checked="true"] {
-  border: 2px solid var(--color-brown);
-  box-shadow: none;
-  padding: calc(var(--space-3) - 2px) calc(14px - 2px) 0;
+  border-color: var(--color-brown);
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-brown);
 }
 .planHead {
   display: flex;
@@ -57,7 +57,7 @@
 .plan[aria-checked="true"] .dot {
   border-color: var(--color-brown);
   box-shadow: inset 0 0 0 0.5px var(--color-brown);
-  background: radial-gradient(circle, var(--color-brown) 0 4px, var(--color-stage) 4.5px);
+  background: var(--color-brown);
 }
 .planName {
   font-size: var(--font-size-body);
@@ -116,9 +116,11 @@
   font-size: var(--font-size-caption);
   line-height: 1.5;
 }
+/* 한 줄 칸(Figma 256:24251): 높이 46, 글은 테두리 안쪽 왼쪽 14에 13 크기로 온다 */
 .status[data-line] {
   min-height: 46px;
-  padding: var(--space-2) var(--space-3);
+  padding: var(--space-2) calc(var(--space-4) - 2px);
+  font-size: var(--font-size-label);
   border: 1px solid var(--color-fold);
   background: var(--color-cream);
 }
