@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// 후미 위젯. 허리 길이와 오늘 봉투를 보냈는지 두 줄, 후미. 작은 것은 오른쪽 위에 오늘 우표, 중간은 허리 우표와 말풍선을 단다
+/// 후미 위젯(무료 기록 위젯). 후미와 만난 지 N일과 오늘 봉투를 보냈는지 두 줄, 후미. 작은 것은 오른쪽 위에 오늘 우표, 중간은 허리 우표와 말풍선을 단다
 struct FumiWidgetView: View {
     let entry: SnapshotEntry
     let family: WidgetFamily
@@ -20,7 +20,7 @@ struct FumiWidgetView: View {
 
     private func lines(_ fumi: WidgetDay.Fumi, statusY: CGFloat, statusColor: Color) -> some View {
         Group {
-            Text(fumi.length)
+            Text(fumi.met)
                 .font(.system(size: 17, weight: .bold))
                 .foregroundColor(FuminekoColor.ink)
                 .lineLimit(1)
@@ -45,7 +45,7 @@ struct FumiWidgetView: View {
             StampView(stamp: fumi.stamp).at(128, 16, 26, 31.2)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(fumi.length), \(fumi.status)"))
+        .accessibilityLabel(Text("\(fumi.met), \(fumi.status)"))
     }
 
     /// 허리 우표가 위젯 왼쪽 끝까지 이어지는 후미와 오늘 화면과 같은 말풍선. 얼굴은 보내기 전 기본, 보낸 뒤 반가움, 쉰 날 쉼
@@ -56,7 +56,7 @@ struct FumiWidgetView: View {
             Bubble(text: fumi.bubble).offset(x: 145.6, y: 8.3)
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(fumi.length), \(fumi.status), \(fumi.bubble)"))
+        .accessibilityLabel(Text("\(fumi.met), \(fumi.status), \(fumi.bubble)"))
     }
 
     /// 중간 후미 몸 그림. 얼굴만 상태마다 다르고(보내기 전 기본, 보낸 뒤 반가움, 쉰 날 쉼) 몸과 빈 우표 칸은 같다
