@@ -4,26 +4,26 @@
   flex-direction: column;
 }
 
-/* 숫자 셋: 헤어라인 상자를 세로선 둘로 나누고 이름 13, 값 20 굵게 */
+/* 숫자 셋: 접힘선 상자를 세로선 둘로 나누고 이름 13, 값 20 굵게. 상자 높이는 테두리를 넣어 76이다 */
 .numbers {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
   margin: 0;
-  border: var(--hairline-width) solid var(--color-line);
+  border: var(--hairline-width) solid var(--color-fold);
 }
 .numbers > div {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  padding: var(--space-3) var(--space-3) var(--space-4);
+  padding: calc(var(--space-3) - var(--hairline-width)) var(--space-3) calc(var(--space-4) - var(--hairline-width));
 }
 .numbers > div + div {
-  border-left: var(--hairline-width) solid var(--color-line);
+  border-left: var(--hairline-width) solid var(--color-fold);
 }
 .numbers dt {
   font-size: var(--font-size-label);
   line-height: 16px;
-  color: var(--color-ink-3);
+  color: var(--color-ink-warm);
 }
 .numbers dd {
   margin: 0;
