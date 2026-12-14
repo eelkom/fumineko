@@ -135,4 +135,25 @@ describe("후미네 마당 무대", () => {
       cleanup();
     }
   });
+
+  it("AC-2 단골 낮에는 해에서 퍼지는 햇살과 후미 밑의 볕이 있고, 무료 낮과 단골 저녁에는 없다", () => {
+    const noon = new Date(2026, 11, 9, 13);
+    renderStage({ now: noon, regular: true });
+    expect(document.querySelector("[data-part='sun-beams']")).not.toBeNull();
+    cleanup();
+    renderStage({ now: noon });
+    expect(document.querySelector("[data-part='sun-beams']")).toBeNull();
+    cleanup();
+    renderStage({ now: new Date(2026, 11, 9, 18), regular: true });
+    expect(document.querySelector("[data-part='sun-beams']")).toBeNull();
+    expect(document.querySelector("[data-part='sky-glow']")?.getAttribute("data-sky")).toBe("dusk");
+  });
+
+  it("AC-2 무료 마당은 시간대마다 기본 하늘이다", () => {
+    for (const hour of [7, 13, 18, 22]) {
+      renderStage({ now: new Date(2026, 11, 9, hour) });
+      expect(document.querySelector("[data-part='sky-glow']")).toBeNull();
+      cleanup();
+    }
+  });
 });

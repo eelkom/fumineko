@@ -86,6 +86,7 @@ export function YardScreen() {
         headTurn={behaviorOpen(state, "headTurn")}
         leaves={state.leaves}
         visitors={visitors}
+        regular={regular}
         todayMood={todayMood}
         friendLine={friendLine}
         onRub={pet}
