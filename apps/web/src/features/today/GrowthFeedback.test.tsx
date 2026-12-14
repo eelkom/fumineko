@@ -14,6 +14,12 @@ afterEach(() => {
   growthHaptic.mockReset();
 });
 const evening = new Date(2026, 10, 24, 21);
+/**
+ * 버스(12m) 바로 앞 허리를 그리는 시험의 시간 제한. 마디 239개 우표를 jsdom에 그리는 데 혼자 돌려도 시험 하나에 0.2~0.4초가 든다.
+ * 다른 빌드와 함께 돌아 부하 평균이 20을 넘으면 10배 넘게 느려져(혼자 0.58초이던 시험이 5초를 넘은 기록이 있다) 기본 5초는 여유가 없다.
+ * 이 비용은 장면이 정한 몫이라 이 시험들만 넉넉히 둔다
+ */
+const BIG_WAIST_MS = 15_000;
 /** 버스(12m) 바로 앞. 집중 마디 239개면 1195cm이고 한 번 기록하면 버스를 넘는다 */
 const nearBus = () => {
   const deps = clockAt(new Date(2026, 10, 1, 9));
@@ -48,7 +54,7 @@ describe("기록한 순간의 반응", () => {
     expect(screen.getAllByRole("dialog")).toHaveLength(1);
     await user.click(within(dialog).getByRole("button", { name: "고마워" }));
     expect(screen.queryByRole("dialog")).toBeNull();
-  });
+  }, BIG_WAIST_MS);
 
   it("AC-6 큰 목표 축하는 최고야 얼굴, 지금 허리, 다음 목표까지 남은 길이 한 줄, 고마워 버튼 하나다", async () => {
     renderToday(createMemoryRepository({ ...nearBus(), profiles: [setNotesEnabled(undefined, false, clockAt(evening))] }), evening);
@@ -59,7 +65,7 @@ describe("기록한 순간의 반응", () => {
     // 고래(25m)까지 13m 남았다
     expect(within(dialog).getByText("다음에 만날 건 고래예요. 13m 앞이에요.")).toBeTruthy();
     expect(within(dialog).getAllByRole("button").map((b) => b.textContent)).toEqual(["고마워"]);
-  });
+  }, BIG_WAIST_MS);
 
   it("AC-6 쪽지를 껐으면 큰 목표 축하 창이 바로 열린다", async () => {
     const seed = nearBus();
@@ -67,7 +73,7 @@ describe("기록한 순간의 반응", () => {
     await recordMood("좋아");
     expect(await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" })).toBeTruthy();
     expect(screen.queryByRole("button", { name: /답장이 왔어요/ })).toBeNull();
-  });
+  }, BIG_WAIST_MS);
 
   it("목표를 넘지 않으면 축하 창이 없다", async () => {
     const deps = clockAt(new Date(2026, 10, 23, 21));
@@ -116,7 +122,7 @@ describe("마디가 자랄 때의 햅틱", () => {
     await user.click(within(await screen.findByRole("dialog", { name: /의 답장$/ })).getByRole("button", { name: "닫기" }));
     await user.click(within(await screen.findByRole("dialog", { name: "버스만큼 길어졌어요" })).getByRole("button", { name: "고마워" }));
     expect(growthHaptic).toHaveBeenCalledOnce();
-  });
+  }, BIG_WAIST_MS);
 
   it("AC-2 보낸 날 기록을 고쳐 마디가 늘지 않으면 다시 울리지 않는다", async () => {
     renderToday(createMemoryRepository(), evening);
