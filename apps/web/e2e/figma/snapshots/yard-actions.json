@@ -1,0 +1,117 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:4076",
+    "name": "무료 낮 (돌아온 날, 기본 무대)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 572,
+    "height": 124,
+    "scale": 2
+  },
+  "frames": {
+    "252:4076": {
+      "name": "무료 낮 (돌아온 날, 기본 무대)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:4221": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#f4f1ec",
+      "stroke": "#2e2620",
+      "strokeWidth": 1.5
+    },
+    "252:4225": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 133.33,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#ffffff",
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "252:4229": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 247.67,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#ffffff",
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "252:4224": {
+      "name": "쓰다듬기",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 47.67,
+      "y": 624,
+      "w": 45,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "쓰다듬기",
+        "color": "#2e2620",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4232": {
+      "name": "우체통",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 284.83,
+      "y": 624,
+      "w": 34,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "우체통",
+        "color": "#2e2620",
+        "fontSize": 12,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    },
+    "252:4234": {
+      "name": "후미 마음",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 664,
+      "w": 51,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "후미 마음",
+        "color": "#2e2620",
+        "fontSize": 13,
+        "fontWeight": 500,
+        "lineHeight": null
+      }
+    }
+  }
+}

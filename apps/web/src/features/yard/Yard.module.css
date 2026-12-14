@@ -46,7 +46,8 @@
 }
 .clock {
   font-size: var(--font-size-label);
-  color: var(--color-ink-3);
+  line-height: 16px;
+  color: var(--color-ink-warm);
 }
 
 /* 무대: 각진 흰 액자에 갈색 굵은 테. 위 232는 골목, 아래 108은 앞마당이다 */
@@ -231,17 +232,20 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--space-1);
+  gap: calc(var(--space-1) * 1.5);
   min-height: 64px;
   border: var(--hairline-width) solid var(--color-fold);
   border-radius: var(--radius-control);
   background: var(--color-stage);
   font-size: var(--font-size-caption);
   font-weight: 500;
+  line-height: 14px;
   color: var(--color-ink);
 }
+/* 지금 할 수 있는 칸은 1.5 굵은 테. 브라우저가 테두리 굵기를 정수 px로 내리므로 1px 테두리 안에 0.5px 그림자를 더한다 */
 .action:first-child {
-  border: 1.5px solid var(--color-ink);
+  border: var(--hairline-width) solid var(--color-ink);
+  box-shadow: inset 0 0 0 0.5px var(--color-ink);
   background: var(--color-cream);
   font-weight: 700;
 }
@@ -275,6 +279,7 @@
 .heartLabel {
   font-size: var(--font-size-label);
   font-weight: 500;
+  line-height: 16px;
 }
 .hearts {
   display: inline-flex;
@@ -309,29 +314,34 @@
   margin: 0;
   font-size: var(--font-size-eyebrow);
   font-weight: 400;
-  color: var(--color-ink-3);
+  line-height: 13px;
+  color: var(--color-ink-warm);
 }
 .doingTitle {
   margin: 0;
   font-size: var(--font-size-question);
   font-weight: 700;
+  line-height: 20px;
 }
 .doing .hint {
   font-size: var(--font-size-chip);
+  line-height: 17px;
 }
 .hint {
   margin: 0;
   font-size: var(--font-size-label);
-  color: var(--color-ink-3);
+  line-height: 16px;
+  color: var(--color-ink-warm);
 }
 
+/* 제목은 지금 후미는 줄 끝에서 34 아래, 첫 줄 글자는 제목 아래 30에 온다(Figma 252:4208~252:4211) */
 .log {
   display: flex;
   flex-direction: column;
-  margin-top: var(--space-8);
+  margin-top: calc(var(--space-8) + var(--space-1) / 2);
 }
 .rows {
-  margin: var(--space-4) 0 var(--space-4);
+  margin: calc(var(--space-4) - var(--hairline-width)) 0 var(--space-4);
   padding: 0;
   list-style: none;
 }
@@ -346,7 +356,7 @@
 }
 .when {
   font-size: var(--font-size-chip);
-  color: var(--color-ink-3);
+  color: var(--color-ink-warm);
 }
 
 .letters {

@@ -19,7 +19,7 @@ const PORT_WAIT_MS = 120_000;
 const PLUGIN_WAIT_MS = 30_000;
 const SCALE = 2;
 const OUT = fileURLToPath(new URL("../e2e/figma/snapshots/", import.meta.url));
-const PLUGIN_HINT = 'Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "syncrun local bridge"를 켜세요.';
+const PLUGIN_HINT = 'Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "syncrun local bridge"를 켜세요. 켜져 있는데 다른 브리지가 막 포트를 놓은 뒤라면 한 번 더 돌리면 붙습니다.';
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 

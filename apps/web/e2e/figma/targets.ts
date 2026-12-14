@@ -67,10 +67,21 @@ const TEXT: FigmaProp[] = ["x", "y", "w", "h", "color", "fontSize", "fontWeight"
 const TEXT_NO_W: FigmaProp[] = ["x", "y", "h", "color", "fontSize", "fontWeight"];
 /** 칸 아래 가운데 맞춘 이름 */
 const TEXT_CENTER: FigmaProp[] = ["cx", "y", "w", "h", "color", "fontSize", "fontWeight"];
-/** 글자색은 디자인 기준 1 시각의 color.ink(#111111)다. Figma 새 후미 페이지는 글자를 #2e2620으로 칠해 두었다 */
-const INK = { accept: { color: "#111111" }, note: "글자색은 docs/design/design-system.md 1 시각의 color.ink(#111111)를 따른다" };
+/**
+ * Figma 그림에 변수 대신 손으로 칠한 색을 토큰 색으로 읽는다(`docs/design/design-system.md` 1 시각).
+ * 새 후미 페이지의 본문 글자 #2e2620·#2e261f는 color.ink(#111111), 카드 테두리 #e4ded6은 color.line(#e6e6e6)으로 구현한다.
+ * 보조 글자 #6b6159는 기존 토큰 color.ink-warm(#6b5e55)과 같은 색으로 본다(색 허용 안)
+ */
+export const FIGMA_COLOR_AS_TOKEN: Record<string, string> = { "#2e2620": "#111111", "#2e261f": "#111111", "#e4ded6": "#e6e6e6" };
 
 const DIVIDER_NOTE = "세로선은 바깥 테두리 안쪽에만 그린다. Figma 세로선은 위아래 1px이 같은 색 테두리와 겹쳐 보이는 모양이 같아 y와 h는 뺀다";
+/** Figma 버튼 줄은 오른쪽 끝이 356으로 다른 줄(359)보다 3px 안쪽이다. 화면은 좌우 여백 16(디자인 기준 5 무대)의 내용 폭 끝에 맞춘다 */
+const ROW_END = { accept: { x: 250 }, note: "Figma 버튼 줄 오른쪽 끝(356)이 다른 줄(359)과 어긋나 화면은 디자인 기준 5 무대의 좌우 여백 16 끝에 맞춘다" };
+const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
+const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
+const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
+const doing = (page: Page) => page.getByRole("heading", { level: 3, name: "지금 후미는" }).locator("xpath=..");
+const card = (page: Page) => page.getByRole("region", { name: "후미네 마당이 북적여요" });
 const numbers = (page: Page) => page.locator('dl[aria-label="후미네 숫자"]');
 const decorate = (page: Page) => page.getByRole("region", { name: "꾸미기" });
 const thumb = (page: Page, name: string) => decorate(page).getByRole("button", { name: `${name} 단골에게 열려요` }).locator("span").first();
@@ -97,11 +108,11 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       divider1: { id: "252:4079", kind: "edgeLeft", props: ["x", "w", "fill"], find: (p) => numbers(p).locator(":scope > div").nth(1), note: DIVIDER_NOTE },
       divider2: { id: "252:4080", kind: "edgeLeft", props: ["x", "w", "fill"], find: (p) => numbers(p).locator(":scope > div").nth(2), note: DIVIDER_NOTE },
       metLabel: { id: "252:4081", kind: "text", props: TEXT, find: (p) => numbers(p).getByText("만난 지", { exact: true }) },
-      metValue: { ...INK, id: "252:4082", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(0) },
+      metValue: { id: "252:4082", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(0) },
       lengthLabel: { id: "252:4083", kind: "text", props: TEXT, find: (p) => numbers(p).getByText("허리", { exact: true }) },
-      lengthValue: { ...INK, id: "252:4084", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(1) },
+      lengthValue: { id: "252:4084", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(1) },
       friendsLabel: { id: "252:4085", kind: "text", props: TEXT, find: (p) => numbers(p).getByText("만난 친구", { exact: true }) },
-      friendsValue: { ...INK, id: "252:4086", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(2) },
+      friendsValue: { id: "252:4086", kind: "text", props: TEXT_NO_W, find: (p) => numbers(p).locator("dd").nth(2) },
     },
   },
   {
@@ -112,7 +123,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     origin: "title",
     capture: { above: 12, below: 132 },
     nodes: {
-      title: { ...INK, id: "252:2572", kind: "text", props: TEXT, find: (p) => decorate(p).getByRole("heading", { name: "꾸미기" }) },
+      title: { id: "252:2572", kind: "text", props: TEXT, find: (p) => decorate(p).getByRole("heading", { name: "꾸미기" }) },
       emoticon: {
         id: "252:2573",
         kind: "text",
@@ -138,6 +149,67 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       thumbFill: { id: "252:2576", kind: "box", props: ["fill"], find: (p) => thumb(p, "방울 모자") },
       // 잠금 딱지는 꾸미기 화면 무료(252:10033)의 것이라 프레임이 달라 색만 본다. 62 칸에는 글자를 빼 크기도 다르다
       lock: { id: "252:10116", kind: "box", props: ["fill"], find: (p) => decorate(p).locator("[data-lock]").first() },
+    },
+  },
+  {
+    name: "yard-head",
+    frame: "252:4076",
+    path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/"],
+    origin: "title",
+    capture: { above: 12, below: 380 },
+    nodes: {
+      title: { id: "252:4087", kind: "text", props: TEXT, find: (p) => yardTitle(p) },
+      clock: { id: "252:4088", kind: "text", props: ["right", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => yardTitle(p).locator("xpath=following-sibling::time") },
+      stage: { id: "252:4089", kind: "box", props: ["x", "y", "w", "h"], find: (p) => yardTitle(p).locator("xpath=../following-sibling::*[1]") },
+    },
+  },
+  {
+    name: "yard-actions",
+    frame: "252:4076",
+    path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/"],
+    origin: "pet",
+    capture: { above: 12, below: 112 },
+    nodes: {
+      pet: { id: "252:4221", kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 0) },
+      second: { id: "252:4225", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 1) },
+      mailbox: { id: "252:4229", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => action(p, 2), ...ROW_END },
+      petLabel: { id: "252:4224", kind: "text", props: TEXT_CENTER, find: (p) => action(p, 0).getByText("쓰다듬기", { exact: true }) },
+      mailboxLabel: { id: "252:4232", kind: "text", props: TEXT_CENTER, find: (p) => action(p, 2).getByText("우체통", { exact: true }), accept: { cx: 304.5 }, note: ROW_END.note },
+      heartLabel: { id: "252:4234", kind: "text", props: TEXT, find: (p) => p.getByText("후미 마음", { exact: true }) },
+    },
+  },
+  {
+    name: "yard-now",
+    frame: "252:4076",
+    path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/"],
+    origin: "eyebrow",
+    capture: { above: 12, below: 180 },
+    nodes: {
+      eyebrow: { id: "252:4206", kind: "text", props: TEXT, find: (p) => doing(p).getByRole("heading", { name: "지금 후미는" }) },
+      doingTitle: { id: "252:4207", kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(0) },
+      doingHint: { id: "252:4208", kind: "text", props: TEXT_NO_W, find: (p) => doing(p).locator("p").nth(1) },
+      logTitle: { id: "252:4209", kind: "text", props: TEXT, find: (p) => p.getByRole("heading", { level: 3, name: "오늘 후미네" }) },
+      firstWhen: { id: "252:4210", kind: "text", props: TEXT_NO_W, find: (p) => p.getByRole("region", { name: "오늘 후미네" }).getByRole("listitem").first().locator("span").nth(0) },
+      firstWhat: { id: "252:4211", kind: "text", props: TEXT_NO_W, find: (p) => p.getByRole("region", { name: "오늘 후미네" }).getByRole("listitem").first().locator("span").nth(1) },
+    },
+  },
+  {
+    name: "yard-card",
+    frame: "252:4076",
+    path: "/ko/app/me",
+    sources: ["apps/web/src/features/yard/"],
+    origin: "box",
+    capture: { above: 12, below: 172 },
+    nodes: {
+      box: { id: "252:4246", kind: "box", props: ["x", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => card(p) },
+      eyebrow: { id: "252:4247", kind: "text", props: TEXT, find: (p) => card(p).getByText("FUMINEKO 단골", { exact: true }) },
+      title: { id: "252:4248", kind: "text", props: TEXT, find: (p) => card(p).getByRole("heading", { name: "후미네 마당이 북적여요" }) },
+      body: { id: "252:4249", kind: "text", props: TEXT, find: (p) => card(p).locator("p").nth(1) },
+      cta: { id: "252:4250", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => card(p).getByRole("button") },
+      ctaLabel: { id: "252:4251", kind: "text", props: TEXT_CENTER, find: (p) => card(p).getByRole("button") },
     },
   },
 ];
