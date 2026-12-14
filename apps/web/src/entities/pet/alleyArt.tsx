@@ -1,5 +1,5 @@
 import { ColorBrown, ColorCream, ColorFlatShadow, ColorStage } from "@fumineko/tokens";
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import type { Sky } from "./sky";
 
 /* 후미가 사는 골목(Alley)의 그림 조각. 자리와 크기는 Figma D6 시안(무대 폭 343)의 값이다 */
@@ -24,6 +24,30 @@ const NIGHT_LIGHT = "#F6D27A";
 const NIGHT_HOUSE = "#F1EBE1";
 const POSTBOX_RED = "#D9544A";
 export const POSTBOX_EAR = "#F2A7A0";
+/** 단골 하늘 효과의 색(Figma 단골 마당 252:3664, 252:2197, 252:3880). 아침 해돋이와 저녁 노을의 해, 구름 아래쪽의 물든 빛 */
+const GLOW_SUN = "#F6C27A";
+const GLOW_CLOUD = "#F8D9CF";
+const NIGHT_GLOW = "#A9A5C2";
+/** 단골 하늘의 위에서 아래로 칠하는 띠(위치, 색, 불투명도). 낮은 칠하지 않고 마당이 햇살을 그린다 */
+export const SKY_GLOW: Partial<Record<Sky, readonly (readonly [number, string, number])[]>> = {
+  morning: [
+    [0, SUN, 0],
+    [0.55, SUN, 0.3],
+    [1, POSTBOX_EAR, 0.45],
+  ],
+  dusk: [
+    [0, POSTBOX_EAR, 0.55],
+    [0.6, GLOW_SUN, 0.35],
+    [1, SUN, 0.25],
+  ],
+  night: [
+    [0, NIGHT_GLOW, 0.4],
+    [1, NIGHT_GLOW, 0.05],
+  ],
+};
+/** 낮 햇살의 색(Figma 252:7059, 252:7060). 해에서 아래로 퍼지는 빛줄기와 후미 밑의 볕 */
+const SUN_PATCH = "#F3CD6A";
+export const SUN_BEAM = { light: SUN, warm: NIGHT_LIGHT, patch: SUN_PATCH } as const;
 
 export type Scene = "day" | "night";
 /** 아침과 낮과 저녁은 낮 그림, 밤은 밤 그림이다 */
@@ -50,16 +74,28 @@ const SUN_RAYS = [
   [37.4, 22.6, 40.2, 19.8],
 ] as const;
 
-/** 해: 살 8개와 오른쪽 아래 납작한 그림자 */
-function Sun() {
+/** 해: 살 8개와 오른쪽 아래 납작한 그림자. 단골 저녁 해(warm)는 그림자 자리까지 노을빛으로 칠한다(Figma 252:2239) */
+function Sun({ warm = false }: { warm?: boolean }) {
   return (
-    <g data-sky-item="sun" stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
-      <circle cx="31.5" cy="31.5" r="7" fill={ColorFlatShadow} stroke="none" />
-      <circle cx="30" cy="30" r="6.25" fill={SUN} />
+    <g stroke={INK} strokeWidth={LINE} strokeLinecap="round" strokeLinejoin="round">
+      <circle cx="31.5" cy="31.5" r="7" fill={warm ? GLOW_SUN : ColorFlatShadow} stroke="none" />
+      <circle cx="30" cy="30" r="6.25" fill={warm ? GLOW_SUN : SUN} />
       {SUN_RAYS.map(([x1, y1, x2, y2]) => (
         <line key={`${x1}-${y1}`} x1={x1} y1={y1} x2={x2} y2={y2} />
       ))}
     </g>
+  );
+}
+
+/** 땅 선에서 반쯤 떠오른 아침 해(Figma 252:3705). 그림 아래끝이 땅 선에 닿는다 */
+function Sunrise({ ground }: { ground: number }) {
+  return (
+    <At x={162.25}>
+      <g data-sky-item="sunrise" transform={`translate(0 ${ground - 15.25})`} stroke={INK} strokeWidth={LINE} strokeLinecap="round">
+        <path d="M6.4 15.25C6.4 11.1 9.75 7.75 13.9 7.75S21.4 11.1 21.4 15.25H6.4Z" fill={GLOW_SUN} />
+        <path d="M23.4 10.8L27 9.1M19.6 6.4L21.8 3.1M13.9 4.75V0.75M8.2 6.4L6 3.1M4.4 10.8L0.75 9.1" />
+      </g>
+    </At>
   );
 }
 
@@ -82,14 +118,51 @@ const CLOUDS = [
   },
 ] as const;
 
-/** 낮 하늘: 왼쪽 위 해와 흰 구름 셋. 자리는 시안의 낮 하늘 묶음(15.5, 15.5) 기준이다 */
-export function DaySky() {
+/** 단골 저녁에 오른쪽 위 해를 비켜 셋째 구름이 왼쪽으로 가는 거리(Figma 252:2200) */
+const DUSK_CLOUD_SHIFT = 26.5;
+
+/** 낮 그림의 해. 단골 아침은 땅에서 뜨는 해, 단골 저녁은 오른쪽 위 노을 해, 그 밖은 왼쪽 위 해다 */
+function DaySun({ sky, glow, ground }: { sky: Sky; glow: boolean; ground: number }) {
+  if (glow && sky === "morning") return <Sunrise ground={ground} />;
+  if (glow && sky === "dusk")
+    return (
+      <svg x="100%" overflow="visible" data-sky-item="sun" data-side="right">
+        <g transform="translate(-60.5 0.5)">
+          <Sun warm />
+        </g>
+      </svg>
+    );
+  return (
+    <g data-sky-item="sun">
+      <Sun />
+    </g>
+  );
+}
+
+/**
+ * 낮 하늘: 해와 흰 구름 셋. 자리는 시안의 낮 하늘 묶음(15.5, 15.5) 기준이다.
+ * 단골 하늘 효과(glow)면 해 자리가 바뀌고(DaySun), 저녁은 셋째 구름이 해를 비켜 왼쪽으로 가며(Figma 252:3648, 252:2181),
+ * 아침과 저녁 구름은 아래쪽이 물든다. ground는 땅 선의 y로, 아침 해가 그 위에 뜬다
+ */
+export function DaySky({ sky, glow, ground }: { sky: Sky; glow: boolean; ground: number }) {
+  const tint = glow && (sky === "morning" || sky === "dusk");
+  const shifted = glow && sky === "dusk" ? CLOUDS.length - 1 : -1;
+  const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
+  const tintId = `cloud-tint${uid}`;
   return (
     <g data-part="day-sky">
-      <Sun />
-      {CLOUDS.map(({ ax, opacity, d }) => (
-        <At key={ax} x={15.5 + ax} ax={ax}>
-          <path data-sky-item="cloud" d={d} transform="translate(0 15.5)" fill={ColorStage} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" opacity={faint(opacity)} />
+      {tint && (
+        <defs>
+          <linearGradient id={tintId} x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0.4" stopColor={ColorStage} />
+            <stop offset="1" stopColor={GLOW_CLOUD} />
+          </linearGradient>
+        </defs>
+      )}
+      <DaySun sky={sky} glow={glow} ground={ground} />
+      {CLOUDS.map(({ ax, opacity, d }, i) => (
+        <At key={ax} x={15.5 + ax - (i === shifted ? DUSK_CLOUD_SHIFT : 0)} ax={ax}>
+          <path data-sky-item="cloud" d={d} transform="translate(0 15.5)" fill={tint ? `url(#${tintId})` : ColorStage} stroke={INK} strokeWidth={LINE} strokeLinejoin="round" opacity={faint(opacity)} />
         </At>
       ))}
     </g>

@@ -123,3 +123,39 @@ describe("후미가 사는 골목 그림(Alley)", () => {
     expect([post.getAttribute("font-size"), post.getAttribute("font-weight"), post.getAttribute("letter-spacing")]).toEqual(["8", "700", "0.32"]);
   });
 });
+
+describe("단골 하늘 효과(glow)", () => {
+  const items = (c: HTMLElement) => [...c.querySelectorAll("[data-sky-item]")].map((e) => e.getAttribute("data-sky-item"));
+
+  it("AC-2 단골 아침은 노을빛 하늘에 땅에서 뜨는 해, 저녁은 노을 하늘에 오른쪽 위 해, 밤은 연보라 하늘이다", () => {
+    const morning = render(<Alley sky="morning" glow />).container;
+    expect(morning.querySelector("[data-part='sky-glow']")?.getAttribute("data-sky")).toBe("morning");
+    expect(items(morning)).toContain("sunrise");
+    expect(items(morning)).not.toContain("sun");
+    cleanup();
+    const dusk = render(<Alley sky="dusk" glow />).container;
+    expect(dusk.querySelector("[data-part='sky-glow']")?.getAttribute("data-sky")).toBe("dusk");
+    expect(dusk.querySelector("[data-sky-item='sun']")?.getAttribute("data-side")).toBe("right");
+    cleanup();
+    const night = render(<Alley sky="night" glow />).container;
+    expect(night.querySelector("[data-part='sky-glow']")?.getAttribute("data-sky")).toBe("night");
+    expect(items(night)).toContain("moon");
+  });
+
+  it("AC-2 낮 하늘은 칠하지 않고(햇살은 마당이 그린다), 무료는 어느 때나 기본 하늘이다", () => {
+    expect(render(<Alley sky="day" glow />).container.querySelector("[data-part='sky-glow']")).toBeNull();
+    cleanup();
+    for (const sky of ["morning", "day", "dusk", "night"] as const) {
+      const c = render(<Alley sky={sky} />).container;
+      expect(c.querySelector("[data-part='sky-glow']")).toBeNull();
+      expect(items(c)).not.toContain("sunrise");
+      if (sky === "night") expect(c.querySelector("[data-sky-item='moon']")).not.toBeNull();
+      else {
+        const sun = c.querySelector("[data-sky-item='sun']");
+        expect(sun).not.toBeNull();
+        expect(sun?.getAttribute("data-side")).toBeNull();
+      }
+      cleanup();
+    }
+  });
+});

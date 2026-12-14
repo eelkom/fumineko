@@ -2,7 +2,7 @@
 
 import { ColorStage } from "@fumineko/tokens";
 import { memo, useId, useSyncExternalStore } from "react";
-import { DaySky, Houses, INK, LINE, NightSky, POSTBOX, PostBox, sceneOf } from "./alleyArt";
+import { DaySky, Houses, INK, LINE, NightSky, POSTBOX, PostBox, SKY_GLOW, sceneOf } from "./alleyArt";
 import { skyAt, type Sky } from "./sky";
 
 /** 골목 기본 높이. 돌아보기 담장 뒤 하늘처럼 높이를 주지 않은 곳이 쓴다 */
@@ -25,6 +25,7 @@ export const Alley = memo(function Alley({
   postbox = true,
   paper = false,
   homeDark = false,
+  glow = false,
 }: {
   sky: Sky;
   height?: number;
@@ -32,6 +33,8 @@ export const Alley = memo(function Alley({
   paper?: boolean;
   /** 후미네 집 창만 끈다(후미네 마당에서 불을 끈 밤) */
   homeDark?: boolean;
+  /** 단골 하늘 효과. 아침 해돋이, 저녁 노을, 밤 연보라 하늘을 땅 선 위에 칠하고 해 자리를 바꾼다(낮 햇살은 후미네 마당이 그린다) */
+  glow?: boolean;
 }) {
   const scene = sceneOf(sky);
   const ground = height - ALLEY_GROUND_INSET;
@@ -39,6 +42,8 @@ export const Alley = memo(function Alley({
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   // 후미 손 선처럼 아주 약하게 흔들리는 선
   const wobbleId = `alley-wobble${uid}`;
+  const glowStops = glow ? SKY_GLOW[sky] : undefined;
+  const glowId = `alley-glow${uid}`;
   return (
     <svg data-sky={sky} data-scene={scene} width="100%" height={height} aria-hidden="true">
       <defs>
@@ -48,8 +53,18 @@ export const Alley = memo(function Alley({
         </filter>
       </defs>
       {paper && <rect width="100%" height="100%" fill={ColorStage} />}
+      {glowStops && (
+        <g data-part="sky-glow" data-sky={sky}>
+          <linearGradient id={glowId} x1="0" y1="0" x2="0" y2="1">
+            {glowStops.map(([offset, color, opacity]) => (
+              <stop key={offset} offset={offset} stopColor={color} stopOpacity={opacity} />
+            ))}
+          </linearGradient>
+          <rect width="100%" height={ground} fill={`url(#${glowId})`} />
+        </g>
+      )}
       <g filter={`url(#${wobbleId})`}>
-        {scene === "night" ? <NightSky /> : <DaySky />}
+        {scene === "night" ? <NightSky /> : <DaySky sky={sky} glow={glow} ground={ground} />}
         <Houses ground={ground} scene={scene} homeDark={homeDark} />
         <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
         {postbox && (

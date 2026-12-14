@@ -3,9 +3,9 @@
 import type { FriendId, FumiPose, Mood } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Alley } from "@/entities/pet/Alley";
-import { POSTBOX_EAR } from "@/entities/pet/alleyArt";
+import { POSTBOX_EAR, SUN_BEAM } from "@/entities/pet/alleyArt";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { skyAt } from "@/entities/pet/sky";
@@ -88,6 +88,7 @@ export function YardStage({
   headTurn,
   leaves,
   visitors,
+  regular = false,
   todayMood,
   friendLine,
   onRub,
@@ -99,6 +100,8 @@ export function YardStage({
   headTurn: boolean;
   leaves: number;
   visitors: readonly FriendId[];
+  /** 단골이면 시간대 하늘 효과(아침 해돋이, 낮 햇살, 저녁 노을, 밤 연보라)를 더한다 */
+  regular?: boolean;
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
   onRub: () => void;
@@ -123,6 +126,7 @@ export function YardStage({
   /** 문지르는 손가락 쪽으로 고개를 돌리는 중(고개 움직이기가 열렸을 때만) */
   const turning = purring && headTurn;
   const face = faceOf({ pose, tapped, purring, todayMood });
+  const sky = skyAt(now);
   // 소바는 후미 등 위에 엎드리므로 자세마다 자리를 옮기는 후미 자리 안에 두고, 포테와 유즈는 무대에 바로 둔다
   const gathered = visitors.length > 1;
   const spot = (friend: FriendId) => (
@@ -131,9 +135,10 @@ export function YardStage({
   return (
     <section className={styles.stage} aria-label={t("stage.label")}>
       <div className={styles.alley}>
-        <Alley sky={skyAt(now)} height={ALLEY_HEIGHT} homeDark={asleep} />
+        <Alley sky={sky} height={ALLEY_HEIGHT} homeDark={asleep} glow={regular} />
       </div>
       <svg className={styles.yardArt} aria-hidden="true">
+        {regular && sky === "day" && <SunBeams />}
         <line x1="0" x2="100%" y1="322" y2="322" stroke="var(--color-brown)" strokeWidth="2.1" />
         {TUFTS.map(([x, y]) => (
           <svg key={`${x}`} x={pct(x)} y={y} overflow="visible">
@@ -190,6 +195,31 @@ function FriendSpot({ friend, gathered, name, line, onTalk }: { friend: FriendId
       <YardFriendArt friend={friend} />
       {line && <span className={styles.friendLine}>{line}</span>}
     </button>
+  );
+}
+
+/**
+ * 단골 낮 햇살(Figma 252:7059, 252:7060을 무대 폭 343으로 키운 값). 왼쪽 위 해 가운데(28, 30)에서 아래로 퍼지는 빛줄기 셋과
+ * 후미 밑에 고인 볕이다. 해가 무대 왼쪽에서 px로 붙으므로 빛줄기는 px로 그린다
+ */
+function SunBeams() {
+  const id = `sun-beam${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  return (
+    <g data-part="sun-beams">
+      <linearGradient id={id} x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stopColor={SUN_BEAM.light} stopOpacity="0" />
+        <stop offset="0.5" stopColor={SUN_BEAM.light} stopOpacity="0.12" />
+        <stop offset="1" stopColor={SUN_BEAM.warm} stopOpacity="0.18" />
+      </linearGradient>
+      <path
+        fill={`url(#${id})`}
+        d="M28 30H34L193.2 332.5H154.7ZM28 30H34L244.5 332.5H206ZM28 30H34L295.8 332.5H257.3Z"
+      />
+      {/* 볕은 후미를 따라간다. 후미 자리처럼 무대 오른쪽 22%(왼쪽에서 78%)에 붙이고, 시안 343 폭의 가운데 225.3만큼 왼쪽에 둔다 */}
+      <svg x="78%" overflow="visible">
+        <ellipse cx={(225.3 - 343 * 0.78).toFixed(1)} cy="331.5" rx="87.5" ry="17" fill={SUN_BEAM.patch} fillOpacity="0.22" />
+      </svg>
+    </g>
   );
 }
 

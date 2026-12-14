@@ -52,6 +52,8 @@ describe("단골 마당의 날마다 친구", () => {
     await renderYard();
     for (const name of ["소바", "포테", "유즈"]) expect(await screen.findByRole("button", { name })).toBeTruthy();
     await waitFor(() => expect(screen.getByText("3명")).toBeTruthy());
+    // 단골 낮이라 햇살이 비친다
+    expect(document.querySelector("[data-part='sun-beams']")).not.toBeNull();
   });
 
   it("AC-1 밤 9시가 지나면 친구는 집에 간다", async () => {
@@ -65,11 +67,12 @@ describe("단골 마당의 날마다 친구", () => {
     { app: true, active: false, pending: false, title: "단골이 아니면" },
     { app: true, active: true, pending: true, title: "단골인지 확인하기 전에는" },
     { app: false, active: true, pending: false, title: "웹이면" },
-  ])("AC-3 $title 무료 마당이라 무료 친구 날의 소바만 만났고 오늘은 친구가 없다", async ({ app, active, pending }) => {
+  ])("AC-3 $title 무료 마당이라 무료 친구 날의 소바만 만났고 오늘은 친구도 하늘 효과도 없다", async ({ app, active, pending }) => {
     Object.assign(build, { app, active, pending });
     await renderYard();
     // 무료 마당이 다 그려진 뒤(만난 친구는 7일째 소바 하나)에 본다
     await waitFor(() => expect(screen.getByText("1명")).toBeTruthy());
     for (const name of ["소바", "포테", "유즈"]) expect(screen.queryByRole("button", { name })).toBeNull();
+    expect(document.querySelector("[data-part='sun-beams']")).toBeNull();
   });
 });
