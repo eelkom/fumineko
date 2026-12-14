@@ -2,7 +2,7 @@
 
 import type { Wear, WearSlot, YardTheme } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
-import { Alley, ALLEY_GROUND_INSET, YARD_ALLEY_HEIGHT } from "./Alley";
+import { Alley, YARD_ALLEY } from "./Alley";
 import { PetWear, type DecorItem } from "./decorArt";
 import { HomeMark } from "./HomeMark";
 import { Pet } from "./Pet";
@@ -10,10 +10,8 @@ import type { Sky } from "./sky";
 import styles from "./StageScene.module.css";
 import { YardWeather } from "./YardWeather";
 
-/** 무대 높이. 마당 무대의 골목과 같다 */
-const SCENE_HEIGHT = YARD_ALLEY_HEIGHT;
-/** 마당 테마의 눈과 꽃잎이 사라지는 골목 땅 선 */
-const SCENE_GROUND = SCENE_HEIGHT - ALLEY_GROUND_INSET;
+/** 마당 테마의 눈과 꽃잎이 사라지는 골목 땅 선. 무대는 마당 무대의 골목과 같다 */
+const SCENE_GROUND = YARD_ALLEY.height - YARD_ALLEY.groundInset;
 
 /**
  * 마당 무대와 같은 골목과 문패에 짧은 후미가 입은 것을 그리고, 마당 테마면 눈이나 꽃잎이 내린다.
@@ -24,7 +22,7 @@ export function StageScene({ sky, glow, wear, still = false }: { sky: Sky; glow:
   return (
     <>
       <svg className={styles.art} aria-hidden="true">
-        <Alley sky={sky} height={SCENE_HEIGHT} glow={glow} />
+        <Alley sky={sky} height={YARD_ALLEY.height} groundInset={YARD_ALLEY.groundInset} glow={glow} />
         <HomeMark label={tYard("stage.home")} />
       </svg>
       <span className={styles.fumi}>

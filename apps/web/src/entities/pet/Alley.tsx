@@ -5,8 +5,11 @@ import { memo, useId, useSyncExternalStore } from "react";
 import { DaySky, Houses, INK, LINE, NightSky, POSTBOX, PostBox, SKY_GLOW, sceneOf } from "./alleyArt";
 import { skyAt, type Sky } from "./sky";
 
-/** 후미네 마당 무대와 꾸미기 미리보기의 골목 높이(Figma 252:9167). 둘은 같은 골목을 그린다 */
-export const YARD_ALLEY_HEIGHT = 232;
+/**
+ * 후미네 마당 무대와 꾸미기 미리보기의 골목(Figma 마당 무대 252:4089, 꾸미기 미리보기 252:9167). 둘은 같은 골목을 그린다.
+ * 높이 232에 땅 선은 아래에서 26(무대 위에서 206)이라, 지붕의 귀와 문패(HomeMark)가 집에 맞는다
+ */
+export const YARD_ALLEY = { height: 232, groundInset: 26 } as const;
 /** 골목 기본 높이. 돌아보기 담장 뒤 하늘처럼 높이를 주지 않은 곳이 쓴다 */
 const H = 172;
 /** 땅 선(가운데)이 무대 아래에서 떨어진 거리. 후미 발바닥이 이 선 바로 위에 선다 */
@@ -18,12 +21,13 @@ export const STAGE_FEET_INSET = ALLEY_GROUND_INSET + 1;
  * 후미가 사는 골목(D6). 칠하지 않은 바탕에 갈색 선으로 왼쪽의 집 세 채, 낮에는 해와 구름과 굴뚝 연기,
  * 밤에는 초승달과 별과 불 켜진 창, 무대 폭을 가로지르는 땅 선, 머리 쪽 끝의 고양이 귀 우체통을 그린다.
  * 그림은 늘리지 않고 px로 그린다: 집은 왼쪽, 우체통은 오른쪽 끝에 붙고 구름과 별은 무대 폭에 대한 비율 자리에 놓인다.
- * 땅 선은 아래에서 ALLEY_GROUND_INSET이고 집 세 채와 우체통이 그 위에 선다.
+ * 땅 선은 아래에서 groundInset(주지 않으면 ALLEY_GROUND_INSET)이고 집 세 채와 우체통이 그 위에 선다.
  * paper를 켜면 흰 종이를 깐다(이미지로 옮겨 그리는 엽서). 화면에서는 무대 상자가 흰 종이다
  */
 export const Alley = memo(function Alley({
   sky,
   height = H,
+  groundInset = ALLEY_GROUND_INSET,
   postbox = true,
   paper = false,
   homeDark = false,
@@ -31,6 +35,8 @@ export const Alley = memo(function Alley({
 }: {
   sky: Sky;
   height?: number;
+  /** 땅 선(가운데)이 무대 아래에서 떨어진 거리 */
+  groundInset?: number;
   postbox?: boolean;
   paper?: boolean;
   /** 후미네 집 창만 끈다(후미네 마당에서 불을 끈 밤) */
@@ -39,7 +45,7 @@ export const Alley = memo(function Alley({
   glow?: boolean;
 }) {
   const scene = sceneOf(sky);
-  const ground = height - ALLEY_GROUND_INSET;
+  const ground = height - groundInset;
   // 한 화면에 골목이 둘 있어도 흔들림 필터 id가 겹치지 않게 한다
   const uid = useId().replace(/[^a-zA-Z0-9]/g, "");
   // 후미 손 선처럼 아주 약하게 흔들리는 선
@@ -70,7 +76,7 @@ export const Alley = memo(function Alley({
         <Houses ground={ground} scene={scene} homeDark={homeDark} />
         <line data-part="ground" x1="0" x2="100%" y1={ground} y2={ground} stroke={INK} strokeOpacity="0.6" strokeWidth={LINE} />
         {postbox && (
-          <svg x="100%" y={ground - POSTBOX.height} overflow="visible">
+          <svg data-part="postbox-spot" x="100%" y={ground - POSTBOX.height} overflow="visible">
             <g transform={`translate(${-POSTBOX.right} 0)`}>
               <PostBox />
             </g>

@@ -4,7 +4,7 @@ import type { FriendId, FumiPose, Mood, Wear } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
-import { Alley, YARD_ALLEY_HEIGHT } from "@/entities/pet/Alley";
+import { Alley, YARD_ALLEY } from "@/entities/pet/Alley";
 import { SUN_BEAM } from "@/entities/pet/alleyArt";
 import { PetWear } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
@@ -18,8 +18,6 @@ import styles from "./Yard.module.css";
 /** 친구 그림은 친구가 온 날에만 받는다 */
 const YardFriendArt = dynamic(() => import("@/entities/pet/YardFriendArt"), { ssr: false });
 
-/** 골목 그림 높이. 그 아래는 앞마당이다 */
-const ALLEY_HEIGHT = YARD_ALLEY_HEIGHT;
 /** 마당 앞뜰의 땅 선. 마당 테마의 눈과 꽃잎이 이 선에서 사라진다 */
 const YARD_GROUND = 322;
 /** 표정과 친구 한마디가 머무는 시간 */
@@ -146,7 +144,7 @@ export function YardStage({
   return (
     <section className={styles.stage} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
       <div className={styles.alley}>
-        <Alley sky={sky} height={ALLEY_HEIGHT} homeDark={asleep} glow={regular} />
+        <Alley sky={sky} height={YARD_ALLEY.height} groundInset={YARD_ALLEY.groundInset} homeDark={asleep} glow={regular} />
       </div>
       <svg className={styles.yardArt} aria-hidden="true">
         {regular && sky === "day" && <SunBeams />}
