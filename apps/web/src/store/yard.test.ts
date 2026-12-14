@@ -114,4 +114,29 @@ describe("후미네 마당 저장", () => {
     await store.getState().greetYard();
     expect(writes).toBe(0);
   });
+
+  it("AC-2 꾸미기에서 입은 옷은 저장소에 남아 다시 열어도 그대로이고, 벗으면 그 자리만 비운다", async () => {
+    const repo = createMemoryRepository();
+    const c = clock(new Date(2026, 11, 14, 13));
+    const store = createAppStore(repo, c.deps);
+    await store.getState().init();
+    await store.getState().wear("head", "hat");
+    await store.getState().wear("neck", "greenScarf");
+    expect((await yardOf(repo))?.wear).toEqual({ head: "hat", neck: "greenScarf" });
+    const again = createAppStore(repo, c.deps);
+    await again.getState().init();
+    await again.getState().wear("head", null);
+    expect((await yardOf(repo))?.wear).toEqual({ neck: "greenScarf" });
+  });
+
+  it("AC-2 옷을 저장하지 못하면 화면 상태도 입던 그대로 두고 던지지 않는다", async () => {
+    const repo = createMemoryRepository();
+    const store = createAppStore(repo, clock(new Date(2026, 11, 14, 13)).deps);
+    await store.getState().init();
+    await store.getState().wear("head", "hat");
+    repo.write = () => Promise.reject(new Error("quota"));
+    await expect(store.getState().wear("head", "beret")).resolves.toBeUndefined();
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" });
+    expect((await yardOf(repo))?.wear).toEqual({ head: "hat" });
+  });
 });

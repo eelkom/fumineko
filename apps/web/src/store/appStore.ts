@@ -45,6 +45,9 @@ import {
   readLetters,
   updateProfile,
   visitYard,
+  wearInYard,
+  type WearSlot,
+  type Wear,
   type YardState,
 } from "@fumineko/domain";
 import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@fumineko/analytics";
@@ -131,6 +134,8 @@ export interface AppState {
   actInYard(action: "pet" | "lightsOff" | "sweep"): Promise<void>;
   /** 우체통의 후미 편지를 읽었다 */
   readYardLetters(): Promise<void>;
+  /** 꾸미기 화면에서 한 자리의 옷을 입거나(item) 벗는다(null). 단골로 확인된 뒤에만 부른다 */
+  wear<S extends WearSlot>(slot: S, item: Wear[S] | null): Promise<void>;
 }
 
 const reportUnknown = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));
@@ -487,6 +492,10 @@ export function createAppStore(
 
       readYardLetters() {
         return writeYard((yard) => readLetters(withYardOpened(yard, now()))).catch(reportUnknown);
+      },
+
+      wear(slot, item) {
+        return writeYard((yard) => wearInYard(withYardOpened(yard, now()), slot, item)).catch(reportUnknown);
       },
     };
   });

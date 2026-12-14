@@ -109,8 +109,8 @@ const doing = (page: Page) => page.getByRole("heading", { level: 3, name: "지�
 const card = (page: Page) => page.getByRole("region", { name: "후미네 마당이 북적여요" });
 const numbers = (page: Page) => page.locator('dl[aria-label="후미네 숫자"]');
 const decorate = (page: Page) => page.getByRole("region", { name: "꾸미기" });
-const thumb = (page: Page, name: string) => decorate(page).getByRole("button", { name: `${name} 단골에게 열려요` }).locator("span").first();
-const thumbName = (page: Page, name: string) => decorate(page).getByRole("button", { name: `${name} 단골에게 열려요` }).getByText(name, { exact: true });
+const thumb = (page: Page, name: string) => decorate(page).getByRole("link", { name: `${name} 단골에게 열려요` }).locator("span").first();
+const thumbName = (page: Page, name: string) => decorate(page).getByRole("link", { name: `${name} 단골에게 열려요` }).getByText(name, { exact: true });
 
 const THUMBS = [
   ["hat", "방울 모자", "252:2574", "252:2586"],
@@ -295,7 +295,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     origin: "sheet",
     capture: { above: 12, below: 150 },
     prepare: async (page) => {
-      await page.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
+      await page.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
       await dangolSheet(page).waitFor();
     },
     nodes: {

@@ -253,7 +253,21 @@ describe("IndexedDB 저장소", () => {
     await repo.write({ profiles: [nudged] });
     repo.close();
     expect(await (await openRepo("db-v14")).profiles.getAll()).toEqual([nudged]);
-    expect(DB_VERSION).toBe(15);
+  });
+
+  it("AC-2 버전 15에 저장된 프로필은 버전 16에서도 그대로 읽히고, 입은 옷을 쓰면 다시 열어도 남는다", async () => {
+    const yard = { lastOpenedOn: "2026-12-14", cells: 2, level: 0, faded: 0, leaves: 0, unreadLetters: 0, at: "2026-12-14T00:00:00.000Z" };
+    const profile = { id: PROFILE_ID, createdAt: "2026-12-01T09:00:00.000Z", updatedAt: "2026-12-14T10:00:00.000Z", character: "fumi" as const, yard };
+    const old = await openDB("db-v15", 15, { upgrade: (db, _old, _new, tx) => runUpgrades(db as never, tx as never, 0, 15) });
+    await old.put("profiles", profile);
+    old.close();
+    const repo = await openRepo("db-v15");
+    expect(await repo.profiles.getAll()).toEqual([profile]);
+    const dressed = { ...profile, yard: { ...yard, wear: { head: "hat" as const, neck: "greenScarf" as const } } };
+    await repo.write({ profiles: [dressed] });
+    repo.close();
+    expect(await (await openRepo("db-v15")).profiles.getAll()).toEqual([dressed]);
+    expect(DB_VERSION).toBe(16);
   });
 
   it("업그레이드 단계가 실패하면 DB를 옛 버전 그대로 두고 여는 쪽이 실패를 받는다", async () => {

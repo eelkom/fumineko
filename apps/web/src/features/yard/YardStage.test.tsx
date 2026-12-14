@@ -156,4 +156,15 @@ describe("후미네 마당 무대", () => {
       cleanup();
     }
   });
+
+  it("AC-1 입은 옷은 후미 버튼 안에서 후미 그림과 같은 좌표로 겹치고, 없으면 겹치지 않는다", () => {
+    renderStage({ wear: { head: "ribbon", neck: "greenScarf" } });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    const wear = fumi.querySelector("[data-wear]");
+    expect(wear?.getAttribute("viewBox")).toBe("0 0 156 130");
+    expect([...wear!.querySelectorAll("[data-item]")].map((e) => e.getAttribute("data-item"))).toEqual(["greenScarf", "ribbon"]);
+    cleanup();
+    renderStage();
+    expect(document.querySelector("[data-wear]")).toBeNull();
+  });
 });

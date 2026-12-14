@@ -1,8 +1,10 @@
+import type { HeadWear, NeckWear } from "@fumineko/domain";
 import type { ReactNode } from "react";
 
+/** 꾸미기 첫 벌의 옷 하나 */
+export type DecorItem = HeadWear | NeckWear;
 /** 꾸미기 첫 벌 가운데 후미 탭에 늘어놓는 다섯 가지. 순서가 칸 순서다 */
-export const DECOR_ITEMS = ["hat", "scarf", "beret", "nightcap", "pin"] as const;
-export type DecorItem = (typeof DECOR_ITEMS)[number];
+export const DECOR_ITEMS = ["hat", "scarf", "beret", "nightcap", "pin"] as const satisfies readonly DecorItem[];
 
 const BROWN = "var(--color-brown)";
 
@@ -23,12 +25,25 @@ export const DECOR_PLACE: Readonly<Record<DecorItem, { fumi: { x: number; y: num
   // 고깔은 끝의 방울이 챙보다 높아 그림 높이가 1px 크다(Figma 252:2617)
   nightcap: { fumi: FUMI, item: { ...HEAD_ITEM, h: 18 } },
   pin: { fumi: FUMI, item: HEAD_ITEM },
+  // 리본과 초록 목도리는 후미 탭 칸에 없어, 꾸미기 화면 칸(Figma 252:9301, 252:9727)에서 같은 자리의 옷(방울 모자, 노란 목도리)과 겹치는 자리에 둔다
+  ribbon: { fumi: FUMI, item: HEAD_ITEM },
+  greenScarf: { fumi: { x: FUMI.x + 1.8, y: FUMI.y }, item: { x: 2.7, y: 31.8, w: 12, h: 23 } },
 };
 
 const stroke = { stroke: BROWN, strokeWidth: 1.13, strokeLinecap: "round", strokeLinejoin: "round" } as const;
 const blossom = (cx: number, cy: number) => <circle key={`${cx}-${cy}`} cx={cx} cy={cy} r="2.16" fill="#F7C3D0" {...stroke} />;
 
-/** 소품 선은 Figma 252:2581, 252:2594, 252:2606, 252:2617, 252:2631의 벡터를 옮긴다 */
+/** 목도리(Figma 252:2594). 노란 띠와 초록 띠(252:9727)는 색만 다르다 */
+function scarf(color: string) {
+  return (
+    <>
+      <path d="M3.1 1C5.1.3 6.9.5 8.2 1.5V15.9C6.5 16.6 4.8 16.6 3.1 15.9V1Z" fill={color} {...stroke} />
+      <path d="M4.1 14.4L1.5 21.6 6.2 21.1 7.2 15.4 4.1 14.4Z" fill={color} {...stroke} />
+    </>
+  );
+}
+
+/** 소품 선은 Figma 252:2581, 252:2594, 252:2606, 252:2617, 252:2631, 252:9301, 252:9727의 벡터를 옮긴다 */
 export const DECOR_ART: Readonly<Record<DecorItem, ReactNode>> = {
   hat: (
     <>
@@ -38,11 +53,17 @@ export const DECOR_ART: Readonly<Record<DecorItem, ReactNode>> = {
       <circle cx="15.4" cy="3.6" r="2.57" fill="#FFFFFF" strokeWidth="1.23" stroke={BROWN} />
     </>
   ),
-  scarf: (
-    <>
-      <path d="M3.1 1C5.1.3 6.9.5 8.2 1.5V15.9C6.5 16.6 4.8 16.6 3.1 15.9V1Z" fill="#F3CD6A" {...stroke} />
-      <path d="M4.1 14.4L1.5 21.6 6.2 21.1 7.2 15.4 4.1 14.4Z" fill="#F3CD6A" {...stroke} />
-    </>
+  scarf: scarf("#F3CD6A"),
+  greenScarf: scarf("#9ACFAE"),
+  // 리본(Figma 252:9301)은 꾸미기 화면 칸의 63x34 틀 좌표 그대로 그리고, 머리 소품 틀(31x17)에 맞춰 줄인다
+  ribbon: (
+    <svg viewBox="0 0 63 34" width={HEAD_ITEM.w} height={HEAD_ITEM.h} overflow="visible">
+      <g fill="#D9534A" stroke={BROWN} strokeWidth="2.31" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M37.8 16.8L26.25 9.45V24.15L37.8 16.8Z" />
+        <path d="M37.8 16.8L49.35 9.45V24.15L37.8 16.8Z" />
+        <circle cx="37.8" cy="16.8" r="3.15" />
+      </g>
+    </svg>
   ),
   beret: (
     <>
@@ -72,3 +93,34 @@ export const DECOR_ART: Readonly<Record<DecorItem, ReactNode>> = {
     </>
   ),
 };
+
+/** 후미 그림(viewBox 156x130)의 배율. 후미 탭 칸에서 높이 FUMI_HEIGHT로 그린 후미를 그림 좌표로 되돌린다 */
+const K = FUMI_HEIGHT / 130;
+const round = (n: number) => Math.round(n * 10) / 10;
+/** 옷 하나의 자리를 후미 그림 좌표로. 칸 안 후미 자리를 빼고 배율로 나눈다 */
+function wearBox(item: DecorItem): Box {
+  const { fumi, item: box } = DECOR_PLACE[item];
+  return { x: round((box.x - fumi.x) / K), y: round((box.y - fumi.y) / K), w: round(box.w / K), h: round(box.h / K) };
+}
+
+/**
+ * 짧은 후미 그림 위에 겹치는 옷. 후미 그림과 같은 viewBox(156x130)라 후미와 같은 크기로 그리면 머리와 목에 맞는다.
+ * 목도리를 먼저, 모자를 나중에 그린다. 긴 후미에는 쓰지 않는다
+ */
+export function PetWear({ head, neck, className }: { head?: HeadWear | undefined; neck?: NeckWear | undefined; className?: string | undefined }) {
+  if (!head && !neck) return null;
+  return (
+    <svg className={className} viewBox="0 0 156 130" fill="none" aria-hidden="true" data-wear={[head, neck].filter(Boolean).join(" ")}>
+      {[neck, head].map((item) => {
+        if (!item) return null;
+        const b = wearBox(item);
+        const { w, h } = DECOR_PLACE[item].item;
+        return (
+          <svg key={item} x={b.x} y={b.y} width={b.w} height={b.h} viewBox={`0 0 ${w} ${h}`} overflow="visible" data-item={item}>
+            {DECOR_ART[item]}
+          </svg>
+        );
+      })}
+    </svg>
+  );
+}

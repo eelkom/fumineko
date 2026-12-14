@@ -184,15 +184,26 @@ test("후미네 마당 AC-1 AC-2 AC-10 아침 후미는 기지개를 켜고, 문
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("단골 입구 AC-7 AC-10 무료 마당 맨 아래 잠긴 꾸미기와 카드가 단골은 앱에서 열려요 시트를 열고, 가격이 없으며 axe 위반이 없다", async ({ page }) => {
+test("단골 입구 AC-7 AC-10 무료 마당 맨 아래 잠긴 꾸미기가 잠긴 꾸미기 화면을, 그 안의 잠긴 칸과 카드가 단골은 앱에서 열려요 시트를 열고, 가격이 없으며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app/me");
   await ready(page);
   const decorate = page.getByRole("region", { name: "꾸미기" });
   await expect(decorate.getByRole("listitem")).toHaveCount(5);
-  for (const item of await decorate.getByRole("button").all()) expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-  await decorate.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
-  const sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+  for (const item of await decorate.getByRole("link").all()) expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await decorate.getByRole("link", { name: "방울 모자 단골에게 열려요" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/decorate\/?$/);
+  await expect(page.getByRole("tab", { name: "머리", selected: true })).toBeVisible();
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
+  let sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("link", { name: "뒤로" }).click();
+  await ready(page);
+  await decorate.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
+  sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
   await expect(sheet).toContainText("같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.");
   await expect(sheet).not.toContainText(/원|₩/);
   await settle(page);
