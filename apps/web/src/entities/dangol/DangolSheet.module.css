@@ -1,6 +1,6 @@
 /* Figma 256:24816. 설명, 번호 붙은 단계(굵은 13px 제목 아래 50px 버튼), 단계 사이 14px */
 .body {
-  margin: 0;
+  margin: calc(var(--space-1) * 1.5) 0 0;
   font-size: var(--font-size-label);
   line-height: 1.5;
   color: var(--color-ink);
