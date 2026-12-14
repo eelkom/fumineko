@@ -1,6 +1,7 @@
 // @vitest-environment node
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
 
@@ -45,6 +46,21 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     expect(alias["@/features/widget/WidgetSync"]).toBe("./src/features/widget/WidgetSync.web.ts");
     expect(read("src/platform/widget/widgetBridge.web.ts")).not.toMatch(/from "@capacitor/);
     expect(read("src/features/widget/WidgetSync.web.ts")).not.toMatch(/import/);
+  });
+
+  it("AC-7 웹 빌드는 앱 아이콘 입구와 되돌리기를 플러그인 없는 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/appIcon/appIconBridge"]).toBe("./src/platform/appIcon/appIconBridge.web.ts");
+    expect(alias["@/features/appIcon/ResetAppIcon"]).toBe("./src/features/appIcon/ResetAppIcon.web.ts");
+    expect(read("src/platform/appIcon/appIconBridge.web.ts")).not.toMatch(/@capacitor/);
+    expect(read("src/features/appIcon/ResetAppIcon.web.ts")).not.toMatch(/import/);
+  });
+
+  it("AC-2 단골 아이콘 이름이 iOS 빌드 설정의 대체 아이콘 목록과 같다", () => {
+    const projectYml = read("../mobile/ios/App/project.yml");
+    const line = /ASSETCATALOG_COMPILER_ALTERNATE_APPICON_NAMES:\s*"?([^"\n]+)"?/.exec(projectYml)?.[1] ?? "";
+    const alternates = APP_ICON_IDS.map((id) => APP_ICONS[id]).filter((name) => name !== null);
+    expect(line.trim().split(/\s+/).sort()).toEqual([...alternates].sort());
   });
 
   it("AC-3 웹 빌드는 마디 햅틱을 플러그인 없는 빈 모듈로 바꾼다", () => {

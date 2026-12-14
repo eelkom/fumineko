@@ -46,6 +46,16 @@ vi.mock("@/platform/billing/service", () => ({
     },
   },
 }));
+const icon = vi.hoisted(() => ({ available: false }));
+vi.mock("@/platform/appIcon/appIconBridge", () => ({
+  appIconBridge: {
+    get available() {
+      return icon.available;
+    },
+    current: async () => "night",
+    set: async () => undefined,
+  },
+}));
 vi.mock("@/entities/dangol/DangolDoor", () => ({ DangolDoor: () => <div role="dialog" aria-label="단골 결제 화면" /> }));
 
 beforeEach(() => {
@@ -54,6 +64,7 @@ beforeEach(() => {
   store.waiting = false;
   store.restore = { outcome: "none", status: FREE };
   store.listeners.clear();
+  icon.available = false;
 });
 afterEach(cleanup);
 
@@ -182,5 +193,17 @@ describe("설정의 단골 묶음", () => {
     await within(root).findByText("단골 상자");
     expect(rows(root).map(([name]) => name)).toEqual(["단골 연간, 2027년 12월 19일 갱신", "구독 관리 App Store", "단골 상자", "구매 복원"]);
   });
-});
 
+  it("아이콘을 바꿀 수 있는 기기면 단골 상자와 구매 복원 앞에 앱 아이콘 행이 지금 아이콘 이름과 함께 있고 앱 아이콘 화면으로 간다", async () => {
+    icon.available = true;
+    renderSection(wearInYard(emptyYard(), "head", "beret"));
+    const root = await section();
+    await within(root).findByText("밤");
+    expect(rows(root)).toEqual([
+      ["단골 무료로 쓰는 중", null],
+      ["앱 아이콘 밤", "/ko/app/me/settings/icon"],
+      ["단골 상자", "/ko/app/me/decorate/box"],
+      ["구매 복원", null],
+    ]);
+  });
+});

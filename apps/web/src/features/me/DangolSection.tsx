@@ -3,8 +3,10 @@
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { useState } from "react";
+import { useCurrentAppIcon } from "@/entities/appIcon/useCurrentAppIcon";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { isSubscription, useDangolStatus } from "@/entities/dangol/useDangolStatus";
+import { appIconBridge } from "@/platform/appIcon/appIconBridge";
 import { billing } from "@/platform/billing/service";
 import type { DangolStatus, RestoreOutcome } from "@/platform/billing/types";
 import { appPath } from "@/shared/lib/appPaths";
@@ -43,7 +45,8 @@ function RowText({ label, value, go }: { label: string; value: string; go: boole
 /**
  * 앱 설정의 단골 묶음(Figma 256:24507, 256:24549). 결제할 수 있는 앱에만 있다.
  * 무료면 단골 행(누르면 단골 결제 화면)과 구매 복원, 구독 단골이면 요금제와 갱신일, 구독 관리(App Store 구독 화면), 구매 복원,
- * 평생 단골이면 평생과 구매 복원이다. 단골 상자에 넣어 둔 것이 있으면 구매 복원 위에 단골 상자 행이 있다. 복원 결과는 묶음 아래 한 줄로 알린다
+ * 평생 단골이면 평생과 구매 복원이다. 아이콘을 바꿀 수 있는 기기면 앱 아이콘 행이, 단골 상자에 넣어 둔 것이 있으면 단골 상자 행이 구매 복원 위에 있다.
+ * 복원 결과는 묶음 아래 한 줄로 알린다
  */
 export function DangolSection() {
   if (!billing.available) return null;
@@ -84,6 +87,11 @@ function DangolRows() {
             <a className={styles.row} href={billing.manageUrl}>
               <RowText label={t("settings.dangol.manage")} value={t("settings.dangol.manageValue")} go />
             </a>
+          </li>
+        )}
+        {appIconBridge.available && (
+          <li>
+            <AppIconRow />
           </li>
         )}
         {boxed && (
@@ -151,5 +159,17 @@ function RowBody({ status, onOpen }: { status: DangolStatus | null; onOpen: () =
     <p className={`${styles.row} ${styles.static}`}>
       <RowText label={label} value={value} go={false} />
     </p>
+  );
+}
+
+/** 앱 아이콘 행. 값은 지금 홈 화면 아이콘 이름이고(기기에 묻는 동안은 비어 있다), 누르면 앱 아이콘 화면으로 간다 */
+function AppIconRow() {
+  const t = useTranslations();
+  const locale = useLocale();
+  const [icon] = useCurrentAppIcon();
+  return (
+    <Link className={styles.row} href={appPath(locale, "/app/me/settings/icon")}>
+      <RowText label={t("settings.dangol.appIcon")} value={icon ? t(`settings.appIcon.names.${icon}`) : ""} go />
+    </Link>
   );
 }
