@@ -10,7 +10,7 @@ const NOW = new Date(2026, 11, 9, 22, 10);
 type Props = Partial<Parameters<typeof YardStage>[0]>;
 
 function renderStage(props: Props = {}) {
-  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitor={null} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
+  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitors={[]} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
 }
 
 describe("후미네 마당 무대", () => {
@@ -44,10 +44,22 @@ describe("후미네 마당 무대", () => {
   });
 
   it("AC-6 와 있는 친구를 누르면 손글씨로 한마디 한다", async () => {
-    renderStage({ visitor: "soba" });
+    renderStage({ visitors: ["soba"] });
     expect(screen.queryByText("나 여기 좀 더 있을래.")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "소바" }));
     expect(screen.getByText("나 여기 좀 더 있을래.")).toBeTruthy();
+  });
+
+  it("AC-1 셋이 모이는 날에는 세 친구가 저마다 자리에 있고, 소바는 후미 등 위에 엎드린다", async () => {
+    renderStage({ visitors: ["soba", "pote", "yuzu"], friendLine: (f) => `${f} 한마디` });
+    const soba = screen.getByRole("button", { name: "소바" });
+    expect(soba.parentElement?.contains(screen.getByRole("button", { name: "후미" }))).toBe(true);
+    expect(screen.getByRole("button", { name: "포테" }).getAttribute("data-friend")).toBe("pote");
+    expect(screen.getByRole("button", { name: "유즈" }).hasAttribute("data-gathered")).toBe(true);
+    // 한 친구를 누르면 그 친구만 말한다
+    await userEvent.click(screen.getByRole("button", { name: "포테" }));
+    expect(screen.getByText("pote 한마디")).toBeTruthy();
+    expect(screen.queryByText("yuzu 한마디")).toBeNull();
   });
 
   it("AC-1 시간대 자세마다 Figma 시간대 판의 얼굴과 작은 선을 쓰고, 꾸벅과 졸린 눈은 z 없이 눈만 감는다", () => {
