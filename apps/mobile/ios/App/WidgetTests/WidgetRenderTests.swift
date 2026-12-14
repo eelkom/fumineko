@@ -88,4 +88,56 @@ final class WidgetRenderTests: XCTestCase {
         try render("empty-large", WidgetSize.large, CalendarWidgetView(entry: empty, family: .systemLarge))
         try render("empty-letter", WidgetSize.medium, LetterWidgetView(entry: empty))
     }
+
+    private func seoul(_ text: String) -> Date {
+        let formatter = DateFormatter()
+        formatter.timeZone = LocalDay.calendar.timeZone
+        formatter.locale = Locale(identifier: "en_US_POSIX")
+        formatter.dateFormat = "yyyy-MM-dd HH:mm"
+        return formatter.date(from: text)!
+    }
+
+    /// 시안의 세 장(기본 저녁 포테, 눈 테마와 모자, 밤)과 셋이 모인 날
+    func testAC1_AC2_AC3_AC4_마당_위젯을_기본_겨울_밤으로_그린다() throws {
+        let base = try snapshot()
+        let winter = try snapshot { json in
+            var days = json["days"] as! [[String: Any]]
+            var yard = days[2]["yard"] as! [String: Any]
+            yard["head"] = "hat"
+            yard["neck"] = "scarf"
+            yard["theme"] = "snow"
+            var slots = yard["slots"] as! [[String: Any]]
+            for index in slots.indices where slots[index]["sky"] as? String != "night" {
+                slots[index]["tone"] = "winter"
+                slots[index]["title"] = "눈 오는 날\n마당이에요"
+            }
+            yard["slots"] = slots
+            days[2]["yard"] = yard
+            json["days"] = days
+        }
+        let cases: [(String, WidgetSnapshot, String)] = [
+            ("base", base, "2026-11-27 18:00"),
+            ("winter", winter, "2026-11-27 18:00"),
+            ("night", base, "2026-11-27 22:00"),
+            ("gathering", base, "2026-11-26 12:00"),
+        ]
+        for (name, data, time) in cases {
+            let date = seoul(time)
+            let entry = SnapshotEntry(date: date, day: data.day(on: LocalDay.string(date, calendar: LocalDay.calendar)), snapshot: data)
+            try render("yard-medium-\(name)", WidgetSize.medium, YardWidgetView(entry: entry, family: .systemMedium))
+            try render("yard-large-\(name)", WidgetSize.large, YardWidgetView(entry: entry, family: .systemLarge))
+        }
+    }
+
+    func testAC6_단골이_아니면_단골_위젯을_잠근_모습으로_그린다() throws {
+        let data = try snapshot { json in json["dangol"] = ["regular": false, "until": NSNull()] }
+        let entry = SnapshotEntry(date: Date(), day: data.day(on: "2026-11-27"), snapshot: data)
+        try render("locked-yard-medium", WidgetSize.medium, YardWidgetView(entry: entry, family: .systemMedium))
+        try render("locked-yard-large", WidgetSize.large, YardWidgetView(entry: entry, family: .systemLarge))
+        try render("locked-calendar-medium", WidgetSize.medium, CalendarWidgetView(entry: entry, family: .systemMedium))
+        try render("locked-calendar-large", WidgetSize.large, CalendarWidgetView(entry: entry, family: .systemLarge))
+        try render("locked-letter", WidgetSize.medium, LetterWidgetView(entry: entry))
+        // 후미 위젯은 단골이 아니어도 그대로다
+        try render("unlocked-fumi-medium", WidgetSize.medium, FumiWidgetView(entry: entry, family: .systemMedium))
+    }
 }
