@@ -140,6 +140,18 @@ const DECO_BOX: FigmaProp[] = ["x", "y", "w", "h", "fill", "stroke", "strokeWidt
 const DECO_GRID = "Figma 탭과 칸 줄이 내용 폭 끝(359)보다 안쪽에서 끝나 화면은 내용 폭을 셋으로 나눈다(디자인 기준 6 꾸미기 화면). 둘째, 셋째 열은 그만큼 오른쪽에 온다";
 /** 고른 칸 이름은 굵다(단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 남아 있다 */
 const DECO_PICKED = "고른 칸 이름은 굵다(디자인 기준 6 꾸미기 화면, 단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 그려져 있다";
+/** 결제 화면을 열고 요금제를 고른다 */
+const pickPlan = (plan: string) => async (page: Page) => {
+  await openPaywall(page);
+  await planCard(page, plan).click();
+};
+/** 연간을 골라 결제 버튼을 누른다(가짜 스토어의 결제 답이 화면에 온다) */
+async function buyYearly(page: Page) {
+  await pickPlan("연간")(page);
+  await plans(page).getByRole("button", { name: /시작하기$/ }).click();
+}
+const welcome = (page: Page) => page.getByRole("dialog", { name: "단골이 되었어요" });
+const PAY_SOURCES = ["apps/web/src/entities/dangol/"];
 const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
 /** 단골 마당은 후미를 만난 뒤에 열린다. 오늘 탭에서 한 번 보내고 꾸미기 화면으로 간다 */
 async function openDecorateAsDangol(page: Page) {
@@ -557,6 +569,78 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       snow: { id: "252:9874", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^눈 오는 마당/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
       snowName: { id: "252:9947", kind: "text", props: TEXT, find: (p) => decoName(p, /^눈 오는 마당/, "눈 오는 마당"), accept: { x: 141.67 }, note: DECO_GRID },
       note: { id: "252:10032", kind: "text", props: TEXT, find: (p) => p.getByText("눈 오는 마당은 겨울 계절 선물이에요.", { exact: true }) },
+    },
+  },
+  {
+    name: "paywall-yearly",
+    frame: "256:21668",
+    path: "/ko/app/me/",
+    build: "app",
+    sources: PAY_SOURCES,
+    origin: "panel",
+    capture: { above: 2, below: 300 },
+    prepare: pickPlan("연간"),
+    nodes: {
+      panel: { id: "256:22809", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
+      yearly: { id: "256:22810", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      dot: { id: "256:22815", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
+      monthly: { id: "256:22819", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간") },
+      cta: { id: "256:22827", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
+      ctaLabel: { id: "256:22828", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
+      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+    },
+  },
+  {
+    name: "paywall-no-trial",
+    frame: "256:22834",
+    path: "/ko/app/me/",
+    build: "app",
+    app: { trial: false },
+    sources: PAY_SOURCES,
+    origin: "panel",
+    capture: { above: 2, below: 300 },
+    prepare: pickPlan("연간"),
+    nodes: {
+      panel: { id: "256:23975", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
+      yearly: { id: "256:23976", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearlyLead: { id: "256:23982", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("바로 시작", { exact: true }) },
+      perMonth: { id: "256:23984", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText(/꼴$/) },
+      cta: { id: "256:23993", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
+      ctaLabel: { id: "256:23994", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
+      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+    },
+  },
+  {
+    name: "dangol-welcome",
+    frame: "256:24000",
+    path: "/ko/app/me/",
+    build: "app",
+    app: { purchase: "purchased" },
+    sources: PAY_SOURCES,
+    origin: "dialog",
+    capture: { above: 12, below: 240 },
+    prepare: async (page) => {
+      await buyYearly(page);
+      await welcome(page).waitFor();
+    },
+    nodes: {
+      dialog: {
+        id: "256:24217",
+        kind: "box",
+        props: ["x", "w", "fill", "stroke", "strokeWidth"],
+        find: (p) => welcome(p),
+        note: "검사 빌드는 로그인 설정이 없어 로그인 권유 줄과 로그인 버튼이 빠지므로 창 높이는 대조하지 않는다",
+      },
+      title: { id: "256:24218", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => welcome(p).getByRole("heading", { name: "단골이 되었어요" }) },
+      lead: { id: "256:24219", kind: "text", props: TEXT_NO_W, find: (p) => welcome(p).locator("p").first(), note: "결제되는 날은 가짜 스토어의 체험 끝 날이라 글자가 달라 폭은 대조하지 않는다" },
+      toYard: {
+        id: "256:24222",
+        kind: "box",
+        props: ["x", "w", "h", "fill"],
+        find: (p) => welcome(p).getByRole("button", { name: "마당으로 가기" }),
+        accept: { h: 52 },
+        note: "대화상자 버튼 높이는 size.button(52)이다(디자인 기준 7 대화상자). 세로 자리는 검사 빌드에 로그인 권유 줄이 없어 대조하지 않는다",
+      },
     },
   },
 ];

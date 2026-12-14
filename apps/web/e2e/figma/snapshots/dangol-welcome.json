@@ -1,0 +1,86 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:24000",
+    "name": "결제 성공 (로그인 전, 체험 시작)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 232,
+    "height": 253,
+    "scale": 2
+  },
+  "frames": {
+    "256:24000": {
+      "name": "결제 성공 (로그인 전, 체험 시작)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "256:24217": {
+      "name": "대화상자",
+      "type": "FRAME",
+      "frame": "256:24000",
+      "x": 24,
+      "y": 244.5,
+      "w": 327,
+      "h": 323,
+      "fill": "#f7f4ef",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "256:24218": {
+      "name": "단골이 되었어요",
+      "type": "TEXT",
+      "frame": "256:24000",
+      "x": 50,
+      "y": 274.5,
+      "w": 275,
+      "h": 30,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되었어요",
+        "color": "#111111",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:24219": {
+      "name": "오늘부터 7일 동안 무료로 지내 봐요. 12월 19일에 39,000원이 결제돼요. 체험 중에 해지하면 결제되지 않아요.",
+      "type": "TEXT",
+      "frame": "256:24000",
+      "x": 50,
+      "y": 316.5,
+      "w": 275,
+      "h": 60,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "오늘부터 7일 동안 무료로 지내 봐요. 12월 19일에 39,000원이 결제돼요. 체험 중에 해지하면 결제되지 않아요.",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "256:24222": {
+      "name": "버튼 마당으로 가기",
+      "type": "FRAME",
+      "frame": "256:24000",
+      "x": 50,
+      "y": 433.5,
+      "w": 275,
+      "h": 48,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    }
+  }
+}
