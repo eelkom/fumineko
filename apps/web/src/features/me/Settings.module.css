@@ -1,26 +1,27 @@
-/* 설정 화면: 머리 아래 24에서 묶음이 시작하고 묶음 사이는 32. 묶음은 작은 이름(12) 아래 줄들이다 */
+/* 설정 화면: 머리선 아래 20.5에서 묶음 이름이 시작하고 묶음 사이는 32. 묶음은 작은 이름(12) 아래 6 띄운 줄들이다 */
 .page {
   display: flex;
   flex-direction: column;
   gap: var(--space-8);
-  margin-top: var(--space-2);
+  margin-top: calc(var(--space-1) + var(--hairline-width));
 }
 .group {
   display: flex;
   flex-direction: column;
-  gap: var(--space-1);
+  gap: calc(var(--space-1) * 1.5);
 }
 .groupName {
   margin: 0;
   font-size: var(--font-size-caption);
   font-weight: 500;
-  color: var(--color-ink-3);
+  line-height: 1.5;
+  color: var(--color-ink-warm);
 }
 .text {
   margin: 0;
-  font-size: var(--font-size-chip);
-  line-height: 1.55;
-  color: var(--color-ink-2);
+  font-size: var(--font-size-label);
+  line-height: 1.5;
+  color: var(--color-ink);
 }
 .note {
   margin: 0;
