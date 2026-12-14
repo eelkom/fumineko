@@ -1,0 +1,110 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:9627",
+    "name": "꾸미기 화면 목 탭",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 78,
+    "height": 482,
+    "scale": 2
+  },
+  "frames": {
+    "252:9627": {
+      "name": "꾸미기 화면 목 탭",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:9631": {
+      "name": "미리보기 (노란 목도리, 눈 오는 마당)",
+      "type": "FRAME",
+      "frame": "252:9627",
+      "x": 16,
+      "y": 80,
+      "w": 343,
+      "h": 232,
+      "fill": null,
+      "stroke": "#3d332b",
+      "strokeWidth": 1
+    },
+    "252:9705": {
+      "name": "탭 목",
+      "type": "FRAME",
+      "frame": "252:9627",
+      "x": 130,
+      "y": 330,
+      "w": 110,
+      "h": 36,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9709": {
+      "name": "고르기 없음",
+      "type": "FRAME",
+      "frame": "252:9627",
+      "x": 16,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:9714": {
+      "name": "고르기 노란 목도리",
+      "type": "FRAME",
+      "frame": "252:9627",
+      "x": 132,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9722": {
+      "name": "노란 목도리",
+      "type": "TEXT",
+      "frame": "252:9627",
+      "x": 140,
+      "y": 488,
+      "w": 58,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "노란 목도리",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:9732": {
+      "name": "고르면 바로 마당에 입혀져요.",
+      "type": "TEXT",
+      "frame": "252:9627",
+      "x": 16,
+      "y": 540,
+      "w": 144,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "고르면 바로 마당에 입혀져요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

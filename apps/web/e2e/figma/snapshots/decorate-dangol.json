@@ -1,0 +1,160 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:9163",
+    "name": "꾸미기 화면 2판",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 78,
+    "height": 632,
+    "scale": 2
+  },
+  "frames": {
+    "252:9163": {
+      "name": "꾸미기 화면 2판",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:9167": {
+      "name": "미리보기 (방울 모자, 눈 오는 마당)",
+      "type": "FRAME",
+      "frame": "252:9163",
+      "x": 16,
+      "y": 80,
+      "w": 343,
+      "h": 232,
+      "fill": null,
+      "stroke": "#3d332b",
+      "strokeWidth": 1
+    },
+    "252:9239": {
+      "name": "탭 머리",
+      "type": "FRAME",
+      "frame": "252:9163",
+      "x": 16,
+      "y": 330,
+      "w": 110,
+      "h": 36,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9240": {
+      "name": "머리",
+      "type": "TEXT",
+      "frame": "252:9163",
+      "x": 58,
+      "y": 338,
+      "w": 26,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "머리",
+        "color": "#2e261f",
+        "fontSize": 14,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:9245": {
+      "name": "고르기 없음",
+      "type": "FRAME",
+      "frame": "252:9163",
+      "x": 16,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:9249": {
+      "name": "없음",
+      "type": "TEXT",
+      "frame": "252:9163",
+      "x": 24,
+      "y": 488,
+      "w": 23,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "없음",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:9250": {
+      "name": "고르기 방울 모자",
+      "type": "FRAME",
+      "frame": "252:9163",
+      "x": 132,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9260": {
+      "name": "방울 모자",
+      "type": "TEXT",
+      "frame": "252:9163",
+      "x": 140,
+      "y": 488,
+      "w": 47,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "방울 모자",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:9270": {
+      "name": "고르기 잠옷 고깔",
+      "type": "FRAME",
+      "frame": "252:9163",
+      "x": 16,
+      "y": 534,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:9307": {
+      "name": "고르면 바로 마당에 입혀져요.",
+      "type": "TEXT",
+      "frame": "252:9163",
+      "x": 16,
+      "y": 690,
+      "w": 144,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "고르면 바로 마당에 입혀져요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

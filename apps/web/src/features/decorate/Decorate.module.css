@@ -161,15 +161,17 @@
 }
 
 /* 안내 한 줄은 칸 아래 28에 오고, 잠긴 화면의 두 줄 안내는 22에 와서 버튼과 함께 묶인다(Figma 252:9307, 252:10187) */
+/* 한 줄 안내는 글자 높이(14)만 차지하고, 두 줄 안내는 줄 사이를 18로 띄운다 */
 .note {
   margin: 28px 0 0;
   font-size: 12px;
-  line-height: 18px;
+  line-height: 14px;
   color: var(--color-ink-warm);
   white-space: pre-line;
 }
 .note[data-locked] {
   margin-top: 22px;
+  line-height: 18px;
 }
 .cta {
   display: block;

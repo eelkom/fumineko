@@ -140,6 +140,20 @@ const DECO_BOX: FigmaProp[] = ["x", "y", "w", "h", "fill", "stroke", "strokeWidt
 const DECO_GRID = "Figma 탭과 칸 줄이 내용 폭 끝(359)보다 안쪽에서 끝나 화면은 내용 폭을 셋으로 나눈다(디자인 기준 6 꾸미기 화면). 둘째, 셋째 열은 그만큼 오른쪽에 온다";
 /** 고른 칸 이름은 굵다(단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 남아 있다 */
 const DECO_PICKED = "고른 칸 이름은 굵다(디자인 기준 6 꾸미기 화면, 단골 프레임 252:9163). 무료 프레임은 고른 '없음'이 보통 굵기로 그려져 있다";
+const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
+/** 단골 마당은 후미를 만난 뒤에 열린다. 오늘 탭에서 한 번 보내고 꾸미기 화면으로 간다 */
+async function openDecorateAsDangol(page: Page) {
+  await page.getByRole("radio", { name: "좋아" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+  await page.goto("/ko/app/me/decorate/");
+}
+/** 꾸미기 화면에서 탭을 고르고, 칸이 있으면 눌러 입힌다 */
+const pickDeco = (tab: string, cell?: RegExp) => async (page: Page) => {
+  await decoTab(page, tab).click();
+  if (cell) await decoCell(page, cell).click();
+};
+const DANGOL_PREVIEW = { accept: { stroke: "#3a1d0e" }, note: "미리보기 테두리는 무료 프레임(252:10037)과 같은 갈색 color.brown이다. 단골 프레임만 손칠 #3d332b로 남아 있다" };
 const yardTitle = (page: Page) => page.getByRole("heading", { level: 2, name: "후미네 마당" });
 const actions = (page: Page) => page.getByRole("button", { name: /^쓰다듬기/ }).locator("xpath=..");
 const action = (page: Page, i: number) => actions(page).locator(":scope > button").nth(i);
@@ -454,6 +468,95 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       note: { id: "252:10187", kind: "text", props: TEXT, find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/) },
       cta: { id: "252:10188", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }) },
       ctaLabel: { id: "252:10189", kind: "text", props: TEXT, find: (p) => p.getByRole("button", { name: "단골 혜택 보기" }), accept: { color: "#fcfaf6" }, note: "주 버튼 글자는 color.primary-ink(바탕 종이색)다(디자인 기준 1 시각)" },
+    },
+  },
+  {
+    name: "decorate-free-neck",
+    frame: "252:10190",
+    path: "/ko/app/me/decorate#neck",
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 500 },
+    nodes: {
+      preview: { id: "252:10194", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }) },
+      tabNeck: { id: "252:10253", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      tabNeckLabel: { id: "252:10254", kind: "text", props: TEXT, find: (p) => decoTab(p, "목"), accept: { x: 181 }, note: DECO_GRID },
+      none: { id: "252:10257", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      scarf: { id: "252:10262", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^노란 목도리/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      greenName: { id: "252:10284", kind: "text", props: TEXT, find: (p) => decoName(p, /^초록 목도리/, "초록 목도리"), accept: { x: 258 }, note: DECO_GRID },
+      badge: { id: "252:10271", kind: "box", props: ["y", "w", "h", "fill"], find: (p) => decoPanel(p).locator("[data-lock]").first() },
+      note: { id: "252:10290", kind: "text", props: ["x", "w", "h", "color", "fontSize", "fontWeight"], find: (p) => p.getByText(/^단골이 되면 머리, 목, 마당을/), note: "칸 줄 아래 안내의 세로 자리는 머리 탭 무료 프레임(252:10033, 칸 아래 22)을 따른다. 목 탭 무료 프레임은 안내와 버튼이 화면 아래에 따로 놓인 옛 배치다" },
+    },
+  },
+  {
+    name: "decorate-dangol",
+    frame: "252:9163",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 630 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("머리", /^방울 모자/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9167", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabHead: { id: "252:9239", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "머리"), accept: { w: 111.67 }, note: DECO_GRID },
+      tabHeadLabel: { id: "252:9240", kind: "text", props: TEXT, find: (p) => decoTab(p, "머리") },
+      none: { id: "252:9245", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      noneName: { id: "252:9249", kind: "text", props: TEXT, find: (p) => decoName(p, /^없음$/, "없음") },
+      hat: { id: "252:9250", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^방울 모자/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      hatName: { id: "252:9260", kind: "text", props: TEXT, find: (p) => decoName(p, /^방울 모자/, "방울 모자"), accept: { x: 141.67 }, note: DECO_GRID },
+      nightcap: { id: "252:9270", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^잠옷 고깔/) },
+      note: { id: "252:9307", kind: "text", props: TEXT, find: (p) => p.getByText("고르면 바로 마당에 입혀져요.", { exact: true }) },
+    },
+  },
+  {
+    name: "decorate-dangol-neck",
+    frame: "252:9627",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 480 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("목", /^노란 목도리/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9631", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabNeck: { id: "252:9705", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "목"), accept: { x: 131.67, w: 111.67 }, note: DECO_GRID },
+      none: { id: "252:9709", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^없음$/) },
+      scarf: { id: "252:9714", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^노란 목도리/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      scarfName: { id: "252:9722", kind: "text", props: TEXT, find: (p) => decoName(p, /^노란 목도리/, "노란 목도리"), accept: { x: 141.67 }, note: DECO_GRID },
+      note: { id: "252:9732", kind: "text", props: TEXT, find: (p) => p.getByText("고르면 바로 마당에 입혀져요.", { exact: true }) },
+    },
+  },
+  {
+    name: "decorate-dangol-yard",
+    frame: "252:9733",
+    path: "/ko/app/",
+    build: "app",
+    app: { dangol: true },
+    sources: DECO_SOURCES,
+    origin: "preview",
+    capture: { above: 2, below: 480 },
+    prepare: async (page) => {
+      await openDecorateAsDangol(page);
+      await pickDeco("마당", /^눈 오는 마당/)(page);
+    },
+    nodes: {
+      preview: { id: "252:9737", kind: "box", props: ["x", "w", "h", "stroke", "strokeWidth"], find: (p) => p.getByRole("img", { name: "꾸미기 미리보기" }), ...DANGOL_PREVIEW },
+      tabYard: { id: "252:9813", kind: "box", props: DECO_BOX, find: (p) => decoTab(p, "마당"), accept: { x: 247.33, w: 111.67 }, note: DECO_GRID },
+      basic: { id: "252:9815", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^기본 마당/) },
+      basicThumb: { id: "252:9816", kind: "box", props: ["x", "y", "w", "h"], find: (p) => decoCell(p, /^기본 마당/).locator("span").first() },
+      basicName: { id: "252:9873", kind: "text", props: TEXT, find: (p) => decoName(p, /^기본 마당/, "기본 마당") },
+      snow: { id: "252:9874", kind: "box", props: DECO_BOX, find: (p) => decoCell(p, /^눈 오는 마당/), accept: { x: 133.67, w: 109.33 }, note: DECO_GRID },
+      snowName: { id: "252:9947", kind: "text", props: TEXT, find: (p) => decoName(p, /^눈 오는 마당/, "눈 오는 마당"), accept: { x: 141.67 }, note: DECO_GRID },
+      note: { id: "252:10032", kind: "text", props: TEXT, find: (p) => p.getByText("눈 오는 마당은 겨울 계절 선물이에요.", { exact: true }) },
     },
   },
 ];
