@@ -23,6 +23,7 @@ export function PlanPanel({
   foundingUntil,
   onBuy,
   onRetry,
+  onLater = null,
 }: {
   /** 스토어 상품. 받기 전이면 null */
   offers: readonly DangolOffer[] | null;
@@ -32,6 +33,8 @@ export function PlanPanel({
   onBuy: (plan: DangolOffer["plan"]) => void;
   /** 실패 줄의 다시 해 보기. 마지막으로 결제하려던 상품을 다시 산다 */
   onRetry: (() => void) | null;
+  /** 앱이 먼저 연 결제 화면의 "다음에 볼게요". 있으면 약관 줄 오른쪽에 둔다 */
+  onLater?: (() => void) | null;
 }) {
   const t = useTranslations("dangol.paywall");
   const locale = useLocale();
@@ -94,6 +97,11 @@ export function PlanPanel({
         <a href={`/${locale}${LEGAL_PATHS.privacy}`} target="_blank" rel="noopener">
           {t("privacy")}
         </a>
+        {onLater && (
+          <button type="button" className={styles.later} onClick={onLater} disabled={busy} data-press>
+            {t("friendDay.later")}
+          </button>
+        )}
       </p>
     </section>
   );

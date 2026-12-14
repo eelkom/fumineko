@@ -62,7 +62,22 @@
   font-weight: 700;
   line-height: 1.35;
 }
-.title span {
+/* 첫 친구 다음 날의 머리말(Figma 252:7943): 그날 말이 먼저 굵게 오고 제목이 조금 작다 */
+.offerEyebrow {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--color-ink-3);
+}
+.offerTitle {
+  margin: 0;
+  font-size: var(--font-size-offer);
+  font-weight: 700;
+  line-height: 1.2;
+}
+.title span,
+.offerTitle span {
   display: block;
 }
 .lead {

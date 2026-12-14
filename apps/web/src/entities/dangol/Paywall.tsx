@@ -1,7 +1,7 @@
 "use client";
 
-import { LAUNCH_DATE } from "@fumineko/contracts/billing";
-import { foundingUntil, isFoundingOpen, toLocalDate, type LocalDate } from "@fumineko/domain";
+import { DANGOL_TRIAL_DAYS, LAUNCH_DATE } from "@fumineko/contracts/billing";
+import { FIRST_FRIEND, foundingUntil, isFoundingOpen, toLocalDate, type LocalDate } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useRef, useState } from "react";
 import { billing } from "@/platform/billing/service";
@@ -15,11 +15,15 @@ const BENEFITS_WIDE = ["friends", "sky", "decorate"] as const;
 const BENEFITS_SMALL = ["themes", "seasonal", "emoticons", "widgets", "icons", "card"] as const;
 type BenefitId = (typeof BENEFITS_WIDE)[number] | (typeof BENEFITS_SMALL)[number];
 
+/** 결제 화면 머리말. 보통은 단골 소개이고, 첫 친구가 온 다음 날 앱이 먼저 열 때는 그날만 쓰는 문구다 */
+export type PaywallIntro = "default" | "friendDay";
+
 /**
  * 앱의 단골 결제 화면(Figma 252:6680). 머리(닫기, 구매 복원) 아래 스크롤되는 소개(제목, 대표 무대, 혜택 카드)와 화면에 붙은 결제 칸이다.
  * 결제와 복원은 한 번에 하나만 하고, 결과는 결제 칸의 상태 줄로 알린다. 결제가 끝나면 onPurchased를 부른다.
+ * intro가 friendDay면 머리말만 첫 친구 다음 날 문구(Figma 252:7943)로 바뀌고, 체험을 이미 쓴 계정이면 체험 대신 함께 지내자고 묻는다.
  */
-export function Paywall({ today = toLocalDate(new Date()), onClose, onPurchased }: { today?: LocalDate; onClose: () => void; onPurchased: (done: Purchased) => void }) {
+export function Paywall({ today = toLocalDate(new Date()), intro = "default", onClose, onPurchased }: { today?: LocalDate; intro?: PaywallIntro; onClose: () => void; onPurchased: (done: Purchased) => void }) {
   const t = useTranslations("dangol.paywall");
   const locale = useLocale();
   const ref = useRef<HTMLDialogElement>(null);
@@ -83,11 +87,17 @@ export function Paywall({ today = toLocalDate(new Date()), onClose, onPurchased 
       </header>
 
       <div className={styles.scroll}>
-        <p className={styles.eyebrow}>{t("eyebrow")}</p>
-        <h2 id={titleId} className={styles.title}>
-          <span>{t("titleTop")}</span> <span>{t("titleBottom")}</span>
-        </h2>
-        <p className={styles.lead}>{t("lead")}</p>
+        {intro === "friendDay" ? (
+          <FriendDayIntro titleId={titleId} trial={offers === null || offers.some((o) => o.plan === "yearly" && o.trial)} />
+        ) : (
+          <>
+            <p className={styles.eyebrow}>{t("eyebrow")}</p>
+            <h2 id={titleId} className={styles.title}>
+              <span>{t("titleTop")}</span> <span>{t("titleBottom")}</span>
+            </h2>
+            <p className={styles.lead}>{t("lead")}</p>
+          </>
+        )}
         {/* eslint-disable-next-line @next/next/no-img-element -- 앱 묶음은 정적 내보내기라 이미지 최적화 서버가 없고, 그림은 2배 크기 webp로 미리 줄여 두었다 */}
         <img className={styles.hero} src="/dangol/hero.webp" alt={t("heroAlt")} width={327} height={324} />
 
@@ -103,8 +113,24 @@ export function Paywall({ today = toLocalDate(new Date()), onClose, onPurchased 
         <p className={styles.keep}>{t("keep")}</p>
       </div>
 
-      <PlanPanel offers={offers} busy={busy} line={line} foundingUntil={foundingLastDay} onBuy={(plan) => void buy(plan)} onRetry={tried ? () => void buy(tried) : null} />
+      <PlanPanel offers={offers} busy={busy} line={line} foundingUntil={foundingLastDay} onBuy={(plan) => void buy(plan)} onRetry={tried ? () => void buy(tried) : null} onLater={intro === "friendDay" ? onClose : null} />
     </dialog>
+  );
+}
+
+/** 첫 친구가 온 다음 날의 머리말. 스토어 답이 오기 전에는 체험이 있다고 보고 적고, 답에 체험 있는 연간이 없으면(조회 실패 포함) 체험을 약속하지 않는다 */
+function FriendDayIntro({ titleId, trial }: { titleId: string; trial: boolean }) {
+  const t = useTranslations("dangol.paywall");
+  const tName = useTranslations("character");
+  const copy = trial ? { ask: t("friendDay.titleTrial", { days: DANGOL_TRIAL_DAYS }), lead: t("friendDay.lead") } : { ask: t("friendDay.titleNow"), lead: t("lead") };
+  return (
+    <>
+      <p className={styles.offerEyebrow}>{t("friendDay.eyebrow", { friend: tName(FIRST_FRIEND) })}</p>
+      <h2 id={titleId} className={styles.offerTitle}>
+        <span>{t("friendDay.titleTop")}</span> <span>{copy.ask}</span>
+      </h2>
+      <p className={styles.lead}>{copy.lead}</p>
+    </>
   );
 }
 

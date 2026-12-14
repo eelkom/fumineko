@@ -52,6 +52,7 @@
   --font-size-question: 17px; /** 오늘 화면 질문, 7일 줄 날짜 */
   --font-size-note: 20px; /** 펼친 쪽지 글 */
   --font-size-recall: 16px; /** 돌아보기에서 다시 읽는 쪽지 글 */
+  --font-size-offer: 22px; /** 그날만 쓰는 권유 문구를 단 결제 화면 제목 */
   --font-size-title: 26px;
   --font-size-stat: 28px;
   --font-tracking-label: 0.16em;

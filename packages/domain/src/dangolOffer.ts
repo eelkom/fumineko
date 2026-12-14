@@ -5,7 +5,10 @@ import { updateProfile } from "./profile";
 import type { Profile } from "./schema";
 
 /** 처음 친구가 마당에 오는 만난 지 N일째 */
-const FIRST_FRIEND_DAY = Math.min(...Object.keys(FREE_FRIEND_DAYS).map(Number));
+const FIRST_FRIEND_DAY = Math.min(...Object.keys(FREE_FRIEND_DAYS).map(Number)) as keyof typeof FREE_FRIEND_DAYS;
+
+/** 처음 마당에 오는 친구. 친구 다음 날의 권유 문구가 이 친구를 부른다 */
+export const FIRST_FRIEND = FREE_FRIEND_DAYS[FIRST_FRIEND_DAY];
 
 /**
  * 후미 탭에서 단골을 한 번 권할 차례인가. 처음 친구가 온 날의 다음 날에 후미 탭을 열었을 때다.

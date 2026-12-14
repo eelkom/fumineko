@@ -155,10 +155,29 @@
 }
 .links {
   display: flex;
+  align-items: center;
   gap: var(--space-4);
   margin: 0;
   font-size: var(--font-size-eyebrow);
 }
 .links a {
   color: var(--color-ink-3);
+}
+/* 누르는 높이는 44를 지키되 줄 높이는 글자만큼만 차지한다 */
+.later {
+  margin: calc((var(--font-size-label) * 1.2 - var(--size-tap)) / 2) 0 calc((var(--font-size-label) * 1.2 - var(--size-tap)) / 2) auto;
+  min-height: var(--size-tap);
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  color: var(--color-brown);
+  text-decoration: underline;
+  cursor: pointer;
+}
+.later:focus-visible {
+  outline: 2px solid var(--color-brown);
+  outline-offset: 2px;
 }
