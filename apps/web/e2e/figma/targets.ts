@@ -150,6 +150,8 @@ async function buyYearly(page: Page) {
   await pickPlan("연간")(page);
   await plans(page).getByRole("button", { name: /시작하기$/ }).click();
 }
+/** 첫 친구 다음 날 결제 화면. 제목이 그날 말이라 이름이 다르다 */
+const friendPaywall = (page: Page) => page.getByRole("dialog", { name: /^매일 친구가 놀러 오는 마당/ });
 const welcome = (page: Page) => page.getByRole("dialog", { name: "단골이 되었어요" });
 const PAY_SOURCES = ["apps/web/src/entities/dangol/"];
 const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
@@ -641,6 +643,31 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
         accept: { h: 52 },
         note: "대화상자 버튼 높이는 size.button(52)이다(디자인 기준 7 대화상자). 세로 자리는 검사 빌드에 로그인 권유 줄이 없어 대조하지 않는다",
       },
+    },
+  },
+  {
+    name: "paywall-friend-day",
+    frame: "252:7943",
+    path: "/ko/app/",
+    build: "app",
+    sources: [...PAY_SOURCES, "apps/web/src/features/yard/"],
+    origin: "rule",
+    capture: { above: 60, below: 160 },
+    prepare: async (page) => {
+      // 오늘 후미를 만나고, 첫 친구가 온 날(7일째)의 다음 날 후미 탭을 연다
+      await page.getByRole("radio", { name: "좋아" }).check();
+      await page.getByRole("button", { name: "후미에게 보내기" }).click();
+      await page.getByRole("button", { name: /답장이 왔어요/ }).waitFor();
+      await page.clock.setFixedTime(new Date("2026-12-21T13:30:00+09:00"));
+      await page.goto("/ko/app/me/");
+      await friendPaywall(page).waitFor();
+    },
+    nodes: {
+      rule: { id: "252:7947", kind: "edgeBottom", props: ["x", "w", "h", "fill"], find: (p) => friendPaywall(p).locator("header") },
+      eyebrow: { id: "252:7948", kind: "text", props: TEXT, find: (p) => friendPaywall(p).getByText("어제 소바가 처음 놀러 왔었죠", { exact: true }) },
+      title: { id: "252:7949", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => friendPaywall(p).getByRole("heading", { level: 2 }) },
+      lead: { id: "252:7950", kind: "text", props: TEXT_NO_W, ...FIXED_WIDTH, find: (p) => friendPaywall(p).getByRole("heading", { level: 2 }).locator("xpath=following-sibling::p[1]") },
+      hero: { id: "252:7951", kind: "box", props: ["x", "y", "w"], find: (p) => friendPaywall(p).locator("img").first(), note: "대표 무대는 Figma 그림을 옮긴 이미지라 테두리는 그림 안에 있고, 아래 끝은 밑에 붙는 결제 칸에 가려 높이는 붙인 이미지로 본다" },
     },
   },
 ];
