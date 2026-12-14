@@ -742,6 +742,14 @@
       "titleTop": "Become a member",
       "titleBottom": "and Fumi's yard gets lively",
       "lead": "Your records stay free. Members get more ways to play with Fumi.",
+      "friendDay": {
+        "eyebrow": "{friend} came to visit for the first time yesterday",
+        "titleTop": "A yard where friends visit every day.",
+        "titleTrial": "Want to try it free for {days} days?",
+        "titleNow": "Want to spend your days there together?",
+        "lead": "Your records stay free. Cancel during the trial and you won't be charged.",
+        "later": "Maybe later"
+      },
       "heroAlt": "Fumi's yard on an evening when friends come to visit",
       "benefitsTitle": "What members get",
       "benefits": {

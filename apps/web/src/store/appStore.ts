@@ -28,6 +28,7 @@ import {
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
   markDangolNudgeShown,
+  markFriendOfferShown,
   markAppNoticeShown,
   closeDangolNudge as withDangolNudgeClosed,
   markMoveOutHintShown as withMoveOutHintShown,
@@ -106,6 +107,8 @@ export interface AppState {
   noteMoveOutHintShown(): Promise<void>;
   /** 답장 시트를 닫았다. 첫 답장이면 그날 단골 카드가 온다. 실패해도 화면은 그대로다 */
   noteDangolNudge(): Promise<void>;
+  /** 첫 친구 다음 날의 권유가 오늘 보였다고 남긴다. 다시 권하지 않는다 */
+  noteFriendOffer(): Promise<void>;
   /** 단골 카드를 닫거나 단골 혜택 보기를 눌렀다. 다시 오지 않는다 */
   closeDangolNudge(): Promise<void>;
   /** 로그인 직후 앱 안내가 보였다. 다시 오지 않는다 */
@@ -415,6 +418,10 @@ export function createAppStore(
 
       noteDangolNudge() {
         return writeProfile((p) => markDangolNudgeShown(p, get().today, deps)).catch(reportUnknown);
+      },
+
+      noteFriendOffer() {
+        return writeProfile((p) => markFriendOfferShown(p, get().today, deps)).catch(reportUnknown);
       },
 
       closeDangolNudge() {

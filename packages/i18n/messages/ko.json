@@ -742,6 +742,14 @@
       "titleTop": "단골이 되면",
       "titleBottom": "후미네 마당이 북적여요",
       "lead": "기록은 계속 무료예요. 단골은 후미와 노는 게 늘어나요.",
+      "friendDay": {
+        "eyebrow": "어제 {friend}가 처음 놀러 왔었죠",
+        "titleTop": "매일 친구가 놀러 오는 마당,",
+        "titleTrial": "{days}일 무료로 지내 볼래요?",
+        "titleNow": "함께 지내 볼래요?",
+        "lead": "기록은 계속 무료예요. 체험 중에 해지하면 결제되지 않아요.",
+        "later": "다음에 볼게요"
+      },
       "heroAlt": "친구들이 놀러 온 저녁의 후미네 마당",
       "benefitsTitle": "단골이 되면 이런 게 생겨요",
       "benefits": {

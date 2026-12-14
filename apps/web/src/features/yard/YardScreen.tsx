@@ -10,6 +10,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { clock, doingText, footerText, heartText, lineKey, logText, speechText } from "./yardText";
 import { useYard } from "./useYard";
 import { DangolEntrances } from "./DangolEntrances";
+import { FriendDayOffer } from "./FriendDayOffer";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
 import { usePetFumi } from "./usePetFumi";
@@ -108,6 +109,7 @@ export function YardScreen() {
       </section>
 
       {showDangolEntrances && <DangolEntrances />}
+      {isAppBuild && billing.available && <FriendDayOffer day={day} />}
     </div>
   );
 }
