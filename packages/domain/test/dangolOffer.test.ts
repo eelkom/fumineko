@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { friendOfferDue, markFriendOfferShown, trialReminderAt, updateProfile } from "../src";
+import { friendOfferDue, markFriendOfferShown, updateProfile } from "../src";
 
 const at = (iso: string) => ({ now: () => new Date(iso) });
 
@@ -19,18 +19,5 @@ describe("AC-7 첫 친구 방문 다음 날의 권유", () => {
     const base = updateProfile(undefined, { notesOff: true }, at("2026-12-01T00:00:00.000Z"));
     const shown = markFriendOfferShown(base, "2026-12-08", at("2026-12-08T00:00:00.000Z"));
     expect([shown.notesOff, shown.friendOfferOn]).toEqual([true, "2026-12-08"]);
-  });
-});
-
-describe("AC-6 체험이 끝나기 이틀 전 알림", () => {
-  it("AC-6 체험이 끝나는 시각의 48시간 전에 알린다", () => {
-    expect(trialReminderAt(new Date("2026-12-20T09:30:00.000Z"), new Date("2026-12-13T09:30:00.000Z"))?.toISOString()).toBe("2026-12-18T09:30:00.000Z");
-  });
-
-  it("AC-6 그 시각이 이미 지났거나 지금이면 알리지 않는다", () => {
-    const expires = new Date("2026-12-20T09:30:00.000Z");
-    expect(trialReminderAt(expires, new Date("2026-12-18T09:30:00.000Z"))).toBeNull();
-    expect(trialReminderAt(expires, new Date("2026-12-19T00:00:00.000Z"))).toBeNull();
-    expect(trialReminderAt(expires, new Date("2026-12-18T09:29:59.000Z"))?.toISOString()).toBe("2026-12-18T09:30:00.000Z");
   });
 });

@@ -1,6 +1,6 @@
 # 0020. 단골 결제는 StoreKit 2와 Supabase로 직접 관리한다
 
-- 상태: Accepted (2026-12-13)
+- 상태: Accepted (2026-12-13). 기기 체험 알림은 [ADR 0021](0021-no-trial-alerts.md)이 대체한다(Superseded in part by ADR 0021)
 - 관련: [ADR 0019](0019-ios-release-with-dangol.md)의 결제 구현(RevenueCat)과 [ADR 0017](0017-ios-app-on-supabase-first.md), [ADR 0016](0016-mobile-capacitor-wraps-web-app.md)의 결제 부분을 대체한다. `docs/product/requirements.md` FR-BILLING-01~06
 
 ## 맥락

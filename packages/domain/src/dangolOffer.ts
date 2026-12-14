@@ -18,12 +18,3 @@ export function markFriendOfferShown(profile: Profile | undefined, today: LocalD
   if (profile?.friendOfferOn !== undefined) return profile;
   return updateProfile(profile, { friendOfferOn: today }, deps);
 }
-
-/** 체험이 끝나기 이 시간 전에 알린다 */
-const TRIAL_REMINDER_BEFORE_MS = 2 * 24 * 60 * 60 * 1000;
-
-/** 체험이 끝나기 이틀 전 알림을 울릴 시각. 그 시각이 지금이거나 이미 지났으면 알리지 않는다(null) */
-export function trialReminderAt(expiresAt: Date, now: Date): Date | null {
-  const at = new Date(expiresAt.getTime() - TRIAL_REMINDER_BEFORE_MS);
-  return at.getTime() > now.getTime() ? at : null;
-}
