@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useId, useState } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { Pet } from "@/entities/pet/Pet";
-import { DECOR_ART, DECOR_ITEMS, DECOR_PLACE, FUMI_HEIGHT, type DecorItem } from "./decorArt";
+import { DECOR_ART, DECOR_ITEMS, DECOR_PLACE, FUMI_HEIGHT, type DecorItem } from "@/entities/pet/decorArt";
 import styles from "./Dangol.module.css";
 
 /**
