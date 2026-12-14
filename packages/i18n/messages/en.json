@@ -712,13 +712,20 @@
         "ribbon": "Ribbon",
         "greenScarf": "Green scarf"
       },
+      "themes": {
+        "basic": "Plain yard",
+        "snow": "Snowy yard",
+        "blossom": "Blossom yard"
+      },
       "tabs": {
         "head": "Head",
-        "neck": "Neck"
+        "neck": "Neck",
+        "yard": "Yard"
       },
       "none": "None",
       "badge": "Member",
       "note": "What you pick shows up in the yard right away.",
+      "yardNote": "The snowy yard is the winter seasonal gift.",
       "lockedNote": "Members can dress up the head, the neck and the yard.\nWhen the trial ends, what you picked stays in the member box.",
       "cta": "See member perks",
       "preview": "Dress-up preview"

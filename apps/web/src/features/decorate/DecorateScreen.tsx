@@ -1,24 +1,28 @@
 "use client";
 
-import { currentProfile, HEAD_WEAR, NECK_WEAR, shownWear, type Wear, type WearSlot } from "@fumineko/domain";
+import { currentProfile, HEAD_WEAR, NECK_WEAR, shownWear, YARD_THEMES, type Wear, type WearSlot, type YardTheme } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useId, useState, useSyncExternalStore } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { useRegular } from "@/entities/dangol/useRegular";
-import { Alley, useSky } from "@/entities/pet/Alley";
+import { Alley, ALLEY_GROUND_INSET, useSky, YARD_ALLEY_HEIGHT } from "@/entities/pet/Alley";
 import { PetWear, type DecorItem } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
 import { Pet } from "@/entities/pet/Pet";
+import type { Sky } from "@/entities/pet/sky";
+import { YardWeather } from "@/entities/pet/YardWeather";
 import { appPath, DECORATE_NECK_HASH } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import { useAppStore } from "@/store/AppStoreProvider";
 import styles from "./Decorate.module.css";
 
-/** 자리마다 고르는 칸. 맨 앞은 없음 칸이다 */
-const CHOICES: Readonly<Record<WearSlot, readonly DecorItem[]>> = { head: HEAD_WEAR, neck: NECK_WEAR, yard: [] };
-const SLOTS: readonly WearSlot[] = ["head", "neck"];
-/** 미리보기 무대 높이(Figma 252:9167). 마당 무대의 골목과 같다 */
-const PREVIEW_HEIGHT = 232;
+/** 자리마다 고르는 칸. 맨 앞은 없음 칸(마당은 기본 마당)이다 */
+const CHOICES: Readonly<Record<WearSlot, readonly (DecorItem | YardTheme)[]>> = { head: HEAD_WEAR, neck: NECK_WEAR, yard: YARD_THEMES };
+const SLOTS: readonly WearSlot[] = ["head", "neck", "yard"];
+/** 미리보기 무대 높이. 마당 무대의 골목과 같다 */
+const PREVIEW_HEIGHT = YARD_ALLEY_HEIGHT;
+/** 마당 테마의 눈과 꽃잎이 사라지는 골목 땅 선 */
+const PREVIEW_GROUND = PREVIEW_HEIGHT - ALLEY_GROUND_INSET;
 
 /** 주소의 #neck으로 처음 열 탭을 고른다. 후미 탭의 목도리 칸이 목 탭으로 연다 */
 const subscribeHash = (onChange: () => void) => {
@@ -29,7 +33,7 @@ const hashSlot = (): WearSlot => (window.location.hash === DECORATE_NECK_HASH ? 
 
 /**
  * 꾸미기 화면(Figma 252:9163, 목 탭 252:9627, 무료 252:10033). 위 미리보기 무대에서 짧은 후미가 입은 것을 보고,
- * 머리와 목 탭에서 하나씩 고르면 바로 마당에 입혀진다. 단골이 아니면 칸이 잠겨 있고, 잠긴 칸과 "단골 혜택 보기"가 단골 창을 연다
+ * 머리와 목 탭에서 하나씩 고르면 바로 마당에 입혀지고, 마당 탭(252:9733)에서 고른 테마는 마당 무대를 바꾼다. 단골이 아니면 칸이 잠겨 있고, 잠긴 칸과 "단골 혜택 보기"가 단골 창을 연다
  */
 export function DecorateScreen() {
   const t = useTranslations("yard.decorate");
@@ -45,8 +49,12 @@ export function DecorateScreen() {
   const panelId = useId();
   const wear = shownWear(yard, regular);
   const worn = wear[slot] ?? null;
+  const nameOf = (s: WearSlot, item: DecorItem | YardTheme | null) => {
+    if (s === "yard") return t(`themes.${(item as YardTheme | null) ?? "basic"}`);
+    return item ? t(`items.${item as DecorItem}`) : t("none");
+  };
 
-  const choose = (item: DecorItem | null) => {
+  const choose = (item: DecorItem | YardTheme | null) => {
     if (!regular) {
       if (item !== null) setDoor(true);
       return;
@@ -71,7 +79,7 @@ export function DecorateScreen() {
         <div className={styles.grid} role="tabpanel" id={panelId} aria-labelledby={`${panelId}-${slot}`} data-slot={slot}>
           {[null, ...CHOICES[slot]].map((item) => {
             const on = item === worn;
-            const name = item ? t(`items.${item}`) : t("none");
+            const name = nameOf(slot, item);
             const locked = !regular && item !== null;
             return (
               <div key={item ?? "none"} className={styles.cell}>
@@ -83,11 +91,20 @@ export function DecorateScreen() {
                   onClick={() => choose(item)}
                   data-press
                 >
-                  <span className={styles.art} data-locked={locked ? "" : undefined} aria-hidden="true">
-                    <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
-                    {/* 칸 목록이 CHOICES[slot]이라 그 자리의 옷만 온다. 지금 탭 자리에 그 옷을 입힌다 */}
-                    {item && <PetWear className={styles.wear} {...{ [slot]: item }} />}
-                  </span>
+                  {slot === "yard" ? (
+                    <span className={styles.thumbStage} data-locked={locked ? "" : undefined} aria-hidden="true">
+                      {/* 칸 그림은 테마만 비교하도록 Figma 칸처럼 늘 낮 하늘이다 */}
+                      <span className={styles.thumbScene}>
+                        <StageScene sky="day" glow={false} wear={item ? { yard: item as YardTheme } : {}} still />
+                      </span>
+                    </span>
+                  ) : (
+                    <span className={styles.art} data-locked={locked ? "" : undefined} aria-hidden="true">
+                      <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
+                      {/* 칸 목록이 CHOICES[slot]이라 그 자리의 옷만 온다. 지금 탭 자리에 그 옷을 입힌다 */}
+                      {item && <PetWear className={styles.wear} {...{ [slot]: item }} />}
+                    </span>
+                  )}
                   <span className={styles.name} aria-hidden="true">
                     {name}
                   </span>
@@ -100,7 +117,7 @@ export function DecorateScreen() {
         </div>
 
         {regular ? (
-          <p className={styles.note}>{t("note")}</p>
+          <p className={styles.note}>{slot === "yard" ? t("yardNote") : t("note")}</p>
         ) : (
           <>
             <p className={styles.note} data-locked="">
@@ -117,21 +134,34 @@ export function DecorateScreen() {
   );
 }
 
-/** 미리보기 무대. 마당 무대와 같은 골목과 문패에 짧은 후미가 입은 것을 그린다. 하늘은 지금 시각의 하늘이고 단골이면 하늘 효과가 있다 */
+/** 미리보기 무대. 하늘은 지금 시각의 하늘이고 단골이면 하늘 효과가 있다 */
 function Preview({ wear, regular, label }: { wear: Wear; regular: boolean; label: string }) {
   const sky = useSky();
-  const tYard = useTranslations("yard");
   return (
     <div className={styles.preview} role="img" aria-label={label}>
+      <StageScene sky={sky} glow={regular} wear={wear} />
+    </div>
+  );
+}
+
+/**
+ * 마당 무대와 같은 골목과 문패에 짧은 후미가 입은 것을 그리고, 마당 테마면 눈이나 꽃잎이 내린다.
+ * 미리보기와 마당 탭 칸 그림(줄인 무대, still이면 멈춘 한 장면)이 같이 쓴다
+ */
+function StageScene({ sky, glow, wear, still = false }: { sky: Sky; glow: boolean; wear: Wear; still?: boolean }) {
+  const tYard = useTranslations("yard");
+  return (
+    <>
       <svg className={styles.previewArt} aria-hidden="true">
-        <Alley sky={sky} height={PREVIEW_HEIGHT} glow={regular} />
+        <Alley sky={sky} height={PREVIEW_HEIGHT} glow={glow} />
         <HomeMark label={tYard("stage.home")} />
       </svg>
       <span className={styles.previewFumi}>
         <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
         <PetWear className={styles.wear} head={wear.head} neck={wear.neck} />
       </span>
-    </div>
+      {wear.yard && <YardWeather theme={wear.yard} ground={PREVIEW_GROUND} still={still} />}
+    </>
   );
 }
 
