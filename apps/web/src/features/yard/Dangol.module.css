@@ -124,8 +124,9 @@
   }
 }
 
+/* 카드는 테두리를 넣어 160 높이: 첫 글자가 위 18, 버튼이 아래 16에 온다 */
 .card {
-  padding: 17px;
+  padding: calc(var(--space-4) + var(--hairline-width)) var(--space-4) calc(var(--space-4) - var(--hairline-width));
   border: 1px solid var(--color-line);
   background: var(--color-cream);
 }
@@ -159,6 +160,7 @@
   font: inherit;
   font-size: var(--font-size-body);
   font-weight: 700;
+  line-height: 18px;
   color: var(--color-ink);
   cursor: pointer;
 }
