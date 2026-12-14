@@ -1,11 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import Link from "next/link";
 import { useState } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { isSubscription, useDangolStatus } from "@/entities/dangol/useDangolStatus";
 import { billing } from "@/platform/billing/service";
 import type { DangolStatus, RestoreOutcome } from "@/platform/billing/types";
+import { appPath } from "@/shared/lib/appPaths";
+import { useHasBox } from "@/entities/pet/useHasBox";
 import styles from "./Settings.module.css";
 
 /** 복원 결과 줄. 결제 화면의 상태 줄과 같은 문구다 */
@@ -40,7 +43,7 @@ function RowText({ label, value, go }: { label: string; value: string; go: boole
 /**
  * 앱 설정의 단골 묶음(Figma 256:24507, 256:24549). 결제할 수 있는 앱에만 있다.
  * 무료면 단골 행(누르면 단골 결제 화면)과 구매 복원, 구독 단골이면 요금제와 갱신일, 구독 관리(App Store 구독 화면), 구매 복원,
- * 평생 단골이면 평생과 구매 복원이다. 복원 결과는 묶음 아래 한 줄로 알린다
+ * 평생 단골이면 평생과 구매 복원이다. 단골 상자에 넣어 둔 것이 있으면 구매 복원 위에 단골 상자 행이 있다. 복원 결과는 묶음 아래 한 줄로 알린다
  */
 export function DangolSection() {
   if (!billing.available) return null;
@@ -52,6 +55,9 @@ function DangolRows() {
   const { status, apply, refresh } = useDangolStatus();
   const [busy, setBusy] = useState(false);
   const [line, setLine] = useState<RestoreOutcome | null>(null);
+  const locale = useLocale();
+  // 단골 상자 행은 넣어 둔 옷과 마당이 있을 때만 있다
+  const boxed = useHasBox();
 
   async function restore() {
     if (busy) return;
@@ -78,6 +84,13 @@ function DangolRows() {
             <a className={styles.row} href={billing.manageUrl}>
               <RowText label={t("settings.dangol.manage")} value={t("settings.dangol.manageValue")} go />
             </a>
+          </li>
+        )}
+        {boxed && (
+          <li>
+            <Link className={`${styles.row} ${styles.go}`} href={appPath(locale, "/app/me/decorate/box")}>
+              {t("settings.dangol.box")}
+            </Link>
           </li>
         )}
         <li>

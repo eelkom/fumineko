@@ -121,6 +121,40 @@ async function sendAndCloseReply(page: Page) {
 const nudge = (page: Page) => page.getByRole("complementary", { name: "후미네 마당에 친구가 놀러 와요" });
 const dangolSheet = (page: Page) => page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
 const settingsHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "설정" }) });
+const boxHead = (page: Page) => page.locator("header").filter({ has: page.getByRole("heading", { level: 1, name: "단골 상자" }) });
+const giftSheet = (page: Page) => page.getByRole("dialog", { name: "겨울 선물이 도착했어요" });
+const boxItem = (page: Page, i: number) => page.getByRole("list").getByRole("listitem").nth(i);
+const boxCell = (page: Page, i: number) => boxItem(page, i).locator("> span").first();
+const boxName = (page: Page, i: number) => boxItem(page, i).locator("> span").last();
+/**
+ * Figma 단골 상자(체험 끝)와 같은 상자를 기기 저장소에 넣는다: 베레모, 노란 목도리, 눈 오는 마당을 입던 채 체험이 끝났고
+ * 잠옷 고깔, 벚꽃 마당, 방울 모자도 골라 봤다. 웹은 단골이 될 수 없어 저장소에 바로 쓰고 다시 연다
+ */
+async function fillBox(page: Page) {
+  await page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const profiles = await new Promise<Record<string, unknown>[]>((res, rej) => {
+      const r = db.transaction("profiles").objectStore("profiles").getAll();
+      r.onsuccess = () => res(r.result as Record<string, unknown>[]);
+      r.onerror = () => rej(r.error);
+    });
+    const profile = profiles[0]!;
+    const yard = { ...(profile.yard as object), tried: ["nightcap", "blossom", "hat", "beret", "scarf", "snow"], wear: { head: "beret", neck: "scarf", yard: "snow" } };
+    await new Promise((res, rej) => {
+      const tx = db.transaction("profiles", "readwrite");
+      tx.objectStore("profiles").put({ ...profile, yard });
+      tx.oncomplete = res;
+      tx.onerror = () => rej(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  await page.getByRole("listitem").nth(5).waitFor();
+}
 const accountGroup = (page: Page) => page.getByRole("region", { name: "계정" });
 const paywall = (page: Page) => page.getByRole("dialog", { name: "단골이 되면 후미네 마당이 북적여요" });
 const plans = (page: Page) => paywall(page).getByRole("region", { name: "요금제" });
@@ -752,4 +786,82 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     labelNote: LIGHTS_NOTE,
     ids: { first: "252:3969", second: "252:3973", activeLabel: [1, "252:3977", "불 끄기"], caption: "252:3993", doingTitle: "252:3955", doingHint: "252:3956" },
   }),
+  {
+    name: "dangol-box",
+    frame: "252:6456",
+    path: "/ko/app/me/decorate/box",
+    sources: ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/StageScene.tsx", "apps/web/src/entities/pet/StageScene.module.css"],
+    origin: "rule",
+    capture: { above: 56, below: 500 },
+    prepare: fillBox,
+    nodes: {
+      title: {
+        id: "252:6458",
+        kind: "text",
+        props: ["x", "w", "color", "fontSize", "fontWeight"],
+        find: (p) => boxHead(p).getByRole("heading", { level: 1, name: "단골 상자" }),
+        accept: { x: 52 },
+        note: "화면 이동 머리는 디자인 기준 7절대로 제목이 뒤로 버튼(누르는 영역 44) 오른쪽 52에서 시작한다(설정 256:24510과 같다). 이 프레임은 옛 머리라 제목이 가운데에 있고, 머리 안 세로 자리는 설정 대상이 본다",
+      },
+      rule: { id: "252:6459", kind: "edgeBottom", props: ["x", "w", "fill"], find: (p) => boxHead(p), note: "머리선 굵기와 높이는 설정 대상(256:24511)이 본다. 이 프레임은 옛 2px 선이라 아래 노드의 y는 선 위 끝에서 잰다" },
+      heading: {
+        id: "252:6460",
+        kind: "text",
+        props: TEXT_NO_W,
+        find: (p) => p.getByRole("heading", { level: 2, name: "체험 때 고른 옷과 마당을 잘 넣어 뒀어요" }),
+        note: "같은 글꼴(Noto Sans KR 700, 18)인데 굵은 글자 스물두 자의 폭이 Figma보다 2.1%(6px) 넓어 글자 폭 허용(2%)을 조금 넘는다. 글꼴 그리기 차이라 폭은 빼고 자리와 줄 높이로 본다",
+      },
+      lead: { id: "252:6461", kind: "text", props: TEXT, find: (p) => p.getByText("다시 단골이 되면 바로 입힐 수 있어요. 사라지지 않아요.") },
+      cell: { id: "252:6462", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => boxCell(p, 0) },
+      art: { id: "252:6463", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => boxCell(p, 0).locator("> span").first() },
+      worn: { id: "252:6473", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke"], find: (p) => boxCell(p, 0).getByText("입던 것") },
+      wornText: { id: "252:6474", kind: "text", props: ["x", "y", "h", "color", "fontSize", "fontWeight"], find: (p) => boxCell(p, 0).getByText("입던 것"), note: "딱지 글자는 딱지 상자 안 글자라 폭은 딱지(worn)에서 본다" },
+      name: { id: "252:6475", kind: "text", props: TEXT_CENTER, find: (p) => boxName(p, 0), accept: { cx: 74 }, note: "Figma 상자 칸 이름은 칸마다 왼쪽 자리가 달라(칸 왼쪽에서 14.5, 14, 8) 디자인 기준의 단골 상자대로 칸 가운데에 둔다" },
+      lastName: { id: "252:6676", kind: "text", props: TEXT_CENTER, find: (p) => boxName(p, 5), accept: { cx: 298 }, note: "Figma 상자 칸 이름은 칸마다 왼쪽 자리가 달라(칸 왼쪽에서 14.5, 14, 8) 디자인 기준의 단골 상자대로 칸 가운데에 둔다" },
+      secondRow: { id: "252:6565", kind: "box", props: ["x", "y"], find: (p) => boxCell(p, 3) },
+      thirdColumn: { id: "252:6490", kind: "box", props: ["x", "y"], find: (p) => boxCell(p, 2) },
+      note: { id: "252:6677", kind: "text", props: TEXT, find: (p) => p.getByText("계절 선물은 결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요.") },
+      cta: {
+        id: "252:6678",
+        kind: "box",
+        props: ["x", "y", "w", "h", "fill"],
+        find: (p) => p.getByRole("button", { name: "다시 단골 되기" }),
+        accept: { y: 644 },
+        note: "버튼은 Figma처럼 화면 위에서 700(아래 66 위)에 붙는다. 이 프레임은 옛 머리(선 위 끝 60)라 선에서 잰 자리가 640이고, 화면은 디자인 기준 7절의 머리(높이 56)라 644다",
+      },
+    },
+  },
+  {
+    name: "season-gift",
+    frame: "252:9549",
+    path: "/ko/app/me/",
+    build: "app",
+    app: { dangol: true },
+    sources: ["apps/web/src/features/yard/SeasonGift.tsx", "apps/web/src/features/yard/SeasonGift.module.css", "apps/web/src/entities/pet/StageScene.tsx", "apps/web/src/entities/pet/StageScene.module.css"],
+    origin: "title",
+    capture: { above: 18, below: 290 },
+    prepare: async (p) => {
+      await giftSheet(p).waitFor();
+    },
+    nodes: {
+      title: {
+        id: "252:9550",
+        kind: "text",
+        props: TEXT,
+        find: (p) => giftSheet(p).getByRole("heading", { name: "겨울 선물이 도착했어요" }),
+        accept: { x: 24, w: 195.2, h: 30, fontSize: 20 },
+        note: "시트 틀(창 종류 7번의 시트: 안쪽 여백 24, 제목 20, 부제 13 흐린 글)은 다른 시트와 같다. Figma는 틀 없는 카드(여백 20, 제목 18, 부제 12)라 틀이 정하는 값은 예외로 둔다",
+      },
+      items: { id: "252:9551", kind: "text", props: TEXT_NO_W, find: (p) => giftSheet(p).getByText("방울 모자, 노란 목도리, 눈 오는 마당", { exact: true }), accept: { x: 24, y: 32.5, h: 19, color: "#555555", fontSize: 13 }, note: "Figma 글 상자는 \"테마 색\"까지 적힌 이름이라 폭은 뺀다. 시트 틀(창 종류 7번의 시트: 안쪽 여백 24, 제목 20, 부제 13 흐린 글)은 다른 시트와 같다. Figma는 틀 없는 카드(여백 20, 제목 18, 부제 12)라 틀이 정하는 값은 예외로 둔다" },
+      stage: { id: "252:9552", kind: "box", props: ["x", "y", "w"], find: (p) => giftSheet(p).getByRole("img").first(), accept: { x: 24, y: 51.5, w: 327 }, note: "무대는 시트 안쪽 폭을 채운다. 시트 틀(창 종류 7번의 시트: 안쪽 여백 24, 제목 20, 부제 13 흐린 글)은 다른 시트와 같다. Figma는 틀 없는 카드(여백 20, 제목 18, 부제 12)라 틀이 정하는 값은 예외로 둔다" },
+      note: {
+        id: "252:9624",
+        kind: "text",
+        props: TEXT,
+        find: (p) => giftSheet(p).getByText("결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요", { exact: false }),
+        accept: { x: 28, y: 266 },
+        note: "안내는 무대 왼쪽에서 4, 땅 선 4 아래로 Figma와 같다. 무대가 시트 여백 24에서 시작하고 Figma 무대는 343 무대를 0.98로 줄인 그림이라 땅 선이 9 높아 자리가 그만큼 다르다",
+      },
+    },
+  },
 ];

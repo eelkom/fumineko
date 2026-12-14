@@ -1,4 +1,4 @@
-import { createSegment, currentProfile } from "@fumineko/domain";
+import { createSegment, currentProfile, emptyYard, markPaid, receiveSeasonGift, updateProfile, wearInYard, type YardState } from "@fumineko/domain";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -33,9 +33,10 @@ afterEach(() => {
 
 const NOW = new Date(2026, 11, 14, 13);
 
-function renderScreen() {
+function renderScreen(yard?: YardState) {
   const met = new Date(2026, 11, 1, 9);
-  const repo = createMemoryRepository({ segments: [createSegment({ now: () => met, uuid: () => "72000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
+  const segments = [createSegment({ now: () => met, uuid: () => "72000000-0000-4000-8000-000000000001" }, { source: "gift" })];
+  const repo = createMemoryRepository({ segments, ...(yard ? { profiles: [updateProfile(undefined, { yard }, clockAt(NOW))] } : {}) });
   const store = createAppStore(repo, clockAt(NOW));
   renderWithIntl(
     <AppStoreProvider store={store}>
@@ -137,5 +138,36 @@ describe("꾸미기 화면", () => {
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "단골 혜택 보기" }));
     expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
+  });
+
+  it("AC-8 결제한 단골이 해지하면 받은 계절 선물만 고를 수 있고, AC-7 맨 위 한 줄이 단골 상자로 간다", async () => {
+    Object.assign(build, { app: true, active: false });
+    const store = renderScreen(markPaid(receiveSeasonGift(wearInYard(emptyYard(), "head", "beret"), "2026-12-14")));
+    expect((await screen.findByRole("link", { name: "입던 옷과 마당은 단골 상자에 있어요" })).getAttribute("href")).toBe("/ko/app/me/decorate/box");
+    await waitFor(() => expect(choices()).toEqual(["없음", "방울 모자", "빨간 베레모 단골에게 열려요", "잠옷 고깔 단골에게 열려요", "벚꽃 핀 단골에게 열려요", "리본 단골에게 열려요"]));
+    // 상자에 넣어 둔 베레모는 단골이 아니라 보이지 않는다
+    expect(preview().querySelector("[data-wear]")).toBeNull();
+    await userEvent.click(screen.getByRole("button", { name: "방울 모자" }));
+    await waitFor(() => expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat"));
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" });
+    // 입힌 선물은 없음 칸으로 벗긴다
+    await userEvent.click(screen.getByRole("button", { name: "없음" }));
+    await waitFor(() => expect(preview().querySelector("[data-wear]")).toBeNull());
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
+  });
+
+  it("AC-7 단골이 아니면 없음 칸이 감춰 둔 옷을 지우지 않는다", async () => {
+    Object.assign(build, { app: true, active: false });
+    const store = renderScreen(wearInYard(emptyYard(), "head", "beret"));
+    await userEvent.click(await screen.findByRole("button", { name: "없음" }));
+    await new Promise((r) => setTimeout(r, 50));
+    expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "beret" });
+  });
+
+  it("AC-7 체험만 하고 끝났으면 계절 선물도 잠겨 있고, 넣어 둔 것이 없으면 단골 상자 줄이 없다", async () => {
+    Object.assign(build, { app: true, active: false });
+    renderScreen(receiveSeasonGift(emptyYard(), "2026-12-14"));
+    await waitFor(() => expect(choices()).toContain("방울 모자 단골에게 열려요"));
+    expect(screen.queryByRole("link", { name: "입던 옷과 마당은 단골 상자에 있어요" })).toBeNull();
   });
 });
