@@ -1,25 +1,32 @@
 /*
- * 꾸미기 칸은 Figma 252:2572~252:2639(단골 마당의 꾸미기 줄)의 크기와 간격에, 무료 모양(흐린 칸, 자물쇠, 이모티콘, 단골 혜택 보기)은 design-system.md 6절 후미 탭 7번에 맞춘다.
+ * 꾸미기 칸은 Figma 252:2572~252:2639(단골 마당의 꾸미기 줄)의 크기와 간격에, 잠긴 모양(흐린 그림, 갈색 잠금 딱지)은 꾸미기 화면 무료 252:10033에 맞춘다.
  * 카드는 252:4246~252:4251(무료 마당 맨 아래)이다
  */
-.decorate {
+/* 꾸미기 줄은 위 안내 줄에서, 카드는 꾸미기 줄에서 같은 38만큼 떨어진다 */
+.decorate,
+.card {
   margin-top: 38px;
 }
+.decorate {
+  --decor-head: 20px;
+}
+/* 제목 줄은 제목 높이만 차지한다. 이모티콘은 누르는 높이 44를 위아래로 넘겨 칸 자리를 밀지 않는다 */
 .decorHead {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
+  height: var(--decor-head);
 }
 .decorTitle {
   margin: 0;
   font-size: var(--font-size-question);
   font-weight: 700;
-  line-height: 20px;
+  line-height: var(--decor-head);
   color: var(--color-ink);
 }
-.emoticon,
-.benefits {
+.emoticon {
   min-height: var(--size-tap);
+  margin-block: calc((var(--decor-head) - var(--size-tap)) / 2);
   padding: 0;
   border: 0;
   background: none;
@@ -28,15 +35,7 @@
   color: var(--color-ink-warm);
   cursor: pointer;
 }
-.benefits {
-  margin-top: var(--space-1);
-  font-weight: 700;
-  color: var(--color-brown);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-.emoticon:focus-visible,
-.benefits:focus-visible {
+.emoticon:focus-visible {
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
@@ -70,8 +69,9 @@
   width: var(--thumb);
   height: var(--thumb);
   border: 1px solid var(--color-fold);
+  background: var(--color-cream);
 }
-/* 잠긴 칸은 그림을 흐리게 둔다. 자물쇠는 흐리지 않는다 */
+/* 잠긴 칸은 그림을 흐리게 둔다. 잠금 딱지는 흐리지 않는다 */
 .thumbFumi,
 .thumbItem {
   opacity: 0.45;
@@ -87,11 +87,20 @@
 .thumbItem {
   position: absolute;
 }
+/* 잠금 딱지: 갈색 네모 안 흰 자물쇠(Figma 252:10116에서 글자를 뺀 것) */
 .lock {
   position: absolute;
-  top: 3px;
-  right: 3px;
-  color: var(--color-ink-warm);
+  top: var(--space-1);
+  right: var(--space-1);
+  display: grid;
+  place-items: center;
+  width: 16px;
+  height: 16px;
+  background: var(--color-brown);
+  color: var(--color-stage);
+}
+.lock svg {
+  display: block;
 }
 /* 긴 이름(en, ja)은 칸 폭 안에서 두 줄까지 줄을 바꾼다 */
 .itemName {
@@ -115,7 +124,6 @@
 }
 
 .card {
-  margin-top: var(--space-6);
   padding: 17px;
   border: 1px solid var(--color-line);
   background: var(--color-cream);
