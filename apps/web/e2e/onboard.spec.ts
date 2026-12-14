@@ -32,7 +32,8 @@ test("AC-1 AC-2 첫 답장 시트의 서명은 후미이고 이름 칸이 없으
   await expect(sheet.getByRole("textbox")).toHaveCount(0);
   await page.keyboard.press("Escape");
   await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 2, name: "후미", exact: true })).toBeVisible();
+  // 후미 탭은 후미네 마당이고 화면 제목(level 1)이 "후미"다
+  await expect(page.getByRole("heading", { level: 1, name: "후미", exact: true })).toBeVisible();
   await expect(page.getByRole("button", { name: /이름/ })).toHaveCount(0);
 });
 

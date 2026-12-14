@@ -274,6 +274,23 @@ test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 
   expect(topmost, `머리줄 자리에 보이는 것: ${topmost.tag} ${topmost.className}`).toMatchObject({ inHeader: true });
 });
 
+/** 기기 저장소의 프로필에 단골 카드를 닫은 것이 저장되었는가 */
+const dangolNudgeClosedSaved = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const profiles = await new Promise<{ dangolNudgeClosed?: boolean }[]>((res, rej) => {
+      const r = db.transaction("profiles").objectStore("profiles").getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    db.close();
+    return profiles.some((p) => p.dangolNudgeClosed === true);
+  });
+
 /** 지난날 선물 마디를 n개 넣어 무대가 옆으로 밀리는 긴 몸을 만든다. 1년 배달 날이 되도록 1년 전 오늘 기록도 하나 둔다 */
 const seedLongBody = (page: Page, n: number) =>
   page.evaluate(async (count) => {
@@ -448,6 +465,8 @@ test("단골 카드 AC-8 AC-10 375×812에서 첫 답장을 닫으면 탭 바 �
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
   await card.getByRole("button", { name: "닫기" }).click();
   await expect(card).toHaveCount(0);
+  // 카드는 누르자마자 걷히고 닫은 것은 뒤이어 저장된다. 저장이 끝난 뒤 새로고침해야 다시 오지 않음을 본다
+  await expect.poll(() => dangolNudgeClosedSaved(page)).toBe(true);
   await page.reload();
   await ready(page);
   await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
