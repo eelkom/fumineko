@@ -9,11 +9,12 @@ const BROWN = "var(--color-brown)";
 type Box = { x: number; y: number; w: number; h: number };
 /**
  * 테두리 안 60px 칸에서 짧은 후미 그림과 소품의 자리. 소품은 Figma 252:2575 묶음의 좌표를 그대로 옮긴다.
- * 짧은 후미 그림(viewBox 156x130, 높이 FUMI_HEIGHT)은 그림 비율을 바꾸지 않고, 머리 가운데가 모자 가운데에, 귀 끝이 모자 챙 위에 오도록 둔다.
- * 목도리 칸만 Figma에서 후미가 1.8px 오른쪽에 있다
+ * 짧은 후미 그림(viewBox 156x130, 높이 FUMI_HEIGHT)은 그림 비율을 바꾸지 않고, 윤곽선이 Figma 252:2577과 같은 자리에 오게 둔다:
+ * 귀 끝 23.1, 몸 아래 49.4, 머리 오른쪽 끝 48.3. 그림의 윤곽은 viewBox에서 y 54~111.5, 머리 끝 x 142.5이므로
+ * 배율은 (49.4 - 23.1) / 57.5 = 0.4574(높이 130 × 0.4574 = 59.5), 자리는 x 48.3 - 142.5 × 0.4574, y 23.1 - 54 × 0.4574다. 꼬리는 칸 왼쪽 밖으로 잘린다. 목도리 칸만 Figma에서 후미가 1.8px 오른쪽에 있다
  */
-export const FUMI_HEIGHT = 43.5;
-const FUMI = { x: -4.8, y: 4.7 } as const;
+export const FUMI_HEIGHT = 59.5;
+const FUMI = { x: -16.9, y: -1.6 } as const;
 const HEAD_ITEM: Box = { x: 14.6, y: 17.9, w: 31, h: 17 };
 export const DECOR_PLACE: Readonly<Record<DecorItem, { fumi: { x: number; y: number }; item: Box }>> = {
   hat: { fumi: FUMI, item: HEAD_ITEM },
