@@ -21,38 +21,20 @@ test("AC-1 첫 방문은 환영 장 없이 오늘 화면이고, 후미가 말풍
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("AC-2 AC-3 첫 답장 시트에서 서명을 누르면 이름 칸이 열리고, 정한 이름은 서명에 쓰이며 어떤 요청에도 실리지 않는다", async ({ page }) => {
-  const sent: string[] = [];
-  page.on("request", (r) => sent.push(`${r.url()} ${r.postData() ?? ""}`));
+test("AC-1 AC-2 첫 답장 시트의 서명은 후미이고 이름 칸이 없으며, 후미 탭에도 이름 짓기가 없다", async ({ page }) => {
   await page.goto("/ko/app");
   await page.getByRole("radio", { name: "좋아" }).check();
   await page.getByRole("button", { name: "후미에게 보내기" }).click();
   await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
   const sheet = page.getByRole("dialog", { name: "후미의 답장" });
-  await sheet.getByRole("button", { name: "후미 이름 지어 주기" }).click();
-  const field = sheet.getByRole("textbox", { name: "새 이름" });
-  await expect(field).toBeVisible();
-  await field.fill("콩이");
-  await sheet.getByRole("button", { name: "정하기" }).click();
-  const named = page.getByRole("dialog", { name: "콩이의 답장" });
-  await expect(named.getByText("콩이", { exact: true })).toBeVisible();
-  await expect(named.getByRole("textbox")).toHaveCount(0);
-  await page.reload();
-  await page.getByRole("button", { name: /콩이의 답장이 왔어요/ }).click();
-  await expect(page.getByRole("dialog", { name: "콩이의 답장" }).getByRole("textbox")).toHaveCount(0);
-  expect(sent.filter((s) => s.includes("콩이") || s.includes(encodeURIComponent("콩이")))).toEqual([]);
-});
-
-test("AC-2 건너뛰면 후미로 남는다", async ({ page }) => {
-  await page.goto("/ko/app");
-  await page.getByRole("radio", { name: "별로야" }).check();
-  await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
-  const sheet = page.getByRole("dialog", { name: "후미의 답장" });
-  await sheet.getByRole("button", { name: "후미 이름 지어 주기" }).click();
-  await sheet.getByRole("button", { name: "건너뛰기" }).click();
-  await expect(sheet.getByRole("textbox")).toHaveCount(0);
   await expect(sheet.getByText("후미", { exact: true })).toBeVisible();
+  await expect(sheet.getByRole("button", { name: /이름/ })).toHaveCount(0);
+  await expect(sheet.getByRole("textbox")).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: "후미", exact: true }).click();
+  // 후미 탭은 후미네 마당이고 화면 제목(level 1)이 "후미"다
+  await expect(page.getByRole("heading", { level: 1, name: "후미", exact: true })).toBeVisible();
+  await expect(page.getByRole("button", { name: /이름/ })).toHaveCount(0);
 });
 
 for (const [lang, greeting] of [
@@ -80,3 +62,30 @@ for (const [lang, greeting] of [
     });
   }
 }
+
+// 말풍선은 하늘 위에 얹히므로, 해 자리(무대 왼쪽에서 45.5까지)와 그 둘레 12에 닿으면 해를 가린다
+for (const width of [375, 620]) {
+  test(`AC-3 ${width}px에서 첫 인사 말풍선 왼쪽 끝이 무대 왼쪽에서 57 이상 떨어져 해가 온전히 보인다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 812 });
+    await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
+    await page.goto("/ko/app");
+    const bubble = page.locator("section").first().getByText(/와 줘서 반가워/);
+    await expect(bubble).toBeVisible();
+    const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
+    const sun = stage.locator('[data-sky-item="sun"]');
+    await expect(sun).toBeVisible();
+    const [b, s, sunBox] = await Promise.all([bubble.boundingBox(), stage.boundingBox(), sun.boundingBox()]);
+    if (!b || !s || !sunBox) throw new Error("말풍선, 무대, 해를 찾지 못했다");
+    expect(b.x - s.x).toBeGreaterThanOrEqual(57);
+    expect(b.x - (sunBox.x + sunBox.width)).toBeGreaterThanOrEqual(12);
+  });
+}
+
+test("AC-3 무대 폭이 330보다 좁은 폰에서는 해와 달을 숨기고 말풍선이 무대 안에 든다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 700 });
+  await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
+  await page.goto("/ko/app");
+  const bubble = page.locator("section").first().getByText(/와 줘서 반가워/);
+  await expect(bubble).toBeVisible();
+  await expect(page.locator('[data-sky-item="sun"]').first()).toBeHidden();
+});

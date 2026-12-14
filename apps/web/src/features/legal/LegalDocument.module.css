@@ -44,8 +44,8 @@
 .h2 {
   margin: var(--space-5) 0 0;
   font-size: var(--font-size-question);
-  /* 위에 붙은 머리(BackHead 높이 61) 아래에 조 제목이 보이게 */
-  scroll-margin-top: calc(61px + var(--space-3));
+  /* 위에 붙은 머리(BackHead 높이 56과 머리선 1.5) 아래에 조 제목이 보이게 */
+  scroll-margin-top: calc(var(--space-12) + var(--space-2) + var(--hairline-width) * 1.5 + var(--space-3));
 }
 
 /* 목차: 크림 상자 안 조 이름 링크 */

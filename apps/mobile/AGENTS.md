@@ -1,6 +1,6 @@
 # apps/mobile
 
-루트 `AGENTS.md`에 더하는 모바일 앱 껍데기 전용 규칙이다. 웹 앱 화면을 Capacitor로 감싸 앱 안에 묶는 구성은 ADR 0016, 첫 버전을 결제 없이 내는 것은 ADR 0018.
+루트 `AGENTS.md`에 더하는 모바일 앱 껍데기 전용 규칙이다. 웹 앱 화면을 Capacitor로 감싸 앱 안에 묶는 구성은 ADR 0016, 첫 버전에 단골 결제를 넣어 내는 것은 ADR 0019(ADR 0018을 대체), 결제를 StoreKit 2와 Supabase로 직접 관리하는 것은 ADR 0020.
 
 ## 명령
 
@@ -12,7 +12,7 @@ pnpm --filter @fumineko/mobile open:ios    # Xcode로 연다
 
 `ios/App/App.xcodeproj`는 `ios/App/project.yml`에서 xcodegen이 만드는 생성물이다. 타깃, 파일, 빌드 설정을 바꿀 때는 `project.yml`을 고치고 `ios/App`에서 `xcodegen generate`를 돌려 둘을 함께 커밋한다(Xcode 화면에서 바꾼 설정은 다음 생성에서 사라진다).
 
-Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=<기기>' -derivedDataPath <임시 폴더> CODE_SIGNING_ALLOWED=NO build`를 돌린다. 위젯 타임라인 XCTest는 같은 명령의 `build` 자리에 `test -only-testing:WidgetTests`를 둔다. 묶을 웹 빌드가 없으면 `App/public`, `App/capacitor.config.json`, `App/config.xml`이 없어 빌드가 멈추니 `sync`를 먼저 돌린다. `-derivedDataPath`는 저장소 밖 임시 폴더로 두고 다 쓰면 지운다.
+Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebuild -project App.xcodeproj -scheme App -configuration Debug -destination 'platform=iOS Simulator,name=<기기>' -derivedDataPath <임시 폴더> CODE_SIGNING_ALLOWED=NO build`를 돌린다. 위젯 타임라인 XCTest는 같은 명령의 `build` 자리에 `test -only-testing:WidgetTests`를, 단골 결제의 StoreKit 시험(`BillingTests`, `packages/contracts/generated/Dangol.storekit`으로 결제 창 없이 산다)은 `test -only-testing:BillingTests -parallel-testing-enabled NO`를 둔다. 시뮬레이터에서 앱으로 직접 결제해 보면 Apple 계정 로그인 창이 뜨는데, 로그인하지 않고 닫는다(로컬 결제 시험은 Xcode의 실행이나 `BillingTests`로 한다). 묶을 웹 빌드가 없으면 `App/public`, `App/capacitor.config.json`, `App/config.xml`이 없어 빌드가 멈추니 `sync`를 먼저 돌린다. `-derivedDataPath`는 저장소 밖 임시 폴더로 두고 다 쓰면 지운다.
 
 ## 구조
 
@@ -24,15 +24,15 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 앱 이름은 언어마다 `ios/App/App/{ko,en,ja}.lproj/InfoPlist.strings`의 `CFBundleDisplayName`이다. 아이콘과 시작 화면은 `ios/App/App/Assets.xcassets`에 있다. 시작 화면 바탕(`LaunchBackground`)은 토큰 `ColorBg`를 옮겨 적은 값이라 토큰이 바뀌면 함께 바꾼다.
 - `ios/App/App/Info.plist`의 URL 스킴은 둘이다. `$(GOOGLE_REVERSED_CLIENT_ID)`는 Google 로그인 복귀, `fumineko`는 홈 화면 위젯이 누를 때 여는 주소(`fumineko://today`, `fumineko://report`)다. 주소는 `App.swift`의 `onOpenURL`을 거쳐 Capacitor `appUrlOpen`으로 웹 화면에 가고, 화면을 고르는 곳은 `apps/web/src/platform/widgetLink/`다.
 - `ios/App/App/Info.plist`의 `ITSAppUsesNonExemptEncryption = false`는 App Store Connect 수출 규정 질문의 답이다. 앱은 통신에 운영체제가 주는 HTTPS(TLS)만 쓰고, 그 밖에는 인증용 해시(로그인 nonce, PKCE, 분석 가명 ID의 SHA-256)뿐이라 면제 대상이며, 이 값이 있으면 새 빌드가 질문 없이 테스터에게 열린다. 자체 암호화(직접 넣은 암호 라이브러리, 종단 간 암호화 등)를 더하면 다시 판단한다.
-- 자체 플러그인은 `plugins/<기능>/ios`에 두고 `project.yml`의 App 타깃 `sources`에 더한 뒤 `CapacitorView.swift`의 `capacitorDidLoad`에서 등록한다(npm 패키지가 아니라 `cap sync`가 찾지 못한다). JS 쪽 입구는 `apps/web/src/platform/<기능>/`이다. `plugins/widget`은 홈 화면 위젯 자료(`packages/contracts`의 `widget`)를 App Group 폴더에 쓴다. App Group ID와 팀 ID는 저장소에 쓰지 않고 커밋하지 않는 `ios/App/Config/Local.xcconfig`에 둔다(`docs/ops/accounts-and-secrets.md` "iOS 위젯"). 빌드 설정 `FUMINEKO_APP_GROUP`이 앱과 위젯의 Info.plist `FuminekoAppGroup`과 entitlements로 넘어가며, 비어 있으면 플러그인은 아무것도 쓰지 않고 위젯은 빈 상태다. 비어 있으면 entitlements의 그룹도 빈 값이라 기기용 서명이 막힐 수 있으니, 기기 빌드와 아카이브에는 `Local.xcconfig`가 꼭 있어야 한다.
-- 홈 화면 위젯 확장은 `ios/App/Widget`(SwiftUI, WidgetKit)이다. 앱이 쓴 JSON을 읽어 기기 로컬 날짜로 그날 자료를 고르고 자정마다 바뀐다. 문구는 앱이 풀어 넘긴 글을 쓰고, 위젯이 직접 가진 문구(빈 상태, 위젯 고르기 화면)는 `packages/i18n`이 만드는 `generated/widget/*.lproj`다. JSON 파일 이름, 버전, 우표 종류는 `packages/contracts`의 `generated/WidgetContract.swift`(앱 플러그인도 함께 쓴다), 색은 `packages/tokens`의 `generated/FuminekoColor.swift`, 그림(후미, 우표, 빼꼼)은 `Widget/Assets.xcassets`의 PNG로 Figma "위젯 1 iOS 시안"에서 내보낸 것이다. 타임라인 로직 테스트는 `ios/App/WidgetTests`이고 예시 자료는 `packages/contracts/test/fixtures/widget-snapshot.json`이다.
+- 자체 플러그인은 `plugins/<기능>/ios`에 두고 `project.yml`의 App 타깃 `sources`에 더한 뒤 `CapacitorView.swift`의 `capacitorDidLoad`에서 등록한다(npm 패키지가 아니라 `cap sync`가 찾지 못한다). JS 쪽 입구는 `apps/web/src/platform/<기능>/`이다. `plugins/billing`은 단골 결제(StoreKit 2)다. StoreKit 부분은 Capacitor 없이 `DangolStore.swift`에 두어 `BillingTests`가 시험하고, 플러그인은 그것을 웹에 잇기만 한다(ADR 0020). `plugins/widget`은 홈 화면 위젯 자료(`packages/contracts`의 `widget`)를 App Group 폴더에 쓴다. App Group ID와 팀 ID는 저장소에 쓰지 않고 커밋하지 않는 `ios/App/Config/Local.xcconfig`에 둔다(`docs/ops/accounts-and-secrets.md` "iOS 위젯"). 빌드 설정 `FUMINEKO_APP_GROUP`이 앱과 위젯의 Info.plist `FuminekoAppGroup`과 entitlements로 넘어가며, 비어 있으면 플러그인은 아무것도 쓰지 않고 위젯은 빈 상태다. 비어 있으면 entitlements의 그룹도 빈 값이라 기기용 서명이 막힐 수 있으니, 기기 빌드와 아카이브에는 `Local.xcconfig`가 꼭 있어야 한다.
+- 홈 화면 위젯 확장은 `ios/App/Widget`(SwiftUI, WidgetKit)이다. 앱이 쓴 JSON을 읽어 기기 로컬 날짜로 그날 자료를 고르고 자정마다 바뀐다. 문구는 앱이 풀어 넘긴 글을 쓰고, 위젯이 직접 가진 문구(빈 상태, 위젯 고르기 화면)는 `packages/i18n`이 만드는 `generated/widget/*.lproj`다. JSON 파일 이름, 버전, 우표 종류는 `packages/contracts`의 `generated/WidgetContract.swift`(앱 플러그인도 함께 쓴다), 색은 `packages/tokens`의 `generated/FuminekoColor.swift`, 그림(후미, 우표, 빼꼼)은 `Widget/Assets.xcassets`의 PNG(3배)다. 후미 그림은 Figma 후미냥 최종 정리 5번(위젯) 시안과 같은 새 후미를 손 선으로 그려 내보낸 것이고, 중간 후미 몸은 우표 칸을 비워 위젯이 마디 무늬를 얹는다. 타임라인 로직 테스트는 `ios/App/WidgetTests`이고 예시 자료는 `packages/contracts/test/fixtures/widget-snapshot.json`이다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
 
 ## TestFlight 업로드
 
 업로드 빌드 번호(`CURRENT_PROJECT_VERSION`)는 main 병합 수 `git rev-list --count --first-parent origin/main`이다. 손으로 고르지 않아도 늘 커지고, 번호로 어느 main 커밋을 올렸는지 알 수 있다. 같은 main 커밋은 두 번 올릴 수 없으니 다시 올려야 하면 고칠 것을 병합한 뒤 올린다. `project.yml`의 값 1은 로컬 빌드용이고 업로드 때 명령으로 덮는다. 업로드는 main 커밋에서만 한다(브랜치의 병합 수는 나중 main과 겹친다).
 
-1. 업로드할 main 커밋을 받고 "검증 범위" 표의 앱 출시 전 검사를 돌린다(`AGENTS.md`).
+1. 업로드할 main 커밋을 받고 "검증 범위" 표의 앱 출시 전 검사를 돌린다(`docs/tech/git-workflow.md`).
 2. `ios/App/Config/Local.xcconfig`에 `DEVELOPMENT_TEAM`과 `FUMINEKO_APP_GROUP`이 있는지 본다(`docs/ops/accounts-and-secrets.md` "iOS 위젯").
 3. `build:web`, `sync` 뒤 `ios/App`에서 아카이브하고 내보낸다. 내보내기 설정은 `ios/App/ExportOptions.plist`다.
    ```bash

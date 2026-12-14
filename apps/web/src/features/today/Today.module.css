@@ -92,8 +92,8 @@
   flex-direction: column;
 }
 .print {
-  /* 캐릭터 배율. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
-  --pet-scale: 1;
+  /* 캐릭터 배율. 집과 우체통보다 조금 작게 누워 골목에 어울린다. 무대와 그 위에 겹치는 말풍선이 함께 읽으므로 둘을 감싼 이 요소에 둔다 */
+  --pet-scale: 0.85;
   /* 머리 오른쪽에 비워 두는 우체통 자리. 후미 그림, 말풍선 폭, 1년 배달 봉투가 함께 읽는다 */
   --stage-end-gap: 68px;
   /* 무대 위끝에서 후미 그림 위끝까지: 발바닥 자리(22)와 캐릭터 키(108)를 뺀 하늘 */
@@ -103,14 +103,15 @@
   container-type: inline-size;
   /* 무대 위에 겹치는 것(말풍선, 편지, 길이)의 z-index를 이 안에 가둔다. 스크롤할 때 위에 붙은 머리줄 밑으로 함께 들어간다 */
   isolation: isolate;
-  /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않게 무대 폭에서 자른다 */
-  overflow-x: clip;
-  /* 액자: 흰 종이에 모서리 없이 접힘선 한 줄. 선은 시안처럼 종이 바깥에 그려 종이 폭이 화면 여백 안쪽 폭 그대로다. 그림자와 안쪽 그늘은 없다 */
+  /* 무대 위에 겹치는 그림(친구 흔적)이 좁은 화면에서 페이지를 옆으로 밀지 않고, 둥근 모서리 밖으로 나가지 않게 액자에서 자른다 */
+  overflow: clip;
+  /* 액자: 흰 종이에 둥근 모서리와 접힘선 한 줄. 선은 시안처럼 종이 바깥에 그려 종이 폭이 화면 여백 안쪽 폭 그대로다. 그림자와 안쪽 그늘은 없다 */
   outline: var(--hairline-width) solid var(--color-fold);
+  border-radius: var(--radius-frame);
   background: var(--color-stage);
 }
 .stage {
-  /* 무대: 높이 240, 땅은 아래에서 30. 캐릭터는 1배로 오른쪽(우체통 옆)에 붙고 긴 몸은 왼쪽으로 스크롤한다.
+  /* 무대: 높이 240, 땅은 아래에서 30. 캐릭터는 오른쪽(우체통 옆)에 붙고 긴 몸은 왼쪽으로 스크롤한다.
      뒤의 골목 그림(.alley)이 하늘과 집과 땅 선을 그리므로 무대 자체는 비어 있다. 배율(--pet-scale)은 감싼 .print에서 정한다 */
   position: relative;
   display: flex;
@@ -299,12 +300,12 @@
 }
 
 /* 1년 배달 봉투: 후미 앞발 앞, 바닥 띠 위에 선다. 꼬리 쪽(왼쪽 화면 밖)에서 몸을 따라 미끄러져 온다.
-   자리는 무대 높이(--stage-height), 캐릭터 1배, 우체통 옆에 붙은 머리에 맞춘 값이라 무대를 바꾸면 함께 본다 */
+   자리는 무대 높이(--stage-height), 캐릭터 배율(--pet-scale), 우체통 옆에 붙은 머리를 따른다 */
 .letter {
   position: absolute;
-  /* 후미 그림 오른쪽 끝(머리)에서 82 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리(150)에 둔다 */
-  right: 150px;
-  right: calc(anchor(right, var(--stage-end-gap)) + 82px);
+  /* 후미 그림 오른쪽 끝(머리)에서 1배 82만큼 왼쪽. 앵커를 모르는 브라우저는 무대를 밀지 않았을 때의 자리에 둔다 */
+  right: calc(var(--stage-end-gap) + 82px * var(--pet-scale));
+  right: calc(anchor(right, var(--stage-end-gap)) + 82px * var(--pet-scale));
   /* 기본 앵커여야 브라우저가 무대 스크롤만큼 함께 옮긴다 */
   position-anchor: --fumi;
   top: calc(var(--stage-height) - 44px);
@@ -322,24 +323,6 @@
     animation: none;
   }
 }
-
-/* 오늘의 친구 흔적: 그림 좌표(375×172)라 무대 높이 240의 아래 172에 겹친다 */
-.traceBox {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: calc(var(--stage-height) - 172px);
-  pointer-events: none;
-}
-.friendTrace {
-  position: absolute;
-  left: 0;
-  top: 0;
-  pointer-events: none;
-}
-.groundBand {
-  fill: var(--color-canvas-d);
-}
 /* 포테 소인: 펼친 쪽지 서명 줄 왼쪽 */
 .postmark {
   flex: none;
@@ -351,7 +334,7 @@
   font-weight: 600;
 }
 
-/* 후미가 사는 골목: 무대 뒤 전체를 덮는 그림. 말풍선 둘레(useBubbleClearing이 재어 주는 --clear-*)는 골목이 하늘에서 비운다 */
+/* 후미가 사는 골목: 무대 뒤 전체를 덮는 그림. 말풍선은 그 위에 얹히고 둘레를 비우지 않는다 */
 .alley {
   position: absolute;
   inset: 0 0 auto;
@@ -374,14 +357,28 @@
   /* 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린다 */
   bottom: calc(22px + 108px * var(--pet-scale) - 8px);
   z-index: 2;
-  /* 최대 폭 240. 좁은 무대에서는 무대 왼쪽 가장자리에서 16 안쪽에 머물도록 줄인다. 무대 폭(cqw)에서 오른쪽 자리(우체통 + 머리에서 띄운 거리)를 뺀다 */
-  width: min(240px, calc(100cqw - var(--stage-end-gap) - var(--head-gap) - var(--space-4)));
+  /* 왼쪽 위 해와 달(무대 왼쪽에서 45.5까지) 둘레 12 밖에 머물러 해를 가리지 않는다 */
+  --sky-clear: 58px;
+  /* 최대 폭 240. 좁은 무대에서는 해 자리 밖에 머물도록 줄인다. 무대 폭(cqw)에서 오른쪽 자리(우체통 + 머리에서 띄운 거리)와 해 자리를 뺀다 */
+  width: min(240px, calc(100cqw - var(--stage-end-gap) - var(--head-gap) - var(--sky-clear)));
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   /* 말풍선 없는 하늘 부분은 무대를 누르고 미는 손가락을 가로채지 않는다 */
   pointer-events: none;
 }
+/* 가장 좁은 폰(무대 폭 330 미만)에서는 해 자리를 비켜 가면 말풍선이 너무 좁아져 무대 아래로 넘친다.
+   말풍선은 예전처럼 무대 왼쪽에서 16 안쪽까지 넓히고, 반쯤 가려질 해와 달은 통째로 숨긴다 */
+@container (width < 330px) {
+  .bubbleSpot {
+    --sky-clear: var(--space-4);
+  }
+  .alley [data-sky-item="sun"],
+  .alley [data-sky-item="moon"] {
+    display: none;
+  }
+}
+
 .bubble {
   position: relative;
   /* 위쪽 auto 여백은 남는 자리만 채우고 모자라면 0이 되어, 말풍선이 칸 위로 넘지 않고 아래로 자란다 */
@@ -428,21 +425,6 @@
 }
 .bubbleTail rect {
   fill: var(--color-cream);
-}
-
-/* 짝꿍: 골목 그림(높이 172, 무대 아래에 붙음)의 담장 갓돌(그림 y=100, 아래에서 72) 위 왼쪽에 앉는다.
-   키는 후미 머리 높이쯤(54)이고, 발바닥(그림 130 가운데 y=108)이 갓돌에 닿게 그림 아래 22/130만큼 내린다 */
-.companion {
-  position: absolute;
-  left: var(--space-2);
-  bottom: calc(72px - 54px * 22 / 130);
-  height: 54px;
-  pointer-events: none;
-}
-.companion > svg {
-  display: block;
-  height: 100%;
-  width: auto;
 }
 
 /* 후미의 소식 봉투: 우체통 투입구에 꽂혀 있다. 누르는 칸 가운데가 봉투 그림 가운데이고,

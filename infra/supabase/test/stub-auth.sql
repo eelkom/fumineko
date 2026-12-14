@@ -4,9 +4,10 @@ create table if not exists auth.users (id uuid primary key);
 do $$ begin
   if not exists (select from pg_roles where rolname = 'authenticated') then create role authenticated nologin; end if;
   if not exists (select from pg_roles where rolname = 'anon') then create role anon nologin; end if;
+  if not exists (select from pg_roles where rolname = 'service_role') then create role service_role nologin bypassrls; end if;
 end $$;
 create or replace function auth.uid() returns uuid language sql stable as $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-grant usage on schema public, auth to authenticated, anon;
+grant usage on schema public, auth to authenticated, anon, service_role;
 grant execute on function auth.uid() to authenticated, anon;
 -- Supabase처럼 public 스키마의 새 객체에 모든 권한을 준다(마이그레이션이 거두는지 시험하려고)
 alter default privileges in schema public grant all on tables to anon, authenticated;

@@ -1,0 +1,93 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:9549",
+    "name": "계절 선물 2판",
+    "w": 375,
+    "h": 300
+  },
+  "capture": {
+    "top": 0,
+    "height": 300,
+    "scale": 2
+  },
+  "frames": {
+    "252:9549": {
+      "name": "계절 선물 2판",
+      "w": 375,
+      "h": 300
+    }
+  },
+  "nodes": {
+    "252:9550": {
+      "name": "겨울 선물이 도착했어요",
+      "type": "TEXT",
+      "frame": "252:9549",
+      "x": 20,
+      "y": 18,
+      "w": 174,
+      "h": 22,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "겨울 선물이 도착했어요",
+        "color": "#2e261f",
+        "fontSize": 18,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:9551": {
+      "name": "방울 모자, 노란 목도리, 눈 오는 마당 테마 색",
+      "type": "TEXT",
+      "frame": "252:9549",
+      "x": 20,
+      "y": 46,
+      "w": 216,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "방울 모자, 노란 목도리, 눈 오는 마당 테마 색",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:9552": {
+      "name": "후미네 마당 무대",
+      "type": "FRAME",
+      "frame": "252:9549",
+      "x": 16,
+      "y": 72,
+      "w": 336.14,
+      "h": 227.36,
+      "fill": null,
+      "stroke": "#3d332b",
+      "strokeWidth": 0.9800000190734863
+    },
+    "252:9624": {
+      "name": "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요",
+      "type": "TEXT",
+      "frame": "252:9549",
+      "x": 20,
+      "y": 278,
+      "w": 230,
+      "h": 13,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요",
+        "color": "#6b6159",
+        "fontSize": 11,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

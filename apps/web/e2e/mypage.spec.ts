@@ -58,8 +58,8 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
   const busyAfterLoad = await page.evaluate(() => (window as unknown as { __busy: number }).__busy);
 
   for (let i = 0; i < 2; i++) {
-    await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-    await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: /보낸 봉투/ }).click();
+    await nav(page).getByRole("link", { name: "돌아보기" }).click();
+    await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: /보낸 봉투/ }).click();
     await expect(page.getByText("새 산책 코스")).toBeVisible();
     await page.getByRole("link", { name: "뒤로" }).click();
     await nav(page).getByRole("link", { name: "오늘" }).click();
@@ -73,22 +73,12 @@ test("AC-2 탭을 오가도 저장소를 다시 열지 않고 기록이 그대�
   expect(counts.busy).toBe(busyAfterLoad);
 });
 
-test("AC-3 놀기 버튼으로 동작을 하고 끝나면 다시 누를 수 있다", async ({ page }) => {
-  await page.goto("/ko/app/me");
-  await ready(page);
-  const surf = page.getByRole("group", { name: "놀이 동작" }).getByRole("button", { name: "파도 타기" });
-  await surf.click();
-  await expect(surf).toHaveAttribute("aria-pressed", "true");
-  await expect(surf).toHaveAttribute("aria-pressed", "false", { timeout: 10_000 });
-  await expect(surf).not.toHaveAttribute("aria-disabled", "true");
-});
-
-test("AC-5 내 기록의 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
+test("AC-5 돌아보기 맨 아래 보낸 봉투 줄로 목록 화면을 열고, 봉투를 누르면 그날 시트가 열린다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "최고야", "첫 기록");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: "보낸 봉투 1통" }).click();
   await expect(page).toHaveURL(/\/ko\/app\/me\/envelopes$/);
   await expect(nav(page)).toHaveCount(0);
   await settle(page);
@@ -125,43 +115,7 @@ test("AC-7 오늘, 후미 탭, 설정에 axe 위반이 없다", async ({ page })
   }
 });
 
-// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-test.skip("짝꿍 AC-1 AC-2 AC-4 포테를 짝꿍으로 고르면 오늘 무대 담장 위에 포테가 앉고 긴 몸은 후미이며, 새로 고침 뒤에도 남는다", async ({ page }) => {
-  await page.goto("/ko/app");
-  await ready(page);
-  await page.goto("/ko/app/me");
-  await ready(page);
-  const group = page.getByRole("group", { name: "짝꿍" });
-  await expect(group.getByRole("radio", { name: "후미만" })).toBeChecked();
-  await group.getByRole("radio", { name: "포테" }).check();
-  await expect(group.getByRole("radio", { name: /포테/ })).toBeChecked();
-  await expect(page.locator("body")).not.toContainText(/닥스|코기|먼치킨|오리엔탈/);
-  // 무대는 저장이 끝나 스토어가 바뀐 뒤에만 바뀐다. 그 뒤에 새로 고친다
-  await nav(page).getByRole("link", { name: "오늘" }).click();
-  const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
-  await expect(stage.getByRole("img", { name: "짝꿍 포테" })).toBeVisible();
-  await page.reload();
-  await ready(page);
-  await expect(stage.getByRole("img", { name: "짝꿍 포테" })).toBeVisible();
-  await expect(stage.locator("[data-companion] svg")).toHaveAttribute("data-character", "pote");
-  await expect(stage.locator("svg[data-character]").first()).toHaveAttribute("data-character", "fumi");
-  await settle(page);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  // 짝꿍이 답장을 물어 오고, 엽서에는 후미 얼굴과 담장 위 짝꿍이 그려진다
-  await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await page.getByRole("button", { name: /^포테가 후미의 답장을 물어 왔어요/ }).click();
-  await page.getByRole("dialog", { name: "후미의 답장" }).getByRole("button", { name: "친구에게 건네기" }).click();
-  const panel = page.getByRole("region", { name: "쪽지 카드 만들기" });
-  await expect(panel.getByRole("img", { name: /미리보기/ })).toBeVisible();
-  await expect(panel.locator("[data-part=pet] svg")).toHaveAttribute("data-character", "fumi");
-  await expect(panel.locator("[data-part=companion] svg")).toHaveAttribute("data-character", "pote");
-  await page.keyboard.press("Escape");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("group", { name: "짝꿍" }).getByRole("radio", { name: /포테/ })).toBeChecked();
-});
-
-test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후미 탭 내 기록의 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
+test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 돌아보기 맨 아래 받은 답장 목록에 날짜와 함께 모이고, axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
   await ready(page);
@@ -169,10 +123,10 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후�
   await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
   const sheet = page.getByRole("dialog", { name: "후미의 답장" });
   await sheet.getByRole("button", { name: "간직하기" }).click();
-  await expect(sheet.getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
+  await expect(sheet.getByText("간직한 답장은 돌아보기의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeVisible();
   await page.keyboard.press("Escape");
-  await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await page.getByRole("region", { name: "내 기록" }).getByRole("link", { name: "받은 답장 간직한 1장" }).click();
+  await nav(page).getByRole("link", { name: "돌아보기" }).click();
+  await page.getByRole("navigation", { name: "내 기록" }).getByRole("link", { name: "받은 답장 간직한 1장" }).click();
   await expect(page).toHaveURL(/\/ko\/app\/me\/replies$/);
   const replies = page.getByRole("main");
   await expect(replies.getByRole("listitem")).toHaveCount(1);
@@ -183,22 +137,91 @@ test("받은 답장 AC-1 AC-4 AC-5 편지 시트에서 간직한 답장이 후�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-test("함께한 날 AC-1 AC-3 AC-4 AC-5 후미 탭 소개 세 칸이 있고, 가격 없는 잠긴 우표첩 아래 신청 없이 인스타그램 공지 한 줄이 있고 axe 위반이 없다", async ({ page }) => {
+test("후미네 마당 AC-1 AC-2 AC-10 숫자 셋과 무대, 아이콘 셋이 있고 쓰다듬으면 오늘 후미네에 적히며, 동작 줄이기에서도 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/ko/app");
   await ready(page);
   await record(page, "좋아");
   await nav(page).getByRole("link", { name: "후미", exact: true }).click();
-  await expect(page.getByRole("heading", { level: 1, name: "후미" })).toBeVisible();
-  const intro = page.getByRole("region", { name: "후미", exact: true });
-  await expect(intro.getByRole("term")).toHaveText(["함께한 날", "처음 만난 날", "지금 허리"]);
-  await expect(intro.getByRole("definition").first()).toHaveText("1일");
+  await expect(page.getByRole("heading", { name: "후미네 마당", exact: true })).toBeVisible();
+  await expect(page.locator("dl dt")).toHaveText(["만난 지", "허리", "만난 친구"]);
+  await expect(page.locator("dl dd").first()).toHaveText("1일");
+  await expect(page.getByRole("region", { name: "후미네 마당 무대" })).toBeVisible();
+  const actions = page.getByRole("group", { name: "후미와 놀기" }).getByRole("button");
+  await expect(actions).toHaveCount(3);
+  for (const action of await actions.all()) expect((await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await actions.first().click();
+  await expect(page.getByRole("region", { name: "오늘 후미네" })).toContainText("쓰다듬어 줬어요");
   await expect(page.locator("body")).not.toContainText("연속 기록");
-  const book = page.getByRole("region", { name: "후미 우표첩" });
-  await expect(book).toContainText("기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.");
-  await expect(book).not.toContainText("₩");
+  await expect(page.getByRole("region", { name: "후미 우표첩" })).toHaveCount(0);
   await settle(page);
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-  await expect(book).toContainText("앱이 나오면 인스타그램으로 공지할게요. 조금만 기다려 주세요!");
-  await expect(book.getByRole("button")).toHaveCount(0);
+});
+
+test("후미네 마당 AC-1 AC-2 AC-10 아침 후미는 기지개를 켜고, 문지르면 골골하며 쓰다듬기로 적히고, 동작 줄이기에서는 떨지 않으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.clock.setFixedTime(new Date("2026-12-10T08:10:00+09:00"));
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const fumi = page.getByRole("region", { name: "후미네 마당 무대" }).getByRole("button", { name: "후미", exact: true });
+  await expect(fumi).toHaveAttribute("data-pose", "stretch");
+  const box = (await fumi.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  for (const dx of [30, -30, 30, -30]) await page.mouse.move(box.x + box.width / 2 + dx, box.y + box.height / 2, { steps: 4 });
+  await page.mouse.up();
+  await expect(fumi).toHaveAttribute("data-purr", "");
+  await expect(page.getByRole("region", { name: "후미네 마당 무대" })).toContainText("골골");
+  // 동작 줄이기에서는 골골해도 후미 그림이 떨지 않는다(글자 "골골"만 남는다)
+  const shake = await fumi.locator("svg[data-character]").evaluate((el) => ({ purring: el.closest("[data-purr]") !== null, name: getComputedStyle(el).animationName }));
+  expect(shake).toEqual({ purring: true, name: "none" });
+  await expect(page.getByRole("region", { name: "오늘 후미네" })).toContainText("쓰다듬어 줬어요");
+  // 1단계는 아직 고개 움직이기가 열리지 않았다
+  await expect(fumi).not.toHaveAttribute("data-turn", "");
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+});
+
+test("단골 입구 AC-7 AC-10 무료 마당 맨 아래 잠긴 꾸미기가 잠긴 꾸미기 화면을, 그 안의 잠긴 칸과 카드가 단골은 앱에서 열려요 시트를 열고, 가격이 없으며 axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const decorate = page.getByRole("region", { name: "꾸미기" });
+  await expect(decorate.getByRole("listitem")).toHaveCount(5);
+  for (const item of await decorate.getByRole("link").all()) expect((await item.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+  await decorate.getByRole("link", { name: "방울 모자 단골에게 열려요" }).click();
+  await expect(page).toHaveURL(/\/ko\/app\/me\/decorate\/?$/);
+  await expect(page.getByRole("tab", { name: "머리", selected: true })).toBeVisible();
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await page.getByRole("button", { name: "방울 모자 단골에게 열려요" }).click();
+  let sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+  await expect(sheet).toBeVisible();
+  await sheet.getByRole("button", { name: "닫기" }).click();
+  await page.getByRole("link", { name: "뒤로" }).click();
+  await ready(page);
+  await decorate.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
+  sheet = page.getByRole("dialog", { name: "단골은 앱에서 열려요" });
+  await expect(sheet).toContainText("같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.");
+  await expect(sheet).not.toContainText(/원|₩/);
+  await settle(page);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await sheet.getByRole("button", { name: "닫기" }).click();
+  await expect(sheet).toHaveCount(0);
+  await page.getByRole("button", { name: "7일 무료로 해 보기" }).click();
+  await expect(page.getByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeVisible();
+});
+
+test("단골 입구 320px 폰에서도 꾸미기 다섯 칸이 가로로 넘치지 않는다", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto("/ko/app/me");
+  await ready(page);
+  const decorate = page.getByRole("region", { name: "꾸미기" });
+  await expect(decorate.getByRole("listitem")).toHaveCount(5);
+  const box = await decorate.boundingBox();
+  const last = await decorate.getByRole("listitem").last().boundingBox();
+  expect((last?.x ?? 0) + (last?.width ?? 0)).toBeLessThanOrEqual((box?.x ?? 0) + (box?.width ?? 0) + 0.5);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
 });

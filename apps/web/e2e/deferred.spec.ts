@@ -29,7 +29,7 @@ test("AC-1 첫 방문에 일주일 예시가 없고, 힘들어를 골라도 1년
   await expect(page.getByRole("switch", { name: "이 편지도 1년 뒤에 받을래요" })).toHaveCount(0);
   await page.goto("/ko/app/me");
   await ready(page);
-  await expect(page.getByRole("region", { name: "같이 놀기" })).toBeVisible();
+  await expect(page.getByRole("heading", { level: 1, name: "후미" })).toBeVisible();
   await expect(page.getByRole("group", { name: "짝꿍" })).toHaveCount(0);
   await expect(page.getByRole("checkbox", { name: "1년 배달 받기" })).toHaveCount(0);
   await expect(page.getByRole("link", { name: "예시 다시 보기" })).toHaveCount(0);

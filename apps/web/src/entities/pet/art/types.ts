@@ -37,4 +37,9 @@ export interface CharacterArt {
    * 후미의 목줄과 봉투는 담장이 따로 그리고, 목에 아무것도 없는 캐릭터는 두지 않는다
    */
   Neckwear?: { behindHead: boolean; draw(moodColor: string): ReactNode };
+  /**
+   * 다리 없이 바닥에 누운 몸이면 true(후미). 다리와 목이 없어 담장 달력에서는 큰 머리를 선 위에 바로 얹고 다리 없이 꼬리만 내리며,
+   * 마디 우표는 흰 몸 위에 작은 스티커처럼 붙는다
+   */
+  lying?: boolean;
 }

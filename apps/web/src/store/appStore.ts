@@ -1,9 +1,7 @@
 import {
   canAddDailyEntry,
   chooseCharacter as withCharacter,
-  namePet as withPetName,
   currentProfile,
-  DEFAULT_CHARACTER,
   createEntry,
   createGiftSegments,
   createSampleWeek,
@@ -29,12 +27,31 @@ import {
   markLoginPromptShown as withLoginPromptShown,
   closeLoginPrompt as withLoginPromptClosed,
   markHomeScreenHintShown as withHomeScreenHintShown,
+  markDangolNudgeShown,
+  markFriendOfferShown,
+  markAppNoticeShown,
+  closeDangolNudge as withDangolNudgeClosed,
   markMoveOutHintShown as withMoveOutHintShown,
   loginPromptAttempt,
   setYearLettersEnabled as withYearLetters,
   setNewsEnabled as withNews,
   type Segment,
   type TimerSession,
+  actInYard as withYardAction,
+  envelopeInYard,
+  firstMetOn,
+  greetYard as withYardGreeting,
+  openYard as withYardOpened,
+  readLetters,
+  updateProfile,
+  visitYard,
+  wearInYard,
+  receiveSeasonGift,
+  markPaid,
+  seeGift,
+  type WearSlot,
+  type Wear,
+  type YardState,
 } from "@fumineko/domain";
 import { entryCreatedProps, milestonesReachedProps, type Tracker } from "@fumineko/analytics";
 import { createStore } from "zustand/vanilla";
@@ -94,8 +111,14 @@ export interface AppState {
   noteHomeScreenHintShown(): Promise<void>;
   /** 오늘 바깥 브라우저로 옮기기 안내가 보였다. 다시 오지 않는다 */
   noteMoveOutHintShown(): Promise<void>;
-  /** 편지를 쓰는 후미의 이름을 정한다. null이면 건너뛴다. 어느 쪽이든 이름 칸은 다시 보이지 않는다 */
-  namePet(name: string | null): Promise<void>;
+  /** 답장 시트를 닫았다. 첫 답장이면 그날 단골 카드가 온다. 실패해도 화면은 그대로다 */
+  noteDangolNudge(): Promise<void>;
+  /** 첫 친구 다음 날의 권유가 오늘 보였다고 남긴다. 다시 권하지 않는다 */
+  noteFriendOffer(): Promise<void>;
+  /** 단골 카드를 닫거나 단골 혜택 보기를 눌렀다. 다시 오지 않는다 */
+  closeDangolNudge(): Promise<void>;
+  /** 로그인 직후 앱 안내가 보였다. 다시 오지 않는다 */
+  noteAppNoticeShown(): Promise<void>;
   /** 예시를 걷는다(다시 보기의 접기). 저장소는 건드리지 않는다 */
   foldSample(): void;
   /** 오늘 답장 시트를 닫았다. 처음 연 사람의 예시는 첫 답장 시트를 닫는 순간 걷는다(시트가 열린 동안 뒤 화면을 바꾸지 않는다) */
@@ -104,7 +127,25 @@ export interface AppState {
   showSample(): void;
   /** 자정이 지나거나 탭이 다시 보일 때 오늘 날짜를 다시 계산한다 */
   refreshToday(): void;
+  /** 앱을 연 날의 후미네 마당. 앱을 열 때와 날이 바뀔 때 다른 마당 일보다 먼저 부른다. 실패해도 앱은 그대로 쓴다 */
+  openYard(): Promise<void>;
+  /** 마당 화면을 열었다. 그날 처음 연 말을 건넬 차례면 true다 */
+  greetYard(): Promise<boolean>;
+  /** 단골 마당을 열었다. 그날 온 친구를 만난 친구에 더한다. 단골로 확인된 뒤에만 부르고, 같은 날 여러 번 불러도 한 번만 적힌다 */
+  meetRegularFriends(): Promise<void>;
+  /** 마당에서 한 일 */
+  actInYard(action: "pet" | "lightsOff" | "sweep"): Promise<void>;
+  /** 우체통의 후미 편지를 읽었다 */
+  readYardLetters(): Promise<void>;
+  /** 꾸미기 화면에서 한 자리의 옷을 입거나(item) 벗는다(null). 그것을 고를 수 있을 때(canPick)만 부른다 */
+  wear<S extends WearSlot>(slot: S, item: Wear[S] | null): Promise<void>;
+  /** 단골 마당을 열었다. 이 계절의 선물을 받고, 체험이 아닌 결제로 단골이면(paid) 결제한 적을 남긴다. 단골로 확인된 뒤에만 부른다 */
+  keepSeasonGift(paid: boolean): Promise<void>;
+  /** 계절 선물을 알렸다 */
+  seeSeasonGift(key: string): Promise<void>;
 }
+
+const reportUnknown = (error: unknown) => reportError(error instanceof Error ? error : new Error(String(error)));
 
 /** 스토어가 쓰는 분석. 처음 연 날의 채널을 남기는 일도 함께 맡는다 */
 export type StoreAnalytics = Pick<Tracker, "track"> & { rememberFirstTouch(utm: Utm, page: "app"): void };
@@ -198,6 +239,7 @@ export function createAppStore(
           analytics.track("app_first_opened", { in_app: arrival.inApp, src, ...utm });
         }
         trackVisit(today, data.segments);
+        await get().openYard();
         if (arrival.linked) analytics.track("handoff_received", { added });
         unsubscribe = repo.subscribe(() => void get().reload());
         void requestPersistence().then((durability) => set({ durability }));
@@ -222,15 +264,26 @@ export function createAppStore(
           return null;
         });
 
-    // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다
+    // 다른 탭이 방금 프로필을 바꿨을 수 있으니 저장소에서 다시 읽고 고친다. 고친 것이 없으면(같은 프로필을 돌려주면) 쓰지 않는다
     const writeProfile = (next: (current: Profile | undefined) => Profile) =>
       repo.exclusive(async () => {
         const profiles = await repo.profiles.getAll();
-        const profile = next(currentProfile(profiles));
+        const current = currentProfile(profiles);
+        const profile = next(current);
+        if (profile === current) return;
         await repo.write({ profiles: [profile] });
         // 방금 쓴 프로필은 고친 시각이 같더라도 이것으로 바꿔 끼운다(기록 고치기와 같다)
         set((s) => ({ profiles: [...mergeRecords(s.profiles, profiles).filter((p) => p.id !== profile.id), profile] }));
       });
+
+    // 마당 상태만 고친다. 늘 오늘로 연 마당에서 시작해 날이 바뀐 뒤 다른 마당 일이 먼저 오지 않게 하고, 바뀐 것이 없으면 쓰지 않는다
+    const writeYard = (next: (yard: YardState | undefined) => YardState) =>
+      writeProfile((p) => {
+        const yard = next(p?.yard);
+        const unchanged = p !== undefined && JSON.stringify(p.yard) === JSON.stringify(yard);
+        return unchanged ? p : updateProfile(p, { yard }, deps);
+      });
+    const visited = (yard: YardState | undefined) => visitYard(withYardOpened(yard, now()), deps.now(), firstMetOn(get().segments));
 
     // 기록 하나를 고쳐 쓴다. 다른 탭이 방금 고치거나 지웠을 수 있으니 한 번에 하나씩, 저장소에서 다시 읽고 판정한다.
     // 기분이 바뀌면 그 기록 마디의 무늬도 같은 쓰기로 바꾼다
@@ -292,10 +345,10 @@ export function createAppStore(
         }
       },
 
-      addEntry(input) {
+      async addEntry(input) {
         // 판정과 쓰기 사이에 다른 탭이나 두 번째 누름이 끼어들지 못하게 한 번에 하나씩 한다.
         // 다른 탭이 방금 기록했을 수 있으니 저장소에서 다시 읽고 판정한다
-        return repo.exclusive(async (): Promise<AddEntryResult> => {
+        const result = await repo.exclusive(async (): Promise<AddEntryResult> => {
           const entries = await repo.entries.getAll();
           const today = now();
           const check = canAddDailyEntry(entries, today);
@@ -315,6 +368,9 @@ export function createAppStore(
           if (get().sample?.mode === "first" && !notesEnabled(get().profiles)) dropSample();
           return { ok: true, entry, segment };
         });
+        // 오늘 봉투로 후미 마음 점수를 센다. 마당을 못 고쳐도 보낸 봉투는 그대로다
+        if (result.ok) await writeYard((yard) => envelopeInYard(withYardOpened(yard, now()), result.entry, deps.now())).catch(reportUnknown);
+        return result;
       },
 
       editEntry(id, input) {
@@ -374,9 +430,20 @@ export function createAppStore(
         return writeProfile((p) => withMoveOutHintShown(p, get().today, deps));
       },
 
-      namePet(name) {
-        // 이름 칸은 편지를 쓰는 후미의 이름을 짓는다(짝꿍을 골랐어도)
-        return writeProfile((p) => withPetName(p, DEFAULT_CHARACTER, name, deps));
+      noteDangolNudge() {
+        return writeProfile((p) => markDangolNudgeShown(p, get().today, deps)).catch(reportUnknown);
+      },
+
+      noteFriendOffer() {
+        return writeProfile((p) => markFriendOfferShown(p, get().today, deps)).catch(reportUnknown);
+      },
+
+      closeDangolNudge() {
+        return writeProfile((p) => withDangolNudgeClosed(p, deps)).catch(reportUnknown);
+      },
+
+      noteAppNoticeShown() {
+        return writeProfile((p) => markAppNoticeShown(p, get().today, deps)).catch(reportUnknown);
       },
 
       foldSample() {
@@ -403,6 +470,50 @@ export function createAppStore(
         if (today === get().today) return;
         set({ today });
         trackVisit(today, get().segments);
+        // 날이 바뀌었으면 마당도 그날로 연다(비운 날 흔적, 오늘 후미네 비우기). 실패해도 화면은 그대로다
+        void get().openYard();
+      },
+
+      openYard() {
+        return writeYard(visited).catch(reportUnknown);
+      },
+
+      async greetYard() {
+        // writeYard는 저장소를 잠근 채 고치기를 한 번만 부르므로, 그 안에서 고른 답을 밖으로 꺼낸다
+        let first = false;
+        await writeYard((yard) => {
+          const greeted = withYardGreeting(visited(yard), now());
+          first = greeted.first;
+          return greeted.state;
+        });
+        return first;
+      },
+
+      meetRegularFriends() {
+        return writeYard((yard) => visitYard(withYardOpened(yard, now()), deps.now(), firstMetOn(get().segments), { regular: true })).catch(reportUnknown);
+      },
+
+      actInYard(action) {
+        return writeYard((yard) => withYardAction(withYardOpened(yard, now()), action, deps.now())).catch(reportUnknown);
+      },
+
+      readYardLetters() {
+        return writeYard((yard) => readLetters(withYardOpened(yard, now()))).catch(reportUnknown);
+      },
+
+      wear(slot, item) {
+        return writeYard((yard) => wearInYard(withYardOpened(yard, now()), slot, item)).catch(reportUnknown);
+      },
+
+      keepSeasonGift(paid) {
+        return writeYard((yard) => {
+          const gifted = receiveSeasonGift(withYardOpened(yard, now()), now());
+          return paid ? markPaid(gifted) : gifted;
+        }).catch(reportUnknown);
+      },
+
+      seeSeasonGift(key) {
+        return writeYard((yard) => seeGift(withYardOpened(yard, now()), key)).catch(reportUnknown);
       },
     };
   });

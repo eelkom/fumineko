@@ -7,6 +7,6 @@ export const FONT_NOTICES = [
   { name: "Noto Sans JP", copyright: "(c) 2014-2021 Adobe (http://www.adobe.com/), with Reserved Font Name 'Source'." },
   { name: "Inter Tight", copyright: "Copyright 2022 The Inter Project Authors (https://github.com/rsms/inter-tight)" },
   { name: "Gaegu", copyright: "Copyright 2018 The Gaegu Project Authors" },
-  { name: "Klee One", copyright: "Copyright 2020 The Klee Project Authors (https://github.com/fontworks-fonts/Klee)" },
+  { name: "Hachi Maru Pop", copyright: "Copyright 2020 The Hachi Maru Pop Project Authors (https://github.com/noriokanisawa/HachiMaruPop)" },
 ] as const;
 export const OFL_URL = "https://openfontlicense.org";

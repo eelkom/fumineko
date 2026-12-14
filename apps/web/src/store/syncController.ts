@@ -1,4 +1,4 @@
-import type { Tracker } from "@fumineko/analytics";
+import type { EventMap, Tracker } from "@fumineko/analytics";
 import { LEGAL_VERSIONS } from "@fumineko/legal/versions";
 import { createStore } from "zustand/vanilla";
 import { reportError } from "@/platform/reportError";
@@ -6,12 +6,12 @@ import { localLastLoginMethod, type LastLoginMethod } from "@/platform/lastLogin
 import { createMutex } from "@/platform/storage/mutex";
 import type { WebRepository } from "@/platform/storage/types";
 import { hasAuthHint, isLoginReturn, supabaseConfig, type SupabaseConfig } from "@/platform/supabase/config";
-import type { AuthUser, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
+import type { AuthUser, DangolPurchaseRepository, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
-/** 로그인을 누른 곳: 쪽지 아래 권유, 마이페이지, 첫 봉투 전 전에 쓰던 기록 불러오기 */
-export type LoginScreen = "prompt" | "me" | "returning";
+/** 로그인을 누른 곳(쪽지 아래 권유, 마이페이지, 단골 시트, 첫 봉투 전 전에 쓰던 기록 불러오기). 분석 이벤트 login_started의 from 목록이 정본이다 */
+export type LoginScreen = EventMap["login_started"]["from"];
 
 export type SyncStatus = "unavailable" | "guest" | "needs_terms" | "needs_consent" | "other_account" | "syncing" | "synced" | "failed";
 
@@ -29,6 +29,8 @@ export interface SyncViewState {
   syncedAt?: string | undefined;
   /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
   loginFailed: boolean;
+  /** 이 화면을 연 동안 로그인을 마쳤다(웹은 Google에서 막 돌아왔다). 로그인 직후 한 번 오는 안내가 쓴다 */
+  loginCompleted: boolean;
   /** 로그인했는지 알았는가. 로그인한 흔적이 있으면 세션을 읽을 때까지 거짓이다(그동안 signedIn은 거짓이어도 손님이라는 뜻이 아니다) */
   authKnown: boolean;
   /**
@@ -86,6 +88,8 @@ type Deps = {
   loginAttempt?: LoginAttempt;
   /** 이 기기에서 마지막으로 쓴 로그인 수단 */
   lastLoginMethod?: LastLoginMethod;
+  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다 */
+  onUser?: (userId: string | null, record?: DangolPurchaseRepository["record"]) => void;
 };
 
 /** 로그인하러 보낸 표지. 꺼내면 지워진다 */
@@ -146,6 +150,7 @@ export function createSyncController({
   loginReturn = isLoginReturn,
   loginAttempt = sessionLoginAttempt,
   lastLoginMethod = localLastLoginMethod,
+  onUser = () => {},
 }: Deps) {
   // SDK가 주소의 ?code=를 지우기 전에 본다
   const returningFromLogin = config !== null && loginReturn();
@@ -178,6 +183,9 @@ export function createSyncController({
     // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 동의를 버린다(두 계정이 섞이지 않게)
     generation++;
     pendingConsent = false;
+    // 보내는 곳은 이 계정에 묶는다. 보내기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내지 않는다
+    if (next) onUser(next.id, (transactions) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(transactions) : [])));
+    else onUser(null);
     if (next) {
       view.setState({ signedIn: true, email: next.email, method: next.method });
       void runQueued();
@@ -305,6 +313,7 @@ export function createSyncController({
     status: config ? "guest" : "unavailable",
     signedIn: false,
     loginFailed,
+    loginCompleted: false,
     authKnown: !hinted,
     lastMethod: config ? lastLoginMethod.get() : null,
     async signIn(returnTo, { screen, inApp, method = "google" }) {
@@ -324,7 +333,7 @@ export function createSyncController({
       if (result.kind === "cancelled") return;
       lastLoginMethod.save(method);
       view.setState({ lastMethod: method });
-      analytics.track("login_completed", {});
+      loginCompleted();
       setUser(result.user);
     },
     async agreeTerms({ ageConfirmed }) {
@@ -398,6 +407,12 @@ export function createSyncController({
     },
   }));
 
+  /** 이 화면을 연 동안 로그인을 마쳤다. 분석에 남기고 로그인 직후 안내가 볼 수 있게 한다 */
+  function loginCompleted() {
+    analytics.track("login_completed", {});
+    view.setState({ loginCompleted: true });
+  }
+
   const runSoon = () => {
     if (!canAutoSync()) return;
     clearTimeout(timer);
@@ -436,7 +451,7 @@ export function createSyncController({
       .then((s) => s.auth.current())
       .then((current) => {
         if (disposed) return;
-        if (current && returningFromLogin) analytics.track("login_completed", {});
+        if (current && returningFromLogin) loginCompleted();
         setUser(current);
         view.setState({ authKnown: true });
       })

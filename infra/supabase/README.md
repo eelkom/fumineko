@@ -12,7 +12,7 @@
 프로젝트는 하나(`fumineko`, 서울)이고 공개 주소와 로컬 개발이 함께 쓴다(ADR 0011). 그래서 적용 전에 `test/run.sh`가 통과해야 한다.
 
 1. Supabase 대시보드 → SQL Editor에서 새 마이그레이션 파일 내용을 그대로 실행한다. 또는 Supabase CLI로 `supabase link` 뒤 `supabase db push`
-2. Database → Tables에서 `sync_records`의 RLS가 켜져 있는지 본다
+2. Database → Tables에서 새 표의 RLS가 켜져 있는지 본다
 
 ## 되돌리기
 
@@ -31,8 +31,14 @@
 - `delete_my_account()`: 부른 사람의 행과 로그인 사용자를 지운다. 브라우저에는 공개 키만 있어 정의자 권한으로 돈다
 - 표 `app_version_policies`와 함수 `app_version_policy(platform)`: 앱 플랫폼마다 최소 지원 버전과 스토어 주소(`packages/contracts`의 `appVersion`). 로그인하지 않은 사람(`anon`)도 함수로 `{ minVersion, storeUrl }`을 읽고, 표는 직접 읽거나 쓰지 못한다. 값은 SQL Editor에서 바꾼다(`update public.app_version_policies set min_version = '1.1', updated_at = now() where platform = 'ios'`). 스토어 주소는 iOS면 `https://apps.apple.com/`으로 시작해야 앱이 버튼을 둔다. 최소 버전을 올리기 전에 그 버전이 스토어에 공개되었는지 본다
 
+- 표 `dangol_purchases`와 함수 `record_dangol_transaction(...)`: 계정의 단골 구매 기록(ADR 0020). 원거래 번호 하나가 한 행이고 한 계정에만 붙는다. 상품, 환경(`Production`, `Sandbox`), 지금 반영한 거래, 구매 시각, 이번 기간 끝(평생은 비어 있다), 환불 시각, 체험으로 시작했는지, 지금 판의 서명 시각을 둔다. 쓰기는 Apple 서명을 검증한 Edge Function이 `service_role`로 함수를 불러서만 하고, 로그인한 사람은 자기 행을 읽기만 한다. 함수는 같은 원거래를 잠금으로 줄 세운다. 거래끼리는 구매 시각이 뒤인 쪽(같으면 만료가 뒤인 쪽)이 환불 여부까지 통째로 바꾸고, 같은 거래의 판(환불 전, 환불, 환불 취소)끼리는 Apple 서명 시각이 늦은 쪽이 이긴다. 그래서 순서가 뒤바뀌어 온 알림이 환불을 걷거나 되살리지 못하고, 업그레이드 전 옛 거래의 환불은 기록을 흔들지 않는다. 결과는 `applied`, `stale`, `unknown`(계정 없이 왔는데 기록이 없다), `other_account`(다른 계정에 붙은 원거래)다. 계정을 지우면 함께 지워진다
+
 ## Edge Function
 
 - `revoke-apple-token`: 앱에서 Apple로 가입한 사람이 회원탈퇴할 때 Apple 토큰을 취소한다(App Store 심사 지침 5.1.1(v)). 앱이 Apple 확인 시트로 받은 인가 코드를 `{ authorizationCode }`로 보내면, 부른 사람의 세션으로 Apple 신원을 확인하고, 코드를 Apple 토큰으로 바꿔 그 토큰의 주인(id_token `sub`)이 부른 사람인지 본 뒤 Apple에 취소한다. 토큰은 남기지 않는다. 성공은 204, 실패는 `{ error: 종류 }`(`unauthorized`, `not_apple`, `bad_request`, `not_configured`, `other_user`, `apple_token`, `apple_revoke`)이고 코드와 토큰은 응답에 싣지 않는다. 계정 삭제는 하지 않고, 앱이 이어서 `delete_my_account()`를 부른다. 웹에서 탈퇴하면 Apple 확인 시트를 띄울 수 없어 이 함수를 부르지 않는다. 웹은 Apple 로그인이 없어 Apple 신원은 앱에서만 붙고, 앱에서 탈퇴하면 취소된다
 - 비밀 설정(Edge Functions → Secrets): `APPLE_TEAM_ID`, `APPLE_KEY_ID`, `APPLE_PRIVATE_KEY`(`.p8` 내용). 넣는 절차는 `docs/ops/accounts-and-secrets.md` "앱 로그인(iOS)"
 - 배포: `supabase functions deploy revoke-apple-token --workdir infra --project-ref <ref>`. JWT 확인은 켠 채로 둔다
+- `dangol-transactions`: 앱이 보낸 단골 서명 거래(StoreKit 2 JWS)를 계정에 남긴다. 앱은 로그인한 채 사거나 복원했을 때, 단골인 채 로그인했을 때 현재 권한의 거래를 `{ transactions }`로 보낸다(`packages/contracts`의 `dangolPurchase`). 거래마다 Apple 서명(심어 둔 Apple Root CA - G3까지 이어지는 체인), 번들 ID, 계정 토큰(`appAccountToken`)을 보고 `record_dangol_transaction`을 부른다. 계정 토큰이 있으면 부른 사람이어야 하고, 없으면(로그인 전에 산 구매) 원거래가 다른 계정에 붙지 않았을 때만 부른 사람에게 붙인다. 응답은 거래마다 `applied`, `stale`, `other_account`, `invalid`이고, 요청 전체의 실패는 `{ error: 종류 }`(`unauthorized`, `bad_request`, `not_configured`, `record_failed`)다. JWT 확인은 켠 채로 배포한다
+- `app-store-notifications`: App Store Server Notifications V2 웹훅. Apple이 보낸 알림과 그 안의 서명 거래를 같은 방식으로 검증하고 계정 없이 `record_dangol_transaction`을 부른다. 갱신은 새 거래로, 환불은 환불 시각으로 반영되고, 기록이 없는 원거래는 만들지 않는다. 서명이 틀리면 401, 기록하지 못하면 500(Apple이 다시 보낸다), 그 밖은 모두 200이다. Apple은 세션 없이 부르므로 `--no-verify-jwt`로 배포한다. 서명이 곧 인증이다
+- 두 함수가 쓰는 비밀 값은 플랫폼이 넣는 `SUPABASE_URL`과 secret 키뿐이라 따로 넣을 것이 없다. App Store 서명 검증은 네트워크 없이 끝난다. 시험(`_shared/testChain.ts`)은 Apple 것이 아닌 자체 체인으로 서명하고, 운영 검증기는 그 체인을 거부한다
+- 배포: `supabase functions deploy dangol-transactions --workdir infra --project-ref <ref>`, `supabase functions deploy app-store-notifications --no-verify-jwt --workdir infra --project-ref <ref>`. 웹훅 주소(`https://<ref>.supabase.co/functions/v1/app-store-notifications`)는 App Store Connect에 넣는다(`docs/ops/accounts-and-secrets.md` "단골 결제")

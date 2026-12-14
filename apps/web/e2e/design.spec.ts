@@ -29,7 +29,7 @@ const PAPER = "rgb(252, 250, 246)";
 const BROWN = "rgb(58, 29, 14)";
 const css = (el: Locator, prop: string) => el.evaluate((node, p) => getComputedStyle(node).getPropertyValue(p), prop);
 
-test("시각 B안 AC-2 AC-3 AC-4 종이 바탕에 갈색 면과 선, 각진 틀, 오늘이 아닌 탭 머리는 탭 이름이다", async ({ page }) => {
+test("시각 B안 AC-2 AC-3 AC-4 종이 바탕에 갈색 면과 선, 버튼, 입력 칸, 창의 모서리는 0, 오늘이 아닌 탭 머리는 탭 이름이다", async ({ page }) => {
   await page.goto("/ko/app");
   await ready(page);
   expect(await css(page.locator("body"), "background-color")).toBe(PAPER);
@@ -40,14 +40,13 @@ test("시각 B안 AC-2 AC-3 AC-4 종이 바탕에 갈색 면과 선, 각진 틀,
   // 주 버튼은 기분을 고르면 나온다
   await page.getByRole("radio", { name: "좋아" }).check();
   expect(await css(page.getByRole("button", { name: "후미에게 보내기" }), "background-color")).toBe(BROWN);
-  // 화면 틀(버튼, 입력 칸, 창)은 모서리가 0이다. 둥근 것은 무대 그림 안의 말풍선과 점뿐이다
-  const rounded = await page.evaluate(() =>
+  // 버튼, 입력 칸, 창은 종이처럼 모서리가 0이다
+  const radii = await page.evaluate(() =>
     [...document.querySelectorAll("button, textarea, dialog, input:not([type=radio]):not([type=checkbox])")]
       .filter((el) => el.getClientRects().length > 0)
-      .filter((el) => getComputedStyle(el).borderRadius !== "0px")
-      .map((el) => el.outerHTML.slice(0, 80)),
+      .map((el) => ({ radius: getComputedStyle(el).borderRadius, html: el.outerHTML.slice(0, 80) })),
   );
-  expect(rounded).toEqual([]);
+  expect(radii.filter((r) => r.radius !== "0px").map((r) => r.html)).toEqual([]);
 
   // 탭 머리는 내비의 탭 이름과 같다
   for (const tab of ["돌아보기", "후미"]) {
@@ -119,4 +118,51 @@ test("아래로 읽어 내려가도 내비는 화면 아래 그 자리에 있다
   await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(0);
   expect(await bottomGap()).toBe(before);
   await expect(nav.getByRole("link", { name: "오늘" })).toBeInViewport();
+});
+
+test("모서리 AC-2 AC-3 세 탭의 테두리 있는 상자는 모두 모서리 0이고 둥근 것은 후미의 말풍선뿐이다", async ({ page }) => {
+  await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
+  await page.goto("/ko/app");
+  await ready(page);
+  await page.getByRole("radio", { name: "최고야" }).check();
+  await page.getByRole("button", { name: "후미에게 보내기" }).click();
+  await expect(page.getByRole("button", { name: /후미의 답장이 왔어요/ })).toBeVisible();
+  const rounded = () =>
+    page.evaluate(() =>
+      [...document.querySelectorAll("body *")]
+        .filter((el) => {
+          const s = getComputedStyle(el);
+          const r = el.getBoundingClientRect();
+          const framed = (parseFloat(s.borderTopWidth) > 0 && s.borderTopStyle !== "none") || (s.outlineStyle !== "none" && parseFloat(s.outlineWidth) > 0) || s.backgroundColor !== "rgba(0, 0, 0, 0)";
+          return r.width > 40 && r.height > 24 && framed && parseFloat(s.borderTopLeftRadius) > 0;
+        })
+        .map((el) => `${el.tagName} ${getComputedStyle(el).borderTopLeftRadius} ${(el.textContent ?? "").trim().slice(0, 20)}`),
+    );
+  // 오늘: 말풍선만 18로 둥글다
+  const today = await rounded();
+  expect(today.filter((t) => !t.startsWith("P 18px"))).toEqual([]);
+  expect(today.some((t) => t.startsWith("P 18px"))).toBe(true);
+  // 창(답장 시트)도 각지다
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  const sheet = page.getByRole("dialog", { name: /의 답장$/ });
+  await expect(sheet).toBeVisible();
+  expect(await sheet.evaluate((el) => getComputedStyle(el).borderTopLeftRadius)).toBe("0px");
+  expect((await rounded()).filter((t) => !t.startsWith("P 18px"))).toEqual([]);
+  await page.keyboard.press("Escape");
+  await expect(sheet).toHaveCount(0);
+  for (const tab of ["돌아보기", "후미"]) {
+    await page.getByRole("navigation", { name: "주요 화면" }).getByRole("link", { name: tab, exact: true }).click();
+    await expect(page.getByRole("heading", { level: 1, name: tab })).toBeVisible();
+    // 돌아보기는 오늘을 골라 고른 날 카드를 띄운 채로 본다
+    if (tab === "돌아보기") {
+      await page.getByRole("article", { name: /월의 후미$/ }).getByRole("button", { name: /, 최고야$/ }).click();
+      await expect(page.getByText("그날 기록 보기")).toBeVisible();
+    }
+    // 후미 탭은 후미네 마당이라 무대에 후미의 말풍선(18)이 있다. 말풍선은 마당을 읽은 뒤에 뜨므로 기다렸다 잰다
+    if (tab === "후미") await expect(page.getByRole("region", { name: "후미네 마당 무대" }).locator("p")).toBeVisible();
+    const found = await rounded();
+    const bubble = (t: string) => tab === "후미" && t.startsWith("P 18px");
+    expect(found.filter((t) => !bubble(t)), tab).toEqual([]);
+    if (tab === "후미") expect(found.some(bubble), tab).toBe(true);
+  }
 });

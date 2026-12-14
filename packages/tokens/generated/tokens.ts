@@ -28,8 +28,11 @@ export const ColorStampEmptyDash = "#d6ccbf"; // 빈 우표 틀 안쪽 점선 �
 export const ColorFold = "#d9d3c8"; // 크림 위 접힘선
 export const ColorStage = "#ffffff"; // 무대 안 흰 종이(오늘 화면과 같이 놀기 무대)
 export const ColorFlatShadow = "#e8dfd1"; // 무대 그림의 흐림 없는 납작한 그림자. 우체통, 말풍선, 해에만
+export const ColorLeaf1 = "#e2a15b"; // 후미네 마당 낙엽(비운 흔적) 귤빛
+export const ColorLeaf2 = "#d9814e"; // 후미네 마당 낙엽 붉은 갈빛
+export const ColorLeaf3 = "#e8c26a"; // 후미네 마당 낙엽 노란빛
 export const ColorBrown = "#3a1d0e"; // 후미 선, 월간 담장 선, 지나온 길 땅 선과 사물 선
-export const ColorCollar = "#d9534a"; // 후미 목줄. 캐릭터 그림과 월간 담장이 함께 쓴다
+export const ColorCollar = "#d9534a"; // 편지 시트의 붉은 도장
 export const ColorWallInk = "#5a524a"; // 월간 담장 선 아래 요일 글자. 화면 바탕 위
 export const ColorWallFlower = "#e6ddcf"; // 월간 공유 카드에서 우표 없는 날 칸의 옅은 테두리
 export const ColorCanvas = "#a9c9ae";
@@ -64,7 +67,7 @@ export const FontFamilyHand = [
   "sans-serif",
 ]; // 후미의 말(답장, 서명, 말풍선)에만 쓰는 손글씨. 한국어와 영어
 export const FontFamilyHandJa = [
-  "Klee One",
+  "Hachi Maru Pop",
   "Noto Sans JP",
   "system-ui",
   "sans-serif",
@@ -76,12 +79,13 @@ export const FontSizeChip = "14px"; // 질문 칩
 export const FontSizeBody = "15px";
 export const FontSizeQuestion = "17px"; // 오늘 화면 질문, 7일 줄 날짜
 export const FontSizeNote = "20px"; // 펼친 쪽지 글
+export const FontSizeSheetTitle = "20px"; // 시트 제목
 export const FontSizeRecall = "16px"; // 돌아보기에서 다시 읽는 쪽지 글
+export const FontSizeOffer = "22px"; // 그날만 쓰는 권유 문구를 단 결제 화면 제목
 export const FontSizeTitle = "26px";
 export const FontSizeStat = "28px";
 export const FontTrackingLabel = "0.16em";
 export const FontTrackingDay = "0.14em";
-export const FontTrackingWordmark = "0.28em";
 export const Space1 = "4px";
 export const Space2 = "8px";
 export const Space3 = "12px";
@@ -95,7 +99,9 @@ export const SizeTap = "44px"; // 누르는 곳의 최소 크기
 export const SizeButton = "52px"; // 주 버튼 높이
 export const SizeSwitchWidth = "40px"; // 켜고 끄는 단추 폭
 export const SizeSwitchHeight = "22px"; // 켜고 끄는 단추 높이
-export const RadiusControl = "0px"; // 각진 모서리(에디토리얼 시안)
+export const RadiusControl = "0px"; // 버튼과 누르는 칸. 종이처럼 각진 모서리
+export const RadiusCard = "0px"; // 쪽지 카드와 고른 날 카드. 각진 모서리
+export const RadiusFrame = "0px"; // 무대 액자. 각진 모서리
 export const RadiusPill = "99px";
 export const RadiusBubble = "18px"; // 후미의 말풍선
 export const HairlineWidth = "1px";

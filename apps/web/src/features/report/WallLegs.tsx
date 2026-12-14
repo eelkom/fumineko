@@ -1,10 +1,11 @@
 import type { CharacterId } from "@fumineko/domain";
 import type { ReactNode } from "react";
 import { BellShape, CHARACTER_ART } from "@/entities/pet/art/index";
+import { HandLine } from "@/entities/pet/HandLine";
 import styles from "./WallLegs.module.css";
 
-/** 후미 꼬리는 확정 시안 그대로다 */
-const FUMI_TAIL = "M226 311.7 C238 331.7 262 343.7 280 333.7 C292 326.7 290 315.7 282 316.7";
+/** 후미 꼬리: 오늘 화면처럼 줄무늬 없이 짧게 말려 올라간다 */
+const FUMI_TAIL = "M226 311.7 C232 327 247 334 257 329 C264 325.5 262 317 256 319";
 const YUZU_TAIL = "M226 311.7 C236 331 254 339 268 336 C279 334.5 283 329.5 281 324";
 const OUTLINE = { stroke: "var(--color-brown)", strokeWidth: 2, strokeLinejoin: "round" } as const;
 
@@ -17,7 +18,6 @@ const WALL_TAILS: Record<CharacterId, ReactNode> = {
     <>
       <path d={FUMI_TAIL} fill="none" stroke="var(--color-brown)" strokeWidth="10" strokeLinecap="round" />
       <path d={FUMI_TAIL} fill="none" stroke="var(--coat)" strokeWidth="6" strokeLinecap="round" />
-      <path d="M272 339.2 C284 336.7 290 327.7 287 319.7" fill="none" stroke={CHARACTER_ART.fumi.coat.dark} strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
     </>
   ),
   // 가늘고 끝이 뾰족한 낫 모양
@@ -52,17 +52,24 @@ const LEG = (x: number) => `M${x} 309.7 V330.7 C${x} 337.2 ${x + 13} 337.2 ${x +
 /** 다리 그림 범위: 아래 담장 선 아래끝(y 311.7)부터 꼬리 끝(x 297, y 345)까지. 크기는 WallLegs.module.css가 정한다 */
 const LEGS_VIEWBOX = "171.5 311.7 128 36";
 
+/** 화면 담장 달력의 꼬리 그림 크기(WallLegs.module.css .legs). 공유 카드는 이 크기로 그려 옮긴다 */
+export const LEGS_SIZE = { width: 89.6, height: 25.2 } as const;
+
 /** 아래 담장 선 밑: 캐릭터의 꼬리와 뒷다리 둘. 앞발 굵기에 맞춰 시안의 0.7배로 그린다 */
-export function Legs({ character }: { character: CharacterId }) {
+export function Legs({ character, className = styles.legs, size }: { character: CharacterId; className?: string | undefined; size?: { width: number; height: number } }) {
   return (
-    <svg className={styles.legs} viewBox={LEGS_VIEWBOX} aria-hidden="true">
-      {WALL_TAILS[character]}
-      {[201.5, 221.5].map((x) => (
-        <g key={x} data-leg>
-          <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
-          <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
-        </g>
-      ))}
+    <svg className={className} viewBox={LEGS_VIEWBOX} {...size} aria-hidden="true">
+      <HandLine region="wide">
+        {WALL_TAILS[character]}
+        {/* 누운 몸은 다리 없이 꼬리만 내린다 */}
+        {!CHARACTER_ART[character].lying &&
+          [201.5, 221.5].map((x) => (
+            <g key={x} data-leg>
+              <path d={LEG(x)} fill="var(--coat)" stroke="var(--color-brown)" strokeWidth="2" strokeLinejoin="round" />
+              <path d={`M${x + 4.5} 335.3 v-3 M${x + 8.5} 335.3 v-3`} fill="none" stroke="var(--color-brown)" strokeWidth="1.1" strokeLinecap="round" />
+            </g>
+          ))}
+      </HandLine>
       <ellipse cx="222" cy="338.7" rx="30" ry="2.2" fill="#000" fillOpacity=".06" />
     </svg>
   );

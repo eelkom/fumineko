@@ -1,0 +1,124 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:21276",
+    "name": "무료 첫날 (1일째, 첫 봉투 보낸 뒤)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 572,
+    "height": 202,
+    "scale": 2
+  },
+  "frames": {
+    "256:21276": {
+      "name": "무료 첫날 (1일째, 첫 봉투 보낸 뒤)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "256:21421": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "256:21276",
+      "x": 16,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#f4f1ec",
+      "stroke": "#2e2620",
+      "strokeWidth": 1.5
+    },
+    "256:21425": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "256:21276",
+      "x": 133.33,
+      "y": 584,
+      "w": 108.33,
+      "h": 64,
+      "fill": "#ffffff",
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "256:21424": {
+      "name": "쓰다듬기",
+      "type": "TEXT",
+      "frame": "256:21276",
+      "x": 47.67,
+      "y": 624,
+      "w": 45,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "쓰다듬기",
+        "color": "#2e2620",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:21435": {
+      "name": "1단계",
+      "type": "TEXT",
+      "frame": "256:21276",
+      "x": 327,
+      "y": 664,
+      "w": 32,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "1단계",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "256:21407": {
+      "name": "마당 구경시켜 주는 중",
+      "type": "TEXT",
+      "frame": "256:21276",
+      "x": 16,
+      "y": 728,
+      "w": 153,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "마당 구경시켜 주는 중",
+        "color": "#2e2620",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:21408": {
+      "name": "쓰다듬으면 후미 마음이 물들어요",
+      "type": "TEXT",
+      "frame": "256:21276",
+      "x": 16,
+      "y": 756,
+      "w": 190,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "쓰다듬으면 후미 마음이 물들어요",
+        "color": "#6b6159",
+        "fontSize": 14,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

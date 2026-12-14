@@ -14,3 +14,13 @@ export function growthHaptic(): void {
     // 플러그인이 없는 묶음에서 부른 경우도 화면 반응은 그대로 둔다
   }
 }
+
+/** 후미를 쓰다듬는 순간의 가벼운 햅틱. 앱(네이티브)에서만 울리고, 울리지 못해도 화면 반응은 그대로다 */
+export function petHaptic(): void {
+  try {
+    if (!Capacitor.isNativePlatform()) return;
+    Haptics.impact({ style: ImpactStyle.Light }).catch(() => undefined);
+  } catch {
+    // 플러그인이 없는 묶음에서 부른 경우도 화면 반응은 그대로 둔다
+  }
+}

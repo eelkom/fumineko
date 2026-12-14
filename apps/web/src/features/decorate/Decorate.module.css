@@ -1,0 +1,152 @@
+/*
+ * 꾸미기 화면. 자리와 크기는 Figma 252:9163(목 탭 252:9627, 무료 252:10033)의 값이다.
+ * 머리 아래 18에 미리보기 무대, 그 아래 18에 탭, 그 아래 18에 고르는 칸이 온다
+ */
+/* 본문 열이 좌우 여백과 머리 아래 간격(16)을 준다. Figma는 머리선(2px) 아래 18에 무대가 와서, 1px 머리선 아래 19가 되도록 3을 더한다 */
+.page {
+  padding-top: 3px;
+}
+
+/* 단골 상자로 가는 크림 한 줄. 무대 위 12에 온다 */
+.boxLine {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  margin-bottom: 12px;
+  padding: 0 var(--space-3);
+  background: var(--color-cream);
+  color: var(--color-ink);
+  font-size: 13px;
+  text-decoration: none;
+}
+.boxLine::after {
+  content: "›";
+  color: var(--color-ink-warm);
+}
+.boxLine:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 미리보기 무대: 마당 골목과 같은 높이 232, 얇은 갈색 테두리 */
+.preview {
+  position: relative;
+  height: 232px;
+  overflow: clip;
+  border: var(--hairline-width) solid var(--color-brown);
+  background: var(--color-stage);
+}
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: var(--space-1);
+  margin-top: 18px;
+}
+/* 머리, 목, 마당 탭 셋. 고른 탭은 흰 바탕에 굵은 갈색 테두리와 굵은 글자다 */
+.tab {
+  height: 36px;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-line);
+  background: var(--color-bg);
+  font: inherit;
+  font-size: 14px;
+  line-height: 17px;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.tab[aria-selected="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-brown);
+  background: var(--color-stage);
+  font-weight: 700;
+}
+.tab:focus-visible,
+.choice:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+/* 고르는 칸: 3열, 칸 사이 8, 줄 사이 22, 칸 높이 128 */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 22px var(--space-2);
+  margin-top: 18px;
+}
+.cell {
+  position: relative;
+}
+/* 칸 아래에 줄 여백이 끼지 않게 블록으로 둔다 */
+.choice {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 128px;
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+  box-shadow: inset 0 0 0 var(--hairline-width) var(--color-fold);
+  background: var(--color-stage);
+  font: inherit;
+  color: var(--color-ink);
+  cursor: pointer;
+}
+.choice[aria-pressed="true"] {
+  box-shadow: inset 0 0 0 2px var(--color-brown);
+}
+.name {
+  position: absolute;
+  left: var(--space-2);
+  bottom: 10px;
+  font-size: 12px;
+  line-height: 14px;
+}
+.choice[aria-pressed="true"] .name {
+  font-weight: 700;
+}
+/* 잠긴 칸 오른쪽 위 "단골" 딱지(Figma 252:10116) */
+.badge {
+  position: absolute;
+  pointer-events: none;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  padding: 0 6px;
+  background: var(--color-brown);
+  color: var(--color-stage);
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 12px;
+}
+
+/* 안내 한 줄은 칸 아래 28에 오고, 잠긴 화면의 두 줄 안내는 22에 와서 버튼과 함께 묶인다(Figma 252:9307, 252:10187) */
+/* 한 줄 안내는 글자 높이(14)만 차지하고, 두 줄 안내는 줄 사이를 18로 띄운다 */
+.note {
+  margin: 28px 0 0;
+  font-size: 12px;
+  line-height: 14px;
+  color: var(--color-ink-warm);
+  white-space: pre-line;
+}
+.note[data-locked] {
+  margin-top: 22px;
+  line-height: 18px;
+}
+.cta {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 18px;
+  cursor: pointer;
+}

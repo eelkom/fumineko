@@ -1,0 +1,105 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:5144",
+    "name": "첫 답장 뒤 작은 카드",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 610,
+    "height": 144,
+    "scale": 2
+  },
+  "frames": {
+    "252:5144": {
+      "name": "첫 답장 뒤 작은 카드",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:5152": {
+      "name": "작은 체험 카드 (막 없음)",
+      "type": "FRAME",
+      "frame": "252:5144",
+      "x": 16,
+      "y": 622,
+      "w": 343,
+      "h": 118,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1.5
+    },
+    "252:5153": {
+      "name": "그림",
+      "type": "FRAME",
+      "frame": "252:5144",
+      "x": 30,
+      "y": 639,
+      "w": 84,
+      "h": 84,
+      "fill": "#faf6f0",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:5176": {
+      "name": "후미네 마당에 친구가 놀러 와요",
+      "type": "TEXT",
+      "frame": "252:5144",
+      "x": 126,
+      "y": 638,
+      "w": 200,
+      "h": 17,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "후미네 마당에 친구가 놀러 와요",
+        "color": "#3a1d0e",
+        "fontSize": 14,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:5177": {
+      "name": "단골이 되면 저녁마다 소바, 포테, ",
+      "type": "TEXT",
+      "frame": "252:5144",
+      "x": 126,
+      "y": 662,
+      "w": 210,
+      "h": 28,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되면 소바, 포테, 유즈가 하루씩 번갈아 놀러 와요. 연간은 7일 무료예요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:5178": {
+      "name": "단골 혜택 보기",
+      "type": "TEXT",
+      "frame": "252:5144",
+      "x": 126,
+      "y": 706,
+      "w": 78,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골 혜택 보기",
+        "color": "#3a1d0e",
+        "fontSize": 13,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

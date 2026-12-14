@@ -19,6 +19,7 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
     /// npm 패키지가 아닌 자체 플러그인(`apps/mobile/plugins`)은 `cap sync`가 찾지 못하므로 여기서 등록한다
     override func capacitorDidLoad() {
         bridge?.registerPluginInstance(FuminekoWidgetPlugin())
+        bridge?.registerPluginInstance(FuminekoBillingPlugin())
         // 문서를 다 읽으면 마지막 안전 영역을 한 번 더 넣는다. 첫 실행에서 값이 첫 문서보다 먼저 정해져 빈 문서에 들어간 경우를 덮는다
         loadingObservation = webView?.observe(\.isLoading, options: [.new]) { [weak self] webView, change in
             guard change.newValue == false, let insets = self?.injectedSafeArea else { return }

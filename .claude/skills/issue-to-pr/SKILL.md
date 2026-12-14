@@ -5,7 +5,7 @@ description: 저장소 파일을 바꾸는 모든 작업(기능, 버그, 문서,
 
 # 이슈에서 PR까지
 
-규칙의 원문은 `AGENTS.md`의 "이슈 → 구현 → 클로즈"와 "Git 규칙"이다. 여기에는 순서와 이 저장소만의 판단만 적는다.
+규칙의 원문은 `AGENTS.md`의 "이슈 → 구현 → 클로즈", `docs/tech/git-workflow.md`, `REVIEW.md`다. 여기에는 순서와 이 저장소만의 판단만 적는다.
 
 ## 1. 의도를 맞춘다
 
@@ -61,7 +61,7 @@ git fetch origin
 git switch -c <type>/<짧은-영문-이름> origin/main
 ```
 
-다른 세션과 클론을 함께 쓰면 워크트리에서 한다(AGENTS.md Git 규칙 2).
+다른 세션과 클론을 함께 쓰면 워크트리에서 한다(`git-workflow.md` "브랜치와 병합" 2).
 
 - 기능이면 첫 커밋은 requirements.md다. 새 FR은 그 도메인 절의 **끝**에 `### FR-<도메인>-NN  <제목>`, 아직 없는 부분은 문장 끝에 `[구현 필요]`(일부 앱에만 있으면 남은 플랫폼을 `[구현 필요: 모바일]`처럼). 숫자는 `packages/domain`, 인터페이스는 `packages/contracts`를 같은 PR에서 고친다.
 - 커밋 제목은 `type(scope): 요약`만. 본문 끝에 `Refs: #N`, FR이 있으면 같은 문단에 `FR: FR-<도메인>-NN`.
@@ -69,16 +69,19 @@ git switch -c <type>/<짧은-영문-이름> origin/main
   - 대상: `packages/domain`의 새 기능과 규칙 변경, `apps/server` 로직, 모든 영역의 버그 수정(버그를 재현하는 테스트부터). 화면 버그도 동작이나 상태 버그처럼 테스트로 재현할 수 있으면 대상이다.
   - 대상 아님: 화면 컴포넌트, 애니메이션, 배치, `apps/prototype`, 문구, 설정.
   - 순서: AC 하나를 테스트로 쓰고, 실패를 확인하고(레드), 통과할 만큼 구현하고(그린), 테스트가 통과하는 채로 정리한다(리팩터). AC마다 되풀이한다.
-  - 테스트와 구현은 같은 커밋에 둔다(`AGENTS.md` Git 규칙 8). 실패하는 테스트만 따로 커밋하지 않는다.
+  - 테스트와 구현은 같은 커밋에 둔다(`git-workflow.md` "커밋 나누기"). 실패하는 테스트만 따로 커밋하지 않는다.
   - AC마다 근거를 셋으로 나눠 적어 두었다가 PR "수용 기준" 표 근거 칸과 6단계 리뷰어 입력에 쓴다. PR에 TDD 대상이 아닌 AC가 섞여 있으면 대상 AC에만 쓴다.
     - 레드: 테스트 이름과 실패 메시지 한 줄. 함수가 없어 실패했으면 그렇게 적고, 최종 테스트에 FR·AC에서 온 기대값과 경계 사례가 있는지 본다. 버그 수정이면 기존 동작이 기대와 어떻게 달랐는지 적는다.
     - 그린: 고친 뒤 통과한 테스트나 명령.
     - 리뷰 뒤 더한 테스트: "리뷰 뒤 더함"이라고 적고, 할 수 있으면 고치기 전 코드에서도 실패하는지 확인해 함께 적는다.
     - 예: `| AC-5 | 예 | "AC-5 동의 기록이 없는 계정이면 동기화하지 않는다". 레드: expected 'synced' to be 'needs_terms'. 그린: syncController.test.ts 통과 | 충족 |`
 
+- **Figma를 따르는 화면**: 화면을 Figma에 맞춰 새로 만들거나 크게 고치면 그 화면이 Figma 대조 대상(`apps/web/e2e/figma/targets.ts`)에 있는지 보고, 없으면 대상과 스냅샷을 더한다. 만드는 동안에는 필요할 때 대조 검사를 돌린다. 명령과 규칙은 `docs/design/design-system.md` "Figma 대조 검사". Figma 플러그인이 연결되지 않으면 사용자에게 Figma 데스크톱에서 "syncrun local bridge"를 켜 달라고 한다.
+
 ## 6. 검토한다
 
-- `AGENTS.md` "검증 범위" 표가 정한 검사만 돌리고 결과를 남긴다. 무거운 검사는 하나씩 돌린다.
+- PR을 열기 직전 `pnpm --filter @fumineko/web figma:affected`를 돌린다. 대상을 고르면 알려 준 명령으로 Figma 대조 검사를 돌리고 결과 표와 붙인 이미지(`apps/web/test-results/figma/<대상>.png`)를 PR "검증" 칸에 남긴다. 실패한 채로 PR을 열지 않는다. 대상이 없으면 "Figma 대조: 대상 없음"만 적는다.
+- `git-workflow.md` "검증 범위" 표가 정한 검사만 돌리고 결과를 남긴다. 무거운 검사는 하나씩 돌린다.
 - `packages/domain/src`의 규칙 파일(`schema.ts`·`index.ts`·`deps.ts`·`repository.ts` 밖)이 바뀌었으면 바뀐 파일에만 뮤테이션 테스트를 돌려 생존 목록을 리뷰어 입력으로 남긴다. 다른 무거운 실행이 없을 때 돌린다(`pgrep -fl 'vitest|playwright|next (dev|build)|stryker'`).
   ```bash
   files=$(git diff --name-only --diff-filter=AMR origin/main...HEAD -- 'packages/domain/src/*.ts' | grep -vE '^packages/domain/src/(schema|index|deps|repository)\.ts$' | sed 's#^packages/domain/##' | paste -sd, -)
@@ -86,14 +89,14 @@ git switch -c <type>/<짧은-영문-이름> origin/main
   node scripts/report-mutation.mjs packages/domain/reports/mutation/mutation.json packages/domain/ > <스크래치>/mutation.md
   ```
   PR을 연 뒤에는 CI `mutation` job 요약이 같은 목록을 보여 준다.
-- 커밋 단위를 확인한다(`AGENTS.md` Git 규칙 8). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 로직 커밋이 둘 이상이면 모든 커밋이 혼자 통과하는지 돌린다.
+- 커밋 단위를 확인한다(`git-workflow.md` "커밋 나누기"). 커밋마다 사람이 읽는 변경이 400줄 안쪽인지 `git log --stat origin/main..HEAD`로 보고, 넘으면 나눈다. 로직 커밋이 둘 이상이면 모든 커밋이 혼자 통과하는지 돌린다.
   ```bash
   git rebase --autosquash origin/main
   git rebase --exec "pnpm turbo run typecheck test --filter=...[origin/main] --concurrency=1" origin/main
   git log --format=%s origin/main..HEAD | grep -E "^(fixup|amend)!" && echo "fixup 커밋이 남았다"
   ```
 - 코드가 바뀌었으면 PR을 열기 전에 `/code-review`를 돌린다. 문서만 바뀌었으면 생략한다.
-  - 수준과 FF·Vercel을 붙일지는 `AGENTS.md` Git 규칙 7번의 변경 성격 표로 정한다. 기록 저장·마이그레이션·날짜·결제·개인 정보(`REVIEW.md` 1~5번)를 건드리면 `high`, 그 밖은 `medium`.
+  - 수준과 FF·Vercel을 붙일지는 `REVIEW.md` "리뷰 고르기"의 변경 성격 표로 정한다. 기록 저장·마이그레이션·날짜·결제·개인 정보(`REVIEW.md` 1~5번)를 건드리면 `high`, 그 밖은 `medium`.
   - **작성 세션에서 돌리지 않는다.** `code-reviewer` 에이전트에 맡긴다. 작성자의 가정을 공유하지 않아야 같은 실수를 놓치지 않고, 이슈만으로 판단이 안 되면 이슈가 부실하다는 신호다. 주는 것은 작업 폴더 절대 경로, 이슈 번호, 수준, TDD 대상이면 AC마다 레드 출력 한 줄뿐이다. 작성 세션의 설명, 계획, PR 본문 초안은 주지 않는다. 읽는 법과 돌려줄 것은 에이전트 정의에 있다.
   - 결과 첫 줄의 "본 diff"가 `git diff --stat origin/main...HEAD`와 다르거나 0이면 결과를 버리고 다시 돌린다. 돌린 수준과 본 diff 줄(`base..head` SHA 포함)을 PR "코드 리뷰" 칸 위에 적는다.
   - 결과의 지적은 "코드 리뷰" 표에, AC 판정은 "수용 기준" 표의 "독립 리뷰" 칸에 그대로 옮긴다. `미충족`·`근거 없음`이 있으면 고치거나 이슈의 AC를 고치고, 칸에 `미충족 → 고침: 무엇을`처럼 이어 적는다. 괄호 밖 마지막 단계가 `미충족`·`근거 없음`·`실행 안 함`이면 `pr.yml`이 실패한다.
@@ -120,7 +123,7 @@ git push -u origin HEAD
 gh pr create --base main --title "<제목>" --body-file <본문 파일>
 ```
 
-사용자에게 이슈·PR 링크와 "한눈에" 세 줄을 알린다. 병합은 사용자가 정한다. 사용자가 세션에 병합을 맡긴다고 말한 PR만 그 세션이 CI 초록을 확인하고 머지 커밋으로 병합한다. 병합 전에 `gh pr view --json mergeStateStatus`가 `BEHIND`면 `gh pr update-branch`로 최신화하고 CI를 다시 확인하며, main 쪽 변경이 이 PR이 바꾼 파일과 겹치면 겹친 곳을 다시 본다(`AGENTS.md` 이슈 → 구현 → 클로즈 3번과 같은 문장이다). `Refs`로 남긴 이슈는 마지막 PR 뒤 `close-issue`로 닫는다.
+사용자에게 이슈·PR 링크와 "한눈에" 세 줄을 알린다. 병합은 사용자가 정한다. 사용자가 세션에 병합을 맡긴다고 말한 PR만 그 세션이 CI 초록을 확인하고 머지 커밋으로 병합한다. 병합 전에 `gh pr view --json mergeStateStatus`가 `BEHIND`면 `gh pr update-branch`로 최신화하고 CI를 다시 확인하며, main 쪽 변경이 이 PR이 바꾼 파일과 겹치면 겹친 곳을 다시 본다(`git-workflow.md` "브랜치와 병합" 4와 같은 문장이다). `Refs`로 남긴 이슈는 마지막 PR 뒤 `close-issue`로 닫는다.
 
 ## 세션과 서브에이전트
 

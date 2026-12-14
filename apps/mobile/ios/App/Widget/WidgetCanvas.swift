@@ -90,21 +90,40 @@ struct StampView: View {
     }
 }
 
-/// 후미 윤곽선과 같은 갈색의 담장 선. 후미가 이 선 너머로 내다본다
+/// 후미 윤곽선과 같은 갈색의 담장 선. 끝이 둥근 손 선으로, 가운데가 아주 살짝 솟는다(시안 폭 330에 0.6 남짓).
+/// 틀은 선이 지나는 자리이고 굵기는 lineWidth다. 후미가 이 선 너머로 내다본다
 struct WallLine: View {
-    var body: some View { Rectangle().fill(FuminekoColor.brown) }
+    let lineWidth: CGFloat
+
+    var body: some View {
+        Canvas { context, size in
+            var line = Path()
+            line.move(to: CGPoint(x: 0, y: size.height / 2))
+            line.addCurve(to: CGPoint(x: size.width, y: size.height / 2 + 0.3),
+                          control1: CGPoint(x: size.width * 0.3, y: size.height / 2 - 0.6),
+                          control2: CGPoint(x: size.width * 0.62, y: size.height / 2 - 0.6))
+            context.stroke(line, with: .color(FuminekoColor.brown), style: StrokeStyle(lineWidth: lineWidth, lineCap: .round))
+        }
+    }
 }
 
-/// 담장 너머로 머리와 앞발, 봉투를 내민 후미(기본 얼굴)의 자리. 담장 선이 머리와 앞발 사이를 지나도록
-/// 뒤(peek-back)와 얼굴, 담장 선, 앞(peek-front) 순서로 겹친다. 비율은 시안의 빼꼼 틀(124.2×97.2)과 얼굴 자리다
+/// 오늘 날짜 아래 짧은 갈색 막대. 끝이 둥글고 시안처럼 3도 기운다(왼쪽이 낮다)
+struct TodayBar: View {
+    var body: some View {
+        Capsule().fill(FuminekoColor.brown).rotationEffect(.degrees(-3))
+    }
+}
+
+/// 담장 너머로 머리와 앞발을 내민 후미(기본 얼굴). 그림 한 장에 머리와 앞발이 함께 있고, 담장 선 위에 겹쳐
+/// 앞발이 선을 덮는다. 담장 선은 그림 높이의 48/57.4 자리를 지난다(그림 틀 80×57.4)
 struct Peek {
-    let x: CGFloat
+    let centerX: CGFloat
     let y: CGFloat
     let width: CGFloat
-    var height: CGFloat { width * 0.7826 }
-    var faceX: CGFloat { x + width * 0.1694 }
-    var faceY: CGFloat { y - width * 0.0707 }
-    var faceSize: CGFloat { width * 0.7158 }
+    var x: CGFloat { centerX - width / 2 }
+    var height: CGFloat { width * 57.4 / 80 }
+    /// 그림 속 담장 선 자리. 담장 선을 여기에 맞춰 그린다
+    var wallY: CGFloat { y + height * 48 / 57.4 }
 }
 
 /// 앱을 한 번도 열지 않아 자료가 없을 때. 후미와 앱을 열어 후미를 만나 보라는 한 줄만 둔다
@@ -121,22 +140,20 @@ struct EmptyWidgetView: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(width: size.width - 28, alignment: .leading)
                 .offset(x: 14, y: 14)
-            SmallFumi(state: .waiting).offset(y: size.height - 131)
+            // 작은 후미는 170 높이 틀 기준 자리를 스스로 잡으므로, 더 높은 틀에서는 아래 170만큼으로 내린다
+            SmallFumi(state: .waiting).offset(y: size.height - WidgetSize.small.height)
         }
     }
 }
 
-/// 작은 후미 위젯처럼 왼쪽 경계에서 나오는 후미. 그림은 시안 위젯 틀(170)에 잘린 모양 그대로 (0, 0)에서 시작하고 높이는 131이다.
-/// 쉰 날은 잠든 그림을 함께 쓴다
+/// 작은 후미 위젯처럼 왼쪽 경계에서 나오는 누운 후미. 그림은 시안 위젯 폭(170)에 잘린 모양 그대로 위에서 70, 높이 86이다.
+/// 보내기 전과 쉰 날은 잠든 그림, 보낸 뒤는 반가운 그림이다
 struct SmallFumi: View {
     let state: WidgetDay.Fumi.State
 
     var body: some View {
-        if state == .sent {
-            Art("fumi-small-sent").frame(width: 110, height: 131)
-        } else {
-            Art("fumi-small-waiting").frame(width: 121.67, height: 131)
-        }
+        Art(state == .sent ? "fumi-small-sent" : "fumi-small-waiting")
+            .at(0, 70, WidgetSize.small.width, 86)
     }
 }
 

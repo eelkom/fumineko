@@ -3,6 +3,7 @@
 import { type ShareRatio } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { useId, type ReactNode } from "react";
+import { download, touchDevice } from "./deliverImage";
 import styles from "./ShareFrame.module.css";
 
 export { styles as shareStyles };
@@ -56,17 +57,6 @@ export function ShareFrame({
       <div className={styles.actions}>{actions}</div>
     </div>
   );
-}
-
-/** 손가락으로 쓰는 기기인가. 사진에 저장하는 길이 공유 시트에만 있는 기기(휴대폰)다 */
-const touchDevice = () => typeof window.matchMedia === "function" && window.matchMedia("(pointer: coarse)").matches;
-
-/** blob을 파일 이름으로 바로 내려받는다 */
-function download(url: string, fileName: string) {
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = fileName;
-  a.click();
 }
 
 /**

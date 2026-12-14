@@ -8,6 +8,7 @@
     "loading": "기록을 불러오고 있어요",
     "failed": "기록을 열지 못했어요. 새로고침해 주세요. 이 기기에 저장된 기록은 지우지 않았어요.",
     "browserOnly": "기록은 이 브라우저에만 저장돼요. 사이트 데이터를 지우면 함께 지워져요.",
+    "deviceOnly": "기록은 이 기기에만 저장돼요. 앱을 지우면 함께 지워져요.",
     "updateReady": "새 버전이 준비됐어요. 새로고침하면 이어서 쓸 수 있어요.",
     "reload": "새로고침",
     "back": "뒤로",
@@ -35,6 +36,7 @@
     "moodGroup": "오늘 기분",
     "notePlaceholder": "봉투에 한 줄 적어도 돼요",
     "noteOptional": "우표만 붙여도 닿아요",
+    "noteCount": "{max}자 가운데 {count}자",
     "yearLetter": "이 편지도 1년 뒤에 받을래요",
     "noteLabel": "한 줄 기록",
     "leave": "{name}에게 보내기",
@@ -67,8 +69,14 @@
       "before": "천천히 해. 여기 있을게.",
       "after": "봉투 잘 받았어."
     },
-    "companion": "짝꿍 {name}",
-    "weekSent": "7일 중 {count}일, {name}에게 봉투를 보냈어요"
+    "weekSent": "7일 중 {count}일, {name}에게 봉투를 보냈어요",
+    "yesterdayRested": "어제는 쉼 우표를 붙여 뒀어요",
+    "dangolNudge": {
+      "title": "후미네 마당에 친구가 놀러 와요",
+      "body": "단골이 되면 소바, 포테, 유즈가 하루씩 번갈아 놀러 와요. 연간은 7일 무료예요.",
+      "cta": "단골 혜택 보기",
+      "close": "닫기"
+    }
   },
   "mood": {
     "1": "힘들어",
@@ -156,21 +164,13 @@
     "nextMonth": "다음 달 보기",
     "noteEyebrow": "NOTE {date}",
     "legend": "{month}에 나온 기분",
-    "legendItem": "{mood} {n}"
+    "legendItem": "{mood} {n}",
+    "legendRest": "쉼 {n}"
   },
   "me": {
     "title": "마이페이지",
     "entries": "보낸 봉투",
     "entriesEmpty": "보낸 봉투가 여기에 최근 것부터 쌓여요.",
-    "play": "같이 놀기",
-    "movesLabel": "놀이 동작",
-    "moves": {
-      "surf": "파도 타기",
-      "stretch": "기지개",
-      "roll": "앞구르기"
-    },
-    "character": "짝꿍",
-    "characterHint": "편지는 늘 {name}{final, select, consonant {이} other {가}} 써요. 짝꿍은 {name} 곁 담장 위에 살며 답장을 물어 와요. 바꿔도 마디와 기록은 그대로예요.",
     "notes": "오늘의 쪽지 받기",
     "notesHint": "기록하면 쪽지가 한 장 와요. 꺼도 기록과 마디는 그대로예요.",
     "yearLetters": "1년 배달 받기",
@@ -178,26 +178,6 @@
     "replies": "받은 답장",
     "repliesCount": "간직한 {n}장",
     "repliesEmpty": "마음에 드는 {name}의 답장을 간직하면 여기 모여요.",
-    "companionNone": "{name}만",
-    "companionReplies": "답장 {n}통 물어 옴",
-    "stampBook": "후미 우표첩",
-    "stampSeason": "{season} 우표",
-    "stampMoodSet": "다섯 기분 세트",
-    "stampPastSeasons": "지난 계절 우표",
-    "stampPostmarks": "소인 고르기",
-    "stampSeasonOutfits": "계절 옷",
-    "stampFree": "선물",
-    "stampLocked": "잠김",
-    "stampBookHint": "{season} 우표 한 장은 모두에게 선물이에요. 나머지는 앱이 나오면 우표첩에서 모을 수 있어요.",
-    "stampBookGift": "{season} 우표 한 장은 모두에게 선물이에요.",
-    "stampBookFree": "기록과 답장은 계속 무료예요. 꾸미기와 다시 보기는 앱에서 열려요.",
-    "appNews": "앱이 나오면 인스타그램으로 공지할게요. 조금만 기다려 주세요!",
-    "seasons": {
-      "spring": "봄",
-      "summer": "여름",
-      "autumn": "가을",
-      "winter": "겨울"
-    },
     "news": "후미의 소식 받기",
     "newsHint": "하루 한 번 우체통에 골목 이야기가 와요. 읽어도 마디는 그대로예요.",
     "newsAlert": "소식 알림",
@@ -206,15 +186,9 @@
     "records": "내 기록",
     "entriesCount": "{n}통",
     "entryDay": "{day}일 {weekday}",
-    "nameIt": "이름 지어 주기",
-    "togetherLabel": "함께한 날",
-    "daysValue": "{n}일",
-    "firstMetLabel": "처음 만난 날",
-    "firstMetValue": "{month}.{day}",
-    "lengthLabel": "지금 허리",
     "guestLine": "기록이 이 브라우저에만 있어요",
-    "guestLogin": "로그인하고 지키기",
-    "stampBookCount": "{open} / {total}"
+    "guestLineApp": "기록이 이 기기에만 있어요",
+    "guestLogin": "로그인하고 지키기"
   },
   "character": {
     "fumi": "후미",
@@ -263,23 +237,14 @@
     "give": "친구에게 건네기",
     "keptStamp": "간직함",
     "postOffice": "후미 우체국",
-    "nameSign": "이름 지어 주기",
     "close": "닫기",
-    "keptHint": "간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.",
-    "foldedCompanion": "{companion}{final, select, consonant {이} other {가}} {name}의 답장을 물어 왔어요"
-  },
-  "onboard": {
-    "nameTitle": "이름을 지어 줄 수 있어요",
-    "nameHint": "{max}글자까지 쓸 수 있어요. 비워 두면 지금 이름 {name} 그대로예요.",
-    "nameLabel": "새 이름",
-    "nameSave": "정하기",
-    "nameSkip": "건너뛰기"
+    "keptHint": "간직한 답장은 돌아보기의 받은 답장에서 언제든 다시 읽을 수 있어요."
   },
   "share": {
     "label": "쪽지 카드 만들기",
     "ratio": "카드 비율",
     "story": "스토리 9:16",
-    "feed": "피드 4:5",
+    "feed": "피드 3:4",
     "withNote": "한 줄 넣기",
     "private": "한 줄은 켤 때만 카드에 들어가요. 링크에는 쪽지만 담겨요.",
     "save": "이미지 저장",
@@ -359,17 +324,11 @@
     "read": "다 읽었으면 다시 접어 둘게.",
     "close": "닫기"
   },
-  "friendTrace": {
-    "soba": "{name}의 발자국",
-    "yuzu": "바닥 뒤로 솟은 {name}의 귀 끝",
-    "pote": "{name}가 찍은 소인 {date}"
-  },
   "monthShare": {
     "open": "카드로 공유",
     "title": "{month} 카드로 공유",
-    "withLine": "한 줄 기록 넣기",
-    "hint": "{n, plural, =0 {간직한 쪽지가 없어 달력만 들어가요.} other {간직한 쪽지 #장이 들어가요. 한 줄 기록은 켤 때만 들어가요.}}",
     "preview": "{month} 카드 미리보기",
+    "cheer": "{month}도 수고했어.",
     "close": "닫기",
     "failed": "카드를 만들지 못했어요. 다시 열어 주세요."
   },
@@ -385,6 +344,7 @@
     },
     "me": {
       "guest": "기록은 이 브라우저에만 저장돼요. 로그인하면 다른 기기에서도 이어 볼 수 있어요.",
+      "guestApp": "기록은 이 기기에만 저장돼요. 로그인하면 다른 기기에서도 이어 볼 수 있어요.",
       "signIn": "Google로 로그인",
       "syncing": "기록을 맞추는 중이에요",
       "synced": "{time}에 기록을 맞췄어요",
@@ -518,7 +478,19 @@
     "notices": "알림",
     "privacy": "개인정보",
     "analytics": "이용 분석",
-    "analyticsHint": "어떻게 쓰이는지 익명으로 세어 서비스를 고치는 데 써요. 기록 내용은 보내지 않아요."
+    "analyticsHint": "어떻게 쓰이는지 익명으로 세어 서비스를 고치는 데 써요. 기록 내용은 보내지 않아요.",
+    "dangol": {
+      "title": "단골",
+      "row": "단골",
+      "free": "무료로 쓰는 중",
+      "lifetime": "평생",
+      "renews": "{plan}, {date} 갱신",
+      "ends": "{plan}, {date} 끝",
+      "manage": "구독 관리",
+      "manageValue": "App Store",
+      "restore": "구매 복원",
+      "box": "단골 상자"
+    }
   },
   "day": {
     "prev": "전날",
@@ -535,8 +507,7 @@
     "ask": "후미의 소식이 오면 알려 줄까요?",
     "yes": "알려 줘요",
     "no": "괜찮아요",
-    "titleLead": "후미가 봉투를 두고 갔어",
-    "titleFriend": "{name}가 봉투를 물고 왔어"
+    "titleLead": "후미가 봉투를 두고 갔어"
   },
   "widget": {
     "waiting": "오늘 봉투를 기다려요",
@@ -553,6 +524,404 @@
       "calendarAbout": "날마다 붙인 기분 우표를 달력으로 봐요",
       "letterName": "후미의 편지",
       "letterAbout": "후미가 두고 간 오늘의 편지를 봐요"
+    }
+  },
+  "yard": {
+    "title": "후미네 마당",
+    "snapshot": {
+      "open": "찍기",
+      "title": "마당 찍기",
+      "close": "닫기",
+      "preview": "마당 찍기 카드 미리보기",
+      "message": "메시지 한 줄",
+      "loadLine": "오늘 한 줄 불러오기"
+    },
+    "speech": {
+      "firstDay": "여기가 우리 마당이야.",
+      "friend": "{friend}가 놀러 왔어.",
+      "returned": "오랜만이네.",
+      "recovered": "왔구나. 반가워.",
+      "sleep": "잘 자, 내일 봐",
+      "time": {
+        "morning": {
+          "a": "좋은 아침이야.",
+          "b": "아침 공기가 차갑네.",
+          "c": "오늘도 와 줬네."
+        },
+        "day": {
+          "a": "볕이 좋다.",
+          "b": "마당이 따뜻해.",
+          "c": "같이 좀 앉아 있을래?"
+        },
+        "evening": {
+          "a": "해가 지고 있어.",
+          "b": "오늘 하루 어땠어?",
+          "c": "저녁 바람이 좋아."
+        },
+        "night": {
+          "a": "밤하늘이 조용해.",
+          "b": "슬슬 졸리다.",
+          "c": "불 꺼 줄래?"
+        }
+      },
+      "levelUp": "마음이 한 칸 더 자랐어.",
+      "anniversary": "우리 만난 지 {day}일이야.",
+      "season": {
+        "spring": {
+          "a": "꽃냄새가 나.",
+          "b": "볕이 포근해졌어.",
+          "c": "오늘은 바람이 부드러워."
+        },
+        "summer": {
+          "a": "오늘도 덥다.",
+          "b": "그늘이 시원해.",
+          "c": "매미 소리가 들려."
+        },
+        "autumn": {
+          "a": "바람이 선선해.",
+          "b": "낙엽이 하나 떨어졌어.",
+          "c": "하늘이 높다."
+        },
+        "winter": {
+          "a": "손이 시리지 않아?",
+          "b": "창이 뽀얗게 김이 서렸어.",
+          "c": "따뜻한 데 같이 있자."
+        }
+      },
+      "greet": "왔구나. 기다렸어."
+    },
+    "doing": {
+      "label": "지금 후미는",
+      "sleeping": "불 끄고 쿨쿨 자는 중",
+      "firstDay": "마당 구경시켜 주는 중",
+      "withFriend": "{friend}랑 낮잠 자는 중",
+      "returned": "반갑게 맞아 주는 중",
+      "recovered": "다시 기운 차린 중",
+      "time": {
+        "morning": "기지개 켜는 중",
+        "day": "마당에서 볕 쬐는 중",
+        "evening": "창가에서 해 지는 걸 보는 중",
+        "night": "졸린 눈으로 기다리는 중"
+      },
+      "hint": {
+        "sleeping": "아침이 오면 일어나요",
+        "firstDay": "쓰다듬으면 후미 마음이 물들어요",
+        "withFriend": "{friend}는 오늘 하루 마당에 있어요",
+        "returned": "쓰다듬어 주면 흐려진 칸이 다시 물들어요",
+        "recovered": "낙엽도 쓸어 주면 마당이 환해져요",
+        "day": "쓰다듬으면 후미 마음이 물들어요",
+        "night": "불을 꺼 주면 잠들어요",
+        "greeting": "쓰다듬으면 후미 마음이 물들어요"
+      },
+      "greeting": "마당 문 앞에서 기다리는 중"
+    },
+    "heart": {
+      "label": "후미 마음",
+      "sulky": "후미가 조금 서운했대요",
+      "recovered": "다시 물들었어요",
+      "lightsOff": "불 꺼 줘서 마음이 찼어요",
+      "level": "{level}단계"
+    },
+    "footer": {
+      "sleeping": "자는 후미를 누르면 뒤척여요. 내일 아침 봉투를 기다려요.",
+      "firstDay": "쓰다듬기, 불 끄기, 우체통으로 후미와 놀 수 있어요.",
+      "friend": "{friend}를 누르면 말을 걸어요. {friend}는 저녁에 집에 가요.",
+      "tidy": "낙엽을 쓸고 쓰다듬어 주면 마당이 다시 환해져요.",
+      "play": "쓰다듬기, 불 끄기, 우체통으로 후미와 놀 수 있어요."
+    },
+    "log": {
+      "title": "오늘 후미네",
+      "when": {
+        "untilYesterday": "어제까지",
+        "yesterday": "어제",
+        "dayBefore": "그저께",
+        "now": "지금",
+        "just": "방금",
+        "onDay": "{day}일째"
+      },
+      "what": {
+        "rested": "{n, select, 1 {쉼 우표를 붙여 뒀어요} 2 {이틀 동안 쉼 우표를 붙여 뒀어요} 3 {사흘 동안 쉼 우표를 붙여 뒀어요} 4 {나흘 동안 쉼 우표를 붙여 뒀어요} other {{n}일 동안 쉼 우표를 붙여 뒀어요}}",
+        "letters": "우체통에 후미 편지가 {n}통 있어요",
+        "friendVisited": "{friend}가 처음 놀러 왔다 갔대요",
+        "friendComing": "{friend}가 놀러 오기로 했어요",
+        "envelope": "봉투를 받고 한 마디 자랐어요",
+        "envelopeFirst": "첫 봉투를 받고 한 마디 자랐어요",
+        "arrived": "처음으로 후미네 마당에 왔어요",
+        "friend": "{friend}가 처음 놀러 왔어요",
+        "pet": "쓰다듬어 줬어요",
+        "welcome": "쓰다듬어 줬더니 후미 마음이 돌아왔어요",
+        "lightsOff": "불을 꺼 주니 잠들었어요",
+        "sweep": "낙엽을 쓸었어요",
+        "levelUp": "후미 마음이 {level}단계가 됐어요"
+      }
+    },
+    "part": {
+      "morning": "아침",
+      "day": "낮",
+      "evening": "저녁",
+      "night": "밤"
+    },
+    "clock": "{part} {time}",
+    "numbers": {
+      "label": "후미네 숫자",
+      "met": "만난 지",
+      "metValue": "{n}일",
+      "length": "허리",
+      "friends": "만난 친구",
+      "friendsValue": "{n}명"
+    },
+    "actions": {
+      "label": "후미와 놀기",
+      "pet": "쓰다듬기",
+      "lightsOff": "불 끄기",
+      "sweep": "낙엽 쓸기",
+      "mailbox": "우체통",
+      "unread": "안 읽은 편지가 있어요"
+    },
+    "stage": {
+      "label": "후미네 마당 무대",
+      "home": "후미네",
+      "fumi": "후미",
+      "friend": "{friend}",
+      "doze": "꾸벅",
+      "purr": "골골"
+    },
+    "heartCells": "후미 마음 {level}단계. 다섯 칸 가운데 {filled}칸이 찼고 {faded}칸이 흐려졌어요",
+    "friendLine": {
+      "soba": {
+        "a": "후미 등 따뜻해.",
+        "b": "낮잠 자기 좋은 날이야.",
+        "c": "나 여기 좀 더 있을래."
+      },
+      "pote": {
+        "a": "우체통 지키는 중이야.",
+        "b": "편지 오면 알려 줄게.",
+        "c": "오늘 바람 냄새 좋다."
+      },
+      "yuzu": {
+        "a": "담장 위가 제일 잘 보여.",
+        "b": "저기 구름 봐.",
+        "c": "후미는 오늘도 길구나."
+      }
+    },
+    "letters": {
+      "title": "후미 편지",
+      "empty": "우체통이 비어 있어요",
+      "close": "닫기",
+      "lines": {
+        "a": "어제는 구름이 느리게 지나갔어.",
+        "b": "마당에 바람이 많이 불었어. 낙엽이 조금 쌓였어.",
+        "c": "네 생각 하면서 창가에서 낮잠 잤어."
+      }
+    },
+    "decorate": {
+      "title": "꾸미기",
+      "emoticon": "이모티콘",
+      "locked": "단골에게 열려요",
+      "items": {
+        "hat": "방울 모자",
+        "scarf": "노란 목도리",
+        "beret": "빨간 베레모",
+        "nightcap": "잠옷 고깔",
+        "pin": "벚꽃 핀",
+        "ribbon": "리본",
+        "greenScarf": "초록 목도리"
+      },
+      "themes": {
+        "basic": "기본 마당",
+        "snow": "눈 오는 마당",
+        "blossom": "벚꽃 마당"
+      },
+      "tabs": {
+        "head": "머리",
+        "neck": "목",
+        "yard": "마당"
+      },
+      "none": "없음",
+      "badge": "단골",
+      "note": "고르면 바로 마당에 입혀져요.",
+      "yardNote": "눈 오는 마당은 겨울 계절 선물이에요.",
+      "lockedNote": "단골이 되면 머리, 목, 마당을 꾸밀 수 있어요.\n체험이 끝나도 입혀 둔 옷과 마당은 단골 상자에 남아요.",
+      "cta": "단골 혜택 보기",
+      "preview": "꾸미기 미리보기",
+      "join": ", "
+    },
+    "dangolCard": {
+      "eyebrow": "FUMINEKO 단골",
+      "title": "후미네 마당이 북적여요",
+      "body": "친구가 매일 번갈아 놀러 와요. 꾸미기도 열려요",
+      "cta": "7일 무료로 해 보기"
+    },
+    "box": {
+      "title": "단골 상자",
+      "trialHead": "체험 때 고른 옷과 마당을 잘 넣어 뒀어요",
+      "endedHead": "단골이 끝나서 옷과 마당을 잘 넣어 뒀어요",
+      "regularHead": "단골일 때 고른 옷과 마당이에요",
+      "lead": "다시 단골이 되면 바로 입힐 수 있어요. 사라지지 않아요.",
+      "regularLead": "꾸미기 화면에서 바로 입힐 수 있어요.",
+      "worn": "입던 것",
+      "empty": "아직 넣어 둔 옷과 마당이 없어요.",
+      "trialNote": "계절 선물은 결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요.",
+      "keptNote": "계절 선물({items})은 지금도 입힐 수 있어요.",
+      "again": "다시 단골 되기",
+      "go": "꾸미러 가기",
+      "entry": "입던 옷과 마당은 단골 상자에 있어요"
+    },
+    "emoticons": {
+      "title": "이모티콘",
+      "lead": "하나를 골라 사진에 저장하거나 메시지로 보내요.",
+      "save": "사진에 저장",
+      "send": "메시지로 보내기",
+      "failed": "그림을 만들지 못했어요. 다른 컷을 골랐다가 다시 골라 보세요.",
+      "locked": "이모티콘은 단골에게 열려요. 후미 이모티콘 20컷을 사진에 저장하고 메시지로 보낼 수 있어요.",
+      "join": "단골 알아보기",
+      "cuts": {
+        "hello": "안녕",
+        "good": "좋아",
+        "great": "최고야!",
+        "okay": "그럭저럭",
+        "meh": "별로야",
+        "hard": "힘들어",
+        "letter": "편지 왔어",
+        "dayOff": "오늘은 땡땡이",
+        "goodNight": "잘 자",
+        "thanks": "고마워",
+        "love": "좋아해",
+        "cheerUp": "힘내",
+        "rooting": "응원해",
+        "hmm": "흠...",
+        "play": "같이 놀자",
+        "napTogether": "같이 자는 중",
+        "congrats": "축하해",
+        "sent": "보냈어?",
+        "bestDay": "오늘 기분 최고",
+        "pat": "토닥토닥"
+      }
+    },
+    "gift": {
+      "winter": "겨울 선물이 도착했어요",
+      "keep": "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요",
+      "go": "입혀 보기"
+    }
+  },
+  "dangol": {
+    "sheet": {
+      "title": "단골은 앱에서 열려요",
+      "body": "앱에서는 후미네 마당에 매일 친구가 놀러 오고, 후미를 꾸밀 수 있어요. 같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.",
+      "stepLogin": "기록을 계정에 올려 두기",
+      "stepApp": "앱 받기",
+      "login": "Google로 로그인",
+      "appStore": "App Store에서 받기",
+      "qr": "휴대폰 카메라로 비추면 App Store가 열려요.",
+      "qrLabel": "App Store로 가는 QR 코드",
+      "close": "닫기"
+    },
+    "appNotice": {
+      "title": "앱에서도 이어서 써요",
+      "body": "같은 계정으로 앱에 로그인하면 지금까지의 기록이 그대로 이어져요. 앱에서는 위젯과 알림, 단골도 쓸 수 있어요.",
+      "close": "닫기"
+    },
+    "paywall": {
+      "close": "닫기",
+      "restore": "구매 복원",
+      "eyebrow": "FUMINEKO 단골",
+      "titleTop": "단골이 되면",
+      "titleBottom": "후미네 마당이 북적여요",
+      "lead": "기록은 계속 무료예요. 단골은 후미와 노는 게 늘어나요.",
+      "friendDay": {
+        "eyebrow": "어제 {friend}가 처음 놀러 왔었죠",
+        "titleTop": "매일 친구가 놀러 오는 마당,",
+        "titleTrial": "{days}일 무료로 지내 볼래요?",
+        "titleNow": "함께 지내 볼래요?",
+        "lead": "기록은 계속 무료예요. 체험 중에 해지하면 결제되지 않아요.",
+        "later": "다음에 볼게요"
+      },
+      "heroAlt": "친구들이 놀러 온 저녁의 후미네 마당",
+      "benefitsTitle": "단골이 되면 이런 게 생겨요",
+      "benefits": {
+        "friends": {
+          "title": "친구 셋이 번갈아 놀러 와요",
+          "body": "하루씩 차례로 와서 그날 내내 머물러요. 무료는 7일, 30일, 100일에만 와요."
+        },
+        "sky": {
+          "title": "마당 하늘이 시간마다 바뀌어요",
+          "body": "아침 해돋이, 낮 햇살, 저녁 노을, 밤 연보라 하늘"
+        },
+        "decorate": {
+          "title": "후미를 꾸며요",
+          "body": "방울 모자, 노란 목도리, 초록 목도리, 빨간 베레모, 잠옷 고깔, 벚꽃 핀, 리본"
+        },
+        "themes": {
+          "title": "마당 테마",
+          "body": "눈 오는 마당, 벚꽃 마당"
+        },
+        "seasonal": {
+          "title": "계절 선물",
+          "body": "계절마다 한 벌. 결제한 단골은 해지해도 남아요"
+        },
+        "emoticons": {
+          "title": "이모티콘 20컷",
+          "body": "저장해서 메시지로 보낼 수 있어요"
+        },
+        "widgets": {
+          "title": "위젯",
+          "body": "마당, 편지, 감정 달력. 가끔 새 위젯이 와요"
+        },
+        "icons": {
+          "title": "앱 아이콘",
+          "body": "기본 말고도 4가지. 가끔 새 아이콘이 와요"
+        },
+        "card": {
+          "title": "마당 찍기 카드",
+          "body": "오늘 마당을 카드로. 내 메시지 한 줄도"
+        }
+      },
+      "keep": "체험이 끝나도 입혀 둔 옷과 마당은 단골 상자에 보관돼요.",
+      "plans": "요금제",
+      "yearly": "연간",
+      "monthly": "월간",
+      "trialBadge": "{days}일 무료",
+      "yearlyTrial": "{days}일 무료 체험 뒤 결제",
+      "yearlyNow": "바로 시작",
+      "monthlyNow": "체험 없이 바로 시작",
+      "yearlyRenew": "1년마다 자동 갱신",
+      "monthlyRenew": "매달 자동 갱신",
+      "perMonth": "한 달 {price}꼴",
+      "lifetime": "평생 단골 {price} (한 번 결제)",
+      "lifetimeFounding": "평생 단골 {price} (한 번 결제, 출시 기념 {until}까지)",
+      "cta": {
+        "pick": "요금제를 골라 주세요",
+        "trial": "{days}일 무료로 시작하기",
+        "yearly": "연간 {price}으로 시작하기",
+        "monthly": "월간 {price}으로 시작하기",
+        "busy": "결제하는 중"
+      },
+      "notes": {
+        "trial": "연간은 {days}일 무료 체험 뒤 {price}이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요.",
+        "yearly": "연간은 {price}이 바로 결제되고 1년마다 자동 갱신돼요. 이미 무료 체험을 쓴 계정이라 체험 없이 시작해요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요.",
+        "monthly": "월간은 {price}이 바로 결제되고 매달 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요."
+      },
+      "terms": "이용약관",
+      "privacy": "개인정보처리방침",
+      "loading": "요금제를 불러오는 중",
+      "unavailable": "지금은 요금제를 불러오지 못했어요. 잠시 뒤 다시 열어 주세요.",
+      "status": {
+        "failed": "결제를 마치지 못했어요. 다시 해 볼까요?",
+        "retry": "다시 해 보기",
+        "pending": "승인을 기다리고 있어요. 승인되면 바로 열려요.",
+        "restored": "단골을 다시 찾았어요. 꾸민 마당도 그대로예요.",
+        "none": "이 Apple 계정에는 복원할 단골 구매가 없어요.",
+        "restoreFailed": "구매 복원을 마치지 못했어요. 잠시 뒤 다시 해 주세요."
+      }
+    },
+    "welcome": {
+      "title": "단골이 되었어요",
+      "trial": "오늘부터 {days}일 동안 무료로 지내 봐요. {date}에 {price}이 결제돼요. 체험 중에 해지하면 결제되지 않아요.",
+      "subscribed": "오늘부터 단골이에요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요.",
+      "lifetime": "오늘부터 평생 단골이에요. 다시 결제하지 않아요.",
+      "login": "로그인해 두면 폰을 바꿔도 꾸민 마당이 그대로예요.",
+      "toYard": "마당으로 가기",
+      "loginCta": "로그인하기"
     }
   }
 }

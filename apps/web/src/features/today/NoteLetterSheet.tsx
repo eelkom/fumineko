@@ -3,9 +3,8 @@
 import type { LocalDate, Mood, NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Stamp } from "@/entities/stamp/Stamp";
-import { NamePrompt } from "@/entities/pet/NamePrompt";
 import { shareStyles } from "@/entities/share/ShareFrame";
 import { Sheet } from "@/shared/ui/Sheet";
 import styles from "./NoteLetterSheet.module.css";
@@ -26,8 +25,6 @@ export interface NoteLetterSheetProps {
   /** 편지지 소인 날짜(월.일) */
   day: string;
   name: string;
-  /** 아직 이름을 짓지 않았으면 서명을 눌러 이름 칸을 연다 */
-  askName: boolean;
   kept: boolean;
   keeping: boolean;
   keepFailed: boolean;
@@ -45,13 +42,11 @@ export interface NoteLetterSheetProps {
  * 건네기를 누르면 같은 시트가 공유 창(제목 "친구에게 건네기")으로 바뀌고, X와 Esc는 시트를 닫는다.
  */
 export default function NoteLetterSheet(props: NoteLetterSheetProps) {
-  const { noteId, mood, line, localDate, day, name, askName, kept, keeping, keepFailed, onKeep, initialView, top, onClose } = props;
+  const { noteId, mood, line, localDate, day, name, kept, keeping, keepFailed, onKeep, initialView, top, onClose } = props;
   const t = useTranslations();
   const text = useRef<HTMLParagraphElement>(null);
   const title = useRef<HTMLHeadingElement>(null);
   const [view, setView] = useState<LetterView>(initialView);
-  const [naming, setNaming] = useState(false);
-  const nameId = useId();
 
   // 화면이 바뀌면 읽기 도구가 새 화면의 첫 글부터 읽도록 초점을 옮긴다
   useEffect(() => {
@@ -90,19 +85,7 @@ export default function NoteLetterSheet(props: NoteLetterSheetProps) {
           <span className={styles.lead}>{line ? t("note.leadLine") : t("note.leadStamp")}</span>{" "}
           {t(`note.items.${noteId}`)}
         </p>
-        {askName ? (
-          <button type="button" className={styles.signButton} aria-expanded={naming} aria-controls={nameId} onClick={() => setNaming((on) => !on)}>
-            <span className={styles.signName}>{t("note.sign", { name })}</span>{" "}
-            <small>{t("note.nameSign")}</small>
-          </button>
-        ) : (
-          <p className={styles.sign}>{t("note.sign", { name })}</p>
-        )}
-        {askName && naming && (
-          <div id={nameId}>
-            <NamePrompt />
-          </div>
-        )}
+        <p className={styles.sign}>{t("note.sign", { name })}</p>
         <p className={styles.keptHint} role="status">
           {kept ? t("note.keptHint") : ""}
         </p>

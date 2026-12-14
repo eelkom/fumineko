@@ -11,6 +11,9 @@ export function toLocalDate(at: Date): LocalDate {
   return `${at.getFullYear()}-${pad(at.getMonth() + 1)}-${pad(at.getDate())}`;
 }
 
+/** 시각의 기기 로컬 시(0~23). 시간대(아침, 낮, 저녁, 밤)를 가를 때 쓴다 */
+export const localHour = (at: Date): number => at.getHours();
+
 function parts(d: LocalDate): [number, number, number] {
   const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
   if (!match) throw new RangeError(`not a local date: ${d}`);

@@ -11,6 +11,9 @@ pnpm --filter @fumineko/web storybook   # http://localhost:6006 컴포넌트 카
 pnpm --filter @fumineko/web e2e         # 빌드를 띄워 Playwright·axe. 처음엔 npx playwright install chromium
 E2E_PORT=3101 pnpm --filter @fumineko/web e2e   # 포트를 바꾼다(기본 3100). 다른 세션과 동시에 돌릴 때 세션마다 다른 포트
 pnpm --filter @fumineko/web size        # 빌드 뒤 웹 앱 첫 진입 JS를 예산과 비교
+pnpm --filter @fumineko/web figma:affected   # 이 브랜치에서 Figma 대조 검사를 돌릴 대상과 명령(없으면 돌리지 않는다)
+pnpm --filter @fumineko/web figma:snapshot   # Figma 플러그인을 켜고 대조 대상의 Figma 스냅샷을 뽑는다
+E2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium   # 화면을 Figma 스냅샷과 대조(docs/design/design-system.md "Figma 대조 검사")
 pnpm typecheck && pnpm test         # 루트에서 영향받는 패키지까지
 ```
 
@@ -22,7 +25,7 @@ E2E는 포트에 이미 서버가 떠 있으면 그 서버에 붙지 않고 실�
 
 설치된 Next.js(16)는 학습 데이터와 API·관례가 다를 수 있다. 코드를 쓰기 전에 `node_modules/next/dist/docs/`(루트의 `node_modules`)에서 해당 안내를 읽고 사용 중단 안내를 따른다. 예: 미들웨어는 `src/proxy.ts`, 페이지 `params`는 Promise다.
 
-React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` 스킬을 불러와 따른다. 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. PR 리뷰 절차는 루트 `AGENTS.md` Git 규칙 7번이다.
+React 컴포넌트를 쓰거나 고치기 전에 `vercel-react-best-practices` 스킬을 불러와 따른다. 이 저장소 결정과 부딪히는 규칙은 그 폴더의 `SOURCE.md`를 본다. PR 리뷰 절차는 루트 `REVIEW.md` "리뷰 고르기"다.
 
 ## 구조
 

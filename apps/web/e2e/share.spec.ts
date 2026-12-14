@@ -64,11 +64,11 @@ test("AC-1 AC-3 편지 시트에서 친구에게 건네기로 카드를 만들�
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   // 마디와 오른쪽 위 우표가 좋아의 기분 색으로 그려진다
   expect(await pixelsNear(preview, GOOD_MOOD)).toBeGreaterThan(MOOD_AREA_MIN);
-  await panel.getByRole("radio", { name: "피드 4:5" }).check();
+  await panel.getByRole("radio", { name: "피드 3:4" }).check();
   await expect(preview).toHaveAttribute("data-ratio", "feed");
   await expect(preview).toHaveAttribute("data-fits", "true");
   const size = await preview.evaluate((img: HTMLImageElement) => new Promise<number[]>((r) => (img.complete && img.naturalWidth ? r([img.naturalWidth, img.naturalHeight]) : (img.onload = () => r([img.naturalWidth, img.naturalHeight])))));
-  expect(size).toEqual([1080, 1350]);
+  expect(size).toEqual([1080, 1440]);
 });
 
 test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", async ({ page }) => {
@@ -79,10 +79,10 @@ test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", 
   expect(red).toBeGreaterThan(POSTBOX_AREA_MIN);
 });
 
-test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(클레 원)로 그린다", async ({ page }) => {
+test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(하치마루 팝)로 그린다", async ({ page }) => {
   await recordAndShare(page, "ja", "いい感じ", "ポストに入れる", /返事が届きました/, "友だちに渡す");
   const preview = page.getByRole("img", { name: /返事カードのプレビュー/ });
-  await expect(preview).toHaveAttribute("data-font", "--font-klee-one");
+  await expect(preview).toHaveAttribute("data-font", "--font-hachi-maru-pop");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
 });

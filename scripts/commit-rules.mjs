@@ -1,4 +1,4 @@
-// 커밋 메시지 규칙. 기준은 AGENTS.md의 Git 규칙이다.
+// 커밋 메시지 규칙. 기준은 docs/tech/git-workflow.md의 "커밋 메시지"다.
 const TYPES = ["feat", "fix", "docs", "refactor", "style", "test", "chore", "perf", "build", "ci"];
 const TITLE = new RegExp(`^(${TYPES.join("|")})(\\([a-z0-9-]+\\))?!?: \\S.*$`);
 const MAX_TITLE = 72;

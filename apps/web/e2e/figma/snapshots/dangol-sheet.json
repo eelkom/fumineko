@@ -1,0 +1,86 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:24638",
+    "name": "웹: 단골은 앱에서 열려요 시트 (로그인 전)",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 431,
+    "height": 162,
+    "scale": 2
+  },
+  "frames": {
+    "256:24638": {
+      "name": "웹: 단골은 앱에서 열려요 시트 (로그인 전)",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "256:24816": {
+      "name": "시트",
+      "type": "FRAME",
+      "frame": "256:24638",
+      "x": 0,
+      "y": 443,
+      "w": 375,
+      "h": 369,
+      "fill": "#fcfaf6",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:24817": {
+      "name": "손잡이",
+      "type": "FRAME",
+      "frame": "256:24638",
+      "x": 24,
+      "y": 453,
+      "w": 40,
+      "h": 5,
+      "fill": "#d9d3c8",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:24819": {
+      "name": "단골은 앱에서 열려요",
+      "type": "TEXT",
+      "frame": "256:24638",
+      "x": 24,
+      "y": 472,
+      "w": 309,
+      "h": 30,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골은 앱에서 열려요",
+        "color": "#111111",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:24821": {
+      "name": "앱에서는 후미네 마당에 매일 친구가 놀러 오고, 후미를 꾸밀 수 있어요. 같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.",
+      "type": "TEXT",
+      "frame": "256:24638",
+      "x": 24,
+      "y": 516,
+      "w": 327,
+      "h": 60,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "앱에서는 후미네 마당에 매일 친구가 놀러 오고, 후미를 꾸밀 수 있어요. 같은 계정으로 로그인하면 지금까지의 기록이 그대로 이어져요.",
+        "color": "#111111",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

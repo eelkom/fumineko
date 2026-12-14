@@ -1,0 +1,32 @@
+/* 계절 선물 시트(Figma 252:9549): 제목 아래 선물 이름, 343x232 무대에 선물을 입은 짧은 후미와 눈, 무대 땅 선 아래 작은 안내 */
+.stage {
+  position: relative;
+  height: 232px;
+  overflow: clip;
+  border: var(--hairline-width) solid var(--color-brown);
+  background: var(--color-stage);
+}
+/* 안내는 무대 안, 골목 땅 선(무대 위에서 206, YARD_ALLEY) 4 아래에 11 크기로 놓인다(Figma 252:9624). 무대 왼쪽에서 4 */
+.keep {
+  position: relative;
+  margin: calc(-232px + 206px + 4px) 0 0;
+  padding-left: 4px;
+  font-size: 11px;
+  line-height: 13px;
+  color: var(--color-ink-warm);
+}
+.go {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-size: 15px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.go:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

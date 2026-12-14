@@ -16,7 +16,6 @@ const base: NoteLetterSheetProps = {
   localDate: "2026-11-28",
   day: "11.28",
   name: "후미",
-  askName: false,
   kept: false,
   keeping: false,
   keepFailed: false,
@@ -72,7 +71,7 @@ describe("편지 시트", () => {
     const kept = await renderSheet({ kept: true });
     expect(within(kept).getByText("간직함")).toBeTruthy();
     expect(within(kept).getByRole("button", { name: "간직했어요" }).className).toBe("kept");
-    expect(within(kept).getByText("간직한 답장은 후미 탭의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeTruthy();
+    expect(within(kept).getByText("간직한 답장은 돌아보기의 받은 답장에서 언제든 다시 읽을 수 있어요.")).toBeTruthy();
   });
 
   it("AC-5 친구에게 건네기를 누르면 같은 시트가 제목이 친구에게 건네기인 공유 창이 되고, X는 시트를 닫는다", async () => {
@@ -93,14 +92,11 @@ describe("편지 시트", () => {
     expect(sheet.style.top).toBe("");
   });
 
-  it("AC-6 이름을 아직 안 지었으면 서명이 버튼이고 누르면 이름 칸이 열린다", async () => {
-    const sheet = await renderSheet({ askName: true });
-    expect(within(sheet).queryByRole("textbox", { name: "새 이름" })).toBeNull();
-    const sign = within(sheet).getByRole("button", { name: "후미 이름 지어 주기" });
-    expect(sign.getAttribute("aria-expanded")).toBe("false");
-    await userEvent.setup().click(sign);
-    expect(sign.getAttribute("aria-expanded")).toBe("true");
-    expect(within(sheet).getByRole("textbox", { name: "새 이름" })).toBeTruthy();
+  it("AC-1 서명은 누를 수 없는 글이고 이름 칸이 없다", async () => {
+    const sheet = await renderSheet();
+    expect(within(sheet).getByText("후미", { selector: "p" })).toBeTruthy();
+    expect(within(sheet).queryByRole("button", { name: /이름/ })).toBeNull();
+    expect(within(sheet).queryByRole("textbox")).toBeNull();
   });
 
   it("AC-8 열면 초점이 답장 본문에 간다", async () => {

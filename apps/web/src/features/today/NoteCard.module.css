@@ -8,6 +8,7 @@
   padding: var(--space-5) var(--space-5) 0;
   background: var(--color-cream);
   border: var(--hairline-width) solid var(--color-line);
+  border-radius: var(--radius-card);
   scroll-margin-block: calc(var(--size-tap) * 2);
 }
 .wrapFolded {

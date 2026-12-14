@@ -1,0 +1,166 @@
+/* 단골 결제 화면의 틀과 소개. Figma 252:6680, 혜택 카드는 252:5194 */
+.screen {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: var(--space-column);
+  height: 100%;
+  max-height: none;
+  margin: 0 auto;
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  color: var(--color-ink);
+}
+.screen[open] {
+  display: flex;
+  flex-direction: column;
+}
+.screen::backdrop {
+  background: var(--color-surround);
+}
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* 위에서 머리선까지 60, 머리선 2 */
+  min-height: calc(var(--safe-area-top) + 62px);
+  padding: var(--safe-area-top) calc(var(--space-6) + 2px) 0 var(--space-2);
+  border-bottom: 2px solid var(--color-brown);
+}
+.close,
+.restore {
+  min-width: 44px;
+  min-height: 44px;
+  border: 0;
+  background: none;
+  color: var(--color-ink);
+  font: inherit;
+  cursor: pointer;
+}
+/* 구매 복원은 글 오른쪽 끝이 화면 끝에서 26 안쪽이다 */
+.restore {
+  padding: 0;
+  font-size: var(--font-size-label);
+  line-height: 16px;
+  color: var(--color-ink-2);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.restore:disabled {
+  color: var(--color-ink-3);
+}
+.scroll {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: calc(var(--space-4) + 2px) var(--space-6) var(--space-6);
+}
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-eyebrow);
+  font-weight: 500;
+  line-height: 13px;
+  color: var(--color-ink-3);
+}
+.title {
+  margin: calc(var(--space-1) + var(--hairline-width)) 0 0;
+  font-size: var(--font-size-title);
+  font-weight: 700;
+  line-height: 1.2;
+}
+/* 첫 친구 다음 날의 머리말(Figma 252:7943): 그날 말이 먼저 굵게 오고 제목이 조금 작다 */
+.offerEyebrow {
+  margin: 0;
+  font-size: var(--font-size-label);
+  font-weight: 700;
+  line-height: 16px;
+  color: var(--color-ink-3);
+}
+.offerTitle {
+  margin: 2px 0 0;
+  font-size: var(--font-size-offer);
+  font-weight: 700;
+  line-height: 26px;
+}
+.offerTitle + .lead {
+  margin-top: var(--space-2);
+}
+.title span,
+.offerTitle span {
+  display: block;
+}
+.lead {
+  margin: calc(var(--space-2) + 2px) 0 0;
+  font-size: var(--font-size-label);
+  line-height: 16px;
+  color: var(--color-ink-warm);
+}
+.hero {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-top: calc(var(--space-2) + 2px);
+  border: 2px solid var(--color-brown);
+}
+/* 첫 친구 다음 날은 안내 아래를 더 띄워 대표 무대를 둔다(Figma 252:7951) */
+.offerTitle ~ .hero {
+  margin-top: calc(var(--space-5) + 2px);
+}
+.benefitsTitle {
+  margin: var(--space-8) 0 var(--space-4);
+  font-size: var(--font-size-question);
+  font-weight: 700;
+  color: var(--color-brown);
+}
+.benefits {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.benefit {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  padding-bottom: var(--space-3);
+  border: 1px solid var(--color-line);
+  background: var(--color-stage);
+}
+.wide {
+  grid-column: 1 / -1;
+}
+.benefitArt {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin-bottom: var(--space-2);
+}
+.benefitTitle,
+.benefitBody {
+  margin: 0;
+  padding: 0 var(--space-3);
+}
+.benefitTitle {
+  font-size: var(--font-size-chip);
+  font-weight: 700;
+  line-height: 1.4;
+}
+.benefitBody {
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-ink-warm);
+}
+.keep {
+  margin: var(--space-5) 0 0;
+  font-size: var(--font-size-caption);
+  line-height: 1.5;
+  color: var(--color-ink-3);
+}
+.close:focus-visible,
+.restore:focus-visible {
+  outline: 2px solid var(--color-focus);
+  outline-offset: 2px;
+}

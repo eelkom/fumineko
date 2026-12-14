@@ -11,12 +11,11 @@ const WEEK = Array.from({ length: 7 }, (_, i) => ({ label: `11-${22 + i}`, at: n
 const TOLERANCE = 1;
 
 const HEAD_BOX = 'svg[viewBox="171.5 0 92 72"]';
-const LEGS_BOX = 'svg[viewBox="171.5 311.7 128 36"]';
 
-/** 월간 담장의 가로 가운데들: 오늘 요일 열, 목, 머리 모양, 두 다리 */
+/** 월간 담장의 가로 가운데들: 오늘 요일 열, 머리 모양, 두 앞발. 누운 후미는 목과 다리가 없다 */
 async function wallCenters(page: Page) {
   return page.evaluate(
-    ({ headBox, legsBox }) => {
+    ({ headBox }) => {
       const mid = (r: DOMRect) => r.left + r.width / 2;
       const union = (els: Element[]) => {
         const rs = els.map((e) => e.getBoundingClientRect());
@@ -25,21 +24,19 @@ async function wallCenters(page: Page) {
         return (left + right) / 2;
       };
       const head = document.querySelector(headBox)!;
-      const legs = document.querySelector(legsBox)!;
       // CSS 모듈 이름은 원래 클래스 이름을 품는다
       const cap = document.querySelector("[class*='weekdayToday']")!;
       return {
         column: mid(cap.getBoundingClientRect()),
-        neck: mid(head.querySelector("path")!.getBoundingClientRect()),
         head: union([...head.querySelectorAll('[data-mark="head"]')]),
-        legs: union([...legs.querySelectorAll("[data-leg] > path:first-child")]),
+        paws: union([...document.querySelectorAll("svg[class*='peekFront'] [data-hand-line] > g > path:first-child")]),
       };
     },
-    { headBox: HEAD_BOX, legsBox: LEGS_BOX },
+    { headBox: HEAD_BOX },
   );
 }
 
-test("AC-4 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 열 가운데에 선다", async ({ page }) => {
+test("AC-4 월간 담장 후미의 머리와 앞발이 요일마다 오늘 열 가운데에 선다", async ({ page }) => {
   // 화면 21번 이동이 기본 30초 제한을 넘길 수 있어 세 배로 늘린다
   test.slow();
   await page.clock.setFixedTime(WEEK[0]!.at);
@@ -54,9 +51,8 @@ test("AC-4 월간 담장 후미의 머리, 목, 다리가 요일마다 오늘 �
       await expect(page.getByRole("article", { name: "11월의 후미" })).toBeVisible();
       const c = await wallCenters(page);
       const where = `${width}px ${day.label}`;
-      expect(Math.abs(c.neck - c.column), `${where} 목`).toBeLessThanOrEqual(TOLERANCE);
-      expect(Math.abs(c.head - c.neck), `${where} 머리`).toBeLessThanOrEqual(TOLERANCE);
-      expect(Math.abs(c.legs - c.column), `${where} 다리`).toBeLessThanOrEqual(TOLERANCE);
+      expect(Math.abs(c.head - c.column), `${where} 머리`).toBeLessThanOrEqual(TOLERANCE);
+      expect(Math.abs(c.paws - c.column), `${where} 앞발`).toBeLessThanOrEqual(TOLERANCE);
     }
   }
 });

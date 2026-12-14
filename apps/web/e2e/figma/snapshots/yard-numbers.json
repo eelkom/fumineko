@@ -1,0 +1,174 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:4076",
+    "name": "무료 낮 (돌아온 날, 기본 무대)",
+    "w": 375,
+    "h": 1308
+  },
+  "capture": {
+    "top": 80,
+    "height": 102,
+    "scale": 2
+  },
+  "frames": {
+    "252:4076": {
+      "name": "무료 낮 (돌아온 날, 기본 무대)",
+      "w": 375,
+      "h": 1308
+    }
+  },
+  "nodes": {
+    "252:4078": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 16,
+      "y": 92,
+      "w": 343,
+      "h": 76,
+      "fill": null,
+      "stroke": "#d9d2c8",
+      "strokeWidth": 1
+    },
+    "252:4079": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 131,
+      "y": 92,
+      "w": 1,
+      "h": 76,
+      "fill": "#d9d2c8",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:4080": {
+      "name": "Rectangle",
+      "type": "RECTANGLE",
+      "frame": "252:4076",
+      "x": 245,
+      "y": 92,
+      "w": 1,
+      "h": 76,
+      "fill": "#d9d2c8",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:4081": {
+      "name": "만난 지",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 29,
+      "y": 104,
+      "w": 39,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "만난 지",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4082": {
+      "name": "9일",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 29,
+      "y": 128,
+      "w": 31,
+      "h": 24,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "9일",
+        "color": "#2e2620",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4083": {
+      "name": "허리",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 143.5,
+      "y": 104,
+      "w": 24,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "허리",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4084": {
+      "name": "50cm",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 143.5,
+      "y": 128,
+      "w": 54,
+      "h": 24,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "50cm",
+        "color": "#2e2620",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:4085": {
+      "name": "만난 친구",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 258,
+      "y": 104,
+      "w": 51,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "만난 친구",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:4086": {
+      "name": "1명",
+      "type": "TEXT",
+      "frame": "252:4076",
+      "x": 258,
+      "y": 128,
+      "w": 31,
+      "h": 24,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "1명",
+        "color": "#2e2620",
+        "fontSize": 20,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

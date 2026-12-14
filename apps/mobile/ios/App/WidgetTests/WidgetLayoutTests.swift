@@ -8,10 +8,41 @@ final class WidgetLayoutTests: XCTestCase {
         return try XCTUnwrap(WidgetSnapshot.decode(Data(contentsOf: url))).day(on: date).month
     }
 
-    func testAC1_AC2_보내기_전에는_기본_얼굴_보낸_뒤에는_몸_그림의_반가운_얼굴_쉰_날에는_쉬는_얼굴이다() {
-        XCTAssertEqual(FumiWidgetView.face(.waiting), "face-base")
-        XCTAssertNil(FumiWidgetView.face(.sent))
-        XCTAssertEqual(FumiWidgetView.face(.rested), "face-rest")
+    func testAC1_중간_후미는_보내기_전_보낸_뒤_쉰_날마다_얼굴이_다른_몸_그림을_쓴다() {
+        XCTAssertEqual(FumiWidgetView.body(.waiting), "fumi-medium-waiting")
+        XCTAssertEqual(FumiWidgetView.body(.sent), "fumi-medium-sent")
+        XCTAssertEqual(FumiWidgetView.body(.rested), "fumi-medium-rested")
+        // 그림이 위젯 묶음에 있어야 빈 칸으로 그리지 않는다
+        for name in ["fumi-medium-waiting", "fumi-medium-sent", "fumi-medium-rested", "fumi-small-waiting", "fumi-small-sent", "face-base", "peek"] {
+            XCTAssertNotNil(UIImage(named: name, in: .widget, with: nil), name)
+        }
+    }
+
+    func testAC2_허리_우표_다섯_칸은_마디_간격으로_위젯_안에_머리_쪽까지_놓인다() {
+        let last = FumiBody.firstX + CGFloat(FumiBody.slots - 1) * FumiBody.pitch + FumiBody.stamp.width
+        XCTAssertEqual(FumiBody.slots, 5)
+        XCTAssertGreaterThanOrEqual(FumiBody.firstX, 0)
+        // 마지막 칸 오른쪽 끝은 앞몸(그림 x 340, 위젯 231.7) 앞에서 끝난다
+        XCTAssertLessThan(last, 231.7)
+        XCTAssertGreaterThan(FumiBody.pitch, FumiBody.stamp.width)
+    }
+
+    func testAC2_마디가_적으면_머리_쪽_칸부터_채우고_많으면_최근_다섯만_싣는다() {
+        let two = FumiBody.placed(["wave", "dots"])
+        XCTAssertEqual(two.map(\.slot), [3, 4])
+        XCTAssertEqual(two.map(\.pattern), ["wave", "dots"])
+        let seven = FumiBody.placed(["a", "b", "c", "d", "e", "f", "g"])
+        XCTAssertEqual(seven.map(\.slot), [0, 1, 2, 3, 4])
+        XCTAssertEqual(seven.map(\.pattern), ["c", "d", "e", "f", "g"])
+    }
+
+    func testAC3_큰_달력_빼꼼은_오늘_요일_열_가운데에_서고_담장_선은_그림의_담장_자리를_지난다() {
+        // 화요일(2열) 가운데는 16 + 47.43 × 2.5 = 134.57, 시안 오늘 막대 가운데 134.5
+        let tuesday = CalendarWidgetView.peek(2)
+        XCTAssertEqual(tuesday.x + tuesday.width / 2, 134.57, accuracy: 0.01)
+        XCTAssertEqual(CalendarWidgetView.peek(0).x + 29.25, 39.71, accuracy: 0.01)
+        // 그림 높이 41.97의 48/57.4 지점, 시안 담장 선(104.6)과 1.5 안
+        XCTAssertEqual(tuesday.wallY, 103.1, accuracy: 0.05)
     }
 
     func testAC4_후미는_오늘_요일_열에서_내다보고_격자는_앞_빈칸까지_센다() throws {

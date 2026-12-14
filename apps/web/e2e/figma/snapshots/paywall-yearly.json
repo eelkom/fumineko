@@ -1,0 +1,122 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "256:21668",
+    "name": "단골 결제 화면: 연간 고른 뒤",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 486,
+    "height": 302,
+    "scale": 2
+  },
+  "frames": {
+    "256:21668": {
+      "name": "단골 결제 화면: 연간 고른 뒤",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "256:22809": {
+      "name": "밑에 붙는 결제 칸 바탕",
+      "type": "RECTANGLE",
+      "frame": "256:21668",
+      "x": 0,
+      "y": 488,
+      "w": 375,
+      "h": 324,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "256:22810": {
+      "name": "요금제 연간",
+      "type": "FRAME",
+      "frame": "256:21668",
+      "x": 24,
+      "y": 500,
+      "w": 158,
+      "h": 116,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "256:22815": {
+      "name": "고르기 원 (미리 선택 없음)",
+      "type": "ELLIPSE",
+      "frame": "256:21668",
+      "x": 38,
+      "y": 514,
+      "w": 16,
+      "h": 16,
+      "fill": "#3a1d0e",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 1.5
+    },
+    "256:22819": {
+      "name": "요금제 월간",
+      "type": "FRAME",
+      "frame": "256:21668",
+      "x": 193,
+      "y": 500,
+      "w": 158,
+      "h": 116,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1.2000000476837158
+    },
+    "256:22827": {
+      "name": "버튼 (연간 고른 뒤)",
+      "type": "FRAME",
+      "frame": "256:21668",
+      "x": 24,
+      "y": 654,
+      "w": 327,
+      "h": 46,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "256:22828": {
+      "name": "7일 무료로 시작하기",
+      "type": "TEXT",
+      "frame": "256:21668",
+      "x": 124,
+      "y": 666,
+      "w": 127,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "7일 무료로 시작하기",
+        "color": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "256:22829": {
+      "name": "연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요.",
+      "type": "TEXT",
+      "frame": "256:21668",
+      "x": 24,
+      "y": 708,
+      "w": 314,
+      "h": 48,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요.\n해지는 언제든 App Store 구독 설정에서 할 수 있어요.\n가격은 부가세 포함이에요.",
+        "color": "#6e6e6e",
+        "fontSize": 11,
+        "fontWeight": 400,
+        "lineHeight": 16
+      }
+    }
+  }
+}

@@ -234,37 +234,6 @@ test.skip("1년 배달 날 AC-1 AC-3 AC-5 1년 전 오늘 편지 카드가 오�
   expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
 });
 
-// 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
-test.skip("친구 흔적 AC-2 320 폭에서 소바 발자국이 남아도 페이지가 옆으로 밀리지 않고 axe 위반이 없다", async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 800 });
-  await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
-  await page.goto("/ko/app");
-  await ready(page);
-  // 전날까지 마디가 2개(선물 둘은 오늘 받아 세지 않음)가 되도록 지난날 마디를 둘 더해, 오늘 기록하면 3 % 3 = 0 으로 소바가 온다
-  await page.evaluate(async () => {
-    const db = await new Promise<IDBDatabase>((res, rej) => {
-      const r = indexedDB.open("app-data");
-      r.onsuccess = () => res(r.result);
-      r.onerror = () => rej(r.error);
-    });
-    await new Promise((res, rej) => {
-      const tx = db.transaction("segments", "readwrite");
-      for (const [i, date] of ["2026-11-20", "2026-11-21"].entries())
-        tx.objectStore("segments").put({ id: `92000000-0000-4000-8000-00000000000${i}`, createdAt: `${date}T12:00:00.000Z`, updatedAt: `${date}T12:00:00.000Z`, source: "gift", patternId: "stripe", rarity: "common", earnedLocalDate: date });
-      tx.oncomplete = res;
-      tx.onerror = () => rej(tx.error);
-    });
-    db.close();
-  });
-  await page.reload();
-  await page.getByRole("radio", { name: "좋아" }).check();
-  await page.getByRole("button", { name: "후미에게 보내기" }).click();
-  await expect(page.getByRole("img", { name: "소바의 발자국" })).toBeAttached();
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  await settle(page);
-  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
-});
-
 test("후미의 소식 AC-1 AC-2 우체통의 소식 봉투를 열면 말풍선이 소식이 되고, 새로 고쳐도 그날은 봉투가 다시 오지 않으며 axe 위반이 없다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.goto("/ko/app");
@@ -304,6 +273,23 @@ test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 
   }, { x: bubbleCenterX, y: headerCenterY });
   expect(topmost, `머리줄 자리에 보이는 것: ${topmost.tag} ${topmost.className}`).toMatchObject({ inHeader: true });
 });
+
+/** 기기 저장소의 프로필에 단골 카드를 닫은 것이 저장되었는가 */
+const dangolNudgeClosedSaved = (page: Page) =>
+  page.evaluate(async () => {
+    const db = await new Promise<IDBDatabase>((res, rej) => {
+      const r = indexedDB.open("app-data");
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    const profiles = await new Promise<{ dangolNudgeClosed?: boolean }[]>((res, rej) => {
+      const r = db.transaction("profiles").objectStore("profiles").getAll();
+      r.onsuccess = () => res(r.result);
+      r.onerror = () => rej(r.error);
+    });
+    db.close();
+    return profiles.some((p) => p.dangolNudgeClosed === true);
+  });
 
 /** 지난날 선물 마디를 n개 넣어 무대가 옆으로 밀리는 긴 몸을 만든다. 1년 배달 날이 되도록 1년 전 오늘 기록도 하나 둔다 */
 const seedLongBody = (page: Page, n: number) =>
@@ -374,7 +360,7 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선이 머�
   expect(after.bubble - before.bubble).toBeCloseTo(after.head - before.head, 0);
 });
 
-test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async ({ page }) => {
+test("AC-1 AC-2 무대 후미는 0.85배로 그리고, 짧은 말풍선은 아래 끝이 그 머리 높이에 붙는다", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 812 });
   await page.clock.setFixedTime(new Date("2026-11-26T12:00:00+09:00"));
   await page.goto("/ko/app");
@@ -386,8 +372,12 @@ test("말풍선 짧은 말은 아래 끝이 머리 높이에 붙는다", async (
   const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);
   if (!b || !s) throw new Error("말풍선이나 무대 상자를 찾지 못했다");
-  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키(108)만큼 위, 8 내린 곳. 액자 접힘선은 종이 바깥에 그려 무대 상자에 들지 않는다
-  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 - 8, 0);
+  // 후미 그림 상자(1배 130)와 캐릭터 키(1배 108)는 무대 배율 0.85를 따른다
+  const pet = await stage.locator("svg[data-character=fumi]").first().boundingBox();
+  if (!pet) throw new Error("후미 그림을 찾지 못했다");
+  expect(pet.height).toBeCloseTo(130 * 0.85, 0);
+  // 머리 높이: 무대 아래에서 발바닥 자리(22)와 캐릭터 키만큼 위, 8 내린 곳. 액자 접힘선은 종이 바깥에 그려 무대 상자에 들지 않는다
+  expect(s.y + s.height - (b.y + b.height)).toBeCloseTo(22 + 108 * 0.85 - 8, 0);
 });
 
 // 보류한 기능이라 웹 앱 화면에 입구가 없다. 복원할 때 skip을 걷어 되살린다
@@ -450,3 +440,35 @@ for (const lang of ["ko", "en", "ja"] as const) {
     expect(topVisible).toBe(true);
   });
 }
+
+test("단골 카드 AC-8 AC-10 375×812에서 첫 답장을 닫으면 탭 바 위에 카드가 오고, 끝까지 내리면 본문이 카드에 가리지 않으며, axe 위반이 없다", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/ko/app");
+  await ready(page);
+  await record(page, "좋아");
+  await page.getByRole("button", { name: /후미의 답장이 왔어요/ }).click();
+  await expect(page.getByRole("dialog", { name: "후미의 답장" })).toBeVisible();
+  await page.keyboard.press("Escape");
+  const card = page.getByRole("complementary", { name: "후미네 마당에 친구가 놀러 와요" });
+  await expect(card).toBeInViewport({ ratio: 1 });
+  const nav = (await page.getByRole("navigation").last().boundingBox())!;
+  expect((await card.boundingBox())!.y + (await card.boundingBox())!.height).toBeLessThanOrEqual(nav.y);
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  // 빈자리와 화면 읽기 전용 글을 뺀 본문의 마지막 칸은 끝까지 내렸을 때 카드 위에서 끝난다
+  const overlap = await card.evaluate((el) => {
+    let last = el.previousElementSibling;
+    while (last && (last.getAttribute("aria-hidden") === "true" || last.getBoundingClientRect().height <= 1)) last = last.previousElementSibling;
+    return last!.getBoundingClientRect().bottom - el.getBoundingClientRect().top;
+  });
+  expect(overlap).toBeLessThanOrEqual(0);
+  expect((await new AxeBuilder({ page }).analyze()).violations).toEqual([]);
+  await card.getByRole("button", { name: "닫기" }).click();
+  await expect(card).toHaveCount(0);
+  // 카드는 누르자마자 걷히고 닫은 것은 뒤이어 저장된다. 저장이 끝난 뒤 새로고침해야 다시 오지 않음을 본다
+  await expect.poll(() => dangolNudgeClosedSaved(page)).toBe(true);
+  await page.reload();
+  await ready(page);
+  await expect(page.getByRole("heading", { name: "오늘 보낸 봉투 좋아" })).toBeVisible();
+  await expect(card).toHaveCount(0);
+});

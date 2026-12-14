@@ -2,32 +2,25 @@
 
 import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
+import type { ReactNode } from "react";
 import { appPath } from "@/shared/lib/appPaths";
 import { TabHead } from "@/shared/ui/TabHead";
 import { GuestLine } from "./GuestLine";
-import { MyRecordsSection } from "./MyRecordsSection";
-import { PlaySection } from "./PlaySection";
-import { ProfileHeader } from "./ProfileHeader";
-import { StampBookSection } from "./StampBookSection";
 import styles from "./Me.module.css";
 
 /**
  * 후미 탭. 저장소를 다 읽은 뒤(AppStoreProvider 안)에만 그려진다. 머리 오른쪽 톱니가 설정 화면을 연다.
- * 위에서부터 소개, 로그인 전 한 줄, 같이 놀기, 내 기록, 우표첩이다.
+ * 머리 아래에 후미네 마당(children)이 오고, 맨 아래가 로그인 전 한 줄이다.
  */
-export function MyPage() {
+export function MyPage({ children }: { children?: ReactNode }) {
   const t = useTranslations("nav");
   const tSettings = useTranslations("settings");
   const locale = useLocale();
   return (
     <div className={styles.page}>
       <TabHead title={t("me")} action={<SettingsLink href={appPath(locale, "/app/me/settings")} label={tSettings("title")} />} />
-      <ProfileHeader />
+      {children}
       <GuestLine />
-      <PlaySection />
-      {/* 받은 답장은 따로 여는 화면이라 결제 안내가 없는 그 화면에서 읽고, 잠긴 우표첩은 탭 맨 아래에 늘 진열한다 */}
-      <MyRecordsSection />
-      <StampBookSection />
     </div>
   );
 }

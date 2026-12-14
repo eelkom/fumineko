@@ -1,4 +1,4 @@
-import { GIFT_PATTERN, GIFT_SEGMENTS, HARD_MOOD, NOTE_MAX, type Mood } from "./constants";
+import { GIFT_PATTERN, GIFT_SEGMENTS, HARD_MOOD, NOTE_INPUT_MAX, NOTE_INPUT_MAX_EN, NOTE_MAX, type Mood } from "./constants";
 import type { DomainDeps } from "./deps";
 import { toLocalDate, type LocalDate } from "./localDate";
 import { newMeta, touch } from "./records";
@@ -10,6 +10,21 @@ const atOnce = (deps: DomainDeps) => {
   const at = deps.now();
   return { meta: newMeta({ uuid: deps.uuid, now: () => at }), localDate: toLocalDate(at) };
 };
+
+/** 한 줄의 글자 수. 코드 포인트로 세어 이모지 하나가 한 글자다 */
+export const noteLength = (note: string): number => [...note].length;
+
+/**
+ * 한 줄 입력의 한도. 화면 언어가 영어면 60자, 그 밖은 30자다.
+ * 이미 그보다 긴 옛 한 줄을 고칠 때는 그 길이까지 두어 그대로 저장해도 잘리지 않는다
+ */
+export function noteInputMax(locale: string, current = ""): number {
+  const base = locale.startsWith("en") ? NOTE_INPUT_MAX_EN : NOTE_INPUT_MAX;
+  return Math.max(base, noteLength(current));
+}
+
+/** 한도를 넘는 입력을 코드 포인트 단위로 자른다. 이모지를 반으로 자르지 않는다 */
+export const clampNote = (note: string, max: number): string => (noteLength(note) > max ? [...note].slice(0, max).join("") : note);
 
 /** 한 줄은 앞뒤 공백을 지우고 최대 길이로 자른다. 비면 남기지 않는다 */
 const cleanNote = (note: string | undefined) => (note ?? "").trim().slice(0, NOTE_MAX);

@@ -1,0 +1,105 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:5131",
+    "name": "오늘 시안 C 2판",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 624,
+    "height": 136,
+    "scale": 2
+  },
+  "frames": {
+    "252:5131": {
+      "name": "오늘 시안 C 2판",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:5135": {
+      "name": "한 줄 입력",
+      "type": "FRAME",
+      "frame": "252:5131",
+      "x": 16,
+      "y": 636,
+      "w": 343,
+      "h": 46,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:5137": {
+      "name": "16/30",
+      "type": "TEXT",
+      "frame": "252:5131",
+      "x": 312,
+      "y": 651,
+      "w": 32,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "16/30",
+        "color": "#b2a89e",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:5142": {
+      "name": "오늘은 쉬기",
+      "type": "TEXT",
+      "frame": "252:5131",
+      "x": 290,
+      "y": 684,
+      "w": 63,
+      "h": 16,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "오늘은 쉬기",
+        "color": "#6b6159",
+        "fontSize": 13,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:5138": {
+      "name": "봉투 보내기",
+      "type": "FRAME",
+      "frame": "252:5131",
+      "x": 16,
+      "y": 706,
+      "w": 343,
+      "h": 40,
+      "fill": "#3a1d0e",
+      "stroke": null,
+      "strokeWidth": null
+    },
+    "252:5139": {
+      "name": "봉투 보내기",
+      "type": "TEXT",
+      "frame": "252:5131",
+      "x": 151,
+      "y": 715,
+      "w": 73,
+      "h": 18,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "봉투 보내기",
+        "color": "#ffffff",
+        "fontSize": 15,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

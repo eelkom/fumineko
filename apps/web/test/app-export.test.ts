@@ -51,7 +51,7 @@ describe("앱에 묶는 정적 빌드", () => {
     expect([...APP_PAGES].sort()).toEqual([...PUBLIC_PAGES].sort());
   });
 
-  it("AC-1 웹 앱 화면, 약관, 화면 파일은 남기고 공유 쪽지, robots, sitemap, 매니페스트, 웹 아이콘은 지운다", () => {
+  it("AC-1 웹 앱 화면, 약관, 화면 파일, 단골 결제 화면 그림은 남기고 공유 쪽지, robots, sitemap, 매니페스트, 웹 아이콘은 지운다", () => {
     out = mkdtempSync(join(tmpdir(), "app-export-"));
     const put = (path: string) => {
       mkdirSync(join(out, path, ".."), { recursive: true });
@@ -59,6 +59,7 @@ describe("앱에 묶는 정적 빌드", () => {
     };
     const kept = [
       "_next/static/chunks/a.js",
+      "dangol/hero.webp",
       "ko/app/index.html",
       "ko/app/index.txt",
       "ko/app/me/settings/index.html",

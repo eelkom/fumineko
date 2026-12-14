@@ -1,0 +1,141 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:9733",
+    "name": "꾸미기 화면 마당 탭",
+    "w": 375,
+    "h": 812
+  },
+  "capture": {
+    "top": 78,
+    "height": 482,
+    "scale": 2
+  },
+  "frames": {
+    "252:9733": {
+      "name": "꾸미기 화면 마당 탭",
+      "w": 375,
+      "h": 812
+    }
+  },
+  "nodes": {
+    "252:9737": {
+      "name": "미리보기 (방울 모자, 눈 오는 마당)",
+      "type": "FRAME",
+      "frame": "252:9733",
+      "x": 16,
+      "y": 80,
+      "w": 343,
+      "h": 232,
+      "fill": null,
+      "stroke": "#3d332b",
+      "strokeWidth": 1
+    },
+    "252:9813": {
+      "name": "탭 마당",
+      "type": "FRAME",
+      "frame": "252:9733",
+      "x": 244,
+      "y": 330,
+      "w": 110,
+      "h": 36,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9815": {
+      "name": "고르기 기본 마당",
+      "type": "FRAME",
+      "frame": "252:9733",
+      "x": 16,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#e0d9cf",
+      "strokeWidth": 1
+    },
+    "252:9816": {
+      "name": "기본 마당",
+      "type": "FRAME",
+      "frame": "252:9733",
+      "x": -16.52,
+      "y": 388,
+      "w": 144.06,
+      "h": 97.44,
+      "fill": null,
+      "stroke": "#3a1d0e",
+      "strokeWidth": 0.41999995708465576
+    },
+    "252:9873": {
+      "name": "기본 마당",
+      "type": "TEXT",
+      "frame": "252:9733",
+      "x": 24,
+      "y": 488,
+      "w": 47,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "기본 마당",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:9874": {
+      "name": "고르기 눈 오는 마당",
+      "type": "FRAME",
+      "frame": "252:9733",
+      "x": 132,
+      "y": 384,
+      "w": 108,
+      "h": 128,
+      "fill": "#ffffff",
+      "stroke": "#3a1d0e",
+      "strokeWidth": 2
+    },
+    "252:9947": {
+      "name": "눈 오는 마당",
+      "type": "TEXT",
+      "frame": "252:9733",
+      "x": 140,
+      "y": 488,
+      "w": 61,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "눈 오는 마당",
+        "color": "#2e261f",
+        "fontSize": 12,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:10032": {
+      "name": "눈 오는 마당은 겨울 계절 선물이에요.",
+      "type": "TEXT",
+      "frame": "252:9733",
+      "x": 16,
+      "y": 540,
+      "w": 183,
+      "h": 14,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "눈 오는 마당은 겨울 계절 선물이에요.",
+        "color": "#6b6159",
+        "fontSize": 12,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    }
+  }
+}

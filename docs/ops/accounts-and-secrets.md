@@ -17,9 +17,8 @@
 
 | 서비스 | 무엇에 쓰나 | 비밀 값의 위치 | 상태 |
 | --- | --- | --- | --- |
-| Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품 | App Store Connect API 키(`.p8`)와 서명 인증서는 GitHub Environments | 예정 |
+| Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품(단골 구독 그룹 `dangol`과 상품 셋, ADR 0020). App Store Server Notifications V2는 Supabase Edge Function 주소로 받는다 | App Store Connect API 키(`.p8`)와 서명 인증서는 GitHub Environments | 예정 |
 | Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON과 업로드 키(`.jks`)는 GitHub Environments | 예정 |
-| RevenueCat | 구독·평생권 관리 | 공개 SDK 키는 웹 빌드 환경 변수(앱 빌드는 GitHub Environments), 비밀 키는 서버 환경 변수 | 예정 |
 | PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 키 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 값 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
@@ -86,6 +85,7 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 - [x] Supabase → Google 공급자 → Client IDs에 웹 클라이언트 ID 뒤로 iOS 클라이언트 ID를 쉼표로 더한다. Skip nonce checks는 끈 채로 둔다
 - [ ] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID`(iOS 클라이언트 ID)를 넣는다. 앱 빌드도 `NEXT_PUBLIC_SUPABASE_URL`·`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`를 쓴다
 - [x] `apps/mobile/ios/App/project.yml`의 빌드 설정 `GOOGLE_REVERSED_CLIENT_ID`에 역순 클라이언트 ID를 넣는다(공개 값이라 커밋해도 된다). Google 시트가 앱으로 돌아오는 URL scheme이다
+- [ ] Apple Developer → Certificates, Identifiers & Profiles → Services → Sign in with Apple for Email Communication에 보내는 주소 `contact@fumineko.com`(또는 도메인 `fumineko.com`)을 등록한다. 이메일 가리기로 가입한 사람의 전달용 주소(`@privaterelay.appleid.com`)로는 등록한 곳에서 보낸 메일만 전달된다. 회원탈퇴 안내가 앱을 못 쓰는 사람에게 전달용 주소로 확인 메일을 보낸다고 약속하므로 출시 전에 한다. 보내려면 Gmail의 "다른 주소에서 메일 보내기"도 필요하다(아래 "도메인")
 - [ ] 기기에서 확인: 웹에서 쓰던 Google 계정으로 앱에 로그인해 기록이 보이는지, Apple로 가입해 회원탈퇴한 뒤 iPhone 설정 → Apple 계정 → Apple로 로그인에서 후미냥이 사라졌는지
 
 Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패하면(설정 누락, Apple 오류) 오류 종류만 알리고 탈퇴는 그대로 한다. 사용자는 iPhone 설정에서 직접 연결을 끊을 수 있다.
@@ -98,6 +98,14 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 - [x] Identifiers의 `com.fumineko.app`과 `com.fumineko.app.widget`(없으면 만든다)에 App Groups를 켜고 위 그룹을 고른다
 - [x] 빌드 기기의 `Config/Local.xcconfig`에 그룹 ID와 팀 ID를 넣는다
 
+### 단골 결제
+
+단골은 StoreKit 2로 앱에서 사고, 계정에 남기는 기록과 App Store 알림은 Supabase Edge Function이 받는다(ADR 0020, `infra/supabase/README.md` "Edge Function"). 따로 넣는 비밀 값은 없다.
+
+- [x] Supabase에 마이그레이션 `dangol_purchases`를 적용하고 `dangol-transactions`, `app-store-notifications`를 배포한다
+- [x] App Store Connect → 앱 → 앱 정보 → App Store 서버 알림에 프로덕션 서버 URL과 Sandbox 서버 URL을 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/app-store-notifications`로, 버전 2로 넣는다. 같은 프로젝트가 두 환경을 함께 받고 기록의 `environment`로 가른다
+- [ ] 넣은 뒤 Sandbox로 테스트 알림을 보내 함수 로그에 `type=TEST`가 남는지 본다
+
 ### 환경 변수
 
 | 변수 | 종류 | Vercel 환경 | 쓰임 |
@@ -105,6 +113,7 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 | `NEXT_PUBLIC_SUPABASE_URL` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | Supabase 프로젝트 주소(`https://<프로젝트 ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 | Production, Preview, Development | publishable 키(`sb_publishable_`로 시작). 접근 통제는 RLS가 한다 |
 | `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID` | 공개 | 없음(앱 빌드 기기의 `.env`에만) | 앱 빌드의 네이티브 Google 로그인. 웹 빌드는 쓰지 않는다 |
+| `NEXT_PUBLIC_IOS_APP_ID` | 공개 | Production, Preview(앱이 App Store에 나온 뒤) | App Store 앱 ID(숫자). 웹의 단골 시트 앱 받기와 iPhone Safari 스마트 앱 배너가 쓴다. 비우면 둘 다 숨긴다 |
 
 secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.
 
@@ -169,4 +178,4 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 - 비밀 값 없는 `terraform.tfvars`와 `.terraform.lock.hcl`은 커밋한다.
 - DNS를 Cloudflare 무료 플랜에 두면 프록시를 켜지 않는다(DNS만 사용).
 - DB는 시점 복구(PITR)와 삭제 보호를 켜고, 로그는 사용자와 가까운 리전에 둔다.
-- 결제를 직접 연동으로 옮길 때는 App Store Server Notifications와 Google Play 실시간 개발자 알림(RTDN)을 받을 엔드포인트가 필요하다.
+- App Store Server Notifications는 Supabase Edge Function이 받는다(위 "단골 결제"). Android 결제를 붙일 때는 Google Play 실시간 개발자 알림(RTDN)을 받을 엔드포인트가 필요하다.

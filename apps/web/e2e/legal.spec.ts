@@ -58,7 +58,7 @@ test("AC-7 오픈소스 라이선스가 세 언어로 로그인 없이 열리고
   for (const [lang, title] of [["ko", "오픈소스 라이선스"], ["en", "Open source licenses"], ["ja", "オープンソースライセンス"]] as const) {
     await page.goto(`/${lang}/licenses`);
     await expect(page.getByRole("heading", { level: 1, name: title })).toBeVisible();
-    for (const name of ["Gaegu", "Klee One", "Noto Sans KR", "Noto Sans JP", "Inter Tight"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
+    for (const name of ["Gaegu", "Hachi Maru Pop", "Noto Sans KR", "Noto Sans JP", "Inter Tight"]) await expect(page.getByText(name, { exact: true })).toBeVisible();
     await expect(page.getByRole("link", { name: "SIL Open Font License 1.1" })).toHaveAttribute("href", "https://openfontlicense.org");
   }
   await page.goto("/ko/licenses");
