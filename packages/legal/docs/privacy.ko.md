@@ -19,7 +19,7 @@
 
 | 구분 | 항목 | 언제 |
 | --- | --- | --- |
-| 로그인(필수) | Google 계정 이메일, 이름과 프로필 사진 주소(Google이 넘겨주는 값), 계정 식별자 | Google로 로그인할 때 |
+| 로그인(필수) | Google로 로그인하면 Google 계정 이메일, 이름과 프로필 사진 주소(Google이 넘겨주는 값). Apple로 로그인하면 Apple 계정 이메일(이용자가 이메일 가리기를 고르면 Apple이 만든 전달용 주소). 어느 쪽이든 계정 식별자 | Google이나 Apple로 로그인할 때 |
 | 동기화(필수) | 기분 우표와 봉투의 한 줄, 마디, 쉬어 가기 기록, 캐릭터 이름, 서비스 설정 | 로그인하고 기록을 맞출 때 |
 | 동의 기록(필수) | 동의한 약관과 처리방침의 판, 만 14세 이상 확인, 동의 시각 | 처음 로그인할 때 |
 | 자동 수집 | 접속 기록(IP 주소, 접속 시각, 브라우저와 기기 종류), IP로 추정한 국가 수준의 위치, 오류 정보, 서비스 이용 기록, 익명 기기 식별자 | 서비스를 쓰는 동안 |
@@ -55,10 +55,11 @@
 | Cloudflare, Inc.(미국) | 문의 메일 전달 | 이메일 주소, 문의 내용 | 미국 등 | 전달 즉시 파기 |
 | Cloudflare, Inc.(미국) | 암호화한 백업 보관(Cloudflare R2) | 로그인 정보, 동기화한 기록, 동의 기록, 단골 구매 항목 | 아시아 태평양 지역 등 | 백업을 만든 날로부터 30일(지나면 하루 안에 삭제) |
 | GitHub, Inc.(미국) | 백업 작업 실행(GitHub Actions) | 로그인 정보, 동기화한 기록, 동의 기록, 단골 구매 항목 | 미국 등 | 작업이 끝나면 바로 파기 |
+| Apple Inc.(미국) | 로그인 수단 | 로그인 정보 | 미국 등 | 계정을 지울 때까지 |
 | Google LLC(미국) | 로그인 수단, 문의 메일 보관 | 로그인 정보, 이메일 주소, 문의 내용 | 미국 등 | 로그인 정보는 계정을 지울 때까지, 문의는 3장 3항과 같음 |
 
 1. 이전 시기와 방법: 서비스를 쓰는 동안 그때그때 암호화된 네트워크로 보냅니다. 백업은 하루 한 번 만들고, 운영자만 가진 키로 암호화한 뒤 보관하는 곳으로 보냅니다.
-2. 처리를 맡은 곳의 개인정보 문의처: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog 확인 뒤 적습니다, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, GitHub https://support.github.com/contact/privacy, Google https://support.google.com/policies?p=privpol_privts
+2. 처리를 맡은 곳의 개인정보 문의처: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog 확인 뒤 적습니다, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, GitHub https://support.github.com/contact/privacy, Apple https://www.apple.com/legal/privacy/contact/, Google https://support.google.com/policies?p=privpol_privts
 3. 분석과 오류 정보에는 계정 식별자, 이메일, 기록 본문을 담지 않습니다. 로그인하면 계정 식별자를 그대로 보내지 않고 바꾼 값(가명)으로 그 계정의 기기들을 묶습니다. 접속 IP는 국가 수준의 위치를 추정하는 데만 쓰고 저장하지 않습니다.
 4. 거부 방법과 그 효과: 로그인하지 않고 쓰면 로그인, 동기화, 동의 기록, 단골 구매에 관한 이전은 일어나지 않고, 기록은 기기에만 남습니다. 계정을 지우면 그 뒤로는 이전하지 않습니다. 이용 분석은 설정 화면의 개인정보 묶음에서 끌 수 있고, 끄면 그 브라우저는 이용 분석과 방문 통계를 보내지 않고 저장된 익명 기기 식별자를 지웁니다. 브라우저가 추적 거부(GPC) 신호를 보내도 보내지 않습니다. 끄더라도 서비스는 그대로 쓸 수 있습니다. 오류 수집은 서비스를 안정적으로 제공하고 고치는 데 필요한 최소한의 정보라 따로 끄는 설정은 없습니다.
 5. 처리를 맡은 곳이 바뀌면 이 처리방침을 고쳐 알립니다.

@@ -19,7 +19,7 @@ The Operator processes personal information only for the purposes below. If a pu
 
 | Category | Items | When |
 | --- | --- | --- |
-| Sign-in (required) | Google account email, name and profile picture URL (as provided by Google), account identifier | When you sign in with Google |
+| Sign-in (required) | With Google: Google account email, name and profile picture URL (as provided by Google). With Apple: Apple account email (or a relay address made by Apple if you choose Hide My Email). Either way: account identifier | When you sign in with Google or Apple |
 | Sync (required) | Mood stamps and the line on each envelope, segments, rest records, character names, settings | When you sign in and your records sync |
 | Consent record (required) | Versions of the Terms and this policy you agreed to, confirmation that you are 14 or older, time of agreement | When you sign in for the first time |
 | Collected automatically | Access logs (IP address, access time, browser and device type), country-level location estimated from the IP, error information, service usage records, anonymous device identifier | While you use the Service |
@@ -55,10 +55,11 @@ The Operator entrusts processing to the companies below. Some of them process or
 | Cloudflare, Inc. (USA) | Forwarding inquiry emails | Email address, content of your message | USA and elsewhere | Destroyed once forwarded |
 | Cloudflare, Inc. (USA) | Storing encrypted backups (Cloudflare R2) | Sign-in information, synced records, consent records, membership purchase items | Asia-Pacific region and elsewhere | 30 days from when the backup was made (then deleted within a day) |
 | GitHub, Inc. (USA) | Running the backup job (GitHub Actions) | Sign-in information, synced records, consent records, membership purchase items | USA and elsewhere | Destroyed as soon as the job ends |
+| Apple Inc. (USA) | Sign-in | Sign-in information | USA and elsewhere | Until you delete your account |
 | Google LLC (USA) | Sign-in, storing inquiry emails | Sign-in information, email address, content of your message | USA and elsewhere | Sign-in information until you delete your account; inquiries as in section 3, item 3 |
 
 1. Time and method of transfer: sent over an encrypted network whenever needed while you use the Service. A backup is made once a day, encrypted with a key only the Operator holds, and then sent to where it is stored.
-2. Processors' privacy contacts: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog to be added after confirmation, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, GitHub https://support.github.com/contact/privacy, Google https://support.google.com/policies?p=privpol_privts
+2. Processors' privacy contacts: Supabase privacy@supabase.com, Vercel privacy@vercel.com, PostHog to be added after confirmation, Sentry compliance@sentry.io, Cloudflare privacyquestions@cloudflare.com, GitHub https://support.github.com/contact/privacy, Apple https://www.apple.com/legal/privacy/contact/, Google https://support.google.com/policies?p=privpol_privts
 3. Analytics and error information do not contain your account identifier, email or record text. When you sign in, we link that account's devices with a pseudonymous value derived from the account identifier, not the identifier itself. Your IP is used only to estimate a country-level location and is not stored.
 4. How to refuse and what happens: if you use the Service without signing in, no transfers for sign-in, sync, consent records or membership purchases take place, and your records stay only on your device. After you delete your account, no further transfers take place. You can turn usage analytics off under Privacy in Settings; that browser then sends no usage analytics or visit statistics and the stored anonymous device identifier is deleted. Nothing is sent either if your browser sends a Global Privacy Control (GPC) signal. You can keep using the Service with analytics off. Error collection is the minimum needed to run and fix the Service reliably, so there is no separate setting to turn it off.
 5. If a processor changes, we will update this policy and let you know.
