@@ -98,6 +98,19 @@ export function mergeProfile(a: Profile, b: Profile): Profile {
   return { ...merged, ...once, updatedAt: updatedAt() };
 }
 
+/**
+ * 처음 계정에 붙는 기기가 받을 프로필. 기기에서 막 만든 기본 프로필이 계정 것을 덮지 않게 계정 판을 따르되,
+ * 로그인 전에 그 기기에서 골라 본 단골 상자, 받은 계절 선물, 결제한 적은 지우지 않고 더한다. 계정에 마당이 없으면 기기 마당을 남긴다.
+ * 더한 것이 있으면 고친 시각을 둘보다 1ms 늦게 해 서버가 새 판으로 받게 한다
+ */
+export function joinedProfile(account: Profile, device: Profile | undefined): Profile {
+  if (!device?.yard || account.deletedAt !== undefined) return account;
+  const yard = account.yard ? keptYard(account.yard, device.yard) : device.yard;
+  if (yard === account.yard) return account;
+  const updatedAt = new Date(Math.max(timeOf(account.updatedAt), timeOf(device.updatedAt)) + 1).toISOString();
+  return { ...account, yard, updatedAt };
+}
+
 /** 두 목록을 이긴 쪽 순서로 잇고 진 쪽에만 있는 것을 뒤에 붙인다 */
 const union = (win: string[] | undefined, lose: string[] | undefined): string[] | undefined => {
   const extra = (lose ?? []).filter((x) => !win?.includes(x));
