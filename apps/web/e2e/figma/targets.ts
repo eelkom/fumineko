@@ -320,7 +320,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       body: { id: "256:24821", kind: "text", props: ["x", "y", "color", "fontSize", "fontWeight"], find: (p) => dangolSheet(p).getByText(/^앱에서는 후미네 마당에/), ...FIXED_WIDTH },
     },
   },
-{
+  {
     name: "settings",
     frame: "256:24507",
     path: "/ko/app/me/settings",
