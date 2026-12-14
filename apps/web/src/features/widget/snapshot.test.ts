@@ -35,7 +35,16 @@ describe("위젯 자료 한 벌", () => {
 
   it("AC-1 AC-2 후미 위젯 글은 앱이 고른 언어로 풀어 쓴다", () => {
     const [today] = build("ko").days;
-    expect(today!.fumi).toMatchObject({ state: "waiting", stamp: "frame", length: "허리 35cm", status: "오늘 봉투를 기다려요", bubble: "천천히 해. 여기 있을게." });
+    expect(today!.fumi).toMatchObject({ state: "waiting", stamp: "frame", met: "만난 지 7일", status: "오늘 봉투를 기다려요", bubble: "천천히 해. 여기 있을게." });
+  });
+
+  it("AC-1 후미와 만난 지 N일은 첫 마디가 생긴 날부터 세어 세 언어로 쓰고, 연속 일수는 없다", () => {
+    // 첫 마디는 12월 2일, 오늘은 12월 8일
+    expect(build("ko").days.slice(0, 2).map((d) => d.fumi.met)).toEqual(["만난 지 7일", "만난 지 8일"]);
+    expect(build("en").days[0]!.fumi.met).toBe("7 days together");
+    expect(build("ja").days[0]!.fumi.met).toBe("出会って7日");
+    expect(build("ko", { entries: [], segments: [], timers: [] }).days[0]!.fumi.met).toBe("만난 지 1일");
+    expect(JSON.stringify(build("ko"))).not.toMatch(/연속|streak/i);
   });
 
   it("AC-1 쉰 날은 앱의 쉬는 날 문구다", () => {

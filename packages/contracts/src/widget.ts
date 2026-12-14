@@ -7,7 +7,7 @@ import * as z from "zod/mini";
  * 문구는 앱이 고른 언어로 이미 풀어 쓴 글이라 위젯은 번역 파일을 갖지 않는다. 한 줄 기록 글은 담지 않는다.
  * 모양을 바꾸면 `WIDGET_SNAPSHOT_VERSION`을 올린다. 위젯은 모르는 버전을 자료 없음으로 본다
  */
-export const WIDGET_SNAPSHOT_VERSION = 1;
+export const WIDGET_SNAPSHOT_VERSION = 2;
 export const WIDGET_SNAPSHOT_FILE = "widget.json";
 
 const text = z.string();
@@ -25,11 +25,12 @@ const widgetCellSchema = z.object({
 
 const widgetDaySchema = z.object({
   date: localDateSchema,
-  /** 후미 작은, 중간. state는 그림(잠듦, 기본, 반가움, 쉼)을 고르고, band는 허리 우표 무늬(엉덩이 쪽부터 머리 쪽까지) */
+  /** 후미 작은, 중간(무료 기록 위젯). state는 그림(잠듦, 기본, 반가움, 쉼)을 고르고, band는 허리 우표 무늬(엉덩이 쪽부터 머리 쪽까지) */
   fumi: z.object({
     state: z.enum(["waiting", "sent", "rested"]),
     stamp,
-    length: text,
+    /** 후미와 만난 지 N일 */
+    met: text,
     status: text,
     bubble: text,
     band: z.array(patternIdSchema),

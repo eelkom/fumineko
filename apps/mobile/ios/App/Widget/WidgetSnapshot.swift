@@ -43,7 +43,7 @@ struct WidgetDay: Decodable, Equatable {
         enum State: String, Decodable { case waiting, sent, rested }
         let state: State
         let stamp: WidgetStamp
-        let length: String
+        let met: String
         let status: String
         let bubble: String
         /// 허리 우표 무늬. 엉덩이 쪽부터 머리 쪽까지

@@ -2,7 +2,6 @@ import { WIDGET_SNAPSHOT_VERSION, type WidgetSnapshot, type WidgetSnapshotCell, 
 import { addDays, localDateToDate, weekRange, type LocalDate, type WidgetCell, type WidgetDay } from "@fumineko/domain";
 import type { Locale } from "@fumineko/i18n/locales";
 import type { useTranslations } from "next-intl";
-import { formatLength } from "@/shared/lib/formatLength";
 import { endsWithConsonant } from "@/shared/lib/koParticle";
 
 type Translate = ReturnType<typeof useTranslations<never>>;
@@ -34,7 +33,7 @@ export function widgetSnapshot({ days, locale, t, name, newsOn }: { days: readon
         fumi: {
           state: day.fumi,
           stamp: day.todayStamp,
-          length: t("today.length", { length: formatLength(day.lengthCm, locale) }),
+          met: t("widget.met", { n: day.metDay }),
           status: t(STATUS[day.fumi]),
           bubble: t(`today.bubble.${day.bubble}`),
           band: day.band,

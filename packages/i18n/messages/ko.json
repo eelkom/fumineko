@@ -511,6 +511,7 @@
   },
   "widget": {
     "waiting": "오늘 봉투를 기다려요",
+    "met": "만난 지 {n}일",
     "sent": "오늘 봉투 보냈어요",
     "weekTitle": "이번 주",
     "weekSent": "7일 중 {count}일 보냈어요",
@@ -519,7 +520,7 @@
     "newsOff": "{name}의 소식을 받으면 날마다 편지가 와요",
     "gallery": {
       "fumiName": "후미",
-      "fumiAbout": "후미와 허리 길이, 오늘 봉투를 보냈는지 봐요",
+      "fumiAbout": "후미와 만난 날, 오늘 봉투를 보냈는지 봐요",
       "calendarName": "감정 달력",
       "calendarAbout": "날마다 붙인 기분 우표를 달력으로 봐요",
       "letterName": "후미의 편지",
