@@ -85,11 +85,28 @@ describe("꾸미기 화면", () => {
     expect(await screen.findByRole("tab", { name: "목", selected: true })).toBeTruthy();
   });
 
-  it("AC-3 단골이 아니면 고를 수 없고 미리보기에도 입히지 않는다", async () => {
-    Object.assign(build, { app: false, active: false });
+  it.each([
+    { app: true, title: "앱의 무료 사용자" },
+    { app: false, title: "웹" },
+  ])("AC-4 $title는 잠긴 칸을 눌러도 입지 않고 단골 창(앱은 결제 화면, 웹은 단골 시트)이 열린다", async ({ app }) => {
+    Object.assign(build, { app, active: false });
     const store = renderScreen();
-    await userEvent.click(await screen.findByRole("button", { name: "방울 모자" }));
+    const hat = await screen.findByRole("button", { name: "방울 모자 단골에게 열려요" });
+    expect(hat.parentElement?.querySelector("[data-lock]")).not.toBeNull();
+    expect(screen.getByRole("button", { name: "없음" }).getAttribute("aria-pressed")).toBe("true");
+    expect(screen.getByText(/단골이 되면 머리, 목, 마당을 꾸밀 수 있어요./)).toBeTruthy();
+    await userEvent.click(hat);
+    // jsdom은 dialog의 showModal이 없어 결제 화면을 열린 대화상자로 보지 않으므로, 앱은 결제 화면의 제목으로 본다
+    if (app) expect(await screen.findByText("단골이 되면")).toBeTruthy();
+    else expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
     expect(preview().querySelector("[data-wear]")).toBeNull();
+  });
+
+  it("AC-4 무료는 단골 혜택 보기로도 단골 창을 연다", async () => {
+    Object.assign(build, { app: false, active: false });
+    renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "단골 혜택 보기" }));
+    expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
   });
 });

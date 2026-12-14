@@ -76,8 +76,12 @@
   gap: 22px var(--space-2);
   margin-top: 18px;
 }
+.cell {
+  position: relative;
+}
 .choice {
   position: relative;
+  width: 100%;
   height: 128px;
   overflow: hidden;
   padding: 0;
@@ -101,6 +105,9 @@
 .grid[data-slot="neck"] .art {
   left: -8px;
 }
+.art[data-locked] {
+  opacity: 0.45;
+}
 .name {
   position: absolute;
   left: var(--space-2);
@@ -111,11 +118,44 @@
 .choice[aria-pressed="true"] .name {
   font-weight: 700;
 }
-/* 안내 한 줄은 칸 아래 28에 온다(Figma 252:9307) */
+/* 잠긴 칸 오른쪽 위 "단골" 딱지(Figma 252:10116) */
+.badge {
+  position: absolute;
+  pointer-events: none;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 16px;
+  padding: 0 6px;
+  background: var(--color-brown);
+  color: var(--color-stage);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* 안내 한 줄은 칸 아래 28에 오고, 잠긴 화면의 두 줄 안내는 22에 와서 버튼과 함께 묶인다(Figma 252:9307, 252:10187) */
 .note {
   margin: 28px 0 0;
   font-size: 12px;
   line-height: 18px;
   color: var(--color-ink-warm);
   white-space: pre-line;
+}
+.note[data-locked] {
+  margin-top: 22px;
+}
+.cta {
+  display: block;
+  width: 100%;
+  height: 48px;
+  margin-top: 20px;
+  border: 0;
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+  font: inherit;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
 }

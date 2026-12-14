@@ -717,7 +717,10 @@
         "neck": "Neck"
       },
       "none": "None",
+      "badge": "Member",
       "note": "What you pick shows up in the yard right away.",
+      "lockedNote": "Members can dress up the head, the neck and the yard.\nWhen the trial ends, what you picked stays in the member box.",
+      "cta": "See member perks",
       "preview": "Dress-up preview"
     },
     "dangolCard": {
