@@ -5,24 +5,33 @@ struct SnapshotEntry: TimelineEntry {
     let date: Date
     /// 자료가 없으면 nil
     let day: WidgetDay?
+    /// 날과 상관없는 자료(단골 여부, 시각 글, 잠긴 위젯 글). 자료가 없으면 nil
+    var snapshot: WidgetSnapshot? = nil
+
+    /// 단골 위젯이 이 시각에 잠겨 있는가. 자료가 없으면 빈 상태라 잠그지 않는다
+    var locked: Bool { snapshot.map { !$0.isRegular(at: date) } ?? false }
 }
 
-/// App Group 폴더의 자료를 읽어 지금과 그 뒤 로컬 자정마다 항목을 둔다. 앱이 자료를 새로 쓰면 곧바로 다시 묻는다
+/// App Group 폴더의 자료를 읽어 지금과 그 뒤 로컬 자정마다(hourly면 한 시간마다), 단골이 끝나는 시각에 항목을 둔다.
+/// 앱이 자료를 새로 쓰면 곧바로 다시 묻는다
 struct SnapshotProvider: TimelineProvider {
+    var hourly = false
+
     func placeholder(in context: Context) -> SnapshotEntry {
         SnapshotEntry(date: Date(), day: nil)
     }
 
     func getSnapshot(in context: Context, completion: @escaping (SnapshotEntry) -> Void) {
         let now = Date()
-        let day = WidgetSnapshot.load(from: Self.sharedFolder())?.day(on: LocalDay.string(now, calendar: LocalDay.calendar))
-        completion(SnapshotEntry(date: now, day: day))
+        let snapshot = WidgetSnapshot.load(from: Self.sharedFolder())
+        let day = snapshot?.day(on: LocalDay.string(now, calendar: LocalDay.calendar))
+        completion(SnapshotEntry(date: now, day: day, snapshot: snapshot))
     }
 
     func getTimeline(in context: Context, completion: @escaping (Timeline<SnapshotEntry>) -> Void) {
         let snapshot = WidgetSnapshot.load(from: Self.sharedFolder())
-        let items = WidgetTimeline.items(now: Date(), snapshot: snapshot, calendar: LocalDay.calendar)
-        let entries = items.map { SnapshotEntry(date: $0.date, day: $0.day) }
+        let items = WidgetTimeline.items(now: Date(), snapshot: snapshot, calendar: LocalDay.calendar, hourly: hourly)
+        let entries = items.map { SnapshotEntry(date: $0.date, day: $0.day, snapshot: snapshot) }
         // 자료가 없으면 앱이 자료를 쓰며 다시 그리게 할 때까지 기다린다. 있으면 마지막 항목(마지막 날 다음 자정) 뒤에 다시 묻는다
         completion(Timeline(entries: entries, policy: snapshot == nil ? .never : .atEnd))
     }
@@ -31,5 +40,18 @@ struct SnapshotProvider: TimelineProvider {
     static func sharedFolder() -> URL? {
         guard let group = Bundle.main.object(forInfoDictionaryKey: "FuminekoAppGroup") as? String, !group.isEmpty else { return nil }
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
+    }
+}
+
+/// 누르면 여는 앱 화면. 웹의 `platform/widgetLink`가 받는 주소와 같다
+enum WidgetLink {
+    static let today = URL(string: "fumineko://today")!
+    static let report = URL(string: "fumineko://report")!
+    /// 후미 탭(마당과 단골 안내)
+    static let yard = URL(string: "fumineko://yard")!
+
+    /// 잠긴 단골 위젯은 단골 혜택을 볼 수 있는 후미 탭을 연다
+    static func regular(_ entry: SnapshotEntry, open url: URL) -> URL {
+        entry.locked ? yard : url
     }
 }

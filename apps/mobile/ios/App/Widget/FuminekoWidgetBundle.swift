@@ -1,7 +1,7 @@
 import SwiftUI
 import WidgetKit
 
-/// 홈 화면 위젯 세 가지. 자료는 앱이 App Group 폴더에 쓴 JSON 한 벌이고, 그림은 이 확장의 Assets에 있다.
+/// 홈 화면 위젯 네 가지. 마당, 감정 달력, 편지는 단골 위젯이라 단골이 아니면 잠긴 모습이고 누르면 후미 탭이 열린다. 자료는 앱이 App Group 폴더에 쓴 JSON 한 벌이고, 그림은 이 확장의 Assets에 있다.
 /// 위젯 안에서 누르는 버튼은 없고, 누르면 앱 전용 주소로 앱의 알맞은 화면이 열린다
 @main
 struct FuminekoWidgetBundle: WidgetBundle {
@@ -9,13 +9,8 @@ struct FuminekoWidgetBundle: WidgetBundle {
         FumiWidget()
         CalendarWidget()
         LetterWidget()
+        YardWidget()
     }
-}
-
-/// 누르면 여는 앱 화면. 웹의 `platform/widgetLink`가 받는 주소와 같다
-enum WidgetLink {
-    static let today = URL(string: "fumineko://today")!
-    static let report = URL(string: "fumineko://report")!
 }
 
 struct FumiWidget: Widget {
@@ -33,7 +28,7 @@ struct FumiWidget: Widget {
 struct CalendarWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "CalendarWidget", provider: SnapshotProvider()) { entry in
-            FamilyReader { CalendarWidgetView(entry: entry, family: $0) }.widgetURL(WidgetLink.report)
+            FamilyReader { CalendarWidgetView(entry: entry, family: $0) }.widgetURL(WidgetLink.regular(entry, open: WidgetLink.report))
         }
         .configurationDisplayName(WidgetText.string("calendarName"))
         .description(WidgetText.string("calendarAbout"))
@@ -45,11 +40,24 @@ struct CalendarWidget: Widget {
 struct LetterWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: "LetterWidget", provider: SnapshotProvider()) { entry in
-            LetterWidgetView(entry: entry).widgetURL(WidgetLink.today)
+            LetterWidgetView(entry: entry).widgetURL(WidgetLink.regular(entry, open: WidgetLink.today))
         }
         .configurationDisplayName(WidgetText.string("letterName"))
         .description(WidgetText.string("letterAbout"))
         .supportedFamilies([.systemMedium])
+        .edgeToEdge()
+    }
+}
+
+/// 한 시간마다 무대가 바뀌는 마당 위젯
+struct YardWidget: Widget {
+    var body: some WidgetConfiguration {
+        StaticConfiguration(kind: "YardWidget", provider: SnapshotProvider(hourly: true)) { entry in
+            FamilyReader { YardWidgetView(entry: entry, family: $0) }.widgetURL(WidgetLink.yard)
+        }
+        .configurationDisplayName(WidgetText.string("yardName"))
+        .description(WidgetText.string("yardAbout"))
+        .supportedFamilies([.systemMedium, .systemLarge])
         .edgeToEdge()
     }
 }

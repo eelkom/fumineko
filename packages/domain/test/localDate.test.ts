@@ -1,7 +1,7 @@
 import fc from "fast-check";
 import { afterEach, describe, expect, it } from "vitest";
 import * as z from "zod/mini";
-import { addDays, addMonths, daysBetween, isLocalDate, localDateSchema, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
+import { addDays, addMonths, daysBetween, isLocalDate, localDateAtHour, localDateSchema, localDateToDate, toLocalDate, weekdayMon0 } from "../src";
 
 const date = fc
   .date({ min: new Date(Date.UTC(1970, 0, 1)), max: new Date(Date.UTC(2200, 0, 1)), noInvalidDate: true })
@@ -92,5 +92,12 @@ describe("localDate", () => {
   it("주는 월요일에 시작한다", () => {
     expect(weekdayMon0("2026-11-23")).toBe(0);
     expect(weekdayMon0("2026-11-29")).toBe(6);
+  });
+
+  it("localDateAtHour는 그 날짜의 기기 시간대 그 시각이다", () => {
+    const at = localDateAtHour("2026-12-02", 17);
+    expect(toLocalDate(at)).toBe("2026-12-02");
+    expect(at.getHours()).toBe(17);
+    expect(localDateAtHour("2026-12-02", 0).getHours()).toBe(0);
   });
 });

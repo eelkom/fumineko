@@ -12,6 +12,7 @@ import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { YardWeather } from "@/entities/pet/YardWeather";
 import { skyAt } from "@/entities/pet/sky";
+import { POSE_FACE } from "@/entities/pet/poseFace";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
 
@@ -24,22 +25,6 @@ const YARD_GROUND = 322;
 const SHOW_MS = 2400;
 const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as const satisfies Record<Mood, Expression>;
 
-/**
- * 자세마다의 얼굴(Figma 252:3041). 무료 마당은 기분 얼굴 다섯, 기다리는 얼굴(기본), 자는 얼굴만 쓴다.
- * 꾸벅과 졸린 눈은 자는 얼굴을 쓰되 잠든 것이 아니라서 z를 CSS로 숨긴다(Yard.module.css)
- */
-const POSE_FACE = {
-  sleep: "sleep",
-  sulky: "meh",
-  greet: "good",
-  stretch: "good",
-  doze: "sleep",
-  sunset: "base",
-  drowsy: "sleep",
-  roll: "great",
-  nap: "sleep",
-  rest: "good",
-} as const satisfies Record<FumiPose, Expression>;
 
 /** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 누른 뒤 잠깐은 그날 기분 표정, 문지르는 동안은 좋은 얼굴, 그 밖에는 자세의 얼굴이다 */
 function faceOf({ pose, tapped, purring, todayMood }: { pose: FumiPose; tapped: boolean; purring: boolean; todayMood: Mood | null }): Expression {

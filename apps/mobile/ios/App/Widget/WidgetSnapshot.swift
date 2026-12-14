@@ -5,14 +5,61 @@ import Foundation
 struct WidgetSnapshot: Decodable, Equatable {
     let version: Int
     let locale: String
+    /// 단골인가와, 갱신하지 않는 단골이 끝나는 ISO 시각(갱신되거나 평생이면 nil)
+    let dangol: Dangol
+    /// 마당 위젯 캡션의 머리 글과 0시부터 23시까지의 시각 글
+    let yard: YardText
+    /// 잠긴 위젯의 위젯 이름과 두 줄
+    let lock: Lock
     /// 앱을 연 날부터 날짜 순서로 이어진 날들(보통 14일)
     let days: [WidgetDay]
+
+    struct Dangol: Decodable, Equatable {
+        let regular: Bool
+        let until: String?
+    }
+
+    struct YardText: Decodable, Equatable {
+        let label: String
+        let hours: [String]
+    }
+
+    struct Lock: Decodable, Equatable {
+        let yard: String
+        let calendar: String
+        let letter: String
+        let body: String
+        let action: String
+    }
+
+    /// 단골이 끝나는 시각. 없거나 읽을 수 없으면 nil
+    var untilDate: Date? {
+        guard let until = dangol.until else { return nil }
+        let fractional = ISO8601DateFormatter()
+        fractional.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
+        return fractional.date(from: until) ?? ISO8601DateFormatter().date(from: until)
+    }
+
+    /// 그 시각에 단골 위젯(마당, 감정 달력, 편지)이 열려 있는가. 단골이 끝나는 시각부터는 앱을 열지 않아도 잠근다.
+    /// 끝나는 시각을 읽지 못하면 앱이 단골이라 한 대로 둔다
+    func isRegular(at date: Date) -> Bool {
+        guard dangol.regular else { return false }
+        guard let until = untilDate else { return true }
+        return date < until
+    }
+
+    /// 그 시각의 캡션 시각 글. 시각 글이 모자라면 빈 글이다
+    func hourText(at date: Date, calendar: Calendar) -> String {
+        let hour = calendar.component(.hour, from: date)
+        return yard.hours.indices.contains(hour) ? yard.hours[hour] : ""
+    }
 
     /// 모르는 버전, 깨진 JSON, 빈 자료는 모두 자료 없음(nil)이다
     static func decode(_ data: Data) -> WidgetSnapshot? {
         struct Header: Decodable { let version: Int }
         guard let header = try? JSONDecoder().decode(Header.self, from: data), header.version == WidgetContract.version,
-              let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data), !snapshot.days.isEmpty
+              let snapshot = try? JSONDecoder().decode(WidgetSnapshot.self, from: data), !snapshot.days.isEmpty,
+              snapshot.days.allSatisfy({ !$0.yard.slots.isEmpty })
         else { return nil }
         return snapshot
     }
@@ -38,6 +85,7 @@ struct WidgetDay: Decodable, Equatable {
     let week: Week
     let month: Month
     let letter: Letter
+    let yard: Yard
 
     struct Fumi: Decodable, Equatable {
         enum State: String, Decodable { case waiting, sent, rested }
@@ -70,6 +118,32 @@ struct WidgetDay: Decodable, Equatable {
         let body: String
         let sign: String
         let off: Bool
+    }
+
+    /// 마당 중간과 큰. slots는 from 순서이고 첫 칸은 0시다
+    struct Yard: Decodable, Equatable {
+        let met: String
+        let metLong: String
+        let postmark: String
+        let head: WidgetHeadWear?
+        let neck: WidgetNeckWear?
+        let theme: WidgetYardTheme?
+        let slots: [Slot]
+
+        /// 그 시(0~23)에 그리는 무대. 그 시보다 늦게 시작하는 칸은 고르지 않는다
+        func slot(hour: Int) -> Slot {
+            slots.last(where: { $0.from <= hour }) ?? slots[0]
+        }
+
+        struct Slot: Decodable, Equatable {
+            let from: Int
+            let sky: WidgetSky
+            let face: WidgetFace
+            let friends: [WidgetFriend]
+            let tone: WidgetTone
+            /// 캡션 제목. 줄바꿈이 있으면 중간 위젯은 두 줄로, 큰 위젯은 한 줄로 싣는다
+            let title: String
+        }
     }
 
     struct Cell: Decodable, Equatable {

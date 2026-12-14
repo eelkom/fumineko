@@ -8,7 +8,10 @@ struct CalendarWidgetView: View {
     let family: WidgetFamily
 
     var body: some View {
-        if let day = entry.day {
+        if let snapshot = entry.snapshot, entry.day != nil, entry.locked {
+            LockedWidgetView(name: snapshot.lock.calendar, lock: snapshot.lock,
+                             size: family == .systemLarge ? WidgetSize.large : WidgetSize.medium)
+        } else if let day = entry.day {
             if family == .systemLarge {
                 month(day.month)
             } else {

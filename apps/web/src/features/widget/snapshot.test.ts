@@ -1,5 +1,5 @@
 import { widgetSnapshotSchema } from "@fumineko/contracts/widget";
-import { WIDGET_DAYS, widgetDays, type Entry, type ReportData, type Segment } from "@fumineko/domain";
+import { emptyYard, WIDGET_DAYS, widgetDays, type Entry, type ReportData, type Segment, type YardState } from "@fumineko/domain";
 import { LOCALES, messages, type Locale } from "@fumineko/i18n";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
@@ -20,8 +20,20 @@ function week(): ReportData {
   return { entries, segments, timers: [] };
 }
 
-const build = (locale: Locale, data: ReportData = week(), name = "후미", newsOn = true) =>
-  widgetSnapshot({ days: widgetDays(data, "2026-12-08"), locale, name, newsOn, t: createTranslator({ locale, messages: messages[locale] }) as never });
+const OPENED: YardState = { ...emptyYard(), lastOpenedOn: "2026-12-08" };
+const REGULAR = { regular: true, until: null };
+
+const build = (locale: Locale, data: ReportData = week(), name = "후미", newsOn = true, state: YardState = OPENED, dangol: { regular: boolean; until: Date | null } = REGULAR) =>
+  widgetSnapshot({
+    days: widgetDays(data, "2026-12-08"),
+    locale,
+    name,
+    newsOn,
+    // 12-02에 처음 만나 12-08은 7일째, 셋이 모이는 날이다
+    yard: { state, firstMet: "2026-12-02", entries: data.entries },
+    dangol,
+    t: createTranslator({ locale, messages: messages[locale] }) as never,
+  });
 
 describe("위젯 자료 한 벌", () => {
   it("AC-11 세 언어 모두 계약 모양을 지키고 2주 치를 담는다", () => {
@@ -78,6 +90,43 @@ describe("위젯 자료 한 벌", () => {
   it("AC-6 소식을 끈 사람에게는 그날 소식 대신 소식을 받으면 편지가 온다는 한 줄이다", () => {
     const letter = build("ko", week(), "후미", false).days[0]!.letter;
     expect(letter).toEqual({ date: "LETTER 12.8", body: "후미의 소식을 받으면 날마다 편지가 와요", sign: "후미가", off: true });
+  });
+
+  it("FR-WIDGET-06 AC-2 AC-4 마당 무대는 시마다 하늘, 표정, 친구, 우표 색, 캡션 제목을 담는다", () => {
+    const [today, tomorrow] = build("ko").days;
+    expect(today!.yard).toMatchObject({ met: "만난 지 7일", metLong: "후미와 만난 지 7일", postmark: "12.8", theme: null });
+    expect(today!.yard.slots.map((s) => [s.from, s.sky, s.face, s.friends.length, s.tone])).toEqual([
+      [0, "night", "sleep", 0, "night"],
+      [6, "morning", "good", 3, "yellow"],
+      [11, "day", "sleep", 3, "yellow"],
+      [17, "evening", "base", 3, "yellow"],
+      [21, "night", "sleep", 0, "night"],
+    ]);
+    expect(today!.yard.slots.map((s) => s.title)).toEqual(["졸린 눈으로\n기다려요", "친구들이 모두\n놀러 왔어요", "친구들이 모두\n놀러 왔어요", "친구들이 모두\n놀러 왔어요", "졸린 눈으로\n기다려요"]);
+    // 8일째는 포테 차례
+    expect(tomorrow!.yard.slots[1]).toMatchObject({ friends: ["pote"], title: "포테가\n놀러 왔어요" });
+  });
+
+  it("FR-WIDGET-06 AC-3 AC-4 입힌 옷과 마당 테마를 싣고, 친구가 없는 때 제목은 테마의 날이다", () => {
+    const [today] = build("ko", week(), "후미", true, { ...OPENED, wear: { head: "hat", neck: "greenScarf", yard: "snow" } }).days;
+    expect(today!.yard).toMatchObject({ head: "hat", neck: "greenScarf", theme: "snow" });
+    expect(today!.yard.slots[0]).toMatchObject({ tone: "winter", title: "눈 오는 날\n마당이에요" });
+  });
+
+  it("FR-WIDGET-06 AC-4 캡션 시각과 이름은 앱 언어로, 이름 받침에 맞춘다", () => {
+    expect(build("ko").yard.hours[18]).toBe("저녁 6시");
+    expect(build("ko").yard.hours[0]).toBe("밤 12시");
+    expect(build("en").yard.hours[22]).toBe("Night 10:00");
+    expect(build("ja").yard.hours[9]).toBe("朝9時");
+    expect(build("ko", week(), "콩떡").days[0]!.yard.metLong).toBe("콩떡과 만난 지 7일");
+    expect(build("en").days[0]!.yard.met).toBe("7 days together");
+  });
+
+  it("FR-WIDGET-06 AC-6 AC-7 단골 여부와 끝나는 시각, 잠긴 위젯 글을 담는다", () => {
+    const until = new Date("2026-12-20T09:30:00Z");
+    expect(build("ko", week(), "후미", true, OPENED, { regular: true, until }).dangol).toEqual({ regular: true, until: "2026-12-20T09:30:00.000Z" });
+    expect(build("ko", week(), "후미", true, OPENED, { regular: false, until }).dangol).toEqual({ regular: false, until: null });
+    expect(build("ko").lock).toEqual({ yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골이 되면 열려요", action: "눌러서 단골 혜택 보기" });
   });
 
   it("AC-9 한 줄 기록 글은 어디에도 넣지 않는다", () => {

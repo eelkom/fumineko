@@ -9,6 +9,9 @@ const cell = (date: string, stamp: WidgetStamp, today = false) => ({ date, day: 
 const sampleSnapshot: WidgetSnapshot = {
   version: WIDGET_SNAPSHOT_VERSION,
   locale: "ko",
+  dangol: { regular: true, until: "2026-12-20T09:30:00.000Z" },
+  yard: { label: "FUMI'S YARD", hours: Array.from({ length: 24 }, (_, h) => `${h}시`) },
+  lock: { yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골이 되면 열려요", action: "눌러서 단골 혜택 보기" },
   days: [
     {
       date: "2026-12-08",
@@ -26,6 +29,17 @@ const sampleSnapshot: WidgetSnapshot = {
         days: Array.from({ length: 31 }, (_, i) => cell(`2026-12-${String(i + 1).padStart(2, "0")}`, i < 7 ? "mood4" : "frame", i === 7)),
       },
       letter: { date: "LETTER 12.8", body: "오늘 골목에 빵 굽는 냄새가 가득했어.", sign: "후미가", off: false },
+      yard: {
+        met: "만난 지 9일",
+        metLong: "후미와 만난 지 9일",
+        postmark: "12.8",
+        head: "hat",
+        theme: "snow",
+        slots: [
+          { from: 0, sky: "night", face: "sleep", friends: [], tone: "winter", title: "눈 오는 날" },
+          { from: 6, sky: "morning", face: "good", friends: ["pote"], tone: "winter", title: "포테가 놀러 왔어요" },
+        ],
+      },
     },
   ],
 };
@@ -59,6 +73,22 @@ describe("위젯 자료 모양", () => {
     const day = sampleSnapshot.days[0]!;
     const parsed = widgetSnapshotSchema.parse({ ...sampleSnapshot, days: [{ ...day, note: "비밀" }] });
     expect(JSON.stringify(parsed)).not.toContain("비밀");
+  });
+
+  it("FR-WIDGET-06 AC-8 마당 자료는 아는 표정, 친구, 하늘만 받고 시각 글은 꼭 스물넷이다", () => {
+    const day = sampleSnapshot.days[0]!;
+    const odd = (slot: object) => ({ ...sampleSnapshot, days: [{ ...day, yard: { ...day.yard, slots: [{ ...day.yard.slots[0]!, ...slot }] } }] });
+    expect(widgetSnapshotSchema.safeParse(odd({ face: "wink" })).success).toBe(false);
+    expect(widgetSnapshotSchema.safeParse(odd({ friends: ["momo"] })).success).toBe(false);
+    expect(widgetSnapshotSchema.safeParse(odd({ sky: "dawn" })).success).toBe(false);
+    expect(widgetSnapshotSchema.safeParse(odd({ from: 24 })).success).toBe(false);
+    expect(widgetSnapshotSchema.safeParse({ ...sampleSnapshot, yard: { ...sampleSnapshot.yard, hours: ["0시"] } }).success).toBe(false);
+  });
+
+  it("FR-WIDGET-06 AC-8 단골 여부 없는 자료(예전 판)는 받지 않는다", () => {
+    const { dangol: _dangol, ...old } = sampleSnapshot;
+    expect(widgetSnapshotSchema.safeParse({ ...old, version: 1 }).success).toBe(false);
+    expect(widgetSnapshotSchema.safeParse(old).success).toBe(false);
   });
 
   it("AC-7 iOS 위젯 XCTest가 읽는 2주 치 예시도 이 모양을 지킨다", () => {
