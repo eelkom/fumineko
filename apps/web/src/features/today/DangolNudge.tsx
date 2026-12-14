@@ -4,7 +4,7 @@ import { useTranslations } from "next-intl";
 import { useState } from "react";
 import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { SobaNap } from "./SobaNap";
+import { SobaNap } from "@/entities/pet/SobaNap";
 import styles from "./DangolNudge.module.css";
 
 /**
