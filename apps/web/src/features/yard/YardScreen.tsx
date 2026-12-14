@@ -1,9 +1,9 @@
 "use client";
 
-import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, toLocalDate, yardLog, shownWear, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
+import { behaviorOpen, dayPart, fumiPose, latestEntryByDate, lengthCm, lightsAreOff, metDay, shownWear, toLocalDate, yardLog, yardSpeech, yardStatus, yardVisitors, type FriendId } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useId, useMemo } from "react";
-import { useDangolStatus } from "@/entities/dangol/useDangolStatus";
+import { useRegular } from "@/entities/dangol/useRegular";
 import { billing } from "@/platform/billing/service";
 import { isAppBuild } from "@/platform/buildTarget";
 import { formatLength } from "@/shared/lib/formatLength";
@@ -29,9 +29,8 @@ export function YardScreen() {
   const locale = useLocale();
   const segments = useAppStore((s) => s.segments);
   const { scene: seen, first, ready } = useYard();
-  // 단골이면 날마다 친구가 온다. 결제가 있는 앱에서 단골로 확인되고 후미를 만난 뒤에만 단골 마당이고, 모르는 동안과 웹은 무료 마당이다
-  const { status: dangol } = useDangolStatus();
-  const regular = isAppBuild && billing.available && dangol?.active === true && seen.firstMet !== null;
+  // 단골이면 날마다 친구가 오고 하늘이 바뀌며 입힌 옷이 보인다
+  const regular = useRegular();
   const scene = useMemo(() => ({ ...seen, regular }), [seen, regular]);
   const { state } = scene;
   const name = (id: FriendId) => tName(id);
