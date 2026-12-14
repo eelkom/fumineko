@@ -1,10 +1,11 @@
 import { DAY_PART_START, FRIEND_HOME_HOUR } from "./constants";
-import { lengthCm, orderSegments } from "./growth";
+import { orderSegments } from "./growth";
 import { addDays, type LocalDate } from "./localDate";
 import { newsFor, type NewsId } from "./news";
 import { latestEntryByDate } from "./note";
 import { dayCells, monthlyReport, type DayCell, type ReportData } from "./report";
 import type { Entry, PatternId, YardState } from "./schema";
+import { firstMetOn } from "./together";
 import { dayPart, metDay, yardVisitors, type DayPart, type FriendId } from "./yard";
 import { fumiPose, type FumiPose } from "./yardView";
 import { shownWear, type Wear, type YardTheme } from "./yardWear";
@@ -43,7 +44,8 @@ export interface WidgetDay {
   /** 작은 후미 위젯 오른쪽 위 우표 */
   todayStamp: WidgetStamp;
   bubble: TodayBubble;
-  lengthCm: number;
+  /** 후미와 만난 지 N일(후미 탭 숫자 칸과 같은 값) */
+  metDay: number;
   /** 허리 우표 무늬. 엉덩이 쪽이 앞, 머리 쪽이 뒤다 */
   band: PatternId[];
   /** 그날로 끝나는 7일 */
@@ -75,13 +77,13 @@ const toCell = (cell: DayCell): WidgetCell => ({ date: cell.date, stamp: widgetS
 /**
  * 오늘부터 count일 동안 위젯이 날마다 보일 자료. 날마다 그날을 오늘로 놓고 앱과 같은 칸 규칙(dayCells)을 쓴다.
  * 앞날에는 기록이 없으므로 그날은 보내기 전이고, 그 사이 기록하지 않고 지나간 날은 달 우표가 된다.
- * 예시 기록과 예시 마디는 길이, 우표, 날 수에서 모두 뺀다
+ * 예시 기록과 예시 마디는 만난 날, 우표, 날 수에서 모두 뺀다
  */
 export function widgetDays(data: ReportData, today: LocalDate, count: number = WIDGET_DAYS): WidgetDay[] {
   const real = latestEntryByDate(data.entries);
   const sent = real.size > 0;
   const realSegments = data.segments.filter((s) => !s.isSample);
-  const length = lengthCm(data.segments);
+  const firstMet = firstMetOn(data.segments);
   const band = orderSegments(realSegments)
     .slice(-WIDGET_BAND_SEGMENTS)
     .map((s) => s.patternId);
@@ -99,7 +101,7 @@ export function widgetDays(data: ReportData, today: LocalDate, count: number = W
       fumi,
       todayStamp: widgetStamp(self),
       bubble: todayBubble({ sent, sentToday: fumi === "sent" }),
-      lengthCm: length,
+      metDay: metDay(firstMet, date),
       band,
       week: week.map(toCell),
       weekSentDays: week.filter((c) => c.state === "recorded").length,

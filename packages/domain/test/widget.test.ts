@@ -47,12 +47,19 @@ describe("위젯 날마다의 자료", () => {
     expect(today).toMatchObject({ fumi: "sent", todayStamp: "mood4" });
   });
 
-  it("AC-1 허리 길이는 지운 마디와 예시 마디를 뺀 마디 수에서 파생한다", () => {
-    const data = regular();
-    const extra = [segment("2026-11-19", { isSample: true }), segment("2026-11-18", { deletedAt: "2026-11-19T00:00:00.000Z" })];
-    const [today] = widgetDays({ ...data, segments: [...data.segments, ...extra] }, "2026-12-08");
-    // 선물 마디 하나와 11월 20일부터 12월 7일까지 18일
-    expect(today!.lengthCm).toBe(19 * 5);
+  it("AC-1 후미와 만난 지 N일은 첫 마디가 생긴 날을 1일째로 날마다 하나씩 센다", () => {
+    const [today, tomorrow] = widgetDays(regular(), "2026-12-08");
+    // 11월 20일이 1일째
+    expect(today!.metDay).toBe(19);
+    expect(tomorrow!.metDay).toBe(20);
+  });
+
+  it("AC-2 기록한 날, 쉰 날, 비운 날을 모두 세어 줄거나 끊기지 않고, 지운 마디와 예시 마디는 첫날에서 뺀다", () => {
+    // 11월 20일에 와서 11월 22일까지만 보내고 그 뒤로 비운 사람
+    const data = regular("2026-11-22");
+    const extra = [segment("2026-11-01", { isSample: true }), segment("2026-11-02", { deletedAt: "2026-11-03T00:00:00.000Z" })];
+    const days = widgetDays({ ...data, segments: [...data.segments, ...extra], restedOn: "2026-12-08" }, "2026-12-08");
+    expect(days.map((d) => d.metDay)).toEqual(Array.from({ length: WIDGET_DAYS }, (_, i) => 19 + i));
   });
 
   it("AC-7 자정이 지난 다음 날은 보내기 전으로 돌아가고 어제는 기분 우표로 남는다", () => {
@@ -113,10 +120,10 @@ describe("위젯 날마다의 자료", () => {
     expect(newYear.week.map((d) => d.stamp)).toEqual(["rest", "rest", "rest", "rest", "rest", "rest", "frame"]);
   });
 
-  it("AC-12 기록이 하나도 없으면 인사 말풍선, 길이 0, 지난 날은 비우고 오늘은 빈 틀이다", () => {
+  it("AC-12 기록이 하나도 없으면 인사 말풍선, 만난 첫날, 지난 날은 비우고 오늘은 빈 틀이다", () => {
     const days = widgetDays(none, "2026-12-08");
     expect(days).toHaveLength(WIDGET_DAYS);
-    expect(days[0]).toMatchObject({ fumi: "waiting", todayStamp: "frame", bubble: "welcome", lengthCm: 0, weekSentDays: 0, band: [] });
+    expect(days[0]).toMatchObject({ fumi: "waiting", todayStamp: "frame", bubble: "welcome", metDay: 1, weekSentDays: 0, band: [] });
     expect(days[0]!.week.map((d) => d.stamp)).toEqual(["blank", "blank", "blank", "blank", "blank", "blank", "frame"]);
     expect(days[0]!.month.letters).toBe(0);
   });
@@ -124,7 +131,7 @@ describe("위젯 날마다의 자료", () => {
   it("AC-11 예시 기록만 있으면 보낸 적 없는 것으로 본다", () => {
     const sample = entry("2026-12-07", 5, { isSample: true });
     const [today] = widgetDays({ ...none, entries: [sample], segments: [segment("2026-12-07", { isSample: true, refId: sample.id })] }, "2026-12-08");
-    expect(today).toMatchObject({ bubble: "welcome", lengthCm: 0, weekSentDays: 0, band: [] });
+    expect(today).toMatchObject({ bubble: "welcome", metDay: 1, weekSentDays: 0, band: [] });
     expect(today!.week.at(-2)!.stamp).toBe("blank");
   });
 

@@ -15,7 +15,6 @@ import {
 } from "@fumineko/domain";
 import type { Locale } from "@fumineko/i18n/locales";
 import type { useTranslations } from "next-intl";
-import { formatLength } from "@/shared/lib/formatLength";
 import { endsWithConsonant } from "@/shared/lib/koParticle";
 import { POSE_FACE } from "@/entities/pet/poseFace";
 
@@ -88,7 +87,7 @@ export function widgetSnapshot({
   const yardDay = (date: LocalDate): WidgetSnapshotDay["yard"] => {
     const day = widgetYardDay(yard, date);
     return {
-      met: t("widget.yard.met", { n: day.metDay }),
+      met: t("widget.met", { n: day.metDay }),
       metLong: t("widget.yard.metLong", { n: day.metDay, name, final: final(name) }),
       postmark: `${Number(date.slice(5, 7))}.${Number(date.slice(8))}`,
       ...day.wear,
@@ -117,7 +116,7 @@ export function widgetSnapshot({
         fumi: {
           state: day.fumi,
           stamp: day.todayStamp,
-          length: t("today.length", { length: formatLength(day.lengthCm, locale) }),
+          met: t("widget.met", { n: day.metDay }),
           status: t(STATUS[day.fumi]),
           bubble: t(`today.bubble.${day.bubble}`),
           band: day.band,

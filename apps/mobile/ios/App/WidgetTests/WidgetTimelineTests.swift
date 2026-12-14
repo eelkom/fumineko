@@ -92,7 +92,7 @@ final class WidgetTimelineTests: XCTestCase {
         XCTAssertNil(WidgetSnapshot.load(from: folder), "앱을 한 번도 열지 않음")
         try Data("{".utf8).write(to: file)
         XCTAssertNil(WidgetSnapshot.load(from: folder), "깨진 JSON")
-        try Data(#"{"version":3,"locale":"ko","days":[]}"#.utf8).write(to: file)
+        try Data(#"{"version":\#(WidgetContract.version + 1),"locale":"ko","days":[]}"#.utf8).write(to: file)
         XCTAssertNil(WidgetSnapshot.load(from: folder), "모르는 버전")
         let url0 = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "widget-snapshot", withExtension: "json"))
         var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url0)) as? [String: Any])

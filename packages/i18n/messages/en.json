@@ -511,6 +511,7 @@
   },
   "widget": {
     "waiting": "Waiting for today's envelope",
+    "met": "{n, plural, one {# day} other {# days}} together",
     "sent": "Today's envelope is sent",
     "weekTitle": "This week",
     "weekSent": "Sent on {count} of 7 days",
@@ -519,7 +520,7 @@
     "newsOff": "Get news from {name} for a letter every day",
     "gallery": {
       "fumiName": "Fumi",
-      "fumiAbout": "See Fumi, the body length, and whether today's envelope is sent",
+      "fumiAbout": "See Fumi, how long you've been together, and whether today's envelope is sent",
       "calendarName": "Mood calendar",
       "calendarAbout": "See the mood stamps you put on each day as a calendar",
       "letterName": "Letter from Fumi",
@@ -529,7 +530,6 @@
     },
     "yard": {
       "label": "FUMI'S YARD",
-      "met": "{n, plural, one {# day} other {# days}} together",
       "metLong": "{final, select, other {{n, plural, one {# day} other {# days}} with {name}}}",
       "hour": "{part} {hour}:00",
       "title": {

@@ -15,7 +15,7 @@ const sampleSnapshot: WidgetSnapshot = {
   days: [
     {
       date: "2026-12-08",
-      fumi: { state: "waiting", stamp: "frame", length: "허리 95cm", status: "오늘 봉투를 기다려요", bubble: "천천히 해. 여기 있을게.", band: ["ribbon", "knit"] },
+      fumi: { state: "waiting", stamp: "frame", met: "만난 지 19일", status: "오늘 봉투를 기다려요", bubble: "천천히 해. 여기 있을게.", band: ["ribbon", "knit"] },
       week: {
         title: "이번 주",
         subtitle: "7일 중 6일 보냈어요",

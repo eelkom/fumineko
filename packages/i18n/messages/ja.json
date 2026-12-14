@@ -511,6 +511,7 @@
   },
   "widget": {
     "waiting": "今日の封筒を待っています",
+    "met": "出会って{n}日",
     "sent": "今日の封筒を送りました",
     "weekTitle": "今週",
     "weekSent": "7日のうち{count}日送りました",
@@ -519,7 +520,7 @@
     "newsOff": "{name}のおたよりを受け取ると、毎日手紙が届きます",
     "gallery": {
       "fumiName": "ふみ",
-      "fumiAbout": "ふみと胴の長さ、今日の封筒を送ったかを見られます",
+      "fumiAbout": "ふみと出会って何日か、今日の封筒を送ったかを見られます",
       "calendarName": "気分カレンダー",
       "calendarAbout": "毎日貼った気分の切手をカレンダーで見られます",
       "letterName": "ふみの手紙",
@@ -529,7 +530,6 @@
     },
     "yard": {
       "label": "FUMI'S YARD",
-      "met": "出会って{n}日",
       "metLong": "{final, select, other {{name}と出会って{n}日}}",
       "hour": "{part}{hour}時",
       "title": {
