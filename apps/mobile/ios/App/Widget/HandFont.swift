@@ -14,12 +14,21 @@ enum HandFont {
         }
     }()
 
+    /// 일본어 손글씨는 글자가 넓고 줄이 높아 크기를 따로 준다
+    struct Size {
+        let base: CGFloat
+        let japanese: CGFloat
+
+        func points(_ locale: String?) -> CGFloat { isJapanese(locale) ? japanese : base }
+    }
+
+    static func name(_ locale: String?) -> String { isJapanese(locale) ? files[1] : files[0] }
+
     static func isJapanese(_ locale: String?) -> Bool { locale == "ja" }
 
-    /// 일본어 손글씨는 글자가 넓고 줄이 높아 크기를 따로 준다
-    static func font(_ locale: String?, size: CGFloat, japanese: CGFloat) -> Font {
+    static func font(_ locale: String?, _ size: Size) -> Font {
         _ = registered
-        return isJapanese(locale) ? .custom(files[1], fixedSize: japanese) : .custom(files[0], fixedSize: size)
+        return .custom(name(locale), fixedSize: size.points(locale))
     }
 }
 

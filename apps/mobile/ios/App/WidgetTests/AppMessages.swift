@@ -5,8 +5,12 @@ import XCTest
 struct AppMessages: Decodable {
     struct Today: Decodable { let bubble: [String: String] }
     struct News: Decodable { let items: [String: String] }
+    struct Widget: Decodable { let newsOff: String }
+    struct Character: Decodable { let fumi: String }
     let today: Today
     let news: News
+    let widget: Widget
+    let character: Character
 
     static let locales = ["ko", "en", "ja"]
 
@@ -17,7 +21,8 @@ struct AppMessages: Decodable {
 
     /// 위젯 말풍선은 첫 줄만 싣는다
     var bubbles: [String] { today.bubble.values.map { Self.plain(String($0.split(separator: "\n")[0])) }.sorted() }
-    var letters: [String] { news.items.values.map(Self.plain).sorted() }
+    /// 날마다의 소식과, 소식을 끈 사람의 편지(기본 이름으로 채운다)
+    var letters: [String] { news.items.values.map(Self.plain).sorted() + [widget.newsOff.replacingOccurrences(of: "{name}", with: character.fumi)] }
 
     private static func plain(_ text: String) -> String { text.replacingOccurrences(of: "\u{200B}", with: "") }
 }

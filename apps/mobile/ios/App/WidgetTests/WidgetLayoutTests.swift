@@ -51,17 +51,18 @@ final class WidgetLayoutTests: XCTestCase {
         XCTAssertLessThan(Bubble.dotX(width: 60) + BubbleDots.small.right, 60)
     }
 
-    private func handFont(_ locale: String, _ size: CGFloat, _ japanese: CGFloat) throws -> UIFont {
-        _ = HandFont.font(locale, size: size, japanese: japanese)
+    private func handFont(_ locale: String, _ size: HandFont.Size) throws -> UIFont {
+        _ = HandFont.font(locale, size)
         let name = locale == "ja" ? "HachiMaruPop-Regular" : "Gaegu-Bold"
-        let font = try XCTUnwrap(UIFont(name: name, size: locale == "ja" ? japanese : size), name)
+        XCTAssertEqual(HandFont.name(locale), name)
+        let font = try XCTUnwrap(UIFont(name: name, size: size.points(locale)), name)
         XCTAssertEqual(font.fontName, name)
         return font
     }
 
     func testAC4_후미의_말에_쓰는_글자가_모두_그_언어의_손글씨_글꼴에_있다() throws {
         for locale in AppMessages.locales {
-            let font = try handFont(locale, 17, 14)
+            let font = try handFont(locale, Bubble.textSize)
             let messages = try AppMessages.load(locale)
             for text in messages.bubbles + messages.letters {
                 let characters = Array(text.utf16)
@@ -73,21 +74,23 @@ final class WidgetLayoutTests: XCTestCase {
 
     func testAC5_앱의_말풍선_문구는_줄일_수_있는_크기_안에서_잘리지_않는다() throws {
         for locale in AppMessages.locales {
-            let font = try handFont(locale, 17, 14)
-            let room = Bubble.maxWidth - (locale == "ja" ? 20 : 28)
+            let font = try handFont(locale, Bubble.textSize)
+            let room = Bubble.maxWidth - Bubble.padding(locale) * 2
             for text in try AppMessages.load(locale).bubbles {
                 let width = (text as NSString).size(withAttributes: [.font: font]).width
-                XCTAssertLessThanOrEqual(width * 0.7, room, "\(locale) \(text)")
+                XCTAssertLessThanOrEqual(width * Bubble.minScale, room, "\(locale) \(text)")
             }
         }
     }
 
     func testAC5_앱의_소식은_모두_편지_세_줄_안에_든다() throws {
         for locale in AppMessages.locales {
-            let font = try handFont(locale, 20, 15)
+            let font = try handFont(locale, LetterWidgetView.bodySize)
+            // 세 줄과 줄 간격이 본문 칸에 들어간다
+            XCTAssertLessThanOrEqual(font.lineHeight * 3 + LetterWidgetView.bodyLineSpacing * 2, LetterWidgetView.bodyBox.height, locale)
             for text in try AppMessages.load(locale).letters {
                 let box = (text as NSString).boundingRect(
-                    with: CGSize(width: 216, height: 1000), options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+                    with: CGSize(width: LetterWidgetView.bodyBox.width, height: 1000), options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
                 XCTAssertLessThanOrEqual(box.height, font.lineHeight * 3 + 1, "\(locale) \(text)")
             }
         }

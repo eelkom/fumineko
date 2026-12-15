@@ -117,6 +117,11 @@ struct Bubble: View {
 
     static let maxWidth: CGFloat = 202.4
     static let height: CGFloat = 40.4
+    static let textSize = HandFont.Size(base: 17, japanese: 14)
+    static let minScale: CGFloat = 0.7
+
+    /// 앱처럼 일본어는 글자가 넓어 옆 여백을 줄인다
+    static func padding(_ locale: String?) -> CGFloat { HandFont.isJapanese(locale) ? 10 : 14 }
 
     /// 말풍선 왼쪽에서 큰 점 가운데까지. 두 귀 사이 위인 125를 넘지 않고, 말풍선이 거기까지 닿지 않으면 오른쪽 끝에서 22 안쪽이다
     static func dotX(width: CGFloat) -> CGFloat {
@@ -126,13 +131,12 @@ struct Bubble: View {
     /// 처음 만난 날의 인사처럼 두 줄인 말은 위젯 한 줄 말풍선에 첫 줄만 싣는다
     private var label: some View {
         Text(text.split(separator: "\n").first.map(String.init) ?? text)
-            .font(HandFont.font(locale, size: 17, japanese: 14))
+            .font(HandFont.font(locale, Self.textSize))
             .foregroundColor(FuminekoColor.ink)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
+            .minimumScaleFactor(Self.minScale)
             .handBold(locale)
-            // 앱처럼 일본어는 글자가 넓어 옆 여백을 줄인다
-            .padding(.horizontal, HandFont.isJapanese(locale) ? 10 : 14)
+            .padding(.horizontal, Self.padding(locale))
             .frame(height: Self.height)
             .background(
                 RoundedRectangle(cornerRadius: 17.47).fill(FuminekoColor.cream)
