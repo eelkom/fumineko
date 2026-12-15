@@ -12,6 +12,7 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "@/shared/lib/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/lib/colors";
+import { useFitText } from "@/shared/lib/useFitText";
 import { latestMoodColor, petLinks } from "@/entities/pet/links";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
@@ -148,6 +149,8 @@ export function PetStage({
   const news = useNews();
   const sentToday = realEntries.some((e) => e.localDate === today);
   const bubble = todayBubble({ sent: realEntries.length > 0, sentToday });
+  const speech = news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`);
+  const speechRef = useFitText(speech);
   // 작은 목표는 그날 생긴 마디로 넘었을 때만 오늘 변화다. 자정을 넘긴 화면은 다시 그날의 문장으로 돌아간다
   const change = changeFor({ milestone: growth?.segment.earnedLocalDate === today ? milestone : null, sentToday, resting: face.resting });
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
@@ -177,7 +180,7 @@ export function PetStage({
             />
             <div className={styles.bubbleSpot}>
               <p ref={bubbleRef} className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
-                {news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`)}
+                <span ref={speechRef}>{speech}</span>
                 <BubbleTail />
               </p>
             </div>

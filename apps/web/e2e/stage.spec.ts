@@ -53,7 +53,7 @@ async function openLongStage(page: Page) {
   await ready(page);
   const stage = page.getByRole("region", { name: ko.today.stage });
   const head = stage.locator('[data-mark="head"]').first();
-  const bubble = stage.getByText(ko.today.bubble.before);
+  const bubble = stage.locator("p", { hasText: ko.today.bubble.before });
   await expect(bubble).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   await expect.poll(() => fromHeadEnd(head)).toBeLessThanOrEqual(1);

@@ -28,7 +28,7 @@ for (const width of [320, 375, 440]) {
         for (const gathered of friend === "yuzu" ? [false, true] : [false]) {
           const bad = await stage.evaluate(
             async (el, [all, gathered]) => {
-              const bubble = el.querySelector("p")!;
+              const bubble = el.querySelector("p span")!.parentElement!;
               if (gathered) {
                 bubble.dataset.aside = "above";
                 el.querySelector<HTMLElement>("[data-friend='yuzu']")!.dataset.gathered = "";
@@ -38,7 +38,8 @@ for (const width of [320, 375, 440]) {
               const frame = el.getBoundingClientRect();
               const faces = [el.querySelector("button[data-face] [data-part='head']")!, ...el.querySelectorAll("[data-friend] svg")].map((f) => f.getBoundingClientRect());
               return all.flatMap((line) => {
-                bubble.textContent = line;
+                bubble.style.width = "";
+                bubble.querySelector("span")!.textContent = line;
                 const b = bubble.getBoundingClientRect();
                 const out = b.left < frame.left || b.right > frame.right || b.top < frame.top || b.bottom > frame.bottom;
                 const hit = faces.find((f) => b.left < f.right && b.right > f.left && b.top < f.bottom && b.bottom > f.top);

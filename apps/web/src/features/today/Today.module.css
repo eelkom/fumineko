@@ -364,6 +364,8 @@
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  /* 폭을 글에 맞추느라 바로 잰다. 움직임 줄이기가 모든 속성에 주는 짧은 전환이 남으면 옛 최대 폭으로 잰다 */
+  transition: none;
   /* 말풍선 없는 하늘 부분은 무대를 누르고 미는 손가락을 가로채지 않는다 */
   pointer-events: none;
 }
@@ -383,6 +385,7 @@
   position: relative;
   /* 위쪽 auto 여백은 남는 자리만 채우고 모자라면 0이 되어, 말풍선이 칸 위로 넘지 않고 아래로 자란다 */
   margin: auto 0 0;
+  max-width: 100%;
   pointer-events: auto;
   padding: var(--space-2) 14px;
   border: 2px solid var(--color-brown);

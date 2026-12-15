@@ -51,6 +51,12 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
+/* 한국어는 낱말 가운데가 아니라 띄어쓰기에서 줄을 바꾼다. 한 줄보다 긴 낱말만 글자에서 끊어 칸을 넘지 않게 한다 */
+body:lang(ko) {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 button,
 input {
   font: inherit;

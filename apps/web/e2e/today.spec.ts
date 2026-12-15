@@ -256,7 +256,7 @@ test("AC-1 스크롤해 무대가 머리줄 밑으로 지나가면 말풍선도 
   // 휴대폰 높이를 줄여 첫 방문 화면도 스크롤되게 한다. 무대가 위에 붙은 머리줄 밑으로 지나가는 조건이다
   await page.setViewportSize({ width: 375, height: 560 });
   await page.goto("/ko/app");
-  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(/와 줘서 반가워/);
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).locator("p", { hasText: /와 줘서 반가워/ });
   await expect(bubble).toBeVisible();
   // 위에 붙은 머리줄(TopBar). main 안에 있어 banner 역할이 없으므로 태그로 찾는다
   const headerBox = await page.getByRole("main").locator("header").boundingBox();
@@ -322,7 +322,7 @@ test("말풍선 AC-1 긴 몸에서 무대를 옆으로 밀면 말풍선이 머�
   await page.reload();
   const stage = page.getByRole("region", { name: "지금까지 자란 허리" });
   const head = stage.locator('[data-mark="head"]').first();
-  const bubble = stage.getByText(messages.ko.today.bubble.before);
+  const bubble = stage.locator("p", { hasText: messages.ko.today.bubble.before });
   await expect(bubble).toBeVisible();
   await expect(stage.locator("svg[data-year-letter]")).toHaveCount(0);
   await page.evaluate(() => document.fonts.ready);
@@ -367,7 +367,7 @@ test("AC-1 AC-2 무대 후미는 0.85배로 그리고, 짧은 말풍선은 아�
   await ready(page);
   await seedLongBody(page, 3);
   await page.reload();
-  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).getByText(messages.ko.today.bubble.before);
+  const bubble = page.getByRole("region", { name: "지금까지 자란 허리" }).locator("p", { hasText: messages.ko.today.bubble.before });
   await expect(bubble).toBeVisible();
   const stage = bubble.locator("xpath=ancestor::div[contains(@class, 'print')][1]");
   const [b, s] = await Promise.all([bubble.boundingBox(), stage.boundingBox()]);

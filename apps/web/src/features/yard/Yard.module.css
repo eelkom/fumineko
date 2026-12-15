@@ -133,9 +133,6 @@
 .bubble[data-aside="above"] {
   bottom: 172px;
 }
-:global(html[lang="ko"]) .bubble {
-  word-break: keep-all;
-}
 :global(html[lang="ja"]) .bubble,
 :global(html[lang="ja"]) .friendLine {
   font-family: var(--font-family-hand-ja);
