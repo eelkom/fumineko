@@ -918,6 +918,13 @@
           "body": "Today's yard as a card, with a line of your own"
         }
       },
+      "art": {
+        "winter": "Winter",
+        "spring": "Spring",
+        "autumn": "Fall",
+        "always": "Anytime",
+        "cardLine": "Pote came over\nand the day flew by."
+      },
       "keep": "Even after the trial ends, the outfits and yard you set up are kept in the member box.",
       "plans": "Plans",
       "yearly": "Yearly",

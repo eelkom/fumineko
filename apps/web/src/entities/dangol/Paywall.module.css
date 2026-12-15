@@ -16,8 +16,46 @@
   display: flex;
   flex-direction: column;
 }
+/* 시트와 같은 모션(디자인 기준 9절 패턴 1): 아래에서 올라오고 뒤 막이 짙어지며, 닫을 때는 모달인 채로(data-closing) 내려간다 */
+.screen {
+  --screen-enter: 0 100%;
+  transition: translate var(--motion-duration-sheet) var(--motion-easing-decel);
+}
 .screen::backdrop {
-  background: var(--color-surround);
+  background: var(--color-scrim);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-decel);
+}
+@starting-style {
+  .screen[open] {
+    translate: var(--screen-enter);
+  }
+  .screen[open]::backdrop {
+    opacity: 0;
+  }
+}
+.screen[data-closing] {
+  translate: var(--screen-enter);
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-accel);
+  pointer-events: none;
+}
+.screen[data-closing]::backdrop {
+  opacity: 0;
+}
+/* 동작 줄이기: 움직이지 않고 fast로 나타나고 사라진다(전역 줄이기보다 앞선다) */
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    --screen-enter: 0 0;
+    transition: opacity var(--motion-duration-fast) !important;
+  }
+  @starting-style {
+    .screen[open] {
+      opacity: 0;
+    }
+  }
+  .screen[data-closing] {
+    opacity: 0;
+  }
 }
 .head {
   display: flex;
@@ -96,21 +134,22 @@
   line-height: 16px;
   color: var(--color-ink-warm);
 }
+/* 테두리(2)는 그림 안에 있다 */
 .hero {
   display: block;
   width: 100%;
   height: auto;
   margin-top: calc(var(--space-2) + 2px);
-  border: 2px solid var(--color-brown);
 }
 /* 첫 친구 다음 날은 안내 아래를 더 띄워 대표 무대를 둔다(Figma 252:7951) */
 .offerTitle ~ .hero {
   margin-top: calc(var(--space-5) + 2px);
 }
 .benefitsTitle {
-  margin: var(--space-8) 0 var(--space-4);
+  margin: var(--space-6) 0 var(--space-4);
   font-size: var(--font-size-question);
   font-weight: 700;
+  line-height: 20px;
   color: var(--color-brown);
 }
 .benefits {
@@ -121,36 +160,82 @@
   padding: 0;
   list-style: none;
 }
+/* 카드 높이는 Figma의 큰 카드 200, 작은 카드 196이고 글이 길면 늘어난다. 테두리는 그림이 카드 폭을 다 쓰도록 그림 위에 겹쳐 그린다 */
 .benefit {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-1);
-  padding-bottom: var(--space-3);
-  border: 1px solid var(--color-line);
+  --benefit-inset: var(--space-3);
+  position: relative;
+  min-height: 196px;
+  padding-bottom: calc(var(--space-2) + 2px);
   background: var(--color-stage);
 }
-.wide {
+.benefit::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--color-line);
+  pointer-events: none;
+}
+.benefit.wide {
+  --benefit-inset: 14px;
   grid-column: 1 / -1;
+  min-height: 200px;
 }
 .benefitArt {
+  position: relative;
+  margin-bottom: calc(var(--space-2) + 2px);
+}
+.benefitArt img {
   display: block;
   width: 100%;
   height: auto;
-  margin-bottom: var(--space-2);
+}
+/* 그림 속 글자. 그림과 같은 좌표(viewBox)라 카드 폭이 달라져도 함께 커진다 */
+.artText {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  font-family: var(--font-family-body);
+  fill: var(--color-brown);
+}
+.artText [data-look="name"] {
+  font-weight: 700;
+  fill: var(--color-ink);
+}
+.artText [data-look="day"] {
+  font-family: var(--font-family-latin);
+  font-weight: 500;
+  fill: var(--color-ink);
+}
+.artText [data-look="sub"] {
+  fill: var(--color-ink-warm);
+}
+.artText [data-look="brand"] {
+  font-weight: 700;
+}
+.artText [data-look="hand"] {
+  font-family: var(--font-family-hand);
+  font-weight: 700;
+}
+:global(html[lang="ja"]) .artText [data-look="hand"] {
+  font-family: var(--font-family-hand-ja);
 }
 .benefitTitle,
 .benefitBody {
   margin: 0;
-  padding: 0 var(--space-3);
+  padding: 0 var(--benefit-inset);
 }
 .benefitTitle {
-  font-size: var(--font-size-chip);
+  font-size: var(--font-size-body);
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 18px;
+  color: var(--color-brown);
 }
 .benefitBody {
+  margin-top: var(--space-1);
   font-size: var(--font-size-caption);
-  line-height: 1.5;
+  line-height: 14px;
+  word-break: keep-all;
   color: var(--color-ink-warm);
 }
 .keep {

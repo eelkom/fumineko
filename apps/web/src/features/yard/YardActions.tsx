@@ -4,23 +4,21 @@ import { useTranslations } from "next-intl";
 import { useEffect, useRef, useState } from "react";
 import { Sheet } from "@/shared/ui/Sheet";
 import { useAppStore } from "@/store/AppStoreProvider";
-import { usePetFumi } from "./usePetFumi";
 import { lineKey } from "./yardText";
 import styles from "./Yard.module.css";
 
 /**
- * 무대 아래 아이콘 셋. 쓰다듬기는 늘 있고(앱에서는 가볍게 진동한다), 가운데는 밤이면 불 끄기, 비운 흔적이 있는 낮이면 낙엽 쓸기,
+ * 무대 아래 아이콘 셋. 쓰다듬기는 늘 있고(onPet이 무대의 후미를 골골하게 한다), 가운데는 밤이면 불 끄기, 비운 흔적이 있는 낮이면 낙엽 쓸기,
  * 그 밖의 낮에는 누를 수 없는 불 끄기다. 우체통은 후미 편지를 열고, 안 읽은 편지가 있으면 숫자 없는 빨간 점이 있다
  */
-export function YardActions({ unreadLetters, leaves, night, asleep, day }: { unreadLetters: number; leaves: number; night: boolean; asleep: boolean; day: number }) {
+export function YardActions({ unreadLetters, leaves, night, asleep, day, onPet }: { unreadLetters: number; leaves: number; night: boolean; asleep: boolean; day: number; onPet: () => void }) {
   const t = useTranslations("yard");
   const actInYard = useAppStore((s) => s.actInYard);
   const [letters, setLetters] = useState(false);
   const canSweep = !night && leaves > 0;
-  const pet = usePetFumi();
   return (
     <div className={styles.actions} role="group" aria-label={t("actions.label")}>
-      <button type="button" className={styles.action} onClick={pet} data-press>
+      <button type="button" className={styles.action} onClick={onPet} data-press>
         <PawIcon />
         {t("actions.pet")}
       </button>

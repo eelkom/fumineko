@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { Alley, YARD_ALLEY } from "@/entities/pet/Alley";
 import { SUN_BEAM } from "@/entities/pet/alleyArt";
-import { PetWear } from "@/entities/pet/decorArt";
+import { petWear } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
@@ -23,14 +23,13 @@ const YardFriendArt = dynamic(() => import("@/entities/pet/YardFriendArt"), { ss
 const YARD_GROUND = 322;
 /** 표정과 친구 한마디가 머무는 시간 */
 const SHOW_MS = 2400;
-const MOOD_FACE = { 1: "hard", 2: "meh", 3: "okay", 4: "good", 5: "great" } as const satisfies Record<Mood, Expression>;
 
-
-/** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 누른 뒤 잠깐은 그날 기분 표정, 문지르는 동안은 좋은 얼굴, 그 밖에는 자세의 얼굴이다 */
+/** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 쓰다듬는 동안은 좋은 얼굴, 누른 뒤 잠깐은 활짝 웃는 얼굴(힘든 날에는 잔잔하게 웃는 얼굴), 그 밖에는 자세의 얼굴이다 */
 function faceOf({ pose, tapped, purring, todayMood }: { pose: FumiPose; tapped: boolean; purring: boolean; todayMood: Mood | null }): Expression {
   if (pose === "sleep") return "sleep";
   if (purring) return "good";
-  if (tapped) return todayMood ? MOOD_FACE[todayMood] : "okay";
+  const hardDay = todayMood === 1;
+  if (tapped) return hardDay ? "good" : "great";
   return POSE_FACE[pose];
 }
 
@@ -66,8 +65,8 @@ const pct = (x: number) => `${((x / STAGE_W) * 100).toFixed(2)}%`;
 
 /**
  * 후미네 마당 무대. 오늘 화면과 같은 골목(시각에 따른 하늘, 우체통)에 후미네 집 문패, 앞마당의 짧은 후미와 말풍선,
- * 와 있는 친구(소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위. 셋이 모이는 날 유즈는 포테 왼편으로 비킨다), 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 그날 기분 표정을 잠깐 짓고(자는 동안은 뒤척인다),
- * 문지르면 골골하며 쓰다듬은 것으로 센다(자는 동안은 뒤척이기만 한다). 친구를 누르면 친구가 손글씨로 한마디 한다
+ * 와 있는 친구(소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위. 셋이 모이는 날 유즈는 포테 왼편으로 비킨다), 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 웃으며 작게 뛰고, 문지르거나 쓰다듬기 아이콘을 누르면(purring) 골골한다. 자는 동안은 어느 쪽이든 뒤척이기만 하고,
+ * 문질러도 쓰다듬은 것으로 세지 않는다. 친구를 누르면 친구가 손글씨로 한마디 한다
  */
 export function YardStage({
   now,
@@ -80,6 +79,8 @@ export function YardStage({
   wear = {},
   todayMood,
   friendLine,
+  petted = false,
+  onStroke,
   onRub,
   still = false,
 }: {
@@ -92,31 +93,44 @@ export function YardStage({
   visitors: readonly FriendId[];
   /** 단골이면 시간대 하늘 효과(아침 해돋이, 낮 햇살, 저녁 노을, 밤 연보라)를 더한다 */
   regular?: boolean;
-  /** 지금 보이는 옷(단골이 입힌 것). 짧은 후미에 겹친다 */
+  /** 지금 보이는 옷(단골이 입힌 것). 짧은 후미가 입는다 */
   wear?: Wear;
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
-  onRub: () => void;
+  /** 쓰다듬는 중인가. 무대를 문지르거나 쓰다듬기 아이콘을 누르면 켜진다 */
+  petted?: boolean;
+  /** 문지르는 동안 되풀이해 부른다. 골골을 켜고 이어 간다 */
+  onStroke?: () => void;
+  /** 깨어 있는 후미를 한 번 쓰다듬었을 때 부른다 */
+  onRub?: () => void;
   /** 카드에 옮기려고 숨겨 그리는 판. 말풍선과 한마디 없이 지금 자세 그대로 멈춰 있고, 누를 수도 읽힐 수도 없다 */
   still?: boolean;
 }) {
   const t = useTranslations("yard");
   const tName = useTranslations("character");
-  const [tapped, setTapped] = useState(false);
+  /** 웃는 동안 누른 횟수. 0이면 웃지 않는다. 누를 때마다 다시 뛰고 다시 잰다 */
+  const [taps, setTaps] = useState(0);
+  const tapped = taps > 0;
   const [talking, setTalking] = useState<FriendId | null>(null);
   useEffect(() => {
-    if (!tapped && !talking) return;
-    const timer = setTimeout(() => {
-      setTapped(false);
-      setTalking(null);
-    }, SHOW_MS);
+    if (taps === 0) return;
+    const timer = setTimeout(() => setTaps(0), SHOW_MS);
     return () => clearTimeout(timer);
-  }, [tapped, talking]);
+  }, [taps]);
+  useEffect(() => {
+    if (!talking) return;
+    const timer = setTimeout(() => setTalking(null), SHOW_MS);
+    return () => clearTimeout(timer);
+  }, [talking]);
 
   const asleep = pose === "sleep";
-  // 자는 후미는 문질러도 깨지 않고 뒤척이기만 한다
-  const rub = useRub(asleep ? () => setTapped(true) : onRub);
-  const purring = rub.purring && !asleep;
+  const rub = useRub({ onStroke: () => onStroke?.(), onRub: () => !asleep && onRub?.() });
+  // 자는 후미는 만져도 깨지 않고 뒤척이기만 한다
+  const stirring = asleep && (tapped || petted);
+  const purring = petted && !asleep;
+  const hopping = tapped && !asleep && !purring;
+  // 이름이 다른 같은 모션을 번갈아 써야 웃는 동안 다시 눌러도 처음부터 뛴다
+  const hop = taps % 2 ? "a" : "b";
   /** 문지르는 손가락 쪽으로 고개를 돌리는 중(고개 움직이기가 열렸을 때만) */
   const turning = purring && headTurn;
   const face = faceOf({ pose, tapped, purring, todayMood });
@@ -160,7 +174,8 @@ export function YardStage({
           type="button"
           className={styles.fumi}
           onClick={() => {
-            if (!rub.consumeRubbed()) setTapped(true);
+            // 골골하는 동안 누른 것은 세지 않는다. 세면 골골이 끝난 뒤 혼자 뛴다
+            if (!rub.consumeRubbed() && !purring) setTaps((n) => n + 1);
           }}
           {...rub.handlers}
           aria-label={t("stage.fumi")}
@@ -169,11 +184,11 @@ export function YardStage({
           data-pose={pose}
           data-purr={purring ? "" : undefined}
           data-turn={turning ? "" : undefined}
-          data-stir={asleep && tapped ? "" : undefined}
+          data-stir={stirring ? "" : undefined}
+          data-hop={hopping ? hop : undefined}
         >
           <PoseMarks pose={pose} />
-          <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
-          <PetWear className={styles.wear} head={wear.head} neck={wear.neck} />
+          <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} wear={petWear(wear)} />
         </button>
         {visitors.includes("soba") && spot("soba")}
         {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}

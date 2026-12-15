@@ -8,6 +8,7 @@ import { AppStoreProvider, useAppStore } from "@/store/AppStoreProvider";
 import { clockAt } from "@/test/clock";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { HeartRow } from "./HeartRow";
+import { usePetFumi } from "./usePetFumi";
 import { YardActions } from "./YardActions";
 
 afterEach(cleanup);
@@ -15,7 +16,7 @@ afterEach(cleanup);
 /** 저장소의 마당 상태로 아이콘 셋을 그린다. 아이콘을 누르면 저장된 상태가 바뀌어 다시 그려진다 */
 function Actions({ now }: { now: Date }) {
   const state = useAppStore((s) => currentProfile(s.profiles)?.yard ?? emptyYard());
-  return <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={dayPart(now.getHours()) === "night"} asleep={lightsAreOff(state, toLocalDate(now), now.getHours())} day={9} />;
+  return <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={dayPart(now.getHours()) === "night"} asleep={lightsAreOff(state, toLocalDate(now), now.getHours())} day={9} onPet={usePetFumi()} />;
 }
 
 async function renderActions(now: Date, yard: Partial<YardState>) {

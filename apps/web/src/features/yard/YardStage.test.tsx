@@ -1,25 +1,59 @@
-import { cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
+import { usePurr } from "./usePurr";
 import { YardStage } from "./YardStage";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 const NOW = new Date(2026, 11, 9, 22, 10);
 type Props = Partial<Parameters<typeof YardStage>[0]>;
 
 function renderStage(props: Props = {}) {
-  renderWithIntl(<YardStage now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitors={[]} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} onRub={() => {}} {...props} />);
+  renderWithIntl(<Stage {...props} />);
+}
+
+/** 화면처럼 문지르기가 골골을 켜는 무대 */
+function Stage(props: Props) {
+  const { purring, purr } = usePurr();
+  return <YardStage petted={purring} onStroke={purr} now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitors={[]} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} {...props} />;
 }
 
 describe("후미네 마당 무대", () => {
-  it("AC-1 후미를 누르면 그날 기분 표정을 잠깐 짓는다", async () => {
-    renderStage({ pose: "sulky" });
+  it("AC-3 깨어 있는 후미를 누르면 그날 기분과 상관없이 웃으며 뛰고, 힘들어 날에는 잔잔하게 웃는다", async () => {
+    for (const [todayMood, pose, face] of [
+      [null, "sulky", "great"],
+      [2, "sunset", "great"],
+      [3, "nap", "great"],
+      [5, "drowsy", "great"],
+      [1, "sulky", "good"],
+    ] as const) {
+      renderStage({ pose, todayMood });
+      const fumi = screen.getByRole("button", { name: "후미" });
+      expect(fumi.hasAttribute("data-hop")).toBe(false);
+      await userEvent.click(fumi);
+      expect([todayMood, fumi.getAttribute("data-face"), fumi.hasAttribute("data-hop")]).toEqual([todayMood, face, true]);
+      cleanup();
+    }
+  });
+
+  it("AC-3 웃는 얼굴은 2.4초 뒤 자세의 얼굴로 돌아가고, 웃는 동안 다시 누르면 다시 뛰고 그때부터 다시 잰다", () => {
+    vi.useFakeTimers();
+    renderStage({ pose: "sulky", todayMood: null });
     const fumi = screen.getByRole("button", { name: "후미" });
-    expect(fumi.getAttribute("data-face")).toBe("meh");
-    await userEvent.click(fumi);
+    fireEvent.click(fumi);
+    const hop = fumi.getAttribute("data-hop");
+    act(() => vi.advanceTimersByTime(2000));
+    fireEvent.click(fumi);
+    expect(fumi.getAttribute("data-hop")).not.toBe(hop);
+    act(() => vi.advanceTimersByTime(2000));
     expect(fumi.getAttribute("data-face")).toBe("great");
+    act(() => vi.advanceTimersByTime(400));
+    expect([fumi.getAttribute("data-face"), fumi.hasAttribute("data-hop")]).toEqual(["meh", false]);
   });
 
   it("AC-2 불을 끈 밤에는 후미가 자고 후미네 집 창만 꺼진다", async () => {
@@ -89,7 +123,7 @@ describe("후미네 마당 무대", () => {
     expect(screen.getByText("골골")).toBeTruthy();
   });
 
-  it("AC-2 후미를 문지르면 골골하고 한 번 쓰다듬은 것으로 세며, 문지르고 뗀 누르기는 기분 표정으로 바꾸지 않는다", () => {
+  it("AC-2 후미를 문지르면 골골하고 한 번 쓰다듬은 것으로 세며, 문지르고 뗀 누르기는 뛰게 하지 않는다", () => {
     const onRub = vi.fn();
     renderStage({ pose: "sunset", onRub });
     const fumi = screen.getByRole("button", { name: "후미" });
@@ -103,7 +137,21 @@ describe("후미네 마당 무대", () => {
     expect(screen.getByText("골골")).toBeTruthy();
     fireEvent.pointerUp(fumi);
     fireEvent.click(fumi);
-    expect(fumi.getAttribute("data-face")).toBe("good");
+    expect([fumi.getAttribute("data-face"), fumi.hasAttribute("data-hop")]).toEqual(["good", false]);
+  });
+
+  it("AC-3 골골하는 동안 누른 것은 미뤄 두었다가 뒤늦게 뛰지 않는다", () => {
+    vi.useFakeTimers();
+    renderStage({ pose: "sunset" });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    fireEvent.pointerDown(fumi, { clientX: 0, clientY: 0 });
+    fireEvent.pointerMove(fumi, { clientX: 70, clientY: 0 });
+    fireEvent.pointerUp(fumi);
+    fireEvent.click(fumi);
+    act(() => vi.advanceTimersByTime(1500));
+    fireEvent.click(fumi);
+    act(() => vi.advanceTimersByTime(900));
+    expect([fumi.hasAttribute("data-purr"), fumi.hasAttribute("data-hop"), fumi.getAttribute("data-face")]).toEqual([false, false, "base"]);
   });
 
   it("AC-2 누르지 않고 지나가는 마우스와 자는 후미를 문지르는 것은 쓰다듬기로 세지 않는다", () => {
@@ -160,19 +208,25 @@ describe("후미네 마당 무대", () => {
   it("AC-1 입은 옷은 후미 버튼 안에서 후미 그림과 같은 좌표로 겹치고, 없으면 겹치지 않는다", () => {
     renderStage({ wear: { head: "ribbon", neck: "greenScarf" } });
     const fumi = screen.getByRole("button", { name: "후미" });
-    const wear = fumi.querySelector("[data-wear]");
-    expect(wear?.getAttribute("viewBox")).toBe("0 0 156 130");
-    expect([...wear!.querySelectorAll("[data-item]")].map((e) => e.getAttribute("data-item"))).toEqual(["greenScarf", "ribbon"]);
+    expect(fumi.querySelector("[data-item]")?.closest("svg")?.getAttribute("viewBox")).toBe("0 0 156 130");
+    expect([...fumi.querySelectorAll("[data-item]")].map((e) => e.getAttribute("data-item"))).toEqual(["greenScarf", "ribbon"]);
     cleanup();
     renderStage();
-    expect(document.querySelector("[data-wear]")).toBeNull();
+    expect(document.querySelector("[data-item]")).toBeNull();
+  });
+
+  it("AC-10 머리에 쓴 것은 머리와 함께 움직이는 묶음 안에, 목도리는 그 밖의 몸에 그린다", () => {
+    renderStage({ wear: { head: "hat", neck: "scarf" } });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    const withHead = (item: string) => fumi.querySelector(`[data-item='${item}']`)?.closest("[data-part='head']") !== null;
+    expect([withHead("hat"), withHead("scarf")]).toEqual([true, false]);
   });
 
   it("AC-5 고른 마당 테마는 무대 안에 날씨를 내리고 옷 그림에는 섞이지 않는다. 기본 마당은 날씨가 없다", () => {
     renderStage({ wear: { head: "hat", yard: "blossom" } });
     const stage = screen.getByRole("region", { name: "후미네 마당 무대" });
     expect(stage.querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("blossom");
-    expect(stage.querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    expect(stage.querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat");
     cleanup();
     renderStage({ wear: { head: "hat" } });
     expect(document.querySelector("[data-weather]")).toBeNull();

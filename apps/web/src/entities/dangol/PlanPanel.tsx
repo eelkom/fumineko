@@ -5,7 +5,7 @@ import { LEGAL_PATHS } from "@fumineko/legal/versions";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { DangolOffer } from "@/platform/billing/types";
-import { ctaOf, notesOf, perMonthOf, type PickedPlan } from "./paywallModel";
+import { ctaOf, firstPick, notesOf, perMonthOf, type PickedPlan } from "./paywallModel";
 import styles from "./PlanPanel.module.css";
 
 /** 결제 칸 버튼 바로 위 한 줄. 결제를 닫으면 아무 줄도 띄우지 않는다 */
@@ -13,7 +13,7 @@ export type StatusLine = "failed" | "pending" | "restored" | "none" | "restoreFa
 
 /**
  * 결제 화면 밑에 붙는 결제 칸(Figma 252:6680 아래, 256:21668, 256:22834, 256:24248, 258:25057).
- * 연간과 월간은 같은 크기로 미리 고르지 않고, 고르면 버튼 말과 필수 안내가 바뀐다. 평생은 링크로 바로 결제한다.
+ * 연간과 월간은 같은 크기이고 연간이 골라진 채 열리며, 고른 칸에 따라 버튼 말과 필수 안내가 바뀐다. 평생은 링크로 바로 결제한다.
  * 가격은 스토어가 준 현지 가격 글을 쓰고, 체험 자격이 확인되지 않으면 체험 문장을 숨긴다. 창립가 기간이면 foundingUntil(마지막 날 글)을 받는다.
  */
 export function PlanPanel({
@@ -38,8 +38,9 @@ export function PlanPanel({
 }) {
   const t = useTranslations("dangol.paywall");
   const locale = useLocale();
-  const [picked, setPicked] = useState<PickedPlan>(null);
+  const [chosen, setChosen] = useState<PickedPlan>(null);
   const list = offers ?? [];
+  const picked = chosen ?? firstPick(list);
   const yearly = list.find((o) => o.plan === "yearly");
   const monthly = list.find((o) => o.plan === "monthly");
   const lifetime = list.find((o) => o.plan === "lifetime");
@@ -58,14 +59,14 @@ export function PlanPanel({
         <>
           <div className={styles.plans} role="radiogroup" aria-label={t("plans")}>
             {yearly && (
-              <PlanCard picked={picked === "yearly"} onPick={() => setPicked("yearly")} name={t("yearly")} price={yearly.priceString} badge={yearlyBadge}>
+              <PlanCard picked={picked === "yearly"} onPick={() => setChosen("yearly")} name={t("yearly")} price={yearly.priceString} badge={yearlyBadge}>
                 <span className={styles.planLead}>{yearlyLead}</span>
                 <span>{t("yearlyRenew")}</span>
                 <span>{t("perMonth", { price: perMonthOf(yearly) })}</span>
               </PlanCard>
             )}
             {monthly && (
-              <PlanCard picked={picked === "monthly"} onPick={() => setPicked("monthly")} name={t("monthly")} price={monthly.priceString} badge={null}>
+              <PlanCard picked={picked === "monthly"} onPick={() => setChosen("monthly")} name={t("monthly")} price={monthly.priceString} badge={null}>
                 <span className={styles.planLead}>{t("monthlyNow")}</span>
                 <span>{t("monthlyRenew")}</span>
               </PlanCard>

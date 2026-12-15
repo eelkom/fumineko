@@ -49,6 +49,8 @@ export interface PetProps {
   tempLabel?: string;
   /** 놀이 동작용 곡선 자리(PetPlay가 쓴다) */
   bendLayer?: boolean;
+  /** 마디 없는 후미가 입은 것(`petWear`). 목에 두른 것은 몸에, 머리에 쓴 것은 머리에 붙어 함께 움직인다 */
+  wear?: { neck?: ReactNode; head?: ReactNode };
   className?: string;
 }
 
@@ -64,7 +66,7 @@ const SEAM = { opacity: 0.3, width: 1.6, inset: 6 } as const;
  * 마디가 늘면 왼쪽부터 늘어나 내려앉으며(motion bump, settle) 두 걸음 걷고, 동작 줄이기면 바로 자란다.
  */
 export function Pet(props: PetProps) {
-  const { links, character = DEFAULT_CHARACTER, moodColor, mood = null, expression = "base", selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, className } = props;
+  const { links, character = DEFAULT_CHARACTER, moodColor, mood = null, expression = "base", selectedId = null, onSelect, linkLabel, tempLinks = 0, tempLabel = "", bendLayer = false, wear, className } = props;
   const n = links.length;
   const sources = links.map((l) => l.source);
   const bodyLen = n * linkW;
@@ -73,7 +75,7 @@ export function Pet(props: PetProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const shown = useRef(n);
   const [strut, setStrut] = useState(false);
-  const { coat: { base: coat }, ground, waist, Rear, Front, lying } = CHARACTER_ART[character];
+  const { coat: { base: coat }, ground, waist, Rear, Front, lying, HeadWearLayer } = CHARACTER_ART[character];
   const [top, bottom] = waist;
   const clipId = `pet${useId().replace(/[^a-zA-Z0-9]/g, "")}`;
   // 다리 길이가 캐릭터마다 달라, 발이 FRAME.feetY에 닿도록 그린 층을 함께 내린다(누르는 영역은 그대로)
@@ -186,6 +188,16 @@ export function Pet(props: PetProps) {
           </g>
         </g>
       </HandLine>
+      {/* 옷은 마디 없는 짧은 후미만 입는다 */}
+      {n === 0 && wear?.neck}
+      {HeadWearLayer && n === 0 && (
+        <g transform={drop}>
+          <g transform={fx}>
+            {/* 옷은 그림 전체 좌표로 그려져 있어 앞몸 자리만큼 되돌린다 */}
+            <HeadWearLayer>{wear?.head && <g transform={`translate(${-frontX(0)} ${ground - FRAME.feetY})`}>{wear.head}</g>}</HeadWearLayer>
+          </g>
+        </g>
+      )}
       {span && (
         <rect
           transform={drop}

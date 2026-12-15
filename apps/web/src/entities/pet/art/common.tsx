@@ -1,5 +1,5 @@
 import { ColorBrown } from "@fumineko/tokens";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import styles from "../Pet.module.css";
 
 /**
@@ -40,7 +40,8 @@ export const BIG = "translate(46 56) scale(1.18) translate(-46 -56)";
 /** 얼굴을 정면으로 그리는 세 캐릭터의 얼굴 좌표계. 눈, 코, 입을 가로로 조금 좁힌다 */
 export const FACE = "translate(67 0) scale(.9 1) translate(-62 0)";
 /** 정면 머리의 바깥 자리 */
-export const HEAD_SHIFT = "translate(-8 2)";
+export const HEAD_SHIFT_BY = { x: -8, y: 2, scale: 1 } as const;
+export const HEAD_SHIFT = `translate(${HEAD_SHIFT_BY.x} ${HEAD_SHIFT_BY.y})`;
 
 /** 볼 홍조. 기쁜 얼굴(최고야, 답장)은 더 짙다 */
 export function Blush({ a, b, y, opacity = 0.6 }: { a: number; b: number; y: number; opacity?: number }) {
@@ -101,11 +102,17 @@ export function Shadow({ cx, ground }: { cx: number; ground: number }) {
   return <ellipse cx={cx} cy={ground + 1.5} rx="19" ry="2.6" fill="#2B3D2E" opacity=".18" />;
 }
 
-/** 머리 자리. 바깥 g는 자리를 옮기고, 안쪽 g는 CSS 몸짓(킁킁, 고개 들기)을 받는다. 둘을 나눠야 CSS가 자리를 덮지 않는다 */
-export function HeadAt({ at, children }: { at: string; children: ReactNode }) {
+export type Point = readonly [x: number, y: number];
+/** 몸짓의 축을 그림 좌표의 한 점으로 못 박는다. 그림 상자로 잡으면 층마다, 표정마다 상자가 달라 축이 어긋난다 */
+export const turnAt = ([x, y]: Point): CSSProperties => ({ transformBox: "view-box", transformOrigin: `${x}px ${y}px` });
+
+/** 머리 자리. pivot은 몸짓의 축이고 없으면 머리 상자의 왼쪽 아래다. 바깥 g는 자리를 옮기고, 안쪽 g는 CSS 몸짓(킁킁, 고개 들기)을 받는다. 둘을 나눠야 CSS가 자리를 덮지 않는다 */
+export function HeadAt({ at, pivot, children }: { at: string; pivot?: Point | undefined; children: ReactNode }) {
   return (
     <g transform={at}>
-      <g className={styles.head}>{children}</g>
+      <g className={styles.head} style={pivot && turnAt(pivot)}>
+        {children}
+      </g>
     </g>
   );
 }

@@ -21,25 +21,26 @@ export function EmoticonScreen() {
   const tApp = useTranslations("app");
   const locale = useLocale();
   const { regular, known } = useRegularStatus();
+  // 결제 화면이 열린 채 단골이 되면 본문이 격자로 바뀌므로, 단골 창은 본문 밖에 두어 "단골이 되었어요"까지 이어지게 한다
+  const [door, setDoor] = useState(false);
   return (
     <>
       <BackHead title={t("title")} backHref={appPath(locale, "/app/me")} backLabel={tApp("back")} />
-      <div className={styles.page}>{known && (regular ? <EmoticonPicker /> : <LockedEmoticons />)}</div>
+      <div className={styles.page}>{known && (regular ? <EmoticonPicker /> : <LockedEmoticons onJoin={() => setDoor(true)} />)}</div>
+      {door && <DangolDoor onClose={() => setDoor(false)} />}
     </>
   );
 }
 
 /** 단골이 아닐 때: 이모티콘 안내 한 줄과 단골 창을 여는 버튼 */
-function LockedEmoticons() {
+function LockedEmoticons({ onJoin }: { onJoin: () => void }) {
   const t = useTranslations("yard.emoticons");
-  const [door, setDoor] = useState(false);
   return (
     <>
       <p className={styles.lead}>{t("locked")}</p>
-      <button type="button" className={styles.join} onClick={() => setDoor(true)}>
+      <button type="button" className={styles.join} onClick={onJoin}>
         {t("join")}
       </button>
-      {door && <DangolDoor onClose={() => setDoor(false)} />}
     </>
   );
 }

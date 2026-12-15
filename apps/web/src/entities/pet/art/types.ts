@@ -42,4 +42,6 @@ export interface CharacterArt {
    * 마디 우표는 흰 몸 위에 작은 스티커처럼 붙는다
    */
   lying?: boolean;
+  /** 머리에 쓴 것을 머리와 함께 움직이게 그리는 자리. 짧은 후미만 옷을 입는다 */
+  HeadWearLayer?(props: { children?: ReactNode }): ReactNode;
 }

@@ -17,6 +17,7 @@ import { SeasonGift } from "./SeasonGift";
 import { HeartRow } from "./HeartRow";
 import { YardActions } from "./YardActions";
 import { usePetFumi } from "./usePetFumi";
+import { usePurr } from "./usePurr";
 import { YardSnapshot } from "./YardSnapshot";
 import { YardStage } from "./YardStage";
 import styles from "./Yard.module.css";
@@ -57,6 +58,12 @@ export function YardScreen() {
   // 웹은 "단골은 앱에서 열려요" 시트, 결제할 수 있는 앱은 결제 화면을 연다. 결제가 없는 앱(Android)에는 두지 않는다
   const showDangolEntrances = !isAppBuild || billing.available;
   const pet = usePetFumi();
+  const { purring, purr } = usePurr();
+  // 쓰다듬기 아이콘도 무대의 후미를 문지른 것과 똑같이 골골하게 한다
+  const petFromIcon = () => {
+    purr();
+    pet();
+  };
   const friendLine = (friend: FriendId) => t(`friendLine.${friend}.${lineKey(day)}`);
   const stageProps = {
     now: scene.now,
@@ -95,7 +102,7 @@ export function YardScreen() {
           {(regular || showDangolEntrances) && (
             <YardSnapshot
               regular={regular}
-              stage={<YardStage {...stageProps} still speech="" friendLine={() => ""} onRub={() => {}} />}
+              stage={<YardStage {...stageProps} still speech="" friendLine={() => ""} />}
               stampFace={visitors[0] ?? LEAD}
               mood={todayMood}
               todayLine={todayEntry?.note || null}
@@ -104,9 +111,9 @@ export function YardScreen() {
           )}
         </span>
       </div>
-      <YardStage {...stageProps} speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""} friendLine={friendLine} onRub={pet} />
+      <YardStage {...stageProps} speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""} friendLine={friendLine} petted={purring} onStroke={purr} onRub={pet} />
 
-      <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} />
+      <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} onPet={petFromIcon} />
 
       <HeartRow state={state} caption={heartText(t, status.heart)} />
 

@@ -143,13 +143,13 @@
   /* 손가락으로 옆으로 문지르면 골골하고, 위아래로 밀면 화면이 그대로 내려간다 */
   touch-action: pan-y;
 }
-.fumi svg {
+.fumi > svg {
   display: block;
   width: auto;
   height: 125px;
 }
 /* 자는 후미를 누르면 깨지 않고 한 번 뒤척인다 */
-.fumi[data-stir] svg {
+.fumi[data-stir] > svg {
   transform-origin: 50% 100%;
   animation: stir 700ms ease-in-out;
 }
@@ -169,16 +169,14 @@
 .fumiSpot[data-pose="greet"] {
   right: 44%;
 }
-/* 고개 움직이기: 문지르는 손가락 쪽(위)으로 고개를 살짝 돌린다 */
+/* 고개 움직이기: 문지르는 손가락 쪽(위)으로 고개를 살짝 돌린다. 머리에 쓴 것도 같은 이름의 묶음이라 함께 돈다. 축은 그림(fumi.tsx)이 정한다 */
 .fumi [data-part="head"] {
-  transform-box: fill-box;
-  transform-origin: 30% 90%;
   transition: rotate 300ms ease-out;
 }
 .fumi[data-turn] [data-part="head"] {
   rotate: -10deg;
 }
-.fumi[data-pose="stretch"] svg:not(.marks) {
+.fumi[data-pose="stretch"] > svg:not(.marks) {
   transform-origin: 30% 100%;
   rotate: 2deg;
 }
@@ -188,7 +186,7 @@
   display: none;
 }
 /* 뒹굴기: 몸을 살짝 들썩인다 */
-.fumi[data-pose="roll"] svg:not(.marks) {
+.fumi[data-pose="roll"] > svg:not(.marks) {
   animation: roll 1600ms ease-in-out infinite;
 }
 @keyframes roll {
@@ -197,22 +195,31 @@
     rotate: -1.5deg;
   }
 }
-/* 문지르면 골골: 몸을 잘게 떤다 */
-.fumi[data-purr] svg:not(.marks) {
-  animation: purr 180ms linear 6;
+/* 누르면 작게 한 번 뛴다(모션 패턴 5). 이어 누르면 a와 b가 번갈아 와 다시 뛴다 */
+.fumi[data-hop="a"] > svg:not(.marks) {
+  animation: hop-a 500ms var(--motion-easing-spring);
+}
+.fumi[data-hop="b"] > svg:not(.marks) {
+  animation: hop-b 500ms var(--motion-easing-spring);
+}
+@keyframes hop-a {
+  30% {
+    translate: 0 -5px;
+  }
+}
+@keyframes hop-b {
+  30% {
+    translate: 0 -5px;
+  }
+}
+/* 쓰다듬으면 골골하는 동안 몸을 잘게 떤다 */
+.fumi[data-purr] > svg:not(.marks) {
+  animation: purr 180ms linear infinite;
 }
 @keyframes purr {
   50% {
     translate: 1px 0;
   }
-}
-/* 입은 옷. 후미 그림과 같은 좌표로 겹치고, 기지개와 뒹굴기와 골골 떨림도 후미와 함께 한다 */
-.fumi .wear {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  pointer-events: none;
 }
 /* 자세의 작은 선. 후미 그림과 같은 좌표로 겹친다 */
 .fumi .marks {

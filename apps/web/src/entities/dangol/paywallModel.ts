@@ -1,7 +1,7 @@
 import { DANGOL_TRIAL_DAYS } from "@fumineko/contracts/billing";
 import type { DangolOffer, DangolStatus } from "@/platform/billing/types";
 
-/** 고를 수 있는 구독 칸. 처음에는 아무것도 고르지 않는다. 평생은 칸이 아니라 바로 결제하는 링크다 */
+/** 고를 수 있는 구독 칸. 구독 상품이 없으면 null이다. 평생은 칸이 아니라 바로 결제하는 링크다 */
 export type PickedPlan = "yearly" | "monthly" | null;
 
 /** 단골이 된 순간. 성공 창이 체험이면 끝나는 날과 연간 가격을 말한다 */
@@ -11,7 +11,12 @@ type Text = { key: string; values?: Record<string, string | number> };
 
 const offerOf = (offers: readonly DangolOffer[], plan: DangolOffer["plan"]) => offers.find((o) => o.plan === plan) ?? null;
 
-/** 결제 버튼 말. 고르기 전에는 고르라는 말이고 누를 수 없다 */
+/** 화면을 열 때 골라 두는 칸. 연간이고, 연간이 없으면 월간이다 */
+export function firstPick(offers: readonly DangolOffer[]): PickedPlan {
+  return (["yearly", "monthly"] as const).find((plan) => offerOf(offers, plan)) ?? null;
+}
+
+/** 결제 버튼 말. 고를 구독이 없으면 고르라는 말이고 누를 수 없다 */
 export function ctaOf(picked: PickedPlan, offers: readonly DangolOffer[]): Text & { enabled: boolean } {
   const offer = picked ? offerOf(offers, picked) : null;
   if (!offer) return { key: "cta.pick", enabled: false };
@@ -19,10 +24,9 @@ export function ctaOf(picked: PickedPlan, offers: readonly DangolOffer[]): Text 
   return { key: `cta.${offer.plan}`, values: { price: offer.priceString }, enabled: true };
 }
 
-/** 버튼 아래 필수 안내. 고른 요금제를 말하고, 고르기 전에는 연간을 말한다 */
+/** 버튼 아래 필수 안내. 고른 요금제를 말한다 */
 export function notesOf(picked: PickedPlan, offers: readonly DangolOffer[]): Text | null {
-  const shown = picked ?? "yearly";
-  const offer = offerOf(offers, shown);
+  const offer = picked ? offerOf(offers, picked) : null;
   if (!offer) return null;
   if (offer.plan === "yearly" && offer.trial) return { key: "notes.trial", values: { days: DANGOL_TRIAL_DAYS, price: offer.priceString } };
   return { key: `notes.${offer.plan}`, values: { price: offer.priceString } };

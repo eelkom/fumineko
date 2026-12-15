@@ -83,12 +83,12 @@ describe("단골 마당의 날마다 친구", () => {
     Object.assign(build, { app: true, active: true, pending: false });
     await renderYard(13, { head: "hat" });
     await waitFor(() => expect(screen.getByText("3명")).toBeTruthy());
-    expect(screen.getByRole("button", { name: "후미" }).querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    expect(screen.getByRole("button", { name: "후미" }).querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat");
     cleanup();
     Object.assign(build, { app: true, active: false, pending: false });
     await renderYard(13, { head: "hat" });
     await waitFor(() => expect(screen.getByText("1명")).toBeTruthy());
-    expect(document.querySelector("[data-wear]")).toBeNull();
+    expect(document.querySelector("[data-item]")).toBeNull();
   });
 
   it("AC-5 고른 마당 테마는 단골 마당에만 내리고, 단골이 아니면 감춘다", async () => {
