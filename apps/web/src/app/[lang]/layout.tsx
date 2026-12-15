@@ -4,6 +4,7 @@ import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import type { ReactNode } from "react";
 import { AppUpdateGate } from "@/features/appUpdate/AppUpdateGate";
+import { LegalSheet } from "@/features/legal/LegalSheet";
 import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { iosAppId, smartAppBanner } from "@/platform/appStore";
@@ -54,12 +55,13 @@ export default async function LocaleLayout({ children, params }: Props) {
           {isAppBuild && <AppUpdateGate />}
         </NextIntlClientProvider>
         <StripInternalParam />
-        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정하고, 첫 화면이 그려지면 시작 화면 덮개를 걷게 한다 */}
+        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정하고, 첫 화면이 그려지면 시작 화면 덮개를 걷게 하고, 새 창으로 여는 약관 링크를 앱 안에서 연다 */}
         {isAppBuild ? (
           <>
             <RememberAppLocale lang={lang} />
             <LockScrollWhenFits />
             <LaunchReady />
+            <LegalSheet />
           </>
         ) : (
           <VercelAnalytics />

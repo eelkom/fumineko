@@ -29,6 +29,11 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     expect(rules(read("src/platform/nativeShell.web.css"))).toBe("");
   });
 
+  it("앱 약관 링크 AC-4 웹 빌드는 약관을 덮어 여는 컴포넌트를 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/features/legal/LegalSheet"]).toBe("./src/features/legal/LegalSheet.web.ts");
+  });
+
   it("웹 빌드는 스크롤 고정 컴포넌트를 빈 모듈로 바꾼다", () => {
     const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
     expect(alias["@/platform/LockScrollWhenFits"]).toBe("./src/platform/LockScrollWhenFits.web.ts");
