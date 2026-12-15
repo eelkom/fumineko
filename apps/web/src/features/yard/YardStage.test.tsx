@@ -77,7 +77,7 @@ describe("후미네 마당 무대", () => {
     renderStage({ speech: "", answer: "하늘이 참 예쁘더라." });
     expect(document.querySelector("p")).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "후미" }));
-    expect(document.querySelector("[aria-live] > p")?.textContent).toBe("하늘이 참 예쁘더라.");
+    expect(document.querySelector("[aria-live] p")?.textContent).toBe("하늘이 참 예쁘더라.");
     act(() => vi.advanceTimersByTime(5000));
     expect(document.querySelector("p")).toBeNull();
     cleanup();
@@ -87,8 +87,8 @@ describe("후미네 마당 무대", () => {
     expect(screen.getByRole("button", { name: "후미" }).hasAttribute("data-hop")).toBe(true);
   });
 
-  it("AC-7 서 있는 친구가 하나면 대답이 왼쪽으로, 셋이 모이는 날은 머리 위로 비키고, 먼저 건 말과 소바만 온 날은 제자리다", () => {
-    const place = () => document.querySelector("p")?.getAttribute("data-aside") ?? null;
+  it("AC-7 서 있는 친구가 하나면 대답이 왼쪽으로, 셋이 모이는 날은 머리 위로 비키고, 소바만 온 날은 제자리다. 먼저 건 말도 같은 자리에 뜬다", () => {
+    const place = () => document.querySelector("p")?.parentElement?.getAttribute("data-aside") ?? null;
     for (const [visitors, aside] of [
       [[], null],
       [["soba"], null],
@@ -97,11 +97,41 @@ describe("후미네 마당 무대", () => {
       [["soba", "pote", "yuzu"], "above"],
     ] as const) {
       renderStage({ speech: "소바가 놀러 왔어.", answer: "하늘이 참 예쁘더라.", visitors });
-      expect(place()).toBeNull();
+      expect([visitors, place()]).toEqual([visitors, aside]);
       fireEvent.click(screen.getByRole("button", { name: "후미" }));
       expect([visitors, place()]).toEqual([visitors, aside]);
       cleanup();
     }
+  });
+
+  it("꼬리는 친구를 비키면 길게 뻗고, 마중 나온 후미에게는 바로 아래로, 셋이 모이는 날은 그리지 않는다", () => {
+    const tail = () => {
+      const svg = document.querySelector("p svg");
+      return svg && (svg.hasAttribute("data-reach") ? "reach" : "mouth");
+    };
+    for (const [visitors, pose, want] of [
+      [[], "rest", "mouth"],
+      [["soba"], "rest", "mouth"],
+      [["pote"], "rest", "reach"],
+      [["yuzu"], "greet", "mouth"],
+      [["soba", "pote", "yuzu"], "greet", null],
+    ] as const) {
+      renderStage({ speech: "친구가 놀러 왔어.", answer: "", visitors, pose });
+      expect([visitors, pose, tail()]).toEqual([visitors, pose, want]);
+      cleanup();
+    }
+  });
+
+  it("골골하는 동안은 말풍선을 거두고, 꾸벅 글씨는 말풍선이 없을 때만 쓴다", () => {
+    renderStage({ speech: "여기가 우리 마당이야.", answer: "", petted: true });
+    expect(document.querySelector("p")).toBeNull();
+    expect(screen.getByText("골골")).toBeTruthy();
+    cleanup();
+    renderStage({ speech: "여기가 우리 마당이야.", answer: "", pose: "doze" });
+    expect(screen.queryByText("꾸벅")).toBeNull();
+    cleanup();
+    renderStage({ speech: "", answer: "", pose: "doze" });
+    expect(screen.getByText("꾸벅")).toBeTruthy();
   });
 
   it("AC-6 자는 후미를 누르면 뒤척이기만 하고 잘 자라는 말이 그대로다", () => {
@@ -168,7 +198,7 @@ describe("후미네 마당 무대", () => {
       expect([fumi.getAttribute("data-pose"), fumi.getAttribute("data-face")]).toEqual([pose, face]);
       cleanup();
     }
-    renderStage({ pose: "doze" });
+    renderStage({ pose: "doze", speech: "" });
     expect(screen.getByText("꾸벅")).toBeTruthy();
     // 꾸벅 졸다가 문지르면 골골만 남는다
     const dozing = screen.getByRole("button", { name: "후미" });

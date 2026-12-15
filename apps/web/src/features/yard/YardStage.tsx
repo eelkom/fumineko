@@ -10,10 +10,10 @@ import { petWear } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
+import { SpeechBubble } from "@/entities/pet/SpeechBubble";
 import { YardWeather } from "@/entities/pet/YardWeather";
 import { skyAt } from "@/entities/pet/sky";
 import { POSE_FACE } from "@/entities/pet/poseFace";
-import { useFitText } from "@/shared/lib/useFitText";
 import { useBriefCount } from "./useBriefCount";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
@@ -133,11 +133,12 @@ export function YardStage({
   const answering = asks > 0 && !asleep && answer !== "";
   /** 후미 뒤에 서 있는 친구(포테, 유즈) */
   const standing = visitors.filter((f) => f !== "soba");
-  /** 여러 줄 대답이 서 있는 친구의 얼굴을 덮지 않게 비키는 자리. 하나면 왼쪽으로 좁게, 모이는 날은 친구들 머리 위로 */
-  const aside = !answering || standing.length === 0 ? undefined : standing.length > 1 ? "above" : "left";
-  const line = answering ? answer : speech;
-  // 비키는 자리마다 최대 폭이 달라 글이 같아도 다시 맞춘다
-  const said = useFitText(`${aside} ${line}`);
+  /** 서 있는 친구의 얼굴을 덮지 않게 말풍선이 비키는 자리. 하나면 왼쪽으로 좁게, 모이는 날은 친구들 머리 위로 */
+  const aside = standing.length === 0 ? undefined : standing.length > 1 ? "above" : "left";
+  // 마중 나온 후미는 친구 왼쪽이라 말풍선이 바로 위에 뜬다
+  const tail = aside === "above" ? "none" : aside === "left" && pose !== "greet" ? "reach" : "mouth";
+  // 골골하는 동안은 말풍선을 거두고 손글씨 "골골"만 보인다. 끝나면 하던 말이 돌아온다
+  const line = petted && !asleep ? "" : answering ? answer : speech;
   const rub = useRub({ onStroke: () => onStroke?.(), onRub: () => !asleep && onRub?.() });
   // 자는 후미는 만져도 깨지 않고 뒤척이기만 한다
   const stirring = asleep && (tapped || petted);
@@ -155,7 +156,7 @@ export function YardStage({
     <FriendSpot key={friend} friend={friend} gathered={gathered} name={tName(friend)} line={talking === friend ? friendLine(friend) : null} onTalk={setTalking} />
   );
   return (
-    <section className={styles.stage} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
+    <section className={styles.stage} data-pose={pose} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
       <div className={styles.alley}>
         <Alley sky={sky} height={YARD_ALLEY.height} groundInset={YARD_ALLEY.groundInset} homeDark={asleep} glow={regular} />
       </div>
@@ -181,14 +182,14 @@ export function YardStage({
         // 말풍선이 없을 때도 자리를 두어, 누른 뒤 새로 뜬 대답을 화면 낭독기가 읽는다
         <div aria-live="polite">
           {line && (
-            <p className={styles.bubble} data-aside={aside}>
-              <span ref={said}>{line}</span>
-            </p>
+            <div className={styles.bubbleSpot} data-aside={aside}>
+              <SpeechBubble text={line} tail={tail} fitKey={`${aside} ${pose}`} />
+            </div>
           )}
         </div>
       )}
       {standing.map(spot)}
-      <div className={styles.fumiSpot} data-pose={pose}>
+      <div className={styles.fumiSpot}>
         <button
           type="button"
           className={styles.fumi}
@@ -212,7 +213,8 @@ export function YardStage({
           <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} wear={petWear(wear)} />
         </button>
         {visitors.includes("soba") && spot("soba")}
-        {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
+        {/* 꾸벅은 말풍선과 같은 자리라 말이 없을 때만 쓴다 */}
+        {!line && pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
         {purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.purr")}</span>}
       </div>
       {wear.yard && <YardWeather theme={wear.yard} ground={YARD_GROUND} />}

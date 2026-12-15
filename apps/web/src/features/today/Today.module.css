@@ -381,53 +381,9 @@
   }
 }
 
-.bubble {
-  position: relative;
-  /* 위쪽 auto 여백은 남는 자리만 채우고 모자라면 0이 되어, 말풍선이 칸 위로 넘지 않고 아래로 자란다 */
-  margin: auto 0 0;
-  max-width: 100%;
-  pointer-events: auto;
-  padding: var(--space-2) 14px;
-  border: 2px solid var(--color-brown);
-  border-radius: var(--radius-bubble);
-  background: var(--color-cream);
-  /* 후미의 말은 손글씨 */
-  font-family: var(--font-family-hand);
-  font-size: var(--font-size-question);
-  font-weight: 700;
-  line-height: 1.4;
-  white-space: pre-line;
-  /* 마지막 줄에 한두 글자만 남지 않게 줄 길이를 고른다 */
-  text-wrap: pretty;
-  word-break: keep-all;
-  /* 끊을 곳이 없는 긴 낱말도 말풍선 밖으로 넘치지 않게 한다 */
-  overflow-wrap: anywhere;
-  color: var(--color-ink);
-  /* 말풍선과 꼬리를 한 모양으로 오른쪽 아래에 흐림 없는 납작한 그림자 */
-  filter: drop-shadow(2px 2px 0 var(--color-flat-shadow));
-}
-/* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따르고,
-   아는 브라우저는 구(文節) 경계에서 끊어 낱말이 두 줄로 갈라지지 않게 한다 */
-.bubble:lang(ja) {
-  /* 구 단위를 모르는 브라우저는 앞 줄의 normal을 쓴다 */
-  word-break: normal;
-  word-break: auto-phrase;
-}
-/* 꼬리는 말풍선 오른쪽 아래에서 후미의 입 쪽(오른쪽 아래로 가파르게)을 가리킨다 */
-.bubbleTail {
-  position: absolute;
-  right: 18px;
-  bottom: -19px;
-  overflow: visible;
-}
-.bubbleTail path {
-  fill: var(--color-cream);
-  stroke: var(--color-brown);
-  stroke-width: 2;
-  stroke-linejoin: round;
-}
-.bubbleTail rect {
-  fill: var(--color-cream);
+/* 위쪽 auto 여백은 남는 자리만 채우고 모자라면 0이 되어, 말풍선이 칸 위로 넘지 않고 아래로 자란다 */
+.bubbleSpot > p {
+  margin-top: auto;
 }
 
 /* 후미의 소식 봉투: 우체통 투입구에 꽂혀 있다. 누르는 칸 가운데가 봉투 그림 가운데이고,

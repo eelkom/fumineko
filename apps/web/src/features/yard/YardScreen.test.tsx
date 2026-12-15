@@ -68,7 +68,9 @@ describe("후미네 마당 화면", () => {
     // AC-2 비운 흔적이 있는 낮에는 가운데가 낙엽 쓸기다
     expect(screen.getByRole("button", { name: "낙엽 쓸기" })).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "쓰다듬기" }));
-    expect(await screen.findByText("왔구나. 반가워.")).toBeTruthy();
+    // 골골하는 동안은 말풍선을 거두고, 끝나면 반긴다
+    expect(await screen.findByText("골골")).toBeTruthy();
+    expect(await screen.findByText("왔구나. 반가워.", {}, { timeout: 4000 })).toBeTruthy();
     expect(screen.getByText("다시 물들었어요")).toBeTruthy();
     await waitFor(async () => expect((await repo.profiles.getAll())[0]?.yard?.sulky).toBeUndefined());
   });

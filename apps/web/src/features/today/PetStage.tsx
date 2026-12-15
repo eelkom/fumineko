@@ -7,12 +7,12 @@ import { Alley, useSky } from "@/entities/pet/Alley";
 import { expressionFor, type ExpressionMoment } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { PART, partSelector } from "@/entities/pet/parts";
+import { SpeechBubble } from "@/entities/pet/SpeechBubble";
 import { useReducedMotion } from "@/entities/pet/useReducedMotion";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { formatLength } from "@/shared/lib/formatLength";
 import type { GrowthEvent } from "./growthEvent";
 import { linkColor } from "@/shared/lib/colors";
-import { useFitText } from "@/shared/lib/useFitText";
 import { latestMoodColor, petLinks } from "@/entities/pet/links";
 import { LEAD } from "@/entities/pet/useCharacter";
 import { linkDetail, segmentOnDate } from "./selectors";
@@ -150,7 +150,6 @@ export function PetStage({
   const sentToday = realEntries.some((e) => e.localDate === today);
   const bubble = todayBubble({ sent: realEntries.length > 0, sentToday });
   const speech = news.shown ? t(`news.items.${news.id}`) : t(`today.bubble.${bubble}`);
-  const speechRef = useFitText(speech);
   // 작은 목표는 그날 생긴 마디로 넘었을 때만 오늘 변화다. 자정을 넘긴 화면은 다시 그날의 문장으로 돌아간다
   const change = changeFor({ milestone: growth?.segment.earnedLocalDate === today ? milestone : null, sentToday, resting: face.resting });
   // 쪽지 건넴과 큰 목표는 무대가 기뻐하는 동안만 얼굴이 되고, 그 시간(HAPPY_MS)은 무대가 잰다
@@ -179,10 +178,7 @@ export function PetStage({
               linkLabel={(i) => linkLabels[i] ?? ""}
             />
             <div className={styles.bubbleSpot}>
-              <p ref={bubbleRef} className={styles.bubble} aria-live={news.shown ? "polite" : undefined}>
-                <span ref={speechRef}>{speech}</span>
-                <BubbleTail />
-              </p>
+              <SpeechBubble ref={bubbleRef} text={speech} live={news.shown} />
             </div>
           </div>
         </div>
@@ -217,16 +213,6 @@ function changeFor({ milestone, sentToday, resting }: { milestone: Milestone | n
   if (sentToday) return { kind: "after" };
   if (resting) return { kind: "rest" };
   return { kind: "before" };
-}
-
-/** 말풍선 꼬리. 후미의 입 쪽(오른쪽 아래)을 가리키고, 밑동이 말풍선 테두리를 덮어 한 선으로 잇는다 */
-function BubbleTail() {
-  return (
-    <svg className={styles.bubbleTail} width="22" height="20" viewBox="0 0 22 20" aria-hidden="true">
-      <path d="M3 0 L19 18.5 L13 0" />
-      <rect x="3.6" y="-0.6" width="8.8" height="3.2" />
-    </svg>
-  );
 }
 
 function LinkDetailText({ detail }: { detail: ReturnType<typeof linkDetail> }) {
