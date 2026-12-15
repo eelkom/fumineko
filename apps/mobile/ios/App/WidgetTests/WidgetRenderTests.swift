@@ -53,7 +53,7 @@ final class WidgetRenderTests: XCTestCase {
     }
 
     func testAC2_긴_말풍선은_최대_폭_안에서_글자를_줄인다() throws {
-        for (name, bubble) in [("short", "Got it."), ("long", "Got it. Thank you for the envelope today, see you tomorrow!")] {
+        for (name, bubble) in [("short", "Got it."), ("welcome", "반가워, 난 후미냥!\n편지 주면 꼭 답장할게."), ("long", "Got it. Thank you for the envelope today, see you tomorrow!")] {
             let day = try snapshot { json in
                 var days = json["days"] as! [[String: Any]]
                 var fumi = days[0]["fumi"] as! [String: Any]

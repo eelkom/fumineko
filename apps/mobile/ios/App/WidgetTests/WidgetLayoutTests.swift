@@ -36,6 +36,18 @@ final class WidgetLayoutTests: XCTestCase {
         XCTAssertEqual(seven.map(\.pattern), ["c", "d", "e", "f", "g"])
     }
 
+    func testAC2_AC3_말풍선_점은_말풍선_아래에_있고_작은_점은_두_귀_사이에_선다() {
+        // 넓은 말풍선: 시안 왼쪽 145.6에서 작은 점(큰 점보다 8 오른쪽)이 두 귀 끝(약 255, 302) 사이다
+        let small = 145.6 + Bubble.dotX(width: Bubble.maxWidth) + 8
+        XCTAssertGreaterThan(small, 255)
+        XCTAssertLessThan(small, 302)
+        // 말이 짧아 줄어든 말풍선: 두 점 모두 말풍선 오른쪽 끝 안쪽이다
+        for width in [60, 90, 140] as [CGFloat] {
+            XCTAssertGreaterThan(Bubble.dotX(width: width), 17.47)
+            XCTAssertLessThan(Bubble.dotX(width: width) + 8 + 3.6, width)
+        }
+    }
+
     func testAC3_큰_달력_빼꼼은_오늘_요일_열_가운데에_서고_담장_선은_그림의_담장_자리를_지난다() {
         // 화요일(2열) 가운데는 16 + 47.43 × 2.5 = 134.57, 시안 오늘 막대 가운데 134.5
         let tuesday = CalendarWidgetView.peek(2)
