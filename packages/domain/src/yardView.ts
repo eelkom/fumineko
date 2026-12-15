@@ -1,8 +1,9 @@
-import { FREE_FRIEND_DAYS, YARD_ANNIVERSARY_DAYS, YARD_BEHAVIOR_LEVEL, YARD_LOG_MIN_ROWS, YARD_TIME_LINES, type YardLogKind } from "./constants";
+import { FREE_FRIEND_DAYS, YARD_ANNIVERSARY_DAYS, YARD_BEHAVIOR_LEVEL, YARD_LOG_MIN_ROWS, type YardLogKind } from "./constants";
 import { addDays, toLocalDate, type LocalDate } from "./localDate";
+import { newsFor, type NewsId } from "./news";
+import type { NoteId } from "./constants";
 import { isActive } from "./records";
 import type { Entry, YardLogItem, YardState } from "./schema";
-import { seasonOf, type Season } from "./together";
 import { dayPart, freeVisitor, lightsAreOff, metDay, todayLog, yardVisitors, type DayPart, type FriendId } from "./yard";
 
 /** 마당 화면이 보일 말을 고르는 데 쓰는 지금의 모든 것 */
@@ -19,9 +20,10 @@ export interface YardScene {
 export type YardSpeech =
   | { key: "firstDay" | "returned" | "recovered" | "sleep" | "levelUp" | "greet" }
   | { key: "friend"; friend: FriendId }
-  | { key: "anniversary"; day: number }
-  | { key: "season"; season: Season; index: number }
-  | { key: "time"; part: DayPart; index: number };
+  | { key: "anniversary"; day: number };
+
+/** 누른 후미의 대답. 펴 본 오늘 답장이나 그날 소식 한 줄이다 */
+export type YardAnswer = { key: "reply"; noteId: NoteId } | { key: "news"; newsId: NewsId };
 
 export interface YardStatus {
   /** 지금 후미는 */
@@ -105,24 +107,31 @@ export function fumiPose(scene: YardScene): FumiPose {
 }
 
 /**
- * 무대 말풍선. 불을 끈 밤은 늘 잘 자라는 말이다. 그날 처음 열었으면 처음 온 날, 친구가 온 날, 기념일, 돌아온 날 순서로 먼저 거는 말을 하고,
- * 단계가 오른 날과 돌아와 쓰다듬은 날은 그 이야기를 하고, 마중하는 아침은 기다렸다고 하며, 그런 날이 아니면 계절 인사를 한다. 같은 날 다시 열면 시간대 말이다.
- * 그날 처음 연 화면에서 쓰다듬어 마음이 돌아오거나 단계가 오르면 그 자리에서 그 이야기로 바뀐다.
- * 같은 종류의 말이 여럿이면 만난 지 N일로 골라 같은 날 같은 때면 늘 같다
+ * 후미가 먼저 거는 말. 불을 끈 밤은 늘 잘 자라는 말이다. 그날 처음 열었으면 처음 온 날, 친구가 온 날, 기념일, 돌아온 날 순서로 먼저 말하고,
+ * 단계가 오른 날과 돌아와 쓰다듬은 날은 그 이야기를 하고, 마중하는 아침은 기다렸다고 한다. 그런 날이 아니거나 같은 날 다시 열면 먼저 말하지 않는다(null).
+ * 그날 처음 연 화면에서 쓰다듬어 마음이 돌아오거나 단계가 오르면 그 자리에서 그 이야기로 바뀐다
  */
-export function yardSpeech(scene: YardScene, first: boolean): YardSpeech {
+export function yardSpeech(scene: YardScene, first: boolean): YardSpeech | null {
   const f = factsOf(scene);
-  const index = f.day % YARD_TIME_LINES;
   if (f.asleep) return { key: "sleep" };
-  if (first && f.day === 1) return { key: "firstDay" };
-  if (first && f.visitor) return { key: "friend", friend: f.visitor };
-  if (first && (YARD_ANNIVERSARY_DAYS as readonly number[]).includes(f.day)) return { key: "anniversary", day: f.day };
-  if (first && f.sulky) return { key: "returned" };
-  if (first && f.leveledUp) return { key: "levelUp" };
-  if (first && f.welcomed) return { key: "recovered" };
-  if (first && f.greeting) return { key: "greet" };
-  if (first) return { key: "season", season: seasonOf(f.today), index };
-  return { key: "time", part: f.part, index };
+  if (!first) return null;
+  if (f.day === 1) return { key: "firstDay" };
+  if (f.visitor) return { key: "friend", friend: f.visitor };
+  if ((YARD_ANNIVERSARY_DAYS as readonly number[]).includes(f.day)) return { key: "anniversary", day: f.day };
+  if (f.sulky) return { key: "returned" };
+  if (f.leveledUp) return { key: "levelUp" };
+  if (f.welcomed) return { key: "recovered" };
+  if (f.greeting) return { key: "greet" };
+  return null;
+}
+
+/**
+ * 후미를 눌렀을 때의 대답. 펴 본 오늘 답장(openedReply)이 있으면 그 답장이고, 없으면 우체통과 같은 그날 소식이다.
+ * 아직 펴지 않은 답장은 먼저 말해 버리지 않도록 null로 넘긴다. 소식을 껐고 답장도 없으면 말이 없다(null)
+ */
+export function yardAnswer(today: LocalDate, { openedReply, newsOn }: { openedReply: NoteId | null; newsOn: boolean }): YardAnswer | null {
+  if (openedReply) return { key: "reply", noteId: openedReply };
+  return newsOn ? { key: "news", newsId: newsFor(today) } : null;
 }
 
 /** 지금 후미는, 마음 칸 설명, 아래 안내 한 줄. 모두 지금 상태에서 파생하고 저장하지 않는다 */

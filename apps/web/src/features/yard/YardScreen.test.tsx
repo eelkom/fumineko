@@ -1,7 +1,11 @@
 import { createEntry, createSegment, emptyYard, updateProfile, type DomainDeps, type YardState } from "@fumineko/domain";
+import { messages } from "@fumineko/i18n";
 import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { markReplyOpened } from "@/entities/day/replyOpened";
+import { NEWS_OPENED_KEY } from "@/entities/newsAlert/newsAlert";
+import { recall } from "@/platform/deviceMemory";
 import { createMemoryRepository } from "@/platform/storage";
 import { createAppStore } from "@/store/appStore";
 import { AppStoreProvider } from "@/store/AppStoreProvider";
@@ -18,6 +22,13 @@ let n = 0;
 const at = (y: number, m: number, d: number, h = 21): DomainDeps => ({ now: () => new Date(y, m - 1, d, h), uuid: () => `70000000-0000-4000-8000-${String(++n).padStart(12, "0")}` });
 const FIRST = createSegment(at(2026, 12, 1, 9), { source: "gift" });
 
+const renderStore = (store: ReturnType<typeof createAppStore>) =>
+  renderWithIntl(
+    <AppStoreProvider store={store}>
+      <YardScreen />
+    </AppStoreProvider>,
+  );
+
 /** 처음 만난 날이 12월 1일인 사람이 now에 마당을 연다. yard를 주면 그 상태로 저장돼 있다 */
 async function renderYard(now: Date, { yard, sent = [] }: { yard?: YardState; sent?: number[] } = {}) {
   vi.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
@@ -26,11 +37,7 @@ async function renderYard(now: Date, { yard, sent = [] }: { yard?: YardState; se
   const profiles = yard ? [updateProfile(undefined, { yard }, clockAt(now))] : [];
   const repo = createMemoryRepository({ segments: [FIRST], entries, profiles });
   const store = createAppStore(repo, clockAt(now));
-  renderWithIntl(
-    <AppStoreProvider store={store}>
-      <YardScreen />
-    </AppStoreProvider>,
-  );
+  renderStore(store);
   await screen.findByRole("heading", { name: "후미네 마당" });
   return { repo, store };
 }
@@ -90,9 +97,56 @@ describe("후미네 마당 화면", () => {
     expect(screen.queryByText("골골")).toBeNull();
   });
 
-  it("AC-4 같은 날 다시 열면 시간대 말을 한다", async () => {
-    await renderYard(new Date(2026, 12 - 1, 9, 13), { yard: { ...emptyYard(), lastOpenedOn: "2026-12-09", speechOn: "2026-12-09" } });
-    expect(await screen.findByText("볕이 좋다.")).toBeTruthy();
+  const DAY9 = new Date(2026, 12 - 1, 9, 13);
+  const NEWS9 = messages.ko.news.items.n13;
+  const bubble = () => screen.getByRole("region", { name: "후미네 마당 무대" }).querySelector("p")?.textContent ?? null;
+  const tapFumi = () => userEvent.click(screen.getByRole("button", { name: "후미" }));
+  const REPLIES = messages.ko.note.items;
+
+  it("AC-1 AC-4 평소에는 처음 열어도 말풍선이 없고, 봉투를 보내기 전에 누르면 그날 소식을 말하며 우체통 봉투는 그대로다", async () => {
+    const { repo } = await renderYard(DAY9);
+    await waitFor(async () => expect((await repo.profiles.getAll())[0]?.yard?.speechOn).toBe("2026-12-09"));
+    expect(bubble()).toBeNull();
+    await tapFumi();
+    expect(bubble()).toBe(NEWS9);
+    expect(recall(NEWS_OPENED_KEY)).toBeNull();
+  });
+
+  it("AC-4 보낸 봉투의 답장을 펴기 전에는 소식을, 편 뒤에는 그 답장을 말한다", async () => {
+    const { store } = await renderYard(DAY9, { sent: [8, 9] });
+    await tapFumi();
+    expect(bubble()).toBe(NEWS9);
+    cleanup();
+    const { entries } = store.getState();
+    markReplyOpened(entries.find((e) => e.localDate === "2026-12-09")!.id);
+    renderStore(store);
+    await tapFumi();
+    expect(bubble()).toBe(REPLIES.j07);
+  });
+
+  it("AC-5 답장을 끄면 펴 본 답장이 있어도 소식을, 소식을 끄면 펴 본 답장만 말하고, 둘 다 끄면 웃기만 한다", async () => {
+    const { store } = await renderYard(DAY9, { sent: [9] });
+    const { entries } = store.getState();
+    markReplyOpened(entries[0]!.id);
+    cleanup();
+    for (const [off, said] of [
+      [{ notesOff: true }, NEWS9],
+      [{ newsOff: true }, REPLIES.j02],
+      [{ notesOff: true, newsOff: true }, null],
+    ] as const) {
+      store.setState({ profiles: [updateProfile(undefined, off, clockAt(DAY9))] });
+      renderStore(store);
+      await tapFumi();
+      expect([off, bubble()]).toEqual([off, said]);
+      expect(screen.getByRole("button", { name: "후미" }).hasAttribute("data-hop")).toBe(true);
+      cleanup();
+    }
+  });
+
+  it("AC-6 쓰다듬기 아이콘은 대답을 띄우지 않는다", async () => {
+    await renderYard(DAY9);
+    await userEvent.click(screen.getByRole("button", { name: "쓰다듬기" }));
+    expect(bubble()).toBeNull();
   });
 
   it("AC-6 친구가 오는 날 친구가 있는 시각이면 친구가 마당에 있고, 누르면 한마디 한다", async () => {

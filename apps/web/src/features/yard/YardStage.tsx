@@ -13,6 +13,7 @@ import { Pet } from "@/entities/pet/Pet";
 import { YardWeather } from "@/entities/pet/YardWeather";
 import { skyAt } from "@/entities/pet/sky";
 import { POSE_FACE } from "@/entities/pet/poseFace";
+import { useBriefCount } from "./useBriefCount";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
 
@@ -23,6 +24,8 @@ const YardFriendArt = dynamic(() => import("@/entities/pet/YardFriendArt"), { ss
 const YARD_GROUND = 322;
 /** 표정과 친구 한마디가 머무는 시간 */
 const SHOW_MS = 2400;
+/** 누른 후미의 대답이 머무는 시간. 두 줄을 천천히 읽을 만큼이다 */
+const ANSWER_MS = 5000;
 
 /** 후미 표정. 자는 동안은 늘 자는 얼굴이고(누르면 뒤척이기만 한다), 쓰다듬는 동안은 좋은 얼굴, 누른 뒤 잠깐은 활짝 웃는 얼굴(힘든 날에는 잔잔하게 웃는 얼굴), 그 밖에는 자세의 얼굴이다 */
 function faceOf({ pose, tapped, purring, todayMood }: { pose: FumiPose; tapped: boolean; purring: boolean; todayMood: Mood | null }): Expression {
@@ -65,12 +68,13 @@ const pct = (x: number) => `${((x / STAGE_W) * 100).toFixed(2)}%`;
 
 /**
  * 후미네 마당 무대. 오늘 화면과 같은 골목(시각에 따른 하늘, 우체통)에 후미네 집 문패, 앞마당의 짧은 후미와 말풍선,
- * 와 있는 친구(소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위. 셋이 모이는 날 유즈는 포테 왼편으로 비킨다), 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 웃으며 작게 뛰고, 문지르거나 쓰다듬기 아이콘을 누르면(purring) 골골한다. 자는 동안은 어느 쪽이든 뒤척이기만 하고,
+ * 와 있는 친구(소바는 후미 등 위, 포테는 우체통 옆, 유즈는 담장 위. 셋이 모이는 날 유즈는 포테 왼편으로 비킨다), 쌓인 낙엽을 그린다. 후미는 시간대와 그날 봉투로 정한 자세로 있다. 후미를 누르면 웃으며 작게 뛰고 말풍선으로 잠깐 대답하며, 문지르거나 쓰다듬기 아이콘을 누르면(purring) 골골한다. 자는 동안은 어느 쪽이든 뒤척이기만 하고,
  * 문질러도 쓰다듬은 것으로 세지 않는다. 친구를 누르면 친구가 손글씨로 한마디 한다
  */
 export function YardStage({
   now,
   speech,
+  answer,
   pose,
   headTurn,
   leaves,
@@ -85,7 +89,10 @@ export function YardStage({
   still = false,
 }: {
   now: Date;
+  /** 후미가 먼저 건 말. 없으면 빈 글이고 말풍선이 없다 */
   speech: string;
+  /** 깨어 있는 후미를 누르면 잠깐 하는 대답. 빈 글이면 말없이 웃기만 한다 */
+  answer: string;
   pose: FumiPose;
   /** 고개 움직이기가 열렸는가. 열리면 문지르는 동안 손가락 쪽으로 고개를 돌린다 */
   headTurn: boolean;
@@ -109,14 +116,11 @@ export function YardStage({
   const t = useTranslations("yard");
   const tName = useTranslations("character");
   /** 웃는 동안 누른 횟수. 0이면 웃지 않는다. 누를 때마다 다시 뛰고 다시 잰다 */
-  const [taps, setTaps] = useState(0);
+  const [taps, smile] = useBriefCount(SHOW_MS);
   const tapped = taps > 0;
+  /** 대답하는 동안 누른 횟수. 0이면 대답하지 않는다. 누를 때마다 다시 잰다 */
+  const [asks, reply] = useBriefCount(ANSWER_MS);
   const [talking, setTalking] = useState<FriendId | null>(null);
-  useEffect(() => {
-    if (taps === 0) return;
-    const timer = setTimeout(() => setTaps(0), SHOW_MS);
-    return () => clearTimeout(timer);
-  }, [taps]);
   useEffect(() => {
     if (!talking) return;
     const timer = setTimeout(() => setTalking(null), SHOW_MS);
@@ -124,6 +128,13 @@ export function YardStage({
   }, [talking]);
 
   const asleep = pose === "sleep";
+  // 대답하는 동안은 먼저 건 말 자리에 대답이 온다. 대답하다 잠들면 잘 자라는 말이 먼저다
+  const answering = asks > 0 && !asleep && answer !== "";
+  /** 후미 뒤에 서 있는 친구(포테, 유즈) */
+  const standing = visitors.filter((f) => f !== "soba");
+  /** 여러 줄 대답이 서 있는 친구의 얼굴을 덮지 않게 비키는 자리. 하나면 왼쪽으로 좁게, 모이는 날은 친구들 머리 위로 */
+  const aside = !answering || standing.length === 0 ? undefined : standing.length > 1 ? "above" : "left";
+  const line = answering ? answer : speech;
   const rub = useRub({ onStroke: () => onStroke?.(), onRub: () => !asleep && onRub?.() });
   // 자는 후미는 만져도 깨지 않고 뒤척이기만 한다
   const stirring = asleep && (tapped || petted);
@@ -163,19 +174,20 @@ export function YardStage({
         ))}
         <HomeMark label={t("stage.home")} />
       </svg>
-      {speech && !still && (
-        <p className={styles.bubble} aria-live="polite">
-          {speech}
-        </p>
+      {!still && (
+        // 말풍선이 없을 때도 자리를 두어, 누른 뒤 새로 뜬 대답을 화면 낭독기가 읽는다
+        <div aria-live="polite">{line && <p className={styles.bubble} data-aside={aside}>{line}</p>}</div>
       )}
-      {visitors.filter((f) => f !== "soba").map(spot)}
+      {standing.map(spot)}
       <div className={styles.fumiSpot} data-pose={pose}>
         <button
           type="button"
           className={styles.fumi}
           onClick={() => {
             // 골골하는 동안 누른 것은 세지 않는다. 세면 골골이 끝난 뒤 혼자 뛴다
-            if (!rub.consumeRubbed() && !purring) setTaps((n) => n + 1);
+            if (rub.consumeRubbed() || purring) return;
+            smile();
+            if (!asleep) reply();
           }}
           {...rub.handlers}
           aria-label={t("stage.fumi")}

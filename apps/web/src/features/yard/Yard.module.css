@@ -102,14 +102,18 @@
   height: 100%;
   overflow: visible;
 }
-/* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게 */
+/* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게. 아래 끝을 고정해 말이 길면 위로 자라고 후미를 덮지 않는다 */
 .bubble {
   position: absolute;
   left: 56px;
-  top: 218px;
+  bottom: 77px;
   z-index: 2;
   max-width: 70cqw;
+  /* 자리를 비킬 때 바로 옮긴다. 움직임 줄이기가 모든 속성에 주는 짧은 전환이 남으면 옛 자리와 옛 최대 폭으로 잰다 */
+  transition: none;
   margin: 0;
+  /* 대답이 두 줄이 되면 낱말 가운데가 아니라 띄어쓰기에서 고르게 나눈다 */
+  text-wrap: balance;
   padding: var(--space-2) var(--space-4);
   border: 2px solid var(--color-brown);
   border-radius: var(--radius-bubble);
@@ -117,6 +121,20 @@
   font-family: var(--font-family-hand);
   font-size: var(--font-size-question);
   font-weight: 700;
+}
+/* 서 있는 친구 하나(포테나 유즈)의 왼쪽에서 끝난다. 친구 자리는 오른쪽에서 140(유즈 48 + 그림 폭 92)까지다 */
+.bubble[data-aside="left"] {
+  --friend-reach: 140px;
+  --gap: 4px;
+  left: 16px;
+  max-width: calc(100cqw - 16px - var(--friend-reach) - var(--gap));
+}
+/* 셋이 모이는 날은 포테와 유즈가 나란히 서 왼쪽 자리가 없다. 포테 귀 끝(아래에서 약 168) 위에 뜬다 */
+.bubble[data-aside="above"] {
+  bottom: 172px;
+}
+:global(html[lang="ko"]) .bubble {
+  word-break: keep-all;
 }
 :global(html[lang="ja"]) .bubble,
 :global(html[lang="ja"]) .friendLine {

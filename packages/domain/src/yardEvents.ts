@@ -13,7 +13,7 @@ const withLevelUp = (before: YardState, after: YardState, now: Date): YardState 
   after.level > before.level ? withLog(after, "levelUp", now) : after;
 
 /**
- * 그날 처음 연 말을 건넬 차례인가. 처음이면 오늘을 적어 같은 날 다시 열 때는 시간대 말을 하게 한다.
+ * 그날 처음 연 말을 건넬 차례인가. 처음이면 오늘을 적어 같은 날 다시 열 때는 먼저 말하지 않게 한다.
  * openYard 다음, 마당 화면이 말을 고르기 전에 부른다
  */
 export function greetYard(state: YardState, today: LocalDate): { state: YardState; first: boolean } {

@@ -11,6 +11,7 @@ import { formatLength } from "@/shared/lib/formatLength";
 import { useAppStore } from "@/store/AppStoreProvider";
 import { clock, doingText, footerText, heartText, lineKey, logText, speechText } from "./yardText";
 import { useYard } from "./useYard";
+import { useYardAnswer } from "./useYardAnswer";
 import { DangolEntrances } from "./DangolEntrances";
 import { FriendDayOffer } from "./FriendDayOffer";
 import { SeasonGift } from "./SeasonGift";
@@ -25,7 +26,7 @@ import styles from "./Yard.module.css";
 
 /**
  * 후미 탭의 후미네 마당. 위에서부터 숫자 셋(만난 지 N일, 허리, 만난 친구), 마당 이름과 지금 시각, 무대, 아이콘 셋,
- * 후미 마음, 지금 후미는, 오늘 후미네 기록과 안내 한 줄, 맨 아래 단골 입구(잠긴 꾸미기와 카드)다. 무엇을 말하고 적을지는 domain 규칙(yardSpeech, yardStatus, yardLog)이 고른다
+ * 후미 마음, 지금 후미는, 오늘 후미네 기록과 안내 한 줄, 맨 아래 단골 입구(잠긴 꾸미기와 카드)다. 무엇을 말하고 적을지는 domain 규칙(yardSpeech, yardAnswer, yardStatus, yardLog)이 고른다
  */
 export function YardScreen() {
   const t = useTranslations("yard");
@@ -45,6 +46,8 @@ export function YardScreen() {
   const day = metDay(scene.firstMet, today);
   const todayEntry = latestEntryByDate(scene.entries).get(today);
   const todayMood = todayEntry?.mood ?? null;
+  const answer = useYardAnswer(today, todayEntry);
+  const speech = ready ? yardSpeech(scene, first) : null;
   const visitors = yardVisitors({ metDay: day, regular, hour });
   const meetRegularFriends = useAppStore((s) => s.meetRegularFriends);
   useEffect(() => {
@@ -102,7 +105,7 @@ export function YardScreen() {
           {(regular || showDangolEntrances) && (
             <YardSnapshot
               regular={regular}
-              stage={<YardStage {...stageProps} still speech="" friendLine={() => ""} />}
+              stage={<YardStage {...stageProps} still speech="" answer="" friendLine={() => ""} />}
               stampFace={visitors[0] ?? LEAD}
               mood={todayMood}
               todayLine={todayEntry?.note || null}
@@ -111,7 +114,7 @@ export function YardScreen() {
           )}
         </span>
       </div>
-      <YardStage {...stageProps} speech={ready ? speechText(t, yardSpeech(scene, first), name) : ""} friendLine={friendLine} petted={purring} onStroke={purr} onRub={pet} />
+      <YardStage {...stageProps} speech={speech ? speechText(t, speech, name) : ""} answer={answer} friendLine={friendLine} petted={purring} onStroke={purr} onRub={pet} />
 
       <YardActions unreadLetters={state.unreadLetters} leaves={state.leaves} night={night} asleep={asleep} day={day} onPet={petFromIcon} />
 

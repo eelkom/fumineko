@@ -107,7 +107,7 @@ export const yardSchema = z.object({
   nickname: z.optional(z.string().check(z.minLength(1), z.maxLength(NICKNAME_MAX_UNITS))),
   /** 오늘 마당에서 일어난 일과 그 시각. 다음 날 처음 열면 비운다 */
   log: z.optional(z.array(z.object({ at: timestamp, kind: z.enum(YARD_LOG_KINDS), friend: z.optional(z.enum(FRIEND_IDS)) }))),
-  /** 그날 처음 연 말을 건넨 날. 같은 날 다시 열면 시간대 말을 한다 */
+  /** 그날 처음 연 말을 건넨 날. 같은 날 다시 열면 먼저 말하지 않는다 */
   speechOn: z.optional(localDateSchema),
   /** 짧은 후미가 입은 것(머리, 목)과 고른 마당 테마. 다른 판의 앱이 쓴 모르는 값은 프로필을 버리지 않고 그 자리만 비운다 */
   wear: z.optional(

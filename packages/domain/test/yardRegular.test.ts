@@ -18,7 +18,7 @@ describe("AC-1 단골 마당의 날마다 친구", () => {
   });
 
   it("AC-1 무료는 같은 날 친구가 없고, 단골도 밤 9시가 되면 친구가 집에 간다", () => {
-    expect(yardSpeech(scene(opened("2026-12-02"), at(2026, 12, 2, 12), false), true).key).not.toBe("friend");
+    expect(yardSpeech(scene(opened("2026-12-02"), at(2026, 12, 2, 12), false), true)).toBeNull();
     expect(yardStatus(scene(opened("2026-12-02"), at(2026, 12, 2, 21), true)).footer.key).not.toBe("friend");
   });
 
