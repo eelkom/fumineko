@@ -43,7 +43,7 @@ describe.skip("일주일 예시", () => {
     render(createMemoryRepository());
     await userEvent.click(await screen.findByRole("button", { name: "예시 마디 6" }));
     expect(within(stage()).getByText("따뜻한 코코아 한 잔")).toBeTruthy();
-    expect(within(stage()).getByText(/오늘도 봉투가 도톰하네\. 이것도 잘 접어 둘게\./)).toBeTruthy();
+    expect(within(stage()).getByText(/오늘도 봉투가 도톰하네\. 이것도 잘 간직할게\./)).toBeTruthy();
     await userEvent.click(screen.getByRole("button", { name: "예시 마디 2" }));
     expect(within(stage()).getByText(/오늘도 와 줘서 고마워\./)).toBeTruthy();
   });

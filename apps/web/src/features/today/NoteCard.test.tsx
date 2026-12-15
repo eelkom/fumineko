@@ -140,10 +140,10 @@ describe("오늘의 답장과 편지 시트", () => {
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     const sheet = await letterSheet();
-    const text = within(sheet).getByText("봉투가 도톰하네. 잘 접어 둘게.").parentElement!;
+    const text = within(sheet).getByText("봉투가 도톰하네. 잘 간직할게.").parentElement!;
     expect(text.tagName).toBe("P");
-    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 접어 둘게.");
-    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 접어 둘게\. \S/);
+    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 간직할게.");
+    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 간직할게\. \S/);
     expect(sheet.textContent).not.toContain("새 산책 코스");
   });
 });

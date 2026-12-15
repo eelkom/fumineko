@@ -195,7 +195,7 @@ describe("후미가 사는 골목과 말풍선", () => {
 
   it("AC-3 처음 온 날은 보낸 봉투가 없어 말풍선이 후미를 소개하며 인사한다", async () => {
     renderToday(createMemoryRepository(), new Date(2026, 10, 28, 9));
-    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText(/와 줘서 반가워, 나는 후미야\.\s*기분 우표를 보내 주면, 꼭 답장할게\./)).toBeTruthy();
+    expect(await within(await screen.findByRole("region", { name: "지금까지 자란 허리" })).findByText(/반가워, 난 후미냥!\s*편지 주면 꼭 답장할게\./)).toBeTruthy();
   });
 
   it("AC-4 봉투를 보내기 전과 뒤에 다른 한 줄을 한다", async () => {

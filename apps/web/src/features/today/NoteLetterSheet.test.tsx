@@ -48,7 +48,7 @@ describe("편지 시트", () => {
     const give = within(sheet).getByRole("button", { name: "친구에게 건네기" });
     const order = [stamp, text, sign, keep, give];
     for (let i = 1; i < order.length; i++) expect(order[i - 1]!.compareDocumentPosition(order[i]!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
-    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 접어 둘게.");
+    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 간직할게.");
     expect(sheet.textContent).not.toContain("붕어빵");
     expect(within(sheet).queryByText("간직함")).toBeNull();
   });
