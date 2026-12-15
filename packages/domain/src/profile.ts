@@ -100,7 +100,7 @@ export function mergeProfile(a: Profile, b: Profile): Profile {
 
 /**
  * 처음 계정에 붙는 기기가 받을 프로필. 기기에서 막 만든 기본 프로필이 계정 것을 덮지 않게 계정 판을 따르되,
- * 로그인 전에 그 기기에서 골라 본 단골 상자, 받은 계절 선물, 결제한 적은 지우지 않고 더한다. 계정에 마당이 없으면 기기 마당을 남긴다.
+ * 로그인 전에 그 기기에서 골라 본 단골 상자, 받은 계절 선물, 결제한 적, 만난 친구, 더 많이 찬 마음은 지우지 않고 더한다. 계정에 마당이 없으면 기기 마당을 남긴다.
  * 더한 것이 있으면 고친 시각을 둘보다 1ms 늦게 해 서버가 새 판으로 받게 한다
  */
 export function joinedProfile(account: Profile, device: Profile | undefined): Profile {
@@ -112,14 +112,30 @@ export function joinedProfile(account: Profile, device: Profile | undefined): Pr
 }
 
 /** 두 목록을 이긴 쪽 순서로 잇고 진 쪽에만 있는 것을 뒤에 붙인다 */
-const union = (win: string[] | undefined, lose: string[] | undefined): string[] | undefined => {
+const union = <T>(win: T[] | undefined, lose: T[] | undefined): T[] | undefined => {
   const extra = (lose ?? []).filter((x) => !win?.includes(x));
   return extra.length > 0 ? [...(win ?? []), ...extra] : win;
 };
 
+/** 마음이 a보다 b에서 더 많이 찼는가. 단계가 먼저이고, 같으면 한 번 찬 칸 수(물든 칸과 흐려진 칸)로 본다. 둘 다 줄지 않는 값이라 비운 날 흐려진 칸을 덜 찬 것으로 보지 않는다 */
+const heartGrewMore = (a: YardState, b: YardState): boolean => (b.level - a.level || b.cells + b.faded - (a.cells + a.faded)) > 0;
+
+/**
+ * 이긴 마당(win)에 더 많이 찬 진 쪽(lose)의 마음을 옮긴다. 그 마음에 이미 센 그날 일도 함께 옮겨 같은 일로 칸이 또 차지 않게 한다.
+ * 진 쪽이 앱을 더 늦게 열었으면 연 날과 비운 흔적도 따른다. 이긴 쪽의 옛날 날짜를 두면 진 쪽 기기에서 날마다 연 날이 비운 날이 되어 옮긴 칸이 흐려진다
+ */
+function withHeartOf(win: YardState, lose: YardState): YardState {
+  const { dayOn: _on, dayDone: _done, ...rest } = win;
+  const { cells, level, faded, dayOn, dayDone, lastOpenedOn, sulky, leaves, unreadLetters } = lose;
+  const yard = { ...rest, cells, level, faded, ...(dayOn ? { dayOn } : {}), ...(dayDone ? { dayDone } : {}) };
+  if (!lastOpenedOn || (win.lastOpenedOn && lastOpenedOn <= win.lastOpenedOn)) return yard;
+  const { sulky: _sulky, ...opened } = yard;
+  return { ...opened, lastOpenedOn, leaves, unreadLetters, ...(sulky ? { sulky } : {}) };
+}
+
 /**
  * 늦게 고친 기기의 마당(win)이 이겨도 사라지면 안 되는 것을 진 쪽(lose)에서 더한다.
- * 단골 상자와 받은 계절 선물은 합집합, 결제한 적은 어느 한쪽이라도 있으면 있고, 알린 선물은 이긴 쪽이 없을 때 진 쪽을 쓴다. 더할 것이 없으면 win을 그대로 돌려준다
+ * 마음(단계, 물든 칸, 흐려진 칸)은 더 많이 찬 쪽 것을 쓴다(`withHeartOf`). 만난 친구, 단골 상자, 받은 계절 선물은 합집합, 결제한 적은 어느 한쪽이라도 있으면 있고, 알린 선물은 이긴 쪽이 없을 때 진 쪽을 쓴다. 더할 것이 없으면 win을 그대로 돌려준다
  */
 function keptYard(win: YardState | undefined, lose: YardState | undefined): YardState | undefined {
   if (!win || !lose) return win;
@@ -127,8 +143,10 @@ function keptYard(win: YardState | undefined, lose: YardState | undefined): Yard
   const gifts = union(win.gifts, lose.gifts);
   const giftSeen = win.giftSeen ?? lose.giftSeen;
   const addPaid = lose.paid === true && win.paid !== true;
-  if (tried === win.tried && gifts === win.gifts && giftSeen === win.giftSeen && !addPaid) return win;
-  return { ...win, ...(tried ? { tried } : {}), ...(gifts ? { gifts } : {}), ...(giftSeen ? { giftSeen } : {}), ...(addPaid ? { paid: true } : {}) };
+  const friendsMet = union(win.friendsMet, lose.friendsMet);
+  const addHeart = heartGrewMore(win, lose);
+  if (tried === win.tried && gifts === win.gifts && giftSeen === win.giftSeen && friendsMet === win.friendsMet && !addPaid && !addHeart) return win;
+  return { ...(addHeart ? withHeartOf(win, lose) : win), ...(friendsMet ? { friendsMet } : {}), ...(tried ? { tried } : {}), ...(gifts ? { gifts } : {}), ...(giftSeen ? { giftSeen } : {}), ...(addPaid ? { paid: true } : {}) };
 }
 
 /** 한 번만 오는 안내 표시. 설정 칸과 함께 고친 시각을 쓰지만, 설정이 늦은 쪽이 이겨도 어느 기기에서 남겼든 남겨야 다시 오지 않는다 */
