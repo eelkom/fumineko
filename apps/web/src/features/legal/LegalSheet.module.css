@@ -1,0 +1,58 @@
+/* 앱에서 새 창 링크로 연 약관 문서: 화면 전체를 덮는 iframe. 결제 화면과 같은 시트 모션(디자인 기준 9절 패턴 1) */
+.screen {
+  --screen-enter: 0 100%;
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  /* 상태 막대 높이는 iframe 안 문서의 머리가 비운다 */
+  padding: 0;
+  border: 0;
+  background: var(--color-bg);
+  transition: translate var(--motion-duration-sheet) var(--motion-easing-decel);
+}
+.screen::backdrop {
+  background: var(--color-scrim);
+  transition: opacity var(--motion-duration-fast) var(--motion-easing-decel);
+}
+@starting-style {
+  .screen[open] {
+    translate: var(--screen-enter);
+  }
+  .screen[open]::backdrop {
+    opacity: 0;
+  }
+}
+.screen[data-closing] {
+  translate: var(--screen-enter);
+  transition-duration: var(--motion-duration-fast);
+  transition-timing-function: var(--motion-easing-accel);
+  pointer-events: none;
+}
+.screen[data-closing]::backdrop {
+  opacity: 0;
+}
+/* 동작 줄이기: 움직이지 않고 fast로 나타나고 사라진다(전역 줄이기보다 앞선다) */
+@media (prefers-reduced-motion: reduce) {
+  .screen {
+    --screen-enter: 0 0;
+    transition: opacity var(--motion-duration-fast) !important;
+  }
+  @starting-style {
+    .screen[open] {
+      opacity: 0;
+    }
+  }
+  .screen[data-closing] {
+    opacity: 0;
+  }
+}
+.page {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}

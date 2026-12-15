@@ -54,6 +54,7 @@ export const webOnly: NextConfig = {
       "@/features/appUpdate/AppUpdateGate": "./src/features/appUpdate/AppUpdateGate.web.ts",
       "@/platform/widget/widgetBridge": "./src/platform/widget/widgetBridge.web.ts",
       "@/platform/appIcon/appIconBridge": "./src/platform/appIcon/appIconBridge.web.ts",
+      "@/features/legal/LegalSheet": "./src/features/legal/LegalSheet.web.ts",
       "@/features/widget/WidgetSync": "./src/features/widget/WidgetSync.web.ts",
       "@/features/appIcon/ResetAppIcon": "./src/features/appIcon/ResetAppIcon.web.ts",
       "@/platform/widgetLink/OpenWidgetLink": "./src/platform/widgetLink/OpenWidgetLink.web.ts",
