@@ -2,8 +2,10 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
+import { ColorMood4, MotionDurationFast } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
+import { LAUNCH_READY_HANDLER } from "../src/platform/launchCover/LaunchReady";
 
 const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
 const rules = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
@@ -67,6 +69,44 @@ describe("앱 빌드에서만 싣는 화면 규칙", () => {
     const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
     expect(alias["@/platform/haptics"]).toBe("./src/platform/haptics.web.ts");
     expect(read("src/platform/haptics.web.ts")).not.toMatch(/@capacitor/);
+  });
+});
+
+describe("앱 시작 화면", () => {
+  const ios = (path: string) => read(`../mobile/ios/App/App/${path}`);
+
+  it("AC-5 웹 빌드는 준비 신호를 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/launchCover/LaunchReady"]).toBe("./src/platform/launchCover/LaunchReady.web.ts");
+    expect(read("src/platform/launchCover/LaunchReady.web.ts")).not.toMatch(/import|webkit/);
+  });
+
+  it("AC-3 앱과 웹이 같은 이름으로 준비 신호를 주고받는다", () => {
+    expect(ios("LaunchCover.swift")).toContain(`static let readyHandler = "${LAUNCH_READY_HANDLER}"`);
+  });
+
+  it("AC-3 덮개가 흐려지는 시간은 토큰 duration.fast다", () => {
+    expect(ios("LaunchCover.swift")).toContain(`fade: TimeInterval = ${MotionDurationFast.value / 1000}\n`);
+  });
+
+  it("AC-6 시작 화면 바탕은 토큰 color.mood.4다", () => {
+    const { red, green, blue } = JSON.parse(ios("Assets.xcassets/LaunchBackground.colorset/Contents.json")).colors[0].color.components;
+    expect(`#${[red, green, blue].map((hex: string) => hex.replace("0x", "")).join("")}`.toLowerCase()).toBe(ColorMood4.toLowerCase());
+    expect(ios("Base.lproj/LaunchScreen.storyboard")).toContain('<color key="backgroundColor" name="LaunchBackground"/>');
+  });
+
+  it("AC-2 시작 화면은 언어마다 그림 이름만 다르고 자리와 바탕은 같다", () => {
+    const base = ios("Base.lproj/LaunchScreen.storyboard");
+    expect(base).toContain('image="LaunchLogo-en"');
+    for (const lang of ["ko", "ja"]) {
+      expect(ios(`${lang}.lproj/LaunchScreen.storyboard`)).toBe(base.replaceAll('"LaunchLogo-en"', `"LaunchLogo-${lang}"`));
+    }
+    for (const lang of ["en", "ko", "ja"]) {
+      const { images } = JSON.parse(ios(`Assets.xcassets/LaunchLogo-${lang}.imageset/Contents.json`)) as { images: { scale: string; filename: string }[] };
+      expect(images.map((image) => image.scale)).toEqual(["2x", "3x"]);
+      const files = readdirSync(join(__dirname, `../../mobile/ios/App/App/Assets.xcassets/LaunchLogo-${lang}.imageset`));
+      for (const image of images) expect(files).toContain(image.filename);
+    }
   });
 });
 

@@ -46,6 +46,7 @@ export const webOnly: NextConfig = {
       "@/platform/RememberAppLocale": "./src/platform/RememberAppLocale.web.ts",
       "@/platform/nativeShell.css": "./src/platform/nativeShell.web.css",
       "@/platform/LockScrollWhenFits": "./src/platform/LockScrollWhenFits.web.ts",
+      "@/platform/launchCover/LaunchReady": "./src/platform/launchCover/LaunchReady.web.ts",
       "@/platform/haptics": "./src/platform/haptics.web.ts",
       "@/platform/newsAlert/localAlerts": "./src/platform/newsAlert/localAlerts.web.ts",
       "@/platform/billing/service": "./src/platform/billing/service.web.ts",

@@ -9,7 +9,7 @@ const config: CapacitorConfig = {
   appId: "com.fumineko.app",
   appName: "Fumineko",
   webDir: "../web/out",
-  // 화면을 그리기 전 웹뷰 바탕을 시작 화면과 같은 종이색으로 둔다
+  // 웹뷰 바탕은 화면 바탕과 같은 종이색이다. 켜는 동안은 시작 화면 덮개(LaunchCover.swift)가 가린다
   backgroundColor: ColorBg,
   ios: {
     // 화면이 안전 영역을 스스로 비운다(viewport-fit=cover)
