@@ -2,7 +2,7 @@ import SwiftUI
 import WidgetKit
 
 /// 후미네 마당 위젯. 왼쪽(큰 것은 위)에 그 시의 마당 무대를 액자로 두고, 캡션에 그 시의 제목, 색 우표, 만난 날, 시각을 싣는다.
-/// 무대는 한 시간마다 다시 그려 하늘과 친구와 후미 얼굴이 시간대를 따라 바뀐다. 단골이 아니면 잠긴 위젯이다
+/// 무대는 한 시간마다 다시 그려 하늘과 친구와 후미 얼굴이 시간대를 따라 바뀐다. 단골이 아니면 예시를 덮은 잠긴 위젯이다
 struct YardWidgetView: View {
     let entry: SnapshotEntry
     let family: WidgetFamily
@@ -12,7 +12,9 @@ struct YardWidgetView: View {
     var body: some View {
         if let day = entry.day, let snapshot = entry.snapshot {
             if entry.locked {
-                LockedWidgetView(name: snapshot.lock.yard, lock: snapshot.lock, size: size)
+                LockedWidgetView(name: snapshot.lock.yard, lock: snapshot.lock, size: size) {
+                    if let sample = entry.underCover { YardWidgetView(entry: sample, family: family) }
+                }
             } else {
                 let slot = day.yard.slot(hour: LocalDay.calendar.component(.hour, from: entry.date))
                 let hour = snapshot.hourText(at: entry.date, calendar: LocalDay.calendar)
@@ -224,44 +226,46 @@ struct Postmark: View {
     }
 }
 
-/// 단골이 아닐 때의 마당, 감정 달력, 편지 위젯. 위젯 이름, 단골이 되면 열린다는 한 줄, 눌러서 단골 혜택을 보라는 한 줄을 두고
-/// 아래 담장 선 너머로 후미가 내다본다. 누르면 앱의 후미 탭이 열린다
-struct LockedWidgetView: View {
+/// 단골이 아닐 때의 마당, 감정 달력, 편지 위젯. 정해 둔 예시(자기 자료가 아니다)를 어둡게 덮고 가운데 종이 딱지에
+/// 단골 전용이라는 말과 눌러서 단골 혜택을 보라는 한 줄을 둔다. 누르면 앱의 후미 탭이 열린다.
+/// 홈 화면의 틴트와 투명에서도 이 모습 그대로 그린다. 바탕을 뗄 수 없는 위젯이라 시스템이 밝기를 남긴 채 색만 바꿔 딱지의 글자가 읽힌다
+struct LockedWidgetView<Sample: View>: View {
     let name: String
     let lock: WidgetSnapshot.Lock
     let size: CGSize
-
-    /// 담장 선 높이. 중간은 편지 위젯과 같은 자리(148.4), 큰 것은 아래 가장자리에서 같은 거리다
-    static func wallY(_ size: CGSize) -> CGFloat { size.height - 21.6 }
+    @ViewBuilder let sample: () -> Sample
 
     var body: some View {
-        let wallY = Self.wallY(size)
-        let width: CGFloat = 101.4
-        let peek = Peek(centerX: 306.5, y: wallY - width * 57.4 / 80 * 48 / 57.4, width: width)
-        return WidgetCanvas(width: size.width, height: size.height) {
-            Text(name)
-                .font(.system(size: 15, weight: .bold))
-                .foregroundColor(FuminekoColor.ink)
-                .lineLimit(1)
-                .frame(width: 240, alignment: .leading)
-                .offset(x: 18, y: 18)
-            Text(lock.body)
-                .font(.system(size: 12))
-                .foregroundColor(FuminekoColor.ink3)
-                .lineLimit(2)
-                .frame(width: 240, alignment: .leading)
-                .offset(x: 18, y: 42)
+        ZStack {
+            sample()
+            FuminekoColor.scrim
+            GeometryReader { proxy in
+                label
+                    .scaleEffect(min(proxy.size.width / size.width, proxy.size.height / size.height))
+                    .frame(width: proxy.size.width, height: proxy.size.height)
+            }
+        }
+        .paperBackground()
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("\(name), \(lock.body), \(lock.action)"))
+    }
+
+    private var label: some View {
+        VStack(spacing: 5) {
+            HStack(spacing: 6) {
+                Image(systemName: "lock.fill").font(.system(size: 13))
+                Text(lock.body).font(.system(size: 16, weight: .bold))
+            }
+            .foregroundColor(FuminekoColor.ink)
             Text(lock.action)
                 .font(.system(size: 12, weight: .medium))
                 .foregroundColor(FuminekoColor.brown)
-                .lineLimit(1)
-                .frame(width: 240, alignment: .leading)
-                .offset(x: 18, y: wallY - 30)
-            WallLine(lineWidth: 2.7).at(18, wallY - 2, 328, 4)
-            Art("peek").at(peek.x, peek.y, peek.width, peek.height)
         }
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(name), \(lock.body), \(lock.action)"))
+        .lineLimit(1)
+        .fixedSize()
+        .padding(.horizontal, 20)
+        .frame(minWidth: 156, minHeight: 58)
+        .background(FuminekoColor.bg)
     }
 }
 

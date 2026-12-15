@@ -73,6 +73,9 @@ targets:
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
       - path: ../../../../packages/i18n/generated/widget
         type: group
+      - path: ../../../../packages/contracts/samples
+        type: group
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID).widget
@@ -118,6 +121,9 @@ targets:
       - path: ../../../../packages/contracts/generated/WidgetContract.swift
       - path: ../../../../packages/i18n/generated/widget
         type: group
+      - path: ../../../../packages/contracts/samples
+        type: group
+        buildPhase: resources
       - path: ../../../../packages/contracts/test/fixtures/widget-snapshot.json
         buildPhase: resources
     settings:

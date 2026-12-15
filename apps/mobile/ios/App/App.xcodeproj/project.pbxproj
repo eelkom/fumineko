@@ -7,17 +7,20 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
-		11778134D27419F824C2799E /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F7F6EB68CD7343C32F6385 /* WidgetContract.swift */; };
+		02008AEF1682E29624C43362 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5BB75552310B04D28ACD0D /* WidgetContract.swift */; };
+		0234943D1B98A2D545713D0D /* widget-sample.ko.json in Resources */ = {isa = PBXBuildFile; fileRef = BFD58DCDC2BDF81B6FDFA226 /* widget-sample.ko.json */; };
 		16B207C32F5FD4DD0C557B3D /* WidgetTimelineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BEBECF8F9B38BADD34DBDE47 /* WidgetTimelineTests.swift */; };
 		1CA998C627766237F2232BEB /* CapApp-SPM in Frameworks */ = {isa = PBXBuildFile; productRef = FD127B870EFB46EFAC91834E /* CapApp-SPM */; };
-		21EE35CA25E1B4A76AD93FA7 /* widget-snapshot.json in Resources */ = {isa = PBXBuildFile; fileRef = C29C5EE9CE47F27FD47E8472 /* widget-snapshot.json */; };
+		1CE4EB30BF6C15411461D0D1 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 09F30B24470229D76A08026E /* Localizable.strings */; };
+		232C862E78DE3A37CBABF223 /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6479F13FC69035339E207B /* FuminekoColor.swift */; };
 		26E51AC20D9FE4119F144870 /* public in Resources */ = {isa = PBXBuildFile; fileRef = 7E5BBB12596EE01767A6151A /* public */; };
-		2D2C7BAF4285826E195A259C /* Dangol.storekit in Resources */ = {isa = PBXBuildFile; fileRef = 43184668445D1FE1B65CD8CB /* Dangol.storekit */; };
-		336710D3A0E6101EFEBD56E8 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F7F6EB68CD7343C32F6385 /* WidgetContract.swift */; };
+		2A3BEDF167D8189D5E2171B7 /* widget-sample.ko.json in Resources */ = {isa = PBXBuildFile; fileRef = BFD58DCDC2BDF81B6FDFA226 /* widget-sample.ko.json */; };
 		3FB3C8C0634A765EE81D042E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76989E05CECAD7B8B3C424A7 /* Assets.xcassets */; };
 		3FF6ADAAFCC4EEB3CF6BEFAE /* FuminekoAppIconPlugin.swift in Sources */ = {isa = PBXBuildFile; fileRef = 39A0EE2A677390D84E31C78A /* FuminekoAppIconPlugin.swift */; };
 		3FFEB5D606649E5C2124CA2D /* WidgetRenderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 97D3E5B5610370F621359353 /* WidgetRenderTests.swift */; };
+		41A5AC870B680E48B8739815 /* widget-sample.en.json in Resources */ = {isa = PBXBuildFile; fileRef = D01349C55A88106DEFA1AA48 /* widget-sample.en.json */; };
 		49794151E69C56F695AED80F /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */; };
+		49E312D0E72F7B568D5E6B63 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5BB75552310B04D28ACD0D /* WidgetContract.swift */; };
 		4AC9207BF475B58A65648939 /* YardWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5FE87C96C1700917E15AF99D /* YardWidgetView.swift */; };
 		4BC8AB0928CDB30E8F40F9D6 /* LetterWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */; };
 		4D3E05FDC2868DE531C17D64 /* DangolStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB695F0139FFD18540A2201 /* DangolStore.swift */; };
@@ -31,19 +34,20 @@
 		67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED2016878D44EAA9692D059F /* SceneDelegate.swift */; };
 		6E393F9ED3CF65BA14D02BF2 /* Widget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 3084204D66A48C6CBB8E5189 /* Widget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		70A483CA7198C4F17CAF25C2 /* CalendarWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */; };
-		7668937BAAC3307319732E55 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6215CADD069706A63D22353C /* Localizable.strings */; };
-		79DDF17EB35E767EB09CF7B5 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 62F7F6EB68CD7343C32F6385 /* WidgetContract.swift */; };
-		7A0B8648B90181F886A1B1AA /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22586C3546E96BAF2358A81F /* FuminekoColor.swift */; };
+		70ABF2FFD22DBC701050CB58 /* widget-snapshot.json in Resources */ = {isa = PBXBuildFile; fileRef = 092D84DEC9FC818FFA80D63D /* widget-snapshot.json */; };
+		7219B005C0BC60E1DFF01483 /* widget-sample.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = 22068769BCE0D63C1BDD6B5E /* widget-sample.ja.json */; };
 		7A34220C60F0989992D5C73B /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35DC637FC5FD6D843E584642 /* Assets.xcassets */; };
 		7C0F0F16234B600DE7E695E5 /* WidgetLayoutTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1183B3CE14A37A7F4691F37 /* WidgetLayoutTests.swift */; };
-		7CC72E291559EEB38EBDD766 /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22586C3546E96BAF2358A81F /* FuminekoColor.swift */; };
 		7DEB61B317BC0ABAC6F3003B /* WidgetSnapshot.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */; };
 		7EEA9702D6FA9986512CB16E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 35DC637FC5FD6D843E584642 /* Assets.xcassets */; };
 		81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */ = {isa = PBXBuildFile; fileRef = 68ED4E8FE0185474B6E8E85B /* capacitor.config.json */; };
+		8386718EE192A7CF5DDD577E /* widget-sample.en.json in Resources */ = {isa = PBXBuildFile; fileRef = D01349C55A88106DEFA1AA48 /* widget-sample.en.json */; };
 		83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A36295A076A6DEA47A668A3 /* BandStamp.swift */; };
+		8704F1813FE082E92A919F0D /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA6479F13FC69035339E207B /* FuminekoColor.swift */; };
 		890CF9B6EEDA1C47B7208AA5 /* WidgetTimeline.swift in Sources */ = {isa = PBXBuildFile; fileRef = 676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */; };
 		8D7620D5760461AB7C9CFD27 /* CalendarWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */; };
-		90B61C54911725B25A19E745 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 6215CADD069706A63D22353C /* Localizable.strings */; };
+		93B32560D58A226F958D6E30 /* Dangol.storekit in Resources */ = {isa = PBXBuildFile; fileRef = B59791888E260B4FFA87C717 /* Dangol.storekit */; };
+		950A3FAF8722333EB67290D6 /* Localizable.strings in Resources */ = {isa = PBXBuildFile; fileRef = 09F30B24470229D76A08026E /* Localizable.strings */; };
 		9AF44AAF0446A566505A9F80 /* WidgetCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E001307C799778BB0D6AD84 /* WidgetCanvas.swift */; };
 		A2B1975BB925DCA45327D71E /* App.swift in Sources */ = {isa = PBXBuildFile; fileRef = BDB04A33912347325A0155D6 /* App.swift */; };
 		A621DF48CB2B6594246BC465 /* SnapshotProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */; };
@@ -55,8 +59,10 @@
 		B52F8D1FCD19C95897D8A732 /* LetterWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */; };
 		C090EEB7B288C531A0F00CA1 /* WidgetCanvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E001307C799778BB0D6AD84 /* WidgetCanvas.swift */; };
 		C601F668B68593D7338EE650 /* CapacitorView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 103D286C2EF62BC502BD21A5 /* CapacitorView.swift */; };
+		C774FA502E847E6A6648D421 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C5BB75552310B04D28ACD0D /* WidgetContract.swift */; };
 		C9EB2B2C03B1988B74AFBF45 /* DangolStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1CB695F0139FFD18540A2201 /* DangolStore.swift */; };
 		D932171692EA96D2A46B318B /* InfoPlist.strings in Resources */ = {isa = PBXBuildFile; fileRef = D16A769833025B44A55C9659 /* InfoPlist.strings */; };
+		DB0DD6CA85E5B398F4691450 /* widget-sample.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = 22068769BCE0D63C1BDD6B5E /* widget-sample.ja.json */; };
 		E54D8C0E7565BEBA3E52F0B9 /* FumiWidgetView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */; };
 		E8E03F4FB1BE61A377693A7C /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9420949282AB92AA28A975D3 /* AppDelegate.swift */; };
 /* End PBXBuildFile section */
@@ -94,10 +100,11 @@
 
 /* Begin PBXFileReference section */
 		00974E067C806B76249CC31E /* Base */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = Base; path = Base.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
+		092D84DEC9FC818FFA80D63D /* widget-snapshot.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget-snapshot.json"; sourceTree = "<group>"; };
 		0C46769B9D23FAD80F7CB319 /* FuminekoWidgetPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoWidgetPlugin.swift; sourceTree = "<group>"; };
 		103D286C2EF62BC502BD21A5 /* CapacitorView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CapacitorView.swift; sourceTree = "<group>"; };
 		1CB695F0139FFD18540A2201 /* DangolStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DangolStore.swift; sourceTree = "<group>"; };
-		22586C3546E96BAF2358A81F /* FuminekoColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoColor.swift; sourceTree = "<group>"; };
+		22068769BCE0D63C1BDD6B5E /* widget-sample.ja.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget-sample.ja.json"; sourceTree = "<group>"; };
 		2947B9E5309675DD571947C4 /* WidgetYardTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetYardTests.swift; sourceTree = "<group>"; };
 		30297AFB96B365206B333668 /* WidgetTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = WidgetTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		3084204D66A48C6CBB8E5189 /* Widget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = Widget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -105,16 +112,16 @@
 		32E9DE0623D10617136498EC /* DangolStoreTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DangolStoreTests.swift; sourceTree = "<group>"; };
 		35DC637FC5FD6D843E584642 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		39A0EE2A677390D84E31C78A /* FuminekoAppIconPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoAppIconPlugin.swift; sourceTree = "<group>"; };
-		3F2524EEE72B36FF5F4445DA /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
-		43184668445D1FE1B65CD8CB /* Dangol.storekit */ = {isa = PBXFileReference; path = Dangol.storekit; sourceTree = "<group>"; };
+		3B3B8928953A964CB618677A /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
+		3C5BB75552310B04D28ACD0D /* WidgetContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContract.swift; sourceTree = "<group>"; };
 		49D88A349FD70A9153DD2C03 /* App.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AB026EEDE6BD519C90B3D19 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
 		4B15C47ACD61FFF6C3EACD95 /* BillingTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = BillingTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
 		569BA13B3924B408F7D6B887 /* Base.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; path = Base.xcconfig; sourceTree = "<group>"; };
 		5F284E3BABE868183BCBF982 /* WidgetSnapshot.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetSnapshot.swift; sourceTree = "<group>"; };
 		5FE87C96C1700917E15AF99D /* YardWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = YardWidgetView.swift; sourceTree = "<group>"; };
-		62F7F6EB68CD7343C32F6385 /* WidgetContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContract.swift; sourceTree = "<group>"; };
 		6451AFBB5E74E86EBDAF142F /* FumiWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FumiWidgetView.swift; sourceTree = "<group>"; };
+		661C105B8418CA122C4BE488 /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/Localizable.strings; sourceTree = "<group>"; };
 		676D29240548A3676FF8C5C1 /* WidgetTimeline.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimeline.swift; sourceTree = "<group>"; };
 		68ED4E8FE0185474B6E8E85B /* capacitor.config.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = capacitor.config.json; sourceTree = "<group>"; };
 		6B04ADF7B81E144C4949AE51 /* CapApp-SPM */ = {isa = PBXFileReference; lastKnownFileType = folder; name = "CapApp-SPM"; path = "CapApp-SPM"; sourceTree = SOURCE_ROOT; };
@@ -131,18 +138,20 @@
 		9CF3CD70453166B0843ED9A3 /* LetterWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LetterWidgetView.swift; sourceTree = "<group>"; };
 		9DFEA2F31BDF4D616E52C80B /* ja */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ja; path = ja.lproj/InfoPlist.strings; sourceTree = "<group>"; };
 		AB5C88B3F7AEEF5B77E9822F /* SnapshotProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnapshotProvider.swift; sourceTree = "<group>"; };
+		B59791888E260B4FFA87C717 /* Dangol.storekit */ = {isa = PBXFileReference; path = Dangol.storekit; sourceTree = "<group>"; };
 		B76BF4992852331C05E278F7 /* Widget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = Widget.entitlements; sourceTree = "<group>"; };
+		BA6479F13FC69035339E207B /* FuminekoColor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoColor.swift; sourceTree = "<group>"; };
 		BAE57112783BA14B44F4D632 /* CalendarWidgetView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarWidgetView.swift; sourceTree = "<group>"; };
 		BC6305F27C5676CAE24CAFA2 /* App.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = App.entitlements; sourceTree = "<group>"; };
 		BDB04A33912347325A0155D6 /* App.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = App.swift; sourceTree = "<group>"; };
 		BEBECF8F9B38BADD34DBDE47 /* WidgetTimelineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetTimelineTests.swift; sourceTree = "<group>"; };
 		BFA7AB8321726342D2F93720 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		C29C5EE9CE47F27FD47E8472 /* widget-snapshot.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget-snapshot.json"; sourceTree = "<group>"; };
+		BFD58DCDC2BDF81B6FDFA226 /* widget-sample.ko.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget-sample.ko.json"; sourceTree = "<group>"; };
+		D01349C55A88106DEFA1AA48 /* widget-sample.en.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = "widget-sample.en.json"; sourceTree = "<group>"; };
 		D1183B3CE14A37A7F4691F37 /* WidgetLayoutTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetLayoutTests.swift; sourceTree = "<group>"; };
 		DAE82EBB96396B905FA52A3B /* Base */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = Base; path = Base.lproj/InfoPlist.strings; sourceTree = "<group>"; };
-		E90BDB4C74407E9F9EEE0123 /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
+		EA90C6E84982653FE73D054C /* en */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = en; path = en.lproj/Localizable.strings; sourceTree = "<group>"; };
 		ED2016878D44EAA9692D059F /* SceneDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SceneDelegate.swift; sourceTree = "<group>"; };
-		FBC9A8DD2613E3ADC220BB0C /* ko */ = {isa = PBXFileReference; lastKnownFileType = text.plist.strings; name = ko; path = ko.lproj/Localizable.strings; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -207,10 +216,10 @@
 				443E9F32F0EC65EEBF466F3B /* App */,
 				37A61904AB6E29EA92F07A59 /* BillingTests */,
 				F5779219818545BA98D25F9F /* Config */,
-				815BCF7A31F308FD507A55F2 /* eloquent-dijkstra-284b7d */,
 				DA094867D06B8815E274A8D7 /* mobile */,
 				A09E2501204CB86B4B2B6562 /* Packages */,
 				09C428D0D8F6B5855CFF242E /* Widget */,
+				9D1E1AFD084A440E89294AED /* widget-lock */,
 				6AEE78E55120121F5C90B8EC /* WidgetTests */,
 				E9C3DB3EC6D7655028A9C0D3 /* Products */,
 			);
@@ -235,16 +244,6 @@
 			path = App;
 			sourceTree = "<group>";
 		};
-		599FAD4F40F08D01012900F0 /* packages */ = {
-			isa = PBXGroup;
-			children = (
-				F16DD8A2A5BDE91DFE73B746 /* contracts */,
-				D0BC6E41E340BA6B5B16EFBD /* i18n */,
-				C61FEEEB37177AF0989C20B2 /* tokens */,
-			);
-			path = packages;
-			sourceTree = "<group>";
-		};
 		5B569580F6DD1B6650D6BAD4 /* billing */ = {
 			isa = PBXGroup;
 			children = (
@@ -253,20 +252,13 @@
 			path = billing;
 			sourceTree = "<group>";
 		};
-		5F00DBF41569225F47754FBD /* generated */ = {
+		5C6C151F094B258B22E11AB1 /* generated */ = {
 			isa = PBXGroup;
 			children = (
-				6D4D19884949C2B43DE5344A /* widget */,
+				B59791888E260B4FFA87C717 /* Dangol.storekit */,
+				3C5BB75552310B04D28ACD0D /* WidgetContract.swift */,
 			);
 			path = generated;
-			sourceTree = "<group>";
-		};
-		646BD801607265C39B51103F /* fixtures */ = {
-			isa = PBXGroup;
-			children = (
-				C29C5EE9CE47F27FD47E8472 /* widget-snapshot.json */,
-			);
-			path = fixtures;
 			sourceTree = "<group>";
 		};
 		6AEE78E55120121F5C90B8EC /* WidgetTests */ = {
@@ -280,19 +272,10 @@
 			path = WidgetTests;
 			sourceTree = "<group>";
 		};
-		6D4D19884949C2B43DE5344A /* widget */ = {
+		6C7B63B7C0904883C6ADA2B4 /* generated */ = {
 			isa = PBXGroup;
 			children = (
-				6215CADD069706A63D22353C /* Localizable.strings */,
-			);
-			path = widget;
-			sourceTree = "<group>";
-		};
-		72ADD35F17F99BDAFA6A1D12 /* generated */ = {
-			isa = PBXGroup;
-			children = (
-				43184668445D1FE1B65CD8CB /* Dangol.storekit */,
-				62F7F6EB68CD7343C32F6385 /* WidgetContract.swift */,
+				BDA4F0D0E91D2ABBB5346F27 /* widget */,
 			);
 			path = generated;
 			sourceTree = "<group>";
@@ -305,21 +288,12 @@
 			path = ios;
 			sourceTree = "<group>";
 		};
-		815BCF7A31F308FD507A55F2 /* eloquent-dijkstra-284b7d */ = {
+		839FA7A47A22482E411A08FF /* i18n */ = {
 			isa = PBXGroup;
 			children = (
-				599FAD4F40F08D01012900F0 /* packages */,
+				6C7B63B7C0904883C6ADA2B4 /* generated */,
 			);
-			name = "eloquent-dijkstra-284b7d";
-			path = ../../../..;
-			sourceTree = "<group>";
-		};
-		950ED1C075798C72285B42DA /* generated */ = {
-			isa = PBXGroup;
-			children = (
-				22586C3546E96BAF2358A81F /* FuminekoColor.swift */,
-			);
-			path = generated;
+			path = i18n;
 			sourceTree = "<group>";
 		};
 		9A2FBA156B35F76169E0CAC3 /* ios */ = {
@@ -331,6 +305,15 @@
 			path = ios;
 			sourceTree = "<group>";
 		};
+		9D1E1AFD084A440E89294AED /* widget-lock */ = {
+			isa = PBXGroup;
+			children = (
+				E440614BDC30C78582CE61E2 /* packages */,
+			);
+			name = "widget-lock";
+			path = ../../../..;
+			sourceTree = "<group>";
+		};
 		A09E2501204CB86B4B2B6562 /* Packages */ = {
 			isa = PBXGroup;
 			children = (
@@ -339,18 +322,34 @@
 			name = Packages;
 			sourceTree = "<group>";
 		};
-		A7B0811DA6D78086D1608092 /* test */ = {
+		ABAC1B705403CC399F3E416F /* fixtures */ = {
 			isa = PBXGroup;
 			children = (
-				646BD801607265C39B51103F /* fixtures */,
+				092D84DEC9FC818FFA80D63D /* widget-snapshot.json */,
+			);
+			path = fixtures;
+			sourceTree = "<group>";
+		};
+		B4448E5AC3649F2D41226A6F /* test */ = {
+			isa = PBXGroup;
+			children = (
+				ABAC1B705403CC399F3E416F /* fixtures */,
 			);
 			path = test;
 			sourceTree = "<group>";
 		};
-		C61FEEEB37177AF0989C20B2 /* tokens */ = {
+		BDA4F0D0E91D2ABBB5346F27 /* widget */ = {
 			isa = PBXGroup;
 			children = (
-				950ED1C075798C72285B42DA /* generated */,
+				09F30B24470229D76A08026E /* Localizable.strings */,
+			);
+			path = widget;
+			sourceTree = "<group>";
+		};
+		C749A3B65BA7A0B2B49C41B3 /* tokens */ = {
+			isa = PBXGroup;
+			children = (
+				EE85D371869E584CFC994AA7 /* generated */,
 			);
 			path = tokens;
 			sourceTree = "<group>";
@@ -365,12 +364,24 @@
 			path = plugins;
 			sourceTree = "<group>";
 		};
-		D0BC6E41E340BA6B5B16EFBD /* i18n */ = {
+		CED57C11AA65216ED8C0F816 /* contracts */ = {
 			isa = PBXGroup;
 			children = (
-				5F00DBF41569225F47754FBD /* generated */,
+				5C6C151F094B258B22E11AB1 /* generated */,
+				D9A2D8FCC44514368247D2F8 /* samples */,
+				B4448E5AC3649F2D41226A6F /* test */,
 			);
-			path = i18n;
+			path = contracts;
+			sourceTree = "<group>";
+		};
+		D9A2D8FCC44514368247D2F8 /* samples */ = {
+			isa = PBXGroup;
+			children = (
+				D01349C55A88106DEFA1AA48 /* widget-sample.en.json */,
+				22068769BCE0D63C1BDD6B5E /* widget-sample.ja.json */,
+				BFD58DCDC2BDF81B6FDFA226 /* widget-sample.ko.json */,
+			);
+			path = samples;
 			sourceTree = "<group>";
 		};
 		DA094867D06B8815E274A8D7 /* mobile */ = {
@@ -390,6 +401,16 @@
 			path = widget;
 			sourceTree = "<group>";
 		};
+		E440614BDC30C78582CE61E2 /* packages */ = {
+			isa = PBXGroup;
+			children = (
+				CED57C11AA65216ED8C0F816 /* contracts */,
+				839FA7A47A22482E411A08FF /* i18n */,
+				C749A3B65BA7A0B2B49C41B3 /* tokens */,
+			);
+			path = packages;
+			sourceTree = "<group>";
+		};
 		E9C3DB3EC6D7655028A9C0D3 /* Products */ = {
 			isa = PBXGroup;
 			children = (
@@ -401,13 +422,12 @@
 			name = Products;
 			sourceTree = "<group>";
 		};
-		F16DD8A2A5BDE91DFE73B746 /* contracts */ = {
+		EE85D371869E584CFC994AA7 /* generated */ = {
 			isa = PBXGroup;
 			children = (
-				72ADD35F17F99BDAFA6A1D12 /* generated */,
-				A7B0811DA6D78086D1608092 /* test */,
+				BA6479F13FC69035339E207B /* FuminekoColor.swift */,
 			);
-			path = contracts;
+			path = generated;
 			sourceTree = "<group>";
 		};
 		F5779219818545BA98D25F9F /* Config */ = {
@@ -554,7 +574,10 @@
 			buildActionMask = 2147483647;
 			files = (
 				7A34220C60F0989992D5C73B /* Assets.xcassets in Resources */,
-				7668937BAAC3307319732E55 /* Localizable.strings in Resources */,
+				950A3FAF8722333EB67290D6 /* Localizable.strings in Resources */,
+				41A5AC870B680E48B8739815 /* widget-sample.en.json in Resources */,
+				DB0DD6CA85E5B398F4691450 /* widget-sample.ja.json in Resources */,
+				0234943D1B98A2D545713D0D /* widget-sample.ko.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -576,8 +599,11 @@
 			buildActionMask = 2147483647;
 			files = (
 				7EEA9702D6FA9986512CB16E /* Assets.xcassets in Resources */,
-				90B61C54911725B25A19E745 /* Localizable.strings in Resources */,
-				21EE35CA25E1B4A76AD93FA7 /* widget-snapshot.json in Resources */,
+				1CE4EB30BF6C15411461D0D1 /* Localizable.strings in Resources */,
+				8386718EE192A7CF5DDD577E /* widget-sample.en.json in Resources */,
+				7219B005C0BC60E1DFF01483 /* widget-sample.ja.json in Resources */,
+				2A3BEDF167D8189D5E2171B7 /* widget-sample.ko.json in Resources */,
+				70ABF2FFD22DBC701050CB58 /* widget-snapshot.json in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -585,7 +611,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
-				2D2C7BAF4285826E195A259C /* Dangol.storekit in Resources */,
+				93B32560D58A226F958D6E30 /* Dangol.storekit in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -599,12 +625,12 @@
 				AEB3784119A0E0E167DFEA42 /* BandStamp.swift in Sources */,
 				70A483CA7198C4F17CAF25C2 /* CalendarWidgetView.swift in Sources */,
 				E54D8C0E7565BEBA3E52F0B9 /* FumiWidgetView.swift in Sources */,
-				7A0B8648B90181F886A1B1AA /* FuminekoColor.swift in Sources */,
+				8704F1813FE082E92A919F0D /* FuminekoColor.swift in Sources */,
 				59745822E512864316F27BBE /* FuminekoWidgetBundle.swift in Sources */,
 				4BC8AB0928CDB30E8F40F9D6 /* LetterWidgetView.swift in Sources */,
 				55924C370AE73E5617236911 /* SnapshotProvider.swift in Sources */,
 				9AF44AAF0446A566505A9F80 /* WidgetCanvas.swift in Sources */,
-				11778134D27419F824C2799E /* WidgetContract.swift in Sources */,
+				49E312D0E72F7B568D5E6B63 /* WidgetContract.swift in Sources */,
 				7DEB61B317BC0ABAC6F3003B /* WidgetSnapshot.swift in Sources */,
 				890CF9B6EEDA1C47B7208AA5 /* WidgetTimeline.swift in Sources */,
 				4AC9207BF475B58A65648939 /* YardWidgetView.swift in Sources */,
@@ -618,11 +644,11 @@
 				83A4F64395B2E405424B8862 /* BandStamp.swift in Sources */,
 				8D7620D5760461AB7C9CFD27 /* CalendarWidgetView.swift in Sources */,
 				4EFDC004CA6981B42A522268 /* FumiWidgetView.swift in Sources */,
-				7CC72E291559EEB38EBDD766 /* FuminekoColor.swift in Sources */,
+				232C862E78DE3A37CBABF223 /* FuminekoColor.swift in Sources */,
 				B52F8D1FCD19C95897D8A732 /* LetterWidgetView.swift in Sources */,
 				A621DF48CB2B6594246BC465 /* SnapshotProvider.swift in Sources */,
 				C090EEB7B288C531A0F00CA1 /* WidgetCanvas.swift in Sources */,
-				336710D3A0E6101EFEBD56E8 /* WidgetContract.swift in Sources */,
+				C774FA502E847E6A6648D421 /* WidgetContract.swift in Sources */,
 				7C0F0F16234B600DE7E695E5 /* WidgetLayoutTests.swift in Sources */,
 				3FFEB5D606649E5C2124CA2D /* WidgetRenderTests.swift in Sources */,
 				49794151E69C56F695AED80F /* WidgetSnapshot.swift in Sources */,
@@ -654,7 +680,7 @@
 				B0E619944C352C5927D395B0 /* FuminekoBillingPlugin.swift in Sources */,
 				57CD68DD15CF0DA4A1A01434 /* FuminekoWidgetPlugin.swift in Sources */,
 				67740B5377F807ABF1532F55 /* SceneDelegate.swift in Sources */,
-				79DDF17EB35E767EB09CF7B5 /* WidgetContract.swift in Sources */,
+				02008AEF1682E29624C43362 /* WidgetContract.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
@@ -674,22 +700,22 @@
 /* End PBXTargetDependency section */
 
 /* Begin PBXVariantGroup section */
+		09F30B24470229D76A08026E /* Localizable.strings */ = {
+			isa = PBXVariantGroup;
+			children = (
+				EA90C6E84982653FE73D054C /* en */,
+				661C105B8418CA122C4BE488 /* ja */,
+				3B3B8928953A964CB618677A /* ko */,
+			);
+			name = Localizable.strings;
+			sourceTree = "<group>";
+		};
 		23F8D68E28D07D16EB72E4AA /* LaunchScreen.storyboard */ = {
 			isa = PBXVariantGroup;
 			children = (
 				00974E067C806B76249CC31E /* Base */,
 			);
 			name = LaunchScreen.storyboard;
-			sourceTree = "<group>";
-		};
-		6215CADD069706A63D22353C /* Localizable.strings */ = {
-			isa = PBXVariantGroup;
-			children = (
-				E90BDB4C74407E9F9EEE0123 /* en */,
-				3F2524EEE72B36FF5F4445DA /* ja */,
-				FBC9A8DD2613E3ADC220BB0C /* ko */,
-			);
-			name = Localizable.strings;
 			sourceTree = "<group>";
 		};
 		D16A769833025B44A55C9659 /* InfoPlist.strings */ = {
