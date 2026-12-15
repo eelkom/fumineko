@@ -282,6 +282,69 @@ describe("처음 로그인할 때 약관 동의", () => {
     expect(engine).not.toHaveBeenCalled();
   });
 
+  it("동의 창 유지 AC-1 동의를 기다리기 전에 예약된 동기화는 기다리는 동안 돌지 않는다(창이 새로 만들어져 체크한 것이 사라지지 않게)", async () => {
+    const { engine, controller, store, services } = setup({ consented: false });
+    let answer!: (consented: boolean) => void;
+    vi.mocked(services.legal.hasConsented).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await vi.waitFor(() => expect(services.legal.hasConsented).toHaveBeenCalledTimes(1));
+    // 서버에 동의를 묻는 사이 기기 기록을 다 읽어 동기화가 예약된다
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4 });
+    answer(false);
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    const seen: string[] = [];
+    controller.subscribe((s) => seen.push(s.status));
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect(seen).toEqual([]);
+    expect(engine).not.toHaveBeenCalled();
+  });
+
+  it("동의 창 유지 AC-1 서버에 동의를 묻는 사이 예약이 울려도, 동의를 기다리게 되면 다시 돌지 않는다", async () => {
+    const { controller, store, services } = setup({ consented: false });
+    let answer!: (consented: boolean) => void;
+    vi.mocked(services.legal.hasConsented).mockImplementationOnce(() => new Promise((resolve) => (answer = resolve)));
+    await vi.waitFor(() => expect(services.legal.hasConsented).toHaveBeenCalledTimes(1));
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4 });
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    const seen: string[] = [];
+    controller.subscribe((s) => seen.push(s.status));
+    answer(false);
+    await vi.waitFor(() => expect(seen).toContain("needs_terms"));
+    await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+    expect(seen).toEqual(["needs_terms"]);
+  });
+
+  it("동의 창 유지 AC-1 기기 기록의 주인이 다르거나 올리기 동의를 기다릴 때도 앞서 예약된 동기화가 돌지 않는다", async () => {
+    for (const outcome of ["other_account", "needs_consent"] as const) {
+      const { controller, store, engine } = setup({ outcome });
+      let finish!: () => void;
+      engine.mockImplementationOnce(() => new Promise((resolve) => (finish = () => resolve({ status: outcome }))));
+      await vi.waitFor(() => expect(engine).toHaveBeenCalledTimes(1));
+      await store.getState().init();
+      await store.getState().addEntry({ mood: 4 });
+      finish();
+      await vi.waitFor(() => expect(controller.getState().status).toBe(outcome));
+      await vi.advanceTimersByTimeAsync(SYNC_DEBOUNCE_MS);
+      expect(engine).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it("동의 창 유지 AC-2 동의를 기다리는 동안 생긴 기록도 동의하면 함께 동기화한다", async () => {
+    const { engine, controller, store } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    await store.getState().init();
+    await store.getState().addEntry({ mood: 4 });
+    const synced: number[] = [];
+    engine.mockImplementationOnce(async ({ repo }) => {
+      synced.push(...(await repo.entries.getAll()).map((e) => e.mood));
+      return { status: "synced", pulled: 0, pushed: 1 };
+    });
+    await controller.getState().agreeTerms({ ageConfirmed: true });
+    expect(engine).toHaveBeenLastCalledWith(expect.objectContaining({ consent: true }));
+    expect(synced).toEqual([4]);
+  });
+
   it("AC-6 동의하면 지금 판(약관 1.0, 처리방침 1.0)을 남기고, 기기 기록 올리기까지 한 번에 동기화한다", async () => {
     const { engine, controller, services } = setup({ consented: false });
     await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
