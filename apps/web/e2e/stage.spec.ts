@@ -181,3 +181,27 @@ for (const [lang, hour] of [["ko", 12], ["en", 12], ["ja", 12], ["ko", 21], ["en
   });
 }
 
+
+for (const lang of ["ko", "en", "ja"] as const) {
+  test(`말풍선 점 AC-1 AC-2 ${lang} 오늘 화면의 점은 말풍선과 떨어져 후미 머리 위로 이어지고 얼굴에 닿지 않는다`, async ({ page }) => {
+    for (const width of [320, 375, 440]) {
+      await page.setViewportSize({ width, height: 900 });
+      await page.goto(`/${lang}/app`);
+      await ready(page);
+      const bubble = page.locator("section").first().locator("p:has(> svg)").first();
+      await expect(bubble).toBeVisible();
+      const aim = () =>
+        bubble.evaluate((el) => {
+          const [big, small] = [...el.querySelectorAll("circle")].map((dot) => dot.getBoundingClientRect());
+          const head = el.closest("section")!.querySelector("[data-part='head']")!.getBoundingClientRect();
+          const middle = small!.left + small!.width / 2;
+          return {
+            apart: big!.top > el.getBoundingClientRect().bottom,
+            above: small!.bottom < head.top,
+            toHead: middle > head.left && middle < head.right,
+          };
+        });
+      await expect.poll(aim, { message: `${lang} ${width}` }).toEqual({ apart: true, above: true, toHead: true });
+    }
+  });
+}

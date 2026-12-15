@@ -136,7 +136,7 @@ export function YardStage({
   /** 서 있는 친구의 얼굴을 덮지 않게 말풍선이 비키는 자리. 하나면 왼쪽으로 좁게, 모이는 날은 친구들 머리 위로 */
   const aside = standing.length === 0 ? undefined : standing.length > 1 ? "above" : "left";
   // 마중 나온 후미는 친구 왼쪽이라 말풍선이 바로 위에 뜬다
-  const tail = aside === "above" ? "none" : aside === "left" && pose !== "greet" ? "reach" : "mouth";
+  const dots = aside === "above" ? "none" : aside === "left" && pose !== "greet" ? "far" : "near";
   // 골골하는 동안은 말풍선을 거두고 손글씨 "골골"만 보인다. 끝나면 하던 말이 돌아온다
   const line = petted && !asleep ? "" : answering ? answer : speech;
   const rub = useRub({ onStroke: () => onStroke?.(), onRub: () => !asleep && onRub?.() });
@@ -183,7 +183,7 @@ export function YardStage({
         <div aria-live="polite">
           {line && (
             <div className={styles.bubbleSpot} data-aside={aside}>
-              <SpeechBubble text={line} tail={tail} fitKey={`${aside} ${pose}`} />
+              <SpeechBubble text={line} dots={dots} fitKey={`${aside} ${pose}`} />
             </div>
           )}
         </div>
