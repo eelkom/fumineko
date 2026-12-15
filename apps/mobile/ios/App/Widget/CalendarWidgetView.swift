@@ -10,7 +10,9 @@ struct CalendarWidgetView: View {
     var body: some View {
         if let snapshot = entry.snapshot, entry.day != nil, entry.locked {
             LockedWidgetView(name: snapshot.lock.calendar, lock: snapshot.lock,
-                             size: family == .systemLarge ? WidgetSize.large : WidgetSize.medium)
+                             size: family == .systemLarge ? WidgetSize.large : WidgetSize.medium) {
+                if let sample = entry.underCover { CalendarWidgetView(entry: sample, family: family) }
+            }
         } else if let day = entry.day {
             if family == .systemLarge {
                 month(day.month)

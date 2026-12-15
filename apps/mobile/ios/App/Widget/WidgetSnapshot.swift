@@ -70,6 +70,13 @@ struct WidgetSnapshot: Decodable, Equatable {
         return decode(data)
     }
 
+    /// 단골 위젯의 예시 자료(`packages/contracts/samples`). 앱이 쓰는 자료와 같은 모양의 하루치이고, 없는 언어면 영어다
+    static func sample(locale: String) -> WidgetSnapshot? {
+        let url = Bundle.widget.url(forResource: "widget-sample.\(locale)", withExtension: "json")
+            ?? Bundle.widget.url(forResource: "widget-sample.en", withExtension: "json")
+        return url.flatMap { try? Data(contentsOf: $0) }.flatMap(decode)
+    }
+
     var lastDate: String { days[days.count - 1].date }
 
     /// 기기 로컬 날짜(`YYYY-MM-DD`)의 자료. 첫날보다 앞이면 첫날, 마지막 날을 지났으면 마지막 날에 머문다
@@ -156,6 +163,13 @@ struct WidgetDay: Decodable, Equatable {
 }
 
 enum LocalDay {
+    /// `YYYY-MM-DD`의 그 시. 읽을 수 없으면 nil
+    static func date(_ text: String, hour: Int, calendar: Calendar) -> Date? {
+        let parts = text.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: hour))
+    }
+
     /// 기기 시간대의 그레고리력. 기기 달력을 일본 연호나 불기로 두어도 날짜와 자정은 앱과 같은 그레고리력으로 센다
     static var calendar: Calendar {
         var calendar = Calendar(identifier: .gregorian)

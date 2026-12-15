@@ -8,7 +8,9 @@ struct LetterWidgetView: View {
 
     var body: some View {
         if let snapshot = entry.snapshot, entry.day != nil, entry.locked {
-            LockedWidgetView(name: snapshot.lock.letter, lock: snapshot.lock, size: WidgetSize.medium)
+            LockedWidgetView(name: snapshot.lock.letter, lock: snapshot.lock, size: WidgetSize.medium) {
+                if let sample = entry.underCover { LetterWidgetView(entry: sample) }
+            }
         } else if let letter = entry.day?.letter {
             content(letter)
         } else {

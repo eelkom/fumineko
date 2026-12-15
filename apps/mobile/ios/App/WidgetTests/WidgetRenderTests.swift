@@ -137,6 +137,21 @@ final class WidgetRenderTests: XCTestCase {
         try render("locked-calendar-medium", WidgetSize.medium, CalendarWidgetView(entry: entry, family: .systemMedium))
         try render("locked-calendar-large", WidgetSize.large, CalendarWidgetView(entry: entry, family: .systemLarge))
         try render("locked-letter", WidgetSize.medium, LetterWidgetView(entry: entry))
+        for locale in ["en", "ja"] {
+            let other = try snapshot { json in
+                json["dangol"] = ["regular": false, "until": NSNull()]
+                json["locale"] = locale
+                var lock = json["lock"] as! [String: Any]
+                lock["body"] = locale == "en" ? "Regulars only" : "常連さん専用"
+                lock["action"] = locale == "en" ? "Tap to see regular perks" : "タップして常連さんの特典を見る"
+                json["lock"] = lock
+            }
+            let entry = SnapshotEntry(date: Date(), day: other.day(on: "2026-11-27"), snapshot: other)
+            try render("locked-yard-medium-\(locale)", WidgetSize.medium, YardWidgetView(entry: entry, family: .systemMedium))
+        }
+        // 위젯 추가 화면의 예시
+        let sample = try XCTUnwrap(SnapshotEntry.sample(locale: "ko"))
+        try render("sample-yard-medium", WidgetSize.medium, YardWidgetView(entry: sample, family: .systemMedium))
         // 후미 위젯은 단골이 아니어도 그대로다
         try render("unlocked-fumi-medium", WidgetSize.medium, FumiWidgetView(entry: entry, family: .systemMedium))
     }

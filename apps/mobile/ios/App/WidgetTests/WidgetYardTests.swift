@@ -100,6 +100,56 @@ final class WidgetYardTests: XCTestCase {
         XCTAssertEqual(WidgetLink.regular(entry, open: WidgetLink.report), WidgetLink.yard)
     }
 
+    func testAC4_예시는_세_언어마다_있고_잠기지_않은_저녁이다() throws {
+        for locale in ["ko", "en", "ja"] {
+            let sample = try XCTUnwrap(SnapshotEntry.sample(locale: locale), locale)
+            XCTAssertEqual(sample.snapshot?.locale, locale)
+            XCTAssertFalse(sample.locked, locale)
+            XCTAssertEqual(LocalDay.calendar.component(.hour, from: sample.date), 18, locale)
+            XCTAssertEqual(sample.day?.yard.slot(hour: 18).friends, [.soba], locale)
+        }
+        XCTAssertEqual(SnapshotEntry.sample(locale: "fr")?.snapshot?.locale, "en")
+    }
+
+    func testAC2_잠긴_위젯의_덮개_아래는_자기_기록이_아니라_예시다() throws {
+        for locale in ["ko", "en", "ja"] {
+            let free = try fixture(editing: { json in
+                self.dangol(false, until: nil)(&json)
+                json["locale"] = locale
+            })
+            let locked = SnapshotEntry(date: Date(), day: free.day(on: "2026-12-02"), snapshot: free)
+            XCTAssertTrue(locked.locked)
+            let under = try XCTUnwrap(locked.underCover)
+            XCTAssertEqual(under.snapshot, WidgetSnapshot.sample(locale: locale))
+            XCTAssertEqual(under.day, under.snapshot?.days.first)
+            XCTAssertNotEqual(under.day, locked.day)
+            XCTAssertFalse(under.locked)
+        }
+    }
+
+    func testAC1_위젯_추가_화면은_단골이_아니면_예시를_보인다() throws {
+        let free = try fixture(editing: dangol(false, until: nil))
+        let locked = SnapshotEntry(date: Date(), day: free.day(on: "2026-12-02"), snapshot: free)
+        let empty = SnapshotEntry(date: Date(), day: nil)
+
+        // 앱 자료가 있으면 앱 언어, 없으면 기기 언어다
+        let shown = SnapshotEntry.preview(locked, regularOnly: true, deviceLocale: "ja")
+        XCTAssertFalse(shown.locked)
+        XCTAssertEqual(shown.snapshot, WidgetSnapshot.sample(locale: free.locale))
+        XCTAssertEqual(SnapshotEntry.preview(empty, regularOnly: true, deviceLocale: "ja").snapshot?.locale, "ja")
+    }
+
+    func testAC1_위젯_추가_화면에서_단골과_후미_위젯은_자기_자료다() throws {
+        let regular = try fixture()
+        let open = SnapshotEntry(date: Date(), day: regular.day(on: "2026-12-02"), snapshot: regular)
+        XCTAssertEqual(SnapshotEntry.preview(open, regularOnly: true, deviceLocale: "ko").snapshot, regular)
+
+        let free = try fixture(editing: dangol(false, until: nil))
+        let fumi = SnapshotEntry(date: Date(), day: free.day(on: "2026-12-02"), snapshot: free)
+        XCTAssertEqual(SnapshotEntry.preview(fumi, regularOnly: false, deviceLocale: "ko").snapshot, free)
+        XCTAssertNil(SnapshotEntry.preview(SnapshotEntry(date: Date(), day: nil), regularOnly: false, deviceLocale: "ko").day)
+    }
+
     func testAC7_단골이_끝나는_시각에_앱을_열지_않아도_잠긴다() throws {
         // 서울 12-02 20:30이 끝나는 시각
         let snapshot = try fixture(editing: dangol(true, until: "2026-12-02T11:30:00.000Z"))
