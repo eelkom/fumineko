@@ -4,6 +4,7 @@ import { hasLocale } from "next-intl";
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { routing } from "@/i18n/routing";
+import { isAppBuild } from "@/platform/buildTarget";
 import { alternatesFor } from "@/seo/publicPages";
 import { appPath } from "@/shared/lib/appPaths";
 import { LEGAL_LINK_LABEL, LEGAL_PAGE_LINKS, legalHref, type LegalLink } from "@/shared/lib/legalLinkOrder";
@@ -17,7 +18,8 @@ type Params = Promise<{ lang: string }>;
  * 조(##)마다 목차가 가리킬 id를 붙이고 목차 항목으로 모은다
  */
 function blocksOf(doc: LegalDoc, lang: LegalLocale) {
-  const [title, ...rest] = parseLegal(legalMarkdown(doc, lang));
+  // 결제는 앱에만 있어 판매자를 밝히는 운영자 정보도 앱 약관에만 붙인다
+  const [title, ...rest] = parseLegal(legalMarkdown(doc, lang, { withOperator: isAppBuild }));
   if (title?.kind !== "heading") throw new Error(`legal ${doc}.${lang}: first block must be the title`);
   let section = title.text;
   const toc: { id: string; text: string }[] = [];

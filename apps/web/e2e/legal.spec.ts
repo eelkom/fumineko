@@ -36,6 +36,16 @@ test("AC-2 처리방침의 문의 메일은 contact@fumineko.com이고 보호책
   await expect(page.getByText("싱크런 랩스")).toHaveCount(0);
 });
 
+test("운영자 정보 AC-3 웹의 세 문서는 받은 HTML 전체에 사업자 정보가 없다", async ({ request }) => {
+  for (const lang of ["ko", "en", "ja"]) {
+    for (const doc of PAGES) {
+      const res = await request.get(`/${lang}${doc.path}`);
+      expect(res.ok()).toBe(true);
+      expect(await res.text(), `${lang}${doc.path}`).not.toMatch(/656-09-03142|싱크런|SyncRun|이창목|Changmok|대학로8길|Daehak-ro|大学路|통신판매|Mail-order|通信販売/);
+    }
+  }
+});
+
 test("AC-5 AC-6 웹 앱 첫 화면에는 약관 링크가 없고, 후미 탭 약관과 정책 묶음이 세 페이지로 간다", async ({ page, request }) => {
   const html = await (await request.get("/ko/app")).text();
   expect(html).not.toContain('href="/ko/privacy"');
