@@ -126,7 +126,7 @@ describe("위젯 자료 한 벌", () => {
     const until = new Date("2026-12-20T09:30:00Z");
     expect(build("ko", week(), "후미", true, OPENED, { regular: true, until }).dangol).toEqual({ regular: true, until: "2026-12-20T09:30:00.000Z" });
     expect(build("ko", week(), "후미", true, OPENED, { regular: false, until }).dangol).toEqual({ regular: false, until: null });
-    expect(build("ko").lock).toEqual({ yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골이 되면 열려요", action: "눌러서 단골 혜택 보기" });
+    expect(build("ko").lock).toEqual({ yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골 전용", action: "눌러서 단골 혜택 보기" });
   });
 
   it("AC-9 한 줄 기록 글은 어디에도 넣지 않는다", () => {

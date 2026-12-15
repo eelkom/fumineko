@@ -1,0 +1,407 @@
+{
+  "version": 3,
+  "locale": "en",
+  "dangol": {
+    "regular": true,
+    "until": null
+  },
+  "yard": {
+    "label": "FUMI'S YARD",
+    "hours": [
+      "Night 12:00",
+      "Night 1:00",
+      "Night 2:00",
+      "Night 3:00",
+      "Night 4:00",
+      "Night 5:00",
+      "Morning 6:00",
+      "Morning 7:00",
+      "Morning 8:00",
+      "Morning 9:00",
+      "Morning 10:00",
+      "Midday 11:00",
+      "Midday 12:00",
+      "Midday 1:00",
+      "Midday 2:00",
+      "Midday 3:00",
+      "Midday 4:00",
+      "Evening 5:00",
+      "Evening 6:00",
+      "Evening 7:00",
+      "Evening 8:00",
+      "Night 9:00",
+      "Night 10:00",
+      "Night 11:00"
+    ]
+  },
+  "lock": {
+    "yard": "Fumi's yard",
+    "calendar": "Mood calendar",
+    "letter": "Letter from Fumi",
+    "body": "Regulars only",
+    "action": "Tap to see regular perks"
+  },
+  "days": [
+    {
+      "date": "2026-12-08",
+      "fumi": {
+        "state": "sent",
+        "stamp": "mood3",
+        "met": "10 days together",
+        "status": "Today's envelope is sent",
+        "bubble": "Got your envelope.",
+        "band": [
+          "ribbon"
+        ]
+      },
+      "week": {
+        "title": "This week",
+        "subtitle": "Sent on 5 of 7 days",
+        "days": [
+          {
+            "date": "2026-12-02",
+            "day": 2,
+            "weekday": "Wed",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-03",
+            "day": 3,
+            "weekday": "Thu",
+            "stamp": "mood3",
+            "today": false
+          },
+          {
+            "date": "2026-12-04",
+            "day": 4,
+            "weekday": "Fri",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-05",
+            "day": 5,
+            "weekday": "Sat",
+            "stamp": "mood5",
+            "today": false
+          },
+          {
+            "date": "2026-12-06",
+            "day": 6,
+            "weekday": "Sun",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-07",
+            "day": 7,
+            "weekday": "Mon",
+            "stamp": "mood2",
+            "today": false
+          },
+          {
+            "date": "2026-12-08",
+            "day": 8,
+            "weekday": "Tue",
+            "stamp": "mood3",
+            "today": true
+          }
+        ]
+      },
+      "month": {
+        "title": "Fumi in December",
+        "subtitle": "You left 6 letters.",
+        "weekdays": [
+          "Sun",
+          "Mon",
+          "Tue",
+          "Wed",
+          "Thu",
+          "Fri",
+          "Sat"
+        ],
+        "leadingBlanks": 2,
+        "days": [
+          {
+            "date": "2026-12-01",
+            "day": 1,
+            "weekday": "Tue",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-02",
+            "day": 2,
+            "weekday": "Wed",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-03",
+            "day": 3,
+            "weekday": "Thu",
+            "stamp": "mood3",
+            "today": false
+          },
+          {
+            "date": "2026-12-04",
+            "day": 4,
+            "weekday": "Fri",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-05",
+            "day": 5,
+            "weekday": "Sat",
+            "stamp": "mood5",
+            "today": false
+          },
+          {
+            "date": "2026-12-06",
+            "day": 6,
+            "weekday": "Sun",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-07",
+            "day": 7,
+            "weekday": "Mon",
+            "stamp": "mood2",
+            "today": false
+          },
+          {
+            "date": "2026-12-08",
+            "day": 8,
+            "weekday": "Tue",
+            "stamp": "mood3",
+            "today": true
+          },
+          {
+            "date": "2026-12-09",
+            "day": 9,
+            "weekday": "Wed",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-10",
+            "day": 10,
+            "weekday": "Thu",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-11",
+            "day": 11,
+            "weekday": "Fri",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-12",
+            "day": 12,
+            "weekday": "Sat",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-13",
+            "day": 13,
+            "weekday": "Sun",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-14",
+            "day": 14,
+            "weekday": "Mon",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-15",
+            "day": 15,
+            "weekday": "Tue",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-16",
+            "day": 16,
+            "weekday": "Wed",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-17",
+            "day": 17,
+            "weekday": "Thu",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-18",
+            "day": 18,
+            "weekday": "Fri",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-19",
+            "day": 19,
+            "weekday": "Sat",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-20",
+            "day": 20,
+            "weekday": "Sun",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-21",
+            "day": 21,
+            "weekday": "Mon",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-22",
+            "day": 22,
+            "weekday": "Tue",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-23",
+            "day": 23,
+            "weekday": "Wed",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-24",
+            "day": 24,
+            "weekday": "Thu",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-25",
+            "day": 25,
+            "weekday": "Fri",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-26",
+            "day": 26,
+            "weekday": "Sat",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-27",
+            "day": 27,
+            "weekday": "Sun",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-28",
+            "day": 28,
+            "weekday": "Mon",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-29",
+            "day": 29,
+            "weekday": "Tue",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-30",
+            "day": 30,
+            "weekday": "Wed",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-31",
+            "day": 31,
+            "weekday": "Thu",
+            "stamp": "frame",
+            "today": false
+          }
+        ]
+      },
+      "letter": {
+        "date": "LETTER 12.8",
+        "body": "The alley friends sat in a row in the sun today.",
+        "sign": "From Fumi",
+        "off": false
+      },
+      "yard": {
+        "met": "10 days together",
+        "metLong": "10 days with Fumi",
+        "postmark": "12.8",
+        "theme": null,
+        "slots": [
+          {
+            "from": 0,
+            "sky": "night",
+            "face": "sleep",
+            "friends": [],
+            "tone": "night",
+            "title": "Waiting with\nsleepy eyes"
+          },
+          {
+            "from": 6,
+            "sky": "morning",
+            "face": "good",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "Soba\ncame to play"
+          },
+          {
+            "from": 11,
+            "sky": "day",
+            "face": "sleep",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "Soba\ncame to play"
+          },
+          {
+            "from": 17,
+            "sky": "evening",
+            "face": "good",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "Soba\ncame to play"
+          },
+          {
+            "from": 21,
+            "sky": "night",
+            "face": "sleep",
+            "friends": [],
+            "tone": "night",
+            "title": "Waiting with\nsleepy eyes"
+          }
+        ]
+      }
+    }
+  ]
+}

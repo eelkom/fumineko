@@ -3,7 +3,7 @@
   "extends": ["//"],
   "tasks": {
     "test": {
-      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/ios/App/project.yml"]
+      "inputs": ["$TURBO_DEFAULT$", "$TURBO_ROOT$/apps/mobile/ios/App/project.yml", "$TURBO_ROOT$/packages/contracts/samples/**"]
     }
   }
 }

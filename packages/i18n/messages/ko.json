@@ -541,11 +541,11 @@
       "fumiName": "후미",
       "fumiAbout": "후미와 만난 날, 오늘 봉투를 보냈는지 봐요",
       "calendarName": "감정 달력",
-      "calendarAbout": "날마다 붙인 기분 우표를 달력으로 봐요",
+      "calendarAbout": "날마다 붙인 기분 우표를 달력으로 봐요. 단골 전용이에요.",
       "letterName": "후미의 편지",
-      "letterAbout": "후미가 두고 간 오늘의 편지를 봐요",
+      "letterAbout": "후미가 두고 간 오늘의 편지를 봐요. 단골 전용이에요.",
       "yardName": "후미네 마당",
-      "yardAbout": "단골 마당의 후미와 놀러 온 친구를 봐요"
+      "yardAbout": "마당의 후미와 놀러 온 친구를 봐요. 단골 전용이에요."
     },
     "yard": {
       "label": "FUMI'S YARD",
@@ -564,7 +564,7 @@
       }
     },
     "lock": {
-      "body": "단골이 되면 열려요",
+      "body": "단골 전용",
       "action": "눌러서 단골 혜택 보기"
     }
   },

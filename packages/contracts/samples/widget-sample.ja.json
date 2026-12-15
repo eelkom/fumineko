@@ -1,0 +1,407 @@
+{
+  "version": 3,
+  "locale": "ja",
+  "dangol": {
+    "regular": true,
+    "until": null
+  },
+  "yard": {
+    "label": "FUMI'S YARD",
+    "hours": [
+      "夜12時",
+      "夜1時",
+      "夜2時",
+      "夜3時",
+      "夜4時",
+      "夜5時",
+      "朝6時",
+      "朝7時",
+      "朝8時",
+      "朝9時",
+      "朝10時",
+      "昼11時",
+      "昼12時",
+      "昼1時",
+      "昼2時",
+      "昼3時",
+      "昼4時",
+      "夕方5時",
+      "夕方6時",
+      "夕方7時",
+      "夕方8時",
+      "夜9時",
+      "夜10時",
+      "夜11時"
+    ]
+  },
+  "lock": {
+    "yard": "ふみの庭",
+    "calendar": "気分カレンダー",
+    "letter": "ふみの手紙",
+    "body": "常連さん専用",
+    "action": "タップして常連さんの特典を見る"
+  },
+  "days": [
+    {
+      "date": "2026-12-08",
+      "fumi": {
+        "state": "sent",
+        "stamp": "mood3",
+        "met": "出会って10日",
+        "status": "今日の封筒を送りました",
+        "bubble": "封筒、ちゃんと届いたよ。",
+        "band": [
+          "ribbon"
+        ]
+      },
+      "week": {
+        "title": "今週",
+        "subtitle": "7日のうち5日送りました",
+        "days": [
+          {
+            "date": "2026-12-02",
+            "day": 2,
+            "weekday": "水",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-03",
+            "day": 3,
+            "weekday": "木",
+            "stamp": "mood3",
+            "today": false
+          },
+          {
+            "date": "2026-12-04",
+            "day": 4,
+            "weekday": "金",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-05",
+            "day": 5,
+            "weekday": "土",
+            "stamp": "mood5",
+            "today": false
+          },
+          {
+            "date": "2026-12-06",
+            "day": 6,
+            "weekday": "日",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-07",
+            "day": 7,
+            "weekday": "月",
+            "stamp": "mood2",
+            "today": false
+          },
+          {
+            "date": "2026-12-08",
+            "day": 8,
+            "weekday": "火",
+            "stamp": "mood3",
+            "today": true
+          }
+        ]
+      },
+      "month": {
+        "title": "12月のふみ",
+        "subtitle": "手紙を6通あずけました。",
+        "weekdays": [
+          "日",
+          "月",
+          "火",
+          "水",
+          "木",
+          "金",
+          "土"
+        ],
+        "leadingBlanks": 2,
+        "days": [
+          {
+            "date": "2026-12-01",
+            "day": 1,
+            "weekday": "火",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-02",
+            "day": 2,
+            "weekday": "水",
+            "stamp": "mood4",
+            "today": false
+          },
+          {
+            "date": "2026-12-03",
+            "day": 3,
+            "weekday": "木",
+            "stamp": "mood3",
+            "today": false
+          },
+          {
+            "date": "2026-12-04",
+            "day": 4,
+            "weekday": "金",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-05",
+            "day": 5,
+            "weekday": "土",
+            "stamp": "mood5",
+            "today": false
+          },
+          {
+            "date": "2026-12-06",
+            "day": 6,
+            "weekday": "日",
+            "stamp": "rest",
+            "today": false
+          },
+          {
+            "date": "2026-12-07",
+            "day": 7,
+            "weekday": "月",
+            "stamp": "mood2",
+            "today": false
+          },
+          {
+            "date": "2026-12-08",
+            "day": 8,
+            "weekday": "火",
+            "stamp": "mood3",
+            "today": true
+          },
+          {
+            "date": "2026-12-09",
+            "day": 9,
+            "weekday": "水",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-10",
+            "day": 10,
+            "weekday": "木",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-11",
+            "day": 11,
+            "weekday": "金",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-12",
+            "day": 12,
+            "weekday": "土",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-13",
+            "day": 13,
+            "weekday": "日",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-14",
+            "day": 14,
+            "weekday": "月",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-15",
+            "day": 15,
+            "weekday": "火",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-16",
+            "day": 16,
+            "weekday": "水",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-17",
+            "day": 17,
+            "weekday": "木",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-18",
+            "day": 18,
+            "weekday": "金",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-19",
+            "day": 19,
+            "weekday": "土",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-20",
+            "day": 20,
+            "weekday": "日",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-21",
+            "day": 21,
+            "weekday": "月",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-22",
+            "day": 22,
+            "weekday": "火",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-23",
+            "day": 23,
+            "weekday": "水",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-24",
+            "day": 24,
+            "weekday": "木",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-25",
+            "day": 25,
+            "weekday": "金",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-26",
+            "day": 26,
+            "weekday": "土",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-27",
+            "day": 27,
+            "weekday": "日",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-28",
+            "day": 28,
+            "weekday": "月",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-29",
+            "day": 29,
+            "weekday": "火",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-30",
+            "day": 30,
+            "weekday": "水",
+            "stamp": "frame",
+            "today": false
+          },
+          {
+            "date": "2026-12-31",
+            "day": 31,
+            "weekday": "木",
+            "stamp": "frame",
+            "today": false
+          }
+        ]
+      },
+      "letter": {
+        "date": "LETTER 12.8",
+        "body": "きょうは路地のみんなで、ならんでひなたぼっこした。",
+        "sign": "ふみより",
+        "off": false
+      },
+      "yard": {
+        "met": "出会って10日",
+        "metLong": "ふみと出会って10日",
+        "postmark": "12.8",
+        "theme": null,
+        "slots": [
+          {
+            "from": 0,
+            "sky": "night",
+            "face": "sleep",
+            "friends": [],
+            "tone": "night",
+            "title": "ねむそうに\n待っています"
+          },
+          {
+            "from": 6,
+            "sky": "morning",
+            "face": "good",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "そばが\n遊びに来ました"
+          },
+          {
+            "from": 11,
+            "sky": "day",
+            "face": "sleep",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "そばが\n遊びに来ました"
+          },
+          {
+            "from": 17,
+            "sky": "evening",
+            "face": "good",
+            "friends": [
+              "soba"
+            ],
+            "tone": "yellow",
+            "title": "そばが\n遊びに来ました"
+          },
+          {
+            "from": 21,
+            "sky": "night",
+            "face": "sleep",
+            "friends": [],
+            "tone": "night",
+            "title": "ねむそうに\n待っています"
+          }
+        ]
+      }
+    }
+  ]
+}

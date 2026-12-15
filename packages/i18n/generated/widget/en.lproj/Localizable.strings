@@ -3,8 +3,8 @@
 "fumiName" = "Fumi";
 "fumiAbout" = "See Fumi, how long you've been together, and whether today's envelope is sent";
 "calendarName" = "Mood calendar";
-"calendarAbout" = "See the mood stamps you put on each day as a calendar";
+"calendarAbout" = "See the mood stamps you put on each day as a calendar. For regulars only.";
 "letterName" = "Letter from Fumi";
-"letterAbout" = "Read today's letter Fumi left for you";
+"letterAbout" = "Read today's letter Fumi left for you. For regulars only.";
 "yardName" = "Fumi's yard";
-"yardAbout" = "See Fumi and visiting friends in your regular yard";
+"yardAbout" = "See Fumi and visiting friends in the yard. For regulars only.";
