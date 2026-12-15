@@ -191,6 +191,9 @@ async function buyYearly(page: Page) {
 /** 첫 친구 다음 날 결제 화면. 제목이 그날 말이라 이름이 다르다 */
 const friendPaywall = (page: Page) => page.getByRole("dialog", { name: /^매일 친구가 놀러 오는 마당/ });
 const welcome = (page: Page) => page.getByRole("dialog", { name: "단골이 되었어요" });
+/** 요금제 칸은 첫 화면(116)이 아니라 세 줄이 테두리에 닿지 않는 전체 스크롤 판(252:5194)의 높이 134를 쓴다(디자인 기준 6 결제 화면). 칸 아래는 그만큼(18) 내려온다 */
+const PLAN_TALL = "요금제 칸 높이는 252:5194의 134라 첫 화면보다 18 높고 그 아래가 18 내려온다(디자인 기준 6 결제 화면)";
+const planTall = (accept: NonNullable<FigmaNodeCheck["accept"]>) => ({ accept, note: PLAN_TALL });
 const PAY_SOURCES = ["apps/web/src/entities/dangol/"];
 const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
 /** 단골 마당은 후미를 만난 뒤에 열린다. 오늘 탭에서 한 번 보내고 꾸미기 화면으로 간다 */
@@ -557,25 +560,23 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
         kind: "box",
         props: ["x", "w", "h", "fill"],
         find: (p) => plans(p),
-        accept: { h: 303 },
-        note: "Figma 결제 칸 아래 34는 iPhone 홈 막대 자리다. 화면은 아래를 홈 막대 자리와 12 중 큰 쪽만큼 띄워(디자인 기준 6 결제 화면) 홈 막대가 없는 검사 화면에서는 21 낮다",
+        accept: { h: 321 },
+        note: "Figma 결제 칸 아래 34는 iPhone 홈 막대 자리다. 화면은 아래를 홈 막대 자리와 12 중 큰 쪽만큼 띄워(디자인 기준 6 결제 화면) 홈 막대가 없는 검사 화면에서는 21 낮고, 요금제 칸은 18 높다",
       },
-      yearly: { id: "252:7918", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearly: { id: "252:7918", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간"), ...planTall({ h: 134 }) },
       yearlyName: { id: "252:7919", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("연간", { exact: true }) },
       yearlyPrice: { id: "252:7920", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("39,000원", { exact: true }) },
-      dot: { id: "252:7923", kind: "box", props: ["x", "y", "w", "h", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
+      dot: { id: "252:7923", kind: "box", props: ["x", "y", "w", "h"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
       badge: { id: "252:7921", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간").getByText("7일 무료", { exact: true }) },
       yearlyLead: { id: "252:7924", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("7일 무료 체험 뒤 결제", { exact: true }) },
       yearlyRenew: { id: "252:7925", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("1년마다 자동 갱신", { exact: true }) },
       perMonth: { id: "252:7926", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText(/꼴$/) },
-      monthly: { id: "252:7927", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간") },
+      monthly: { id: "252:7927", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간"), ...planTall({ h: 134 }) },
       monthlyPrice: { id: "252:7929", kind: "text", props: TEXT, find: (p) => planCard(p, "월간").getByText("5,900원", { exact: true }) },
-      lifetime: { id: "252:7933", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: /^평생 단골/ }) },
-      cta: { id: "252:7935", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "요금제를 골라 주세요" }) },
-      ctaLabel: { id: "252:7936", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "요금제를 골라 주세요" }) },
-      notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
-      terms: { id: "252:7938", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "이용약관" }) },
-      privacy: { id: "252:7940", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "개인정보처리방침" }) },
+      lifetime: { id: "252:7933", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: /^평생 단골/ }), ...planTall({ y: 156 }) },
+      notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
+      terms: { id: "252:7938", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "이용약관" }), ...planTall({ y: 294 }) },
+      privacy: { id: "252:7940", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "개인정보처리방침" }), ...planTall({ y: 294 }) },
     },
   },
   {
@@ -703,12 +704,12 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     prepare: pickPlan("연간"),
     nodes: {
       panel: { id: "256:22809", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
-      yearly: { id: "256:22810", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearly: { id: "256:22810", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간"), ...planTall({ h: 134 }) },
       dot: { id: "256:22815", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
-      monthly: { id: "256:22819", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간") },
-      cta: { id: "256:22827", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
-      ctaLabel: { id: "256:22828", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }) },
-      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+      monthly: { id: "256:22819", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간"), ...planTall({ h: 134 }) },
+      cta: { id: "256:22827", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }), ...planTall({ y: 184 }) },
+      ctaLabel: { id: "256:22828", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }), ...planTall({ y: 195.5 }) },
+      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
     },
   },
   {
@@ -723,12 +724,12 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     prepare: pickPlan("연간"),
     nodes: {
       panel: { id: "256:23975", kind: "box", props: ["x", "w", "fill"], find: (p) => plans(p) },
-      yearly: { id: "256:23976", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간") },
+      yearly: { id: "256:23976", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "연간"), ...planTall({ h: 134 }) },
       yearlyLead: { id: "256:23982", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("바로 시작", { exact: true }) },
       perMonth: { id: "256:23984", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText(/꼴$/) },
-      cta: { id: "256:23993", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
-      ctaLabel: { id: "256:23994", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }) },
-      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }) },
+      cta: { id: "256:23993", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }), ...planTall({ y: 184 }) },
+      ctaLabel: { id: "256:23994", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }), ...planTall({ y: 195.5 }) },
+      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
     },
   },
   {

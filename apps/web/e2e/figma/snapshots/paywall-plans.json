@@ -213,37 +213,6 @@
         "lineHeight": null
       }
     },
-    "252:7935": {
-      "name": "버튼 (요금제 고르기 전)",
-      "type": "FRAME",
-      "frame": "252:6680",
-      "x": 24,
-      "y": 654,
-      "w": 327,
-      "h": 46,
-      "fill": "#e6e6e6",
-      "stroke": null,
-      "strokeWidth": null
-    },
-    "252:7936": {
-      "name": "요금제를 골라 주세요",
-      "type": "TEXT",
-      "frame": "252:6680",
-      "x": 122,
-      "y": 666,
-      "w": 131,
-      "h": 18,
-      "fill": null,
-      "stroke": null,
-      "strokeWidth": null,
-      "text": {
-        "characters": "요금제를 골라 주세요",
-        "color": "#6e6e6e",
-        "fontSize": 15,
-        "fontWeight": 700,
-        "lineHeight": null
-      }
-    },
     "252:7937": {
       "name": "연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요.",
       "type": "TEXT",

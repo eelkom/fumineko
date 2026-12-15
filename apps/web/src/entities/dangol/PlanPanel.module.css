@@ -8,24 +8,31 @@
   border: 2px solid var(--color-brown);
   background: var(--color-stage);
 }
+/* 상품을 기다리는 동안에도 상품이 온 뒤의 높이를 지켜, 화면이 올라온 뒤 결제 칸이 갑자기 커지지 않는다. 영어와 일본어는 안내가 길어 22 더 높다 */
 .waiting {
+  display: grid;
+  place-content: center;
+  min-height: 274px;
   margin: 0;
-  padding: var(--space-6) 0;
   font-size: var(--font-size-label);
   text-align: center;
   color: var(--color-ink-3);
+}
+:global(html:not([lang="ko"])) .waiting {
+  min-height: 296px;
 }
 .plans {
   display: grid;
   grid-template-columns: 1fr 1fr;
   gap: 11px;
 }
-/* 카드 테두리 1.2는 1px 테두리에 같은 색 안쪽 그림자 0.2를 더해 그린다. 글은 테두리 바깥에서 위 12, 왼쪽 14에 오고, 마지막 줄 아래는 띄우지 않는다 */
+/* 카드 테두리 1.2는 1px 테두리에 같은 색 안쪽 그림자 0.2를 더해 그린다. 글은 테두리 바깥에서 위 12, 왼쪽 14에 온다. 높이는 전체 스크롤 판(252:5194)의 134라 마지막 줄이 테두리에 닿지 않는다 */
 .plan {
   display: flex;
   flex-direction: column;
   gap: var(--space-1);
-  padding: calc(var(--space-3) - var(--hairline-width)) calc(14px - var(--hairline-width)) 0;
+  padding: calc(var(--space-3) - var(--hairline-width)) calc(14px - var(--hairline-width));
+  min-height: 134px;
   border: var(--hairline-width) solid var(--color-line);
   box-shadow: inset 0 0 0 0.2px var(--color-line);
   border-radius: var(--radius-control);

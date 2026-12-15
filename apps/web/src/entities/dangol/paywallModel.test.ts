@@ -1,14 +1,17 @@
 import { describe, expect, it } from "vitest";
 import type { DangolOffer } from "@/platform/billing/types";
-import { ctaOf, notesOf, perMonthOf } from "./paywallModel";
+import { ctaOf, firstPick, notesOf, perMonthOf } from "./paywallModel";
 
 const yearly = (trial: boolean): DangolOffer => ({ plan: "yearly", priceString: "₩39,000", price: 39000, currencyCode: "KRW", trial });
 const monthly: DangolOffer = { plan: "monthly", priceString: "₩5,900", price: 5900, currencyCode: "KRW", trial: false };
 
 describe("결제 칸의 버튼 말과 필수 안내", () => {
-  it("AC-2 처음에는 아무것도 고르지 않아 버튼을 누를 수 없고, 안내는 연간 체험을 말한다", () => {
-    expect(ctaOf(null, [yearly(true), monthly])).toEqual({ key: "cta.pick", enabled: false });
-    expect(notesOf(null, [yearly(true), monthly])).toEqual({ key: "notes.trial", values: { days: 7, price: "₩39,000" } });
+  it("AC-2 처음에는 연간을 고르고, 연간이 없으면 월간을, 구독 상품이 없으면 아무것도 고르지 않는다", () => {
+    const lifetime: DangolOffer = { plan: "lifetime", priceString: "₩99,000", price: 99000, currencyCode: "KRW", trial: false };
+    expect(firstPick([monthly, yearly(true), lifetime])).toBe("yearly");
+    expect(firstPick([lifetime, monthly])).toBe("monthly");
+    expect(firstPick([lifetime])).toBeNull();
+    expect(firstPick([])).toBeNull();
   });
 
   it("AC-2 연간을 고르면 버튼이 7일 무료로 시작하기로 바뀐다", () => {
@@ -18,12 +21,12 @@ describe("결제 칸의 버튼 말과 필수 안내", () => {
   it("AC-3 체험 자격이 없으면 체험 문장 없이 연간 가격으로 바로 시작한다고 알린다", () => {
     expect(ctaOf("yearly", [yearly(false), monthly])).toEqual({ key: "cta.yearly", values: { price: "₩39,000" }, enabled: true });
     expect(notesOf("yearly", [yearly(false), monthly])).toEqual({ key: "notes.yearly", values: { price: "₩39,000" } });
-    expect(notesOf(null, [yearly(false), monthly])?.key).toBe("notes.yearly");
   });
 
   it("AC-2 월간을 고르면 월간 가격으로 시작하고 안내도 월간을 말한다", () => {
     expect(ctaOf("monthly", [yearly(true), monthly])).toEqual({ key: "cta.monthly", values: { price: "₩5,900" }, enabled: true });
     expect(notesOf("monthly", [yearly(true), monthly])).toEqual({ key: "notes.monthly", values: { price: "₩5,900" } });
+    expect(notesOf("yearly", [yearly(true), monthly])).toEqual({ key: "notes.trial", values: { days: 7, price: "₩39,000" } });
   });
 
   it("상품을 받지 못했으면 버튼을 누를 수 없고 안내가 없다", () => {
