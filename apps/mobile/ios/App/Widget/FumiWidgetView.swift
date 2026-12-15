@@ -53,7 +53,7 @@ struct FumiWidgetView: View {
         WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             FumiBody(band: fumi.band, state: fumi.state).at(0, 40, WidgetSize.medium.width, 130)
             lines(fumi, statusY: 35, statusColor: FuminekoColor.ink)
-            Bubble(text: fumi.bubble).offset(x: 145.6, y: 8.3)
+            Bubble(text: fumi.bubble, locale: entry.snapshot?.locale).offset(x: 145.6, y: 8.3)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(fumi.met), \(fumi.status), \(fumi.bubble)"))
@@ -104,6 +104,7 @@ struct FumiBody: View {
 /// 오늘 화면과 같은 말풍선(크림 바탕, 갈색 테두리, 점 둘). 시안 왼쪽 끝 145.6에서 시작해 위젯 안전 여백 16 안에서 늘어난다
 struct Bubble: View {
     let text: String
+    let locale: String?
 
     var body: some View {
         // 짧으면 글에 맞춰 줄고, 넘치면 최대 폭 안에서 글자를 줄인다
@@ -117,7 +118,7 @@ struct Bubble: View {
     static let maxWidth: CGFloat = 202.4
     static let height: CGFloat = 40.4
 
-    /// 말풍선 왼쪽에서 큰 점 가운데까지. 평소에는 두 귀 사이 위이고, 말이 짧아 말풍선이 거기까지 닿지 않으면 오른쪽 끝에서 22 안쪽이다
+    /// 말풍선 왼쪽에서 큰 점 가운데까지. 두 귀 사이 위인 125를 넘지 않고, 말풍선이 거기까지 닿지 않으면 오른쪽 끝에서 22 안쪽이다
     static func dotX(width: CGFloat) -> CGFloat {
         min(125, width - 22)
     }
@@ -125,11 +126,13 @@ struct Bubble: View {
     /// 처음 만난 날의 인사처럼 두 줄인 말은 위젯 한 줄 말풍선에 첫 줄만 싣는다
     private var label: some View {
         Text(text.split(separator: "\n").first.map(String.init) ?? text)
-            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .font(HandFont.font(locale, size: 17, japanese: 14))
             .foregroundColor(FuminekoColor.ink)
             .lineLimit(1)
             .minimumScaleFactor(0.7)
-            .padding(.horizontal, 14)
+            .handBold(locale)
+            // 앱처럼 일본어는 글자가 넓어 옆 여백을 줄인다
+            .padding(.horizontal, HandFont.isJapanese(locale) ? 10 : 14)
             .frame(height: Self.height)
             .background(
                 RoundedRectangle(cornerRadius: 17.47).fill(FuminekoColor.cream)
@@ -144,18 +147,32 @@ struct Bubble: View {
 }
 
 /// 말풍선과 후미를 잇는 점 둘(앱 말풍선과 같은 크기). 큰 점은 말풍선 아래, 작은 점은 그 오른쪽 아래 후미 쪽이다. 원점은 말풍선 아래 끝의 큰 점 가운데다
-private struct BubbleDots: View {
+struct BubbleDots: View {
+    struct Dot {
+        let center: CGPoint
+        let radius: CGFloat
+        let line: CGFloat
+
+        var top: CGFloat { center.y - radius - line / 2 }
+        var bottom: CGFloat { center.y + radius + line / 2 }
+        var right: CGFloat { center.x + radius + line / 2 }
+    }
+
+    static let big = Dot(center: CGPoint(x: 0, y: 10), radius: 4.2, line: 2)
+    static let small = Dot(center: CGPoint(x: 8, y: 19), radius: 2.8, line: 1.6)
+
     var body: some View {
         ZStack {
-            dot(radius: 4.2, line: 2).position(x: 0, y: 10)
-            dot(radius: 2.8, line: 1.6).position(x: 8, y: 19)
+            circle(Self.big)
+            circle(Self.small)
         }
         .frame(width: 0, height: 0, alignment: .topLeading)
     }
 
-    private func dot(radius: CGFloat, line: CGFloat) -> some View {
+    private func circle(_ dot: Dot) -> some View {
         Circle().fill(FuminekoColor.cream)
-            .overlay(Circle().stroke(FuminekoColor.brown, lineWidth: line))
-            .frame(width: radius * 2, height: radius * 2)
+            .overlay(Circle().stroke(FuminekoColor.brown, lineWidth: dot.line))
+            .frame(width: dot.radius * 2, height: dot.radius * 2)
+            .position(dot.center)
     }
 }

@@ -65,6 +65,33 @@ final class WidgetRenderTests: XCTestCase {
         }
     }
 
+    func testAC4_AC5_후미의_말을_세_언어의_앱_문구로_그린다() throws {
+        for locale in AppMessages.locales {
+            let messages = try AppMessages.load(locale)
+            let sign = try XCTUnwrap(WidgetSnapshot.sample(locale: locale)?.days[0].letter).sign
+            func entry(bubble: String, letter: String) throws -> SnapshotEntry {
+                let data = try snapshot { json in
+                    json["locale"] = locale
+                    var days = json["days"] as! [[String: Any]]
+                    var fumi = days[0]["fumi"] as! [String: Any]
+                    fumi["bubble"] = bubble
+                    days[0]["fumi"] = fumi
+                    var note = days[0]["letter"] as! [String: Any]
+                    note["body"] = letter
+                    note["sign"] = sign
+                    days[0]["letter"] = note
+                    json["days"] = days
+                }
+                return SnapshotEntry(date: Date(), day: data.days[0], snapshot: data)
+            }
+            let longest = messages.letters.max { $0.count < $1.count }!
+            for (index, bubble) in messages.bubbles.enumerated() {
+                try render("hand-\(locale)-bubble-\(index)", WidgetSize.medium, FumiWidgetView(entry: entry(bubble: bubble, letter: longest), family: .systemMedium))
+            }
+            try render("hand-\(locale)-letter", WidgetSize.medium, LetterWidgetView(entry: entry(bubble: messages.bubbles[0], letter: longest)))
+        }
+    }
+
     func testAC3_AC4_AC5_감정_달력을_이번_주와_이번_달로_그린다() throws {
         let data = try snapshot()
         for date in ["2026-11-30", "2026-12-08"] {

@@ -36,15 +36,60 @@ final class WidgetLayoutTests: XCTestCase {
         XCTAssertEqual(seven.map(\.pattern), ["c", "d", "e", "f", "g"])
     }
 
-    func testAC2_AC3_말풍선_점은_말풍선_아래에_있고_작은_점은_두_귀_사이에_선다() {
-        // 넓은 말풍선: 시안 왼쪽 145.6에서 작은 점(큰 점보다 8 오른쪽)이 두 귀 끝(약 255, 302) 사이다
-        let small = 145.6 + Bubble.dotX(width: Bubble.maxWidth) + 8
+    func testAC2_AC3_말풍선_점은_말풍선과_귀_사이에_있고_말풍선_오른쪽_끝을_넘지_않는다() {
+        // 가장 넓은 말풍선: 시안 왼쪽 145.6에서 작은 점이 두 귀 끝(약 255, 302) 사이다
+        let small = 145.6 + Bubble.dotX(width: Bubble.maxWidth) + BubbleDots.small.center.x
         XCTAssertGreaterThan(small, 255)
         XCTAssertLessThan(small, 302)
-        // 말이 짧아 줄어든 말풍선: 두 점 모두 말풍선 오른쪽 끝 안쪽이다
-        for width in [60, 90, 140] as [CGFloat] {
-            XCTAssertGreaterThan(Bubble.dotX(width: width), 17.47)
-            XCTAssertLessThan(Bubble.dotX(width: width) + 8 + 3.6, width)
+        // 말풍선 테두리(1.94) 아래와 떨어지고, 위젯 왼쪽 위에서 잰 귀 끝(약 85)에 닿지 않는다
+        XCTAssertGreaterThan(BubbleDots.big.top, 1.94 / 2 + 2)
+        XCTAssertLessThan(8.3 + Bubble.height + BubbleDots.small.bottom, 85 - 5)
+        // 125에서 갈린다: 그보다 좁은 말풍선은 오른쪽 끝을 따라온다
+        XCTAssertEqual(Bubble.dotX(width: 148), 125)
+        XCTAssertEqual(Bubble.dotX(width: 146), 124)
+        XCTAssertEqual(Bubble.dotX(width: 60), 38)
+        XCTAssertLessThan(Bubble.dotX(width: 60) + BubbleDots.small.right, 60)
+    }
+
+    private func handFont(_ locale: String, _ size: CGFloat, _ japanese: CGFloat) throws -> UIFont {
+        _ = HandFont.font(locale, size: size, japanese: japanese)
+        let name = locale == "ja" ? "HachiMaruPop-Regular" : "Gaegu-Bold"
+        let font = try XCTUnwrap(UIFont(name: name, size: locale == "ja" ? japanese : size), name)
+        XCTAssertEqual(font.fontName, name)
+        return font
+    }
+
+    func testAC4_후미의_말에_쓰는_글자가_모두_그_언어의_손글씨_글꼴에_있다() throws {
+        for locale in AppMessages.locales {
+            let font = try handFont(locale, 17, 14)
+            let messages = try AppMessages.load(locale)
+            for text in messages.bubbles + messages.letters {
+                let characters = Array(text.utf16)
+                var glyphs = [CGGlyph](repeating: 0, count: characters.count)
+                XCTAssertTrue(CTFontGetGlyphsForCharacters(font, characters, &glyphs, characters.count), "\(locale) \(text)")
+            }
+        }
+    }
+
+    func testAC5_앱의_말풍선_문구는_줄일_수_있는_크기_안에서_잘리지_않는다() throws {
+        for locale in AppMessages.locales {
+            let font = try handFont(locale, 17, 14)
+            let room = Bubble.maxWidth - (locale == "ja" ? 20 : 28)
+            for text in try AppMessages.load(locale).bubbles {
+                let width = (text as NSString).size(withAttributes: [.font: font]).width
+                XCTAssertLessThanOrEqual(width * 0.7, room, "\(locale) \(text)")
+            }
+        }
+    }
+
+    func testAC5_앱의_소식은_모두_편지_세_줄_안에_든다() throws {
+        for locale in AppMessages.locales {
+            let font = try handFont(locale, 20, 15)
+            for text in try AppMessages.load(locale).letters {
+                let box = (text as NSString).boundingRect(
+                    with: CGSize(width: 216, height: 1000), options: .usesLineFragmentOrigin, attributes: [.font: font], context: nil)
+                XCTAssertLessThanOrEqual(box.height, font.lineHeight * 3 + 1, "\(locale) \(text)")
+            }
         }
     }
 

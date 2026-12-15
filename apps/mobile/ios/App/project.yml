@@ -126,6 +126,10 @@ targets:
         buildPhase: resources
       - path: ../../../../packages/contracts/test/fixtures/widget-snapshot.json
         buildPhase: resources
+      # 실제 문구가 말풍선과 편지에 들어가는지 잰다
+      - path: ../../../../packages/i18n/messages
+        type: group
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(FUMINEKO_APP_BUNDLE_ID).widget-tests

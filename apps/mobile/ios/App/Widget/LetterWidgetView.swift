@@ -19,6 +19,7 @@ struct LetterWidgetView: View {
     }
 
     private func content(_ letter: WidgetDay.Letter) -> some View {
+        let locale = entry.snapshot?.locale
         let peek = Peek(centerX: 306.5, y: 87.6, width: 101.4)
         return WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             Text(letter.date)
@@ -28,17 +29,19 @@ struct LetterWidgetView: View {
                 .offset(x: 18, y: 16)
             // 본문이 넘치면 세 줄에서 말줄임한다
             Text(letter.body)
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .font(HandFont.font(locale, size: 20, japanese: 15))
                 .foregroundColor(FuminekoColor.ink)
                 .lineLimit(3)
                 .lineSpacing(4)
                 .truncationMode(.tail)
+                .handBold(locale)
                 .frame(width: 216, height: 76, alignment: .topLeading)
                 .offset(x: 18, y: 40)
             Text(letter.sign)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(HandFont.font(locale, size: 17, japanese: 13))
                 .foregroundColor(FuminekoColor.brown)
                 .lineLimit(1)
+                .handBold(locale)
                 .frame(width: 200, alignment: .leading)
                 .offset(x: 18, y: 121)
             WallLine(lineWidth: 2.7).at(18, peek.wallY - 2, 328, 4)
