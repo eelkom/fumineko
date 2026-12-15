@@ -37,7 +37,7 @@ async function todayBubble(page: Page, lang: string) {
   await ready(page);
   return page.locator("section").first().locator("p:has(> svg)").first();
 }
-/** 마당의 후미를 누르면 하는 대답. 이날(12월 17일) 소식은 한국어에서 가장 긴 문장이다 */
+/** 마당의 후미를 누르면 하는 대답. 이날(12월 10일) 소식은 한국어에서 가장 긴 문장이다 */
 async function yardBubble(page: Page, lang: string) {
   await page.goto(`/${lang}/app/me`);
   await ready(page);
@@ -49,7 +49,7 @@ const BUBBLES = [["오늘", todayBubble], ["마당", yardBubble]] as const;
 
 for (const [name, open] of BUBBLES) {
   test(`줄바꿈 AC-1 AC-2 ${name} 말풍선은 띄어쓰기에서 끊고 폭이 가장 긴 줄에 맞는다`, async ({ page }) => {
-    await page.clock.setFixedTime(new Date("2026-12-17T13:00:00+09:00"));
+    await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
     for (const width of WIDTHS) {
       await page.setViewportSize({ width, height: 900 });
       for (const lang of ["ko", "en", "ja"]) {
@@ -67,7 +67,7 @@ for (const [name, open] of BUBBLES) {
 
   test(`줄바꿈 AC-3 ${name} 말풍선은 화면 폭이 넓어지거나 좁아지면 그 폭으로 처음 연 것과 같은 줄로 다시 맞춘다`, async ({ page }) => {
     // 이날 소식은 짧아 넓은 폭에서는 한 줄, 좁은 폭에서는 두 줄이다. 낮에는 후미가 오른쪽에서 졸아 좁은 폭에서도 말풍선이 넓어지므로 저녁에 잰다
-    await page.clock.setFixedTime(new Date("2026-12-28T18:30:00+09:00"));
+    await page.clock.setFixedTime(new Date("2026-12-14T18:30:00+09:00"));
     const fresh = new Map<number, Awaited<ReturnType<typeof measure>>>();
     for (const width of [440, 320]) {
       await page.setViewportSize({ width, height: 900 });
@@ -86,7 +86,7 @@ for (const [name, open] of BUBBLES) {
 }
 
 test("줄바꿈 AC-3 손글씨 글꼴이 늦게 도착해도 처음부터 있던 것과 같은 줄로 다시 맞춘다", async ({ page }) => {
-  await page.clock.setFixedTime(new Date("2026-12-17T13:00:00+09:00"));
+  await page.clock.setFixedTime(new Date("2026-12-10T13:00:00+09:00"));
   await page.setViewportSize({ width: 440, height: 900 });
   let arrive = () => {};
   const held = new Promise<void>((done) => (arrive = done));
@@ -185,3 +185,14 @@ for (const width of WIDTHS) {
     }
   });
 }
+
+test("첫 인사는 세 언어 모두 가장 좁은 폰에서도 세 줄 안에 든다", async ({ page }) => {
+  for (const width of WIDTHS) {
+    await page.setViewportSize({ width, height: 900 });
+    for (const lang of ["ko", "en", "ja"]) {
+      const bubble = await todayBubble(page, lang);
+      await page.evaluate(() => document.fonts.ready);
+      expect((await measure(bubble)).lines.length, `${lang} ${width}`).toBeLessThanOrEqual(3);
+    }
+  }
+});

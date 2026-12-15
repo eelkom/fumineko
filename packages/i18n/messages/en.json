@@ -33,7 +33,6 @@
     "length": "Body {length}",
     "formTitle": "How are you feeling today?",
     "editTitle": "Edit today's envelope",
-    "moodGroup": "Today's mood",
     "notePlaceholder": "You can write a line on the envelope",
     "noteOptional": "A stamp alone gets there",
     "noteCount": "{count} of {max} characters",
@@ -65,7 +64,7 @@
     "morePrompts": "Show other prompts",
     "promptPlaceholder": "{prompt}…",
     "bubble": {
-      "welcome": "So glad you're here. I'm Fumi.\nSend me a mood stamp, and I'll write you back.",
+      "welcome": "Hi, I'm Fumi!\nWrite to me and I'll write back.",
       "before": "Take your time. I'm right here.",
       "after": "Got your envelope."
     },
@@ -98,18 +97,6 @@
     "title": "As long as {name}!",
     "last": "Now the longest in the whole sea",
     "thanks": "Thank you"
-  },
-  "pattern": {
-    "ribbon": "Ribbon",
-    "wave": "Waves",
-    "dots": "Dots",
-    "stripe": "Stripes",
-    "knit": "Knit",
-    "hearts": "Hearts",
-    "zigzag": "Zigzag",
-    "galaxy": "Galaxy",
-    "rainbow": "Rainbow",
-    "gold": "Gold"
   },
   "prompts": {
     "oneWord": "Just one word",
@@ -173,8 +160,6 @@
     "entriesEmpty": "Envelopes you send will appear here, newest first.",
     "notes": "Get today's note",
     "notesHint": "A note arrives each time you log. Turning it off keeps your entries and segments.",
-    "yearLetters": "Get letters back a year later",
-    "yearLettersHint": "What you left a year ago today comes back in an envelope. Always free.",
     "replies": "Kept replies",
     "repliesCount": "{n} kept",
     "repliesEmpty": "Keep a reply you like from {name} and it will gather here.",
@@ -202,7 +187,7 @@
     "folded": "A reply from {name} is here",
     "open": "Tap to unfold",
     "leadStamp": "Even just a stamp makes me happy.",
-    "leadLine": "What a plump envelope. I'll fold it away carefully.",
+    "leadLine": "What a plump envelope. I'll keep it safe.",
     "sign": "From {name}",
     "keep": "Keep",
     "kept": "Kept",
@@ -215,7 +200,7 @@
       "c04": "You can just rest today.",
       "c05": "Thank you for leaving your mood here.",
       "c06": "Even a hard day became a segment.",
-      "c07": "I'll fold today's you in gently.",
+      "c07": "I'll keep today's letter safe.",
       "c08": "You held on. That's enough.",
       "c09": "You don't have to push yourself.",
       "c10": "I'll remember today for you.",
@@ -228,7 +213,7 @@
       "j03": "Days you smile, I grow with a bounce.",
       "j04": "I'm glad days like this happen.",
       "j05": "Good feelings don't shrink when shared.",
-      "j06": "I'll fold this day in carefully.",
+      "j06": "I'll be sure to remember a day like this.",
       "j07": "What a sparkly day.",
       "j08": "Thanks for telling me the happy part."
     },
@@ -337,7 +322,6 @@
       "login": "I have records from before"
     },
     "prompt": {
-      "line": "Sign in, and your letter will still reach you a year from now, even on a new phone.",
       "lineAgain": "Sign in, and your letters so far will stay with you, even on a new phone.",
       "login": "Sign in with Google",
       "close": "No thanks"
@@ -405,36 +389,36 @@
     "items": {
       "n01": "The alley smelled of fresh bread all day.",
       "n02": "I napped on top of the postbox. It was warm.",
-      "n03": "Soba left some buckwheat flowers, I hear.",
-      "n04": "The cat on the wall and I swished tails at each other.",
-      "n05": "The sky was the color of a stamp today.",
-      "n06": "The sparrows on the pole chattered all morning.",
-      "n07": "I followed the smell of fish-shaped buns to the end of the alley.",
-      "n08": "Pote rolled a potato past me.",
-      "n09": "Yuzu made a tiny boat from a tangerine peel, I hear.",
-      "n10": "A puddle was holding a cloud.",
-      "n11": "The wind walked slowly along the wall today.",
-      "n12": "The mail carrier fixed his hat and went on.",
-      "n13": "I folded up half the sunshine on the tile roof and brought it back.",
-      "n14": "The alley lamps came on one by one this evening.",
-      "n15": "A sheet of paper tried to slip into the postbox.",
-      "n16": "Soba stretched out long like a noodle.",
-      "n17": "Pote left round paw prints under the wall.",
-      "n18": "The sun caught on Yuzu's ears and sparkled.",
-      "n19": "The moon sat right on top of the postbox tonight.",
-      "n20": "The potted plant in the alley grew one more leaf.",
-      "n21": "I found a stamp, but the wind took it back.",
-      "n22": "A neighbor's window smelled of miso soup.",
-      "n23": "I dusted the wall a little with my tail.",
-      "n24": "My shadow was longer than me today.",
-      "n25": "Soba came by to show off a buckwheat pillow.",
+      "n03": "Soba left some flowers here.",
+      "n04": "I said hello to the cat next door.",
+      "n05": "The sky was so pretty.",
+      "n06": "The sparrows sure are noisy.",
+      "n07": "I smell something tasty somewhere.",
+      "n08": "Pote is rolling a potato around.",
+      "n09": "Yuzu smells like tangerines.",
+      "n10": "The alley is extra quiet today.",
+      "n11": "There was a soft little breeze.",
+      "n12": "The mail carrier said hi to me.",
+      "n13": "The sun was so warm.",
+      "n14": "The alley lights came on one by one.",
+      "n15": "A sheet of paper blew in on the wind.",
+      "n16": "Soba is having a long stretch.",
+      "n17": "There are Pote's paw prints under the wall.",
+      "n18": "Yuzu is dozing on the wall.",
+      "n19": "I took a walk under the moon last night.",
+      "n20": "The potted plant has a new leaf.",
+      "n21": "I found a pretty stamp.",
+      "n22": "It smells like miso soup next door.",
+      "n23": "My tail is covered in dust.",
+      "n24": "My shadow was really long.",
+      "n25": "Soba came by to show off a new pillow.",
       "n26": "Pote and I watched the sunset from the wall.",
-      "n27": "Yuzu split a tangerine in half with me.",
-      "n28": "Morning dew hung on my whiskers.",
-      "n29": "The alley clock was five minutes late again today.",
-      "n30": "I found an empty box and sat in it for a while.",
-      "n31": "I listened to the rain from inside the postbox.",
-      "n32": "The alley friends sat in a row in the sun today."
+      "n27": "Yuzu gave me half a tangerine.",
+      "n28": "The morning air felt so fresh.",
+      "n29": "The alley clock is five minutes late again.",
+      "n30": "I found an empty box. It fits just right.",
+      "n31": "This blanket is so cozy.",
+      "n32": "My friends and I sat in a row in the sun."
     }
   },
   "sample": {
@@ -447,12 +431,12 @@
       "5": "A cup of hot cocoa"
     },
     "replies": {
-      "0": "Your envelope feels full. I'll fold it in safely.",
+      "0": "Your envelope feels full. I'll keep it safe.",
       "1": "Thanks for coming by today.",
       "2": "Your stamp is sparkling. Now I'm excited too.",
       "3": "Some days are like that. Take your time, I'm right here.",
       "4": "Just a stamp is plenty. Good to see you.",
-      "5": "Another full envelope. I'll fold this one in too."
+      "5": "Another full envelope. I'll keep this one safe too."
     },
     "replyLabel": "Fumi's example reply",
     "linkLabel": "Example segment {index}"
@@ -634,7 +618,6 @@
         "yesterday": "Yesterday",
         "dayBefore": "2 days ago",
         "now": "Now",
-        "just": "Just now",
         "onDay": "Day {day}"
       },
       "what": {
@@ -680,7 +663,6 @@
       "label": "Fumi's yard",
       "home": "Fumi's",
       "fumi": "Fumi",
-      "friend": "{friend}",
       "doze": "nod",
       "purr": "purr"
     },
