@@ -176,7 +176,7 @@
       "strokeWidth": 1.2000000476837158
     },
     "252:7929": {
-      "name": "5,900원",
+      "name": "4,900원",
       "type": "TEXT",
       "frame": "252:6680",
       "x": 207,
@@ -187,7 +187,7 @@
       "stroke": null,
       "strokeWidth": null,
       "text": {
-        "characters": "5,900원",
+        "characters": "4,900원",
         "color": "#111111",
         "fontSize": 26,
         "fontWeight": 700,

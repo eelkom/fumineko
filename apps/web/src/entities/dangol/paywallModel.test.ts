@@ -3,7 +3,7 @@ import type { DangolOffer } from "@/platform/billing/types";
 import { ctaOf, firstPick, notesOf, perMonthOf } from "./paywallModel";
 
 const yearly = (trial: boolean): DangolOffer => ({ plan: "yearly", priceString: "₩39,000", price: 39000, currencyCode: "KRW", trial });
-const monthly: DangolOffer = { plan: "monthly", priceString: "₩5,900", price: 5900, currencyCode: "KRW", trial: false };
+const monthly: DangolOffer = { plan: "monthly", priceString: "₩4,900", price: 4900, currencyCode: "KRW", trial: false };
 
 describe("결제 칸의 버튼 말과 필수 안내", () => {
   it("AC-2 처음에는 연간을 고르고, 연간이 없으면 월간을, 구독 상품이 없으면 아무것도 고르지 않는다", () => {
@@ -24,8 +24,8 @@ describe("결제 칸의 버튼 말과 필수 안내", () => {
   });
 
   it("AC-2 월간을 고르면 월간 가격으로 시작하고 안내도 월간을 말한다", () => {
-    expect(ctaOf("monthly", [yearly(true), monthly])).toEqual({ key: "cta.monthly", values: { price: "₩5,900" }, enabled: true });
-    expect(notesOf("monthly", [yearly(true), monthly])).toEqual({ key: "notes.monthly", values: { price: "₩5,900" } });
+    expect(ctaOf("monthly", [yearly(true), monthly])).toEqual({ key: "cta.monthly", values: { price: "₩4,900" }, enabled: true });
+    expect(notesOf("monthly", [yearly(true), monthly])).toEqual({ key: "notes.monthly", values: { price: "₩4,900" } });
     expect(notesOf("yearly", [yearly(true), monthly])).toEqual({ key: "notes.trial", values: { days: 7, price: "₩39,000" } });
   });
 

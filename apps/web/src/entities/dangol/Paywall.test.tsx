@@ -18,7 +18,7 @@ import { Paywall } from "./Paywall";
 import type { Purchased } from "./paywallModel";
 
 const YEARLY: DangolOffer = { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true };
-const MONTHLY: DangolOffer = { plan: "monthly", priceString: "5,900원", price: 5900, currencyCode: "KRW", trial: false };
+const MONTHLY: DangolOffer = { plan: "monthly", priceString: "4,900원", price: 4900, currencyCode: "KRW", trial: false };
 const LIFETIME: DangolOffer = { plan: "lifetime", priceString: "99,000원", price: 99000, currencyCode: "KRW", trial: false };
 const ACTIVE: DangolStatus = { active: true, plan: "yearly", trialEndsAt: new Date(2026, 11, 19, 10), willRenew: true, periodEndsAt: new Date(2026, 11, 19, 10) };
 

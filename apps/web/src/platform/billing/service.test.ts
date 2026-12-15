@@ -9,7 +9,7 @@ vi.mock("@/platform/reportError", () => ({ reportError: (e: Error) => reported.p
 
 const owned = (productId: string, extra: Partial<StoreEntitlement> = {}): StoreEntitlement => ({ productId, originalId: "2000000001", isTrial: false, willRenew: true, jws: "jws", ...extra });
 const product = (id: string, price: number, displayPrice: string, introFree = false) => ({ id, price, displayPrice, currencyCode: "KRW", introFree, trialEligible: true });
-const PRODUCTS = [product(DANGOL_PRODUCT_ID.monthly, 5900, "₩5,900"), product(DANGOL_PRODUCT_ID.yearly, 39000, "₩39,000", true), product(DANGOL_PRODUCT_ID.lifetime, 99000, "₩99,000")];
+const PRODUCTS = [product(DANGOL_PRODUCT_ID.monthly, 4900, "₩4,900"), product(DANGOL_PRODUCT_ID.yearly, 39000, "₩39,000", true), product(DANGOL_PRODUCT_ID.lifetime, 99000, "₩99,000")];
 
 function fakePlugin(over: Partial<StoreKitPlugin> = {}) {
   let listener: ((data: { entitlements: StoreEntitlement[] }) => void) | null = null;
@@ -36,7 +36,7 @@ describe("단골 결제 입구(StoreKit 2)", () => {
     const { plugin } = fakePlugin();
     await expect(createBillingService(plugin, true).offers()).resolves.toEqual([
       { plan: "yearly", priceString: "₩39,000", price: 39000, currencyCode: "KRW", trial: true },
-      { plan: "monthly", priceString: "₩5,900", price: 5900, currencyCode: "KRW", trial: false },
+      { plan: "monthly", priceString: "₩4,900", price: 4900, currencyCode: "KRW", trial: false },
       { plan: "lifetime", priceString: "₩99,000", price: 99000, currencyCode: "KRW", trial: false },
     ]);
     expect(plugin.products).toHaveBeenCalledWith({ ids: [DANGOL_PRODUCT_ID.yearly, DANGOL_PRODUCT_ID.monthly, DANGOL_PRODUCT_ID.lifetime] });
