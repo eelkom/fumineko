@@ -11,7 +11,7 @@ import { HomeMark } from "@/entities/pet/HomeMark";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
 import { SpeechBubble } from "@/entities/pet/SpeechBubble";
-import { YardWeather } from "@/entities/pet/YardWeather";
+import { LazyYardWeather } from "@/entities/pet/LazyYardWeather";
 import { skyAt } from "@/entities/pet/sky";
 import { POSE_FACE } from "@/entities/pet/poseFace";
 import { useBriefCount } from "./useBriefCount";
@@ -156,7 +156,7 @@ export function YardStage({
     <FriendSpot key={friend} friend={friend} gathered={gathered} name={tName(friend)} line={talking === friend ? friendLine(friend) : null} onTalk={setTalking} />
   );
   return (
-    <section className={styles.stage} data-pose={pose} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
+    <section className={styles.stage} data-pose={pose} data-yard={wear.yard} aria-label={still ? undefined : t("stage.label")} aria-hidden={still || undefined} inert={still || undefined}>
       <div className={styles.alley}>
         <Alley sky={sky} height={YARD_ALLEY.height} groundInset={YARD_ALLEY.groundInset} homeDark={asleep} glow={regular} />
       </div>
@@ -217,7 +217,7 @@ export function YardStage({
         {!line && pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}
         {purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.purr")}</span>}
       </div>
-      {wear.yard && <YardWeather theme={wear.yard} ground={YARD_GROUND} />}
+      {wear.yard && <LazyYardWeather theme={wear.yard} ground={YARD_GROUND} />}
     </section>
   );
 }

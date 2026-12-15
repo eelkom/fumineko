@@ -6,7 +6,7 @@ import { deviceMemoryKey } from "@/platform/deviceMemory";
 import { createMemoryRepository } from "@/platform/storage";
 import { clockAt } from "@/test/clock";
 import { fakeSync } from "@/test/fakeSync";
-import { renderToday } from "./testUtils";
+import { noticeLinesSettled, renderToday } from "./testUtils";
 
 vi.mock("@/platform/buildTarget", () => ({ isAppBuild: true }));
 vi.mock("@/platform/analytics", () => ({ analytics: { track: vi.fn() } }));
@@ -55,24 +55,28 @@ describe("앱의 소식 알림 물음", () => {
   it("AC-1 두 번째로 보낸 날에는 묻지 않고 기록 지키기 안내가 온다", async () => {
     await sendOn(2, seed([1]));
     expect(await screen.findByText(LOGIN_LINE)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(ASK)).toBeNull();
   });
 
   it("AC-1 세 번째로 보낸 날 기록 지키기 안내 대신 묻는다", async () => {
     await sendOn(3, seed([1, 2]));
     expect(await screen.findByText(ASK)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(LOGIN_LINE)).toBeNull();
   });
 
   it("AC-1 힘들어나 별로야를 고른 날은 묻지 않는다", async () => {
     await sendOn(3, seed([1, 2]), "별로야");
     expect(await screen.findByRole("heading", { name: /오늘 보낸 봉투/ })).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(ASK)).toBeNull();
   });
 
   it("AC-1 소식을 끈 사람에게는 묻지 않는다", async () => {
     await sendOn(3, seed([1, 2], { newsOff: true }));
     expect(await screen.findByText(LOGIN_LINE)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(ASK)).toBeNull();
   });
 
@@ -82,6 +86,7 @@ describe("앱의 소식 알림 물음", () => {
     expect(request).toHaveBeenCalledOnce();
     await vi.waitFor(() => expect(screen.queryByText(ASK)).toBeNull());
     expect(localStorage.getItem(deviceMemoryKey("news-alert"))).toBe("on|2026-11-03");
+    await noticeLinesSettled();
     expect(screen.queryByText(LOGIN_LINE)).toBeNull();
   });
 
@@ -94,6 +99,7 @@ describe("앱의 소식 알림 물음", () => {
     cleanup();
     await sendOn(4, repo);
     expect(await screen.findByText(LOGIN_LINE)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(ASK)).toBeNull();
   });
 

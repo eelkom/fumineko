@@ -5,7 +5,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { fakeSync } from "@/test/fakeSync";
 import type { SyncController } from "@/store/syncController";
-import { renderToday } from "./testUtils";
+import { noticeLinesSettled, renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
 const evening = new Date(2026, 10, 24, 21);
@@ -70,6 +70,7 @@ describe("로그인 권유 한 줄", () => {
     const store = renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     const user = await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(/이 브라우저에만/)).toBeNull();
     expect(screen.queryByText(homeLine)).toBeNull();
     await vi.waitFor(() => expect(store.getState().profiles[0]).toMatchObject({ loginPromptOn: "2026-11-24", loginPromptCount: 1 }));
@@ -96,6 +97,7 @@ describe("로그인 권유 한 줄", () => {
     const repo = createMemoryRepository();
     const store = renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await recordAndOpen("힘들어");
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
   });
@@ -112,6 +114,7 @@ describe("로그인 권유 한 줄", () => {
     renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await recordAndOpen();
     expect(await screen.findByText(homeLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
   });
 
@@ -180,6 +183,7 @@ describe("쪽지를 끈 사람과 로그인 확인 전의 기록 지키기 안�
     renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await sendOnly();
     expect(await screen.findByText(homeLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
   });
 
@@ -200,6 +204,7 @@ describe("쪽지를 끈 사람과 로그인 확인 전의 기록 지키기 안�
     await sendOnly();
     expect(await screen.findByText("여기서는 열리지 않아요. Chrome에서 열어 볼까요?")).toBeTruthy();
     expect(screen.getAllByRole("link", { name: "Chrome에서 열기" })).toHaveLength(1);
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
   });
 
@@ -224,10 +229,12 @@ describe("쪽지를 끈 사람과 로그인 확인 전의 기록 지키기 안�
     let sync: SyncController | undefined;
     const store = renderToday(repo, evening, (s) => (sync = fakeSync(s, repo, { id: "u1" }, { restore: true, sessionRead: gate.read }).sync));
     await recordAndOpen();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
     gate.open();
     await vi.waitFor(() => expect(sync?.getState()).toMatchObject({ authKnown: true, signedIn: true }));
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
   });
@@ -238,6 +245,7 @@ describe("쪽지를 끈 사람과 로그인 확인 전의 기록 지키기 안�
     const gate = sessionGate();
     const store = renderToday(repo, evening, (s) => fakeSync(s, repo, null, { restore: true, sessionRead: gate.read }).sync);
     await recordAndOpen();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     expect(store.getState().profiles[0]?.loginPromptCount).toBeUndefined();
     gate.open();
@@ -252,6 +260,7 @@ describe("오늘 화면 저장 안내", () => {
     const repo = createMemoryRepository();
     renderToday(repo, evening, (s) => fakeSync(s, repo).sync);
     await screen.findByRole("radio", { name: "좋아" });
+    await noticeLinesSettled();
     expect(screen.queryByText(/이 브라우저에만 저장돼요/)).toBeNull();
     expect(screen.queryByRole("button", { name: "로그인해서 지키기" })).toBeNull();
   });

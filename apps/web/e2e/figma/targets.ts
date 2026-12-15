@@ -909,7 +909,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     path: "/ko/app/me/",
     build: "app",
     app: { dangol: true },
-    sources: ["apps/web/src/features/yard/SeasonGift.tsx", "apps/web/src/features/yard/SeasonGift.module.css", "apps/web/src/entities/pet/StageScene.tsx", "apps/web/src/entities/pet/StageScene.module.css"],
+    sources: ["apps/web/src/features/yard/SeasonGift.tsx", "apps/web/src/features/yard/GiftSheet.tsx", "apps/web/src/features/yard/SeasonGift.module.css", "apps/web/src/entities/pet/StageScene.tsx", "apps/web/src/entities/pet/StageScene.module.css"],
     origin: "title",
     capture: { above: 18, below: 290 },
     prepare: async (p) => {

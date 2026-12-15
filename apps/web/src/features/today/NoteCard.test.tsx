@@ -4,7 +4,7 @@ import { cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
-import { renderToday } from "./testUtils";
+import { noticeLinesSettled, renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
 afterEach(cleanup);
@@ -165,10 +165,12 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    await noticeLinesSettled();
     expect(screen.queryByText(homeLine)).toBeNull();
 
     cleanup();
     renderToday(recordedYesterday(), evening);
+    await noticeLinesSettled();
     expect(screen.queryByText(homeLine)).toBeNull();
     user = await record("그럭저럭");
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
@@ -195,6 +197,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    await noticeLinesSettled();
     expect(screen.queryByText(homeLine)).toBeNull();
   });
 
@@ -226,6 +229,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    await noticeLinesSettled();
     expect(screen.queryByText(homeLine)).toBeNull();
   });
 
@@ -236,6 +240,7 @@ describe("첫날 첫 쪽지와 기록 지키기 안내", () => {
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     await closeSheet(user);
     expect(within(noteRegion()!).queryByText(firstText)).toBeNull();
+    await noticeLinesSettled();
     expect(screen.queryByText(homeLine)).toBeNull();
   });
 });

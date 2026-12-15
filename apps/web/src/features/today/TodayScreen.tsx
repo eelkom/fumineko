@@ -9,11 +9,8 @@ import { useAppStore } from "@/store/AppStoreProvider";
 import { EntryPanel } from "./EntryPanel";
 import { GrowthFeedback } from "./GrowthFeedback";
 import { growthNotice, useGrowthEvent } from "./growthEvent";
-import { KeepSafeLine } from "./KeepSafeLine";
 import { DangolNudgeSlot, useNoteDangolNudge } from "./DangolNudgeSlot";
-import { LoginPromptLine } from "./LoginPromptLine";
-import { MoveOutLine } from "./MoveOutLine";
-import { NewsAlertLine } from "./NewsAlertLine";
+import { LazyKeepSafeLine, LazyLoginPromptLine, LazyMoveOutLine, LazyNewsAlertLine, usePreloadNoticeLines } from "./LazyNoticeLines";
 import { NoteCard } from "./NoteCard";
 import { PetStage, type DateFocus } from "./PetStage";
 import { RecallCard } from "./RecallCard";
@@ -89,6 +86,8 @@ export function TodayScreen() {
   const noteFlowDone = notesOn && noteOpened;
   const showBlocked = loginBlocked && !noteFlowDone;
   const showKeepSafe = keepSafeReady && !showBlocked;
+  // 안내는 봉투를 보내고 답장을 편 뒤에 오므로 기분을 고를 때부터 받아 둔다
+  usePreloadNoticeLines(pickedToday || recordedToday || showBlocked);
   // 앱에서 소식 알림을 묻는 날은 그 물음이 기록 지키기 안내 자리를 쓴다
   const newsAsk = useNewsAlertAsk();
   // 기록으로 큰 목표를 넘으면 축하 창은 그 기록의 쪽지를 편 뒤에 연다. 쪽지가 없거나 기록이 아닌 마디면 바로 연다
@@ -109,9 +108,9 @@ export function TodayScreen() {
       <TodayHeader onOpenDay={openDaySheet} />
       <PetStage ref={stage} growth={growth} focus={focus} face={face} milestone={small} homeSeq={homeSeq} detailHidden={sheetDay !== null} />
       {noteId && <NoteCard noteId={noteId} today={today} stage={stage} opened={noteOpened} onOpen={onReplyClosed} arrivedSeq={mine?.segment.source === "daily_entry" ? mine.seq : 0} />}
-      {showBlocked && <MoveOutLine blocked />}
+      {showBlocked && <LazyMoveOutLine blocked />}
       {/* 오늘 소식 알림에 답했으면(answered) 그 자리는 그날 비고, 기록 지키기 안내는 다음 봉투를 보낸 날로 밀린다 */}
-      {showKeepSafe && newsAsk === "ask" && <NewsAlertLine />}
+      {showKeepSafe && newsAsk === "ask" && <LazyNewsAlertLine />}
       {showKeepSafe && newsAsk === null && <KeepSafeSlot notice={notice} />}
       <EntryPanel onMood={(mood) => setPicked(mood ? { on: today, mood } : null)} />
       <ReturningLoginLine />
@@ -125,8 +124,8 @@ export function TodayScreen() {
 
 /** 펼친 쪽지 아래(쪽지를 끈 사람은 쪽지 자리) 기록 지키기 안내 자리. 하루에 하나만 온다 */
 function KeepSafeSlot({ notice }: { notice: KeepSafeNotice }) {
-  if (notice === "moveOut") return <MoveOutLine />;
-  if (notice === "login") return <LoginPromptLine />;
-  if (notice === "homeScreen") return <KeepSafeLine />;
+  if (notice === "moveOut") return <LazyMoveOutLine />;
+  if (notice === "login") return <LazyLoginPromptLine />;
+  if (notice === "homeScreen") return <LazyKeepSafeLine />;
   return null;
 }

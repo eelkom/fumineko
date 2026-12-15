@@ -178,7 +178,7 @@ function useCardParts() {
     let live = true;
     void (async () => {
       const root = stageBox.current?.querySelector<HTMLElement>("section") ?? null;
-      await waitForFriendsDrawn(root);
+      await waitForStageDrawn(root);
       const [stage, face] = await Promise.all([stageImage(root, YARD_CARD_SCALE), faceImage(faceBox.current)]);
       if (live) setParts({ state: "ready", stage, face });
     })().catch(() => {
@@ -191,10 +191,10 @@ function useCardParts() {
   return { parts, stageBox, faceBox };
 }
 
-/** 무대에 온 친구마다 그림이 그려질 때까지 기다린다(친구 그림은 따로 받는다). 오래 걸리면 받은 것만 쓴다 */
-async function waitForFriendsDrawn(root: HTMLElement | null): Promise<void> {
+/** 무대에 온 친구마다, 그리고 고른 마당 날씨가 그려질 때까지 기다린다(둘 다 따로 받는다). 오래 걸리면 받은 것만 쓴다 */
+async function waitForStageDrawn(root: HTMLElement | null): Promise<void> {
   const started = Date.now();
-  const ready = () => [...(root?.querySelectorAll("[data-friend]") ?? [])].every((spot) => spot.querySelector("svg"));
+  const ready = () => [...(root?.querySelectorAll("[data-friend]") ?? [])].every((spot) => spot.querySelector("svg")) && (!root?.dataset.yard || root.querySelector("[data-weather]") !== null);
   while (!ready() && Date.now() - started < ART_WAIT_MS) await new Promise((r) => setTimeout(r, 50));
 }
 

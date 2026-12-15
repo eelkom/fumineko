@@ -4,7 +4,7 @@ import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
 import { fakeSync } from "@/test/fakeSync";
-import { renderToday } from "./testUtils";
+import { noticeLinesSettled, renderToday } from "./testUtils";
 import { clockAt } from "@/test/clock";
 
 const track = vi.hoisted(() => vi.fn());
@@ -61,6 +61,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
     render();
     await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(moveLine)).toBeNull();
   });
 
@@ -69,6 +70,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
     const store = promptedYesterday();
     await recordAndOpen("비밀 산책 코스");
     expect(await screen.findByText(moveLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     const open = screen.getByRole("link", { name: "Safari에서 열기" }).getAttribute("href")!;
     expect(open).toMatch(/^x-safari-https?:\/\/[^?#]+\/ko\/app#h=/);
@@ -83,6 +85,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
     asBrowser(instaAndroid);
     const store = render();
     const user = await recordAndOpen();
+    await noticeLinesSettled();
     expect(screen.queryByText(loginLine)).toBeNull();
     const chrome = await screen.findByRole("link", { name: "Chrome에서 열기" });
     const href = chrome.getAttribute("href")!;
@@ -115,6 +118,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
     render();
     await recordAndOpen();
     expect(await screen.findByText(loginLine)).toBeTruthy();
+    await noticeLinesSettled();
     expect(screen.queryByText(moveLine)).toBeNull();
   });
 
@@ -131,6 +135,7 @@ describe("바깥 브라우저로 옮기기 안내", () => {
       asBrowser(ua);
       render({ loginFailed: true });
       await screen.findByRole("radio", { name: "좋아" });
+      await noticeLinesSettled();
       expect(screen.queryByText(/여기서는 열리지 않아요/)).toBeNull();
       cleanup();
     }
