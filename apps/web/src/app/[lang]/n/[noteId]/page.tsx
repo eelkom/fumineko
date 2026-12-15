@@ -1,3 +1,4 @@
+import { withoutBreakMarks } from "@fumineko/i18n/locales";
 import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId } from "@fumineko/domain";
 import type { Metadata } from "next";
 import { getTranslations, setRequestLocale } from "next-intl/server";
@@ -18,7 +19,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const t = await getTranslations({ locale: lang });
   const name = t(`character.${DEFAULT_CHARACTER}`);
   const title = t("share.from", { name });
-  const description = t(`note.items.${noteId}`);
+  const description = withoutBreakMarks(t(`note.items.${noteId}`));
   // openGraph는 부모 값을 통째로 덮으므로 제목과 설명을 여기서 함께 채운다. 이미지는 같은 폴더의 opengraph-image가 붙인다
   return { title, description, openGraph: { type: "article", title, description } };
 }

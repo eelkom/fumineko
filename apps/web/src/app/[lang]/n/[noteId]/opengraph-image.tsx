@@ -1,5 +1,5 @@
 import { ALL_NOTE_IDS, DEFAULT_CHARACTER, isNoteId, SHARE_PREVIEW_SIZE } from "@fumineko/domain";
-import { LOCALES } from "@fumineko/i18n/locales";
+import { LOCALES, withoutBreakMarks } from "@fumineko/i18n/locales";
 import { getTranslations } from "next-intl/server";
 import { ColorCanvas, ColorInk, ColorInk2, ColorInk3, ColorCream } from "@fumineko/tokens";
 import { ImageResponse } from "next/og";
@@ -27,7 +27,7 @@ async function loadFont(family: string, text: string): Promise<ArrayBuffer> {
 export default async function Image({ params }: { params: Promise<{ lang: string; noteId: string }> }) {
   const { lang, noteId } = await params;
   const t = await getTranslations({ locale: lang });
-  const note = isNoteId(noteId) ? t(`note.items.${noteId}`) : "";
+  const note = isNoteId(noteId) ? withoutBreakMarks(t(`note.items.${noteId}`)) : "";
   const from = t("share.from", { name: t(`character.${DEFAULT_CHARACTER}`) });
   const appName = t("meta.name");
   const family = FONT_FAMILY[lang] ?? "Noto Sans KR";

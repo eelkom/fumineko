@@ -136,6 +136,14 @@
 .bubbleSpot[data-aside="left"] {
   --bubble-right: max(var(--fumi-right) + var(--head-gap), 144px);
 }
+/* 좁은 폰에서는 친구를 비켰거나 마중 나온 후미 위의 칸이 일본어 한 구(여덟 글자)보다 좁아져, 일본어만 글씨와 왼쪽 여백을 줄인다 */
+@container (max-width: 330px) {
+  .stage[data-pose="greet"] .bubbleSpot:not([data-aside="above"]):lang(ja),
+  .bubbleSpot[data-aside="left"]:lang(ja) {
+    --bubble-font-size: var(--font-size-body);
+    width: min(240px, calc(100cqw - var(--bubble-right) - var(--space-1)));
+  }
+}
 /* 셋이 모이는 날은 포테와 유즈가 나란히 서 왼쪽 자리가 없다. 포테 귀 끝(아래에서 약 168) 위에, 자세와 상관없이 넓게 뜬다 */
 .bubbleSpot[data-aside="above"] {
   --bubble-right: 22cqw;

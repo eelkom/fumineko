@@ -45,6 +45,12 @@ describe("위젯 자료 한 벌", () => {
     }
   });
 
+  it("위젯 글에는 화면에서만 쓰는 일본어 줄바꿈 표시를 남기지 않는다", () => {
+    const snapshot = build("ja");
+    expect(snapshot.days[0]!.letter.body).toBeTruthy();
+    expect(JSON.stringify(snapshot)).not.toContain("\u200b");
+  });
+
   it("AC-1 AC-2 후미 위젯 글은 앱이 고른 언어로 풀어 쓴다", () => {
     const [today] = build("ko").days;
     expect(today!.fumi).toMatchObject({ state: "waiting", stamp: "frame", met: "만난 지 7일", status: "오늘 봉투를 기다려요", bubble: "천천히 해. 여기 있을게." });

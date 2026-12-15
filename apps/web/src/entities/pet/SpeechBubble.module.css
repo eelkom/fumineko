@@ -11,12 +11,14 @@
   background: var(--color-cream);
   /* 후미의 말은 손글씨 */
   font-family: var(--font-family-hand);
-  font-size: var(--font-size-question);
+  /* 칸이 아주 좁은 화면은 --bubble-font-size로 한 단계 줄인다 */
+  font-size: var(--bubble-font-size, var(--font-size-question));
   font-weight: 700;
   line-height: 1.4;
   white-space: pre-line;
   /* 마지막 줄에 한두 글자만 남지 않게 줄 길이를 고른다 */
   text-wrap: pretty;
+  /* 한국어와 영어는 띄어쓰기에서, 일본어는 문구에 넣어 둔 보이지 않는 표시에서만 줄을 바꾼다 */
   word-break: keep-all;
   /* 끊을 곳이 없는 긴 낱말도 말풍선 밖으로 넘치지 않게 한다 */
   overflow-wrap: anywhere;
@@ -24,12 +26,14 @@
   /* 말풍선과 꼬리를 한 모양으로 오른쪽 아래에 흐림 없는 납작한 그림자 */
   filter: drop-shadow(2px 2px 0 var(--color-flat-shadow));
 }
-/* 일본어는 띄어쓰기가 없어 낱말 단위로 끊으면 한 줄이 말풍선을 넘는다. 글자 단위 줄바꿈 규칙을 따르고,
-   아는 브라우저는 구(文節) 경계에서 끊어 낱말이 두 줄로 갈라지지 않게 한다 */
+/* 글씨 크기가 바뀌면 바로 그 크기로 폭을 잰다. 움직임 줄이기가 모든 속성에 주는 짧은 전환이 남으면 옛 크기로 잰다 */
+.bubble,
+.bubble > span {
+  transition: none;
+}
+/* 일본어 손글씨는 글자가 넓다. 가장 좁은 말풍선에서도 한 구가 한 줄에 들어가게 옆 여백을 줄인다 */
 .bubble:lang(ja) {
-  /* 구 단위를 모르는 브라우저는 앞 줄의 normal을 쓴다 */
-  word-break: normal;
-  word-break: auto-phrase;
+  padding-inline: var(--space-2);
 }
 /* 꼬리는 말풍선 오른쪽 아래에서 후미의 입 쪽(오른쪽 아래로 가파르게)을 가리킨다 */
 .tail {

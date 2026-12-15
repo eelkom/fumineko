@@ -1,5 +1,6 @@
 "use client";
 
+import { withoutBreakMarks } from "@fumineko/i18n/locales";
 import { noteSharePath, type LocalDate, type Mood, type NoteId, type ShareRatio } from "@fumineko/domain";
 import { useLocale, useTranslations } from "next-intl";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -64,7 +65,7 @@ export default function SharePanel({ noteId, localDate, line, mood }: SharePanel
   // 엽서 그림 면과 같은 비율의 골목. 폭은 오늘 무대 그림 폭이다
   const alleyHeight = Math.round((POSTCARD.stageWidth * pic.height) / pic.width);
   const link = `${shareOrigin()}${noteSharePath(locale, noteId)}`;
-  const note = t(`note.items.${noteId}`);
+  const note = withoutBreakMarks(t(`note.items.${noteId}`));
   const from = t("share.from", { name });
 
   // 엽서 화면을 연 것(이 칸은 엽서 화면에서만 그려진다)
