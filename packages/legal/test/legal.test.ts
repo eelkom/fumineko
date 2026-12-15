@@ -21,10 +21,11 @@ describe("원문", () => {
 
   it("AC-2 운영자는 이름 없이 운영자와 문의 메일로만 드러나고, 보호책임자는 담당으로 적는다", () => {
     expect(OPERATOR.contact).toBe("contact@fumineko.com");
-    // 사업자 정보는 코드에만 두고, 무료 웹 공개 동안 어느 문서에도 내보이지 않는다
+    // 결제가 없는 웹에는 어느 문서에도, 앱에서도 이용약관 밖에는 사업자 정보를 내보이지 않는다
     const hidden = [OPERATOR.businessNumber, ...LEGAL_LOCALES.flatMap((l) => [OPERATOR.tradeName[l], OPERATOR.representative[l], OPERATOR.address[l]])];
-    for (const [doc, locale] of all) {
-      const text = legalMarkdown(doc, locale);
+    const shown = [...all.map(([doc, locale]) => [doc, locale, false] as const), ...all.filter(([doc]) => doc !== "terms").map(([doc, locale]) => [doc, locale, true] as const)];
+    for (const [doc, locale, withOperator] of shown) {
+      const text = legalMarkdown(doc, locale, { withOperator });
       for (const value of hidden) expect(text, `${doc} ${locale}`).not.toContain(value);
       expect(text, `${doc} ${locale}`).not.toMatch(/통신판매|Mail-order|通信販売|사업자등록번호|Business registration|事業者登録番号|사업자 등록 뒤|after business registration|事業者登録後/);
     }
@@ -32,6 +33,19 @@ describe("원문", () => {
     expect(legalMarkdown("privacy", "en")).toContain("| Privacy officer | Privacy team |");
     expect(legalMarkdown("privacy", "ja")).toContain("| 保護責任者 | 個人情報保護担当 |");
     for (const doc of LEGAL_DOCS) expect(legalMarkdown(doc, "ko")).toContain("[contact@fumineko.com](mailto:contact@fumineko.com)");
+  });
+
+  it.each([
+    ["ko", "운영자 정보", ["| 상호 | 싱크런 랩스 |", "| 대표자 | 이창목 |", "| 사업자등록번호 | 656-09-03142 |", "| 주소 | 경상북도 경산시 대학로8길 32 |", "| 통신판매업 신고 | 간이과세자로 신고 면제 |", "| 문의 | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+    ["en", "Operator information", ["| Business name | SyncRun Labs |", "| Representative | Changmok Lee |", "| Business registration number | 656-09-03142 |", "| Address | 32 Daehak-ro 8-gil, Gyeongsan-si, Gyeongsangbuk-do, Republic of Korea |", "| Mail-order business report | Exempt as a simplified taxpayer |", "| Contact | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+    ["ja", "運営者情報", ["| 商号 | SyncRun Labs |", "| 代表者 | Changmok Lee |", "| 事業者登録番号 | 656-09-03142 |", "| 住所 | 大韓民国 慶尚北道 慶山市 大学路8キル 32 |", "| 通信販売業の申告 | 簡易課税者のため申告免除 |", "| お問い合わせ | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+  ] as const)("운영자 정보 AC-1 AC-2 AC-4 앱의 %s 이용약관은 웹 약관 맨 끝에 운영자 정보 표만 더하고, 주소는 건물번호까지다", (locale, title, rows) => {
+    const web = legalMarkdown("terms", locale);
+    const app = legalMarkdown("terms", locale, { withOperator: true });
+    expect(app.startsWith(web)).toBe(true);
+    const added = app.slice(web.length);
+    expect(parseLegal(added).map((b) => b.kind)).toEqual(["heading", "table"]);
+    expect(added.trim().split("\n")).toEqual([`## ${title}`, "", expect.stringMatching(/^\|/), "| --- | --- |", ...rows]);
   });
 
   it.each(LEGAL_DOCS)("AC-1 %s의 번역은 정본과 같은 제목 구조다", (doc) => {
