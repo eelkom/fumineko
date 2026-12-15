@@ -45,7 +45,6 @@ export function PlanPanel({
   const monthly = list.find((o) => o.plan === "monthly");
   const lifetime = list.find((o) => o.plan === "lifetime");
   const cta = ctaOf(picked, list);
-  const notes = notesOf(picked, list);
   const yearlyBadge = yearly?.trial ? t("trialBadge", { days: DANGOL_TRIAL_DAYS }) : null;
   const yearlyLead = yearly?.trial ? t("yearlyTrial", { days: DANGOL_TRIAL_DAYS }) : t("yearlyNow");
   const lifetimeText = lifetime && (foundingUntil ? t("lifetimeFounding", { price: lifetime.priceString, until: foundingUntil }) : t("lifetime", { price: lifetime.priceString }));
@@ -88,7 +87,19 @@ export function PlanPanel({
           <button type="button" className={styles.cta} disabled={!cta.enabled || busy} aria-busy={busy} onClick={() => picked && onBuy(picked)} data-press>
             {busy ? t("cta.busy") : t(cta.key, cta.values)}
           </button>
-          {notes && <p className={styles.notes}>{t(notes.key, notes.values)}</p>}
+          {/* 고르지 않은 요금제의 안내도 보이지 않게 같은 자리에 겹쳐, 줄 수가 달라도 칸 높이가 바뀌지 않는다 */}
+          <div className={styles.notesStack}>
+            {(["yearly", "monthly"] as const).map((plan) => {
+              const notes = notesOf(plan, list);
+              return (
+                notes && (
+                  <p key={plan} className={styles.notes} aria-hidden={plan !== picked}>
+                    {t(notes.key, notes.values)}
+                  </p>
+                )
+              );
+            })}
+          </div>
         </>
       )}
       <p className={styles.links}>

@@ -170,14 +170,25 @@
   outline: 2px solid var(--color-focus);
   outline-offset: 2px;
 }
+/* 요금제마다 안내 줄 수가 달라도 가장 긴 안내의 높이를 늘 지킨다 */
+.notesStack {
+  display: grid;
+}
+.notesStack:empty {
+  display: none;
+}
 /* Figma 글 상자 폭 314에서 낱말 사이로 줄이 나뉜다 */
 .notes {
+  grid-area: 1 / 1;
   max-width: 314px;
   word-break: keep-all;
   margin: 0;
   font-size: var(--font-size-eyebrow);
   line-height: 16px;
   color: var(--color-ink-3);
+}
+.notes[aria-hidden="true"] {
+  visibility: hidden;
 }
 .links {
   display: flex;

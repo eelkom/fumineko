@@ -609,7 +609,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       monthly: { id: "252:7927", kind: "box", props: ["x", "y", "w", "h", "fill", "stroke", "strokeWidth"], find: (p) => planCard(p, "월간"), ...planTall({ h: 134 }) },
       monthlyPrice: { id: "252:7929", kind: "text", props: TEXT, find: (p) => planCard(p, "월간").getByText("4,900원", { exact: true }) },
       lifetime: { id: "252:7933", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: /^평생 단골/ }), ...planTall({ y: 156 }) },
-      notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
+      notes: { id: "252:7937", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/, visible: true }), ...planTall({ y: 238 }) },
       terms: { id: "252:7938", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "이용약관" }), ...planTall({ y: 294 }) },
       privacy: { id: "252:7940", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("link", { name: "개인정보처리방침" }), ...planTall({ y: 294 }) },
     },
@@ -745,7 +745,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       monthlyPrice: { id: "256:22821", kind: "text", props: TEXT, find: (p) => planCard(p, "월간").getByText("4,900원", { exact: true }) },
       cta: { id: "256:22827", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }), ...planTall({ y: 184 }) },
       ctaLabel: { id: "256:22828", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "7일 무료로 시작하기" }), ...planTall({ y: 195.5 }) },
-      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
+      notes: { id: "256:22829", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/, visible: true }), ...planTall({ y: 238 }) },
     },
   },
   {
@@ -766,7 +766,7 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
       monthlyPrice: { id: "256:23987", kind: "text", props: TEXT, find: (p) => planCard(p, "월간").getByText("4,900원", { exact: true }) },
       cta: { id: "256:23993", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }), ...planTall({ y: 184 }) },
       ctaLabel: { id: "256:23994", kind: "text", props: TEXT, find: (p) => plans(p).getByRole("button", { name: "연간 39,000원으로 시작하기" }), ...planTall({ y: 195.5 }) },
-      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/ }), ...planTall({ y: 238 }) },
+      notes: { id: "256:23995", kind: "text", props: TEXT_NO_W, find: (p) => plans(p).locator("p").filter({ hasText: /자동 갱신돼요/, visible: true }), ...planTall({ y: 238 }) },
     },
   },
   {
