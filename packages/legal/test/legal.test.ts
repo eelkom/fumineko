@@ -53,6 +53,13 @@ describe("원문", () => {
     for (const locale of LEGAL_LOCALES) expect(headings(LEGAL_SOURCES[doc][locale]).map((h) => h.kind === "heading" && h.level), locale).toEqual(base);
   });
 
+  it("처리를 맡은 곳의 문의처에 나중에 적는다는 빈칸이 없다", () => {
+    for (const locale of ["ko", "en", "ja"] as const) {
+      expect(LEGAL_SOURCES.privacy[locale]).toContain("PostHog privacy@posthog.com");
+      expect(LEGAL_SOURCES.privacy[locale]).not.toMatch(/확인 뒤 적습니다|to be added|確認後に記載/);
+    }
+  });
+
   it("AC-3 처리방침이 법이 정한 항목을 모두 담는다", () => {
     const titles = headings(LEGAL_SOURCES.privacy.ko).map((h) => (h.kind === "heading" ? h.text : "")).join("\n");
     const required = ["목적", "항목", "보유 기간", "파기", "제3자 제공", "위탁", "국외 이전", "권리", "만 14세 미만", "안전성 확보", "자동 수집", "보호책임자", "변경"];

@@ -59,7 +59,7 @@
 | Google LLC（米国） | ログイン手段、お問い合わせメールの保管 | ログイン情報、メールアドレス、お問い合わせの内容 | 米国など | ログイン情報はアカウントを削除するまで、お問い合わせは「3. 保有期間と破棄」の第3号と同じ |
 
 1. 移転の時期と方法：サービスを使っているあいだ、必要なときに暗号化したネットワークで送ります。バックアップは1日1回作り、運営者だけが持つ鍵で暗号化してから保管先へ送ります。
-2. 委託先の個人情報のお問い合わせ先：Supabase privacy@supabase.com、Vercel privacy@vercel.com、PostHog 確認後に記載します、Sentry compliance@sentry.io、Cloudflare privacyquestions@cloudflare.com、GitHub https://support.github.com/contact/privacy、Apple https://www.apple.com/legal/privacy/contact/、Google https://support.google.com/policies?p=privpol_privts
+2. 委託先の個人情報のお問い合わせ先：Supabase privacy@supabase.com、Vercel privacy@vercel.com、PostHog privacy@posthog.com、Sentry compliance@sentry.io、Cloudflare privacyquestions@cloudflare.com、GitHub https://support.github.com/contact/privacy、Apple https://www.apple.com/legal/privacy/contact/、Google https://support.google.com/policies?p=privpol_privts
 3. 分析とエラー情報には、アカウント識別子、メールアドレス、記録の本文を含めません。ログインすると、アカウント識別子そのものではなく、変換した値（仮名）でそのアカウントの端末をまとめます。接続元のIPは国単位の位置を推定するためにだけ使い、保存しません。
 4. 拒否の方法とその効果：ログインせずに使えば、ログイン、同期、同意の記録、常連さんの購入に関する移転は起こらず、記録は端末にだけ残ります。アカウントを削除すると、それ以降は移転しません。利用分析は設定画面の「プライバシー」でオフにでき、オフにするとそのブラウザは利用分析と訪問統計を送らず、保存された匿名の端末識別子を削除します。ブラウザがGlobal Privacy Control（GPC）の信号を送る場合も送りません。オフにしてもサービスはそのまま使えます。エラーの収集はサービスを安定して提供し、改善するために必要な最小限の情報なので、個別にオフにする設定はありません。
 5. 委託先が変わるときは、このポリシーを改めてお知らせします。
