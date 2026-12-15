@@ -208,19 +208,25 @@ describe("후미네 마당 무대", () => {
   it("AC-1 입은 옷은 후미 버튼 안에서 후미 그림과 같은 좌표로 겹치고, 없으면 겹치지 않는다", () => {
     renderStage({ wear: { head: "ribbon", neck: "greenScarf" } });
     const fumi = screen.getByRole("button", { name: "후미" });
-    const wear = fumi.querySelector("[data-wear]");
-    expect(wear?.getAttribute("viewBox")).toBe("0 0 156 130");
-    expect([...wear!.querySelectorAll("[data-item]")].map((e) => e.getAttribute("data-item"))).toEqual(["greenScarf", "ribbon"]);
+    expect(fumi.querySelector("[data-item]")?.closest("svg")?.getAttribute("viewBox")).toBe("0 0 156 130");
+    expect([...fumi.querySelectorAll("[data-item]")].map((e) => e.getAttribute("data-item"))).toEqual(["greenScarf", "ribbon"]);
     cleanup();
     renderStage();
-    expect(document.querySelector("[data-wear]")).toBeNull();
+    expect(document.querySelector("[data-item]")).toBeNull();
+  });
+
+  it("AC-10 머리에 쓴 것은 머리와 함께 움직이는 묶음 안에, 목도리는 그 밖의 몸에 그린다", () => {
+    renderStage({ wear: { head: "hat", neck: "scarf" } });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    const withHead = (item: string) => fumi.querySelector(`[data-item='${item}']`)?.closest("[data-part='head']") !== null;
+    expect([withHead("hat"), withHead("scarf")]).toEqual([true, false]);
   });
 
   it("AC-5 고른 마당 테마는 무대 안에 날씨를 내리고 옷 그림에는 섞이지 않는다. 기본 마당은 날씨가 없다", () => {
     renderStage({ wear: { head: "hat", yard: "blossom" } });
     const stage = screen.getByRole("region", { name: "후미네 마당 무대" });
     expect(stage.querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("blossom");
-    expect(stage.querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    expect(stage.querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat");
     cleanup();
     renderStage({ wear: { head: "hat" } });
     expect(document.querySelector("[data-weather]")).toBeNull();

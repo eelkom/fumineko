@@ -3,7 +3,7 @@
 import type { Wear, WearSlot, YardTheme } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import { Alley, YARD_ALLEY } from "./Alley";
-import { PetWear, type DecorItem } from "./decorArt";
+import { petWear, type DecorItem } from "./decorArt";
 import { HomeMark } from "./HomeMark";
 import { Pet } from "./Pet";
 import type { Sky } from "./sky";
@@ -26,8 +26,7 @@ export function StageScene({ sky, glow, wear, still = false }: { sky: Sky; glow:
         <HomeMark label={tYard("stage.home")} />
       </svg>
       <span className={styles.fumi}>
-        <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
-        <PetWear className={styles.wear} head={wear.head} neck={wear.neck} />
+        <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" wear={petWear(wear)} />
       </span>
       {wear.yard && <YardWeather theme={wear.yard} ground={SCENE_GROUND} still={still} />}
     </>
@@ -52,8 +51,7 @@ export function DecorThumb({ slot, item, locked = false }: { slot: WearSlot; ite
   }
   return (
     <span className={styles.thumb} data-slot={slot} data-locked={dim} aria-hidden="true">
-      <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" />
-      {item && <PetWear className={styles.wear} {...{ [slot]: item }} />}
+      <Pet links={[]} moodColor="var(--color-mood-4)" expression="good" wear={petWear(item ? { [slot]: item } : {})} />
     </span>
   );
 }

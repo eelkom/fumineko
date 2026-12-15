@@ -6,7 +6,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useId, useState } from "react";
 import { Alley, YARD_ALLEY } from "@/entities/pet/Alley";
 import { SUN_BEAM } from "@/entities/pet/alleyArt";
-import { PetWear } from "@/entities/pet/decorArt";
+import { petWear } from "@/entities/pet/decorArt";
 import { HomeMark } from "@/entities/pet/HomeMark";
 import type { Expression } from "@/entities/pet/expression";
 import { Pet } from "@/entities/pet/Pet";
@@ -93,7 +93,7 @@ export function YardStage({
   visitors: readonly FriendId[];
   /** 단골이면 시간대 하늘 효과(아침 해돋이, 낮 햇살, 저녁 노을, 밤 연보라)를 더한다 */
   regular?: boolean;
-  /** 지금 보이는 옷(단골이 입힌 것). 짧은 후미에 겹친다 */
+  /** 지금 보이는 옷(단골이 입힌 것). 짧은 후미가 입는다 */
   wear?: Wear;
   todayMood: Mood | null;
   friendLine: (friend: FriendId) => string;
@@ -188,8 +188,7 @@ export function YardStage({
           data-hop={hopping ? hop : undefined}
         >
           <PoseMarks pose={pose} />
-          <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} />
-          <PetWear className={styles.wear} head={wear.head} neck={wear.neck} />
+          <Pet links={[]} moodColor="var(--color-mood-4)" expression={face} wear={petWear(wear)} />
         </button>
         {visitors.includes("soba") && spot("soba")}
         {pose === "doze" && !tapped && !purring && <span className={styles.poseWord} aria-hidden="true">{t("stage.doze")}</span>}

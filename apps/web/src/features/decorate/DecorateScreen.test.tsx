@@ -59,7 +59,7 @@ describe("꾸미기 화면", () => {
     expect(await screen.findByRole("tab", { name: "머리", selected: true })).toBeTruthy();
     await waitFor(() => expect(choices()).toEqual(["없음", "방울 모자", "빨간 베레모", "잠옷 고깔", "벚꽃 핀", "리본"]));
     await userEvent.click(screen.getByRole("button", { name: "리본" }));
-    await waitFor(() => expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("ribbon"));
+    await waitFor(() => expect(preview().querySelector("[data-item]")?.getAttribute("data-item")).toBe("ribbon"));
     expect(screen.getByRole("button", { name: "리본" }).getAttribute("aria-pressed")).toBe("true");
     expect(screen.getByRole("button", { name: "없음" }).getAttribute("aria-pressed")).toBe("false");
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "ribbon" });
@@ -105,7 +105,7 @@ describe("꾸미기 화면", () => {
     await waitFor(() => expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat", neck: "greenScarf" }));
     await userEvent.click(screen.getByRole("button", { name: "없음" }));
     await waitFor(() => expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" }));
-    expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat");
+    expect(preview().querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat");
   });
 
   it("AC-1 주소의 #neck으로 열면 목 탭이 먼저 열린다", async () => {
@@ -130,7 +130,7 @@ describe("꾸미기 화면", () => {
     if (app) expect(await screen.findByText("단골이 되면")).toBeTruthy();
     else expect(await screen.findByRole("dialog", { name: "단골은 앱에서 열려요" })).toBeTruthy();
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
-    expect(preview().querySelector("[data-wear]")).toBeNull();
+    expect(preview().querySelector("[data-item]")).toBeNull();
   });
 
   it("AC-4 무료는 단골 혜택 보기로도 단골 창을 연다", async () => {
@@ -146,13 +146,13 @@ describe("꾸미기 화면", () => {
     expect((await screen.findByRole("link", { name: "입던 옷과 마당은 단골 상자에 있어요" })).getAttribute("href")).toBe("/ko/app/me/decorate/box");
     await waitFor(() => expect(choices()).toEqual(["없음", "방울 모자", "빨간 베레모 단골에게 열려요", "잠옷 고깔 단골에게 열려요", "벚꽃 핀 단골에게 열려요", "리본 단골에게 열려요"]));
     // 상자에 넣어 둔 베레모는 단골이 아니라 보이지 않는다
-    expect(preview().querySelector("[data-wear]")).toBeNull();
+    expect(preview().querySelector("[data-item]")).toBeNull();
     await userEvent.click(screen.getByRole("button", { name: "방울 모자" }));
-    await waitFor(() => expect(preview().querySelector("[data-wear]")?.getAttribute("data-wear")).toBe("hat"));
+    await waitFor(() => expect(preview().querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat"));
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toEqual({ head: "hat" });
     // 입힌 선물은 없음 칸으로 벗긴다
     await userEvent.click(screen.getByRole("button", { name: "없음" }));
-    await waitFor(() => expect(preview().querySelector("[data-wear]")).toBeNull());
+    await waitFor(() => expect(preview().querySelector("[data-item]")).toBeNull());
     expect(currentProfile(store.getState().profiles)?.yard?.wear).toBeUndefined();
   });
 

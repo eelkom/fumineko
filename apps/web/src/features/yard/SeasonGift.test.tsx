@@ -32,7 +32,7 @@ describe("계절 선물", () => {
     expect(sheet.textContent).toContain("방울 모자, 노란 목도리, 눈 오는 마당");
     expect(sheet.textContent).toContain("결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요");
     // 무대는 방울 모자만 입고 목도리는 감춘다(Figma 252:9621)
-    expect([...sheet.querySelectorAll("[data-wear]")].map((el) => el.getAttribute("data-wear"))).toEqual(["hat"]);
+    expect([...sheet.querySelectorAll("[data-item]")].map((el) => el.getAttribute("data-item"))).toEqual(["hat"]);
     expect(screen.getByRole("link", { name: "입혀 보기" }).getAttribute("href")).toBe("/ko/app/me/decorate");
     await waitFor(() => expect(currentProfile(store.getState().profiles)?.yard).toMatchObject({ gifts: ["winter-2026"], giftSeen: "winter-2026", paid: true }));
     await userEvent.click(screen.getByRole("button", { name: "닫기" }));

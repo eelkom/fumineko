@@ -103,24 +103,22 @@ function wearBox(item: DecorItem): Box {
   return { x: round((box.x - fumi.x) / K), y: round((box.y - fumi.y) / K), w: round(box.w / K), h: round(box.h / K) };
 }
 
-/**
- * 짧은 후미 그림 위에 겹치는 옷. 후미 그림과 같은 viewBox(156x130)라 후미와 같은 크기로 그리면 머리와 목에 맞는다.
- * 목도리를 먼저, 모자를 나중에 그린다. 긴 후미에는 쓰지 않는다
- */
-export function PetWear({ head, neck, className }: { head?: HeadWear | undefined; neck?: NeckWear | undefined; className?: string | undefined }) {
-  if (!head && !neck) return null;
+/** 옷 하나를 후미 그림 좌표(viewBox 156x130)로 그린다 */
+function WearItem({ item }: { item: DecorItem }) {
+  const b = wearBox(item);
+  const { w, h } = DECOR_PLACE[item].item;
+  const scale = Math.min(b.w / w, b.h / h);
+  const x = b.x + (b.w - w * scale) / 2;
+  const y = b.y + (b.h - h * scale) / 2;
   return (
-    <svg className={className} viewBox="0 0 156 130" fill="none" aria-hidden="true" data-wear={[head, neck].filter(Boolean).join(" ")}>
-      {[neck, head].map((item) => {
-        if (!item) return null;
-        const b = wearBox(item);
-        const { w, h } = DECOR_PLACE[item].item;
-        return (
-          <svg key={item} x={b.x} y={b.y} width={b.w} height={b.h} viewBox={`0 0 ${w} ${h}`} overflow="visible" data-item={item}>
-            {DECOR_ART[item]}
-          </svg>
-        );
-      })}
-    </svg>
+    <g fill="none" transform={`translate(${x.toFixed(2)} ${y.toFixed(2)}) scale(${scale.toFixed(4)})`} data-item={item}>
+      {DECOR_ART[item]}
+    </g>
   );
 }
+
+/** 짧은 후미가 입은 것을 `Pet`의 wear로 만든다. 목에 두른 것은 몸과, 머리에 쓴 것은 머리와 함께 움직인다. 긴 후미에는 쓰지 않는다 */
+export const petWear = ({ head, neck }: { head?: HeadWear | undefined; neck?: NeckWear | undefined }): { neck?: ReactNode; head?: ReactNode } => ({
+  neck: neck && <WearItem item={neck} />,
+  head: head && <WearItem item={head} />,
+});

@@ -15,16 +15,11 @@
   bottom: calc(21px - 114px * 22 / 130);
   height: 114px;
 }
-.fumi svg,
-.thumb svg {
+.fumi > svg,
+.thumb > svg {
   display: block;
   width: auto;
   height: 100%;
-}
-.fumi .wear,
-.thumb .wear {
-  position: absolute;
-  inset: 0;
 }
 
 /* 옷 칸 그림: 머리가 칸 오른쪽에 오고 꼬리는 왼쪽 밖으로 잘린다. 목 칸은 목도리가 보이게 30 오른쪽에 둔다 */
