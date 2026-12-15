@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { cleanup, fireEvent, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DangolOffer, DangolStatus, PurchaseOutcome, RestoreOutcome } from "@/platform/billing/types";
@@ -116,9 +116,84 @@ describe("단골 결제 화면", () => {
     await within(dialog).findByText("구매 복원을 마치지 못했어요. 잠시 뒤 다시 해 주세요.");
   });
 
-  it("닫기는 onClose를 부른다", async () => {
-    const { dialog, onClose } = await openPaywall();
-    await userEvent.click(within(dialog).getByRole("button", { name: "닫기" }));
-    expect(onClose).toHaveBeenCalledTimes(1);
+  describe("AC-5 내려간 뒤 닫힌다", () => {
+    it("결제가 끝나고 내려가는 동안에는 다시 살 수 없다", async () => {
+      const { dialog, start } = await openPaywall();
+      const land = slide(dialog);
+      fake.purchase.mockResolvedValueOnce({ outcome: "purchased", status: ACTIVE });
+      await start();
+      await vi.waitFor(() => expect(dialog.hasAttribute("data-closing")).toBe(true));
+      expect(within(dialog).getByRole("button", { name: "결제하는 중" })).toHaveProperty("disabled", true);
+      land();
+    });
+
+    /** 화면 전환 하나가 도는 것처럼 꾸민다. land를 부르면 다 내려간 것이다 */
+    function slide(dialog: HTMLElement) {
+      let land!: () => void;
+      const finished = new Promise<void>((r) => (land = r));
+      dialog.getAnimations = () => [{ finished, effect: { getComputedTiming: () => ({ endTime: 200 }) } }] as unknown as Animation[];
+      return () => land();
+    }
+
+    it("닫기를 누르면 내려가는 동안 남아 있다가 다 내려간 뒤 onClose를 한 번 부른다", async () => {
+      const { dialog, onClose } = await openPaywall();
+      const land = slide(dialog);
+      const close = within(dialog).getByRole("button", { name: "닫기" });
+      await userEvent.click(close);
+      await userEvent.click(close);
+      expect([dialog.hasAttribute("data-closing"), onClose.mock.calls.length]).toEqual([true, 0]);
+      land();
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+    });
+
+    it("Esc도 바로 닫지 않고 내려간 뒤 닫고, 결제하는 동안에는 닫히지 않는다", async () => {
+      const { dialog, onClose, start } = await openPaywall();
+      const cancel = new Event("cancel", { cancelable: true });
+      fake.purchase.mockReturnValueOnce(new Promise(() => {}));
+      const land = slide(dialog);
+      fireEvent(dialog, cancel);
+      expect([cancel.defaultPrevented, dialog.hasAttribute("data-closing"), onClose.mock.calls.length]).toEqual([true, true, 0]);
+      land();
+      await vi.waitFor(() => expect(onClose).toHaveBeenCalledTimes(1));
+      dialog.removeAttribute("data-closing");
+      await start();
+      fireEvent(dialog, new Event("cancel", { cancelable: true }));
+      expect(dialog.hasAttribute("data-closing")).toBe(false);
+    });
+
+    it("결제를 마치면 내려간 뒤 성공을 알린다", async () => {
+      const { dialog, onPurchased, start } = await openPaywall();
+      const land = slide(dialog);
+      await start();
+      await vi.waitFor(() => expect(dialog.hasAttribute("data-closing")).toBe(true));
+      expect(onPurchased).not.toHaveBeenCalled();
+      land();
+      await vi.waitFor(() => expect(onPurchased).toHaveBeenCalledWith({ status: ACTIVE, offer: YEARLY }));
+    });
+  });
+
+  it("AC-1 혜택 그림에 Figma의 글자를 고른 언어로 얹고, 화면 읽기에는 읽히지 않는다", async () => {
+    const art = (title: string) => {
+      const svg = screen.getByText(title).closest("li")!.querySelector("svg")!;
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+      return [...svg.querySelectorAll("text")].map((e) => e.textContent);
+    };
+    await openPaywall();
+    expect(art("마당 하늘이 시간마다 바뀌어요")).toEqual(["꾸벅"]);
+    expect(art("후미를 꾸며요")).toEqual(["방울 모자", "겨울", "노란 목도리", "겨울", "초록 목도리", "겨울", "빨간 베레모", "가을", "잠옷 고깔", "언제나", "벚꽃 핀", "봄", "리본", "언제나"]);
+    expect(art("위젯")).toEqual(["이번 주", "7일 중 5일 보냈어요", "수", "2", "목", "3", "금", "4", "토", "5", "일", "6", "월", "7", "화", "8"]);
+    expect(art("이모티콘 20컷")).toEqual(["최고야!", "같이 놀자", "잘 자", "좋아해"]);
+    expect(art("계절 선물")).toEqual(["결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요"]);
+    expect(art("마당 찍기 카드")).toEqual(["후미냥", "후미 우체국", "2026.12.11", "포테가 놀러 와서", "하루가 짧았다.", "후미네 마당", "후미냥"]);
+    cleanup();
+    renderWithIntl(<Paywall today="2026-12-13" onClose={vi.fn()} onPurchased={vi.fn()} />, "ja");
+    await screen.findByRole("radiogroup");
+    expect(art("ウィジェット").slice(2, 6)).toEqual(["水", "2", "木", "3"]);
+    expect(art("ふみをおしゃれに").join("")).not.toMatch(/[가-힣]/);
+  });
+
+  it("AC-6 대표 무대와 혜택 그림을 늦게 불러오지 않는다", async () => {
+    const { dialog } = await openPaywall();
+    expect([...dialog.querySelectorAll("img")].filter((img) => img.getAttribute("loading") === "lazy")).toEqual([]);
   });
 });

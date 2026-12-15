@@ -1,0 +1,231 @@
+{
+  "fileKey": "fpmFGPNrWdvxX04iJc8Kmq",
+  "file": "노비노비(가칭) 로고·인스타그램",
+  "frame": {
+    "id": "252:5194",
+    "name": "단골 결제 화면 3판 (전체 스크롤)",
+    "w": 375,
+    "h": 2245.6
+  },
+  "capture": {
+    "top": 533,
+    "height": 1301,
+    "scale": 2
+  },
+  "frames": {
+    "252:5194": {
+      "name": "단골 결제 화면 3판 (전체 스크롤)",
+      "w": 375,
+      "h": 2245.6
+    }
+  },
+  "nodes": {
+    "252:5347": {
+      "name": "단골이 되면 이런 게 생겨요",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 24,
+      "y": 543.6,
+      "w": 188,
+      "h": 20,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "단골이 되면 이런 게 생겨요",
+        "color": "#3a1d0e",
+        "fontSize": 17,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:5713": {
+      "name": "혜택 후미를 꾸며요",
+      "type": "FRAME",
+      "frame": "252:5194",
+      "x": 24,
+      "y": 1003.6,
+      "w": 327,
+      "h": 200,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:5800": {
+      "name": "혜택 마당 테마",
+      "type": "FRAME",
+      "frame": "252:5194",
+      "x": 24,
+      "y": 1215.6,
+      "w": 157,
+      "h": 196,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:6053": {
+      "name": "혜택 위젯",
+      "type": "FRAME",
+      "frame": "252:5194",
+      "x": 194,
+      "y": 1423.6,
+      "w": 157,
+      "h": 196,
+      "fill": "#ffffff",
+      "stroke": "#e6e6e6",
+      "strokeWidth": 1
+    },
+    "252:5726": {
+      "name": "방울 모자",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 40.3,
+      "y": 1009.08,
+      "w": 21,
+      "h": 6,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "방울 모자",
+        "color": "#2e261f",
+        "fontSize": 5.329999923706055,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:5797": {
+      "name": "언제나",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 196.1,
+      "y": 1082.06,
+      "w": 13,
+      "h": 5,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "언제나",
+        "color": "#6b6159",
+        "fontSize": 4.509999752044678,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:6038": {
+      "name": "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 202.4,
+      "y": 1302.36,
+      "w": 97,
+      "h": 6,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요",
+        "color": "#6b6159",
+        "fontSize": 4.62000036239624,
+        "fontWeight": 400,
+        "lineHeight": null
+      }
+    },
+    "252:20698": {
+      "name": "최고야!",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 44.78,
+      "y": 1432.32,
+      "w": 44.44,
+      "h": 8,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "최고야!",
+        "color": "#3a1d0e",
+        "fontSize": 6.388888359069824,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:20599": {
+      "name": "좋아해",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 111.28,
+      "y": 1484.32,
+      "w": 44.44,
+      "h": 8,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "좋아해",
+        "color": "#3a1d0e",
+        "fontSize": 6.388888359069824,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:21090": {
+      "name": "이번 주",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 208.2,
+      "y": 1450.1,
+      "w": 18,
+      "h": 7,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "이번 주",
+        "color": "#111111",
+        "fontSize": 5.810439586639404,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:21123": {
+      "name": "8",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 318.43,
+      "y": 1477.21,
+      "w": 18.37,
+      "h": 8,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "8",
+        "color": "#111111",
+        "fontSize": 6.585164546966553,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
+    "252:19257": {
+      "name": "포테가 놀러 와서 하루가 짧았다.",
+      "type": "TEXT",
+      "frame": "252:5194",
+      "x": 257.4,
+      "y": 1704.77,
+      "w": 31,
+      "h": 12,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "포테가 놀러 와서\n하루가 짧았다.",
+        "color": "#3a1d0e",
+        "fontSize": 4.5833330154418945,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    }
+  }
+}

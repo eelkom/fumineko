@@ -168,6 +168,16 @@ async function openPaywall(page: Page) {
   await page.getByRole("button", { name: "이모티콘 단골에게 열려요" }).click();
   await plans(page).getByRole("radio").first().waitFor();
 }
+/** 손글씨 글꼴은 글자 상자 높이가 Figma와 달라, 글자가 같은 높이여도 상자 위 끝이 2px쯤 다르다 */
+const HAND_TEXT = "손글씨 글꼴의 글자 상자 높이가 Figma와 달라 y는 빼고 가운데 x로 본다. 세로 자리는 붙인 이미지로 본다";
+/** 혜택 카드가 한 화면에 다 보이게 화면을 길게 늘려 결제 화면을 연다 */
+async function openPaywallTall(page: Page) {
+  await page.setViewportSize({ width: FRAME_WIDTH, height: 2700 });
+  await openPaywall(page);
+}
+const benefit = (page: Page, title: string) => paywall(page).getByRole("listitem").filter({ has: page.getByText(title, { exact: true }) });
+/** 혜택 그림에 얹은 글 한 줄 */
+const artText = (page: Page, card: string, text: string) => benefit(page, card).locator("svg").getByText(text, { exact: true });
 const decoTab = (page: Page, name: string) => page.getByRole("tab", { name });
 const decoPanel = (page: Page) => page.getByRole("tabpanel");
 const decoCell = (page: Page, name: RegExp) => decoPanel(page).getByRole("button", { name });
@@ -193,6 +203,7 @@ const friendPaywall = (page: Page) => page.getByRole("dialog", { name: /^매일 
 const welcome = (page: Page) => page.getByRole("dialog", { name: "단골이 되었어요" });
 /** 요금제 칸은 첫 화면(116)이 아니라 세 줄이 테두리에 닿지 않는 전체 스크롤 판(252:5194)의 높이 134를 쓴다(디자인 기준 6 결제 화면). 칸 아래는 그만큼(18) 내려온다 */
 const PLAN_TALL = "요금제 칸 높이는 252:5194의 134라 첫 화면보다 18 높고 그 아래가 18 내려온다(디자인 기준 6 결제 화면)";
+const PLAN_PICKED = "연간이 골라진 채 열려(requirements FR-BILLING-04) 고르기 전 테두리는 대조하지 않는다. 고른 모습은 paywall-yearly가 본다";
 const planTall = (accept: NonNullable<FigmaNodeCheck["accept"]>) => ({ accept, note: PLAN_TALL });
 const PAY_SOURCES = ["apps/web/src/entities/dangol/"];
 const DECO_SOURCES = ["apps/web/src/features/decorate/", "apps/web/src/entities/pet/", "apps/web/src/entities/dangol/"];
@@ -546,6 +557,30 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
     },
   },
   {
+    name: "paywall-benefits",
+    frame: "252:5194",
+    path: "/ko/app/me/",
+    build: "app",
+    sources: ["apps/web/src/entities/dangol/"],
+    origin: "heading",
+    capture: { above: 10, below: 1290 },
+    prepare: openPaywallTall,
+    nodes: {
+      heading: { id: "252:5347", kind: "text", props: ["x", "y", "w", "color", "fontSize", "fontWeight"], find: (p) => paywall(p).getByRole("heading", { level: 3 }) },
+      decorate: { id: "252:5713", kind: "box", props: ["x", "y", "w", "h"], find: (p) => benefit(p, "후미를 꾸며요") },
+      themes: { id: "252:5800", kind: "box", props: ["x", "y", "w", "h"], find: (p) => benefit(p, "마당 테마") },
+      widgets: { id: "252:6053", kind: "box", props: ["x", "y", "w", "h"], find: (p) => benefit(p, "위젯") },
+      hat: { id: "252:5726", kind: "box", props: ["x", "y"], find: (p) => artText(p, "후미를 꾸며요", "방울 모자") },
+      ribbonSeason: { id: "252:5797", kind: "box", props: ["x", "y"], find: (p) => artText(p, "후미를 꾸며요", "언제나").last() },
+      giftKeep: { id: "252:6038", kind: "box", props: ["x", "y"], find: (p) => artText(p, "계절 선물", "결제한 단골이라면 해지한 뒤에도 계속 쓸 수 있어요") },
+      cutGreat: { id: "252:20698", kind: "box", props: ["cx"], find: (p) => artText(p, "이모티콘 20컷", "최고야!"), note: HAND_TEXT },
+      cutLove: { id: "252:20599", kind: "box", props: ["cx"], find: (p) => artText(p, "이모티콘 20컷", "좋아해"), note: HAND_TEXT },
+      weekTitle: { id: "252:21090", kind: "box", props: ["x", "y"], find: (p) => artText(p, "위젯", "이번 주") },
+      weekLastDay: { id: "252:21123", kind: "box", props: ["cx", "y"], find: (p) => artText(p, "위젯", "8") },
+      cardLine: { id: "252:19257", kind: "box", props: ["cx"], find: (p) => artText(p, "마당 찍기 카드", "포테가 놀러 와서"), note: HAND_TEXT },
+    },
+  },
+  {
     name: "paywall-plans",
     frame: "252:6680",
     path: "/ko/app/me/",
@@ -563,10 +598,10 @@ export const FIGMA_TARGETS: FigmaTarget[] = [
         accept: { h: 321 },
         note: "Figma 결제 칸 아래 34는 iPhone 홈 막대 자리다. 화면은 아래를 홈 막대 자리와 12 중 큰 쪽만큼 띄워(디자인 기준 6 결제 화면) 홈 막대가 없는 검사 화면에서는 21 낮고, 요금제 칸은 18 높다",
       },
-      yearly: { id: "252:7918", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간"), ...planTall({ h: 134 }) },
+      yearly: { id: "252:7918", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간"), accept: { h: 134 }, note: `${PLAN_TALL}. ${PLAN_PICKED}` },
       yearlyName: { id: "252:7919", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("연간", { exact: true }) },
       yearlyPrice: { id: "252:7920", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("39,000원", { exact: true }) },
-      dot: { id: "252:7923", kind: "box", props: ["x", "y", "w", "h"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first() },
+      dot: { id: "252:7923", kind: "box", props: ["x", "y", "w", "h"], find: (p) => planCard(p, "연간").locator("span[aria-hidden]").first(), note: PLAN_PICKED },
       badge: { id: "252:7921", kind: "box", props: ["x", "y", "w", "h", "fill"], find: (p) => planCard(p, "연간").getByText("7일 무료", { exact: true }) },
       yearlyLead: { id: "252:7924", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("7일 무료 체험 뒤 결제", { exact: true }) },
       yearlyRenew: { id: "252:7925", kind: "text", props: TEXT, find: (p) => planCard(p, "연간").getByText("1년마다 자동 갱신", { exact: true }) },
