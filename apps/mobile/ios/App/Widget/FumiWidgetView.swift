@@ -53,7 +53,7 @@ struct FumiWidgetView: View {
         WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             FumiBody(band: fumi.band, state: fumi.state).at(0, 40, WidgetSize.medium.width, 130)
             lines(fumi, statusY: 35, statusColor: FuminekoColor.ink)
-            Bubble(text: fumi.bubble).offset(x: 145.6, y: 8.3)
+            Bubble(text: fumi.bubble, locale: entry.snapshot?.locale).offset(x: 145.6, y: 8.3)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(fumi.met), \(fumi.status), \(fumi.bubble)"))
@@ -101,56 +101,82 @@ struct FumiBody: View {
     static let stamp = CGSize(width: 28.56, height: 17.63)
 }
 
-/// 오늘 화면의 말풍선과 같은 색(크림 바탕, 갈색 테두리)에 꼬리가 있는 위젯 말풍선. 시안 왼쪽 끝 145.6에서 시작해 위젯 안전 여백 16 안에서 늘어나고,
-/// 꼬리는 후미 얼굴 위(시안 234.9)를 가리킨다
+/// 오늘 화면과 같은 말풍선(크림 바탕, 갈색 테두리, 점 둘). 시안 왼쪽 끝 145.6에서 시작해 위젯 안전 여백 16 안에서 늘어난다
 struct Bubble: View {
     let text: String
+    let locale: String?
 
     var body: some View {
-        ZStack(alignment: .topLeading) {
-            // 짧으면 글에 맞춰 줄고, 넘치면 최대 폭 안에서 글자를 줄인다
-            ViewThatFits(in: .horizontal) {
-                label.fixedSize()
-                label.frame(width: Self.maxWidth, alignment: .leading)
-            }
-            .frame(width: Self.maxWidth, alignment: .leading)
-            BubbleTail()
-                .at(89.3, 38.4, 15.53, 13.59)
+        // 짧으면 글에 맞춰 줄고, 넘치면 최대 폭 안에서 글자를 줄인다
+        ViewThatFits(in: .horizontal) {
+            label.fixedSize()
+            label.frame(width: Self.maxWidth, alignment: .leading)
         }
+        .frame(width: Self.maxWidth, alignment: .leading)
     }
 
     static let maxWidth: CGFloat = 202.4
+    static let height: CGFloat = 40.4
+    static let textSize = HandFont.Size(base: 17, japanese: 14)
+    static let minScale: CGFloat = 0.7
+
+    /// 앱처럼 일본어는 글자가 넓어 옆 여백을 줄인다
+    static func padding(_ locale: String?) -> CGFloat { HandFont.isJapanese(locale) ? 10 : 14 }
+
+    /// 말풍선 왼쪽에서 큰 점 가운데까지. 두 귀 사이 위인 125를 넘지 않고, 말풍선이 거기까지 닿지 않으면 오른쪽 끝에서 22 안쪽이다
+    static func dotX(width: CGFloat) -> CGFloat {
+        min(125, width - 22)
+    }
 
     /// 처음 만난 날의 인사처럼 두 줄인 말은 위젯 한 줄 말풍선에 첫 줄만 싣는다
     private var label: some View {
         Text(text.split(separator: "\n").first.map(String.init) ?? text)
-            .font(.system(size: 14, weight: .semibold, design: .rounded))
+            .font(HandFont.font(locale, Self.textSize))
             .foregroundColor(FuminekoColor.ink)
             .lineLimit(1)
-            .minimumScaleFactor(0.7)
-            .padding(.horizontal, 14)
-            .frame(height: 40.4)
+            .minimumScaleFactor(Self.minScale)
+            .handBold(locale)
+            .padding(.horizontal, Self.padding(locale))
+            .frame(height: Self.height)
             .background(
                 RoundedRectangle(cornerRadius: 17.47).fill(FuminekoColor.cream)
                     .overlay(RoundedRectangle(cornerRadius: 17.47).stroke(FuminekoColor.brown, lineWidth: 1.94))
             )
+            .overlay(
+                GeometryReader { box in
+                    BubbleDots().offset(x: Self.dotX(width: box.size.width), y: Self.height)
+                }
+            )
     }
 }
 
-private struct BubbleTail: View {
+/// 말풍선과 후미를 잇는 점 둘(앱 말풍선과 같은 크기). 큰 점은 말풍선 아래, 작은 점은 그 오른쪽 아래 후미 쪽이다. 원점은 말풍선 아래 끝의 큰 점 가운데다
+struct BubbleDots: View {
+    struct Dot {
+        let center: CGPoint
+        let radius: CGFloat
+        let line: CGFloat
+
+        var top: CGFloat { center.y - radius - line / 2 }
+        var bottom: CGFloat { center.y + radius + line / 2 }
+        var right: CGFloat { center.x + radius + line / 2 }
+    }
+
+    static let big = Dot(center: CGPoint(x: 0, y: 10), radius: 4.2, line: 2)
+    static let small = Dot(center: CGPoint(x: 8, y: 19), radius: 2.8, line: 1.6)
+
     var body: some View {
-        Canvas { context, size in
-            var fill = Path()
-            fill.move(to: .zero)
-            fill.addLine(to: CGPoint(x: size.width, y: 0))
-            fill.addLine(to: CGPoint(x: size.width * 0.35, y: size.height))
-            fill.closeSubpath()
-            context.fill(fill, with: .color(FuminekoColor.cream))
-            var edge = Path()
-            edge.move(to: .zero)
-            edge.addLine(to: CGPoint(x: size.width * 0.35, y: size.height))
-            edge.addLine(to: CGPoint(x: size.width, y: 0))
-            context.stroke(edge, with: .color(FuminekoColor.brown), style: StrokeStyle(lineWidth: 1.94, lineJoin: .round))
+        ZStack {
+            circle(Self.big)
+            circle(Self.small)
         }
+        .frame(width: 0, height: 0, alignment: .topLeading)
+    }
+
+    private func circle(_ dot: Dot) -> some View {
+        Circle().fill(FuminekoColor.cream)
+            .overlay(Circle().stroke(FuminekoColor.brown, lineWidth: dot.line))
+            .frame(width: dot.radius * 2, height: dot.radius * 2)
+            .position(dot.center)
     }
 }

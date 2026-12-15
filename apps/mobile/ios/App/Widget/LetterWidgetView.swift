@@ -6,6 +6,12 @@ import WidgetKit
 struct LetterWidgetView: View {
     let entry: SnapshotEntry
 
+    static let bodySize = HandFont.Size(base: 20, japanese: 15)
+    static let signSize = HandFont.Size(base: 17, japanese: 13)
+    /// 본문 칸과 줄 간격. 세 줄이 들어간다
+    static let bodyBox = CGSize(width: 216, height: 76)
+    static let bodyLineSpacing: CGFloat = 4
+
     var body: some View {
         if let snapshot = entry.snapshot, entry.day != nil, entry.locked {
             LockedWidgetView(name: snapshot.lock.letter, lock: snapshot.lock, size: WidgetSize.medium) {
@@ -19,6 +25,7 @@ struct LetterWidgetView: View {
     }
 
     private func content(_ letter: WidgetDay.Letter) -> some View {
+        let locale = entry.snapshot?.locale
         let peek = Peek(centerX: 306.5, y: 87.6, width: 101.4)
         return WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             Text(letter.date)
@@ -28,17 +35,19 @@ struct LetterWidgetView: View {
                 .offset(x: 18, y: 16)
             // 본문이 넘치면 세 줄에서 말줄임한다
             Text(letter.body)
-                .font(.system(size: 16, weight: .semibold, design: .rounded))
+                .font(HandFont.font(locale, Self.bodySize))
                 .foregroundColor(FuminekoColor.ink)
                 .lineLimit(3)
-                .lineSpacing(4)
+                .lineSpacing(Self.bodyLineSpacing)
                 .truncationMode(.tail)
-                .frame(width: 216, height: 76, alignment: .topLeading)
+                .handBold(locale)
+                .frame(width: Self.bodyBox.width, height: Self.bodyBox.height, alignment: .topLeading)
                 .offset(x: 18, y: 40)
             Text(letter.sign)
-                .font(.system(size: 15, weight: .semibold, design: .rounded))
+                .font(HandFont.font(locale, Self.signSize))
                 .foregroundColor(FuminekoColor.brown)
                 .lineLimit(1)
+                .handBold(locale)
                 .frame(width: 200, alignment: .leading)
                 .offset(x: 18, y: 121)
             WallLine(lineWidth: 2.7).at(18, peek.wallY - 2, 328, 4)

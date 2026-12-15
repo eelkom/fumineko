@@ -53,7 +53,7 @@ final class WidgetRenderTests: XCTestCase {
     }
 
     func testAC2_긴_말풍선은_최대_폭_안에서_글자를_줄인다() throws {
-        for (name, bubble) in [("short", "Got it."), ("long", "Got it. Thank you for the envelope today, see you tomorrow!")] {
+        for (name, bubble) in [("short", "Got it."), ("welcome", "반가워, 난 후미냥!\n편지 주면 꼭 답장할게."), ("long", "Got it. Thank you for the envelope today, see you tomorrow!")] {
             let day = try snapshot { json in
                 var days = json["days"] as! [[String: Any]]
                 var fumi = days[0]["fumi"] as! [String: Any]
@@ -62,6 +62,33 @@ final class WidgetRenderTests: XCTestCase {
                 json["days"] = days
             }.day(on: "2026-11-25")
             try render("fumi-medium-bubble-\(name)", WidgetSize.medium, FumiWidgetView(entry: SnapshotEntry(date: Date(), day: day), family: .systemMedium))
+        }
+    }
+
+    func testAC4_AC5_후미의_말을_세_언어의_앱_문구로_그린다() throws {
+        for locale in AppMessages.locales {
+            let messages = try AppMessages.load(locale)
+            let sign = try XCTUnwrap(WidgetSnapshot.sample(locale: locale)?.days[0].letter).sign
+            func entry(bubble: String, letter: String) throws -> SnapshotEntry {
+                let data = try snapshot { json in
+                    json["locale"] = locale
+                    var days = json["days"] as! [[String: Any]]
+                    var fumi = days[0]["fumi"] as! [String: Any]
+                    fumi["bubble"] = bubble
+                    days[0]["fumi"] = fumi
+                    var note = days[0]["letter"] as! [String: Any]
+                    note["body"] = letter
+                    note["sign"] = sign
+                    days[0]["letter"] = note
+                    json["days"] = days
+                }
+                return SnapshotEntry(date: Date(), day: data.days[0], snapshot: data)
+            }
+            let longest = messages.letters.max { $0.count < $1.count }!
+            for (index, bubble) in messages.bubbles.enumerated() {
+                try render("hand-\(locale)-bubble-\(index)", WidgetSize.medium, FumiWidgetView(entry: entry(bubble: bubble, letter: longest), family: .systemMedium))
+            }
+            try render("hand-\(locale)-letter", WidgetSize.medium, LetterWidgetView(entry: entry(bubble: messages.bubbles[0], letter: longest)))
         }
     }
 
