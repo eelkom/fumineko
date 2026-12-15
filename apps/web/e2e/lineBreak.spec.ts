@@ -65,8 +65,8 @@ for (const [name, open] of BUBBLES) {
   });
 
   test(`줄바꿈 AC-3 ${name} 말풍선은 화면 폭이 넓어지거나 좁아지면 그 폭으로 처음 연 것과 같은 줄로 다시 맞춘다`, async ({ page }) => {
-    // 이날 소식은 짧아 넓은 폭에서는 한 줄, 좁은 폭에서는 두 줄이다
-    await page.clock.setFixedTime(new Date("2026-12-28T13:00:00+09:00"));
+    // 이날 소식은 짧아 넓은 폭에서는 한 줄, 좁은 폭에서는 두 줄이다. 낮에는 후미가 오른쪽에서 졸아 좁은 폭에서도 말풍선이 넓어지므로 저녁에 잰다
+    await page.clock.setFixedTime(new Date("2026-12-28T18:30:00+09:00"));
     const fresh = new Map<number, Awaited<ReturnType<typeof measure>>>();
     for (const width of [440, 320]) {
       await page.setViewportSize({ width, height: 900 });

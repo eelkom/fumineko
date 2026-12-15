@@ -91,6 +91,21 @@
   border-radius: var(--radius-frame);
   background: var(--color-stage);
 }
+/* 후미의 가로 자리(무대 오른쪽에서). 후미와 말풍선이 함께 쓴다. --head-gap은 후미 그림 오른쪽 끝에서 말풍선까지다 */
+.bubbleSpot,
+.fumiSpot {
+  --fumi-right: 22cqw;
+  --head-gap: 8px;
+}
+/* 꾸벅: 우체통 쪽으로 간다. 말풍선은 우체통에 닿지 않게 더 띄운다 */
+.stage[data-pose="doze"] :is(.bubbleSpot, .fumiSpot) {
+  --fumi-right: 10cqw;
+  --head-gap: 16px;
+}
+/* 마중: 마당 문 앞(무대 앞쪽 왼편)에 나와 기다린다 */
+.stage[data-pose="greet"] :is(.bubbleSpot, .fumiSpot) {
+  --fumi-right: 44cqw;
+}
 .alley {
   position: relative;
 }
@@ -102,38 +117,30 @@
   height: 100%;
   overflow: visible;
 }
-/* 후미의 말: 둥근 말풍선(말풍선 모서리 토큰), 손글씨 굵게. 아래 끝을 고정해 말이 길면 위로 자라고 후미를 덮지 않는다 */
-.bubble {
+/* 말풍선(SpeechBubble) 칸. 꼬리 끝이 후미 머리 위에 오게 후미 자리(--fumi-right)에서 재고, 아래 끝을 고정해 말이 길면 위로 자란다 */
+.bubbleSpot {
+  --bubble-right: calc(var(--fumi-right) + var(--head-gap));
   position: absolute;
-  left: 56px;
-  bottom: 77px;
+  right: var(--bubble-right);
+  bottom: 94px;
   z-index: 2;
-  max-width: 70cqw;
+  width: min(240px, calc(100cqw - var(--bubble-right) - var(--space-4)));
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
   /* 자리를 비킬 때 바로 옮긴다. 움직임 줄이기가 모든 속성에 주는 짧은 전환이 남으면 옛 자리와 옛 최대 폭으로 잰다 */
   transition: none;
-  margin: 0;
-  /* 대답이 두 줄이 되면 낱말 가운데가 아니라 띄어쓰기에서 고르게 나눈다 */
-  text-wrap: balance;
-  padding: var(--space-2) var(--space-4);
-  border: 2px solid var(--color-brown);
-  border-radius: var(--radius-bubble);
-  background: var(--color-stage);
-  font-family: var(--font-family-hand);
-  font-size: var(--font-size-question);
-  font-weight: 700;
+  pointer-events: none;
 }
-/* 서 있는 친구 하나(포테나 유즈)의 왼쪽에서 끝난다. 친구 자리는 오른쪽에서 140(유즈 48 + 그림 폭 92)까지다 */
-.bubble[data-aside="left"] {
-  --friend-reach: 140px;
-  --gap: 4px;
-  left: 16px;
-  max-width: calc(100cqw - 16px - var(--friend-reach) - var(--gap));
+/* 서 있는 친구 하나(포테나 유즈)의 왼쪽에서 끝난다. 친구 자리는 오른쪽에서 140(유즈 48 + 그림 폭 92)까지고 4 띄운다. 후미가 더 왼쪽이면 후미를 따른다 */
+.bubbleSpot[data-aside="left"] {
+  --bubble-right: max(var(--fumi-right) + var(--head-gap), 144px);
 }
-/* 셋이 모이는 날은 포테와 유즈가 나란히 서 왼쪽 자리가 없다. 포테 귀 끝(아래에서 약 168) 위에 뜬다 */
-.bubble[data-aside="above"] {
+/* 셋이 모이는 날은 포테와 유즈가 나란히 서 왼쪽 자리가 없다. 포테 귀 끝(아래에서 약 168) 위에, 자세와 상관없이 넓게 뜬다 */
+.bubbleSpot[data-aside="above"] {
+  --bubble-right: 22cqw;
   bottom: 172px;
 }
-:global(html[lang="ja"]) .bubble,
 :global(html[lang="ja"]) .friendLine {
   font-family: var(--font-family-hand-ja);
 }
@@ -150,7 +157,7 @@
 }
 /* 후미 자리. 후미 버튼과 그 위 손글씨 한마디(꾸벅, 골골)를 함께 옮긴다. 한마디는 버튼 밖에 두어 버튼 이름("후미")과 섞이지 않는다 */
 .fumiSpot {
-  right: 22%;
+  right: var(--fumi-right);
 }
 .fumi {
   position: relative;
@@ -176,14 +183,6 @@
     rotate: 2deg;
   }
 }
-/* 시간대 자세(Figma 252:3041, 252:4258). 확정 그림은 그대로 두고 기울기, 자리, 작은 선만 바꾼다 */
-.fumiSpot[data-pose="doze"] {
-  right: 10%;
-}
-/* 마중: 마당 문 앞(무대 앞쪽 왼편)에 나와 기다린다 */
-.fumiSpot[data-pose="greet"] {
-  right: 44%;
-}
 /* 고개 움직이기: 문지르는 손가락 쪽(위)으로 고개를 살짝 돌린다. 머리에 쓴 것도 같은 이름의 묶음이라 함께 돈다. 축은 그림(fumi.tsx)이 정한다 */
 .fumi [data-part="head"] {
   transition: rotate 300ms ease-out;
@@ -191,6 +190,7 @@
 .fumi[data-turn] [data-part="head"] {
   rotate: -10deg;
 }
+/* 시간대 자세(Figma 252:3041, 252:4258). 확정 그림은 그대로 두고 기울기, 자리(--fumi-right), 작은 선만 바꾼다 */
 .fumi[data-pose="stretch"] > svg:not(.marks) {
   transform-origin: 30% 100%;
   rotate: 2deg;
