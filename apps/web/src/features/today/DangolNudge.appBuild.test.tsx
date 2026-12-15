@@ -1,4 +1,4 @@
-import { cleanup, screen, within } from "@testing-library/react";
+import { act, cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DangolOffer, DangolStatus } from "@/platform/billing/types";
@@ -6,15 +6,18 @@ import { NOT_DANGOL } from "@/platform/billing/types";
 import { createMemoryRepository } from "@/platform/storage";
 import { renderToday } from "./testUtils";
 
-const fake = vi.hoisted(() => ({ pay: true, status: null as DangolStatus | null }));
+const fake = vi.hoisted(() => ({ pay: true, status: null as DangolStatus | null, hold: false, notify: (() => undefined) as (status: DangolStatus) => void }));
 vi.mock("@/platform/buildTarget", () => ({ isAppBuild: true }));
 vi.mock("@/platform/billing/service", () => ({
   billing: {
     get available() {
       return fake.pay;
     },
-    status: async () => fake.status,
-    subscribe: () => () => undefined,
+    status: () => (fake.hold ? new Promise(() => undefined) : Promise.resolve(fake.status)),
+    subscribe: (onChange: (status: DangolStatus) => void) => {
+      fake.notify = onChange;
+      return () => undefined;
+    },
     offers: async (): Promise<DangolOffer[]> => [
       { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true },
       { plan: "monthly", priceString: "5,900원", price: 5900, currencyCode: "KRW", trial: false },
@@ -37,7 +40,7 @@ async function sendAndReadReply() {
   return user;
 }
 
-beforeEach(() => Object.assign(fake, { pay: true, status: NOT_DANGOL }));
+beforeEach(() => Object.assign(fake, { pay: true, status: NOT_DANGOL, hold: false }));
 afterEach(cleanup);
 
 describe("앱의 첫 답장 뒤 단골 카드", () => {
@@ -49,8 +52,21 @@ describe("앱의 첫 답장 뒤 단골 카드", () => {
     expect(await screen.findByRole("dialog", { name: "단골이 되면 후미네 마당이 북적여요" })).toBeTruthy();
   });
 
+  it("결제 화면이 열린 채 단골이 되어도 결제 화면이 사라지지 않고, 닫으면 카드도 다시 오지 않는다", async () => {
+    renderToday(createMemoryRepository(), evening);
+    const user = await sendAndReadReply();
+    await user.click(await screen.findByRole("button", { name: "단골 혜택 보기" }));
+    const dialog = await screen.findByRole("dialog", { name: "단골이 되면 후미네 마당이 북적여요" });
+    act(() => fake.notify({ active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
+    expect(screen.queryByRole("dialog")).toBe(dialog);
+    await user.click(within(dialog).getByRole("button", { name: "닫기" }));
+    await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
+    expect(card()).toBeNull();
+  });
+
   it.each([
     { title: "결제가 없는 앱", set: { pay: false } },
+    { title: "단골인지 아직 모르는 사람", set: { hold: true } },
     { title: "이미 단골인 사람", set: { status: { active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null } as DangolStatus } },
   ])("AC-7 $title에게는 카드가 오지 않는다", async ({ set }) => {
     Object.assign(fake, set);

@@ -1,5 +1,5 @@
 import { createSegment } from "@fumineko/domain";
-import { cleanup, screen, waitFor, within } from "@testing-library/react";
+import { act, cleanup, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage";
@@ -9,7 +9,7 @@ import { clockAt } from "@/test/clock";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { EmoticonScreen } from "./EmoticonScreen";
 
-const build = vi.hoisted(() => ({ available: true, active: true }));
+const build = vi.hoisted(() => ({ available: true, active: true, notify: (() => undefined) as (status: object) => void }));
 vi.mock("@/platform/buildTarget", () => ({ isAppBuild: true }));
 vi.mock("@/platform/billing/service", () => ({
   billing: {
@@ -17,7 +17,10 @@ vi.mock("@/platform/billing/service", () => ({
       return build.available;
     },
     status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
-    subscribe: () => () => undefined,
+    subscribe: (onChange: (status: object) => void) => {
+      build.notify = onChange;
+      return () => undefined;
+    },
     offers: () => Promise.resolve([]),
   },
 }));
@@ -56,6 +59,16 @@ function renderScreen() {
 }
 
 describe("이모티콘 화면", () => {
+  it("결제 화면이 열린 채 단골이 되면 격자로 바뀌어도 결제 화면이 사라지지 않는다(이어서 단골이 되었다고 알린다)", async () => {
+    build.active = false;
+    renderScreen();
+    await userEvent.click(await screen.findByRole("button", { name: "단골 알아보기" }));
+    await screen.findByRole("dialog");
+    act(() => build.notify({ active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
+    await screen.findByRole("button", { name: "최고야!", hidden: true });
+    expect(screen.queryByRole("dialog")).not.toBeNull();
+  });
+
   it("AC-1 단골은 머리, 안내, 20컷 격자를 보고 첫 컷이 골라진 채 열리며 다른 컷을 누르면 그 컷이 골라진다", async () => {
     renderScreen();
     expect(await screen.findByRole("heading", { name: "이모티콘" })).toBeTruthy();
