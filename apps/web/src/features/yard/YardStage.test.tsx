@@ -20,7 +20,7 @@ function renderStage(props: Props = {}) {
 /** 화면처럼 문지르기가 골골을 켜는 무대 */
 function Stage(props: Props) {
   const { purring, purr } = usePurr();
-  return <YardStage petted={purring} onStroke={purr} now={NOW} speech="볕이 좋다." pose="drowsy" headTurn={false} leaves={0} visitors={[]} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} {...props} />;
+  return <YardStage petted={purring} onStroke={purr} now={NOW} speech="볕이 좋다." answer="" pose="drowsy" headTurn={false} leaves={0} visitors={[]} todayMood={5} friendLine={() => "나 여기 좀 더 있을래."} {...props} />;
 }
 
 describe("후미네 마당 무대", () => {
@@ -54,6 +54,61 @@ describe("후미네 마당 무대", () => {
     expect(fumi.getAttribute("data-face")).toBe("great");
     act(() => vi.advanceTimersByTime(400));
     expect([fumi.getAttribute("data-face"), fumi.hasAttribute("data-hop")]).toEqual(["meh", false]);
+  });
+
+  it("AC-3 누르면 대답이 5초 떠 있다 먼저 건 말로 돌아오고, 대답하는 동안 다시 누르면 그때부터 다시 잰다", () => {
+    vi.useFakeTimers();
+    renderStage({ speech: "소바가 놀러 왔어.", answer: "하늘이 참 예쁘더라." });
+    const said = () => document.querySelector("p")?.textContent ?? null;
+    const fumi = screen.getByRole("button", { name: "후미" });
+    expect(said()).toBe("소바가 놀러 왔어.");
+    fireEvent.click(fumi);
+    expect(said()).toBe("하늘이 참 예쁘더라.");
+    act(() => vi.advanceTimersByTime(4000));
+    fireEvent.click(fumi);
+    act(() => vi.advanceTimersByTime(4999));
+    expect(said()).toBe("하늘이 참 예쁘더라.");
+    act(() => vi.advanceTimersByTime(1));
+    expect(said()).toBe("소바가 놀러 왔어.");
+  });
+
+  it("AC-3 AC-5 먼저 건 말이 없으면 대답이 끝난 뒤 말풍선도 없고, 대답할 말이 없으면 뛰기만 한다", () => {
+    vi.useFakeTimers();
+    renderStage({ speech: "", answer: "하늘이 참 예쁘더라." });
+    expect(document.querySelector("p")).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "후미" }));
+    expect(document.querySelector("[aria-live] > p")?.textContent).toBe("하늘이 참 예쁘더라.");
+    act(() => vi.advanceTimersByTime(5000));
+    expect(document.querySelector("p")).toBeNull();
+    cleanup();
+    renderStage({ speech: "", answer: "" });
+    fireEvent.click(screen.getByRole("button", { name: "후미" }));
+    expect(document.querySelector("p")).toBeNull();
+    expect(screen.getByRole("button", { name: "후미" }).hasAttribute("data-hop")).toBe(true);
+  });
+
+  it("AC-7 서 있는 친구가 하나면 대답이 왼쪽으로, 셋이 모이는 날은 머리 위로 비키고, 먼저 건 말과 소바만 온 날은 제자리다", () => {
+    const place = () => document.querySelector("p")?.getAttribute("data-aside") ?? null;
+    for (const [visitors, aside] of [
+      [[], null],
+      [["soba"], null],
+      [["pote"], "left"],
+      [["yuzu"], "left"],
+      [["soba", "pote", "yuzu"], "above"],
+    ] as const) {
+      renderStage({ speech: "소바가 놀러 왔어.", answer: "하늘이 참 예쁘더라.", visitors });
+      expect(place()).toBeNull();
+      fireEvent.click(screen.getByRole("button", { name: "후미" }));
+      expect([visitors, place()]).toEqual([visitors, aside]);
+      cleanup();
+    }
+  });
+
+  it("AC-6 자는 후미를 누르면 뒤척이기만 하고 잘 자라는 말이 그대로다", () => {
+    renderStage({ pose: "sleep", speech: "잘 자, 내일 봐", answer: "하늘이 참 예쁘더라." });
+    const fumi = screen.getByRole("button", { name: "후미" });
+    fireEvent.click(fumi);
+    expect([document.querySelector("p")?.textContent, fumi.hasAttribute("data-stir")]).toEqual(["잘 자, 내일 봐", true]);
   });
 
   it("AC-2 불을 끈 밤에는 후미가 자고 후미네 집 창만 꺼진다", async () => {
@@ -125,7 +180,7 @@ describe("후미네 마당 무대", () => {
 
   it("AC-2 후미를 문지르면 골골하고 한 번 쓰다듬은 것으로 세며, 문지르고 뗀 누르기는 뛰게 하지 않는다", () => {
     const onRub = vi.fn();
-    renderStage({ pose: "sunset", onRub });
+    renderStage({ pose: "sunset", onRub, speech: "", answer: "하늘이 참 예쁘더라." });
     const fumi = screen.getByRole("button", { name: "후미" });
     fireEvent.pointerDown(fumi, { clientX: 100, clientY: 50 });
     fireEvent.pointerMove(fumi, { clientX: 130, clientY: 50 });
@@ -138,6 +193,8 @@ describe("후미네 마당 무대", () => {
     fireEvent.pointerUp(fumi);
     fireEvent.click(fumi);
     expect([fumi.getAttribute("data-face"), fumi.hasAttribute("data-hop")]).toEqual(["good", false]);
+    // 문지르기는 대답을 띄우지 않는다
+    expect(document.querySelector("p")).toBeNull();
   });
 
   it("AC-3 골골하는 동안 누른 것은 미뤄 두었다가 뒤늦게 뛰지 않는다", () => {

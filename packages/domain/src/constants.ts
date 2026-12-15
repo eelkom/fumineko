@@ -82,8 +82,6 @@ export const YARD_LOG_KINDS = ["arrived", "friend", "pet", "welcome", "lightsOff
 export type YardLogKind = (typeof YARD_LOG_KINDS)[number];
 /** 후미와 만난 지 N일 중 기념하는 날 */
 export const YARD_ANNIVERSARY_DAYS = [7, 30, 100] as const;
-/** 시간대마다, 계절마다 후미가 거는 말의 수. 만난 지 N일로 하나를 고른다 */
-export const YARD_TIME_LINES = 3;
 /** 오늘 후미네 기록의 줄이 이보다 적으면 다음에 올 무료 친구로 채운다 */
 export const YARD_LOG_MIN_ROWS = 3;
 

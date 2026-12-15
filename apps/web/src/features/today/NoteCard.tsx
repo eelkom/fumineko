@@ -5,9 +5,9 @@ import { type Entry, type LocalDate, type NoteId } from "@fumineko/domain";
 import { useTranslations } from "next-intl";
 import dynamic from "next/dynamic";
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
+import { markReplyOpened, replyOpened } from "@/entities/day/replyOpened";
 import { useCharacterName } from "@/entities/pet/useCharacterName";
 import { analytics } from "@/platform/analytics";
-import { recall, remember } from "@/platform/deviceMemory";
 import { reportError } from "@/platform/reportError";
 import { linkColor } from "@/shared/lib/colors";
 import { useAppStore } from "@/store/AppStoreProvider";
@@ -18,21 +18,14 @@ import styles from "./NoteCard.module.css";
 // 편지 시트는 답장을 펼 때 불러 첫 진입 번들에 넣지 않는다
 const NoteLetterSheet = dynamic(() => import("./NoteLetterSheet"), { ssr: false });
 
-/** 답장을 연 봉투를 적어 두는 기기 기억 키 */
-const replyKey = (entryId: string) => `reply-opened:${entryId}`;
-
-/** 이 탭에서 연 봉투. 기기 기억이 막힌 브라우저에서도 탭 안에서는 한 번이 되게 한다 */
-const openedHere = new Set<string>();
-
 /**
  * 봉투마다 한 번, 답장 시트를 처음 열 때 남긴다. 예시 봉투는 남기지 않는다.
  * 답장은 봉투를 쓴 날의 오늘 화면에서 열리므로 recorded_days는 그 봉투가 몇 번째 날의 것인지와 같다(1이면 첫 봉투)
  */
 function trackReplyOpenedOnce(entries: readonly Entry[], entry: Entry, today: LocalDate) {
   const props = entryCreatedProps(entries, entry, today);
-  if (!props || openedHere.has(entry.id) || recall(replyKey(entry.id)) !== null) return;
-  openedHere.add(entry.id);
-  remember(replyKey(entry.id), "1");
+  if (!props || replyOpened(entry.id)) return;
+  markReplyOpened(entry.id);
   analytics.track("reply_opened", { recorded_days: props.recorded_days });
 }
 

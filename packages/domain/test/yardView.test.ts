@@ -7,6 +7,7 @@ import {
   greetYard,
   openYard,
   visitYard,
+  yardAnswer,
   yardLog,
   yardSpeech,
   yardStatus,
@@ -26,22 +27,22 @@ const entryAt = (when: Date, extra: Partial<Entry> = {}): Entry => ({
 const scene = (state: YardState, now: Date, entries: Entry[] = [], firstMet: LocalDate | null = FIRST): YardScene => ({ state, now, firstMet, entries });
 
 describe("AC-4 먼저 거는 말", () => {
-  it("AC-4 처음 온 날 그날 처음 열면 마당을 소개하고, 같은 날 다시 열면 시간대 말을 한다", () => {
+  it("AC-4 처음 온 날 그날 처음 열면 마당을 소개하고, 같은 날 다시 열면 먼저 말하지 않는다", () => {
     const now = at(2026, 12, 1, 13, 30);
     const first = greetYard(openYard(undefined, "2026-12-01"), "2026-12-01");
     expect(first.first).toBe(true);
     expect(yardSpeech(scene(first.state, now), first.first)).toEqual({ key: "firstDay" });
     const again = greetYard(first.state, "2026-12-01");
     expect(again.first).toBe(false);
-    expect(yardSpeech(scene(again.state, now), again.first)).toEqual({ key: "time", part: "day", index: 1 });
+    expect(yardSpeech(scene(again.state, now), again.first)).toBeNull();
     expect(yardSpeech(scene(again.state, now), true)).toEqual({ key: "firstDay" });
   });
 
-  it("AC-4 AC-6 무료 친구가 오는 날 친구가 있는 시각이면 친구가 놀러 왔다고 말하고, 집에 간 밤에는 시간대 말이다", () => {
+  it("AC-4 AC-6 무료 친구가 오는 날 친구가 있는 시각이면 친구가 놀러 왔다고 말하고, 집에 간 밤에 다시 열면 말이 없다", () => {
     const state = { ...emptyYard(), lastOpenedOn: "2026-12-07" as LocalDate };
     expect(yardSpeech(scene(state, at(2026, 12, 7, 12)), true)).toEqual({ key: "friend", friend: "soba" });
     expect(yardSpeech(scene(state, at(2026, 12, 7, 22)), true)).toEqual({ key: "anniversary", day: 7 });
-    expect(yardSpeech(scene(state, at(2026, 12, 7, 22)), false)).toEqual({ key: "time", part: "night", index: 1 });
+    expect(yardSpeech(scene(state, at(2026, 12, 7, 22)), false)).toBeNull();
   });
 
   it("AC-3 AC-4 이틀 비우고 돌아온 날은 반가워하고, 처음 쓰다듬은 뒤에는 다시 와 줘서 좋다고 한다", () => {
@@ -50,20 +51,13 @@ describe("AC-4 먼저 거는 말", () => {
     expect(yardSpeech(scene(back, now), true)).toEqual({ key: "returned" });
     const petted = actInYard(back, "pet", now);
     expect(yardSpeech(scene(petted, now), true)).toEqual({ key: "recovered" });
-    expect(yardSpeech(scene(petted, now), false)).toEqual({ key: "time", part: "day", index: 0 });
+    expect(yardSpeech(scene(petted, now), false)).toBeNull();
   });
 
   it("AC-4 불을 끈 밤에는 다른 말보다 잘 자라고 한다", () => {
     const night = at(2026, 12, 9, 23, 20);
     const off = actInYard({ ...emptyYard(), lastOpenedOn: "2026-12-09", sulky: true }, "lightsOff", night);
     expect(yardSpeech(scene(off, night), true)).toEqual({ key: "sleep" });
-  });
-
-  it("AC-4 시간대 말은 만난 지 N일로 고르고 같은 날 같은 시간대면 늘 같다", () => {
-    const state = { ...emptyYard(), lastOpenedOn: "2026-12-09" as LocalDate, speechOn: "2026-12-09" as LocalDate };
-    expect(yardSpeech(scene(state, at(2026, 12, 9, 7)), false)).toEqual({ key: "time", part: "morning", index: 0 });
-    expect(yardSpeech(scene(state, at(2026, 12, 9, 18)), false)).toEqual({ key: "time", part: "evening", index: 0 });
-    expect(yardSpeech(scene(state, at(2026, 12, 10, 18)), false)).toEqual({ key: "time", part: "evening", index: 1 });
   });
 });
 
@@ -144,12 +138,12 @@ describe("AC-2 AC-5 마당 일과 오늘 후미네 기록", () => {
 });
 
 describe("AC-2 AC-4 AC-5 경계", () => {
-  it("AC-4 시무룩한 날 다시 열면 반가워하지 않고 시간대 말을 하며, 쓰다듬기만 한 날은 마음이 돌아왔다고 하지 않는다", () => {
+  it("AC-4 시무룩한 날 다시 열면 먼저 말하지 않으며, 쓰다듬기만 한 날은 마음이 돌아왔다고 하지 않는다", () => {
     const back = openYard({ ...emptyYard(), lastOpenedOn: "2026-12-05" }, "2026-12-09");
     const now = at(2026, 12, 9, 13);
-    expect(yardSpeech(scene(back, now), false)).toEqual({ key: "time", part: "day", index: 0 });
+    expect(yardSpeech(scene(back, now), false)).toBeNull();
     const petted = actInYard({ ...emptyYard(), lastOpenedOn: "2026-12-09" }, "pet", now);
-    expect(yardSpeech(scene(petted, now), false)).toEqual({ key: "time", part: "day", index: 0 });
+    expect(yardSpeech(scene(petted, now), false)).toBeNull();
     expect(yardStatus(scene(petted, now)).doing).toEqual({ key: "time", part: "day" });
   });
 
@@ -177,12 +171,12 @@ describe("AC-2 AC-4 AC-5 경계", () => {
   });
 });
 
-describe("AC-4 계절, 기념일, 단계 오른 날", () => {
-  it("AC-4 특별한 날이 아니면 그날 처음 열 때 계절 인사를 하고, 같은 날 다시 열면 시간대 말이다", () => {
+describe("AC-4 평소와 단계 오른 날", () => {
+  it("AC-1 특별한 날이 아니면 그날 처음 열든 다시 열든 먼저 말하지 않는다", () => {
     const state = { ...emptyYard(), lastOpenedOn: "2026-12-09" as LocalDate };
-    expect(yardSpeech(scene(state, at(2026, 12, 9, 9)), true)).toEqual({ key: "season", season: "winter", index: 0 });
-    expect(yardSpeech(scene({ ...state, lastOpenedOn: "2027-04-10" }, at(2027, 4, 10, 9)), true)).toEqual({ key: "season", season: "spring", index: 2 });
-    expect(yardSpeech(scene(state, at(2026, 12, 9, 9)), false)).toEqual({ key: "time", part: "morning", index: 0 });
+    expect(yardSpeech(scene(state, at(2026, 12, 9, 9)), true)).toBeNull();
+    expect(yardSpeech(scene({ ...state, lastOpenedOn: "2027-04-10" }, at(2027, 4, 10, 9)), true)).toBeNull();
+    expect(yardSpeech(scene(state, at(2026, 12, 9, 9)), false)).toBeNull();
   });
 
   it("AC-4 단계가 오른 날은 그 이야기를 하고 오늘 후미네에 지금 단계를 적는다", () => {
@@ -192,7 +186,7 @@ describe("AC-4 계절, 기념일, 단계 오른 날", () => {
     expect(up.level).toBe(1);
     expect(up.log?.map((item) => item.kind)).toEqual(["pet", "levelUp"]);
     expect(yardSpeech(scene(up, now), true)).toEqual({ key: "levelUp" });
-    expect(yardSpeech(scene(up, now), false)).toEqual({ key: "time", part: "day", index: 0 });
+    expect(yardSpeech(scene(up, now), false)).toBeNull();
     expect(yardLog(scene(up, now, [entryAt(now)])).find((r) => r.what.key === "levelUp")?.what).toEqual({ key: "levelUp", level: 2 });
   });
 
@@ -215,7 +209,7 @@ describe("AC-2 AC-5 자정을 넘긴 밤", () => {
     const back = openYard({ ...emptyYard(), lastOpenedOn: "2026-12-05", cells: 2 }, "2026-12-09");
     const petted = actInYard(back, "pet", at(2026, 12, 9, 23));
     const now = at(2026, 12, 10, 0, 10);
-    expect(yardSpeech(scene(petted, now), true)).toEqual({ key: "season", season: "winter", index: 1 });
+    expect(yardSpeech(scene(petted, now), true)).toBeNull();
     expect(yardLog(scene(petted, now)).some((r) => r.when.kind === "at")).toBe(false);
   });
 });
@@ -226,5 +220,19 @@ describe("AC-6 친구가 온 줄", () => {
     const state = visitYard(openYard({ ...emptyYard(), lastOpenedOn: "2026-12-06" }, "2026-12-07"), noon, FIRST);
     const sent = [1, 2, 3, 4, 5, 6].map((d) => entryAt(at(2026, 12, d, 9)));
     expect(yardLog(scene(state, noon, sent))[0]).toEqual({ when: { kind: "at", at: noon.toISOString() }, what: { key: "friend", friend: "soba" } });
+  });
+});
+
+describe("마당에서 누른 후미의 대답", () => {
+  const day: LocalDate = "2026-12-09";
+
+  it("AC-4 펴 본 오늘 답장이 있으면 그 답장이고, 없으면 우체통과 같은 그날 소식이다", () => {
+    expect(yardAnswer(day, { openedReply: "c07", newsOn: true })).toEqual({ key: "reply", noteId: "c07" });
+    expect(yardAnswer(day, { openedReply: null, newsOn: true })).toEqual({ key: "news", newsId: "n13" });
+  });
+
+  it("AC-5 소식을 끈 사람에게는 펴 본 답장만 말하고, 답장도 없으면 말이 없다", () => {
+    expect(yardAnswer(day, { openedReply: "c07", newsOn: false })).toEqual({ key: "reply", noteId: "c07" });
+    expect(yardAnswer(day, { openedReply: null, newsOn: false })).toBeNull();
   });
 });

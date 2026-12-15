@@ -584,52 +584,8 @@
       "returned": "It's been a while.",
       "recovered": "There you are. I missed you.",
       "sleep": "Good night, see you tomorrow",
-      "time": {
-        "morning": {
-          "a": "Good morning.",
-          "b": "The morning air is chilly.",
-          "c": "You came again today."
-        },
-        "day": {
-          "a": "Nice and sunny.",
-          "b": "The yard is warm.",
-          "c": "Want to sit with me a while?"
-        },
-        "evening": {
-          "a": "The sun is going down.",
-          "b": "How was your day?",
-          "c": "The evening breeze is nice."
-        },
-        "night": {
-          "a": "The night sky is quiet.",
-          "b": "Getting sleepy.",
-          "c": "Could you turn off the light?"
-        }
-      },
       "levelUp": "My heart grew a little more.",
       "anniversary": "It's day {day} since we met.",
-      "season": {
-        "spring": {
-          "a": "I can smell flowers.",
-          "b": "The sun feels gentle now.",
-          "c": "The breeze is soft today."
-        },
-        "summer": {
-          "a": "Hot again today.",
-          "b": "The shade is nice and cool.",
-          "c": "I can hear the cicadas."
-        },
-        "autumn": {
-          "a": "The breeze is cool.",
-          "b": "A leaf just fell.",
-          "c": "The sky looks so high."
-        },
-        "winter": {
-          "a": "Aren't your hands cold?",
-          "b": "The window is all fogged up.",
-          "c": "Let's stay somewhere warm."
-        }
-      },
       "greet": "There you are. I was waiting."
     },
     "doing": {

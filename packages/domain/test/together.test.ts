@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { canShowAppNews, daysTogether, firstMetOn, seasonOf, softDelete } from "../src";
+import { canShowAppNews, daysTogether, firstMetOn, softDelete } from "../src";
 import { entry, segment } from "./fixtures";
 
 describe("함께한 날", () => {
@@ -19,21 +19,6 @@ describe("함께한 날", () => {
     const gone = softDelete(segment("2026-10-01"), new Date("2026-10-01T10:00:00.000Z"));
     expect(firstMetOn([segment("2026-11-03"), segment("2026-11-01", { source: "gift" }), segment("2026-10-15", { isSample: true }), gone])).toBe("2026-11-01");
     expect(firstMetOn([])).toBeNull();
-  });
-});
-
-describe("이번 계절", () => {
-  it.each([
-    ["2026-03-01", "spring"],
-    ["2026-05-31", "spring"],
-    ["2026-06-01", "summer"],
-    ["2026-08-31", "summer"],
-    ["2026-09-01", "autumn"],
-    ["2026-11-28", "autumn"],
-    ["2026-12-01", "winter"],
-    ["2027-02-28", "winter"],
-  ] as const)("AC-3 %s는 %s다(기기 로컬 날짜의 달로 고른다)", (date, season) => {
-    expect(seasonOf(date)).toBe(season);
   });
 });
 

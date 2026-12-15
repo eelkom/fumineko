@@ -14,18 +14,6 @@ export function firstMetOn(segments: readonly Segment[]): LocalDate | null {
   return first;
 }
 
-export const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
-export type Season = (typeof SEASONS)[number];
-
-/** 그날의 계절. 기기 로컬 날짜의 달로 고른다(3~5월 봄, 6~8월 여름, 9~11월 가을, 12~2월 겨울) */
-export function seasonOf(date: LocalDate): Season {
-  const month = Number(date.slice(5, 7));
-  if (month >= 3 && month <= 5) return "spring";
-  if (month >= 6 && month <= 8) return "summer";
-  if (month >= 9 && month <= 11) return "autumn";
-  return "winter";
-}
-
 /**
  * 우표첩 아래 앱 소식 공지 한 줄을 보여도 되는가. 결제 안내와 같은 조건으로, 오늘 마지막 봉투가 힘들어나 별로야인 날에는
  * 접는다. 예시와 지운 기록은 보지 않는다

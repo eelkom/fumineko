@@ -1,12 +1,12 @@
-import { dayPart, YARD_TIME_LINES, type FriendId, type YardLogRow, type YardSpeech, type YardStatus } from "@fumineko/domain";
+import { dayPart, type FriendId, type YardLogRow, type YardSpeech, type YardStatus } from "@fumineko/domain";
 import type { useTranslations } from "next-intl";
 
 type T = ReturnType<typeof useTranslations<"yard">>;
 type Names = (id: FriendId) => string;
 
-/** 미리 쓴 문장 묶음의 키. 묶음마다 문장이 셋(YARD_TIME_LINES)이다 */
-export const LINE_KEYS = ["a", "b", "c"] as const satisfies { length: typeof YARD_TIME_LINES };
-/** 묶음에서 고른 자리의 키. 고르는 자리는 규칙이 정하고, 문장 수보다 크면 돌아서 고른다 */
+/** 친구마다 미리 쓴 한마디의 키 */
+const LINE_KEYS = ["a", "b", "c"] as const;
+/** 친구가 할 한마디의 키. 만난 지 N일로 고르고, 문장 수보다 크면 돌아서 고른다 */
 export const lineKey = (index: number): (typeof LINE_KEYS)[number] => LINE_KEYS[index % LINE_KEYS.length] ?? "a";
 
 /** 12시간 시계 "1:30". 0시와 12시는 12다 */
@@ -15,17 +15,13 @@ const hourMinute = (at: Date): string => `${at.getHours() % 12 || 12}:${String(a
 /** 시간대를 붙인 시각 "낮 1:30" */
 export const clock = (t: T, at: Date): string => t("clock", { part: t(`part.${dayPart(at.getHours())}`), time: hourMinute(at) });
 
-/** 무대 말풍선 문장 */
+/** 후미가 먼저 거는 말 */
 export function speechText(t: T, speech: YardSpeech, name: Names): string {
   switch (speech.key) {
     case "friend":
       return t("speech.friend", { friend: name(speech.friend) });
     case "anniversary":
       return t("speech.anniversary", { day: speech.day });
-    case "season":
-      return t(`speech.season.${speech.season}.${lineKey(speech.index)}`);
-    case "time":
-      return t(`speech.time.${speech.part}.${lineKey(speech.index)}`);
     default:
       return t(`speech.${speech.key}`);
   }

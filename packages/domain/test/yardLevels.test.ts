@@ -28,7 +28,7 @@ describe("AC-2 단계 행동", () => {
     expect(fumiPose(scene(at(8), atLevel(5)))).toBe("greet");
     expect(yardSpeech(scene(at(8), atLevel(5)), true)).toEqual({ key: "greet" });
     // 다시 열거나, 봉투를 보냈거나, 아침이 아니면 마중하지 않는다
-    expect(yardSpeech(scene(at(8), atLevel(5)), false).key).toBe("time");
+    expect(yardSpeech(scene(at(8), atLevel(5)), false)).toBeNull();
     expect(fumiPose(scene(at(8), atLevel(5), [sentAt(7)]))).toBe("roll");
     expect(fumiPose(scene(at(13), atLevel(5)))).toBe("doze");
     expect(fumiPose(scene(at(8), atLevel(4)))).toBe("stretch");
