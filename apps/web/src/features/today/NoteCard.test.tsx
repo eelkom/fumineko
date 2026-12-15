@@ -140,10 +140,10 @@ describe("오늘의 답장과 편지 시트", () => {
     await user.click(screen.getByRole("button", { name: "후미에게 보내기" }));
     await user.click(await screen.findByRole("button", { name: /답장이 왔어요/ }));
     const sheet = await letterSheet();
-    const text = within(sheet).getByText("봉투가 도톰하네. 잘 간직할게.").parentElement!;
+    const text = within(sheet).getByText("봉투가 도톰하네.").parentElement!;
     expect(text.tagName).toBe("P");
-    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네. 잘 간직할게.");
-    expect(text.textContent).toMatch(/^봉투가 도톰하네\. 잘 간직할게\. \S/);
+    expect(text.firstElementChild?.textContent).toBe("봉투가 도톰하네.");
+    expect(text.textContent).toMatch(/^봉투가 도톰하네\. \S/);
     expect(sheet.textContent).not.toContain("새 산책 코스");
   });
 });
@@ -269,6 +269,14 @@ describe("쪽지 문구", () => {
     const { leadLine, leadStamp } = messages[locale].note;
     for (const lead of [leadLine, leadStamp]) expect(lead).not.toMatch(/[{}]/);
     expect(leadLine).not.toBe(leadStamp);
+  });
+
+  it.each(LOCALES)("%s 답장 첫 문장의 말이 이어지는 답장에 다시 나오지 않는다", (locale) => {
+    // 쉼표와 문장 부호로 나눈 말마다 본다("잘 간직할게"가 두 번 이어지지 않게)
+    const phrases = (text: string) => text.replace(/\u200b/g, "").split(/[.,!?。、！？]/).map((part) => part.trim()).filter(Boolean);
+    const { leadLine, leadStamp, items } = messages[locale].note;
+    const leads = [leadLine, leadStamp].flatMap(phrases);
+    for (const [id, item] of Object.entries(items)) for (const phrase of phrases(item)) expect(leads, id).not.toContain(phrase);
   });
 
   it("AC-2 위로 쪽지에는 질문과 할 일을 주는 말이 없다", () => {
