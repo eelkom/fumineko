@@ -285,7 +285,8 @@ export function createSyncController({
         const withConsent = pendingConsent;
         pendingConsent = false;
         await syncOnce(withConsent);
-      } while (again);
+      // 사람의 답을 기다리게 되었으면 도는 중에 받은 동의가 있을 때만 다시 돈다
+      } while (again && (pendingConsent || canAutoSync()));
     } catch (error) {
       fail(error, from);
     } finally {
@@ -418,7 +419,8 @@ export function createSyncController({
     clearTimeout(timer);
     timer = setTimeout(() => {
       timer = undefined;
-      void runQueued();
+      // 예약한 뒤 사람의 답을 기다리게 되었으면 돌지 않는다. 돌면 묻던 창이 새로 만들어져 고르던 것이 사라진다
+      if (canAutoSync()) void runQueued();
     }, SYNC_DEBOUNCE_MS);
   };
   stops.push(
