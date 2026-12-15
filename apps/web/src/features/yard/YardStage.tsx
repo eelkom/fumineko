@@ -13,6 +13,7 @@ import { Pet } from "@/entities/pet/Pet";
 import { YardWeather } from "@/entities/pet/YardWeather";
 import { skyAt } from "@/entities/pet/sky";
 import { POSE_FACE } from "@/entities/pet/poseFace";
+import { useFitText } from "@/shared/lib/useFitText";
 import { useBriefCount } from "./useBriefCount";
 import { useRub } from "./useRub";
 import styles from "./Yard.module.css";
@@ -135,6 +136,8 @@ export function YardStage({
   /** 여러 줄 대답이 서 있는 친구의 얼굴을 덮지 않게 비키는 자리. 하나면 왼쪽으로 좁게, 모이는 날은 친구들 머리 위로 */
   const aside = !answering || standing.length === 0 ? undefined : standing.length > 1 ? "above" : "left";
   const line = answering ? answer : speech;
+  // 비키는 자리마다 최대 폭이 달라 글이 같아도 다시 맞춘다
+  const said = useFitText(`${aside} ${line}`);
   const rub = useRub({ onStroke: () => onStroke?.(), onRub: () => !asleep && onRub?.() });
   // 자는 후미는 만져도 깨지 않고 뒤척이기만 한다
   const stirring = asleep && (tapped || petted);
@@ -176,7 +179,13 @@ export function YardStage({
       </svg>
       {!still && (
         // 말풍선이 없을 때도 자리를 두어, 누른 뒤 새로 뜬 대답을 화면 낭독기가 읽는다
-        <div aria-live="polite">{line && <p className={styles.bubble} data-aside={aside}>{line}</p>}</div>
+        <div aria-live="polite">
+          {line && (
+            <p className={styles.bubble} data-aside={aside}>
+              <span ref={said}>{line}</span>
+            </p>
+          )}
+        </div>
       )}
       {standing.map(spot)}
       <div className={styles.fumiSpot} data-pose={pose}>
