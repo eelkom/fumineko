@@ -6,6 +6,7 @@
 | [product/requirements.md](product/requirements.md) | 기능 요구사항(`FR-<도메인>-NN`). 기능의 정본 |
 | [product/strategy.md](product/strategy.md) | 종합 전략 보고서의 핵심 결정 |
 | [ops/accounts-and-secrets.md](ops/accounts-and-secrets.md) | 환경, 외부 서비스 계정, 비밀 값의 위치, 서버 인프라 규칙 |
+| [ops/app-store.md](ops/app-store.md) | App Store 등록 문구, 나이 등급과 개인정보 라벨 답, 심사 메모, 제출 전 확인 |
 | [ops/db-backup.md](ops/db-backup.md) | 운영 DB 백업 설정, 복원 확인, 운영 복구, 실패 대응 |
 | [design/design-system.md](design/design-system.md) · [design/ia-flows.md](design/ia-flows.md) | 화면 디자인 기준과 화면 흐름. Figma 확정 시안을 가리킨다 |
 | [tech/architecture.md](tech/architecture.md) | 모노레포 구성, 단일 출처 표, 의존 방향, 안정성 장치 |
