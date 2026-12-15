@@ -9,6 +9,7 @@ import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { iosAppId, smartAppBanner } from "@/platform/appStore";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
 import { isAppBuild } from "@/platform/buildTarget";
+import { LaunchReady } from "@/platform/launchCover/LaunchReady";
 import { LockScrollWhenFits } from "@/platform/LockScrollWhenFits";
 import { RememberAppLocale } from "@/platform/RememberAppLocale";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
@@ -53,11 +54,12 @@ export default async function LocaleLayout({ children, params }: Props) {
           {isAppBuild && <AppUpdateGate />}
         </NextIntlClientProvider>
         <StripInternalParam />
-        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정한다 */}
+        {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정하고, 첫 화면이 그려지면 시작 화면 덮개를 걷게 한다 */}
         {isAppBuild ? (
           <>
             <RememberAppLocale lang={lang} />
             <LockScrollWhenFits />
+            <LaunchReady />
           </>
         ) : (
           <VercelAnalytics />

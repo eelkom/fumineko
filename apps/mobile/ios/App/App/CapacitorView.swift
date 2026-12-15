@@ -32,6 +32,12 @@ final class FuminekoBridgeViewController: CAPBridgeViewController {
         }
     }
 
+    override func viewDidLoad() {
+        // 첫 문서를 부르기 전에 덮어 시작 화면과 첫 그림 사이에 빈 화면이 보이지 않는다
+        if let webView { LaunchCover.show(over: webView) }
+        super.viewDidLoad()
+    }
+
     /// 웹 화면에 마지막으로 넣은 안전 영역. 같은 값은 다시 넣지 않는다
     private var injectedSafeArea: UIEdgeInsets?
     private var loadingObservation: NSKeyValueObservation?
