@@ -1,15 +1,12 @@
 "use client";
 
-import { currentProfile, slotOf, unseenGift, type LocalDate, type SeasonGift as SeasonGiftType, type Wear } from "@fumineko/domain";
-import { useLocale, useTranslations } from "next-intl";
-import Link from "next/link";
+import { currentProfile, unseenGift, type LocalDate, type SeasonGift as SeasonGiftType } from "@fumineko/domain";
 import { useEffect, useRef, useState } from "react";
-import { StageScene } from "@/entities/pet/StageScene";
-import { useDecorList } from "@/entities/pet/useDecorName";
-import { appPath } from "@/shared/lib/appPaths";
-import { Sheet } from "@/shared/ui/Sheet";
+import { lazyPart } from "@/platform/lazyPart";
 import { useAppStore } from "@/store/AppStoreProvider";
-import styles from "./SeasonGift.module.css";
+
+/** 선물은 계절에 한 번 오므로 마당 첫 번들에 넣지 않고 올 때 불러온다 */
+const GiftSheet = lazyPart(() => import("./GiftSheet").then((m) => m.GiftSheet));
 
 /**
  * 계절 선물. 단골 마당을 열면 이 계절의 선물을 받고(결제한 단골이면 결제한 적도 남긴다), 받은 선물은 시트로 한 번 알린다(Figma 252:9549).
@@ -37,32 +34,4 @@ export function SeasonGift({ regular, paid, today }: { regular: boolean; paid: b
   }, [gift, see]);
 
   return open ? <GiftSheet gift={open} onClose={() => setOpen(null)} /> : null;
-}
-
-function GiftSheet({ gift, onClose }: { gift: SeasonGiftType; onClose: () => void }) {
-  const t = useTranslations("yard.gift");
-  const tApp = useTranslations("app");
-  const locale = useLocale();
-  const list = useDecorList();
-  // 무대는 머리와 마당 선물만 입힌다. 목에 두르는 선물은 땅 선 아래로 늘어져 무대 아래 안내를 가려 Figma(252:9621)처럼 감춘다. 이름은 부제에 모두 적는다
-  const wear: Wear = Object.fromEntries(gift.items.filter((item) => slotOf(item) !== "neck").map((item) => [slotOf(item), item]));
-  const items = list(gift.items);
-  return (
-    <Sheet
-      title={t(gift.season)}
-      subtitle={items}
-      closeLabel={tApp("close")}
-      onClose={onClose}
-      footer={
-        <Link href={appPath(locale, "/app/me/decorate")} className={styles.go} data-press>
-          {t("go")}
-        </Link>
-      }
-    >
-      <div className={styles.stage} role="img" aria-label={items}>
-        <StageScene sky="day" glow={false} wear={wear} />
-      </div>
-      <p className={styles.keep}>{t("keep")}</p>
-    </Sheet>
-  );
 }

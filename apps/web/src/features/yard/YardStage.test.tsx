@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from "@testing-library/react";
+import { act, cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
@@ -309,10 +309,10 @@ describe("후미네 마당 무대", () => {
     expect([withHead("hat"), withHead("scarf")]).toEqual([true, false]);
   });
 
-  it("AC-5 고른 마당 테마는 무대 안에 날씨를 내리고 옷 그림에는 섞이지 않는다. 기본 마당은 날씨가 없다", () => {
+  it("AC-5 고른 마당 테마는 무대 안에 날씨를 내리고 옷 그림에는 섞이지 않는다. 기본 마당은 날씨가 없다", async () => {
     renderStage({ wear: { head: "hat", yard: "blossom" } });
     const stage = screen.getByRole("region", { name: "후미네 마당 무대" });
-    expect(stage.querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("blossom");
+    await waitFor(() => expect(stage.querySelector("[data-weather]")?.getAttribute("data-weather")).toBe("blossom"));
     expect(stage.querySelector("[data-item]")?.getAttribute("data-item")).toBe("hat");
     cleanup();
     renderStage({ wear: { head: "hat" } });
