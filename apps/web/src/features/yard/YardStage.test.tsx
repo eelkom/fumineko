@@ -104,20 +104,22 @@ describe("후미네 마당 무대", () => {
     }
   });
 
-  it("꼬리는 친구를 비키면 길게 뻗고, 마중 나온 후미에게는 바로 아래로, 셋이 모이는 날은 그리지 않는다", () => {
-    const tail = () => {
+  it("말풍선 점은 친구를 비키면 머리 쪽으로 벌어지고, 마중 나온 후미에게는 바로 아래로, 셋이 모이는 날은 그리지 않는다", () => {
+    const dots = () => {
       const svg = document.querySelector("p svg");
-      return svg && (svg.hasAttribute("data-reach") ? "reach" : "mouth");
+      if (!svg) return null;
+      const [big, small] = [...svg.querySelectorAll("circle")].map((dot) => Number(dot.getAttribute("cx")));
+      return small! - big! > 10 ? "far" : "near";
     };
     for (const [visitors, pose, want] of [
-      [[], "rest", "mouth"],
-      [["soba"], "rest", "mouth"],
-      [["pote"], "rest", "reach"],
-      [["yuzu"], "greet", "mouth"],
+      [[], "rest", "near"],
+      [["soba"], "rest", "near"],
+      [["pote"], "rest", "far"],
+      [["yuzu"], "greet", "near"],
       [["soba", "pote", "yuzu"], "greet", null],
     ] as const) {
       renderStage({ speech: "친구가 놀러 왔어.", answer: "", visitors, pose });
-      expect([visitors, pose, tail()]).toEqual([visitors, pose, want]);
+      expect([visitors, pose, dots()]).toEqual([visitors, pose, want]);
       cleanup();
     }
   });

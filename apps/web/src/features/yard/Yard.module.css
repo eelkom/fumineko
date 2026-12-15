@@ -117,12 +117,12 @@
   height: 100%;
   overflow: visible;
 }
-/* 말풍선(SpeechBubble) 칸. 꼬리 끝이 후미 머리 위에 오게 후미 자리(--fumi-right)에서 재고, 아래 끝을 고정해 말이 길면 위로 자란다 */
+/* 말풍선(SpeechBubble) 칸. 작은 점이 후미 머리 위에 오게 후미 자리(--fumi-right)에서 재고, 아래 끝을 고정해 말이 길면 위로 자란다. 누르면 후미가 5 뛰어올라, 그때도 점이 귀에 닿지 않는 높이다 */
 .bubbleSpot {
   --bubble-right: calc(var(--fumi-right) + var(--head-gap));
   position: absolute;
   right: var(--bubble-right);
-  bottom: 94px;
+  bottom: 98px;
   z-index: 2;
   width: min(240px, calc(100cqw - var(--bubble-right) - var(--space-4)));
   display: flex;
