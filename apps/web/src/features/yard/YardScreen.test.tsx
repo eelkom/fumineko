@@ -75,6 +75,21 @@ describe("후미네 마당 화면", () => {
     expect(document.querySelector("[data-part='home-window']")?.getAttribute("data-window")).toBe("dark");
   });
 
+  it("AC-4 쓰다듬기 아이콘을 누르면 무대의 후미가 문지른 것처럼 골골하고, 불을 끄고 자는 동안에는 뒤척이기만 한다", async () => {
+    const fumi = () => screen.getByRole("button", { name: "후미" });
+    await renderYard(new Date(2026, 12 - 1, 9, 13), { yard: { ...emptyYard(), lastOpenedOn: "2026-12-09" } });
+    await userEvent.click(screen.getByRole("button", { name: "쓰다듬기" }));
+    expect([fumi().getAttribute("data-face"), fumi().hasAttribute("data-purr")]).toEqual(["good", true]);
+    expect(screen.getByText("골골")).toBeTruthy();
+    cleanup();
+    await renderYard(new Date(2026, 12 - 1, 9, 22, 40), { yard: { ...emptyYard(), lastOpenedOn: "2026-12-09" } });
+    await userEvent.click(screen.getByRole("button", { name: "불 끄기" }));
+    await waitFor(() => expect(fumi().getAttribute("data-pose")).toBe("sleep"));
+    await userEvent.click(screen.getByRole("button", { name: "쓰다듬기" }));
+    expect([fumi().getAttribute("data-face"), fumi().hasAttribute("data-purr"), fumi().hasAttribute("data-stir")]).toEqual(["sleep", false, true]);
+    expect(screen.queryByText("골골")).toBeNull();
+  });
+
   it("AC-4 같은 날 다시 열면 시간대 말을 한다", async () => {
     await renderYard(new Date(2026, 12 - 1, 9, 13), { yard: { ...emptyYard(), lastOpenedOn: "2026-12-09", speechOn: "2026-12-09" } });
     expect(await screen.findByText("볕이 좋다.")).toBeTruthy();

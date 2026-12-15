@@ -197,9 +197,26 @@
     rotate: -1.5deg;
   }
 }
-/* 문지르면 골골: 몸을 잘게 떤다 */
+/* 누르면 작게 한 번 뛴다(모션 패턴 5). 이어 누르면 a와 b가 번갈아 와 다시 뛴다 */
+.fumi[data-hop="a"] svg:not(.marks) {
+  animation: hop-a 500ms var(--motion-easing-spring);
+}
+.fumi[data-hop="b"] svg:not(.marks) {
+  animation: hop-b 500ms var(--motion-easing-spring);
+}
+@keyframes hop-a {
+  30% {
+    translate: 0 -5px;
+  }
+}
+@keyframes hop-b {
+  30% {
+    translate: 0 -5px;
+  }
+}
+/* 쓰다듬으면 골골하는 동안 몸을 잘게 떤다 */
 .fumi[data-purr] svg:not(.marks) {
-  animation: purr 180ms linear 6;
+  animation: purr 180ms linear infinite;
 }
 @keyframes purr {
   50% {
