@@ -1,5 +1,5 @@
 import { ALL_NOTE_IDS, NOTE_MAX, SHARE_SIZES } from "@fumineko/domain";
-import { LOCALES, messages } from "@fumineko/i18n";
+import { LOCALES, messages, withoutBreakMarks } from "@fumineko/i18n";
 import { ColorCream, ColorRest } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { cardSize, drawNoteCard, pictureRect, postmarkDate, primaryFontFamily, type NoteCardContent } from "./drawNoteCard";
@@ -149,7 +149,7 @@ describe("받은 답장 엽서", () => {
 
   it.each(LOCALES)("AC-5 %s의 가장 긴 답장도 두 비율 모두 엽서 안에 든다(한 줄을 켜도)", (locale) => {
     for (const id of ALL_NOTE_IDS) {
-      const note = messages[locale].note.items[id];
+      const note = withoutBreakMarks(messages[locale].note.items[id]);
       for (const ratio of ["story", "feed"] as const) {
         for (const line of [undefined, "가".repeat(NOTE_MAX)]) {
           const { ctx } = fakeContext();

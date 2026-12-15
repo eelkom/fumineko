@@ -13,7 +13,7 @@ import {
   type YardState,
   type YardTheme,
 } from "@fumineko/domain";
-import type { Locale } from "@fumineko/i18n/locales";
+import { withoutBreakMarks, type Locale } from "@fumineko/i18n/locales";
 import type { useTranslations } from "next-intl";
 import { endsWithConsonant } from "@/shared/lib/koParticle";
 import { POSE_FACE } from "@/entities/pet/poseFace";
@@ -118,7 +118,7 @@ export function widgetSnapshot({
           stamp: day.todayStamp,
           met: t("widget.met", { n: day.metDay }),
           status: t(STATUS[day.fumi]),
-          bubble: t(`today.bubble.${day.bubble}`),
+          bubble: withoutBreakMarks(t(`today.bubble.${day.bubble}`)),
           band: day.band,
         },
         week: { title: t("widget.weekTitle"), subtitle: t("widget.weekSent", { count: day.weekSentDays }), days: day.week.map((c) => cell(c, day.date)) },
@@ -132,7 +132,7 @@ export function widgetSnapshot({
         letter: {
           date: t("widget.letterDate", { month: Number(day.date.slice(5, 7)), day: Number(day.date.slice(8)) }),
           // 소식을 끈 사람에게는 소식을 보이지 않는다(앱 우체통과 같다)
-          body: newsOn ? t(`news.items.${day.newsId}`) : t("widget.newsOff", { name }),
+          body: newsOn ? withoutBreakMarks(t(`news.items.${day.newsId}`)) : t("widget.newsOff", { name }),
           sign,
           off: !newsOn,
         },

@@ -80,11 +80,23 @@ test("엽서 그림 면에 골목(우체통)이 후미와 함께 그려진다", 
 });
 
 test("AC-3 AC-6 일본어 엽서는 답장을 일본어 손글씨(하치마루 팝)로 그린다", async ({ page }) => {
+  // 엽서에 그린 글자를 모아, 화면에서만 쓰는 줄바꿈 표시가 섞이지 않는지 본다
+  await page.addInitScript(() => {
+    const drawn: string[] = ((window as unknown as { drawn: string[] }).drawn = []);
+    const fillText = CanvasRenderingContext2D.prototype.fillText;
+    CanvasRenderingContext2D.prototype.fillText = function (text, ...at) {
+      drawn.push(text);
+      return fillText.call(this, text, ...at);
+    };
+  });
   await recordAndShare(page, "ja", "いい感じ", "ポストに入れる", /返事が届きました/, "友だちに渡す");
   const preview = page.getByRole("img", { name: /返事カードのプレビュー/ });
   await expect(preview).toHaveAttribute("data-font", "--font-hachi-maru-pop");
   await expect(preview).toHaveAttribute("data-font-ready", "true");
   await expect(preview).toHaveAttribute("data-fits", "true");
+  const drawn = await page.evaluate(() => (window as unknown as { drawn: string[] }).drawn.join(""));
+  expect(drawn).toContain("ふみ");
+  expect(drawn).not.toContain("\u200b");
 });
 
 test("AC-3 AC-6 영어 엽서는 답장을 손글씨(개구)로 그린다", async ({ page }) => {
@@ -117,6 +129,12 @@ test("AC-2 쪽지 링크는 미리보기 이미지를 가지고, 나도 오늘 �
   await page.getByRole("link", { name: "나도 오늘 기록하기" }).click();
   await expect(page).toHaveURL(/\/ko\/app$/);
   expect((await request.get("/ko/n/nope")).status()).toBe(404);
+});
+
+test("일본어 쪽지 링크의 설명에는 화면에서만 쓰는 줄바꿈 표시가 없다", async ({ page }) => {
+  await page.goto("/ja/n/c14");
+  await expect(page.locator('meta[name="description"]')).toHaveAttribute("content", "そばにいるよ。");
+  await expect(page.locator('meta[property="og:description"]')).toHaveAttribute("content", "そばにいるよ。");
 });
 
 test("AC-6 첫 쪽지도 공유 링크와 미리보기 이미지가 있다", async ({ page, request }) => {

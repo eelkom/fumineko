@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { ERROR_MESSAGES } from "../generated/errorMessages";
-import { LOCALES, messages } from "../src";
+import { LOCALES, messages, withoutBreakMarks } from "../src";
 
 const keys = (obj: object, prefix = ""): string[] =>
   Object.entries(obj).flatMap(([k, v]) =>
@@ -32,6 +32,23 @@ describe("문구", () => {
 
   it("문구에 em dash·en dash를 쓰지 않는다", () => {
     expect(JSON.stringify(messages)).not.toMatch(/[–—]/);
+  });
+
+  it("후미의 일본어 말은 줄을 바꿔도 되는 구마다 표시가 있어, 한 구가 가장 좁은 말풍선의 한 줄(여덟 글자)을 넘지 않는다", () => {
+    const { today, news, note, yard } = messages.ja;
+    for (const line of [today.bubble, news.items, note.items, yard.speech].flatMap((group) => Object.values(group))) {
+      const phrases = line.split(/\u200b|(?<=[、。])|\n/).filter(Boolean);
+      expect(phrases.filter((p) => p.replace("{friend}", messages.ja.character.pote).replace("{day}", "100").length > 8), line).toEqual([]);
+      // 표시는 구와 구 사이에만 둔다
+      expect(line).not.toMatch(/^\u200b|\u200b$|\u200b\u200b|\s\u200b|\u200b\s/);
+    }
+  });
+
+  it("줄바꿈 표시는 후미의 일본어 말에만 있고, 빼면 글자만 남는다", () => {
+    const marked = LOCALES.flatMap((locale) => base.filter((key) => at(messages[locale], key).includes("\u200b")).map((key) => `${locale} ${key}`));
+    expect(marked.length).toBeGreaterThan(0);
+    for (const key of marked) expect(key).toMatch(/^ja (today\.bubble|news\.items|note\.items|yard\.speech)\./);
+    expect(withoutBreakMarks(messages.ja.note.items.c14)).toBe("そばにいるよ。");
   });
 
   it("AC-1 문구에 가운뎃점을 쓰지 않는다", () => {

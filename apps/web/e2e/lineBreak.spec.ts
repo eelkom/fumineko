@@ -1,3 +1,4 @@
+import { messages } from "@fumineko/i18n/node";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 import { ready, settle } from "./welcome";
 
@@ -139,6 +140,48 @@ for (const width of WIDTHS) {
       );
       expect(over, path).toEqual([]);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), path).toBeLessThanOrEqual(0);
+    }
+  });
+}
+
+for (const width of WIDTHS) {
+  test(`일본어 줄바꿈 AC-1 AC-2 ${width}px에서 후미의 일본어 말은 구 사이에서만 줄을 바꾼다`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    const { today, news, note, yard, character } = messages.ja;
+    const speech = Object.values(yard.speech).map((line) => line.replace("{friend}", character.pote).replace("{day}", "100"));
+    // 만난 첫날의 오늘 화면, 친구가 없는 마당, 포테가 와서 말풍선이 비킨 마당, 후미가 문 앞으로 마중 나온 마당
+    for (const [now, open, said, pose] of [
+      ["2026-12-10T18:30:00+09:00", todayBubble, [today.bubble, news.items], ""],
+      ["2026-12-17T18:30:00+09:00", yardBubble, [news.items, note.items, speech], ""],
+      ["2026-12-17T18:30:00+09:00", yardBubble, [news.items, note.items, speech], "greet"],
+      ["2027-01-08T18:30:00+09:00", yardBubble, [news.items, note.items, speech], ""],
+      ["2027-01-08T18:30:00+09:00", yardBubble, [news.items, note.items, speech], "greet"],
+    ] as const) {
+      await page.clock.setFixedTime(new Date(now));
+      const bubble = await open(page, "ja");
+      await page.evaluate(() => document.fonts.ready);
+      const cut = await bubble.evaluate((el, [all, pose]) => {
+        if (pose) el.closest("section")!.dataset.pose = pose;
+        const text = el.querySelector("span")!;
+        return all.flatMap((line) => {
+          el.style.width = "";
+          text.textContent = line;
+          const node = text.firstChild as Text;
+          let top: number | undefined;
+          const split: string[] = [];
+          for (let i = 0; i < node.length; i++) {
+            if (/[\u200b\n]/.test(line[i]!)) continue;
+            const range = document.createRange();
+            range.setStart(node, i);
+            range.setEnd(node, i + 1);
+            const y = range.getClientRects()[0]!.top;
+            if (top !== undefined && Math.abs(y - top) > 4 && !/[\u200b\n、。]/.test(line[i - 1]!)) split.push(`${line.slice(0, i)} / ${line.slice(i)}`);
+            top = y;
+          }
+          return split;
+        });
+      }, [said.flatMap((group) => Object.values(group)), pose] as const);
+      expect.soft(cut, `${now} ${pose}`).toEqual([]);
     }
   });
 }
