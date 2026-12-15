@@ -68,6 +68,25 @@
       "stroke": "#e6e6e6",
       "strokeWidth": 1.2000000476837158
     },
+    "256:22821": {
+      "name": "4,900원",
+      "type": "TEXT",
+      "frame": "256:21668",
+      "x": 207,
+      "y": 534,
+      "w": 94,
+      "h": 31,
+      "fill": null,
+      "stroke": null,
+      "strokeWidth": null,
+      "text": {
+        "characters": "4,900원",
+        "color": "#111111",
+        "fontSize": 26,
+        "fontWeight": 700,
+        "lineHeight": null
+      }
+    },
     "256:22827": {
       "name": "버튼 (연간 고른 뒤)",
       "type": "FRAME",

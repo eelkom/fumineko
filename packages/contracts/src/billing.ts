@@ -23,7 +23,7 @@ export type PriceRegion = "KR" | "JP" | "US" | "GB" | "AU" | "CA" | "EU";
  * 이 표는 상품 설정과 테스트의 기준이다. founding은 출시 첫 14일의 평생 창립가다
  */
 export const DANGOL_PRICES = {
-  KR: { currency: "KRW", yearly: 39000, monthly: 5900, lifetime: 99000, founding: 80000 },
+  KR: { currency: "KRW", yearly: 39000, monthly: 4900, lifetime: 99000, founding: 80000 },
   JP: { currency: "JPY", yearly: 4800, monthly: 700, lifetime: 12000, founding: 9800 },
   US: { currency: "USD", yearly: 34.99, monthly: 5.99, lifetime: 89.99, founding: 74.99 },
   GB: { currency: "GBP", yearly: 29.99, monthly: 4.99, lifetime: 74.99, founding: 61.99 },

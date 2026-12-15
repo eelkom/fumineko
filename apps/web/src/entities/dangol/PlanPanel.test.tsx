@@ -9,7 +9,7 @@ import { PlanPanel, type StatusLine } from "./PlanPanel";
 afterEach(cleanup);
 
 const YEARLY: DangolOffer = { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true };
-const MONTHLY: DangolOffer = { plan: "monthly", priceString: "5,900원", price: 5900, currencyCode: "KRW", trial: false };
+const MONTHLY: DangolOffer = { plan: "monthly", priceString: "4,900원", price: 4900, currencyCode: "KRW", trial: false };
 const LIFETIME: DangolOffer = { plan: "lifetime", priceString: "99,000원", price: 99000, currencyCode: "KRW", trial: false };
 
 function panel({ offers = [YEARLY, MONTHLY, LIFETIME], busy = false, line = null, foundingUntil = null, retry = true }: { offers?: DangolOffer[] | null; busy?: boolean; line?: StatusLine; foundingUntil?: string | null; retry?: boolean } = {}) {
@@ -27,7 +27,7 @@ describe("결제 칸", () => {
     const plans = within(region).getAllByRole("radio");
     expect(plans.map((p) => p.getAttribute("aria-checked"))).toEqual(["true", "false"]);
     expect(plans[0]!.textContent).toBe("연간7일 무료39,000원7일 무료 체험 뒤 결제1년마다 자동 갱신한 달 3,250원꼴");
-    expect(plans[1]!.textContent).toBe("월간5,900원체험 없이 바로 시작매달 자동 갱신");
+    expect(plans[1]!.textContent).toBe("월간4,900원체험 없이 바로 시작매달 자동 갱신");
     expect(cta().textContent).toBe("7일 무료로 시작하기");
     await userEvent.click(cta());
     expect(onBuy).toHaveBeenLastCalledWith("yearly");
@@ -42,8 +42,8 @@ describe("결제 칸", () => {
     const [yearly, monthly] = within(region).getAllByRole("radio");
     await userEvent.click(monthly!);
     expect([yearly!, monthly!].map((p) => p.getAttribute("aria-checked"))).toEqual(["false", "true"]);
-    expect(cta().textContent).toBe("월간 5,900원으로 시작하기");
-    expect(region.textContent).toContain("월간은 5,900원이 바로 결제되고 매달 자동 갱신돼요.");
+    expect(cta().textContent).toBe("월간 4,900원으로 시작하기");
+    expect(region.textContent).toContain("월간은 4,900원이 바로 결제되고 매달 자동 갱신돼요.");
     await userEvent.click(cta());
     expect(onBuy).toHaveBeenLastCalledWith("monthly");
     await userEvent.click(yearly!);
@@ -53,7 +53,7 @@ describe("결제 칸", () => {
   it("AC-2 연간 상품이 없으면 월간이 골라져 있다", () => {
     const { region, cta } = panel({ offers: [MONTHLY, LIFETIME] });
     expect(within(region).getAllByRole("radio").map((p) => p.getAttribute("aria-checked"))).toEqual(["true"]);
-    expect(cta().textContent).toBe("월간 5,900원으로 시작하기");
+    expect(cta().textContent).toBe("월간 4,900원으로 시작하기");
   });
 
   it("AC-3 체험 자격이 없으면 체험 말을 숨기고 연간 가격으로 바로 시작한다고 알린다", () => {

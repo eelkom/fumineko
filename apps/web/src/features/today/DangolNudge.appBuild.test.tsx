@@ -20,7 +20,7 @@ vi.mock("@/platform/billing/service", () => ({
     },
     offers: async (): Promise<DangolOffer[]> => [
       { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true },
-      { plan: "monthly", priceString: "5,900원", price: 5900, currencyCode: "KRW", trial: false },
+      { plan: "monthly", priceString: "4,900원", price: 4900, currencyCode: "KRW", trial: false },
       { plan: "lifetime", priceString: "99,000원", price: 99000, currencyCode: "KRW", trial: false },
     ],
     purchase: vi.fn(),
