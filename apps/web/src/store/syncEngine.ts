@@ -50,7 +50,7 @@ function applyIncoming(repo: WebRepository, received: readonly SyncRecord[], joi
       let incoming = received.filter((r) => r.kind === kind).map((r) => r.body as RecordMeta);
       if (!incoming.length) continue;
       const mine = joining ? local[kind].filter((r) => !SHARED_IDS.has(r.id)) : local[kind];
-      // 처음 붙는 기기의 프로필은 계정 것을 따르되, 로그인 전에 그 기기에서 채운 단골 상자와 결제한 적은 더한다
+      // 처음 붙는 기기의 프로필은 계정 것을 따르되, 로그인 전에 그 기기에서 채운 것(마음, 만난 친구, 단골 상자, 결제한 적)은 더한다
       if (joining && kind === "profile") {
         const device = new Map((local.profile as Profile[]).map((p) => [p.id, p]));
         incoming = (incoming as Profile[]).map((r) => joinedProfile(r, device.get(r.id)));

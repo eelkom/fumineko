@@ -313,6 +313,22 @@ describe("마당 상태 동기화", () => {
     expect(server.rows("u1").find((r) => r.kind === "profile")?.body).toMatchObject({ yard: { tried: box, paid: true } });
   });
 
+  it("#563 로그인 전에 계정보다 마음을 더 키운 기기가 붙으면 그 단계와 만난 친구가 계정에 올라가고 다른 기기로도 내려온다", async () => {
+    const server = fakeServer();
+    const a = createMemoryRepository();
+    await dress(a, (y) => ({ ...y, cells: 5, level: 1, friendsMet: ["pote"] }));
+    await sync(a, server.forUser("u1"), { consent: true });
+    tick(60);
+    const b = createMemoryRepository();
+    await dress(b, (y) => ({ ...y, cells: 18, level: 3, friendsMet: ["soba"] }));
+    await sync(b, server.forUser("u1"));
+    const grown = { cells: 18, level: 3, friendsMet: ["pote", "soba"] };
+    expect(await yardOf(b)).toMatchObject(grown);
+    expect(server.rows("u1").find((r) => r.kind === "profile")?.body).toMatchObject({ yard: grown });
+    await sync(a, server.forUser("u1"));
+    expect(await yardOf(a)).toMatchObject(grown);
+  });
+
   it("#550 올리기가 실패해도 고친 마당은 기기에 남고, 다음 동기화에 올라간다", async () => {
     const server = fakeServer();
     const remote = server.forUser("u1");
