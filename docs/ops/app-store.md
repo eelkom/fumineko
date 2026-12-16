@@ -42,35 +42,35 @@ App Store Connect(이하 ASC)에 넣는 문구와 답을 한곳에 둔다. 앱�
 하루 30자, 한 줄이면 충분해요.
 오늘 쓰면 후미가 5cm 길어져요.
 
-일기가 늘 작심삼일이었다면
+■ 일기가 늘 작심삼일이었다면
 기분 우표를 한 장 고르고 한 줄만 적으세요. 쓸 말이 없으면 우표만 붙여도 돼요.
 며칠 쉬어도 괜찮아요. 후미는 줄어들지 않아요.
 
-어디까지 길어질까요?
+■ 어디까지 길어질까요?
 처음엔 연필만 하다가 바게트를 지나, 언젠가는 고래만큼 길어져요.
 후미의 긴 허리에는 그동안 붙인 우표가 그대로 남아요.
 
-한 달 내 기분이 한눈에
+■ 한 달 내 기분이 한눈에
 붙인 우표가 모여 달력이 돼요. 날짜를 누르면 그날 쓴 한 줄과 후미가 남긴 쪽지를 다시 볼 수 있어요.
 
-친구들도 놀러 와요
+■ 친구들도 놀러 와요
 7일째 되는 날, 강아지 소바가 와서 후미 등에서 낮잠을 자요. 포테와 유즈도 차례로 찾아와요.
 기다리는 동안 후미를 쓰다듬고, 밤에는 불을 꺼 재워 주세요.
 
-홈 화면에 누운 후미
+■ 홈 화면에 누운 후미
 긴 후미 위젯을 두면 앱을 열지 않아도 후미가 보여요.
 
-일기는 무료, 광고는 없어요
+■ 일기는 무료, 광고는 없어요
 가입 없이 바로 쓸 수 있고 일기는 기기에 저장돼요. 로그인하면 다른 기기에서도 이어져요.
 
-더 놀고 싶다면, 후미네 단골
+■ 더 놀고 싶다면, 후미네 단골
 - 친구들이 날마다 번갈아 놀러 와요
 - 마당에 해가 뜨고 노을이 져요
 - 방울 모자와 목도리를 씌우고, 마당에 눈을 내려요
 - 이모티콘 20컷을 친구에게 보내요
 - 마당, 편지, 감정 달력 위젯과 앱 아이콘, 계절 선물을 받아요
 
-이용권 안내
+■ 이용권 안내
 - 연간(7일 무료 체험), 월간, 평생(한 번 결제). 가격은 결제 전에 앱에서 보여 드려요
 - 연간과 월간은 자동으로 갱신돼요. 기간이 끝나기 24시간 전까지 해지하지 않으면 다음 기간이 결제돼요
 - 해지와 관리는 App Store 계정 설정의 구독에서 할 수 있어요
@@ -113,35 +113,35 @@ I wrote a diary. My cat got longer.
 One line a day is all it takes.
 Write today, and Fumi grows 5 cm.
 
-If you always quit diaries by day three
+■ If you always quit diaries by day three
 Pick a mood stamp and write one line. Nothing to say? Just the stamp is fine.
 Take a few days off if you like. Fumi never gets shorter.
 
-How long can a cat get?
+■ How long can a cat get?
 First a pencil, then a baguette, and one day a whale.
 Every stamp you use stays on Fumi's long body.
 
-Your whole month at a glance
+■ Your whole month at a glance
 Your stamps gather into a calendar. Tap a day to see the line you wrote and the note Fumi left you.
 
-Friends come over, too
+■ Friends come over, too
 On day 7, Soba the puppy arrives and naps on Fumi's back. Pote and Yuzu visit later on.
 While you wait, pet Fumi, and turn off the light at bedtime.
 
-Fumi on your Home Screen
+■ Fumi on your Home Screen
 Add the long Fumi widget and see Fumi without opening the app.
 
-The diary is free, with no ads
+■ The diary is free, with no ads
 Start right away without signing up. Your diary is stored on your device. Sign in to continue on your other devices.
 
-Want to play more? Become a member
+■ Want to play more? Become a member
 - Friends take turns visiting every day
 - The sun rises and sets over the yard
 - Dress Fumi in a pom-pom hat and scarf, and let it snow in the yard
 - Send 20 Fumi stickers to your friends
 - Get yard, letter and mood calendar widgets, app icons and seasonal gifts
 
-Plans
+■ Plans
 - Yearly (with a 7-day free trial), monthly, and lifetime (one payment). Prices are shown in the app before you buy
 - Yearly and monthly plans renew automatically unless canceled at least 24 hours before the end of the period
 - Manage or cancel in your App Store account settings
@@ -184,35 +184,35 @@ Contact contact@fumineko.com
 1日30文字、ひとことで十分です。
 今日書くと、ふみが5cmのびます。
 
-日記がいつも三日坊主だったら
+■ 日記がいつも三日坊主だったら
 気分の切手を1枚選んで、ひとことだけ書いてください。書くことがなければ、切手だけでも大丈夫です。
 何日か休んでも平気です。ふみは短くなりません。
 
-どこまでのびるでしょう
+■ どこまでのびるでしょう
 はじめはえんぴつ、次はバゲット、いつかはクジラの長さまで。
 ふみの長い胴には、これまで貼った切手がそのまま残ります。
 
-ひと月の気分がひと目で
+■ ひと月の気分がひと目で
 貼った切手が集まって、カレンダーになります。日付を押すと、その日のひとことと、ふみが残したメモをまた読めます。
 
-友だちも遊びに来ます
+■ 友だちも遊びに来ます
 7日目に、子犬の「そば」が来て、ふみの背中でお昼寝します。「ぽて」と「ゆず」も順番にやって来ます。
 待っているあいだは、ふみをなでて、夜は明かりを消して寝かせてあげてください。
 
-ホーム画面にごろんとふみ
+■ ホーム画面にごろんとふみ
 長いふみのウィジェットを置くと、アプリを開かなくてもふみに会えます。
 
-日記は無料、広告はありません
+■ 日記は無料、広告はありません
 登録なしですぐに書けて、日記は端末に保存されます。ログインすると、ほかの端末でも続きが書けます。
 
-もっと遊びたいなら、常連さん
+■ もっと遊びたいなら、常連さん
 - 友だちが毎日かわるがわる遊びに来ます
 - 庭に朝日がのぼり、夕焼けになります
 - ぼんぼり帽子やマフラーを着せて、庭に雪を降らせます
 - ふみのスタンプ20枚を友だちに送れます
 - 庭、手紙、気分カレンダーのウィジェット、アプリアイコン、季節の贈りものがもらえます
 
-プランについて
+■ プランについて
 - 年間(7日間の無料体験つき)、月間、ずっと(1回払い)。価格は購入前にアプリで表示します
 - 年間と月間は自動で更新されます。期間が終わる24時間前までに解約しないと、次の期間の料金がかかります
 - 解約と管理は、App Storeのアカウント設定のサブスクリプションからできます
