@@ -167,6 +167,7 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 
 - preview와 production은 같은 PostHog·Sentry 프로젝트를 쓴다. Sentry는 이벤트의 environment(`vercel-preview`·`vercel-production`)로, PostHog는 모든 이벤트에 붙는 `deploy_env`(Vercel이 넣는 `NEXT_PUBLIC_VERCEL_ENV`)로 나눠 본다
 - 앱 빌드(`pnpm build:app`)는 웹과 같은 PostHog·Sentry 프로젝트로 보내고, Sentry environment `app`과 PostHog `deploy_env` `app`으로 나눠 본다. 값은 앱을 빌드하는 기기의 `apps/web/.env`에 운영자가 직접 넣는다(`NEXT_PUBLIC_POSTHOG_KEY`, `NEXT_PUBLIC_POSTHOG_HOST`, `NEXT_PUBLIC_SENTRY_DSN`, `SENTRY_AUTH_TOKEN`). 키나 DSN이 비면 빌드 끝에 경고 한 줄이 나오고 그 묶음은 아무 데도 보내지 않는다. 토큰이 있으면 소스맵을 `nobinobi-web`에 올리고, 앱 묶음에는 `.map` 파일을 남기지 않는다(`apps/web/scripts/app-export.mjs`)
+- iOS 앱과 Android 앱은 운영체제로 나눠 본다. Sentry는 `environment:app os.name:Android`로 찾고, PostHog는 `deploy_env = app`에 `OS`(`$os`) 조건을 더한다. 화면이 뜨기 전이나 네이티브 코드에서 앱이 통째로 꺼지는 오류는 Sentry에 오지 않으므로 Android는 Play Console의 Android vitals에서 본다
 - 앱에는 주소창이 없어 `?internal=1`을 쓸 수 없다. 운영자 계정(아래 `internal` 표시)으로 로그인하면 그 앱이 이용 분석에서 빠진다. 오류 수집은 웹처럼 운영자도 뺀다는 구분이 없다
 - E2E(`pnpm --filter @fumineko/web e2e`)는 프로덕션 빌드라 키와 DSN을 비우고 빌드한다(`apps/web/playwright.config.ts`)
 - 코드에서도 PostHog의 자동 수집, 세션 녹화, 히트맵, 데드 클릭, 성능, 예외, 설문을 끈다. 대시보드 설정이 바뀌어도 코드가 막는다. 익명 기기 식별자는 쿠키 없이 localStorage(`ph_*`)에만 두고, 로그인하면 계정 식별자에 `fumineko:` 접두어를 붙인 SHA-256으로 `identify`하며(사람 프로필은 이때만 생긴다), 로그아웃하면 `reset`한다. 설정의 이용 분석 끄기, GPC, 내 기기 표시는 `consent.ts`의 판정 하나를 PostHog와 Vercel 방문 통계가 함께 따른다
