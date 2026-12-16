@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 토큰 color.bg. 창과 웹뷰의 바탕이다 -->
+    <color name="paper">#FCFAF6</color>
+    <!-- 토큰 color.mood.4. 켜는 화면과 앱 아이콘의 바탕이다 -->
+    <color name="launch_background">#F3CD6A</color>
+</resources>
