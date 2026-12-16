@@ -4,10 +4,10 @@ You can use Fumineko without signing in. If you created an account by signing in
 
 ## Deleting in the Service
 
-1. Sign in the way you created the account. Google sign-in is in the web app and the app; Apple sign-in is only in the app.
+1. Sign in the way you created the account. Google sign-in is in the web app and the app; Apple sign-in is only in the iPhone app.
 2. Open the Fumi tab in the bottom navigation and tap the gear at the top right to open Settings.
 3. Under Account, tap Delete account.
-4. Choose whether to keep the records on this device, then tap Delete account. For an account signed in with Apple, an Apple confirmation appears once more, and confirming it also disconnects Sign in with Apple.
+4. Choose whether to keep the records on this device, then tap Delete account. For an account signed in with Apple in the iPhone app, an Apple confirmation appears once more, and confirming it also disconnects Sign in with Apple.
 
 ## What is deleted
 
@@ -34,7 +34,7 @@ See the [Privacy Policy](/privacy) for details.
 - Records left on other devices or browsers must be deleted there. Deleting that browser's site data deletes them too.
 - If you sign in again with the same Google or Apple account after deleting, you start with a new, empty account.
 - You can disconnect Fumineko in the list of connected apps in your Google account settings.
-- For an account signed in with Apple, deleting it in the app also disconnects Sign in with Apple. To disconnect it yourself, open your Apple Account in the device Settings, go to Sign-In & Security, and remove Fumineko from the Sign in with Apple list.
+- For an account signed in with Apple, deleting it in the iPhone app also disconnects Sign in with Apple. To disconnect it yourself, open your Apple Account in the iPhone Settings, go to Sign-In & Security, and remove Fumineko from the Sign in with Apple list.
 
 ## If you cannot get into the Service
 
