@@ -22,6 +22,16 @@ html {
   --safe-area-bottom: max(env(safe-area-inset-bottom), var(--native-safe-area-bottom, 0px));
 }
 
+/*
+ * 한 단 바깥을 칠하는 넓은 화면(520부터) 전까지는 단이 화면을 가득 채워, 큰 아이폰(430, 440)에서 양옆에 띠가 생기지 않는다.
+ * 화면 폭(vw)을 쓰면 폭이 바뀔 때 최대 폭도 움직이고, 움직임 줄이기의 짧은 전환 때문에 말풍선이 옛 폭으로 재므로 고정 값을 쓴다
+ */
+@media (max-width: 519.98px) {
+  :root {
+    --space-column: 520px;
+  }
+}
+
 /* 네이티브 앱처럼 어느 페이지에서도 스크롤바를 그리지 않는다. 스크롤은 휠, 트랙패드, 터치, 키보드로 그대로 된다 */
 * {
   scrollbar-width: none;
