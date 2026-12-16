@@ -19,9 +19,9 @@ struct YardWidgetView: View {
                 let slot = day.yard.slot(hour: LocalDay.calendar.component(.hour, from: entry.date))
                 let hour = snapshot.hourText(at: entry.date, calendar: LocalDay.calendar)
                 if family == .systemLarge {
-                    large(day.yard, slot, label: snapshot.yard.label, oneLine: Self.oneLine(slot.title, locale: snapshot.locale))
+                    large(day.yard, slot, text: snapshot.yard, locale: snapshot.locale, oneLine: Self.oneLine(slot.title, locale: snapshot.locale))
                 } else {
-                    medium(day.yard, slot, label: snapshot.yard.label, hour: hour)
+                    medium(day.yard, slot, text: snapshot.yard, locale: snapshot.locale, hour: hour)
                 }
             }
         } else {
@@ -42,12 +42,12 @@ struct YardWidgetView: View {
             .lineLimit(1)
     }
 
-    private func medium(_ yard: WidgetDay.Yard, _ slot: WidgetDay.Yard.Slot, label text: String, hour: String) -> some View {
+    private func medium(_ yard: WidgetDay.Yard, _ slot: WidgetDay.Yard.Slot, text: WidgetSnapshot.YardText, locale: String, hour: String) -> some View {
         let lines = slot.title.split(separator: "\n").map(String.init)
         return WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
-            YardWindow(yard: yard, slot: slot, size: CGSize(width: 170, height: 146), stage: YardWindow.mediumStage)
+            YardWindow(yard: yard, slot: slot, home: text.home, locale: locale, size: CGSize(width: 170, height: 146), stage: YardWindow.mediumStage)
                 .at(12, 12, 170, 146)
-            label(text).frame(width: 104, alignment: .leading).offset(x: 194, y: 22)
+            label(text.label).frame(width: 104, alignment: .leading).offset(x: 194, y: 22)
             ForEach(Array(lines.prefix(2).enumerated()), id: \.offset) { index, line in
                 Text(line)
                     .font(.system(size: 15, weight: .bold))
@@ -76,10 +76,10 @@ struct YardWidgetView: View {
         .accessibilityLabel(Text("\(lines.joined(separator: " ")), \(yard.met), \(hour)"))
     }
 
-    private func large(_ yard: WidgetDay.Yard, _ slot: WidgetDay.Yard.Slot, label text: String, oneLine: String) -> some View {
+    private func large(_ yard: WidgetDay.Yard, _ slot: WidgetDay.Yard.Slot, text: WidgetSnapshot.YardText, locale: String, oneLine: String) -> some View {
         WidgetCanvas(width: WidgetSize.large.width, height: WidgetSize.large.height) {
-            label(text).frame(width: 200, alignment: .leading).offset(x: 16, y: 18)
-            YardWindow(yard: yard, slot: slot, size: CGSize(width: 332, height: 276), stage: YardWindow.largeStage)
+            label(text.label).frame(width: 200, alignment: .leading).offset(x: 16, y: 18)
+            YardWindow(yard: yard, slot: slot, home: text.home, locale: locale, size: CGSize(width: 332, height: 276), stage: YardWindow.largeStage)
                 .at(16, 40, 332, 276)
             ToneStamp(tone: slot.tone).at(16, 330, 20, 24)
             Text(oneLine)
@@ -106,6 +106,8 @@ struct YardWidgetView: View {
 struct YardWindow: View {
     let yard: WidgetDay.Yard
     let slot: WidgetDay.Yard.Slot
+    let home: String?
+    let locale: String
     let size: CGSize
     /// 액자 안 무대 자리. 액자보다 크면 넘친 곳은 잘린다
     let stage: CGRect
@@ -118,7 +120,7 @@ struct YardWindow: View {
         let scale = stage.width / YardStage.size.width
         ZStack(alignment: .topLeading) {
             Color.white
-            YardStage(yard: yard, slot: slot)
+            YardStage(yard: yard, slot: slot, home: home, locale: locale)
                 .scaleEffect(scale, anchor: .topLeading)
                 .offset(x: stage.minX, y: stage.minY)
             LinearGradient(colors: [Color.black.opacity(0.18), Color.black.opacity(0)], startPoint: .top, endPoint: .bottom)
@@ -134,11 +136,15 @@ struct YardWindow: View {
 struct YardStage: View {
     let yard: WidgetDay.Yard
     let slot: WidgetDay.Yard.Slot
+    let home: String?
+    let locale: String
 
     static let size = CGSize(width: 332, height: 329.33)
 
     /// 그림마다 무대 안 자리
     enum Place {
+        /// 하늘 그림 속 집 간판의 테두리 안쪽
+        static let sign = CGRect(x: 14, y: 147, width: 24.2, height: 8.7)
         static let fumi = CGRect(x: 108.0, y: 244.4, width: 148.33, height: 82.33)
         static let head = CGRect(x: 180.0, y: 248.8, width: 66.67, height: 35.67)
         static let nightcap = CGRect(x: 180.0, y: 246.6, width: 66.67, height: 38)
@@ -163,6 +169,9 @@ struct YardStage: View {
         let gathered = slot.friends.count == WidgetFriend.allCases.count
         ZStack(alignment: .topLeading) {
             Art("yard-sky-\(slot.sky.rawValue)").at(0, 0, Self.size.width, Self.size.height)
+            if let home {
+                HomeSign(text: home, locale: locale, night: slot.sky == .night).at(Place.sign)
+            }
             if let theme = yard.theme {
                 Art("yard-theme-\(theme.rawValue)").at(Place.theme)
             }
@@ -181,6 +190,28 @@ struct YardStage: View {
             }
         }
         .frame(width: Self.size.width, height: Self.size.height, alignment: .topLeading)
+    }
+}
+
+/// 집 간판 글. 하늘 그림의 간판에는 한국어가 그려져 있어 간판 바탕색으로 덮고 앱이 넘긴 그 언어의 글을 쓴다
+struct HomeSign: View {
+    let text: String
+    let locale: String
+    let night: Bool
+
+    static let textSize = HandFont.Size(base: 8, japanese: 6)
+    static let minScale: CGFloat = 0.7
+    /// 밤 하늘 그림의 간판 바탕
+    static let nightPaper = Color(red: 241 / 255, green: 235 / 255, blue: 225 / 255)
+
+    var body: some View {
+        Text(text)
+            .font(HandFont.font(locale, Self.textSize))
+            .foregroundColor(FuminekoColor.brown.opacity(night ? 0.85 : 0.75))
+            .lineLimit(1)
+            .minimumScaleFactor(Self.minScale)
+            .frame(width: YardStage.Place.sign.width, height: YardStage.Place.sign.height)
+            .background(night ? Self.nightPaper : Color.white)
     }
 }
 

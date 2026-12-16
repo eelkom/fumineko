@@ -10,7 +10,7 @@ const sampleSnapshot: WidgetSnapshot = {
   version: WIDGET_SNAPSHOT_VERSION,
   locale: "ko",
   dangol: { regular: true, until: "2026-12-20T09:30:00.000Z" },
-  yard: { label: "FUMI'S YARD", hours: Array.from({ length: 24 }, (_, h) => `${h}시`) },
+  yard: { label: "FUMI'S YARD", home: "후미네", hours: Array.from({ length: 24 }, (_, h) => `${h}시`) },
   lock: { yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골 전용", action: "눌러서 단골 혜택 보기" },
   days: [
     {

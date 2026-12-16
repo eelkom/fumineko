@@ -61,6 +61,27 @@ final class WidgetYardTests: XCTestCase {
         XCTAssertLessThan(YardStage.Place.pote.maxY, YardStage.Place.fumi.minY)
     }
 
+    func testAC2_집_간판은_예시에서도_앱_마당과_같은_글이고_간판_칸에_들어간다() throws {
+        for locale in AppMessages.locales {
+            let home = try AppMessages.load(locale).yard.stage.home
+            XCTAssertEqual(try XCTUnwrap(WidgetSnapshot.sample(locale: locale)).yard.home, home)
+            _ = HandFont.font(locale, HomeSign.textSize)
+            let font = try XCTUnwrap(UIFont(name: HandFont.name(locale), size: HomeSign.textSize.points(locale)))
+            let width = (home as NSString).size(withAttributes: [.font: font]).width
+            XCTAssertLessThanOrEqual(width * HomeSign.minScale, YardStage.Place.sign.width, locale)
+        }
+    }
+
+    func testAC3_간판_글이_없는_예전_자료도_읽는다() throws {
+        let url = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "widget-snapshot", withExtension: "json"))
+        var json = try XCTUnwrap(JSONSerialization.jsonObject(with: Data(contentsOf: url)) as? [String: Any])
+        var yard = try XCTUnwrap(json["yard"] as? [String: Any])
+        yard["home"] = nil
+        json["yard"] = yard
+        let old = try XCTUnwrap(WidgetSnapshot.decode(JSONSerialization.data(withJSONObject: json)))
+        XCTAssertNil(old.yard.home)
+    }
+
     func testAC1_AC3_무대에_쓰는_그림이_모두_있다() {
         var names = WidgetSky.allCases.map { "yard-sky-\($0.rawValue)" }
         names += WidgetFace.allCases.map { "yard-fumi-\($0.rawValue)" }

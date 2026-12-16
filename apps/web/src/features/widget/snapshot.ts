@@ -102,7 +102,7 @@ export function widgetSnapshot({
     version: WIDGET_SNAPSHOT_VERSION,
     locale,
     dangol: { regular: dangol.regular, until: dangol.regular && dangol.until ? dangol.until.toISOString() : null },
-    yard: { label: t("widget.yard.label"), hours },
+    yard: { label: t("widget.yard.label"), home: t("yard.stage.home"), hours },
     lock: {
       yard: t("widget.gallery.yardName"),
       calendar: t("widget.gallery.calendarName"),

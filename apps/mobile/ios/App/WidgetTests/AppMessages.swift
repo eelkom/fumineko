@@ -7,6 +7,11 @@ struct AppMessages: Decodable {
     struct News: Decodable { let items: [String: String] }
     struct Widget: Decodable { let newsOff: String }
     struct Character: Decodable { let fumi: String }
+    struct Yard: Decodable {
+        struct Stage: Decodable { let home: String }
+        let stage: Stage
+    }
+    let yard: Yard
     let today: Today
     let news: News
     let widget: Widget
