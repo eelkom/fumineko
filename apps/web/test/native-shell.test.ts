@@ -163,3 +163,50 @@ it("특정상거래법 표기 AC-3 동작 환경이 iOS 앱의 최소 버전과 
   expect(min).toBeTruthy();
   for (const locale of LEGAL_LOCALES) expect(legalMarkdown("tokushoho", locale), locale).toContain(`iOS ${min}`);
 });
+
+describe("개인정보 매니페스트", () => {
+  const manifest = read("../mobile/ios/App/App/PrivacyInfo.xcprivacy");
+  const APPLE_NAMES: Record<string, string> = {
+    "이메일 주소": "EmailAddress",
+    이름: "Name",
+    "기타 사용자 콘텐츠": "OtherUserContent",
+    "구입 내역": "PurchaseHistory",
+    "사용자 ID": "UserID",
+    "기기 ID": "DeviceID",
+    "제품 상호 작용": "ProductInteraction",
+    "대략적인 위치": "CoarseLocation",
+    "성능 데이터": "PerformanceData",
+    "기타 데이터": "OtherDataTypes",
+    "충돌 데이터": "CrashData",
+    "기타 진단 데이터": "OtherDiagnosticData",
+  };
+  const APPLE_PURPOSES: Record<string, string> = { "앱 기능": "AppFunctionality", 분석: "Analytics" };
+
+  it("AC-1 추적하지 않고, 앱 자신의 UserDefaults를 쓰는 이유를 적는다", () => {
+    expect(manifest).toMatch(/<key>NSPrivacyTracking<\/key>\s*<false\/>/);
+    expect(manifest).toMatch(/<string>NSPrivacyAccessedAPICategoryUserDefaults<\/string>\s*<key>NSPrivacyAccessedAPITypeReasons<\/key>\s*<array>\s*<string>CA92\.1<\/string>/);
+    expect(read("../mobile/ios/App/App.xcodeproj/project.pbxproj")).toContain("PrivacyInfo.xcprivacy in Resources */,");
+  });
+
+  it("AC-2 모으는 데이터, 연결 여부, 목적이 App Store 개인정보 라벨 표와 같다", () => {
+    const section = read("../../docs/ops/app-store.md").split("## 개인정보 라벨 답")[1]?.split("\n## ")[0] ?? "";
+    const labels = section
+      .split("\n")
+      .filter((line) => line.startsWith("| ") && !/^\| (Apple 항목|---)/.test(line))
+      .flatMap((line) => {
+        const [names = "", , purposes = "", linked] = line.split("|").slice(1, -1).map((cell) => cell.trim());
+        return names.split(", ").map((name) => `${APPLE_NAMES[name] ?? name} ${linked === "예"} ${purposes.replace(/\(.*?\)/g, "").split(", ").map((p) => APPLE_PURPOSES[p] ?? p).join()}`);
+      });
+    const declared = manifest
+      .split("<key>NSPrivacyCollectedDataType</key>")
+      .slice(1)
+      .map((item) => {
+        const type = /NSPrivacyCollectedDataType(\w+)<\/string>/.exec(item)?.[1];
+        const linked = /Linked<\/key>\s*<(\w+)\/>/.exec(item)?.[1];
+        expect(item, type).toMatch(/TypeTracking<\/key>\s*<false\/>/);
+        return `${type} ${linked} ${[...item.matchAll(/TypePurpose(\w+)<\/string>/g)].map((m) => m[1]).join()}`;
+      });
+    expect(labels).toHaveLength(12);
+    expect(declared.sort()).toEqual(labels.sort());
+  });
+});

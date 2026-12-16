@@ -283,6 +283,6 @@ Unlocks the same membership features as the other plans. Open the Fumi tab, scro
 - [ ] 공개할 날을 정해 `packages/contracts/src/billing.ts`의 `LAUNCH_DATE`에 적고 그 값으로 빌드한다. 비어 있으면 앱에 창립가 문구가 나오지 않는다
 - [ ] ASC의 나라별 가격이 `packages/contracts`의 `DANGOL_PRICES`와 같은지 대조한다
 - [ ] 평생 창립가(출시 첫 14일 80,000원, FR-BILLING-06)를 공개하는 날에 맞춰 ASC에 예약한다. 설명에 가격을 적지 않은 것도 이 때문이다
-- [ ] 앱의 개인정보 매니페스트(`PrivacyInfo.xcprivacy`)를 더하고 업로드 뒤 Apple의 경고 메일이 없는지 본다
+- [ ] 개인정보 매니페스트(`PrivacyInfo.xcprivacy`)가 든 빌드를 올린 뒤 Apple의 경고 메일이 없는지 본다
 - [ ] 제출할 빌드의 번호와 커밋을 남긴다(#311)
 - [ ] 싱크런 팀원의 ASC 권한을 줄인다

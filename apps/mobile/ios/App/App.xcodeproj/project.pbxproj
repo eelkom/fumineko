@@ -14,6 +14,7 @@
 		1D6E0E85A14F15C5B6A547AC /* widget-sample.ja.json in Resources */ = {isa = PBXBuildFile; fileRef = E7B6B10263E8244B7D08FF60 /* widget-sample.ja.json */; };
 		26C91C052A7A6BE6DB219097 /* FuminekoColor.swift in Sources */ = {isa = PBXBuildFile; fileRef = EFFB28A069D08C16F8B7A62E /* FuminekoColor.swift */; };
 		26E51AC20D9FE4119F144870 /* public in Resources */ = {isa = PBXBuildFile; fileRef = 7E5BBB12596EE01767A6151A /* public */; };
+		33894972445A547C53525D94 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 42299223C1270749CDB36540 /* PrivacyInfo.xcprivacy */; };
 		3B872FC32E4E430D16A9C84F /* widget-sample.en.json in Resources */ = {isa = PBXBuildFile; fileRef = A7309047612DD248AC2BE196 /* widget-sample.en.json */; };
 		3C7B41619C901436E0CC10D8 /* WidgetContract.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3DA59F37C5AA781D3BA67DC9 /* WidgetContract.swift */; };
 		3FB3C8C0634A765EE81D042E /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76989E05CECAD7B8B3C424A7 /* Assets.xcassets */; };
@@ -124,6 +125,7 @@
 		35DC637FC5FD6D843E584642 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
 		39A0EE2A677390D84E31C78A /* FuminekoAppIconPlugin.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FuminekoAppIconPlugin.swift; sourceTree = "<group>"; };
 		3DA59F37C5AA781D3BA67DC9 /* WidgetContract.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WidgetContract.swift; sourceTree = "<group>"; };
+		42299223C1270749CDB36540 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 		45F5CF9CBFA06924C88E31AB /* ja */ = {isa = PBXFileReference; lastKnownFileType = file.storyboard; name = ja; path = ja.lproj/LaunchScreen.storyboard; sourceTree = "<group>"; };
 		49D88A349FD70A9153DD2C03 /* App.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = App.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		4AB026EEDE6BD519C90B3D19 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
@@ -287,6 +289,7 @@
 				8776CD2CC1249496A6F18C86 /* config.xml */,
 				70FBD15B60B003AAE2FE5530 /* Info.plist */,
 				0A9E3CFA3633DE4BB681062A /* LaunchCover.swift */,
+				42299223C1270749CDB36540 /* PrivacyInfo.xcprivacy */,
 				7E5BBB12596EE01767A6151A /* public */,
 				ED2016878D44EAA9692D059F /* SceneDelegate.swift */,
 				D16A769833025B44A55C9659 /* InfoPlist.strings */,
@@ -635,6 +638,7 @@
 				3FB3C8C0634A765EE81D042E /* Assets.xcassets in Resources */,
 				D932171692EA96D2A46B318B /* InfoPlist.strings in Resources */,
 				4FB34C264C0E482A4F3BA9EA /* LaunchScreen.storyboard in Resources */,
+				33894972445A547C53525D94 /* PrivacyInfo.xcprivacy in Resources */,
 				81138B00431411BE1EF97D97 /* capacitor.config.json in Resources */,
 				5E04533C01261A377D816DB8 /* config.xml in Resources */,
 				26E51AC20D9FE4119F144870 /* public in Resources */,
