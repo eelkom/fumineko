@@ -25,7 +25,7 @@ export function launcherHtml() {
   const script = [
     "var saved = null;",
     `try { saved = localStorage.getItem(${JSON.stringify(deviceMemoryKey(APP_LOCALE_MEMORY))}); } catch (e) {}`,
-    // iOS 앱은 기기 언어 목록 전체를 넣어 둔다. 웹뷰의 navigator.languages는 첫 언어 하나뿐이다
+    // 앱은 기기 언어 목록 전체를 넣어 둔다. iOS 웹뷰의 navigator.languages는 첫 언어 하나뿐이다
     `var device = typeof window !== "undefined" && window[${JSON.stringify(APP_DEVICE_LANGUAGES)}];`,
     "var languages = device && device.length ? device : navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language];",
     `var locale = ${pick}(saved, languages, ${JSON.stringify(LOCALES)}, ${JSON.stringify(DEFAULT_LOCALE)});`,

@@ -6,8 +6,14 @@ import { afterMotion } from "@/shared/ui/afterMotion";
 import styles from "./LegalSheet.module.css";
 
 const LEGAL_PAGE_PATHS = Object.values<string>(LEGAL_LINK_PATH);
-/** 화면 끝까지 그리는 앱의 안전 영역. 네이티브가 바깥 문서에만 넣으므로 연 문서에도 옮긴다 */
-const NATIVE_SAFE_AREA = ["--native-safe-area-top", "--native-safe-area-bottom"];
+/**
+ * 화면 끝까지 그리는 앱의 안전 영역과, 연 문서에서 그 값을 받는 변수. 연 문서의 env()는 화면 전체의 값이라고 믿을 수 없고 네이티브도 바깥 문서에만 넣으므로 옮긴다.
+ * 바깥 문서가 이미 고른 값(env()와 네이티브가 넣은 값 중 큰 값)이라 iOS와 Android 모두 맞다
+ */
+const SAFE_AREA = [
+  ["--safe-area-top", "--native-safe-area-top"],
+  ["--safe-area-bottom", "--native-safe-area-bottom"],
+] as const;
 
 /** 앱 안 주소인가. WebKit은 `capacitor:` 주소의 origin을 믿을 수 없어 프로토콜과 호스트로 견준다 */
 const isInApp = (url: URL) => url.protocol === location.protocol && url.host === location.host;
@@ -58,8 +64,8 @@ function Page({ href, name, onClose }: { href: string; name: string; onClose: ()
     if (!doc) return;
     // 링크를 받기 전에 뒤로를 눌러 앱 화면이 문서 자리에 열렸으면 그때 닫는다
     if (!isLegalPage(new URL(doc.baseURI))) return close();
-    const outer = document.documentElement.style;
-    for (const name of NATIVE_SAFE_AREA) doc.documentElement.style.setProperty(name, outer.getPropertyValue(name));
+    const outer = getComputedStyle(document.documentElement);
+    for (const [from, to] of SAFE_AREA) doc.documentElement.style.setProperty(to, outer.getPropertyValue(from));
     doc.addEventListener("click", followLink, true);
   };
   const followLink = (e: MouseEvent) => {

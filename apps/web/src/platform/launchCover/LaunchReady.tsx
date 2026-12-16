@@ -2,17 +2,18 @@
 
 import { useEffect } from "react";
 
-/** 준비 신호의 이름. 앱의 `apps/mobile/ios/App/App/LaunchCover.swift` `readyHandler`와 같다(테스트가 대조한다) */
+/** 준비 신호의 이름. 앱의 iOS `LaunchCover.swift` `readyHandler`, Android `LaunchCover.kt` `READY_HANDLER`와 같다(테스트가 대조한다) */
 export const LAUNCH_READY_HANDLER = "fuminekoLaunchReady";
 /** 저장소를 읽는 동안의 로딩 뼈대(`AppStoreProvider`의 `Skeleton`) */
 const SKELETON = 'div[aria-busy="true"]';
 
 type Handlers = Record<string, { postMessage: (body: null) => void } | undefined>;
+type NativeWindow = { webkit?: { messageHandlers?: Handlers } } & { [LAUNCH_READY_HANDLER]?: Handlers[string] };
 
-/** 받는 쪽이 없으면(브라우저로 연 앱 빌드) 아무 일도 하지 않는다 */
+/** iOS는 `webkit.messageHandlers`, Android는 `window`에 받는 쪽을 둔다. 받는 쪽이 없으면(브라우저로 연 앱 빌드) 아무 일도 하지 않는다 */
 function postLaunchReady() {
-  const handlers = (window as { webkit?: { messageHandlers?: Handlers } }).webkit?.messageHandlers;
-  handlers?.[LAUNCH_READY_HANDLER]?.postMessage(null);
+  const native = window as NativeWindow;
+  (native.webkit?.messageHandlers?.[LAUNCH_READY_HANDLER] ?? native[LAUNCH_READY_HANDLER])?.postMessage(null);
 }
 
 /**

@@ -2,9 +2,9 @@
 export const APP_LOCALE_MEMORY = "locale";
 
 /**
- * iOS 앱이 기기 언어 목록 전체(`Locale.preferredLanguages`)를 문서 시작 전에 넣어 두는 `window` 이름.
+ * 앱이 기기 언어 목록 전체를 문서 시작 전에 넣어 두는 `window` 이름.
  * iOS 웹뷰의 `navigator.languages`는 목록의 첫 언어 하나만 알려 주어, 앱 묶음의 첫 파일은 이 목록이 있으면 이것으로 고른다.
- * `apps/mobile/ios/App/App/CapacitorView.swift`의 `deviceLanguagesScript`가 같은 이름을 쓴다
+ * `apps/mobile/ios/App/App/CapacitorView.swift`의 `deviceLanguagesScript`와 Android `DeviceLanguages.kt`가 같은 이름을 쓴다
  */
 export const APP_DEVICE_LANGUAGES = "fuminekoDeviceLanguages";
 

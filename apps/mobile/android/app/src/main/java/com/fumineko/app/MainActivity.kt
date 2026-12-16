@@ -1,0 +1,56 @@
+package com.fumineko.app
+
+import android.graphics.Color
+import android.os.Bundle
+import android.view.MotionEvent
+import android.webkit.WebView
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
+import androidx.webkit.WebViewCompat
+import androidx.webkit.WebViewFeature
+import com.getcapacitor.BridgeActivity
+import com.getcapacitor.CapConfig
+
+/** 앱에 묶은 웹 정적 빌드를 여는 화면. 기본과 다른 것은 페이지 주소, 기기 언어 넘기기, 켜는 화면이다 */
+class MainActivity : BridgeActivity() {
+    private var launchCover: LaunchCover? = null
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        installSplashScreen()
+        // 화면이 밝은 종이 하나라, 시스템이 어두운 모드여도 막대의 글자를 어둡게 둔다
+        AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
+        config = lightBarsConfig()
+        super.onCreate(savedInstanceState)
+        val clear = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
+        enableEdgeToEdge(statusBarStyle = clear, navigationBarStyle = clear)
+    }
+
+    /**
+     * 막대 플러그인은 화면을 만든 뒤와 설정이 바뀔 때마다 시스템의 어두운 모드를 보고 글자를 다시 칠한다. 어두운 글자로 못 박는다.
+     * `capacitor.config.ts`에 적으면 iOS도 읽어 상태 표시줄이 바뀌므로 여기서 넣는다
+     */
+    private fun lightBarsConfig(): CapConfig =
+        CapConfig.loadDefault(this).also { it.getPluginConfiguration("SystemBars").configJSON.put("style", "LIGHT") }
+
+    /** 화면이 만들어진 뒤, 첫 문서를 부르기 전에 불린다 */
+    override fun load() {
+        findViewById<WebView>(com.getcapacitor.android.R.id.webview)?.let { webView ->
+            launchCover = LaunchCover.show(this, webView)
+            addDeviceLanguages(webView)
+        }
+        super.load()
+        bridge.webViewClient = StaticExportClient(bridge)
+    }
+
+    override fun dispatchTouchEvent(event: MotionEvent): Boolean = launchCover?.isCovering == true || super.dispatchTouchEvent(event)
+
+    /** 첫 파일이 언어를 고르기 전에 기기 언어 목록을 넣는다. 앱별 언어를 정했으면 그 언어가 맨 앞이다. 넣지 못하는 오래된 웹뷰는 자기 언어 목록으로 고른다 */
+    private fun addDeviceLanguages(webView: WebView) {
+        if (!WebViewFeature.isFeatureSupported(WebViewFeature.DOCUMENT_START_SCRIPT)) return
+        val locales = resources.configuration.locales
+        val tags = List(locales.size()) { locales[it].toLanguageTag() }
+        WebViewCompat.addDocumentStartJavaScript(webView, deviceLanguagesScript(tags), setOf("https://localhost"))
+    }
+}

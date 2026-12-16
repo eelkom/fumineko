@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  시스템 시작 화면과 같은 자리에 후미를 두고 이름을 더한 그림. launch_logo 안의 후미는 그림 가운데에서 오른쪽 2.83dp, 위쪽 53.83dp라,
+  그만큼 되돌려(가운데 정렬에서 여백의 절반만 움직인다) 후미가 화면 가운데에 온다
+-->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/launch_background" />
+    <item
+        android:drawable="@drawable/launch_logo"
+        android:width="211dp"
+        android:height="192dp"
+        android:gravity="center"
+        android:right="5.67dp"
+        android:top="107.67dp" />
+</layer-list>

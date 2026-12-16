@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- 앱 화면은 밝은 종이 하나라 시스템이 어두운 모드여도 밝은 테마다 -->
+    <style name="AppTheme" parent="Theme.AppCompat.Light.NoActionBar">
+        <item name="android:windowBackground">@color/paper</item>
+    </style>
+
+    <!-- BridgeActivity가 화면을 만들 때 이 이름의 테마로 바꾼다 -->
+    <style name="AppTheme.NoActionBar" />
+
+    <!-- 시스템 시작 화면. 그림 하나만 놓을 수 있어 이름 없이 후미만 있고, 이름은 LaunchCover가 이어서 보인다 -->
+    <style name="AppTheme.Launch" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/launch_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/launch_fumi</item>
+        <item name="postSplashScreenTheme">@style/AppTheme.NoActionBar</item>
+    </style>
+</resources>

@@ -62,6 +62,13 @@ describe("LaunchReady", () => {
     await expect.poll(() => ready.mock.calls.length).toBe(1);
   });
 
+  it("AC-7 Android 앱에는 window에 둔 받는 쪽으로 알린다", async () => {
+    vi.unstubAllGlobals();
+    vi.stubGlobal(LAUNCH_READY_HANDLER, { postMessage: ready });
+    renderWithIntl(<LaunchReady />);
+    await expect.poll(() => ready.mock.calls.length).toBe(1);
+  });
+
   it("받는 쪽이 없으면 조용히 지나간다", async () => {
     vi.unstubAllGlobals();
     renderWithIntl(<LaunchReady />);

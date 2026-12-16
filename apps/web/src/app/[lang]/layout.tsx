@@ -9,6 +9,7 @@ import { routing } from "@/i18n/routing";
 import { StripInternalParam } from "@/platform/analytics/StripInternalParam";
 import { iosAppId, smartAppBanner } from "@/platform/appStore";
 import { VercelAnalytics } from "@/platform/analytics/VercelAnalytics";
+import { AndroidBackButton } from "@/platform/backButton/AndroidBackButton";
 import { isAppBuild } from "@/platform/buildTarget";
 import { LaunchReady } from "@/platform/launchCover/LaunchReady";
 import { LockScrollWhenFits } from "@/platform/LockScrollWhenFits";
@@ -51,8 +52,9 @@ export default async function LocaleLayout({ children, params }: Props) {
       <body>
         <NextIntlClientProvider>
           {children}
-          {/* 앱 빌드는 켤 때 최소 지원 버전을 확인한다 */}
+          {/* 앱 빌드는 켤 때 최소 지원 버전을 확인하고, Android의 뒤로 가기를 화면에 잇는다 */}
           {isAppBuild && <AppUpdateGate />}
+          {isAppBuild && <AndroidBackButton />}
         </NextIntlClientProvider>
         <StripInternalParam />
         {/* 앱 빌드에는 웹 방문 분석이 없고, 언어는 proxy 대신 기기에 남기며, 내용이 화면에 들어가면 스크롤을 고정하고, 첫 화면이 그려지면 시작 화면 덮개를 걷게 하고, 새 창으로 여는 약관 링크를 앱 안에서 연다 */}

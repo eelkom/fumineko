@@ -57,6 +57,7 @@ export const webOnly: NextConfig = {
       "@/features/legal/LegalSheet": "./src/features/legal/LegalSheet.web.ts",
       "@/features/widget/WidgetSync": "./src/features/widget/WidgetSync.web.ts",
       "@/features/appIcon/ResetAppIcon": "./src/features/appIcon/ResetAppIcon.web.ts",
+      "@/platform/backButton/AndroidBackButton": "./src/platform/backButton/AndroidBackButton.web.ts",
       "@/platform/widgetLink/OpenWidgetLink": "./src/platform/widgetLink/OpenWidgetLink.web.ts",
     },
   },

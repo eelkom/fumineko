@@ -6,8 +6,9 @@
 
 ```bash
 pnpm --filter @fumineko/mobile build:web   # apps/web의 앱용 정적 빌드(build:app)를 apps/web/out에 낸다
-pnpm --filter @fumineko/mobile sync        # 그 빌드와 설정을 ios/로 옮긴다(cap sync ios)
+pnpm --filter @fumineko/mobile sync        # 그 빌드와 설정을 ios/와 android/로 옮긴다(cap sync)
 pnpm --filter @fumineko/mobile open:ios    # Xcode로 연다
+pnpm --filter @fumineko/mobile open:android # Android Studio로 연다
 ```
 
 `ios/App/App.xcodeproj`는 `ios/App/project.yml`에서 xcodegen이 만드는 생성물이다. 타깃, 파일, 빌드 설정을 바꿀 때는 `project.yml`을 고치고 `ios/App`에서 `xcodegen generate`를 돌려 둘을 함께 커밋한다(Xcode 화면에서 바꾼 설정은 다음 생성에서 사라진다).
@@ -29,6 +30,29 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 홈 화면 위젯 확장은 `ios/App/Widget`(SwiftUI, WidgetKit)이다. 앱이 쓴 JSON을 읽어 기기 로컬 날짜로 그날 자료를 고르고 자정마다 바뀐다. 마당 위젯은 한 시간마다 그 시의 무대 칸을 고른다. 마당, 감정 달력, 편지 위젯은 단골 위젯이라 JSON의 단골 여부와 끝나는 시각(`dangol`)으로 잠그고, 끝나는 시각에도 타임라인 항목을 두어 앱을 열지 않아도 잠긴다. 잠긴 위젯과 단골이 아닌 사람의 위젯 추가 화면은 자기 자료 대신 언어별 예시(`packages/contracts/samples`)를 그린다. 문구는 앱이 풀어 넘긴 글을 쓰고, 위젯이 직접 가진 문구(빈 상태, 위젯 고르기 화면)는 `packages/i18n`이 만드는 `generated/widget/*.lproj`다. JSON 파일 이름, 버전, 우표 종류는 `packages/contracts`의 `generated/WidgetContract.swift`(앱 플러그인도 함께 쓴다), 색은 `packages/tokens`의 `generated/FuminekoColor.swift`, 그림(후미, 우표, 빼꼼, 마당 무대의 `yard-*`)은 `Widget/Assets.xcassets`의 PNG(3배)다. 마당 무대 그림은 같은 시안의 하늘, 얼굴, 친구, 옷, 테마 레이어를 따로 내보낸 것이고 위젯이 무대 좌표로 겹친다. 후미 그림은 Figma 후미냥 최종 정리 5번(위젯) 시안과 같은 새 후미를 손 선으로 그려 내보낸 것이고, 중간 후미 몸은 우표 칸을 비워 위젯이 마디 무늬를 얹는다. 타임라인 로직 테스트는 `ios/App/WidgetTests`이고 예시 자료는 `packages/contracts/test/fixtures/widget-snapshot.json`이다.
 - 위젯에서 후미가 하는 말은 `Widget/HandFont.swift`의 손글씨로 쓴다. `Widget/Fonts/`의 두 글꼴은 앱이 쓰는 Google Fonts의 Gaegu Bold와 Hachi Maru Pop 조각(글자 범위별 woff2)을 글자를 빼지 않고 한 파일로 합친 것이다. 저작권 표기는 앱의 글꼴 고지(`fontNotices.ts`)가 함께 담는다.
 - Capacitor CLI가 쓰는 파일은 손으로 고치지 않는다: `ios/App/CapApp-SPM/Package.swift`, `ios/App/App/capacitor.config.json`, `ios/App/App/public/`(커밋하지 않는다). 다음 `sync`에서 덮인다.
+
+## Android
+
+`android/`에서 JDK 21과 Android SDK(`JAVA_HOME`, `ANDROID_HOME`)를 잡고 Gradle을 돌린다. `sync`를 먼저 돌려야 묶을 화면이 있다.
+
+```bash
+./gradlew testDebugUnitTest assembleDebug   # Kotlin 테스트와 폰에 깔 debug APK
+./gradlew bundleRelease                     # 스토어용 AAB. 서명 값이 없으면 서명 없이 나온다
+./gradlew --stop                            # 다 쓰면 데몬을 내린다
+```
+
+- 코드는 Kotlin이고 `app/src/main/java/com/fumineko/app`에 있다. 화면은 iOS와 같은 웹 빌드다.
+- `StaticExport.kt`: 정적 내보내기 주소(`/ko/app/me/`)를 그 폴더의 `index.html`로 바꿔 Capacitor에 넘긴다. Capacitor의 `RouteProcessor`는 확장자 없는 주소에 늘 `/index.html`만 넘겨 쓸 수 없다.
+- `MainActivity.kt`: 첫 문서 전에 기기 언어 목록(`DeviceLanguages.kt`)과 켜는 화면 덮개를 붙인다. `bridge`는 `load()` 안에서 생기므로 문서 시작 스크립트와 JS 이름은 `super.load()` 앞에서 웹뷰에 직접 넣는다.
+- 안전 영역: 웹뷰 140 이상은 웹의 `env(safe-area-inset-*)`이 실제 값이고, 그 아래는 Capacitor `SystemBars`가 창을 안쪽으로 밀고 0을 준다. iOS처럼 값을 따로 넣지 않는다. 막대는 투명하고 글자는 늘 어둡다(`MODE_NIGHT_NO`). 막대 플러그인은 설정이 바뀔 때마다 시스템의 어두운 모드를 보고 글자를 다시 칠하므로 `MainActivity.kt`가 플러그인 설정에 `style: LIGHT`를 넣어 못 박는다. 같은 값을 `capacitor.config.ts`에 적으면 iOS까지 바뀐다.
+- 기기 백업: `AndroidManifest.xml`의 `allowBackup`을 끈다. 켜면 로그인하지 않은 사람의 기록도 휴대폰의 자동 백업으로 Google 계정에 올라가 처리방침과 어긋난다. 기기를 바꿀 때 기록은 로그인과 동기화로 옮긴다.
+- 켜는 화면: 시스템 시작 화면(`AppTheme.Launch`)은 그림 하나만 되고 지름 192dp 원 밖을 자르므로 후미만 둔다(`launch_fumi`). 이어서 `LaunchCover.kt`가 같은 자리의 후미와 언어별 이름(`launch_logo`)을 창 전체에 그리고, 웹의 준비 신호나 5초 뒤 걷는다. `launch_logo`는 iOS `LaunchLogo-{ko,ja,en}`의 3배 그림 그대로이고 `launch_fumi`는 거기서 후미만 잘라 288dp 가운데에 둔 것이다. 그림을 바꾸면 `launch_cover.xml`의 자리도 다시 잰다.
+- 아이콘: 적응형 아이콘 108dp의 가운데 72dp에 iOS 아이콘을 그대로 두고, 왼쪽 끝 픽셀을 늘려 몸을 잇는다.
+- 앱 이름은 `res/values{,-ko,-ja}/strings.xml`이다. `build.gradle`의 `localeFilters`로 라이브러리의 다른 언어를 뺀다. 빼지 않으면 휴대폰 언어가 프랑스어, 일본어 순일 때 이름만 영어로 나온다.
+- 뒤로 가기 규칙은 `apps/web/src/platform/backButton/`에 있다.
+- 앱 버전은 `app/build.gradle`의 `versionName`이고 iOS와 같게 둔다. `versionCode`는 iOS 빌드 번호처럼 main 병합 수를 `-PversionCode=`로 넘긴다.
+- 업로드 키는 저장소에 없다. 이 기기의 `android/local.properties`(커밋하지 않는다)나 환경 변수의 `FUMINEKO_UPLOAD_STORE_FILE`, `FUMINEKO_UPLOAD_STORE_PASSWORD`, `FUMINEKO_UPLOAD_KEY_ALIAS`, `FUMINEKO_UPLOAD_KEY_PASSWORD`에서 읽는다. 값을 출력하지 않는다.
+- `cap sync`가 쓰는 `capacitor.settings.gradle`과 `app/capacitor.build.gradle`은 커밋하되 손으로 고치지 않는다.
 
 ## TestFlight 업로드
 
