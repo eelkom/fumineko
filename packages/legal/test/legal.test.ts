@@ -78,7 +78,8 @@ describe("원문", () => {
   });
 
   it("AC-3 세 문서는 1.0이고 처음 시행일을 쓰며, 약관과 처리방침의 부칙 판 표는 1.0 한 줄이다", () => {
-    for (const doc of LEGAL_DOCS) expect(LEGAL_VERSIONS[doc]).toEqual({ version: "1.0", effectiveDate: "2026-12-01" });
+    for (const doc of ["terms", "privacy", "account-delete"] as const) expect(LEGAL_VERSIONS[doc]).toEqual({ version: "1.0", effectiveDate: "2026-12-01" });
+    expect(LEGAL_VERSIONS.tokushoho).toEqual({ version: "1.0", effectiveDate: "2026-12-16" });
     for (const doc of ["terms", "privacy"] as const) {
       for (const locale of LEGAL_LOCALES) {
         const table = parseLegal(legalMarkdown(doc, locale)).filter((b) => b.kind === "table").at(-1);
@@ -158,6 +159,35 @@ describe("원문", () => {
 
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {
     expect(JSON.stringify(LEGAL_SOURCES)).not.toMatch(/[–—·]/);
+  });
+});
+
+describe("일본 특정상거래법 표기", () => {
+  /** 목록 한 줄이 "**항목**: 내용"이다 */
+  const rowsOf = (locale: (typeof LEGAL_LOCALES)[number]) =>
+    parseLegal(LEGAL_SOURCES.tokushoho[locale])
+      .flatMap((b) => (b.kind === "list" ? b.items : []))
+      .map(([item, ...rest]) => [item?.text, rest.map((p) => p.text).join("")] as const);
+
+  it("AC-1 광고에 꼭 적을 항목이 세 언어에 같은 수로 있다", () => {
+    expect(rowsOf("ja").map(([item]) => item)).toEqual(["販売事業者、代表者、所在地、電話番号", "お問い合わせ", "販売価格", "販売価格以外の費用", "支払方法", "支払時期", "提供時期", "自動更新", "解約", "返品と返金", "動作環境"]);
+    for (const locale of LEGAL_LOCALES) {
+      expect(rowsOf(locale), locale).toHaveLength(11);
+      for (const [item, text] of rowsOf(locale)) expect(text.length, `${locale} ${item}`).toBeGreaterThan(5);
+    }
+  });
+
+  it("AC-1 AC-3 판매자 정보는 청구하면 알리고, 체험 결제와 해지는 약관과 같은 조건을 적는다", () => {
+    const says = {
+      ko: ["청구하시면 지체 없이 이메일로", "소비세 포함", "체험이 끝날 때 처음 결제", "구독 설정에서 언제든 해지", "이미 결제한 기간이 끝날 때까지"],
+      en: ["without delay on request", "consumption tax included", "the first charge is made when the trial ends", "Cancel anytime in the subscription settings", "until the period you paid for ends"],
+      ja: ["ご請求があれば遅滞なくメールで", "消費税込み", "体験の終了時に最初の支払い", "サブスクリプション設定からいつでも解約", "支払い済みの期間が終わるまで"],
+    };
+    for (const locale of LEGAL_LOCALES) {
+      for (const text of says[locale]) expect(LEGAL_SOURCES.tokushoho[locale], locale).toContain(text);
+      // 약관에 없는 해지 기한을 따로 만들지 않는다
+      expect(LEGAL_SOURCES.tokushoho[locale], locale).not.toMatch(/24/);
+    }
   });
 });
 

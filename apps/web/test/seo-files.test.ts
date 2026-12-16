@@ -33,11 +33,11 @@ describe("AC-2 sitemap.xml", () => {
     expect(JSON.stringify(sitemap())).not.toContain("/app/");
   });
 
-  it("AC-1 약관, 처리방침, 계정 삭제 안내를 세 언어로 낸다", () => {
+  it("AC-1 약관, 처리방침, 계정 삭제 안내, 특정상거래법 표기를 세 언어로 낸다", () => {
     vi.stubEnv("NEXT_PUBLIC_SITE_URL", "https://example.com");
     const urls = sitemap().map((e) => e.url);
     for (const lang of ["ko", "en", "ja"]) {
-      for (const page of ["/terms", "/privacy", "/account/delete"]) expect(urls).toContain(`https://example.com/${lang}${page}`);
+      for (const page of ["/terms", "/privacy", "/account/delete", "/tokushoho"]) expect(urls).toContain(`https://example.com/${lang}${page}`);
     }
   });
 

@@ -112,3 +112,11 @@ describe("결제 칸", () => {
     expect(within(region).queryByRole("radio")).toBeNull();
   });
 });
+
+describe("특정상거래법 표기 링크", () => {
+  it.each([["ko", 0], ["en", 0], ["ja", 1]] as const)("AC-2 %s 결제 칸에 %i개 있다", (locale, count) => {
+    renderWithIntl(<PlanPanel offers={[YEARLY]} busy={false} line={null} foundingUntil={null} onBuy={vi.fn()} onRetry={null} />, locale);
+    const links = screen.getAllByRole("link").filter((a) => a.getAttribute("href")?.includes("tokushoho"));
+    expect(links.map((a) => [a.textContent, a.getAttribute("href")])).toEqual(count ? [["特定商取引法に基づく表記", "/ja/tokushoho"]] : []);
+  });
+});

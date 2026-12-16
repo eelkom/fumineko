@@ -19,7 +19,7 @@
 | `packages/contracts` | 서버 API 스키마, 동기화 계약, 결제 상품 ID·엔타이틀먼트 | 앱에 포함 | 동기화 계약, Apple 토큰 취소 함수 계약, 결제 상품과 나라별 가격 있음. 서버 API는 그 작업 때 |
 | `packages/i18n` | ko·en·ja 문구(ICU 메시지, [ADR 0007](adr/0007-i18n-icu-next-intl.md)) | 앱에 포함 | 있음 |
 | `packages/tokens` | 디자인 토큰(W3C DTCG JSON). 색, 글꼴, 간격, 모션(지속 시간, 이징), 헤어라인. `pnpm gen`이 CSS·TS를 만든다 | 앱에 포함 | 있음 |
-| `packages/legal` | 이용약관, 개인정보처리방침, 계정 삭제 안내 원문(ko 정본, en·ja 번역 마크다운)과 문서마다 판·시행일, 운영자 정보, 웹 주소. `pnpm gen`이 원문을 `generated/sources.ts`로 묶는다 | 앱에 포함 | 웹 있음 |
+| `packages/legal` | 이용약관, 개인정보처리방침, 계정 삭제 안내, 일본 특정상거래법 표기 원문(ko 정본, en·ja 번역 마크다운)과 문서마다 판·시행일, 운영자 정보, 웹 주소. `pnpm gen`이 원문을 `generated/sources.ts`로 묶는다 | 앱에 포함 | 웹 있음 |
 | `packages/analytics` | 분석 이벤트 표와 `track`(`EventMap`). 속성은 정수, 참거짓, 정해진 값뿐이라 본문·이름을 담지 못한다. 웹 앱 활성화 퍼널 | 앱에 포함 | 있음 |
 | `packages/config` | 공용 tsconfig, 경계 ESLint 규칙 | 개발용 | 있음 |
 | `infra/` | 서버 인프라(Terraform, staging·prod) | GitHub Actions | 서버가 생길 때 |

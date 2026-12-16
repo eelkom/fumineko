@@ -6,6 +6,7 @@ const PAGES = [
   { path: "/terms", ko: "이용약관", en: "Terms of Service", ja: "利用規約", version: "1.0", date: "2026년 12월 1일" },
   { path: "/privacy", ko: "개인정보처리방침", en: "Privacy Policy", ja: "プライバシーポリシー", version: "1.0", date: "2026년 12월 1일" },
   { path: "/account/delete", ko: "회원탈퇴 안내", en: "Deleting your account", ja: "退会について", version: "1.0", date: "2026년 12월 1일" },
+  { path: "/tokushoho", ko: "특정상거래법에 따른 표기", en: "Notice under Japan's Specified Commercial Transactions Act", ja: "特定商取引法に基づく表記", version: "1.0", date: "2026년 12월 16일" },
 ] as const;
 
 for (const doc of PAGES) {
@@ -36,7 +37,7 @@ test("AC-2 처리방침의 문의 메일은 contact@fumineko.com이고 보호책
   await expect(page.getByText("싱크런 랩스")).toHaveCount(0);
 });
 
-test("운영자 정보 AC-3 웹의 세 문서는 받은 HTML 전체에 사업자 정보가 없다", async ({ request }) => {
+test("운영자 정보 AC-3 웹의 문서들은 받은 HTML 전체에 사업자 정보가 없다", async ({ request }) => {
   for (const lang of ["ko", "en", "ja"]) {
     for (const doc of PAGES) {
       const res = await request.get(`/${lang}${doc.path}`);
