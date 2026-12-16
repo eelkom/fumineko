@@ -86,8 +86,8 @@ export const widgetSnapshotSchema = z.object({
    * until은 갱신하지 않는 단골(끝나는 체험, 해지한 구독)이 끝나는 ISO 시각이고, 위젯은 그 시각부터 잠근다. 갱신되거나 평생이면 null이다
    */
   dangol: z.object({ regular: z.boolean(), until: z.nullable(text) }),
-  /** 마당 위젯 캡션의 머리 글("FUMI'S YARD")과 0시부터 23시까지의 시각 글("저녁 6시") */
-  yard: z.object({ label: text, hours: z.array(text).check(z.length(24)) }),
+  /** 마당 위젯 캡션의 머리 글("FUMI'S YARD"), 집 간판 글("후미네"), 0시부터 23시까지의 시각 글("저녁 6시") */
+  yard: z.object({ label: text, home: text, hours: z.array(text).check(z.length(24)) }),
   /** 잠긴 위젯의 위젯 이름과 두 줄 */
   lock: z.object({ yard: text, calendar: text, letter: text, body: text, action: text }),
   /** 오늘부터 날짜 순서로 이어진 날들 */

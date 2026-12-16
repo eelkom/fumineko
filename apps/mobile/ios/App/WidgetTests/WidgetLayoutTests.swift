@@ -1,4 +1,5 @@
 import SwiftUI
+import WidgetKit
 import XCTest
 
 /// 위젯 화면이 자료에서 고르는 값(얼굴, 오늘 열, 격자 줄 수, 허리 무늬). 그림 자체는 WidgetRenderTests의 미리 보기로 본다
@@ -49,6 +50,18 @@ final class WidgetLayoutTests: XCTestCase {
         XCTAssertEqual(Bubble.dotX(width: 146), 124)
         XCTAssertEqual(Bubble.dotX(width: 60), 38)
         XCTAssertLessThan(Bubble.dotX(width: 60) + BubbleDots.small.right, 60)
+    }
+
+    func testAC1_만난_날_줄은_우표나_말풍선_앞에서_끝나고_긴_날_수도_줄일_수_있는_크기_안이다() {
+        XCTAssertLessThan(FumiWidgetView.metX + FumiWidgetView.metWidth(.systemSmall), FumiWidgetView.smallStampX)
+        XCTAssertLessThan(FumiWidgetView.metX + FumiWidgetView.metWidth(.systemMedium), Bubble.x - 1.94 / 2)
+        let font = UIFont.systemFont(ofSize: FumiWidgetView.metSize, weight: .bold)
+        for text in ["만난 지 1000일", "1000 days together", "出会って1000日"] {
+            let width = (text as NSString).size(withAttributes: [.font: font]).width
+            for family in [WidgetFamily.systemSmall, .systemMedium] {
+                XCTAssertLessThanOrEqual(width * FumiWidgetView.metMinScale, FumiWidgetView.metWidth(family), text)
+            }
+        }
     }
 
     private func handFont(_ locale: String, _ size: HandFont.Size) throws -> UIFont {

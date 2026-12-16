@@ -98,6 +98,10 @@ describe("위젯 자료 한 벌", () => {
     expect(letter).toEqual({ date: "LETTER 12.8", body: "후미의 소식을 받으면 날마다 편지가 와요", sign: "후미가", off: true });
   });
 
+  it("AC-2 마당 집 간판 글은 앱 마당의 간판과 같은 글을 그 언어로 담는다", () => {
+    expect((["ko", "en", "ja"] as const).map((l) => build(l).yard.home)).toEqual(["후미네", "Fumi's", "ふみの家"]);
+  });
+
   it("FR-WIDGET-06 AC-2 AC-4 마당 무대는 시마다 하늘, 표정, 친구, 우표 색, 캡션 제목을 담는다", () => {
     const [today, tomorrow] = build("ko").days;
     expect(today!.yard).toMatchObject({ met: "만난 지 7일", metLong: "후미와 만난 지 7일", postmark: "12.8", theme: null });

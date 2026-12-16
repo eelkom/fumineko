@@ -7,7 +7,7 @@ struct WidgetSnapshot: Decodable, Equatable {
     let locale: String
     /// 단골인가와, 갱신하지 않는 단골이 끝나는 ISO 시각(갱신되거나 평생이면 nil)
     let dangol: Dangol
-    /// 마당 위젯 캡션의 머리 글과 0시부터 23시까지의 시각 글
+    /// 마당 위젯 캡션의 머리 글, 집 간판 글, 0시부터 23시까지의 시각 글
     let yard: YardText
     /// 잠긴 위젯의 위젯 이름과 두 줄
     let lock: Lock
@@ -21,6 +21,8 @@ struct WidgetSnapshot: Decodable, Equatable {
 
     struct YardText: Decodable, Equatable {
         let label: String
+        /// 간판 글이 없는 예전 자료면 nil이고, 하늘 그림의 간판을 그대로 둔다
+        let home: String?
         let hours: [String]
     }
 

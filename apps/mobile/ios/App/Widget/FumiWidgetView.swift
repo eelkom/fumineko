@@ -18,22 +18,32 @@ struct FumiWidgetView: View {
         }
     }
 
+    static let metX: CGFloat = 14
+    static let metSize: CGFloat = 17
+    static let metMinScale: CGFloat = 0.7
+    static let smallStampX: CGFloat = 128
+
+    /// 만난 날 줄의 폭. 작은 것은 오늘 우표, 중간은 말풍선 앞에서 끝나고 넘치면 글자를 줄인다
+    static func metWidth(_ family: WidgetFamily) -> CGFloat {
+        family == .systemSmall ? 112 : 125
+    }
+
     private func lines(_ fumi: WidgetDay.Fumi, statusY: CGFloat, statusColor: Color) -> some View {
         Group {
             Text(fumi.met)
-                .font(.system(size: 17, weight: .bold))
+                .font(.system(size: Self.metSize, weight: .bold))
                 .foregroundColor(FuminekoColor.ink)
                 .lineLimit(1)
-                .minimumScaleFactor(0.7)
-                .frame(width: 150, alignment: .leading)
-                .offset(x: 14, y: 11)
+                .minimumScaleFactor(Self.metMinScale)
+                .frame(width: Self.metWidth(family), alignment: .leading)
+                .offset(x: Self.metX, y: 11)
             Text(fumi.status)
                 .font(.system(size: 11))
                 .foregroundColor(statusColor)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
                 .frame(width: 110, alignment: .leading)
-                .offset(x: 14, y: statusY)
+                .offset(x: Self.metX, y: statusY)
         }
     }
 
@@ -42,7 +52,7 @@ struct FumiWidgetView: View {
         WidgetCanvas(width: WidgetSize.small.width, height: WidgetSize.small.height) {
             SmallFumi(state: fumi.state)
             lines(fumi, statusY: 32, statusColor: FuminekoColor.inkWarm)
-            StampView(stamp: fumi.stamp).at(128, 16, 26, 31.2)
+            StampView(stamp: fumi.stamp).at(Self.smallStampX, 16, 26, 31.2)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(fumi.met), \(fumi.status)"))
@@ -53,7 +63,7 @@ struct FumiWidgetView: View {
         WidgetCanvas(width: WidgetSize.medium.width, height: WidgetSize.medium.height) {
             FumiBody(band: fumi.band, state: fumi.state).at(0, 40, WidgetSize.medium.width, 130)
             lines(fumi, statusY: 35, statusColor: FuminekoColor.ink)
-            Bubble(text: fumi.bubble, locale: entry.snapshot?.locale).offset(x: 145.6, y: 8.3)
+            Bubble(text: fumi.bubble, locale: entry.snapshot?.locale).offset(x: Bubble.x, y: 8.3)
         }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text("\(fumi.met), \(fumi.status), \(fumi.bubble)"))
@@ -115,6 +125,7 @@ struct Bubble: View {
         .frame(width: Self.maxWidth, alignment: .leading)
     }
 
+    static let x: CGFloat = 145.6
     static let maxWidth: CGFloat = 202.4
     static let height: CGFloat = 40.4
     static let textSize = HandFont.Size(base: 17, japanese: 14)
