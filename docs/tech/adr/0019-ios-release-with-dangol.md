@@ -1,6 +1,6 @@
 # 0019. 첫 iOS 버전은 단골 결제를 갖춘 뒤 낸다
 
-- 상태: Accepted (2026-12-13). 결제 구현(RevenueCat)은 [ADR 0020](0020-dangol-billing-self-managed.md)이 대체한다(Superseded in part by ADR 0020). 체험 알림은 [ADR 0021](0021-no-trial-alerts.md)이 대체한다(Superseded in part by ADR 0021)
+- 상태: Accepted (2026-12-13). 결제 구현(RevenueCat)은 [ADR 0020](0020-dangol-billing-self-managed.md)이 대체한다(Superseded in part by ADR 0020). 체험 알림은 [ADR 0021](0021-no-trial-alerts.md)이 대체한다(Superseded in part by ADR 0021). 출시일 창립가 운영은 [ADR 0022](0022-auto-release-founding-later.md)가 대체한다(Superseded in part by ADR 0022)
 - 관련: [ADR 0018](0018-first-ios-release-free.md)를 대체한다. [ADR 0016](0016-mobile-capacitor-wraps-web-app.md), [ADR 0017](0017-ios-app-on-supabase-first.md), `docs/product/requirements.md` FR-BILLING-01~06
 
 ## 맥락
