@@ -7,20 +7,20 @@ App Store Connect(이하 ASC)에 넣는 문구와 답을 한곳에 둔다. 앱�
 
 - 첫 출시부터 애플 계정으로 낼 수 있는 모든 나라에 낸다
 - 문구는 한국어, 영어, 일본어를 모두 넣는다
-- iPhone만 낸다. 심사를 통과하면 사람이 직접 공개한다
+- iPhone만 낸다. 심사를 통과하면 자동으로 공개된다
 
 ## 한국어
 
 이름(30자 이내)
 
 ```
-후미냥: 하루 한 줄 일기
+후미냥: 한 줄 감정일기
 ```
 
 부제(30자 이내)
 
 ```
-감정일기, 기분기록, 고양이 위젯
+길어지는 고양이와 기분기록, 위젯
 ```
 
 키워드(100자 이내)
@@ -85,19 +85,19 @@ App Store Connect(이하 ASC)에 넣는 문구와 답을 한곳에 둔다. 앱�
 이름
 
 ```
-Fumineko: Daily Diary
+Fumineko: One-Line Mood Diary
 ```
 
 부제
 
 ```
-Mood tracker, cat widget
+Mood tracker with a long cat
 ```
 
 키워드
 
 ```
-journal,feelings,one line,short,micro,cozy,cute,calendar,habit,stamp,kitty,log,pet,emotion,sticker
+journal,feelings,widget,short,micro,cozy,cute,calendar,habit,stamp,kitty,log,pet,emotion,sticker
 ```
 
 홍보 문구
@@ -156,13 +156,13 @@ Contact contact@fumineko.com
 이름
 
 ```
-ふみねこ: ひとこと日記
+ふみねこ: ひとこと感情日記
 ```
 
 부제
 
 ```
-気分記録、感情日記、ねこ
+のびるねこと気分記録
 ```
 
 키워드
@@ -226,7 +226,7 @@ Contact contact@fumineko.com
 
 | 칸 | 값 |
 | --- | --- |
-| 기본 언어 | 한국어 |
+| 기본 언어 | 영어(미국). 맞는 언어가 없는 나라에서 한국어가 나오지 않게 한다 |
 | 카테고리 | 1순위 라이프스타일, 2순위 건강 및 피트니스 |
 | 지원 URL | `https://fumineko.com/<언어>/terms`(문의 메일이 있다) |
 | 개인정보처리방침 URL | `https://fumineko.com/<언어>/privacy` |
