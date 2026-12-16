@@ -73,11 +73,11 @@ it("앱 약관 링크 AC-1 링크를 받기 전에 뒤로를 눌러 앱 화면�
   expect(document.querySelector("iframe")).toBeNull();
 });
 
-it("연 문서의 머리가 상태 막대를 비우도록 네이티브가 넣은 안전 영역을 옮긴다", () => {
-  document.documentElement.style.setProperty("--native-safe-area-top", "59px");
+it("AC-3 연 문서의 머리가 상태 막대를 비우도록 바깥 화면이 쓰는 안전 영역을 옮긴다", () => {
+  document.documentElement.style.setProperty("--safe-area-top", "max(59px, 0px)");
   render(<Screen />);
   fireEvent.click(screen.getByRole("link", { name: "이용약관" }));
   loadPage("");
-  expect(screen.getByTitle<HTMLIFrameElement>("이용약관").contentDocument!.documentElement.style.getPropertyValue("--native-safe-area-top")).toBe("59px");
-  document.documentElement.style.removeProperty("--native-safe-area-top");
+  expect(screen.getByTitle<HTMLIFrameElement>("이용약관").contentDocument!.documentElement.style.getPropertyValue("--native-safe-area-top")).toBe("max(59px, 0px)");
+  document.documentElement.style.removeProperty("--safe-area-top");
 });
