@@ -1,11 +1,14 @@
 "use client";
 
 import { useLocale, useTranslations } from "next-intl";
+import { signFontSize } from "@/entities/pet/HomeMark";
 import styles from "./Paywall.module.css";
 
 /** 혜택 카드 그림 크기. 큰 카드와 작은 카드(Figma 252:5349, 252:5801) */
 export const WIDE_ART = { width: 327, height: 128 };
 export const SMALL_ART = { width: 157, height: 108 };
+/** 대표 무대 그림 크기(Figma 252:6680) */
+export const HERO_ART = { width: 327, height: 324 };
 
 /** 그림 속 글 한 줄. x는 왼쪽 끝(center면 가운데), y는 글 가운데 높이이고 단위는 그림 px이다 */
 interface ArtLine {
@@ -42,8 +45,8 @@ const WEEK_STEP = 18.37;
 /** 글자 가운데에서 기준선까지의 거리(글자 크기에 대한 비율) */
 const BASELINE = 0.35;
 
-/** 글자를 얹는 혜택 그림. 나머지 그림은 글자가 없다 */
-const TEXT_ART = ["sky", "decorate", "seasonal", "emoticons", "widgets", "card"] as const;
+/** 글자를 얹는 그림. 나머지 그림은 글자가 없다 */
+const TEXT_ART = ["hero", "sky", "decorate", "seasonal", "emoticons", "widgets", "card"] as const;
 type TextArtId = (typeof TEXT_ART)[number];
 export const hasArtText = (id: string): id is TextArtId => TEXT_ART.some((art) => art === id);
 
@@ -51,6 +54,8 @@ function useArtLines(): Record<TextArtId, () => ArtLine[]> {
   const t = useTranslations();
   const locale = useLocale();
   return {
+    // 맨 왼쪽 집의 간판
+    hero: () => [{ text: t("yard.stage.home"), x: 25.75, y: 149, size: signFontSize(locale), look: "hand", center: true }],
     sky: () => [{ text: t("yard.stage.doze"), x: 141.2, y: 81.8, size: 3.26, look: "hand", center: true }],
     decorate: () =>
       ITEMS.flatMap(([item, season, x, y]): ArtLine[] => [
@@ -87,7 +92,7 @@ function useArtLines(): Record<TextArtId, () => ArtLine[]> {
   };
 }
 
-/** 혜택 그림 속 글자. 그림에는 글자를 굽지 않고 Figma 252:5194와 같은 자리에 고른 언어로 얹는다. 카드 제목과 설명이 따로 있어 읽어 주지 않는다 */
+/** 대표 무대와 혜택 그림 속 글자. 그림에는 글자를 굽지 않고 Figma 252:5194와 같은 자리에 고른 언어로 얹는다. 그림 설명과 카드 제목이 따로 있어 읽어 주지 않는다 */
 export function BenefitArtText({ id, art }: { id: TextArtId; art: { width: number; height: number } }) {
   const lines = useArtLines()[id]();
   return (
