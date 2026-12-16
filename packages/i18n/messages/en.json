@@ -347,6 +347,7 @@
       "continues": "Sign in with the account you used on the web to keep your records.",
       "apple": "Continue with Apple",
       "google": "Continue with Google",
+      "moveFromApple": "Used Apple to sign in on iPhone? Email <mail>{email}</mail> and we'll move your records to your Google account.",
       "last": "Last used",
       "close": "Close",
       "failed": "Couldn't sign in. Please try again in a moment."
@@ -355,6 +356,7 @@
       "title": "Delete your account?",
       "lead": "Records saved to your account and your sign-in are deleted right away. This can't be undone.",
       "appleLead": "Sign in with Apple will be disconnected too, so Apple will ask you to confirm once more.",
+      "appleKept": "You can disconnect Sign in with Apple from its list in your iPhone Settings.",
       "keepLocal": "Keep the records on this device",
       "confirm": "Delete account",
       "cancel": "Cancel",
