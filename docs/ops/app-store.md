@@ -14,60 +14,61 @@ App Store Connect(이하 ASC)에 넣는 문구와 답을 한곳에 둔다. 앱�
 이름(30자 이내)
 
 ```
-후미냥 - 하루 한 줄 감정일기
+후미냥: 하루 한 줄 일기
 ```
 
 부제(30자 이내)
 
 ```
-기분 우표를 보내면 고양이가 답장해요
+감정일기, 기분기록, 고양이 위젯
 ```
 
 키워드(100자 이내)
 
 ```
-감정일기,기분기록,무드트래커,한줄일기,일기장,다이어리,고양이,힐링,위로,편지,위젯,습관,마음,감정달력,귀여운
+짧은일기,일기장,다이어리,무드트래커,감정달력,일기쓰기,습관,우표,편지,귀여운,이모티콘,키우기,캐릭터
 ```
 
 홍보 문구(170자 이내)
 
 ```
-오늘 기분을 우표로 골라 후미에게 보내 보세요. 후미가 짧은 답장을 써 주고, 허리가 한 마디 자라요. 하루 1분이면 충분해요.
+오늘 기분은 어떤 우표인가요? 한 줄만 적으면 고양이 후미가 5cm 길어져요. 7일째엔 친구 소바도 놀러 와요.
 ```
 
 설명(4,000자 이내)
 
 ```
-오늘 기분은 어땠나요?
-기분 우표 한 장을 골라 봉투에 붙이면, 고양이 후미가 짧은 답장을 써 줘요.
+일기를 썼더니 고양이가 길어졌어요.
+하루 30자, 한 줄이면 충분해요.
+오늘 쓰면 후미가 5cm 길어져요.
 
-하루 한 번, 1분이면 돼요
-기분 다섯 가지 중에 하나를 골라요. 하고 싶은 말이 있으면 한 줄을 적고, 없으면 우표만 보내도 괜찮아요.
+일기가 늘 작심삼일이었다면
+기분 우표를 한 장 고르고 한 줄만 적으세요. 쓸 말이 없으면 우표만 붙여도 돼요.
+며칠 쉬어도 괜찮아요. 후미는 줄어들지 않아요.
 
-보낸 날마다 후미의 허리가 자라요
-봉투 하나에 한 마디, 5cm씩. 연필만큼, 바게트만큼, 언젠가 고래만큼 길어져요.
-쉬는 날이 있어도 줄어들지 않아요. 쉬고 싶은 날엔 "오늘은 쉬기"를 눌러 쉼 우표를 남겨 주세요.
+어디까지 길어질까요?
+처음엔 연필만 하다가 바게트를 지나, 언젠가는 고래만큼 길어져요.
+후미의 긴 허리에는 그동안 붙인 우표가 그대로 남아요.
 
-돌아보면 내 마음이 보여요
-한 달의 기분이 우표 달력으로 남아요. 지난 한 줄과 후미의 답장도 언제든 다시 읽을 수 있어요.
+한 달 내 기분이 한눈에
+붙인 우표가 모여 달력이 돼요. 날짜를 누르면 그날 쓴 한 줄과 후미가 남긴 쪽지를 다시 볼 수 있어요.
 
-후미네 마당에 놀러 가요
-후미를 쓰다듬고, 밤이면 불을 꺼 줘요. 함께한 날이 쌓이면 친구 소바, 포테, 유즈가 놀러 와요.
+친구들도 놀러 와요
+7일째 되는 날, 강아지 소바가 와서 후미 등에서 낮잠을 자요. 포테와 유즈도 차례로 찾아와요.
+기다리는 동안 후미를 쓰다듬고, 밤에는 불을 꺼 재워 주세요.
 
-홈 화면에서도 만나요
-후미 위젯으로 만난 지 며칠인지, 오늘 봉투를 보냈는지 볼 수 있어요.
+홈 화면에 누운 후미
+긴 후미 위젯을 두면 앱을 열지 않아도 후미가 보여요.
 
-기록은 무료, 광고는 없어요
-가입하지 않아도 바로 쓸 수 있고, 기록은 기기에 저장돼요.
-로그인하면 다른 기기에서도 기록이 이어져요.
+일기는 무료, 광고는 없어요
+가입 없이 바로 쓸 수 있고 일기는 기기에 저장돼요. 로그인하면 다른 기기에서도 이어져요.
 
-후미네 단골
-단골이 되면 후미와 노는 일이 더 많아져요.
+더 놀고 싶다면, 후미네 단골
 - 친구들이 날마다 번갈아 놀러 와요
-- 마당 하늘이 아침, 낮, 저녁, 밤으로 바뀌어요
-- 모자와 목도리로 후미를 꾸미고 마당 테마를 바꿔요
-- 이모티콘 20컷, 계절 선물, 앱 아이콘, 마당 찍기 카드를 써요
-- 마당, 편지, 감정 달력 위젯을 홈 화면에 둬요
+- 마당에 해가 뜨고 노을이 져요
+- 방울 모자와 목도리를 씌우고, 마당에 눈을 내려요
+- 이모티콘 20컷을 친구에게 보내요
+- 마당, 편지, 감정 달력 위젯과 앱 아이콘, 계절 선물을 받아요
 
 이용권 안내
 - 연간(7일 무료 체험), 월간, 평생(한 번 결제). 가격은 결제 전에 앱에서 보여 드려요
@@ -84,60 +85,61 @@ App Store Connect(이하 ASC)에 넣는 문구와 답을 한곳에 둔다. 앱�
 이름
 
 ```
-Fumineko: One-Line Mood Diary
+Fumineko: Daily Diary
 ```
 
 부제
 
 ```
-Mail a mood, a cat writes back
+Mood tracker, cat widget
 ```
 
 키워드
 
 ```
-mood tracker,journal,feelings,daily,one line,cat,cozy,self care,letter,widget,calendar,cute,habit
+journal,feelings,one line,short,micro,cozy,cute,calendar,habit,stamp,kitty,log,pet,emotion,sticker
 ```
 
 홍보 문구
 
 ```
-Pick a stamp for today's mood and mail it to Fumi. The cat writes a short reply and grows one segment longer. One minute a day is enough.
+Which stamp is today's mood? Write one line and Fumi the cat gets 5 cm longer. On day 7, a friend named Soba comes over to play.
 ```
 
 설명
 
 ```
-How was your day?
-Pick a mood stamp, put it on an envelope, and Fumi the cat writes you a short reply.
+I wrote a diary. My cat got longer.
+One line a day is all it takes.
+Write today, and Fumi grows 5 cm.
 
-Once a day, about a minute
-Choose one of five moods. Add one line if you feel like it, or just send the stamp.
+If you always quit diaries by day three
+Pick a mood stamp and write one line. Nothing to say? Just the stamp is fine.
+Take a few days off if you like. Fumi never gets shorter.
 
-Fumi grows with every envelope
-Each envelope adds one 5 cm segment. As long as a pencil, then a baguette, and one day a whale.
-Days off never make Fumi shorter. If you want to rest today, use a rest stamp.
+How long can a cat get?
+First a pencil, then a baguette, and one day a whale.
+Every stamp you use stays on Fumi's long body.
 
-Look back on how you felt
-Each month becomes a calendar of mood stamps. Your lines and Fumi's replies are there to read again anytime.
+Your whole month at a glance
+Your stamps gather into a calendar. Tap a day to see the line you wrote and the note Fumi left you.
 
-Visit Fumi's yard
-Pet Fumi, and turn off the light at night. As your days together add up, friends Soba, Pote and Yuzu come to visit.
+Friends come over, too
+On day 7, Soba the puppy arrives and naps on Fumi's back. Pote and Yuzu visit later on.
+While you wait, pet Fumi, and turn off the light at bedtime.
 
-On your Home Screen too
-The Fumi widget shows how many days you have been together and whether you sent today's envelope.
+Fumi on your Home Screen
+Add the long Fumi widget and see Fumi without opening the app.
 
-Logging is free, with no ads
-No sign-up needed. Your entries are stored on your device.
-Sign in to continue on your other devices.
+The diary is free, with no ads
+Start right away without signing up. Your diary is stored on your device. Sign in to continue on your other devices.
 
-Membership
-A membership gives you more ways to play with Fumi.
+Want to play more? Become a member
 - Friends take turns visiting every day
-- The yard sky changes from morning to night
-- Dress up Fumi with hats and scarves, and change the yard theme
-- 20 Fumi stickers, seasonal gifts, app icons and yard snapshot cards
-- Yard, letter and mood calendar widgets
+- The sun rises and sets over the yard
+- Dress Fumi in a pom-pom hat and scarf, and let it snow in the yard
+- Send 20 Fumi stickers to your friends
+- Get yard, letter and mood calendar widgets, app icons and seasonal gifts
 
 Plans
 - Yearly (with a 7-day free trial), monthly, and lifetime (one payment). Prices are shown in the app before you buy
@@ -154,60 +156,61 @@ Contact contact@fumineko.com
 이름
 
 ```
-ふみねこ - ひとこと気分日記
+ふみねこ: ひとこと日記
 ```
 
 부제
 
 ```
-気分の切手を送ると、ねこから返事が届きます
+気分記録、感情日記、ねこ
 ```
 
 키워드
 
 ```
-気分記録,感情日記,日記,ひとこと日記,ムードトラッカー,ねこ,猫,癒し,手紙,ウィジェット,習慣,カレンダー,かわいい,メンタル
+一行日記,短い日記,ムードトラッカー,日記帳,猫,ウィジェット,習慣,カレンダー,切手,手紙,かわいい,スタンプ
 ```
 
 홍보 문구
 
 ```
-今日の気分を切手で選んで、ふみに送ってみませんか。ふみが短い返事を書いて、胴がひと節のびます。1日1分で大丈夫です。
+今日の気分はどの切手ですか。ひとこと書くと、猫のふみが5cmのびます。7日目には、友だちのそばも遊びに来ます。
 ```
 
 설명
 
 ```
-今日はどんな気分でしたか。
-気分の切手を1枚選んで封筒に貼ると、ねこのふみが短い返事を書いてくれます。
+日記を書いたら、猫がのびました。
+1日30文字、ひとことで十分です。
+今日書くと、ふみが5cmのびます。
 
-1日1回、1分だけ
-5つの気分から1つ選びます。書きたいことがあればひとこと、なければ切手だけでも大丈夫です。
+日記がいつも三日坊主だったら
+気分の切手を1枚選んで、ひとことだけ書いてください。書くことがなければ、切手だけでも大丈夫です。
+何日か休んでも平気です。ふみは短くなりません。
 
-送った日ごとに、ふみの胴がのびます
-封筒1通でひと節、5cm。えんぴつの長さ、バゲットの長さ、いつかはクジラの長さまで。
-お休みの日があっても短くなりません。休みたい日は、おやすみの切手を貼ってください。
+どこまでのびるでしょう
+はじめはえんぴつ、次はバゲット、いつかはクジラの長さまで。
+ふみの長い胴には、これまで貼った切手がそのまま残ります。
 
-ふり返ると、気持ちが見えてきます
-ひと月の気分が切手のカレンダーになります。前に書いたひとことも、ふみの返事も、いつでも読み返せます。
+ひと月の気分がひと目で
+貼った切手が集まって、カレンダーになります。日付を押すと、その日のひとことと、ふみが残したメモをまた読めます。
 
-ふみの庭へ遊びに行く
-ふみをなでたり、夜は明かりを消したり。いっしょの日が重なると、「そば」「ぽて」「ゆず」という友だちが遊びに来ます。
+友だちも遊びに来ます
+7日目に、子犬の「そば」が来て、ふみの背中でお昼寝します。「ぽて」と「ゆず」も順番にやって来ます。
+待っているあいだは、ふみをなでて、夜は明かりを消して寝かせてあげてください。
 
-ホーム画面でも会えます
-ふみのウィジェットで、出会ってからの日数と、今日の封筒を送ったかどうかが分かります。
+ホーム画面にごろんとふみ
+長いふみのウィジェットを置くと、アプリを開かなくてもふみに会えます。
 
-記録は無料、広告はありません
-登録しなくてもすぐに使えて、記録は端末に保存されます。
-ログインすると、ほかの端末でも記録が続きます。
+日記は無料、広告はありません
+登録なしですぐに書けて、日記は端末に保存されます。ログインすると、ほかの端末でも続きが書けます。
 
-常連さん
-常連さんになると、ふみと遊べることが増えます。
+もっと遊びたいなら、常連さん
 - 友だちが毎日かわるがわる遊びに来ます
-- 庭の空が朝、昼、夕方、夜で変わります
-- 帽子やマフラーでふみをおしゃれにして、庭のテーマを変えられます
-- ふみのスタンプ20枚、季節の贈りもの、アプリアイコン、庭のスナップカードが使えます
-- 庭、手紙、気分カレンダーのウィジェットをホーム画面に置けます
+- 庭に朝日がのぼり、夕焼けになります
+- ぼんぼり帽子やマフラーを着せて、庭に雪を降らせます
+- ふみのスタンプ20枚を友だちに送れます
+- 庭、手紙、気分カレンダーのウィジェット、アプリアイコン、季節の贈りものがもらえます
 
 プランについて
 - 年間(7日間の無料体験つき)、月間、ずっと(1回払い)。価格は購入前にアプリで表示します
@@ -273,9 +276,9 @@ Unlocks the same membership features as the other plans. Open the Fumi tab, scro
 
 ## 제출 전 확인
 
-- [ ] 위 문구를 운영자가 읽고 확정한다
+- [x] 위 문구를 운영자가 읽고 확정한다
 - [ ] 실제 iPhone에서 `apps/mobile/AGENTS.md`의 "출시 전 실제 기기" 항목을 본다(로그인, 회원탈퇴, 결제와 복원, 알림, 위젯, 약관의 문의 메일)
-- [ ] 스크린샷(6.9인치)을 세 언어로 만든다
+- [x] 스크린샷(6.9인치)을 세 언어로 8장씩 만든다. 원본은 Figma "App Store 스크린샷 6.9인치" 페이지의 언어별 묶음이다
 - [ ] 상품 세 개에 심사 스크린샷과 메모를 넣고 버전과 함께 제출한다
 - [ ] 유럽 판매자(DSA) 정보가 후미냥에도 적용되는지 ASC에서 본다
 - [ ] 중국 본토의 준법 선언(생성형 AI, 보안 평가 대상 기능)에 답하고, ICP 등록 번호를 요구하는지 ASC에서 본다. 막히면 중국만 빼고 낸다
