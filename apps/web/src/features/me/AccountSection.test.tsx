@@ -143,12 +143,14 @@ describe("로그인 뒤 고르기", () => {
     await vi.waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
-  it("기기 기록의 주인이 다른 계정이면 섞지 않고 고르게 한다", async () => {
+  it("#626 AC-8 앞 계정에 올라가지 않은 기록이 있으면 무엇을 잃는지와 남기는 방법을 알리고 고르게 한다", async () => {
     const { sync } = await renderSignedIn();
     sync.setState({ status: "other_account" });
-    const dialog = await screen.findByRole("dialog", { name: "다른 계정의 기록이 있어요" });
-    expect(within(dialog).getByRole("button", { name: "이 기기 기록 지우고 이 계정 기록 받기" })).toBeTruthy();
-    expect(within(dialog).getByRole("button", { name: "로그아웃" })).toBeTruthy();
+    const dialog = await screen.findByRole("dialog", { name: "이 기기에만 있는 기록이 사라질 수 있어요" });
+    expect(dialog.textContent).toContain("지우면 되돌릴 수 없어요");
+    expect(dialog.textContent).toContain("전에 쓰던 계정으로 다시 로그인");
+    expect(within(dialog).getByRole("button", { name: "지우고 이 계정으로 시작하기" })).toBeTruthy();
+    expect(within(dialog).getByRole("button", { name: "지우지 않고 로그아웃" })).toBeTruthy();
   });
 
   it("AC-4 동의 창은 Esc로 닫히지 않고 로그아웃도 하지 않는다(버튼으로만 고른다)", async () => {

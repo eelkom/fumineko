@@ -5,7 +5,7 @@ import { Dialog, dialogStyles } from "./Dialog";
 const ko = messages.ko.account.otherAccount;
 const ja = messages.ja.account.otherAccount;
 
-/** 확인 창의 대표 상태. 문구와 버튼 순서는 실제 계정 창(다른 계정의 기록)과 같다 */
+/** 확인 창의 대표 상태. 문구와 버튼 순서는 실제 계정 창(이 기기에만 있는 기록)과 같다 */
 function Choices({ replace, signOut, busy = false }: { replace: string; signOut: string; busy?: boolean }) {
   return (
     <>
