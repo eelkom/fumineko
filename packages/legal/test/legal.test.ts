@@ -36,9 +36,9 @@ describe("원문", () => {
   });
 
   it.each([
-    ["ko", "운영자 정보", ["| 상호 | 싱크런 랩스 |", "| 대표자 | 이창목 |", "| 사업자등록번호 | 656-09-03142 |", "| 주소 | 경상북도 경산시 대학로8길 32 |", "| 통신판매업 신고 | 간이과세자로 신고 면제 |", "| 문의 | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
-    ["en", "Operator information", ["| Business name | SyncRun Labs |", "| Representative | Changmok Lee |", "| Business registration number | 656-09-03142 |", "| Address | 32 Daehak-ro 8-gil, Gyeongsan-si, Gyeongsangbuk-do, Republic of Korea |", "| Mail-order business report | Exempt as a simplified taxpayer |", "| Contact | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
-    ["ja", "運営者情報", ["| 商号 | SyncRun Labs |", "| 代表者 | Changmok Lee |", "| 事業者登録番号 | 656-09-03142 |", "| 住所 | 大韓民国 慶尚北道 慶山市 大学路8キル 32 |", "| 通信販売業の申告 | 簡易課税者のため申告免除 |", "| お問い合わせ | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+    ["ko", "운영자 정보", ["| 상호 | 싱크런 랩스 |", "| 대표자 | 이창목 |", "| 사업자등록번호 | 656-09-03142 |", "| 주소 | 경상북도 경산시 대학로8길 32 |", "| 문의 | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+    ["en", "Operator information", ["| Business name | SyncRun Labs |", "| Representative | Changmok Lee |", "| Business registration number | 656-09-03142 |", "| Address | 32 Daehak-ro 8-gil, Gyeongsan-si, Gyeongsangbuk-do, Republic of Korea |", "| Contact | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
+    ["ja", "運営者情報", ["| 商号 | SyncRun Labs |", "| 代表者 | Changmok Lee |", "| 事業者登録番号 | 656-09-03142 |", "| 住所 | 大韓民国 慶尚北道 慶山市 大学路8キル 32 |", "| お問い合わせ | [contact@fumineko.com](mailto:contact@fumineko.com) |"]],
   ] as const)("운영자 정보 AC-1 AC-2 AC-4 앱의 %s 이용약관은 웹 약관 맨 끝에 운영자 정보 표만 더하고, 주소는 건물번호까지다", (locale, title, rows) => {
     const web = legalMarkdown("terms", locale);
     const app = legalMarkdown("terms", locale, { withOperator: true });
