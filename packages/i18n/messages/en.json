@@ -369,15 +369,16 @@
       "cancel": "Don't save and log out"
     },
     "otherAccount": {
-      "title": "These records belong to another account",
-      "lead": "The records on this device are from another account you signed in with before, so we won't mix them.",
-      "replace": "Remove them and get this account's records",
-      "signOut": "Log out"
+      "title": "You may lose records saved only on this device",
+      "lead": "Some records from the account you used before may not be saved to that account yet. If you remove them, you can't get them back. To keep them, log out and log in again with that account.",
+      "replace": "Remove and use this account",
+      "signOut": "Keep them and log out"
     },
     "failedAction": "Something went wrong. Please try again in a moment.",
     "terms": {
       "title": "Before you start",
       "lead": "This is a new account, so we ask just once. If you agree, the records on this device are saved to your account so you can pick them up on other devices.",
+      "leadOtherAccount": "This is a new account, so we ask just once. If you agree, what you write in this account is saved so you can pick it up on other devices. Records on this device from another account won't be added to this one.",
       "age": "I am 14 or older",
       "agree": "I agree to the <terms>Terms of Service</terms>",
       "privacy": "Your personal information is handled as described in the <privacy>Privacy Policy</privacy>.",

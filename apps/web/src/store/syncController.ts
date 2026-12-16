@@ -25,6 +25,8 @@ export interface SyncViewState {
   method?: LoginMethod | undefined;
   /** 이 기기에서 마지막으로 로그인에 쓴 수단. 앱 로그인 창에 표시한다 */
   lastMethod: LoginMethod | null;
+  /** 약관을 묻는 동안, 이 기기의 기록이 다른 계정의 것인가. 그러면 동의해도 이 계정에 올리지 않는다 */
+  deviceOwnedByOther: boolean;
   /** 마지막으로 동기화를 마친 시각 */
   syncedAt?: string | undefined;
   /** Google 로그인으로 보냈는데 로그인 없이 이 화면으로 돌아왔다(막혔거나 그만뒀다). 다음에 열 때는 거짓이다 */
@@ -44,7 +46,7 @@ export interface SyncViewState {
   declineTerms(): Promise<void>;
   /** 올리기에 동의하고 동기화한다 */
   consent(): Promise<void>;
-  /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(기기 기록의 주인이 다른 계정일 때) */
+  /** 이 기기의 기록을 지우고 로그인한 계정의 기록으로 채운다(앞 계정에 올라가지 않은 것이 있어 물었을 때). 계정의 기록을 받지 못하면 지우지 않고 던진다 */
   replaceWithAccount(): Promise<void>;
   /** 로그아웃한다. keepLocal이 아니면 기기 기록도 지운다. 그 전에 한 번 맞추고, 아직 올리지 못한 기록이 있으면 지우지 않고 UnsyncedError를 던진다 */
   signOut(options: { keepLocal: boolean }): Promise<void>;
@@ -65,6 +67,9 @@ export class UnsyncedError extends Error {
 const WAITING_FOR_PERSON: readonly SyncStatus[] = ["needs_terms", "needs_consent", "other_account"];
 /** 사람이 골라야 동기화가 이어지는가. 계정 창은 이 상태일 때 열린다 */
 export const isWaitingForPerson = (status: SyncStatus): boolean => WAITING_FOR_PERSON.includes(status);
+
+/** 올리기에 동의하거나(consent) 다른 계정의 기기 기록을 지우기로(replace) 고른 것이 없다 */
+const NOTHING_CHOSEN = { consent: false, replace: false } as const;
 
 /** 기록이 바뀐 뒤 이만큼 조용하면 올린다. 연달아 고칠 때 한 번만 보낸다 */
 export const SYNC_DEBOUNCE_MS = 1500;
@@ -165,9 +170,12 @@ export function createSyncController({
   let generation = 0;
   let running = false;
   let again = false;
-  let pendingConsent = false;
+  /** 사람이 방금 고른 것. 다음 동기화가 한 번 쓴다 */
+  let pending: { consent: boolean; replace: boolean } = NOTHING_CHOSEN;
   /** 이 탭에서 약관 동의 기록을 확인한 계정. 동의는 계정 기준이라 한 번 확인하면 이 탭에서는 다시 묻지 않는다 */
   let termsConfirmedFor: string | null = null;
+  /** 묻는 창이 잃을 것이 있어서가 아니라 새 계정의 기록을 받지 못해 떴다. 다시 온라인이 되면 사람이 고르지 않아도 이어 간다 */
+  let stoppedByFailure = false;
   let applying = false;
   let disposed = false;
   let timer: ReturnType<typeof setTimeout> | undefined;
@@ -180,9 +188,9 @@ export function createSyncController({
     const changed = next?.id !== user?.id;
     user = next;
     if (!changed) return;
-    // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 동의를 버린다(두 계정이 섞이지 않게)
+    // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 선택을 버린다(두 계정이 섞이지 않게)
     generation++;
-    pendingConsent = false;
+    pending = NOTHING_CHOSEN;
     // 보내는 곳은 이 계정에 묶는다. 보내기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내지 않는다
     if (next) onUser(next.id, (transactions) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(transactions) : [])));
     else onUser(null);
@@ -209,42 +217,56 @@ export function createSyncController({
     return services;
   };
 
-  const fail = (error: unknown, from = generation) => {
+  /** 이 기기의 기록이 다른 계정의 것인가(누구 것인지 알 수 없을 때도) */
+  const ownedByOther = async (userId: string) => {
+    const owner = await repo.syncState.owner();
+    return owner !== undefined && owner.userId !== userId;
+  };
+
+  const fail = (error: unknown, from = generation, status: "failed" | "other_account" = "failed") => {
     // 로그아웃이나 계정이 바뀐 뒤에 끝난 동기화의 실패는 지금 상태가 아니다
     if (from !== generation) return;
     reportError(error instanceof Error ? error : new Error(String(error)));
     analytics.track("sync_failed", { reason: failReason(error) });
-    view.setState({ status: "failed" });
+    view.setState({ status });
   };
 
   /**
    * 약관에 동의하지 않은 계정(처음 만든 계정)은 기록을 맞추기 전에 동의를 받는다. 동의를 기다려야 하면 needs_terms로 두고 거짓을 돌려준다.
-   * 기기 기록의 주인이 다른 계정이면 그것부터 사람이 고르도록 묻지 않고 넘긴다(동기화가 other_account로 멈춘다).
-   * 그래야 동의하지 않아 계정을 지울 때 다른 계정의 기기 상태를 건드리지 않는다
+   * 기기 기록의 주인이 다른 계정이어도 약관이 먼저다. 동기화가 잃을 것이 없다고 보고 기기를 비우기 전에 동의를 받아야, 동의하지 않았을 때 로그인 전 그대로다
    */
   async function ensureTermsAgreed(signedIn: AuthUser, legal: SupabaseServices["legal"], isCurrent: () => boolean) {
     if (termsConfirmedFor === signedIn.id) return true;
-    const owner = (await repo.syncState.get())?.userId;
-    if (owner !== undefined && owner !== signedIn.id) return true;
     const agreed = await legal.hasConsented();
+    const deviceOwnedByOther = await ownedByOther(signedIn.id);
     if (!isCurrent() || user?.id !== signedIn.id) return false;
     if (!agreed) {
-      view.setState({ status: "needs_terms" });
+      view.setState({ status: "needs_terms", deviceOwnedByOther });
       return false;
     }
     termsConfirmedFor = signedIn.id;
     return true;
   }
 
-  async function syncOnce(consent: boolean) {
+  async function syncOnce({ consent, replace }: typeof pending) {
     if (!user || disposed) return;
     const { sync: remote, legal } = await ensureServices();
     const runSync = await loadEngine();
     const signedIn = user;
     const mine = generation;
     const isCurrent = () => mine === generation && !disposed;
-    view.setState({ status: "syncing", email: signedIn.email });
+    // 지우기를 고른 창은 끝날 때까지 떠 있어야 실패를 알릴 수 있다
+    view.setState({ ...(replace ? {} : { status: "syncing" as const }), email: signedIn.email });
     if (!(await ensureTermsAgreed(signedIn, legal, isCurrent))) return;
+    // 동기화가 기기에 쓴 것은 새로 올릴 변화가 아니다
+    const whileApplying = async (fn: () => Promise<void>) => {
+      applying = true;
+      try {
+        await fn();
+      } finally {
+        applying = false;
+      }
+    };
     const outcome = await lock(async () => {
       // 줄을 서는 동안 로그아웃했거나 다른 사람이 되었으면 돌지 않는다
       if (!isCurrent() || user?.id !== signedIn.id) return null;
@@ -254,15 +276,10 @@ export function createSyncController({
         userId: signedIn.id,
         now,
         consent,
+        replace,
         isCurrent,
-        onLocalChanged: async () => {
-          applying = true;
-          try {
-            await store.getState().reload();
-          } finally {
-            applying = false;
-          }
-        },
+        onLocalChanged: () => whileApplying(() => store.getState().reload()),
+        onCleared: () => whileApplying(() => store.getState().startOver()),
       });
     });
     if (!outcome || !isCurrent()) return;
@@ -270,9 +287,9 @@ export function createSyncController({
     else view.setState({ status: outcome.status });
   }
 
-  /** 바로 동기화한다. 이미 돌고 있으면 끝난 뒤 한 번 더 돌고, 그사이 받은 동의도 그때 쓴다 */
-  async function runQueued(consent = false) {
-    pendingConsent ||= consent;
+  /** 바로 동기화한다. 이미 돌고 있으면 끝난 뒤 한 번 더 돌고, 그사이 사람이 고른 것도 그때 쓴다 */
+  async function runQueued({ consent = false, replace = false } = {}) {
+    pending = { consent: pending.consent || consent, replace: pending.replace || replace };
     if (running) {
       again = true;
       return;
@@ -282,13 +299,17 @@ export function createSyncController({
     try {
       do {
         again = false;
-        const withConsent = pendingConsent;
-        pendingConsent = false;
-        await syncOnce(withConsent);
-      // 사람의 답을 기다리게 되었으면 도는 중에 받은 동의가 있을 때만 다시 돈다
-      } while (again && (pendingConsent || canAutoSync()));
+        stoppedByFailure = false;
+        const chosen = pending;
+        pending = NOTHING_CHOSEN;
+        await syncOnce(chosen);
+      // 사람의 답을 기다리게 되었으면 도는 중에 고른 것이 있을 때만 다시 돈다
+      } while (again && (pending.consent || pending.replace || canAutoSync()));
     } catch (error) {
-      fail(error, from);
+      // 앞 계정의 기록이 남은 채 맞추지 못했으면 창에서 멈춘다. 그대로 쓰게 두면 새로 쓴 기록이 앞 계정의 것이 된다
+      const stillOther = user !== null && (await ownedByOther(user.id).catch(() => false));
+      stoppedByFailure = stillOther;
+      fail(error, from, stillOther ? "other_account" : "failed");
     } finally {
       running = false;
     }
@@ -297,7 +318,7 @@ export function createSyncController({
   /** 기기 기록과 동기화 상태를 바꾸는 일은 진행 중인 동기화가 끝난 뒤, 같은 잠금 안에서 한다 */
   const exclusiveReset = async (fn: () => Promise<void>) => {
     generation++;
-    pendingConsent = false;
+    pending = NOTHING_CHOSEN;
     clearTimeout(timer);
     timer = undefined;
     await lock(fn);
@@ -313,6 +334,7 @@ export function createSyncController({
   const view = createStore<SyncViewState>()(() => ({
     status: config ? "guest" : "unavailable",
     signedIn: false,
+    deviceOwnedByOther: false,
     loginFailed,
     loginCompleted: false,
     authKnown: !hinted,
@@ -347,7 +369,7 @@ export function createSyncController({
       termsConfirmedFor = signedIn.id;
       // 동의 창이 기기 기록 올리기도 함께 알렸으므로 올리기 동의로 한 번에 맞춘다
       analytics.track("sync_consented", {});
-      await runQueued(true);
+      await runQueued({ consent: true });
     },
     async declineTerms() {
       const signedIn = user;
@@ -364,11 +386,11 @@ export function createSyncController({
     },
     async consent() {
       analytics.track("sync_consented", {});
-      await runQueued(true);
+      await runQueued({ consent: true });
     },
     async replaceWithAccount() {
-      await exclusiveReset(() => repo.clearAll());
-      await runQueued(true);
+      await runQueued({ consent: true, replace: true });
+      if (view.getState().status === "other_account") throw new Error("device not replaced");
     },
     async signOut({ keepLocal }) {
       const s = await ensureServices();
@@ -396,7 +418,7 @@ export function createSyncController({
       // 기기 기록을 남길 때 주인 표시는 지운 계정의 것일 때만 지운다(다른 계정의 기록을 주인 없는 기록으로 만들지 않는다)
       await exclusiveReset(async () => {
         if (!keepLocal) return repo.clearAll();
-        if ((await repo.syncState.get())?.userId === deleted) await repo.syncState.clear();
+        if ((await repo.syncState.owner())?.userId === deleted) await repo.syncState.clear();
       });
       becomeGuest();
     },
@@ -431,7 +453,7 @@ export function createSyncController({
   );
   if (typeof window !== "undefined") {
     const onOnline = () => {
-      if (canAutoSync()) void runQueued();
+      if (canAutoSync() || (stoppedByFailure && user !== null && !disposed)) void runQueued();
     };
     const onVisibility = () => {
       if (!canAutoSync()) return;

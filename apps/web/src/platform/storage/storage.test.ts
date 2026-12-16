@@ -68,6 +68,7 @@ describe("IndexedDB 저장소", () => {
     const spy = vi.spyOn(console, "error").mockImplementation(() => {});
     expect(await repo.entries.getAll()).toEqual([]);
     expect(spy).toHaveBeenCalledWith("[fumineko]", "entries: 1 unreadable record(s)", "");
+    expect(await repo.hasUnreadable()).toBe(true);
     raw.result.close();
   });
 
@@ -165,6 +166,24 @@ describe("IndexedDB 저장소", () => {
     expect(await b.syncState.get()).toBeUndefined();
     await b.syncState.clear();
     expect(await b.syncState.get()).toBeUndefined();
+  });
+
+  it("#626 AC-3 동기화 상태가 깨졌어도 주인이 있다는 것과 읽을 수 있으면 누구인지 안다", async () => {
+    const repo = await openRepo("db-owner");
+    const put = (value: unknown) => repo.syncState.put(value as never);
+    expect(await repo.syncState.owner()).toBeUndefined();
+    await put({ userId: "u1", cursor: "1", known: {}, profileChoices: "{}" });
+    expect(await repo.syncState.get()).toEqual({ userId: "u1", cursor: "1", known: {}, profileChoices: "{}" });
+    expect(await repo.syncState.owner()).toEqual({ userId: "u1" });
+    await put({ userId: "u1", cursor: "-1", known: {} });
+    expect(await repo.syncState.owner()).toEqual({ userId: "u1" });
+    await put({ userId: "u1", cursor: "1", known: {}, profileChoices: 3 });
+    expect(await repo.syncState.get()).toBeUndefined();
+    for (const broken of [{ userId: "" }, { cursor: "1" }, "x", null]) {
+      await put(broken);
+      expect(await repo.syncState.owner()).toEqual({ userId: null });
+    }
+    expect(await repo.hasUnreadable()).toBe(false);
   });
 
   it("AC-7 기기 기록을 모두 지우면 레코드와 동기화 상태가 사라지고 다른 탭이 알림을 받는다", async () => {

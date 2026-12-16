@@ -1,10 +1,10 @@
-import { createEntry, type DomainDeps } from "@fumineko/domain";
+import { createEntry, profileChoices, type DomainDeps } from "@fumineko/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { AuthUser, SignInResult, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
 import { createSyncController, sessionLoginAttempt, SYNC_DEBOUNCE_MS, type LoginAttempt } from "./syncController";
-import type { runSync } from "./syncEngine";
+import { runSync } from "./syncEngine";
 
 let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
@@ -377,13 +377,26 @@ describe("처음 로그인할 때 약관 동의", () => {
     expect(services.legal.record).toHaveBeenCalledWith({ terms: "1.0", privacy: "1.0", ageConfirmed: true });
   });
 
-  it("AC-7 기기 기록의 주인이 다른 계정이면 약관보다 그것을 먼저 묻고, 그 기기의 주인 표시를 지우지 않는다", async () => {
-    const { repo, controller, services } = setup({ consented: false, outcome: "other_account" });
-    await repo.syncState.put({ userId: "someone-else", cursor: "5", known: {} });
-    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
-    expect(services.legal.hasConsented).not.toHaveBeenCalled();
-    await controller.getState().deleteAccount({ keepLocal: true });
-    expect(await repo.syncState.get()).toEqual({ userId: "someone-else", cursor: "5", known: {} });
+  it("#626 AC-6 기기 기록의 주인이 다른 계정이어도 약관을 먼저 묻고, 동의하지 않으면 기기 기록과 주인 표시가 그대로다", async () => {
+    const { repo, store, controller, services, engine } = setup({ consented: false });
+    const entry = createEntry(deps, { mood: 4 });
+    await repo.write({ entries: [entry] });
+    const theirs = { userId: "someone-else", cursor: "5", known: {} };
+    await repo.syncState.put(theirs);
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    expect(controller.getState().deviceOwnedByOther).toBe(true);
+    expect(engine).not.toHaveBeenCalled();
+    await controller.getState().declineTerms();
+    expect(services.auth.deleteAccount).toHaveBeenCalled();
+    expect(await repo.syncState.get()).toEqual(theirs);
+    expect(store.getState().entries).toEqual([entry]);
+    expect(controller.getState().status).toBe("guest");
+  });
+
+  it("#626 AC-6 손님 기록만 있는 기기의 첫 로그인은 기기 기록을 올린다고 알리는 창이다", async () => {
+    const { controller } = setup({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    expect(controller.getState().deviceOwnedByOther).toBe(false);
   });
 
   it("AC-7 다른 탭에서 이미 동의했으면 동의하지 않아요를 눌러도 계정을 지우지 않고 동기화한다", async () => {
@@ -524,5 +537,112 @@ describe("앱 네이티브 로그인", () => {
     await controller.getState().deleteAccount({ keepLocal: false });
     expect(controller.getState().signedIn).toBe(true);
     expect((await repo.syncState.get())?.userId).toBe("u1");
+  });
+});
+
+describe("#626 다른 계정으로 로그인", () => {
+  /** 실제 엔진으로 돌린다. 기기에는 someone-else가 모두 올린 기록 하나가 있다 */
+  async function switched({ unsynced = false, consented = true, pullFails = false } = {}) {
+    const s = setup({ user: null, hint: false, consented });
+    s.engine.mockImplementation(runSync);
+    vi.mocked(s.services.sync.pull).mockResolvedValue({ records: [], cursor: "0", more: false });
+    if (pullFails) vi.mocked(s.services.sync.pull).mockRejectedValueOnce(new Error("offline"));
+    vi.mocked(s.services.sync.push).mockResolvedValue(0);
+    const entry = createEntry(deps, { mood: 4 });
+    await s.repo.write({ entries: [entry] });
+    await s.repo.syncState.put({ userId: "someone-else", cursor: "5", known: unsynced ? {} : { [`entry:${entry.id}`]: `${entry.updatedAt}|` }, profileChoices: profileChoices(undefined), syncedAt: entry.updatedAt });
+    await s.store.getState().init();
+    // 앱을 처음 열며 만든 선물 마디도 앞 계정에 올라가 있다
+    const state = (await s.repo.syncState.get())!;
+    const gifts = Object.fromEntries((await s.repo.segments.getAll()).map((g) => [`segment:${g.id}`, `${g.updatedAt}|`]));
+    await s.repo.syncState.put({ ...state, known: { ...state.known, ...gifts } });
+    vi.mocked(s.services.auth.signIn).mockResolvedValueOnce({ kind: "signed_in", user: { id: "u2" } });
+    await s.controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
+    return { ...s, entry };
+  }
+
+  it("AC-1, AC-9 잃을 것이 없으면 묻지 않고 비운 뒤 선물 마디가 있는 후미로 시작하고 그것을 새 계정에 올린다", async () => {
+    const { controller, store, repo, services } = await switched();
+    const seen: string[] = [];
+    controller.subscribe((v) => seen.push(v.status));
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(seen).not.toContain("other_account");
+    expect(store.getState().entries).toEqual([]);
+    expect(store.getState().segments.map((g) => g.source)).toEqual(["gift"]);
+    expect(store.getState().profiles[0]?.yard?.lastOpenedOn).toBe("2026-11-27");
+    expect(await repo.syncState.get()).toMatchObject({ userId: "u2" });
+    const pushed = vi.mocked(services.sync.push).mock.calls.flatMap(([records]) => records.map((r) => r.kind));
+    expect(pushed.sort()).toEqual(["profile", "segment"]);
+  });
+
+  it("AC-2 올라가지 않은 것이 있으면 묻고, 로그아웃을 고르면 기기 기록이 그대로다", async () => {
+    const { controller, store, entry, repo } = await switched({ unsynced: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    await controller.getState().signOut({ keepLocal: true });
+    expect(store.getState().entries).toEqual([entry]);
+    expect((await repo.syncState.get())?.userId).toBe("someone-else");
+  });
+
+  it("AC-2 지우기를 고르면 새 계정의 기록으로 바꾼다", async () => {
+    const { controller, store, repo } = await switched({ unsynced: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    await controller.getState().replaceWithAccount();
+    expect(controller.getState().status).toBe("synced");
+    expect(store.getState().entries).toEqual([]);
+    expect((await repo.syncState.get())?.userId).toBe("u2");
+  });
+
+  it("AC-5 지우기를 골랐는데 받지 못하면 기록이 그대로이고, 창이 실패를 알리며 다시 고를 수 있다", async () => {
+    const { controller, store, entry, services } = await switched({ unsynced: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    const seen: string[] = [];
+    controller.subscribe((v) => seen.push(v.status));
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    vi.mocked(services.sync.pull).mockRejectedValueOnce(new Error("offline"));
+    await expect(controller.getState().replaceWithAccount()).rejects.toThrow();
+    spy.mockRestore();
+    // 창이 사라졌다 다시 뜨지 않는다
+    expect(new Set(seen)).toEqual(new Set(["other_account"]));
+    expect(store.getState().entries).toEqual([entry]);
+    await controller.getState().replaceWithAccount();
+    expect(controller.getState().status).toBe("synced");
+  });
+
+  it("AC-4 새 계정의 기록을 받지 못했으면 앞 계정의 기록에 새로 쓰지 않도록 창에서 멈춘다", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { controller, store, entry } = await switched({ pullFails: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    spy.mockRestore();
+    expect(store.getState().entries).toEqual([entry]);
+    await controller.getState().replaceWithAccount();
+    expect(controller.getState().status).toBe("synced");
+  });
+
+  it("AC-1 받지 못해 멈췄던 창은 다시 온라인이 되면 저절로 이어지고, 사람이 골라야 하는 창은 그대로 둔다", async () => {
+    const spy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const { controller, store } = await switched({ pullFails: true });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("other_account"));
+    spy.mockRestore();
+    window.dispatchEvent(new Event("online"));
+    await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
+    expect(store.getState().entries).toEqual([]);
+    controller.getState().dispose();
+
+    const asking = await switched({ unsynced: true });
+    await vi.waitFor(() => expect(asking.controller.getState().status).toBe("other_account"));
+    const runs = asking.engine.mock.calls.length;
+    window.dispatchEvent(new Event("online"));
+    await Promise.resolve();
+    expect(asking.engine.mock.calls.length).toBe(runs);
+    expect(asking.store.getState().entries).toEqual([asking.entry]);
+  });
+
+  it("AC-6 처음 만든 계정은 동의한 뒤에야 기기를 비운다", async () => {
+    const { controller, store, entry } = await switched({ consented: false });
+    await vi.waitFor(() => expect(controller.getState().status).toBe("needs_terms"));
+    expect(store.getState().entries).toEqual([entry]);
+    await controller.getState().agreeTerms({ ageConfirmed: true });
+    expect(controller.getState().status).toBe("synced");
+    expect(store.getState().entries).toEqual([]);
   });
 });

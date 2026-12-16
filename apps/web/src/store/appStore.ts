@@ -87,6 +87,8 @@ export interface AppState {
   dispose(): void;
   /** 저장소에서 다시 읽는다. 다른 탭이 쓴 뒤에 부른다 */
   reload(): Promise<void>;
+  /** 기기 기록을 비운 뒤 처음 연 앱처럼 시작한다. 선물 마디와 마당을 새로 만들고 예시와 방금 얻은 마디를 잊는다 */
+  startOver(): Promise<void>;
   addEntry(input: { mood: Mood; note?: string; yearLetter?: boolean }): Promise<AddEntryResult>;
   /** 판정으로 안 되는 경우는 결과로 돌려주고, 예외는 저장 실패에만 쓴다(addEntry와 같은 모양) */
   editEntry(id: string, input: { mood: Mood; note?: string; yearLetter?: boolean }): Promise<EditEntryResult>;
@@ -209,20 +211,22 @@ export function createAppStore(
       analytics.track("app_visited", { days_since_first: daysSinceFirst(segments, today) });
     };
 
+    // 선물 마디가 아직 없으면 저장한다. 같은 때 처음 연 두 탭이 함께 쓰지 않게 잠근다. 만든 뒤의 마디와 이 탭이 만들었는지를 돌려준다
+    const ensureGifts = () =>
+      repo.exclusive(async () => {
+        const segments = await repo.segments.getAll();
+        const gifts = segments.some(isActive) ? [] : createGiftSegments(deps);
+        if (gifts.length) await repo.write({ segments: gifts });
+        return { segments: [...segments, ...gifts], created: gifts.length > 0 };
+      });
+
     const start = async () => {
       try {
         const data = await readAll();
-        // 선물 마디가 아직 없으면(처음 방문) 저장한다. 같은 때 처음 연 두 탭이 함께 쓰지 않게 잠근다
         // 선물 마디를 이 탭이 실제로 만들었을 때만 첫 방문이다
-        const firstOpened =
-          !data.segments.some(isActive) &&
-          (await repo.exclusive(async () => {
-            const segments = await repo.segments.getAll();
-            const gifts = segments.some(isActive) ? [] : createGiftSegments(deps);
-            if (gifts.length) await repo.write({ segments: gifts });
-            data.segments = [...segments, ...gifts];
-            return gifts.length > 0;
-          }));
+        const gifted = data.segments.some(isActive) ? null : await ensureGifts();
+        if (gifted) data.segments = gifted.segments;
+        const firstOpened = gifted?.created ?? false;
         const received = arrival.handoff ? await receiveHandoff(arrival.handoff) : null;
         const added = received?.added ?? false;
         if (received) Object.assign(data, { entries: received.entries, segments: received.segments });
@@ -343,6 +347,14 @@ export function createAppStore(
           // 다시 읽기에 실패해도 지금 보이는 기록은 그대로 둔다
           reportError(error instanceof Error ? error : new Error(String(error)));
         }
+      },
+
+      async startOver() {
+        sampleRecords = null;
+        set({ sample: null, lastAddedSegmentId: null });
+        await ensureGifts().catch(reportUnknown);
+        await get().reload();
+        await get().openYard();
       },
 
       async addEntry(input) {

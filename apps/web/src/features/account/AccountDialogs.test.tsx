@@ -17,9 +17,10 @@ const now = new Date(2026, 10, 29, 21);
 afterEach(cleanup);
 
 /** 처음 만든 계정으로 로그인해 돌아온 화면 */
-async function renderNewAccount() {
+async function renderNewAccount({ owner }: { owner?: string } = {}) {
   const entry = createEntry(clockAt(now), { mood: 3 });
   const repo = createMemoryRepository({ entries: [entry] });
+  if (owner) await repo.syncState.put({ userId: owner, cursor: "1", known: {} });
   const store = createAppStore(repo, clockAt(now));
   const { sync, calls } = fakeSync(store, repo, { id: "u1", email: "fumi@example.com" }, { consented: false, restore: true });
   renderWithIntl(
@@ -44,6 +45,16 @@ describe("처음 로그인할 때 동의 창", () => {
     expect(screen.getByRole("link", { name: "개인정보처리방침" }).getAttribute("href")).toBe("/ko/privacy");
     expect(screen.getByRole("link", { name: "개인정보처리방침" }).getAttribute("target")).toBe("_blank");
     expect(dialog.textContent).toContain("이 기기의 기록을 계정에 올려");
+  });
+
+  it("#626 AC-6 기기에 다른 계정의 기록이 있으면 그 기록을 이 계정에 올린다고 말하지 않고, 동의하지 않으면 그대로 둔다", async () => {
+    const { dialog, entry, repo, sync, user } = await renderNewAccount({ owner: "u0" });
+    expect(dialog.textContent).toContain("다른 계정의 기록은 이 계정에 올리지 않아요");
+    expect(dialog.textContent).not.toContain("이 기기의 기록을 계정에 올려");
+    await user.click(screen.getByRole("button", { name: "동의하지 않아요" }));
+    await vi.waitFor(() => expect(sync.getState().status).toBe("guest"));
+    expect(await repo.entries.getAll()).toEqual([entry]);
+    expect((await repo.syncState.get())?.userId).toBe("u0");
   });
 
   it("AC-6 동의하면 판을 남기고 창이 닫히며 기록을 맞춘다", async () => {

@@ -31,8 +31,10 @@ export function createMemoryRepository(seed: RecordBatch = {}): WebRepository {
       timers.forEach((r) => tables.timers.set(r.id, r));
       profiles.forEach((r) => tables.profiles.set(r.id, r));
     },
+    hasUnreadable: async () => false,
     syncState: {
       get: async () => sync,
+      owner: async () => sync && { userId: sync.userId },
       put: async (state) => {
         sync = { ...state };
       },

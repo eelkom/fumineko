@@ -30,3 +30,4 @@ export * from "./yardView";
 export * from "./yardWear";
 export * from "./founding";
 export * from "./dangolOffer";
+export * from "./profileChoices";

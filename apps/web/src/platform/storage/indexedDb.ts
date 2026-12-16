@@ -2,7 +2,7 @@ import { entrySchema, migrateLegacyCharacters, profileSchema, segmentSchema, tim
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction } from "idb";
 import { reportError } from "@/platform/reportError";
 import { createMutex } from "./mutex";
-import { parseSyncState, type SyncState } from "./syncState";
+import { parseDeviceOwner, parseSyncState, type SyncState } from "./syncState";
 import type { WebRepository } from "./types";
 
 interface Schema extends DBSchema {
@@ -157,8 +157,13 @@ export async function openIndexedDbRepository(name = DB_NAME, options: { onBlock
     timers: { getAll: () => read("timers"), put: (timers) => write({ timers }) },
     profiles: { getAll: () => read("profiles"), put: (profiles) => write({ profiles }) },
     write,
+    async hasUnreadable() {
+      const rows = await Promise.all(STORES.map(async (store) => (await db.getAll(store)).some((row) => !SCHEMAS[store].safeParse(row).success)));
+      return rows.includes(true);
+    },
     syncState: {
       get: async () => parseSyncState(await db.get("sync", SYNC_KEY)),
+      owner: async () => parseDeviceOwner(await db.get("sync", SYNC_KEY)),
       put: async (state) => {
         await db.put("sync", state, SYNC_KEY);
       },
