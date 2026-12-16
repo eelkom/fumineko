@@ -263,6 +263,14 @@ export function createSyncController({
             applying = false;
           }
         },
+        onCleared: async () => {
+          applying = true;
+          try {
+            await store.getState().startOver();
+          } finally {
+            applying = false;
+          }
+        },
       });
     });
     if (!outcome || !isCurrent()) return;
