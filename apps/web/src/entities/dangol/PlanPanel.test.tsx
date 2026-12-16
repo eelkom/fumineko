@@ -1,3 +1,4 @@
+import { LOCALES, messages } from "@fumineko/i18n";
 import { cleanup, screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, describe, expect, it, vi } from "vitest";
@@ -33,16 +34,19 @@ describe("결제 칸", () => {
     expect(cta().textContent).toBe("7일 무료로 시작하기");
     await userEvent.click(cta());
     expect(onBuy).toHaveBeenLastCalledWith("yearly");
-    expect(notes()).toEqual(["연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요."]);
+    expect(notes()).toEqual(["연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요."]);
     expect(within(region).getByRole("link", { name: "이용약관" }).getAttribute("href")).toBe("/ko/terms");
     expect(within(region).getByRole("link", { name: "개인정보처리방침" }).getAttribute("href")).toBe("/ko/privacy");
     expect(await axeViolations(region)).toEqual([]);
   });
 
-  it("AC-3 미국 가격이면 세금이 포함이라고 하지 않고 더해질 수 있다고 알린다", () => {
+  it("AC-1 필수 안내는 세금을 말하지 않는다", () => {
     const { notes } = panel({ offers: [{ ...YEARLY, priceString: "$34.99", price: 34.99, currencyCode: "USD" }] });
-    expect(notes()[0]).toMatch(/ 지역에 따라 세금이 더해질 수 있어요\.$/);
-    expect(notes()[0]).not.toContain("포함");
+    expect(notes()[0]).not.toMatch(/세금|부가세/);
+  });
+
+  it.each(LOCALES)("AC-1 결제 화면 문구에 세금이 없다(%s)", (locale) => {
+    expect(JSON.stringify(messages[locale].dangol.paywall)).not.toMatch(/세금|부가세|\btax|税/i);
   });
 
   it("AC-2 월간을 고르면 월간 가격과 월간 안내가 되고, 연간으로 돌아올 수 있다", async () => {
@@ -51,7 +55,7 @@ describe("결제 칸", () => {
     await userEvent.click(monthly!);
     expect([yearly!, monthly!].map((p) => p.getAttribute("aria-checked"))).toEqual(["false", "true"]);
     expect(cta().textContent).toBe("월간 4,900원으로 시작하기");
-    expect(notes()).toEqual(["월간은 4,900원이 바로 결제되고 매달 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요."]);
+    expect(notes()).toEqual(["월간은 4,900원이 바로 결제되고 매달 자동 갱신돼요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요."]);
     await userEvent.click(cta());
     expect(onBuy).toHaveBeenLastCalledWith("monthly");
     await userEvent.click(yearly!);
@@ -69,7 +73,7 @@ describe("결제 칸", () => {
     expect(region.textContent).not.toContain("7일 무료");
     expect(cta().textContent).toBe("연간 39,000원으로 시작하기");
     expect(region.textContent).toContain("바로 시작");
-    expect(notes()).toEqual(["연간은 39,000원이 바로 결제되고 1년마다 자동 갱신돼요. 이미 무료 체험을 쓴 계정이라 체험 없이 시작해요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요. 가격은 부가세 포함이에요."]);
+    expect(notes()).toEqual(["연간은 39,000원이 바로 결제되고 1년마다 자동 갱신돼요. 이미 무료 체험을 쓴 계정이라 체험 없이 시작해요. 해지는 언제든 App Store 구독 설정에서 할 수 있어요."]);
   });
 
   it("AC-2 평생 단골 링크는 고르지 않고 바로 한 번 결제한다", async () => {

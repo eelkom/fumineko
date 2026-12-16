@@ -32,14 +32,6 @@ export function notesOf(picked: PickedPlan, offers: readonly DangolOffer[]): Tex
   return { key: `notes.${offer.plan}`, values: { price: offer.priceString } };
 }
 
-/** App Store 표시 가격이 세금을 뺀 값인 미국과 캐나다의 통화. 달러로 파는 다른 나라도 있어 안내는 더해질 수 있다고만 말한다 */
-const TAX_ADDED_CURRENCIES: readonly string[] = ["USD", "CAD"];
-
-/** 필수 안내 끝의 세금 문장. 고른 언어가 아니라 스토어 나라를 따르도록 가격의 통화로 정한다 */
-export function taxOf(currencyCode: string): "tax.added" | "tax.included" {
-  return TAX_ADDED_CURRENCIES.includes(currencyCode) ? "tax.added" : "tax.included";
-}
-
 /**
  * 연간 가격을 한 달로 나눈 값을 스토어 가격 글과 같은 모양으로 적는다. 스토어 글의 숫자 자리만 바꾸므로
  * 통화 기호의 자리("39,000원", "₩39,000", "34,99 €"), 자릿점, 소수점이 스토어와 같다. 값은 그 글의 소수 자리에서 반올림한다.

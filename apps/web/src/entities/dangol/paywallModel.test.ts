@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { DangolOffer } from "@/platform/billing/types";
-import { ctaOf, firstPick, notesOf, perMonthOf, taxOf } from "./paywallModel";
+import { ctaOf, firstPick, notesOf, perMonthOf } from "./paywallModel";
 
 const yearly = (trial: boolean): DangolOffer => ({ plan: "yearly", priceString: "₩39,000", price: 39000, currencyCode: "KRW", trial });
 const monthly: DangolOffer = { plan: "monthly", priceString: "₩4,900", price: 4900, currencyCode: "KRW", trial: false };
@@ -32,13 +32,6 @@ describe("결제 칸의 버튼 말과 필수 안내", () => {
   it("상품을 받지 못했으면 버튼을 누를 수 없고 안내가 없다", () => {
     expect(ctaOf("yearly", [])).toEqual({ key: "cta.pick", enabled: false });
     expect(notesOf(null, [])).toBeNull();
-  });
-});
-
-describe("세금 안내", () => {
-  it("AC-3 표시 가격이 세금을 뺀 값인 미국과 캐나다 통화는 더해질 수 있다고, 나머지는 포함이라고 한다", () => {
-    expect(["USD", "CAD"].map(taxOf)).toEqual(["tax.added", "tax.added"]);
-    expect(["KRW", "JPY", "EUR", "GBP", "AUD"].map(taxOf)).toEqual(Array(5).fill("tax.included"));
   });
 });
 
