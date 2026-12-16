@@ -19,12 +19,13 @@ export function NewsAlertScheduler() {
   const newsOn = useAppStore((s) => newsEnabled(s.profiles));
   const version = useNewsAlertVersion();
   const title = t("newsAlert.titleLead");
+  const channelName = t("newsAlert.channel");
 
   // version은 효과 안에서 읽지 않는다. 답이나 오늘 소식을 연 것이 바뀌면 다시 걸게 하는 신호다
   useEffect(() => {
-    const run = () => void rescheduleNewsAlerts({ newsOn, title }).catch(report);
+    const run = () => void rescheduleNewsAlerts({ newsOn, title, channelName }).catch(report);
     run();
     return capacitorApp.onForeground(run);
-  }, [newsOn, title, version]);
+  }, [newsOn, title, channelName, version]);
   return null;
 }

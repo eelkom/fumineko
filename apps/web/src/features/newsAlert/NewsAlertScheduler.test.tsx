@@ -9,7 +9,7 @@ import { clockAt } from "@/test/clock";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { NewsAlertScheduler } from "./NewsAlertScheduler";
 
-const reschedule = vi.hoisted(() => vi.fn<(input: { newsOn: boolean; title: string }) => Promise<void>>(async () => undefined));
+const reschedule = vi.hoisted(() => vi.fn<(input: { newsOn: boolean; title: string; channelName: string }) => Promise<void>>(async () => undefined));
 vi.mock("@/entities/newsAlert/newsAlert", async (original) => ({ ...(await original<typeof import("@/entities/newsAlert/newsAlert")>()), rescheduleNewsAlerts: reschedule }));
 const foreground = vi.hoisted(() => ({ listener: null as (() => void) | null }));
 const reported = vi.hoisted(() => vi.fn());
@@ -53,7 +53,7 @@ describe("소식 알림 걸어 두기", () => {
 
   it("AC-5 제목은 늘 후미가 봉투를 두고 갔다는 한 줄이다. 예전에 고른 짝꿍이 저장돼 있어도 같다", async () => {
     renderScheduler();
-    await vi.waitFor(() => expect(reschedule.mock.calls.at(-1)?.[0]).toEqual({ newsOn: true, title: "후미가 봉투를 두고 갔어" }));
+    await vi.waitFor(() => expect(reschedule.mock.calls.at(-1)?.[0]).toEqual({ newsOn: true, title: "후미가 봉투를 두고 갔어", channelName: "후미의 소식" }));
     cleanup();
     const deps = clockAt(new Date(2026, 11, 1, 9));
     renderScheduler(createMemoryRepository({ profiles: [chooseCharacter(undefined, "pote", deps)] }));

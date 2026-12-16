@@ -168,6 +168,16 @@ describe("Android 앱 껍데기", () => {
     expect(main("AndroidManifest.xml")).toContain('android:allowBackup="false"');
   });
 
+  it("#629 AC-1 AC-4 소식 알림에 정확한 알람 권한을 쓰지 않고, 작은 아이콘이 화면 밀도마다 있다", () => {
+    expect(main("AndroidManifest.xml")).toContain('<uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />');
+    for (const density of ["mdpi", "hdpi", "xhdpi", "xxhdpi", "xxxhdpi"]) expect(readdirSync(join(__dirname, "../../mobile/android/app/src/main/res", `drawable-${density}`))).toContain("ic_stat_fumi.png");
+  });
+
+  it("#629 업데이트 전에 걸어 둔 알림이 같은 아이콘을 가리키게 번호를 고정한다", () => {
+    expect(android("app/build.gradle")).toContain("--stable-ids");
+    expect(android("app/stable-ids.txt")).toBe("com.fumineko.app:drawable/ic_stat_fumi = 0x7f08007a\n");
+  });
+
   it("AC-8 홈 화면 위젯이 여는 주소의 스킴을 받는다", () => {
     expect(main("AndroidManifest.xml")).toContain('<data android:scheme="fumineko" />');
   });

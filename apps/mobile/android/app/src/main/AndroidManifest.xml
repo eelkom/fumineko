@@ -1,7 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- 소식 알림은 저녁 8시 무렵이면 된다. 알림 플러그인이 더하는 정확한 알람 권한을 뺀다 -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" tools:node="remove" />
 
     <!-- 로그인하지 않은 사람의 기록은 기기에만 남는다(개인정보처리방침). 휴대폰의 자동 백업이 Google 계정으로 올리지 않게 끈다 -->
     <application

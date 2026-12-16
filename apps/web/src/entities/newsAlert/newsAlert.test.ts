@@ -5,7 +5,7 @@ import { readNewsAlertAnswer, rescheduleNewsAlerts, setNewsAlert, NEWS_OPENED_KE
 const alerts = vi.hoisted(() => ({
   permission: vi.fn<() => Promise<"granted" | "denied" | "prompt">>(),
   request: vi.fn<() => Promise<boolean>>(),
-  replace: vi.fn<(alerts: readonly { at: Date; title: string }[]) => Promise<void>>(),
+  replace: vi.fn<(alerts: readonly { at: Date; title: string }[], channelName: string) => Promise<void>>(),
 }));
 vi.mock("@/platform/newsAlert/localAlerts", () => ({ localAlerts: alerts }));
 
@@ -53,7 +53,7 @@ describe("소식 알림 다시 걸기", () => {
 
   it("AC-3 켜짐이고 허용됐으면 오늘부터 일곱 통을 저녁 8시에 제목만으로 건다", async () => {
     answer("on|2026-12-01");
-    await rescheduleNewsAlerts({ newsOn: true, title: "후미가 봉투를 두고 갔어", now: evening });
+    await rescheduleNewsAlerts({ newsOn: true, title: "후미가 봉투를 두고 갔어", channelName: "후미의 소식", now: evening });
     expect(scheduled().map((a) => [a.at.getFullYear(), a.at.getMonth() + 1, a.at.getDate(), a.at.getHours(), a.at.getMinutes()])).toEqual([
       [2026, 12, 7, 20, 0],
       [2026, 12, 8, 20, 0],
@@ -69,7 +69,7 @@ describe("소식 알림 다시 걸기", () => {
   it("AC-3 오늘 소식을 열었으면 내일부터 건다", async () => {
     answer("on|2026-12-01");
     localStorage.setItem(deviceMemoryKey(NEWS_OPENED_KEY), "2026-12-07");
-    await rescheduleNewsAlerts({ newsOn: true, title: "t", now: evening });
+    await rescheduleNewsAlerts({ newsOn: true, title: "t", channelName: "후미의 소식", now: evening });
     expect(scheduled()[0]!.at.getDate()).toBe(8);
   });
 
@@ -81,16 +81,16 @@ describe("소식 알림 다시 걸기", () => {
   ] as const)("AC-4 %s이면 건 알림을 지우기만 한다", async (_, raw, newsOn, permission) => {
     if (raw) answer(raw);
     alerts.permission.mockResolvedValue(permission);
-    await rescheduleNewsAlerts({ newsOn, title: "t", now: evening });
-    expect(alerts.replace).toHaveBeenCalledExactlyOnceWith([]);
+    await rescheduleNewsAlerts({ newsOn, title: "t", channelName: "후미의 소식", now: evening });
+    expect(alerts.replace).toHaveBeenCalledExactlyOnceWith([], "후미의 소식");
   });
 
   it("AC-4 다시 걸기가 겹치면 차례로 해, 나중에 부른 쪽의 상태로 끝난다", async () => {
     answer("on|2026-12-01");
     let grant!: (value: "granted") => void;
     alerts.permission.mockImplementationOnce(() => new Promise((resolve) => (grant = resolve)));
-    const first = rescheduleNewsAlerts({ newsOn: true, title: "t", now: evening });
-    const second = rescheduleNewsAlerts({ newsOn: false, title: "t", now: evening });
+    const first = rescheduleNewsAlerts({ newsOn: true, title: "t", channelName: "후미의 소식", now: evening });
+    const second = rescheduleNewsAlerts({ newsOn: false, title: "t", channelName: "후미의 소식", now: evening });
     await vi.waitFor(() => expect(alerts.permission).toHaveBeenCalledOnce());
     grant("granted");
     await Promise.all([first, second]);
@@ -100,9 +100,9 @@ describe("소식 알림 다시 걸기", () => {
   it("기기 예약이 실패하면 그 실패를 돌려주고, 다음 다시 걸기는 그대로 한다", async () => {
     answer("on|2026-12-01");
     alerts.replace.mockRejectedValueOnce(new Error("schedule failed"));
-    await expect(rescheduleNewsAlerts({ newsOn: true, title: "t", now: evening })).rejects.toThrow("schedule failed");
-    await rescheduleNewsAlerts({ newsOn: false, title: "t", now: evening });
-    expect(alerts.replace).toHaveBeenLastCalledWith([]);
+    await expect(rescheduleNewsAlerts({ newsOn: true, title: "t", channelName: "후미의 소식", now: evening })).rejects.toThrow("schedule failed");
+    await rescheduleNewsAlerts({ newsOn: false, title: "t", channelName: "후미의 소식", now: evening });
+    expect(alerts.replace).toHaveBeenLastCalledWith([], "후미의 소식");
   });
 
   it("허용 창이 실패하면 답을 남기지 않는다", async () => {

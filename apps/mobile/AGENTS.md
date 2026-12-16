@@ -50,6 +50,7 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 아이콘: 적응형 아이콘 108dp의 가운데 72dp에 iOS 아이콘을 그대로 두고, 왼쪽 끝 픽셀을 늘려 몸을 잇는다.
 - 앱 이름은 `res/values{,-ko,-ja}/strings.xml`이다. `build.gradle`의 `localeFilters`로 라이브러리의 다른 언어를 뺀다. 빼지 않으면 휴대폰 언어가 프랑스어, 일본어 순일 때 이름만 영어로 나온다.
 - 뒤로 가기 규칙은 `apps/web/src/platform/backButton/`에 있다.
+- 소식 알림: 거는 곳은 `apps/web/src/platform/newsAlert/localAlerts.ts`다. 알림을 더 만들면 같은 옵션을 준다. 정확한 알람 허락이 없는데 `isExactNotification`을 켜면 걸 때 "알람 및 리마인더" 설정 화면이 열리고, 채널을 정하지 않으면 플러그인 기본 채널(영어 이름, 알람 음량)로 간다. 작은 아이콘 `ic_stat_fumi`는 Figma 기본 앱 아이콘 `252:11311`에서 바탕을 빼고 후미를 한 색으로 채운 뒤 눈, 입, 수염을 뚫은 것이다(Android는 이 자리에 한 색만 그린다). 걸어 둔 알림이 아이콘을 번호로 기억하므로 `app/stable-ids.txt`의 번호를 바꾸지 않는다.
 - 앱 버전은 `app/build.gradle`의 `versionName`이고 iOS와 같게 둔다. `versionCode`는 iOS 빌드 번호처럼 main 병합 수를 `-PversionCode=`로 넘긴다.
 - 업로드 키는 저장소에 없다. 이 기기의 `android/local.properties`(커밋하지 않는다)나 환경 변수의 `FUMINEKO_UPLOAD_STORE_FILE`, `FUMINEKO_UPLOAD_STORE_PASSWORD`, `FUMINEKO_UPLOAD_KEY_ALIAS`, `FUMINEKO_UPLOAD_KEY_PASSWORD`에서 읽는다. 값을 출력하지 않는다.
 - `cap sync`가 쓰는 `capacitor.settings.gradle`과 `app/capacitor.build.gradle`은 커밋하되 손으로 고치지 않는다.

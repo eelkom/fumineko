@@ -514,7 +514,8 @@
     "ask": "Want a heads-up when news from Fumi arrives?",
     "yes": "Let me know",
     "no": "No thanks",
-    "titleLead": "Fumi left you an envelope"
+    "titleLead": "Fumi left you an envelope",
+    "channel": "News from Fumi"
   },
   "widget": {
     "waiting": "Waiting for today's envelope",
