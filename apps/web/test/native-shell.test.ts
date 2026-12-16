@@ -3,9 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
 import { LEGAL_LOCALES, legalMarkdown } from "@fumineko/legal";
-import { ColorMood4, MotionDurationFast } from "@fumineko/tokens";
+import { ColorBg, ColorMood4, MotionDurationFast } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
+import { APP_DEVICE_LANGUAGES } from "../src/platform/appLocale";
 import { LAUNCH_READY_HANDLER } from "../src/platform/launchCover/LaunchReady";
 
 const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
@@ -113,6 +114,72 @@ describe("앱 시작 화면", () => {
       const files = readdirSync(join(__dirname, `../../mobile/ios/App/App/Assets.xcassets/LaunchLogo-${lang}.imageset`));
       for (const image of images) expect(files).toContain(image.filename);
     }
+  });
+});
+
+describe("Android 앱 껍데기", () => {
+  const android = (path: string) => read(`../mobile/android/${path}`);
+  const main = (path: string) => android(`app/src/main/${path}`);
+  const kotlin = (name: string) => main(`java/com/fumineko/app/${name}.kt`);
+
+  it("AC-1 패키지 이름, targetSdk 36, 최소 API 26이다", () => {
+    expect(android("app/build.gradle")).toContain('applicationId = "com.fumineko.app"');
+    expect(android("variables.gradle")).toMatch(/minSdkVersion = 26\n[\s\S]*targetSdkVersion = 36\n/);
+  });
+
+  it("AC-1 앱 버전이 iOS와 같다", () => {
+    const ios = /MARKETING_VERSION: "?([\d.]+)"?/.exec(read("../mobile/ios/App/project.yml"))?.[1];
+    expect(ios).toBeTruthy();
+    expect(android("app/build.gradle")).toContain(`versionName = "${ios}"`);
+  });
+
+  it("AC-5 앱 이름이 언어마다 iOS와 같고, 앱별 언어 설정에 세 언어가 나온다", () => {
+    for (const [lang, dir] of [["en", "values"], ["ko", "values-ko"], ["ja", "values-ja"]]) {
+      const name = /CFBundleDisplayName"? = "([^"]+)"/.exec(read(`../mobile/ios/App/App/${lang}.lproj/InfoPlist.strings`))?.[1];
+      expect(name).toBeTruthy();
+      expect(main(`res/${dir}/strings.xml`)).toContain(`<string name="app_name">${name}</string>`);
+    }
+    expect([...main("res/xml/locales_config.xml").matchAll(/android:name="(\w+)"/g)].map((m) => m[1])).toEqual(["ko", "en", "ja"]);
+    expect(main("AndroidManifest.xml")).toContain('android:localeConfig="@xml/locales_config"');
+  });
+
+  it("AC-7 바탕색, 걷히는 시간, 준비 신호 이름이 토큰과 웹과 같다", () => {
+    const color = (name: string) => new RegExp(`name="${name}">(#\\w{6})<`).exec(main("res/values/colors.xml"))?.[1]?.toLowerCase();
+    expect(color("launch_background")).toBe(ColorMood4.toLowerCase());
+    expect(color("paper")).toBe(ColorBg.toLowerCase());
+    expect(kotlin("LaunchCover")).toContain(`FADE_MS = ${MotionDurationFast.value}L\n`);
+    expect(kotlin("LaunchCover")).toContain(`READY_HANDLER = "${LAUNCH_READY_HANDLER}"`);
+  });
+
+  it("AC-7 켜는 화면의 이름 그림은 언어마다 iOS와 같은 그림이다", () => {
+    const bytes = (path: string) => readFileSync(join(__dirname, "..", "../mobile", path));
+    for (const [lang, dir] of [["en", "drawable-xxhdpi"], ["ko", "drawable-ko-xxhdpi"], ["ja", "drawable-ja-xxhdpi"]]) {
+      const ios = bytes(`ios/App/App/Assets.xcassets/LaunchLogo-${lang}.imageset/LaunchLogo-${lang}@3x.png`);
+      expect(bytes(`android/app/src/main/res/${dir}/launch_logo.png`).equals(ios), lang).toBe(true);
+    }
+  });
+
+  it("AC-3 시스템이 어두운 모드여도 막대의 글자를 어둡게 두고, iOS가 읽는 공용 설정에는 적지 않는다", () => {
+    expect(main("java/com/fumineko/app/MainActivity.kt")).toContain('getPluginConfiguration("SystemBars").configJSON.put("style", "LIGHT")');
+    expect(read("../mobile/capacitor.config.ts")).not.toMatch(/SystemBars:[^}]*style/);
+  });
+
+  it("휴대폰의 자동 백업이 기록을 기기 밖으로 올리지 않는다", () => {
+    expect(main("AndroidManifest.xml")).toContain('android:allowBackup="false"');
+  });
+
+  it("AC-8 홈 화면 위젯이 여는 주소의 스킴을 받는다", () => {
+    expect(main("AndroidManifest.xml")).toContain('<data android:scheme="fumineko" />');
+  });
+
+  it("AC-9 기기 언어 목록을 웹이 읽는 이름으로 넣는다", () => {
+    expect(kotlin("DeviceLanguages")).toContain(`window.${APP_DEVICE_LANGUAGES} = `);
+  });
+
+  it("AC-10 웹 빌드는 뒤로 가기를 플러그인 없는 빈 모듈로 바꾼다", () => {
+    const alias = (webOnly.turbopack?.resolveAlias ?? {}) as Record<string, string>;
+    expect(alias["@/platform/backButton/AndroidBackButton"]).toBe("./src/platform/backButton/AndroidBackButton.web.ts");
+    expect(read("src/platform/backButton/AndroidBackButton.web.ts")).not.toMatch(/import/);
   });
 });
 
