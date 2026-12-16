@@ -14,17 +14,18 @@ afterEach(() => {
   cleanup();
   reported.length = 0;
   localStorage.clear();
+  vi.unstubAllGlobals();
 });
 
 /** 다시 확인하는 간격(1시간). 구현 상수를 다시 쓰지 않고 값으로 둔다 */
 const HOUR = 3_600_000;
 const STORE = "https://apps.apple.com/app/id123";
 
-function setup({ version = "1.0", native = true, policy }: { version?: string; native?: boolean; policy: () => Promise<AppVersionPolicy> }) {
+function setup({ version = "1.0", native = true, platform = "ios", policy }: { version?: string; native?: boolean; platform?: AppPlatform; policy: () => Promise<AppVersionPolicy> }) {
   let foreground = () => {};
   let clock = 0;
   const app: NativeApp = {
-    read: vi.fn(async () => (native ? { platform: "ios" as const, version } : null)),
+    read: vi.fn(async () => (native ? { platform, version } : null)),
     onForeground: (listener) => {
       foreground = listener;
       return () => {};
@@ -60,6 +61,34 @@ describe("앱 업데이트 안내", () => {
     const cancel = new Event("cancel", { cancelable: true });
     dialog()!.dispatchEvent(cancel);
     expect(cancel.defaultPrevented).toBe(true);
+  });
+
+  describe("#629 AC-7 Android", () => {
+    const PLAY = "https://play.google.com/store/apps/details?id=com.fumineko.app";
+    const onAndroid = () => vi.stubGlobal("Capacitor", { getPlatform: () => "android" });
+
+    it("앱 버전이 최소 버전보다 낮으면 Google Play의 앱 쪽으로 가는 버튼을 띄운다", async () => {
+      onAndroid();
+      const { readPolicy, flush } = setup({ platform: "android", version: "1.0", policy: async () => ({ minVersion: "1.1", storeUrl: PLAY }) });
+      await flush();
+      expect(readPolicy).toHaveBeenCalledWith("android");
+      expect(screen.getByRole("link", { name: "Google Play에서 업데이트" }).getAttribute("href")).toBe(PLAY);
+    });
+
+    it("App Store 주소가 오면 버튼 없이 Google Play에서 업데이트하라고 알린다", async () => {
+      onAndroid();
+      const { flush } = setup({ platform: "android", policy: async () => ({ minVersion: "9", storeUrl: STORE }) });
+      await flush();
+      expect(screen.queryByRole("link")).toBeNull();
+      expect(screen.getByText("Google Play에서 후미냥을 업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.")).toBeTruthy();
+    });
+
+    it("최소 버전과 같으면 띄우지 않는다", async () => {
+      onAndroid();
+      const { flush } = setup({ platform: "android", version: "1.0", policy: async () => ({ minVersion: "1.0", storeUrl: PLAY }) });
+      await flush();
+      expect(dialog()).toBeNull();
+    });
   });
 
   it("AC-7 안내는 모달 대화상자로 열린다(브라우저가 초점을 안으로 옮기고 아래 화면을 막는다)", async () => {

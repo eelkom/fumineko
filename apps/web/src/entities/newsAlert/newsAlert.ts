@@ -60,14 +60,15 @@ export async function setNewsAlert(on: boolean, today: LocalDate): Promise<boole
 /** 그 날짜의 기기 시각 알림 시. 시간대는 이 기기의 지금 것이다 */
 const alertTime = (date: LocalDate) => new Date(Number(date.slice(0, 4)), Number(date.slice(5, 7)) - 1, Number(date.slice(8, 10)), NEWS_ALERT_HOUR);
 
-type RescheduleInput = { newsOn: boolean; title: string; now?: Date };
+/** title은 알림 제목, channelName은 Android 알림 설정에 보이는 이름이다. 둘 다 지금 앱 언어의 글이다 */
+type RescheduleInput = { newsOn: boolean; title: string; channelName: string; now?: Date };
 
-async function reschedule({ newsOn, title, now = new Date() }: RescheduleInput): Promise<void> {
+async function reschedule({ newsOn, title, channelName, now = new Date() }: RescheduleInput): Promise<void> {
   const canAlert = readNewsAlertAnswer()?.value === "on" && newsOn && (await localAlerts.permission()) === "granted";
-  if (!canAlert) return localAlerts.replace([]);
+  if (!canAlert) return localAlerts.replace([], channelName);
   const today = toLocalDate(now);
   const days = newsAlertDays({ today, hour: now.getHours(), openedToday: recall(NEWS_OPENED_KEY) === today });
-  return localAlerts.replace(days.map((day) => ({ at: alertTime(day), title })));
+  return localAlerts.replace(days.map((day) => ({ at: alertTime(day), title })), channelName);
 }
 
 /** 앞선 다시 걸기가 끝난 뒤에 다음 것을 시작한다. 겹치면 먼저 시작한 쪽이 뒤에 건 알림을 덮을 수 있다 */

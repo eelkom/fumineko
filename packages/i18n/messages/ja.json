@@ -507,14 +507,15 @@
   "appUpdate": {
     "title": "新しいバージョンが出ました",
     "body": "アップデートすると続けられます。この端末の記録はそのまま残っています。",
-    "bodyNoStore": "App Storeでふみねこをアップデートすると続けられます。この端末の記録はそのまま残っています。",
-    "button": "App Storeでアップデート"
+    "bodyNoStore": "{store, select, play {Google Play} other {App Store}}でふみねこをアップデートすると続けられます。この端末の記録はそのまま残っています。",
+    "button": "{store, select, play {Google Play} other {App Store}}でアップデート"
   },
   "newsAlert": {
     "ask": "ふみのおたよりが届いたら、お知らせしましょうか？",
     "yes": "知らせてね",
     "no": "だいじょうぶ",
-    "titleLead": "ふみが封筒を置いていったよ"
+    "titleLead": "ふみが封筒を置いていったよ",
+    "channel": "ふみのおたより"
   },
   "widget": {
     "waiting": "今日の封筒を待っています",

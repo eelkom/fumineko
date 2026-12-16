@@ -7,11 +7,12 @@ do $$ begin
   assert (select store_url is null from public.app_version_policies where platform = 'ios'), 'iOS 스토어 주소는 비어 있다';
 end $$;
 
--- AC-2 로그인하지 않은 사람(anon)도 함수로 읽는다. 없는 플랫폼은 빈 값이다
+-- AC-2 로그인하지 않은 사람(anon)도 함수로 읽는다. 없는 플랫폼은 빈 값이다. Android 줄은 최소 버전 1.0과 Play 주소로 들어간다
 set role anon;
 do $$ begin
   assert (public.app_version_policy('ios')::jsonb) = '{"minVersion": "1.0", "storeUrl": null}'::jsonb, 'anon이 iOS 정책을 읽는다';
-  assert (public.app_version_policy('android')::jsonb) = '{"minVersion": null, "storeUrl": null}'::jsonb, '없는 플랫폼은 빈 값';
+  assert (public.app_version_policy('android')::jsonb) = '{"minVersion": "1.0", "storeUrl": "https://play.google.com/store/apps/details?id=com.fumineko.app"}'::jsonb, 'anon이 Android 정책을 읽는다';
+  assert (public.app_version_policy('web')::jsonb) = '{"minVersion": null, "storeUrl": null}'::jsonb, '없는 플랫폼은 빈 값';
   assert (public.app_version_policy(null)::jsonb) = '{"minVersion": null, "storeUrl": null}'::jsonb, '빈 플랫폼도 빈 값';
 end $$;
 
