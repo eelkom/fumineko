@@ -11,6 +11,7 @@ export const LEGAL_LINK_LABEL = {
   privacy: "privacy",
   terms: "terms",
   "account-delete": "accountDelete",
+  tokushoho: "tokushoho",
   licenses: "licenses",
 } as const satisfies Record<LegalLink, string>;
 
@@ -23,5 +24,5 @@ export const legalHref = (lang: string, link: LegalLink) => `/${lang}${LEGAL_LIN
 /** 후미 탭 약관과 정책 묶음의 링크. 회원탈퇴 안내는 계정 칸의 회원탈퇴 가까이에 따로 있다 */
 export const POLICY_LINKS = ["terms", "privacy", "licenses"] as const satisfies readonly LegalLink[];
 
-/** 약관 쪽 페이지 아래에 늘어놓는 다른 페이지 링크의 순서 */
+/** 약관 쪽 페이지 아래에 늘어놓는 다른 페이지 링크의 순서. 특정상거래법 표기는 일본어 결제 화면에서만 간다 */
 export const LEGAL_PAGE_LINKS = ["terms", "privacy", "account-delete", "licenses"] as const satisfies readonly LegalLink[];

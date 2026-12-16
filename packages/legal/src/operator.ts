@@ -3,7 +3,7 @@ import type { LegalLocale } from "./versions";
 type Localized = Record<LegalLocale, string>;
 
 /**
- * 원문의 자리표시자(`{{이름}}`)에 들어가는 운영자 정보. 세 문서의 원문은 contact만 쓰고, 나머지는 앱 이용약관 끝에만 붙는 `terms-operator` 원문이 쓴다. 언어마다 표기가 다른 값은 언어별로 둔다.
+ * 원문의 자리표시자(`{{이름}}`)에 들어가는 운영자 정보. 공개 문서의 원문은 contact만 쓰고, 나머지는 앱 이용약관 끝에만 붙는 `terms-operator` 원문이 쓴다. 언어마다 표기가 다른 값은 언어별로 둔다.
  * 주소는 도로명과 건물번호까지만 쓰고 상세주소와 우편번호는 쓰지 않는다.
  */
 export const OPERATOR = {

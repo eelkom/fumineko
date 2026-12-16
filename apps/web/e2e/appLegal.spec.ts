@@ -20,9 +20,9 @@ test("운영자 정보 AC-1 앱의 이용약관 맨 끝에 운영자 정보 표�
   expect((await new AxeBuilder({ page }).disableRules(["meta-viewport"]).analyze()).violations).toEqual([]);
 });
 
-test("운영자 정보 AC-3 앱에서도 처리방침과 회원탈퇴 안내에는 사업자 정보가 없다", async ({ request }) => {
+test("운영자 정보 AC-3 앱에서도 처리방침, 회원탈퇴 안내, 특정상거래법 표기에는 사업자 정보가 없다", async ({ request }) => {
   for (const lang of ["ko", "en", "ja"]) {
-    for (const path of ["privacy", "account/delete"]) {
+    for (const path of ["privacy", "account/delete", "tokushoho"]) {
       const res = await request.get(`/${lang}/${path}/`);
       expect(res.ok()).toBe(true);
       expect(await res.text(), `${lang}/${path}`).not.toMatch(/656-09-03142|싱크런|SyncRun|이창목|Changmok|대학로8길|Daehak-ro|大学路|통신판매|Mail-order|通信販売/);
@@ -55,4 +55,23 @@ test("앱 약관 링크 AC-1 AC-3 결제 화면에서 누른 약관은 덮여 �
     await expect(monthly).toBeChecked();
     await expect(page).toHaveURL(/\/ko\/app\/me\/$/);
   }
+});
+
+test("특정상거래법 표기 AC-2 일본어 결제 화면에서 누르면 덮여 열리고, 닫으면 결제 화면이 보인다", async ({ page }) => {
+  const name = "特定商取引法に基づく表記";
+  await page.setViewportSize({ width: 375, height: 812 });
+  await installAppBridge(page);
+  await page.goto("/ja/app/me/");
+  await ready(page);
+  await page.getByRole("button", { name: "7日間無料でためす" }).click();
+  const link = page.getByRole("link", { name });
+  await expect(link).toBeInViewport({ ratio: 1 });
+  await link.click();
+  const sheet = page.getByRole("dialog", { name });
+  const doc = sheet.frameLocator("iframe");
+  await expect(doc.getByRole("heading", { level: 1, name })).toBeInViewport();
+  await expect(doc.getByText("ご請求があれば遅滞なく")).toBeVisible();
+  await doc.getByRole("link", { name: "戻る", exact: true }).click();
+  await expect(sheet).toHaveCount(0);
+  await expect(link).toBeVisible();
 });

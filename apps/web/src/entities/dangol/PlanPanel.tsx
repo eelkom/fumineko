@@ -37,6 +37,7 @@ export function PlanPanel({
   onLater?: (() => void) | null;
 }) {
   const t = useTranslations("dangol.paywall");
+  const tLegal = useTranslations("legal");
   const locale = useLocale();
   const [chosen, setChosen] = useState<PickedPlan>(null);
   const list = offers ?? [];
@@ -109,6 +110,12 @@ export function PlanPanel({
         <a href={`/${locale}${LEGAL_PATHS.privacy}`} target="_blank" rel="noopener">
           {t("privacy")}
         </a>
+        {/* 일본에서 파는 사람이 밝혀야 하는 판매 조건 */}
+        {locale === "ja" && (
+          <a href={`/${locale}${LEGAL_PATHS.tokushoho}`} target="_blank" rel="noopener">
+            {tLegal("tokushoho")}
+          </a>
+        )}
         {onLater && (
           <button type="button" className={styles.later} onClick={onLater} disabled={busy} data-press>
             {t("friendDay.later")}

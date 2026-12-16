@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
+import { LEGAL_LOCALES, legalMarkdown } from "@fumineko/legal";
 import { ColorMood4, MotionDurationFast } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
@@ -155,4 +156,10 @@ describe("안전 영역", () => {
   it("AC-2 로딩 스켈레톤은 상태 표시줄 아래에서 시작한다", () => {
     expect(rules(read("src/store/AppStoreProvider.module.css"))).toMatch(/\.skeleton\s*\{[^}]*var\(--safe-area-top\)/);
   });
+});
+
+it("특정상거래법 표기 AC-3 동작 환경이 iOS 앱의 최소 버전과 같다", () => {
+  const min = /deploymentTarget:\s*iOS: "([\d.]+)"/.exec(read("../mobile/ios/App/project.yml"))?.[1];
+  expect(min).toBeTruthy();
+  for (const locale of LEGAL_LOCALES) expect(legalMarkdown("tokushoho", locale), locale).toContain(`iOS ${min}`);
 });

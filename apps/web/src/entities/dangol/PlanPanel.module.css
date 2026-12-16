@@ -192,6 +192,7 @@
 }
 .links {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--space-4);
   margin: 0;
@@ -200,6 +201,7 @@
 }
 .links a {
   color: var(--color-ink-2);
+  white-space: nowrap;
 }
 /* 누르는 높이는 44를 지키되 줄 높이는 글자만큼만 차지한다 */
 .later {

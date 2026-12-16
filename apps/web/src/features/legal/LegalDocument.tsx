@@ -55,9 +55,9 @@ export async function legalMetadata(doc: LegalDoc, params: Params): Promise<Meta
 }
 
 /**
- * 약관, 처리방침, 계정 삭제 안내 페이지. 로그인 없이 읽고 빌드 때 정적으로 만든다.
+ * 약관, 처리방침, 계정 삭제 안내, 특정상거래법 표기 페이지. 로그인 없이 읽고 빌드 때 정적으로 만든다.
  * 원문은 `@fumineko/legal`에만 있다. 머리에 뒤로(설정 화면)와 제목, 그 아래 판과 시행일, 번역이면 한국어판이 정본이라는 한 줄,
- * 그리고 조마다 가는 목차를 둔다.
+ * 그리고 조가 있으면 조마다 가는 목차를 둔다.
  */
 export async function LegalDocument({ doc, params }: { doc: LegalDoc; params: Params }) {
   const { lang } = await params;
