@@ -449,6 +449,10 @@
   font-size: var(--font-size-body);
   line-height: 18px;
 }
+/* 영어는 때(Morning 10:29, Until yesterday)가 길어 칸을 넓힌다 */
+:global(html[lang="en"]) .row {
+  grid-template-columns: 112px 1fr;
+}
 .when {
   font-size: var(--font-size-chip);
   color: var(--color-ink-warm);
