@@ -7,7 +7,7 @@ import { useEffect, useId, useRef, useState, type SyntheticEvent } from "react";
 import { billing } from "@/platform/billing/service";
 import type { DangolOffer } from "@/platform/billing/types";
 import { afterMotion } from "@/shared/ui/afterMotion";
-import { BenefitArtText, hasArtText, SMALL_ART, WIDE_ART } from "./BenefitArtText";
+import { BenefitArtText, hasArtText, HERO_ART, SMALL_ART, WIDE_ART } from "./BenefitArtText";
 import type { Purchased } from "./paywallModel";
 import { PlanPanel, type StatusLine } from "./PlanPanel";
 import styles from "./Paywall.module.css";
@@ -115,8 +115,11 @@ export function Paywall({ today = toLocalDate(new Date()), intro = "default", on
             <p className={styles.lead}>{t("lead")}</p>
           </>
         )}
-        {/* eslint-disable-next-line @next/next/no-img-element -- 앱 묶음은 정적 내보내기라 이미지 최적화 서버가 없고, 그림은 2배 크기 webp로 미리 줄여 두었다 */}
-        <img className={styles.hero} src="/dangol/hero.webp" alt={t("heroAlt")} width={327} height={324} />
+        <div className={styles.hero} data-art="hero">
+          {/* eslint-disable-next-line @next/next/no-img-element -- 앱 묶음은 정적 내보내기라 이미지 최적화 서버가 없고, 그림은 2배 크기 webp로 미리 줄여 두었다 */}
+          <img src="/dangol/hero.webp" alt={t("heroAlt")} {...HERO_ART} />
+          <BenefitArtText id="hero" art={HERO_ART} />
+        </div>
 
         <h3 className={styles.benefitsTitle}>{t("benefitsTitle")}</h3>
         <ul className={styles.benefits}>

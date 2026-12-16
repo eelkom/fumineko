@@ -70,7 +70,7 @@
   --space-6: 24px;
   --space-8: 32px;
   --space-12: 48px;
-  --space-column: 420px; /** 한 단 화면의 최대 폭 */
+  --space-column: 420px; /** 한 단 화면의 최대 폭. 폭 520 전의 화면에서는 globals.css가 풀어 화면을 가득 채운다 */
   --size-tap: 44px; /** 누르는 곳의 최소 크기 */
   --size-button: 52px; /** 주 버튼 높이 */
   --size-switch-width: 40px; /** 켜고 끄는 단추 폭 */

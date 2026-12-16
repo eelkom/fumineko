@@ -27,3 +27,65 @@ for (const trial of [true, false]) {
     });
   }
 }
+
+const OPEN = { ko: "7일 무료로 해 보기", en: "Try 7 days free", ja: "7日間無料でためす" } as const;
+
+for (const [lang, sign] of [["ko", "후미네"], ["en", "Fumi's"], ["ja", "ふみの家"]] as const) {
+  test(`AC-1 대표 그림의 간판이 고른 언어이고 간판 안에 든다(${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 390, height: 844 });
+    await installAppBridge(page);
+    await page.goto(`/${lang}/app/me/`);
+    await ready(page);
+    await page.getByRole("button", { name: OPEN[lang] }).click();
+    await settle(page);
+    await page.evaluate(() => document.fonts.ready);
+    const hero = page.locator("dialog [data-art='hero']");
+    await expect(hero.locator("text")).toHaveText([sign]);
+    // 간판 안쪽은 그림 327 폭에서 13.6~38 자리다
+    const [left, right] = await hero.evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      const text = el.querySelector("text")!.getBoundingClientRect();
+      const scale = 327 / box.width;
+      return [(text.left - box.left) * scale, (text.right - box.left) * scale];
+    });
+    expect(left).toBeGreaterThanOrEqual(13.6);
+    expect(right).toBeLessThanOrEqual(38);
+  });
+}
+
+for (const [width, fills] of [[430, true], [440, true], [519, true], [520, false]] as const) {
+  test(`AC-2 폭 ${width}에서 결제 화면과 아래 내비가 ${fills ? "화면을 가득 채운다" : "한 단 420이다"}`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 932 });
+    await installAppBridge(page);
+    await page.goto("/en/app/me/");
+    await ready(page);
+    const want = fills ? width : 420;
+    const widthOf = (selector: string) => page.locator(selector).first().evaluate((el) => Math.round(el.getBoundingClientRect().width));
+    expect(await widthOf("main")).toBe(want);
+    expect(await widthOf("nav")).toBe(want);
+    await page.getByRole("button", { name: OPEN.en }).click();
+    await settle(page);
+    expect(await widthOf("dialog[open]")).toBe(want);
+  });
+}
+
+for (const lang of ["ko", "en", "ja"] as const) {
+  for (const width of [320, 375, 390, 440]) {
+    test(`AC-4 연간과 월간 칸이 같은 크기이고 체험 딱지가 칸 안에 들며, 375부터는 한 줄이다(${lang}, 폭 ${width})`, async ({ page }) => {
+      await page.setViewportSize({ width, height: 844 });
+      await installAppBridge(page);
+      await page.goto(`/${lang}/app/me/`);
+      await ready(page);
+      await page.getByRole("button", { name: OPEN[lang] }).click();
+      await settle(page);
+      await page.evaluate(() => document.fonts.ready);
+      const plans = page.getByRole("radio");
+      await expect(plans).toHaveCount(2);
+      const [yearly, monthly] = await plans.evaluateAll((els) => els.map((el) => el.getBoundingClientRect().toJSON() as DOMRect));
+      const badge = (await page.locator("[data-badge]").boundingBox())!;
+      if (width >= 375) expect(badge.height).toBeLessThanOrEqual(18);
+      expect(yearly!.width).toBeCloseTo(monthly!.width, 1);
+      expect(badge.x + badge.width).toBeLessThanOrEqual(yearly!.right - 4);
+    });
+  }
+}

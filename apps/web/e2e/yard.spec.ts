@@ -119,3 +119,33 @@ test("말풍선 점 AC-2 마당에서 후미를 눌러 뛰는 동안에도 점�
     expect(least, `${width} 점과 귀 사이`).toBeGreaterThan(0);
   }
 });
+
+// 영어에서 때가 가장 긴 아침(Morning 10:29)과 낮(Midday 4:29). 첫 방문 기록은 하루에 한 번이라 시각마다 새로 연다
+for (const [lang, hour, shown] of LANGS.flatMap((lang) => [[lang, 10, "10:29"], [lang, 16, "4:29"]] as const)) {
+  test(`AC-5 오늘 후미네 기록의 때는 한 줄이고 내용과 붙지 않는다(${lang}, ${shown})`, async ({ page }) => {
+    await page.clock.setFixedTime(new Date(`2026-12-16T${hour}:29:00+09:00`));
+    await page.goto(`/${lang}/app/me`);
+    await ready(page);
+    await page.evaluate(() => document.fonts.ready);
+    const { gap, height } = await page.locator("li", { hasText: shown }).first().evaluate((li) => {
+      const [when, what] = [...li.children].map((el) => {
+        const range = document.createRange();
+        range.selectNodeContents(el);
+        return range.getBoundingClientRect();
+      });
+      return { gap: what!.left - when!.right, height: when!.height };
+    });
+    expect(gap).toBeGreaterThanOrEqual(8);
+    expect(height).toBeLessThan(24);
+    // 같은 칸에 오는 가장 긴 말(Until yesterday)도 8 띄워 들어간다
+    const room = await page.locator("li", { hasText: shown }).first().evaluate((li, text) => {
+      const when = li.children[0]!;
+      when.textContent = text;
+      const range = document.createRange();
+      range.selectNodeContents(when);
+      return [range.getClientRects().length, li.children[1]!.getBoundingClientRect().left - range.getBoundingClientRect().right] as const;
+    }, messages[lang].yard.log.when.untilYesterday);
+    expect(room[0]).toBe(1);
+    expect(room[1]).toBeGreaterThanOrEqual(8);
+  });
+}
