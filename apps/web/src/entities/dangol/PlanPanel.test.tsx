@@ -39,6 +39,12 @@ describe("결제 칸", () => {
     expect(await axeViolations(region)).toEqual([]);
   });
 
+  it("AC-3 미국 가격이면 세금이 포함이라고 하지 않고 더해질 수 있다고 알린다", () => {
+    const { notes } = panel({ offers: [{ ...YEARLY, priceString: "$34.99", price: 34.99, currencyCode: "USD" }] });
+    expect(notes()[0]).toMatch(/ 지역에 따라 세금이 더해질 수 있어요\.$/);
+    expect(notes()[0]).not.toContain("포함");
+  });
+
   it("AC-2 월간을 고르면 월간 가격과 월간 안내가 되고, 연간으로 돌아올 수 있다", async () => {
     const { region, cta, notes, onBuy } = panel();
     const [yearly, monthly] = within(region).getAllByRole("radio");

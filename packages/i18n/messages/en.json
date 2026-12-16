@@ -885,9 +885,13 @@
         "busy": "Processing payment"
       },
       "notes": {
-        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. You can cancel anytime in your App Store subscription settings. Prices include tax.",
-        "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your App Store subscription settings. Prices include tax.",
-        "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your App Store subscription settings. Prices include tax."
+        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. You can cancel anytime in your App Store subscription settings. {tax}",
+        "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your App Store subscription settings. {tax}",
+        "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your App Store subscription settings. {tax}"
+      },
+      "tax": {
+        "included": "Prices include tax.",
+        "added": "Tax may be added depending on your region."
       },
       "terms": "Terms of Service",
       "privacy": "Privacy Policy",

@@ -19,7 +19,7 @@ export const DANGOL_TRIAL_DAYS = 7;
 export type PriceRegion = "KR" | "JP" | "US" | "GB" | "AU" | "CA" | "EU";
 
 /**
- * App Store Connect에 넣는 나라별 가격(세금 포함, 그 통화의 단위). 화면에는 스토어가 주는 현지 가격 글을 쓰고,
+ * App Store Connect에 넣는 나라별 가격(그 통화의 단위. 미국과 캐나다는 세금을 뺀 값, 나머지는 세금 포함). 화면에는 스토어가 주는 현지 가격 글을 쓰고,
  * 이 표는 상품 설정과 테스트의 기준이다. founding은 출시 첫 14일의 평생 창립가다
  */
 export const DANGOL_PRICES = {
