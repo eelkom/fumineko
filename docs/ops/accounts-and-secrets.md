@@ -23,7 +23,7 @@
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 값 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
 | Supabase | 로그인과 동기화(서울 `ap-northeast-2`, ADR 0011. 지금은 프로젝트 하나이고, 출시 전 Pro로 올릴 때 dev를 나눈다. 무료 플랜은 활동이 적으면 멈추고 백업이 없다) | publishable 키는 웹 설정(공개), secret 키는 클라이언트에 넣지 않고 서버 환경 변수에만 | 있음(아래 "로그인") |
-| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. iOS 앱은 Google(iOS 클라이언트)과 Apple을 네이티브 시트로 쓰고, Android는 Google(Android 클라이언트)을 더한다(ADR 0012). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
+| OAuth 제공자 | 로그인 수단. 웹은 Google Cloud OAuth 클라이언트 하나. iOS 앱은 Google(iOS 클라이언트)과 Apple을 네이티브 시트로 쓰고, Android 앱은 Google만 계정 창으로 쓴다(ADR 0012, 0023). LINE과 카카오는 보류. 이메일 로그인을 쓰지 않아 메일 발송 서비스(SMTP)와 보내는 도메인 인증은 두지 않는다. Supabase 인증의 사이트 주소는 도메인이고, 리디렉트 허용 목록과 Google 클라이언트의 승인된 주소에는 도메인과 vercel.app 주소를 함께 둔다 | 클라이언트 비밀 값은 Supabase 대시보드 인증 설정 | 웹 Google 있음(아래 "로그인") |
 | 도메인 · DNS | `fumineko.com`. 웹, 받는 메일, 나중에 유니버설 링크와 서버 | 등록과 DNS는 Cloudflare 대시보드. DNS 토큰이 생기면 GitHub Environments | 있음(아래 "도메인") |
 | Cloudflare R2 | 운영 DB의 암호화된 백업 보관(버킷 `fumineko-db-backup`, 위치 힌트 APAC, 30일 수명 주기). 도메인과 같은 운영자 개인 계정 | 버킷 하나에 Object Read & Write인 API 토큰은 GitHub 저장소 비밀 값(`DB_BACKUP_*`). 백업을 푸는 age 개인 키는 운영자의 비밀번호 관리자와 오프라인 사본에만 | 예정(설정 순서는 `db-backup.md`) |
 | GitHub | 저장소, Actions | GitHub Environments(`preview`·`production`, 예정). 백업 접속 문자열과 R2 키는 저장소 비밀 값, 백업 공개 키와 버킷 이름은 저장소 변수 | 있음 |
@@ -90,6 +90,19 @@ Vercel 팀 `eelkoms-projects`의 프로젝트 `fumineko`가 GitHub 저장소 `ee
 
 Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패하면(설정 누락, Apple 오류) 오류 종류만 알리고 탈퇴는 그대로 한다. 사용자는 iPhone 설정에서 직접 연결을 끊을 수 있다.
 
+### 앱 로그인(Android)
+
+Android 앱은 Google 계정 창(Credential Manager)으로 ID 토큰을 받아 iOS와 같은 길로 Supabase에 넘긴다. 앱은 웹 클라이언트 `fumineko-web`의 ID를 쓰고, 그래서 토큰의 받는 쪽도 웹 클라이언트다. Supabase 설정은 바꾸지 않는다. Google은 앱의 패키지 이름과 서명 키가 같은 프로젝트의 Android 클라이언트로 등록돼 있는지 본다. 등록되지 않은 키로 서명한 앱에서는 계정 창이 실패한다. Android 클라이언트 ID는 어디에도 넣지 않는다.
+
+서명 키마다 Android 클라이언트가 하나씩 필요하다(패키지 이름 `com.fumineko.app`은 같다).
+
+- [x] 개발용 `fumineko-android-debug`: 빌드 기기의 `~/.android/debug.keystore` 지문. 기기마다 키가 다르므로 다른 컴퓨터에서 빌드하면 하나 더 만든다
+- [ ] 업로드 키: 업로드 키로 서명한 빌드를 직접 설치해 볼 때 쓴다
+- [ ] Play 앱 서명 키: 스토어에서 받은 앱이 쓴다. Play Console의 앱 무결성 화면에 있는 SHA-1이다. 이것이 없으면 내부 테스트와 출시 앱에서 로그인이 되지 않는다
+- [x] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID`(웹 클라이언트 ID)를 넣는다
+
+지문은 `keytool -list -v -keystore <키 파일> -alias <별칭>`의 SHA1 줄이다.
+
 ### iOS 위젯
 
 홈 화면 위젯 확장(`com.fumineko.app.widget`)은 앱과 App Group 폴더 하나를 함께 쓴다. 앱이 그 폴더에 위젯 자료를 쓰고 위젯이 읽는다. App Group ID와 Apple 팀 ID는 저장소에 두지 않고, 빌드하는 기기의 `apps/mobile/ios/App/Config/Local.xcconfig`(커밋하지 않는다, 꼴은 `Local.xcconfig.example`)에 `FUMINEKO_APP_GROUP`·`DEVELOPMENT_TEAM`으로 둔다. 값의 정본은 Apple Developer 화면이다. 비어 있으면 앱은 위젯 자료를 쓰지 않고 위젯은 빈 상태로 보인다.
@@ -113,6 +126,7 @@ Apple 확인 시트를 닫으면 탈퇴하지 않는다. 토큰 취소가 실패
 | `NEXT_PUBLIC_SUPABASE_URL` | 공개(빌드 때 번들에 들어간다) | Production, Preview, Development | Supabase 프로젝트 주소(`https://<프로젝트 ref>.supabase.co`) |
 | `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | 공개 | Production, Preview, Development | publishable 키(`sb_publishable_`로 시작). 접근 통제는 RLS가 한다 |
 | `NEXT_PUBLIC_GOOGLE_IOS_CLIENT_ID` | 공개 | 없음(앱 빌드 기기의 `.env`에만) | 앱 빌드의 네이티브 Google 로그인. 웹 빌드는 쓰지 않는다 |
+| `NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID` | 공개 | 없음(앱 빌드 기기의 `.env`에만) | Android 앱 빌드의 네이티브 Google 로그인. 웹 클라이언트 ID를 넣는다. 웹 빌드는 쓰지 않는다 |
 | `NEXT_PUBLIC_IOS_APP_ID` | 공개 | Production, Preview(앱이 App Store에 나온 뒤) | App Store 앱 ID(숫자). 웹의 단골 시트 앱 받기와 iPhone Safari 스마트 앱 배너가 쓴다. 비우면 둘 다 숨긴다 |
 
 secret 키는 웹에 두지 않는다(Next.js API Route가 없다). Google 클라이언트 ID와 비밀 값은 환경 변수가 아니다.

@@ -1,6 +1,6 @@
 # 0012. 웹에 있는 로그인 수단은 앱에도 모두 두고, 수단마다 계정을 따로 두며, LINE은 보류한다
 
-- 상태: Accepted (2026-11-27)
+- 상태: Accepted (2026-11-27). "계정" 중 수단마다 계정을 늘 따로 둔다는 부분은 [ADR 0023](0023-android-google-only-account-move.md)이 대체한다(Superseded in part by ADR 0023)
 - 관련: [ADR 0010](0010-login-google-oauth-tokyo.md)(로그인 수단 중 앱 부분을 이 결정이 대체. 웹은 Google OAuth 하나, 이메일 로그인 없음, 카카오 보류는 그대로), [ADR 0005](0005-auth-sync-supabase-first.md), [ADR 0011](0011-supabase-seoul-single-project.md), `docs/product/requirements.md` FR-BACKUP-01·02, `docs/specs/004-web-login-sync/spec.md`
 
 ## 맥락

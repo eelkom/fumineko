@@ -146,9 +146,9 @@ describe("원문", () => {
 
   it("Apple 계정 탈퇴 AC-1 AC-2 회원탈퇴 안내가 설정에서 탈퇴하는 길, Apple 연결 끊기, 이메일 가리기 주소로 요청하는 길을 세 언어로 적는다", () => {
     const says = {
-      ko: ["Google이나 Apple로 로그인해 계정을 만들었다면", "오른쪽 위 톱니를 눌러 설정을 엽니다", "3. 계정에서 회원탈퇴를 누릅니다.", "Apple 확인 창이 한 번 더 뜨고", "로그인 및 보안의 Apple로 로그인 목록에서 후미냥을 지웁니다", "그 전달용 주소를 적어 주세요"],
-      en: ["signing in with Google or Apple", "tap the gear at the top right to open Settings", "3. Under Account, tap Delete account.", "an Apple confirmation appears once more", "go to Sign-In & Security, and remove Fumineko from the Sign in with Apple list", "please include that relay address in your email"],
-      ja: ["GoogleまたはAppleでログインしてアカウントを作った場合は", "右上の歯車を押して「設定」を開きます", "3. 「アカウント」で「退会」を押します。", "Appleの確認画面がもう一度表示され", "「サインインとセキュリティ」の「Appleでサインイン」の一覧からふみねこを削除します", "メールにその転送用アドレスを書いてください"],
+      ko: ["Google이나 Apple로 로그인해 계정을 만들었다면", "오른쪽 위 톱니를 눌러 설정을 엽니다", "3. 계정에서 회원탈퇴를 누릅니다.", "Apple 로그인은 iPhone 앱에만 있습니다", "Apple 확인 창이 한 번 더 뜨고", "로그인 및 보안의 Apple로 로그인 목록에서 후미냥을 지웁니다", "그 전달용 주소를 적어 주세요"],
+      en: ["signing in with Google or Apple", "tap the gear at the top right to open Settings", "3. Under Account, tap Delete account.", "Apple sign-in is only in the iPhone app", "an Apple confirmation appears once more", "go to Sign-In & Security, and remove Fumineko from the Sign in with Apple list", "please include that relay address in your email"],
+      ja: ["GoogleまたはAppleでログインしてアカウントを作った場合は", "右上の歯車を押して「設定」を開きます", "3. 「アカウント」で「退会」を押します。", "AppleログインはiPhoneアプリだけにあります", "Appleの確認画面がもう一度表示され", "「サインインとセキュリティ」の「Appleでサインイン」の一覧からふみねこを削除します", "メールにその転送用アドレスを書いてください"],
     } as const;
     for (const locale of LEGAL_LOCALES) {
       for (const text of says[locale]) expect(LEGAL_SOURCES["account-delete"][locale], locale).toContain(text);

@@ -347,6 +347,7 @@
       "continues": "Webで使っていたアカウントでログインすると、記録が引き継がれます。",
       "apple": "Appleで続ける",
       "google": "Googleで続ける",
+      "moveFromApple": "iPhoneでAppleのログインを使っていた記録は、<mail>{email}</mail>までご連絡いただければGoogleアカウントに移します。",
       "last": "前回使った方法",
       "close": "閉じる",
       "failed": "ログインできませんでした。しばらくしてからもう一度お試しください。"
@@ -355,6 +356,7 @@
       "title": "退会しますか？",
       "lead": "アカウントに保存した記録とログイン情報がすぐに消え、元に戻せません。",
       "appleLead": "Appleでのログインの連携も解除するため、Appleの確認画面がもう一度表示されます。",
+      "appleKept": "Appleでのログインの連携は、iPhoneの設定の「Appleでサインイン」の一覧から解除できます。",
       "keepLocal": "この端末の記録は残す",
       "confirm": "退会する",
       "cancel": "キャンセル",

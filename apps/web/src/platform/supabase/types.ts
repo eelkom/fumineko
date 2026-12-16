@@ -1,6 +1,6 @@
 import type { DangolTransactionResult, SyncRecord } from "@fumineko/contracts";
 
-/** 로그인 수단. 웹은 Google 하나, iOS 앱은 Google과 Apple이다 */
+/** 로그인 수단. 웹과 Android 앱은 Google 하나, iOS 앱은 Google과 Apple이다 */
 export type LoginMethod = "google" | "apple";
 
 /** 로그인한 사람. 이메일은 화면에 일부만 보이고 분석과 오류 보고에는 보내지 않는다. method는 가입한 수단이다 */
@@ -24,7 +24,7 @@ export interface AuthService {
   signOut(): Promise<void>;
   /**
    * 서버의 기록과 로그인 사용자를 지우고 이 기기에서 로그아웃한다. 지웠으면 참이다.
-   * 앱의 Apple 계정은 먼저 Apple 확인 시트로 받은 코드로 Apple 토큰을 취소하고, 사람이 시트를 닫으면 지우지 않고 거짓을 돌려준다
+   * Apple 로그인이 있는 앱(iOS)의 Apple 계정은 먼저 Apple 확인 시트로 받은 코드로 Apple 토큰을 취소하고, 사람이 시트를 닫으면 지우지 않고 거짓을 돌려준다
    */
   deleteAccount(): Promise<boolean>;
 }

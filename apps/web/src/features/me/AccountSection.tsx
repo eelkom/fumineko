@@ -4,6 +4,7 @@ import { useLocale, useTranslations } from "next-intl";
 import { useState } from "react";
 import { LoginSheetHost } from "@/entities/login/LoginSheetHost";
 import { isAppBuild } from "@/platform/buildTarget";
+import { appLoginMethods } from "@/platform/nativeLogin/appLoginMethods";
 import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import { legalHref } from "@/shared/lib/legalLinkOrder";
 import { useBusyAction } from "@/shared/lib/useBusyAction";
@@ -127,13 +128,14 @@ function SignedIn() {
 function DeleteDialog({ onClose }: { onClose: () => void }) {
   const t = useTranslations("account");
   const deleteAccount = useSync((s) => s.deleteAccount);
-  // 앱의 Apple 계정은 탈퇴할 때 Apple 확인 시트가 한 번 더 뜬다
   const method = useSync((s) => s.method);
-  const appleConfirm = isAppBuild && method === "apple";
+  // iOS 앱의 Apple 계정은 탈퇴할 때 Apple 확인 시트가 한 번 더 뜬다. Android에는 Apple 로그인이 없어 연결을 직접 끊는 곳을 알린다
+  const appleNoteKey = appLoginMethods().includes("apple") ? "delete.appleLead" : "delete.appleKept";
+  const appleNote = isAppBuild && method === "apple" ? t(appleNoteKey) : null;
   const [keepLocal, setKeepLocal] = useState(true);
   const { busy, error, run } = useBusyAction(onClose);
   return (
-    <Dialog title={t("delete.title")} lead={appleConfirm ? `${t("delete.lead")} ${t("delete.appleLead")}` : t("delete.lead")} error={error ? t("delete.failed") : null} onClose={busy ? undefined : onClose}>
+    <Dialog title={t("delete.title")} lead={appleNote ? `${t("delete.lead")} ${appleNote}` : t("delete.lead")} error={error ? t("delete.failed") : null} onClose={busy ? undefined : onClose}>
       <label className={styles.toggle}>
         <input type="checkbox" checked={keepLocal} onChange={(e) => setKeepLocal(e.target.checked)} />
         {t("delete.keepLocal")}
