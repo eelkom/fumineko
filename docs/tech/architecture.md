@@ -7,8 +7,8 @@
 
 | 경로 | 무엇 | 배포 | 상태 |
 | --- | --- | --- | --- |
-| `apps/mobile` | Capacitor 앱 하나로 iOS·Android를 함께 만든다. 화면은 `apps/web`의 앱용 정적 빌드를 `webDir`로 받아 앱 안에 묶는다(원격 주소를 띄우지 않는다). 빌드 결과물을 받는 것이고 import가 아니다. 번들 ID는 `com.fumineko.app`, 최소 iOS는 16.0(Capacitor 9의 최소) | Xcode·Gradle 빌드, 스토어 | iOS 껍데기 있음 |
-| `apps/mobile/ios`·`android` | 커밋하는 네이티브 프로젝트. 홈 화면 위젯(iOS SwiftUI WidgetKit, Android Kotlin Glance) 포함. iOS는 앱에 묶은 정적 빌드의 페이지마다 있는 `index.html`을 찾는 라우터를 둔다(Capacitor 기본 라우터는 확장자 없는 경로를 모두 첫 파일로 보낸다) | 앱과 함께 | iOS 있음, 위젯·Android 예정 |
+| `apps/mobile` | Capacitor 앱 하나로 iOS·Android를 함께 만든다. 화면은 `apps/web`의 앱용 정적 빌드를 `webDir`로 받아 앱 안에 묶는다(원격 주소를 띄우지 않는다). 빌드 결과물을 받는 것이고 import가 아니다. 번들 ID는 `com.fumineko.app`, 최소 iOS는 16.0, 최소 Android는 8.0(API 26)(둘 다 Capacitor 9의 최소) | Xcode·Gradle 빌드, 스토어 | iOS 있음, Android 껍데기 있음 |
+| `apps/mobile/ios`·`android` | 커밋하는 네이티브 프로젝트. 홈 화면 위젯(iOS SwiftUI WidgetKit, Android Kotlin Glance) 포함. 두 앱 모두 묶은 정적 빌드의 페이지마다 있는 `index.html`을 찾는 길을 둔다(Capacitor 기본 라우터는 확장자 없는 경로를 모두 첫 파일로 보낸다) | 앱과 함께 | iOS 있음, Android는 껍데기 있음(위젯 예정) |
 | `apps/mobile/plugins/` | 이 저장소가 쓰는 Capacitor 플러그인(iOS 탭 바, 위젯 데이터 넘기기). `<기능>/{ios,android}`. 웹은 `registerPlugin`으로 이름만 불러 `apps/mobile`을 import하지 않는다 | 앱과 함께 | 예정 |
 | `apps/web` | Next.js 앱 하나. 공개 페이지(약관·지원·쪽지 공유 링크 `/{lang}/n/{noteId}`)는 정적 생성(ADR 0009). 별도 랜딩 없이 언어 주소 `/{lang}`은 웹 앱 첫 화면 `/{lang}/app`으로 가고 그 첫 화면만 검색에 낸다(ADR 0013). `/app` 아래 웹 앱(오늘·돌아보기·후미 탭)은 클라이언트 화면과 브라우저 저장이고, 같은 화면이 모바일 앱 화면이다(ADR 0016). 앱용 정적 빌드(`pnpm --filter @fumineko/web build:app`, `NEXT_PUBLIC_BUILD_TARGET=app`)는 proxy 없이 정적 파일로 내보내고, 웹 앱 화면과 약관만 담는다. 정적으로 내보낼 수 없는 "없는 주소" 페이지는 이름을 `page.web.tsx`로 두어 앱 빌드가 읽지 않고, 공유 쪽지·robots·sitemap·매니페스트는 내보낸 뒤 `scripts/app-export.mjs`가 목록 밖이라 지운다. 앱 빌드인지는 `src/platform/buildTarget.ts` 하나로 묻는다. 웹과 앱이 갈리는 동작(로그인, 결제, 알림, 위젯 갱신)은 `src/platform`에서만 고른다. `src`는 `app` → `features` → `entities` → `store` → `platform` → `shared`·`i18n` 방향으로만 가져온다(ADR 0014, ESLint가 막는다). 모바일보다 먼저 만든다 | Vercel | 웹 앱 있음 |
 | `apps/server` | 백업·친구 기능·결제 검증 API (TypeScript). 로그인·동기화를 Supabase에서 옮겨 올 곳 | 서버 호스팅 | 서버가 필요해질 때 |

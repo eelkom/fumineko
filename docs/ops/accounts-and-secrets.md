@@ -18,7 +18,7 @@
 | 서비스 | 무엇에 쓰나 | 비밀 값의 위치 | 상태 |
 | --- | --- | --- | --- |
 | Apple Developer · App Store Connect | iOS 빌드·심사·인앱 상품(단골 구독 그룹 `dangol`과 상품 셋, ADR 0020). App Store Server Notifications V2는 Supabase Edge Function 주소로 받는다 | App Store Connect API 키(`.p8`)와 서명 인증서는 GitHub Environments | 예정 |
-| Google Play Console | Android 빌드·심사·인앱 상품 | 서비스 계정 JSON과 업로드 키(`.jks`)는 GitHub Environments | 예정 |
+| Google Play Console | Android 빌드·심사·인앱 상품. 싱크런 랩스 조직 계정을 함께 쓴다 | 업로드 키(`.jks`)는 사용자의 맥과 별도 백업 한 곳, 값은 그 맥의 `apps/mobile/android/local.properties`. 서비스 계정 JSON은 Supabase Edge Function 비밀 설정 | 계정 있음, 앱 만들기 전 |
 | PostHog | 제품 분석(웹 앱 공개 때부터) | 프로젝트 키는 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 키 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | Sentry | 오류 수집(웹 앱 공개 때부터) | DSN과 소스맵 업로드 토큰은 호스팅 환경 변수(웹), 앱 빌드는 앱을 빌드하는 기기의 `apps/web/.env`에 같은 값 | 웹·앱 있음(아래 "분석과 오류 수집") |
 | 웹 호스팅 | 웹 앱과 약관·공유 링크(Vercel). Hobby 플랜은 비상업 용도라 수익화 전에 Pro로 올린다 | 호스팅 환경 변수 | 있음(아래 "웹 호스팅") |
