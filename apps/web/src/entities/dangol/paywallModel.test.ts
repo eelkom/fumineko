@@ -41,7 +41,7 @@ describe("연간의 한 달 값", () => {
   it("AC-2 한국 39,000원은 한 달 3,250원꼴로, 스토어 글의 통화 자리를 그대로 둔다", () => {
     expect(perMonthOf(yearlyAt("39,000원", 39000, "KRW"))).toBe("3,250원");
     expect(perMonthOf(yearlyAt("₩39,000", 39000, "KRW"))).toBe("₩3,250");
-    expect(perMonthOf(yearlyAt("¥4,800", 4800, "JPY"))).toBe("¥400");
+    expect(perMonthOf(yearlyAt("¥3,900", 3900, "JPY"))).toBe("¥325");
   });
 
   it("AC-2 소수 자리가 있는 통화는 그 자리에서 반올림하고 그 나라의 소수점과 자릿점을 쓴다", () => {
@@ -54,7 +54,7 @@ describe("연간의 한 달 값", () => {
 
   it("AC-2 스토어가 준 숫자 값이 가격 글과 어긋나도(StoreKit 시험 환경은 ₩39,000을 39로 준다) 사용자가 보는 가격 글로 나눈다", () => {
     expect(perMonthOf(yearlyAt("₩39,000", 39, "KRW"))).toBe("₩3,250");
-    expect(perMonthOf(yearlyAt("¥4,800", 4.8, "JPY"))).toBe("¥400");
+    expect(perMonthOf(yearlyAt("¥3,900", 3.9, "JPY"))).toBe("¥325");
     expect(perMonthOf(yearlyAt("1.234,56 €", 0, "EUR"))).toBe("102,88 €");
     expect(perMonthOf(yearlyAt("CHF 1'234.50", 0, "CHF"))).toBe("CHF 102.88");
     expect(perMonthOf(yearlyAt("CHF 1’234.50", 0, "CHF"))).toBe("CHF 102.88");
