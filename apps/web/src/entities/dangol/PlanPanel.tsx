@@ -5,7 +5,7 @@ import { LEGAL_PATHS } from "@fumineko/legal/versions";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { DangolOffer } from "@/platform/billing/types";
-import { ctaOf, firstPick, notesOf, perMonthOf, taxOf, type PickedPlan } from "./paywallModel";
+import { ctaOf, firstPick, notesOf, perMonthOf, type PickedPlan } from "./paywallModel";
 import styles from "./PlanPanel.module.css";
 
 /** 결제 칸 버튼 바로 위 한 줄. 결제를 닫으면 아무 줄도 띄우지 않는다 */
@@ -92,12 +92,10 @@ export function PlanPanel({
           <div className={styles.notesStack}>
             {(["yearly", "monthly"] as const).map((plan) => {
               const notes = notesOf(plan, list);
-              const offer = list.find((o) => o.plan === plan);
               return (
-                notes &&
-                offer && (
+                notes && (
                   <p key={plan} className={styles.notes} aria-hidden={plan !== picked}>
-                    {t(notes.key, { ...notes.values, tax: t(taxOf(offer.currencyCode)) })}
+                    {t(notes.key, notes.values)}
                   </p>
                 )
               );

@@ -8,18 +8,18 @@
   border: 2px solid var(--color-brown);
   background: var(--color-stage);
 }
-/* 상품을 기다리는 동안에도 상품이 온 뒤의 높이를 지켜, 화면이 올라온 뒤 결제 칸이 갑자기 커지지 않는다. 영어와 일본어는 안내가 길어 22 더 높다 */
+/* 상품을 기다리는 동안에도 체험 안내가 온 뒤의 높이를 지켜, 화면이 올라온 뒤 결제 칸이 갑자기 커지지 않는다. 체험을 이미 쓴 계정은 안내가 한 줄 길어 그만큼 커진다. 영어와 일본어는 안내가 길어 24 더 높다 */
 .waiting {
   display: grid;
   place-content: center;
-  min-height: 274px;
+  min-height: 258px;
   margin: 0;
   font-size: var(--font-size-label);
   text-align: center;
   color: var(--color-ink-3);
 }
 :global(html:not([lang="ko"])) .waiting {
-  min-height: 296px;
+  min-height: 282px;
 }
 /* 긴 딱지가 있어도 두 칸은 같은 크기다 */
 .plans {

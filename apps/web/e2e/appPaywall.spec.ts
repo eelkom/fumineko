@@ -30,6 +30,34 @@ for (const trial of [true, false]) {
 
 const OPEN = { ko: "7일 무료로 해 보기", en: "Try 7 days free", ja: "7日間無料でためす" } as const;
 
+for (const lang of ["ko", "en", "ja"] as const) {
+  test(`이슈 613 AC-2 상품을 기다리는 동안의 결제 칸 높이가 체험 안내가 온 뒤와 같다(${lang})`, async ({ page }) => {
+    await page.setViewportSize({ width: 375, height: 812 });
+    await installAppBridge(page);
+    // 검사가 풀어 줄 때까지 스토어가 상품을 주지 않는다
+    await page.addInitScript(() => {
+      const w = window as unknown as { Capacitor: { nativePromise: (plugin: string, method: string) => Promise<unknown> }; giveProducts: () => void };
+      const answer = w.Capacitor.nativePromise;
+      const held = new Promise<void>((resolve) => { w.giveProducts = resolve; });
+      w.Capacitor.nativePromise = async (plugin, method) => {
+        if (method === "products") await held;
+        return answer(plugin, method);
+      };
+    });
+    await page.goto(`/${lang}/app/me/`);
+    await ready(page);
+    await page.getByRole("button", { name: OPEN[lang] }).click();
+    const panel = page.locator("dialog[open] section").filter({ has: page.locator("[role='status'], [role='radiogroup']") });
+    await expect(panel.getByRole("status")).toBeVisible();
+    await settle(page);
+    const height = () => panel.evaluate((el) => el.getBoundingClientRect().height);
+    const waiting = await height();
+    await page.evaluate(() => (window as unknown as { giveProducts: () => void }).giveProducts());
+    await expect(panel.getByRole("radio")).toHaveCount(2);
+    expect(Math.abs((await height()) - waiting)).toBeLessThan(1);
+  });
+}
+
 for (const [lang, sign] of [["ko", "후미네"], ["en", "Fumi's"], ["ja", "ふみの家"]] as const) {
   test(`AC-1 대표 그림의 간판이 고른 언어이고 간판 안에 든다(${lang})`, async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
