@@ -2,18 +2,20 @@
 
 import { useTranslations } from "next-intl";
 import { appUpdateDeps, type AppUpdateDeps } from "@/platform/appUpdate/deps";
+import { onAndroidApp } from "@/platform/shell";
 import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import styles from "./AppUpdateGate.module.css";
 import { useAppUpdate } from "./useAppUpdate";
 
-/** 업데이트 안내 대화상자. 닫을 수 없고, 스토어 주소가 있으면 그리로 가는 버튼 하나를 둔다. 기록은 건드리지 않는다 */
+/** 업데이트 안내 대화상자. 닫을 수 없고, 스토어 주소가 있으면 그리로 가는 버튼 하나를 둔다. 스토어 이름은 기기를 따른다. 기록은 건드리지 않는다 */
 function AppUpdateDialog({ storeUrl }: { storeUrl: string | null }) {
   const t = useTranslations("appUpdate");
+  const store = onAndroidApp() ? "play" : "appStore";
   return (
-    <Dialog title={t("title")} lead={t(storeUrl ? "body" : "bodyNoStore")}>
+    <Dialog title={t("title")} lead={storeUrl ? t("body") : t("bodyNoStore", { store })}>
       {storeUrl && (
         <a className={`${dialogStyles.primary} ${styles.storeLink}`} href={storeUrl}>
-          {t("button")}
+          {t("button", { store })}
         </a>
       )}
     </Dialog>

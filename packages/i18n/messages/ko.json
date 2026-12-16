@@ -507,8 +507,8 @@
   "appUpdate": {
     "title": "새 버전이 나왔어요",
     "body": "업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.",
-    "bodyNoStore": "App Store에서 후미냥을 업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.",
-    "button": "App Store에서 업데이트"
+    "bodyNoStore": "{store, select, play {Google Play} other {App Store}}에서 후미냥을 업데이트하면 이어서 쓸 수 있어요. 이 기기의 기록은 그대로 있어요.",
+    "button": "{store, select, play {Google Play} other {App Store}}에서 업데이트"
   },
   "newsAlert": {
     "ask": "후미의 소식이 오면 알려 줄까요?",

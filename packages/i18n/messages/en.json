@@ -507,8 +507,8 @@
   "appUpdate": {
     "title": "A new version is here",
     "body": "Update to keep going. Your records on this device are safe.",
-    "bodyNoStore": "Update Fumineko on the App Store to keep going. Your records on this device are safe.",
-    "button": "Update on the App Store"
+    "bodyNoStore": "Update Fumineko on {store, select, play {Google Play} other {the App Store}} to keep going. Your records on this device are safe.",
+    "button": "Update on {store, select, play {Google Play} other {the App Store}}"
   },
   "newsAlert": {
     "ask": "Want a heads-up when news from Fumi arrives?",

@@ -48,7 +48,7 @@
 
 ## 앱 최소 지원 버전
 
-모바일 앱이 켜질 때 비교하는 최소 지원 버전은 서버 표 `app_version_policies`에 플랫폼(`ios`, `android`)마다 한 행으로 둔다: 최소 버전(`min_version`, `1.0`처럼 점으로 나눈 숫자), 스토어의 앱 주소(`store_url`, 스토어에 등록하기 전에는 비어 있다), 고친 시각(`updated_at`). 값은 운영자가 SQL로만 바꾸고, 앱은 로그인 없이 `app_version_policy` 함수로 `{ minVersion, storeUrl }`만 읽는다. 행이 없으면 둘 다 빈 값이다. 사용자 정보는 담지 않는다.
+모바일 앱이 켜질 때 비교하는 최소 지원 버전은 서버 표 `app_version_policies`에 플랫폼(`ios`, `android`)마다 한 행으로 둔다: 최소 버전(`min_version`, `1.0`처럼 점으로 나눈 숫자), 스토어의 앱 주소(`store_url`, 비어 있으면 앱이 버튼 없이 안내한다), 고친 시각(`updated_at`). 값은 운영자가 SQL로만 바꾸고, 앱은 로그인 없이 `app_version_policy` 함수로 `{ minVersion, storeUrl }`만 읽는다. 행이 없으면 둘 다 빈 값이다. 사용자 정보는 담지 않는다.
 
 ## 약관 동의
 
