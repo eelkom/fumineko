@@ -45,6 +45,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  vi.unstubAllGlobals();
   analytics.markInternalDevice.mockClear();
   analytics.identifyAccount.mockClear();
   analytics.resetAnalyticsIdentity.mockClear();
@@ -193,6 +194,19 @@ describe("앱 Apple 계정 탈퇴", () => {
     expect(native.signIn).not.toHaveBeenCalled();
     expect(supabase.invoke).not.toHaveBeenCalled();
     expect(supabase.rpc).toHaveBeenCalledTimes(2);
+  });
+
+  it("#625 AC-5 Apple 로그인이 없는 기기(Android)에서는 Apple 신원이 있어도 확인 시트와 토큰 취소 없이 지우고, 기기의 Google 흔적을 지운다", async () => {
+    vi.stubGlobal("Capacitor", { getPlatform: () => "android" });
+    supabase.session = apple;
+    const native = nativeWith(async () => ({ idToken: "t" }));
+    await appServices(native).auth.signOut();
+    await expect(appServices(native).auth.deleteAccount()).resolves.toBe(true);
+    expect(native.signIn).not.toHaveBeenCalled();
+    expect(supabase.invoke).not.toHaveBeenCalled();
+    expect(supabase.rpc).toHaveBeenCalledWith("delete_my_account");
+    expect(reported.reportError).not.toHaveBeenCalled();
+    expect(native.signOut.mock.calls).toEqual([["google"], ["google", { forget: true }]]);
   });
 
   it("#373 AC-8 Apple 확인 시트가 닫기 말고 다른 이유로 실패하면 종류만 알리고 취소 없이 계정을 지운다", async () => {

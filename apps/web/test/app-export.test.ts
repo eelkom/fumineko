@@ -111,7 +111,7 @@ describe("앱 묶음의 외부 서비스 키", () => {
   it("AC-1 앱 빌드 설정은 분석, 오류 수집, 로그인 키를 덮지 않고 .env 값을 그대로 쓴다", () => {
     const files = readdirSync("src", { recursive: true, encoding: "utf8" }).filter((f) => /\.tsx?$/.test(f) && !/\.test\./.test(f));
     const read = new Set(files.flatMap((f) => [...readFileSync(join("src", f), "utf8").matchAll(/process\.env\.(NEXT_PUBLIC_[A-Z_]+)/g)].map((m) => m[1]!)));
-    const keys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN|SUPABASE|GOOGLE_IOS/.test(k));
+    const keys = [...read].filter((k) => /POSTHOG_KEY|SENTRY_DSN|SUPABASE|GOOGLE_IOS|GOOGLE_WEB/.test(k));
     expect(keys.length).toBeGreaterThan(3);
     for (const key of keys) expect(appExport.env?.[key], key).toBeUndefined();
   });

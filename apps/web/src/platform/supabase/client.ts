@@ -11,6 +11,7 @@ import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
 import { reportError } from "@/platform/reportError";
+import { appLoginMethods } from "@/platform/nativeLogin/appLoginMethods";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
 import { rowsToPage, type PulledRow } from "./rows";
 import type { AuthUser, LoginMethod, SupabaseServices } from "./types";
@@ -25,6 +26,12 @@ const hasAppleIdentity = (user: Pick<User, "app_metadata">): boolean => {
   const providers: unknown = user.app_metadata?.["providers"];
   return loginMethod(user) === "apple" || (Array.isArray(providers) && providers.includes("apple"));
 };
+
+/**
+ * 기기에 로그인 흔적을 남긴 수단. Apple로 가입한 계정이 같은 이메일로 이어져 Android에서 Google로 들어올 수 있고,
+ * 그때 계정의 수단은 Apple이지만 기기에 남는 것은 Google이다
+ */
+const traceMethod = (method: LoginMethod): LoginMethod => (appLoginMethods().includes(method) ? method : "google");
 
 function toUser(user: User | null | undefined): AuthUser | null {
   if (!user) return null;
@@ -147,12 +154,12 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
         const method = await sessionMethod();
         const { error } = await client.auth.signOut({ scope: "local" });
         throwIfError("sign-out", error);
-        if (native && method) await native.signOut(method);
+        if (native && method) await native.signOut(traceMethod(method));
       },
       async deleteAccount() {
         const { data } = await client.auth.getSession();
         const signedIn = data.session?.user;
-        if (native && signedIn && hasAppleIdentity(signedIn)) {
+        if (native && appLoginMethods().includes("apple") && signedIn && hasAppleIdentity(signedIn)) {
           const code = await appleCodeForRevoke(native);
           if (code === "cancelled") return false;
           // 취소에 실패해도 탈퇴는 막지 않는다. 운영자가 알 수 있게 종류만 알린다
@@ -167,7 +174,7 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
         // 지운 사용자의 토큰은 만료 전까지 남으므로 이 기기의 세션도 버린다
         await client.auth.signOut({ scope: "local" });
         const method = signedIn && loginMethod(signedIn);
-        if (native && method) await native.signOut(method, { forget: true });
+        if (native && method) await native.signOut(traceMethod(method), { forget: true });
         return true;
       },
     },
