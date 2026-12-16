@@ -12,10 +12,10 @@ describe("AC-1 단골 상품과 가격", () => {
     expect(DANGOL_TRIAL_DAYS).toBe(7);
   });
 
-  it("AC-1 나라별 가격이 결정 표와 같다(한국 월간은 12-15, 나머지는 12-12 결정)", () => {
+  it("AC-1 나라별 가격이 결정 표와 같다(한국 월간은 12-15, 일본은 12-16, 나머지는 12-12 결정)", () => {
     expect(DANGOL_PRICES).toEqual({
       KR: { currency: "KRW", yearly: 39000, monthly: 4900, lifetime: 99000, founding: 80000 },
-      JP: { currency: "JPY", yearly: 4800, monthly: 700, lifetime: 12000, founding: 9800 },
+      JP: { currency: "JPY", yearly: 3900, monthly: 480, lifetime: 9800, founding: 8000 },
       US: { currency: "USD", yearly: 34.99, monthly: 5.99, lifetime: 89.99, founding: 74.99 },
       GB: { currency: "GBP", yearly: 29.99, monthly: 4.99, lifetime: 74.99, founding: 61.99 },
       AU: { currency: "AUD", yearly: 49.99, monthly: 8.99, lifetime: 129.99, founding: 109.99 },

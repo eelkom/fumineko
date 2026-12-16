@@ -24,7 +24,7 @@ export type PriceRegion = "KR" | "JP" | "US" | "GB" | "AU" | "CA" | "EU";
  */
 export const DANGOL_PRICES = {
   KR: { currency: "KRW", yearly: 39000, monthly: 4900, lifetime: 99000, founding: 80000 },
-  JP: { currency: "JPY", yearly: 4800, monthly: 700, lifetime: 12000, founding: 9800 },
+  JP: { currency: "JPY", yearly: 3900, monthly: 480, lifetime: 9800, founding: 8000 },
   US: { currency: "USD", yearly: 34.99, monthly: 5.99, lifetime: 89.99, founding: 74.99 },
   GB: { currency: "GBP", yearly: 29.99, monthly: 4.99, lifetime: 74.99, founding: 61.99 },
   AU: { currency: "AUD", yearly: 49.99, monthly: 8.99, lifetime: 129.99, founding: 109.99 },
