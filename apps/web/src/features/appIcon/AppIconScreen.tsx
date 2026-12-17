@@ -9,6 +9,7 @@ import { DangolDoor } from "@/entities/dangol/DangolDoor";
 import { useDangolStatus } from "@/entities/dangol/useDangolStatus";
 import { appIconBridge } from "@/platform/appIcon/appIconBridge";
 import { reportError } from "@/platform/reportError";
+import { onAndroidApp } from "@/platform/shell";
 import { appPath } from "@/shared/lib/appPaths";
 import { BackHead } from "@/shared/ui/BackHead";
 import styles from "./AppIcon.module.css";
@@ -17,9 +18,9 @@ import styles from "./AppIcon.module.css";
 const ICON_SRC = (id: AppIconId) => `/app-icons/${id}.webp`;
 
 /**
- * 앱 아이콘 화면(Figma 앱 아이콘 고르기). 다섯 아이콘이 기본부터 있고 지금 홈 화면 아이콘에 "쓰는 중" 딱지가 있다.
- * 고르면 바로 홈 화면 아이콘이 바뀐다. 단골(체험 포함)이 아니면 단골 아이콘 넷이 잠겨 있고, 잠긴 칸과 "단골 혜택 보기"가 단골 창을 연다.
- * 단골인지 스토어 답이 오기 전에는 고를 수 없고 잠금도 보이지 않는다. 아이콘을 바꿀 수 없는 기기(웹, Android)로 들어오면 설정으로 돌려보낸다
+ * 앱 아이콘 화면(Figma 앱 아이콘 고르기). 다섯 아이콘이 기본부터 있고 지금 아이콘에 "쓰는 중" 딱지가 있다.
+ * 고르면 iOS는 바로, Android는 앱을 나갈 때 홈 화면 아이콘이 바뀐다. 단골(체험 포함)이 아니면 단골 아이콘 넷이 잠겨 있고, 잠긴 칸과 "단골 혜택 보기"가 단골 창을 연다.
+ * 단골인지 스토어 답이 오기 전에는 고를 수 없고 잠금도 보이지 않는다. 아이콘을 바꿀 수 없는 기기(브라우저)로 들어오면 설정으로 돌려보낸다
  */
 export function AppIconScreen() {
   const t = useTranslations("settings.appIcon");
@@ -107,7 +108,7 @@ export function AppIconScreen() {
           {failed && t("failed")}
         </p>
         {!known ? null : dangol ? (
-          <p className={styles.note}>{t("note")}</p>
+          <p className={styles.note}>{t(onAndroidApp() ? "noteOnLeave" : "note")}</p>
         ) : (
           <>
             <p className={styles.note}>{t("lockedNote")}</p>

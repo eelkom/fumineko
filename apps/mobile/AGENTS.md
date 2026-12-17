@@ -48,6 +48,9 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 기기 백업: `AndroidManifest.xml`의 `allowBackup`을 끈다. 켜면 로그인하지 않은 사람의 기록도 휴대폰의 자동 백업으로 Google 계정에 올라가 처리방침과 어긋난다. 기기를 바꿀 때 기록은 로그인과 동기화로 옮긴다.
 - 켜는 화면: 시스템 시작 화면(`AppTheme.Launch`)은 그림 하나만 되고 지름 192dp 원 밖을 자르므로 후미만 둔다(`launch_fumi`). 이어서 `LaunchCover.kt`가 같은 자리의 후미와 언어별 이름(`launch_logo`)을 창 전체에 그리고, 웹의 준비 신호나 5초 뒤 걷는다. `launch_logo`는 iOS `LaunchLogo-{ko,ja,en}`의 3배 그림 그대로이고 `launch_fumi`는 거기서 후미만 잘라 288dp 가운데에 둔 것이다. 그림을 바꾸면 `launch_cover.xml`의 자리도 다시 잰다.
 - 아이콘: 적응형 아이콘 108dp의 가운데 72dp에 iOS 아이콘을 그대로 두고, 왼쪽 끝 픽셀을 늘려 몸을 잇는다.
+- 단골 앱 아이콘(`plugins/appIcon/android`): Android에는 아이콘을 바꾸는 기능이 없어 매니페스트에 아이콘마다 앱 입구(`activity-alias`)를 두고 하나만 켠다. 그림은 iOS 아이콘(`AppIcon*.appiconset`)으로 기본 아이콘과 같은 방식으로 만든다.
+  - **입구 이름을 바꾸거나 지우지 않는다.** 이미 깐 휴대폰에서 켜 둔 입구가 사라지면 홈 화면과 앱 목록에서 앱이 사라진다. `MainActivity`에 LAUNCHER를 다시 넣으면 아이콘이 둘이 된다.
+  - 입구를 끄면 시스템이 그 입구로 켠 앱을 닫는다. 그래서 고른 것은 적어 두고 사람이 앱을 나갈 때 바꾸며, 화면이 꺼졌거나 앱이 연 화면이 위에 있거나 쓰던 기록, 열어 둔 창이 있으면 미룬다(`AppIconRules.kt`). 쓰던 것을 화면에만 두는 칸을 새로 만들면 `BUSY_SCRIPT`가 알아보게 한다.
 - 앱 이름은 `res/values{,-ko,-ja}/strings.xml`이다. `build.gradle`의 `localeFilters`로 라이브러리의 다른 언어를 뺀다. 빼지 않으면 휴대폰 언어가 프랑스어, 일본어 순일 때 이름만 영어로 나온다.
 - 뒤로 가기 규칙은 `apps/web/src/platform/backButton/`에 있다.
 - 자체 플러그인은 `plugins/<기능>/android`에 두고 `app/build.gradle`의 `sourceSets`에 더한 뒤 `MainActivity.kt`의 `super.onCreate` 앞에서 `registerPlugin`한다. 이름, 메서드, 이벤트는 iOS 플러그인과 같게 둔다.

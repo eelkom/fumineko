@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
 import { DANGOL_TRIAL_DAYS } from "@fumineko/contracts/billing";
 import { LEGAL_LOCALES, legalMarkdown } from "@fumineko/legal";
-import { ColorBg, ColorMood4, MotionDurationFast } from "@fumineko/tokens";
+import { ColorBg, ColorMood4, ColorYardToneNight, ColorYardToneWinter, MotionDurationFast } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
 import { APP_DEVICE_LANGUAGES } from "../src/platform/appLocale";
@@ -200,6 +200,39 @@ describe("Android 앱 껍데기", () => {
     const names = (code: string, pattern: RegExp) => [...code.matchAll(pattern)].map((m) => m[1]).sort();
     expect(names(plugin, /@PluginMethod\s+fun (\w+)/g)).toEqual(names(ios, /CAPPluginMethod\(name: "(\w+)"/g));
     expect(main("java/com/fumineko/app/MainActivity.kt")).toMatch(/registerPlugin\(FuminekoWidgetPlugin::class\.java\)[\s\S]*super\.onCreate/);
+  });
+
+  it("#639 앱 아이콘 플러그인의 이름과 메서드가 웹, iOS와 같다", () => {
+    const plugin = read("../mobile/plugins/appIcon/android/FuminekoAppIconPlugin.kt");
+    const ios = read("../mobile/plugins/appIcon/ios/FuminekoAppIconPlugin.swift");
+    expect(plugin).toContain('@CapacitorPlugin(name = "FuminekoAppIcon")');
+    expect(read("src/platform/appIcon/appIconBridge.ts")).toContain('"FuminekoAppIcon"');
+    const names = (code: string, pattern: RegExp) => [...code.matchAll(pattern)].map((m) => m[1]).sort();
+    expect(names(plugin, /@PluginMethod\s+fun (\w+)/g)).toEqual(names(ios, /CAPPluginMethod\(name: "(\w+)"/g));
+    expect(main("java/com/fumineko/app/MainActivity.kt")).toMatch(/registerPlugin\(FuminekoAppIconPlugin::class\.java\)[\s\S]*super\.onCreate/);
+  });
+
+  it("#639 AC-3 앱 입구가 앱 아이콘마다 하나씩 있고 기본만 켜져 있다", () => {
+    const manifest = main("AndroidManifest.xml");
+    const entries = [...manifest.matchAll(/<activity-alias([\s\S]*?)>([\s\S]*?)<\/activity-alias>/g)].map(([, head = "", body = ""]) => ({
+      name: /android:name="\.(\w+)"/.exec(head)?.[1],
+      on: head.includes('android:enabled="true"'),
+      opens: head.includes('android:targetActivity=".MainActivity"') && head.includes('android:exported="true"') && body.includes("android.intent.category.LAUNCHER"),
+    }));
+    expect(entries).toEqual(APP_ICON_IDS.map((id) => ({ name: APP_ICONS[id] ?? "AppIcon", on: id === "basic", opens: true })));
+    expect(manifest.match(/android\.intent\.category\.LAUNCHER/g)).toHaveLength(entries.length);
+    const kotlinNames = /ALTERNATES = listOf\(([^)]*)\)/.exec(read("../mobile/plugins/appIcon/android/AppIcons.kt"))?.[1];
+    expect(kotlinNames?.split(", ").map((name) => JSON.parse(name))).toEqual(entries.slice(1).map((entry) => entry.name));
+  });
+
+  it("#639 AC-4 쓰던 기록을 알아보는 선택자가 기분 우표 칸과 같다", () => {
+    expect(read("../mobile/plugins/appIcon/android/AppIconRules.kt")).toContain('input[name="mood"]:checked');
+    expect(read("src/features/today/EntryFields.tsx")).toContain('type="radio" name="mood"');
+  });
+
+  it("#639 AC-2 단골 아이콘의 바탕색이 토큰과 같다", () => {
+    expect(main("res/values/colors.xml")).toContain(`<color name="icon_night">${ColorYardToneNight.toUpperCase()}</color>`);
+    expect(main("res/values/colors.xml")).toContain(`<color name="icon_winter">${ColorYardToneWinter.toUpperCase()}</color>`);
   });
 
   it("#634 AC-1 위젯마다 이름, 설명, 세 언어의 예시 그림이 있다", () => {

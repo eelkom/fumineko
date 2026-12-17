@@ -167,7 +167,7 @@ function RowBody({ status, onOpen }: { status: DangolStatus | null; onOpen: () =
   );
 }
 
-/** 앱 아이콘 행. 값은 지금 홈 화면 아이콘 이름이고(기기에 묻는 동안은 비어 있다), 누르면 앱 아이콘 화면으로 간다 */
+/** 앱 아이콘 행. 값은 지금 고른 아이콘 이름이고(기기에 묻는 동안은 비어 있다), 누르면 앱 아이콘 화면으로 간다 */
 function AppIconRow() {
   const t = useTranslations();
   const locale = useLocale();
