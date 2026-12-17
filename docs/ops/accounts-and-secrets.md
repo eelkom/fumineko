@@ -119,6 +119,29 @@ Android 앱은 Google 계정 창(Credential Manager)으로 ID 토큰을 받아 i
 - [x] App Store Connect → 앱 → 앱 정보 → App Store 서버 알림에 프로덕션 서버 URL과 Sandbox 서버 URL을 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/app-store-notifications`로, 버전 2로 넣는다. 같은 프로젝트가 두 환경을 함께 받고 기록의 `environment`로 가른다
 - [ ] 넣은 뒤 Sandbox로 테스트 알림을 보내 함수 로그에 `type=TEST`가 남는지 본다
 
+### 단골 결제(Android)
+
+Google Play로 팔고, 로그인한 사람의 구매 기록과 Play 알림은 Supabase Edge Function이 받는다(ADR 0024, `infra/supabase/README.md` "Edge Function"). 서버 설정이 없어도 앱에서 사고 쓰는 것은 된다. 계정 기록, iPhone과 잇기, 앱을 열지 않은 사이 끝난 결제의 승인만 되지 않는다.
+
+Supabase와 Google Cloud(상품보다 먼저 할 수 있다):
+
+- [ ] Supabase에 마이그레이션 `dangol_purchases_store`를 적용한다. 앱보다 먼저 한다. 이미 배포한 App Store 함수는 그대로 돈다
+- [ ] Google Cloud(로그인 클라이언트가 있는 프로젝트)에서 Google Play Android Developer API와 Cloud Pub/Sub API를 켠다
+- [ ] 서비스 계정 둘을 만든다. `play-billing`은 Play에 묻는 계정이고 Google Cloud 역할은 주지 않는다. `play-push`는 Pub/Sub 푸시에 쓰고 키를 만들지 않는다
+- [ ] `play-billing`의 키(JSON)를 내려받아 Supabase → Edge Functions → Secrets에 `GOOGLE_PLAY_SERVICE_ACCOUNT`로 파일 내용 전체를 넣고, 파일은 비밀번호 관리자에 두고 지운다. `PLAY_PUSH_SERVICE_ACCOUNT`에는 `play-push`의 이메일을 넣는다
+- [ ] `play-purchases`, `play-notifications`를 배포한다
+- [ ] Pub/Sub 주제 `play-billing`을 만들고 `google-play-developer-notifications@system.gserviceaccount.com`에 게시자 역할을 준다
+- [ ] 그 주제에 푸시 구독을 만든다. 엔드포인트와 대상(audience)은 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/play-notifications`이고, 인증을 켜고 서비스 계정 `play-push`를 고른다
+
+Play Console(결제 프로필을 만들고, 결제가 든 묶음 파일을 트랙에 올린 뒤):
+
+- [ ] 사용자 및 권한에서 `play-billing` 이메일을 초대하고 이 앱의 "재무 데이터 보기"와 "주문 및 구독 관리"만 준다
+- [ ] 구독 둘을 만든다. 상품 ID는 `com.fumineko.app.dangol.yearly`와 `com.fumineko.app.dangol.monthly`, 기본 요금제 ID는 `yearly`와 `monthly`(자동 갱신, 1년과 1개월), 가격은 `packages/contracts`의 `DANGOL_PRICES`다. 유예 기간은 기본값 그대로 둔다
+- [ ] 연간 기본 요금제에 혜택 `trial`을 만든다. 무료 체험 7일, 자격은 신규 고객 확보에서 "이 앱의 구독을 쓴 적 없음"이다(월간을 쓰던 사람도 받지 않는다)
+- [ ] 일회성 상품 `com.fumineko.app.dangol.lifetime`을 만든다. 소비하지 않는 상품 하나이고 수량은 여럿을 켜지 않는다
+- [ ] 수익 창출 설정의 실시간 개발자 알림에 주제 전체 이름(`projects/<프로젝트>/topics/play-billing`)을 넣고 "구독과 일회성 상품의 알림 모두"를 고른다. 그 밖의 설정은 평생의 승인과 환불을 알려 주지 않는다. 테스트 알림을 보내 함수 로그에 `nothing to apply`가 남는지 본다
+- [ ] 설정 → 라이선스 테스트에 시험 계정을 넣고 내부 테스트 트랙에서 산다. 시험 구매는 기록의 `environment`가 `Sandbox`라 다른 기기의 단골을 열지 않는다. 시험 구매의 체험은 3분, 1년은 30분이고, 승인하지 않으면 몇 분 안에 환불된다
+
 ### 환경 변수
 
 | 변수 | 종류 | Vercel 환경 | 쓰임 |
@@ -193,4 +216,4 @@ PR마다 생기는 preview 주소는 허용 목록에 없어 preview에서는 Go
 - 비밀 값 없는 `terraform.tfvars`와 `.terraform.lock.hcl`은 커밋한다.
 - DNS를 Cloudflare 무료 플랜에 두면 프록시를 켜지 않는다(DNS만 사용).
 - DB는 시점 복구(PITR)와 삭제 보호를 켜고, 로그는 사용자와 가까운 리전에 둔다.
-- App Store Server Notifications는 Supabase Edge Function이 받는다(위 "단골 결제"). Android 결제를 붙일 때는 Google Play 실시간 개발자 알림(RTDN)을 받을 엔드포인트가 필요하다.
+- App Store Server Notifications와 Play 실시간 개발자 알림(RTDN)은 Supabase Edge Function이 받는다(위 "단골 결제", "단골 결제(Android)").

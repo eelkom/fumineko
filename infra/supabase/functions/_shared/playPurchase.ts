@@ -104,6 +104,21 @@ export const playRecordArgs = (userId: string | null, token: string, p: PlayPurc
   p_signed: p.askedAt,
 });
 
+/** Google이 구매를 더는 알려 주지 않을 때 환불만 남기는 인자. 나머지 값은 기록에 있는 그대로다 */
+export const playRevocationArgs = (token: string, revokedAt: string): Record<string, unknown> => ({
+  p_store: "play",
+  p_user: null,
+  p_original: token,
+  p_transaction: null,
+  p_product: null,
+  p_environment: null,
+  p_purchased: null,
+  p_expires: null,
+  p_revoked: revokedAt,
+  p_trial: false,
+  p_signed: null,
+});
+
 /** 아직이면 승인한다. 실패해도 기록은 남기고, 다음 제출이나 알림, 기기가 다시 한다 */
 export async function acknowledgeIfNeeded(api: PlayDeveloperApi, token: string, p: PlayPurchase, log: (message: string) => void): Promise<boolean> {
   if (!p.needsAck) return true;
