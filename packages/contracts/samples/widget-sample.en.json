@@ -3,6 +3,7 @@
   "locale": "en",
   "dangol": {
     "regular": true,
+    "source": "store",
     "until": null
   },
   "yard": {
@@ -52,7 +53,13 @@
         "status": "Today's envelope is sent",
         "bubble": "Got your envelope.",
         "band": [
-          "ribbon"
+          "ribbon",
+          "knit",
+          "knit",
+          "stripe",
+          "hearts",
+          "dots",
+          "stripe"
         ]
       },
       "week": {

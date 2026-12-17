@@ -9,7 +9,7 @@ const cell = (date: string, stamp: WidgetStamp, today = false) => ({ date, day: 
 const sampleSnapshot: WidgetSnapshot = {
   version: WIDGET_SNAPSHOT_VERSION,
   locale: "ko",
-  dangol: { regular: true, until: "2026-12-20T09:30:00.000Z" },
+  dangol: { regular: true, source: "store", until: "2026-12-20T09:30:00.000Z" },
   yard: { label: "FUMI'S YARD", home: "후미네", hours: Array.from({ length: 24 }, (_, h) => `${h}시`) },
   lock: { yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골 전용", action: "눌러서 단골 혜택 보기" },
   days: [
@@ -89,6 +89,16 @@ describe("위젯 자료 모양", () => {
     const { dangol: _dangol, ...old } = sampleSnapshot;
     expect(widgetSnapshotSchema.safeParse({ ...old, version: 1 }).success).toBe(false);
     expect(widgetSnapshotSchema.safeParse(old).success).toBe(false);
+  });
+
+  it("Android 위젯 AC-7 단골이 무엇으로 열렸는지 스토어, 계정, 없음 셋만 받는다", () => {
+    const withSource = (source: unknown) => widgetSnapshotSchema.safeParse({ ...sampleSnapshot, dangol: { ...sampleSnapshot.dangol, source } }).success;
+    expect([withSource("store"), withSource("account"), withSource(null)]).toEqual([true, true, true]);
+    expect(withSource("friend")).toBe(false);
+  });
+
+  it("Android 위젯 AC-11 iOS 위젯이 읽는 자료 버전은 그대로다", () => {
+    expect(WIDGET_SNAPSHOT_VERSION).toBe(3);
   });
 
   it("AC-7 iOS 위젯 XCTest가 읽는 2주 치 예시도 이 모양을 지킨다", () => {

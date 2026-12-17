@@ -3,6 +3,7 @@
   "locale": "ja",
   "dangol": {
     "regular": true,
+    "source": "store",
     "until": null
   },
   "yard": {
@@ -52,7 +53,13 @@
         "status": "今日の封筒を送りました",
         "bubble": "封筒、ちゃんと届いたよ。",
         "band": [
-          "ribbon"
+          "ribbon",
+          "knit",
+          "knit",
+          "stripe",
+          "hearts",
+          "dots",
+          "stripe"
         ]
       },
       "week": {

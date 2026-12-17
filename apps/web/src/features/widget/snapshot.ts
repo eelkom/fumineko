@@ -29,9 +29,10 @@ export interface WidgetYardInput {
   entries: readonly Entry[];
 }
 
-/** 단골인가와, 갱신하지 않는 단골이 끝나는 시각(갱신되거나 평생이면 null) */
+/** 단골인가와 무엇으로 열렸는가(스토어 구매, 계정 기록), 갱신하지 않는 단골이 끝나는 시각(갱신되거나 평생이면 null) */
 export interface WidgetDangol {
   regular: boolean;
+  source: "store" | "account" | null;
   until: Date | null;
 }
 
@@ -101,7 +102,7 @@ export function widgetSnapshot({
   return {
     version: WIDGET_SNAPSHOT_VERSION,
     locale,
-    dangol: { regular: dangol.regular, until: dangol.regular && dangol.until ? dangol.until.toISOString() : null },
+    dangol: { regular: dangol.regular, source: dangol.regular ? dangol.source : null, until: dangol.regular && dangol.until ? dangol.until.toISOString() : null },
     yard: { label: t("widget.yard.label"), home: t("yard.stage.home"), hours },
     lock: {
       yard: t("widget.gallery.yardName"),

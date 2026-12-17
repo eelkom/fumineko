@@ -1,5 +1,5 @@
 import { widgetSnapshotSchema } from "@fumineko/contracts/widget";
-import { emptyYard, widgetDays, type Entry, type ReportData, type Segment } from "@fumineko/domain";
+import { emptyYard, MOOD_PATTERNS, widgetDays, type Entry, type ReportData, type Segment } from "@fumineko/domain";
 import { LOCALES, messages, type Locale } from "@fumineko/i18n";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
@@ -15,7 +15,9 @@ const meta = (n: number) => ({ id: `30000000-0000-4000-8000-${String(n).padStart
 function sampleData(): ReportData {
   const entries: Entry[] = Object.entries(MOODS).map(([localDate, mood], i) => ({ ...meta(i + 1), localDate, mood }));
   const gift: Segment = { ...meta(99), source: "gift", patternId: "ribbon", rarity: "common", earnedLocalDate: FIRST_MET };
-  return { entries, segments: [gift], timers: [] };
+  // 봉투마다 그 기분 우표 마디가 붙는다
+  const segments = entries.map((entry, i): Segment => ({ ...meta(i + 50), source: "daily_entry", patternId: MOOD_PATTERNS[entry.mood], rarity: "common", earnedLocalDate: entry.localDate, refId: entry.id }));
+  return { entries, segments: [gift, ...segments], timers: [] };
 }
 
 /** 단골 위젯의 예시. 앱이 쓰는 위젯 자료와 같은 함수로 만든 하루치다 */
@@ -27,13 +29,13 @@ function sample(locale: Locale) {
     name: messages[locale].character.fumi,
     newsOn: true,
     yard: { state: { ...emptyYard(), lastOpenedOn: DAY }, firstMet: FIRST_MET, entries: data.entries },
-    dangol: { regular: true, until: null },
+    dangol: { regular: true, source: "store", until: null },
     t: createTranslator({ locale, messages: messages[locale] }) as never,
   });
 }
 
 /**
- * iOS 위젯 확장이 싣는 예시 파일(`packages/contracts/samples`)은 여기서 만든다. 문구나 자료 모양이 바뀌어 어긋나면 실패하고,
+ * 앱 위젯이 싣는 예시 파일(`packages/contracts/samples`)은 여기서 만든다. 문구나 자료 모양이 바뀌어 어긋나면 실패하고,
  * `pnpm --filter @fumineko/web exec vitest run src/features/widget/sample.test.ts -u`로 다시 만든다
  */
 describe("단골 위젯 예시", () => {
@@ -49,5 +51,6 @@ describe("단골 위젯 예시", () => {
     expect(evening).toMatchObject({ sky: "evening", friends: ["soba"], title: "소바가\n놀러 왔어요" });
     expect(day!.week.subtitle).toBe("7일 중 5일 보냈어요");
     expect(day!.month.subtitle).toBe("편지 6통을 맡겼어요.");
+    expect(day!.fumi.band.slice(-5)).toEqual(["knit", "stripe", "hearts", "dots", "stripe"]);
   });
 });
