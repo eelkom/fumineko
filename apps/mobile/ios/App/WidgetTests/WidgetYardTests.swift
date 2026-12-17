@@ -94,6 +94,31 @@ final class WidgetYardTests: XCTestCase {
         }
     }
 
+    /// 시안 액자의 테두리까지 내보내면 무대 둘레와 땅 가운데에 선이 보인다
+    func testAC2_테마_그림은_바깥_네_변이_투명하다() throws {
+        let edge = 4
+        for theme in WidgetYardTheme.allCases {
+            let name = "yard-theme-\(theme.rawValue)"
+            let image = try XCTUnwrap(UIImage(named: name, in: .widget, compatibleWith: nil)?.cgImage, name)
+            XCTAssertEqual([image.width, image.height], [996, 674], name)
+            var alpha = [UInt8](repeating: 0, count: image.width * image.height)
+            let drawn = alpha.withUnsafeMutableBytes { buffer -> Bool in
+                guard let context = CGContext(
+                    data: buffer.baseAddress, width: image.width, height: image.height, bitsPerComponent: 8, bytesPerRow: image.width,
+                    space: CGColorSpaceCreateDeviceGray(), bitmapInfo: CGImageAlphaInfo.alphaOnly.rawValue
+                ) else { return false }
+                context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+                return true
+            }
+            XCTAssertTrue(drawn, name)
+            let painted = alpha.indices.filter { alpha[$0] > 0 }
+            let inner = CGRect(x: edge, y: edge, width: image.width - edge * 2, height: image.height - edge * 2)
+            let outside = painted.filter { !inner.contains(CGPoint(x: $0 % image.width, y: $0 / image.width)) }
+            XCTAssertFalse(painted.isEmpty, "\(name) 눈송이나 꽃잎이 있다")
+            XCTAssertEqual(outside.count, 0, "\(name) 바깥 \(edge)px에 칠한 픽셀")
+        }
+    }
+
     func testAC4_우표_색은_분위기마다_다르다() {
         let colors = WidgetTone.allCases.map { UIColor(ToneStamp.color($0)).description }
         XCTAssertEqual(Set(colors).count, WidgetTone.allCases.count)
