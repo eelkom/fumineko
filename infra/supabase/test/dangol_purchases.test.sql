@@ -11,6 +11,12 @@ language sql as $$
     coalesce(signed, revoked, bought)::timestamptz)
 $$;
 
+-- Play 구매(토큰 하나가 원거래이자 거래). 체험은 아니고, 마지막이 Google에 물은 시각이다
+create function pg_temp.play(u uuid, token text, bought text, ends text, revoked text, asked text) returns text
+language sql as $$
+  select public.record_dangol_purchase('play', u, token, token, 'com.fumineko.app.dangol.yearly', 'Production', bought::timestamptz, ends::timestamptz, revoked::timestamptz, false, asked::timestamptz)
+$$;
+
 set role service_role;
 do $$
 declare
@@ -71,6 +77,43 @@ begin
   -- AC-8 평생 이용권은 만료 없이 남는다
   assert public.record_dangol_transaction(b, 'o2', 'l1', 'com.fumineko.app.dangol.lifetime', 'Production', '2026-12-14', null, null, false, '2026-12-14') = 'applied', '평생';
   assert (select expires_at is null from public.dangol_purchases where original_transaction_id = 'o2'), '평생은 만료가 없다';
+
+  -- AC-11 App Store 함수가 남긴 행은 app_store다
+  assert (select store = 'app_store' from public.dangol_purchases where original_transaction_id = 'o1'), 'App Store 행';
+
+  -- AC-5 Play 구매는 토큰 하나가 한 행이고 play로 남는다. 다른 계정은 가져가지 못한다
+  assert pg_temp.play(b, 'tok1', '2026-12-17', '2026-12-24', null, '2026-12-17 01:00') = 'applied', 'Play 첫 구매';
+  assert (select store = 'play' and user_id = b from public.dangol_purchases where original_transaction_id = 'tok1'), 'play 행';
+  assert pg_temp.play(a, 'tok1', '2026-12-17', '2026-12-24', null, '2026-12-17 02:00') = 'other_account', '다른 계정';
+
+  -- AC-6 같은 토큰은 늦게 물은 답이 이긴다(갱신은 만료만 뒤로 간다). 먼저 물은 답은 되돌리지 않는다
+  assert pg_temp.play(null, 'tok1', '2026-12-17', '2027-12-24', null, '2026-12-24 01:00') = 'applied', 'Play 갱신';
+  assert pg_temp.play(null, 'tok1', '2026-12-17', '2026-12-24', null, '2026-12-23') = 'stale', '먼저 물은 답';
+  assert (select expires_at = '2027-12-24'::timestamptz from public.dangol_purchases where original_transaction_id = 'tok1'), '갱신된 만료';
+
+  -- AC-6 환불된 토큰은 뒤에 물은 답이 환불을 말하지 않아도 환불로 남는다
+  assert pg_temp.play(null, 'tok1', '2026-12-17', '2027-01-05', '2027-01-05', '2027-01-05') = 'applied', 'Play 환불';
+  assert pg_temp.play(b, 'tok1', '2026-12-17', '2027-01-05', null, '2027-01-06') = 'applied', '환불 뒤 다시 물음';
+  assert (select revoked_at = '2027-01-05'::timestamptz from public.dangol_purchases where original_transaction_id = 'tok1'), '환불이 남는다';
+  assert pg_temp.play(null, 'tok9', '2026-12-17', '2026-12-24', null, '2026-12-17') = 'unknown', '모르는 토큰은 만들지 않는다';
+
+  -- AC-6 환불을 물은 사이 더 늦게 물은 답이 먼저 남아도 환불은 남고, 나머지 값은 늦은 답 그대로다
+  assert pg_temp.play(b, 'tok2', '2026-12-17', '2027-12-24', null, '2026-12-20 02:00') = 'applied', '늦게 물은 답이 먼저';
+  assert pg_temp.play(null, 'tok2', '2026-12-17', '2026-12-20', '2026-12-20 01:00', '2026-12-20 01:00') = 'applied', '먼저 물은 환불';
+  assert (select revoked_at = '2026-12-20 01:00'::timestamptz and expires_at = '2027-12-24'::timestamptz from public.dangol_purchases where original_transaction_id = 'tok2'), '환불만 남는다';
+
+  -- AC-6 Google이 더는 모르는 구매의 환불 알림은 환불 시각만으로 남는다
+  assert pg_temp.play(b, 'tok3', '2026-12-17', null, null, '2026-12-20') = 'applied', 'Play 평생';
+  assert public.record_dangol_purchase('play', null, 'tok3', null, null, null, null, null, '2026-12-21', false, null) = 'applied', '환불만 아는 알림';
+  assert (select revoked_at is not null and product_id is not null from public.dangol_purchases where original_transaction_id = 'tok3'), '환불과 나머지 값';
+  assert public.record_dangol_purchase('play', null, 'tok9', null, null, null, null, null, '2026-12-21', false, null) = 'unknown', '모르는 토큰의 환불';
+
+  -- 스토어가 다른 같은 번호는 섞지 않고 실패한다
+  begin
+    perform pg_temp.rec(b, 'tok1', 't1', '2028-01-01', '2029-01-01');
+    assert false, '스토어가 다른데 반영했다';
+  exception when raise_exception then null;
+  end;
 end $$;
 reset role;
 
@@ -89,6 +132,11 @@ do $$ begin
   begin
     perform public.record_dangol_transaction('00000000-0000-4000-8000-0000000000d1', 'x', 'x', 'p', 'Sandbox', now(), null, null, false, now());
     assert false, 'authenticated가 기록 함수를 불렀다';
+  exception when insufficient_privilege then null;
+  end;
+  begin
+    perform public.record_dangol_purchase('play', '00000000-0000-4000-8000-0000000000d1', 'x', 'x', 'p', 'Production', now(), null, null, false, now());
+    assert false, 'authenticated가 새 기록 함수를 불렀다';
   exception when insufficient_privilege then null;
   end;
 end $$;

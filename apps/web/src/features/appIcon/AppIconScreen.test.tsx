@@ -4,8 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { AppIconScreen } from "./AppIconScreen";
 
-const FREE = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
-const TRIAL = { active: true, plan: "yearly", trialEndsAt: new Date("2026-12-20T00:00:00Z"), willRenew: true, periodEndsAt: null };
+const FREE = { active: false, plan: null, source: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
+const TRIAL = { active: true, plan: "yearly", source: "store", trialEndsAt: new Date("2026-12-20T00:00:00Z"), willRenew: true, periodEndsAt: null };
 const state = vi.hoisted(() => ({
   status: null as unknown,
   available: true,

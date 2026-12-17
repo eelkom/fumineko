@@ -6,7 +6,10 @@ import { type AppStoreTransaction, isTrial } from "./appStoreJws.ts";
 
 export type RecordResult = "applied" | "stale" | "unknown" | "other_account";
 
-/** DB 함수 `record_dangol_transaction`을 부른다. 실패하면 던진다 */
+/** 기록하는 DB 함수. App Store는 `record_dangol_transaction`, Play는 스토어를 함께 넘기는 `record_dangol_purchase`다 */
+type RecordFunction = "record_dangol_transaction" | "record_dangol_purchase";
+
+/** 기록하는 DB 함수를 부른다. 실패하면 던진다 */
 export type RecordTransaction = (args: Record<string, unknown>) => Promise<RecordResult>;
 
 const iso = (ms: number | undefined) => (ms === undefined ? null : new Date(ms).toISOString());
@@ -32,16 +35,16 @@ export function recordArgs(userId: string | null, tx: AppStoreTransaction): Reco
 }
 
 /** service_role 키로 PostgREST의 RPC를 부르는 기록기 */
-export function restRecorder(url: string, secretKey: string, fetcher: typeof fetch = fetch): RecordTransaction {
+export function restRecorder(url: string, secretKey: string, fetcher: typeof fetch = fetch, name: RecordFunction = "record_dangol_transaction"): RecordTransaction {
   return async (args) => {
-    const res = await fetcher(`${url}/rest/v1/rpc/record_dangol_transaction`, {
+    const res = await fetcher(`${url}/rest/v1/rpc/${name}`, {
       method: "POST",
       headers: { apikey: secretKey, Authorization: `Bearer ${secretKey}`, "Content-Type": "application/json" },
       body: JSON.stringify(args),
     });
-    if (!res.ok) throw new Error(`record_dangol_transaction ${res.status}`);
+    if (!res.ok) throw new Error(`${name} ${res.status}`);
     const result: unknown = await res.json();
     if (result === "applied" || result === "stale" || result === "unknown" || result === "other_account") return result;
-    throw new Error("record_dangol_transaction unexpected result");
+    throw new Error(`${name} unexpected result`);
   };
 }

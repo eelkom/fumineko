@@ -1,5 +1,6 @@
 import { createEntry, profileChoices, type DomainDeps } from "@fumineko/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DangolAccount, DangolProofs } from "@/platform/billing/types";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { AuthUser, SignInResult, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
@@ -8,6 +9,7 @@ import { runSync } from "./syncEngine";
 
 let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+const PROOFS: DangolProofs = { store: "app_store", transactions: ["jws-1"] };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
 function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn(), onUser = vi.fn() } = {}) {
@@ -28,7 +30,7 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
     },
     sync: { push: vi.fn(), pull: vi.fn() },
     legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
-    dangol: { record: vi.fn(async (transactions: readonly string[]) => transactions.map(() => "applied" as const)) },
+    dangol: { record: vi.fn<SupabaseServices["dangol"]["record"]>(async () => ["applied"]), read: vi.fn(async () => []) },
   };
   const loadServices = vi.fn(async () => services);
   const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod(), onUser });
@@ -144,21 +146,44 @@ describe("동기화 시점", () => {
     expect(onUser.mock.calls[1]).toEqual([null]);
   });
 
-  it("AC-8 로그인하면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다", async () => {
+  it("AC-8 로그인하면 그 계정의 단골 구매 기록을 함께 준다", async () => {
     const { controller, onUser, services } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const record = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
-    await expect(record(["jws-1"])).resolves.toEqual(["applied"]);
-    expect(services.dangol.record).toHaveBeenCalledWith(["jws-1"]);
+    const purchases = onUser.mock.calls[0]?.[1] as DangolAccount;
+    await expect(purchases.record(PROOFS)).resolves.toEqual(["applied"]);
+    expect(services.dangol.record).toHaveBeenCalledWith(PROOFS);
+    await expect(purchases.read()).resolves.toEqual([]);
   });
 
-  it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 곳이 아무것도 보내지 않는다", async () => {
+  it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 기록이 아무것도 보내거나 읽지 않는다", async () => {
     const { controller, onUser, services, listeners } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const forFirst = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
+    const forFirst = onUser.mock.calls[0]?.[1] as DangolAccount;
     listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
-    await expect(forFirst(["jws-1"])).resolves.toEqual([]);
+    await expect(forFirst.record(PROOFS)).resolves.toEqual([]);
+    await expect(forFirst.read()).resolves.toBeNull();
     expect(services.dangol.record).not.toHaveBeenCalled();
+    expect(services.dangol.read).not.toHaveBeenCalled();
+  });
+
+  it("#632 AC-7 로그인한 흔적이 있어 물었는데 로그인하지 않았으면, 기기에 남은 단골 기록을 지우도록 알린다", async () => {
+    const { controller, onUser } = setup({ user: null });
+    await vi.waitFor(() => expect(controller.getState().authKnown).toBe(true));
+    expect(onUser.mock.calls).toEqual([[null]]);
+    // 로그인한 흔적이 없으면 SDK를 부르지 않고 바로 알린다
+    const guest = setup({ hint: false, onUser: vi.fn() });
+    expect(guest.onUser.mock.calls).toEqual([[null]]);
+    expect(guest.loadServices).not.toHaveBeenCalled();
+  });
+
+  it("#632 AC-7 세션을 읽지 못했으면(인터넷 없음) 로그아웃으로 알리지 않는다", async () => {
+    const onUser = vi.fn();
+    const loadServices = vi.fn(async () => Promise.reject(new Error("offline")));
+    const repo = createMemoryRepository();
+    createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => true, loadServices, onUser });
+    await vi.waitFor(() => expect(loadServices).toHaveBeenCalled());
+    await vi.advanceTimersByTimeAsync(0);
+    expect(onUser).not.toHaveBeenCalled();
   });
 
   it("다른 탭에서 로그아웃하면 손님으로 돌아가고 기록이 바뀌어도 동기화하지 않는다", async () => {
@@ -244,7 +269,7 @@ describe("동기화 시점", () => {
       lock: (fn) => fn(),
     });
     controller.getState().dispose();
-    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signIn: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } });
+    resolve({ auth: { current: async () => ({ id: "u1" }), onChange, signIn: vi.fn(), signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn(), read: vi.fn() } });
     await vi.advanceTimersByTimeAsync(10);
     expect(onChange).not.toHaveBeenCalled();
     expect(engine).not.toHaveBeenCalled();
@@ -257,7 +282,7 @@ describe("동기화 시점", () => {
     const loadServices = vi
       .fn()
       .mockRejectedValueOnce(new Error("chunk"))
-      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } });
+      .mockResolvedValue({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn(), read: vi.fn() } });
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn() });
     await expect(controller.getState().signIn("/ko/app", { screen: "me", inApp: false })).rejects.toThrow("chunk");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false });
@@ -425,7 +450,7 @@ describe("로그인 시작", () => {
     const repo = createMemoryRepository();
     const track = vi.fn();
     const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "redirected" }));
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn(), read: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, lock: (fn) => fn(), analytics: { track } });
     await controller.getState().signIn("/ko/app", { screen: "prompt", inApp: true });
     expect(signIn).toHaveBeenCalledWith("google", "/ko/app");
@@ -521,7 +546,7 @@ describe("앱 네이티브 로그인", () => {
     const repo = createMemoryRepository();
     const store = { get: vi.fn(() => "google" as const), save: vi.fn() };
     const signIn = vi.fn(async (): Promise<SignInResult> => ({ kind: "signed_in", user: { id: "u1", method: "apple" } }));
-    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn() } }));
+    const loadServices = vi.fn(async () => ({ auth: { current: async () => null, onChange: () => () => {}, signIn, signOut: vi.fn(), deleteAccount: vi.fn() }, sync: { push: vi.fn(), pull: vi.fn() }, legal: { hasConsented: vi.fn(async () => true), record: vi.fn() }, dangol: { record: vi.fn(), read: vi.fn() } }));
     const controller = createSyncController({ store: createAppStore(repo, deps), repo, now: deps.now, config, hint: () => false, loadServices, loadEngine: async () => vi.fn(async () => ({ status: "synced" as const, pulled: 0, pushed: 0 })), lock: (fn) => fn(), lastLoginMethod: store });
     expect(controller.getState().lastMethod).toBe("google");
     await controller.getState().signIn("/ko/app", { screen: "me", inApp: false, method: "apple" });

@@ -16,7 +16,7 @@ export function useRegular(): boolean {
 /**
  * 단골 마당인가(regular)와, 체험이 아닌 결제로 단골인가(paid). paid는 regular일 때만 true다.
  * known은 답이 정해졌는가다. 결제가 있는 앱은 스토어에 물은 답이 오기 전까지 false이고, 결제가 없으면 늘 true다.
- * until은 다음 결제로 이어지지 않는 단골(끝나는 체험, 해지한 구독)이 끝나는 시각이고, 갱신되는 구독과 평생, 단골이 아닐 때는 null이다
+ * until은 다음 결제로 이어지지 않는 단골(끝나는 체험, 해지한 구독)과 계정 기록으로 열린 단골이 끝나는 시각이고, 갱신되는 구독과 평생, 단골이 아닐 때는 null이다
  */
 export function useRegularStatus(): { regular: boolean; paid: boolean; known: boolean; until: Date | null } {
   const { status } = useDangolStatus();
@@ -24,6 +24,6 @@ export function useRegularStatus(): { regular: boolean; paid: boolean; known: bo
   const met = useMemo(() => firstMetOn(segments) !== null, [segments]);
   const asks = isAppBuild && billing.available;
   const regular = asks && status?.active === true && met;
-  const until = regular && status?.active === true && !status.willRenew ? status.periodEndsAt : null;
+  const until = regular && status?.active === true && status.willRenew !== true ? status.periodEndsAt : null;
   return { regular, paid: regular && status?.trialEndsAt === null, known: !asks || status !== null, until };
 }

@@ -3,8 +3,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DangolStatus } from "@/platform/billing/types";
 import { ResetAppIcon } from "./ResetAppIcon";
 
-const FREE: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
-const YEARLY: DangolStatus = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: null };
+const FREE: DangolStatus = { active: false, plan: null, source: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
+const YEARLY: DangolStatus = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: null };
 const state = vi.hoisted(() => ({
   /** 스토어가 답한 상태. null이면 스토어에 묻지 못했다(모름), undefined면 답이 오지 않는다 */
   store: null as unknown as DangolStatus | null | undefined,

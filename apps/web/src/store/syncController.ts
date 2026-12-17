@@ -1,12 +1,13 @@
 import type { EventMap, Tracker } from "@fumineko/analytics";
 import { LEGAL_VERSIONS } from "@fumineko/legal/versions";
 import { createStore } from "zustand/vanilla";
+import type { DangolAccount } from "@/platform/billing/types";
 import { reportError } from "@/platform/reportError";
 import { localLastLoginMethod, type LastLoginMethod } from "@/platform/lastLoginMethod";
 import { createMutex } from "@/platform/storage/mutex";
 import type { WebRepository } from "@/platform/storage/types";
 import { hasAuthHint, isLoginReturn, supabaseConfig, type SupabaseConfig } from "@/platform/supabase/config";
-import type { AuthUser, DangolPurchaseRepository, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
+import type { AuthUser, LoginMethod, SupabaseServices } from "@/platform/supabase/types";
 import type { AppStore } from "./appStore";
 import type { runSync } from "./syncEngine";
 
@@ -93,8 +94,8 @@ type Deps = {
   loginAttempt?: LoginAttempt;
   /** 이 기기에서 마지막으로 쓴 로그인 수단 */
   lastLoginMethod?: LastLoginMethod;
-  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다 */
-  onUser?: (userId: string | null, record?: DangolPurchaseRepository["record"]) => void;
+  /** 로그인한 사람이 바뀌었거나, 열 때 로그인하지 않은 것을 확인했다(둘 다 로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록을 함께 준다 */
+  onUser?: (userId: string | null, purchases?: DangolAccount) => void;
 };
 
 /** 로그인하러 보낸 표지. 꺼내면 지워진다 */
@@ -183,6 +184,12 @@ export function createSyncController({
 
   const becomeGuest = () => view.setState({ status: "guest", signedIn: false, email: undefined, method: undefined, syncedAt: undefined });
 
+  /** 이 계정에 묶은 단골 구매 기록. 부르기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내거나 읽지 않는다 */
+  const purchasesOf = (id: string): DangolAccount => ({
+    record: (proofs) => ensureServices().then((s) => (user?.id === id ? s.dangol.record(proofs) : [])),
+    read: () => ensureServices().then((s) => (user?.id === id ? s.dangol.read() : null)),
+  });
+
   /** 로그인한 사람을 바꾸는 유일한 곳. 다른 사람이 되면 동기화한다 */
   const setUser = (next: AuthUser | null) => {
     const changed = next?.id !== user?.id;
@@ -191,8 +198,7 @@ export function createSyncController({
     // 다른 사람이 되었으면 앞사람으로 돌던 동기화와 받아 둔 선택을 버린다(두 계정이 섞이지 않게)
     generation++;
     pending = NOTHING_CHOSEN;
-    // 보내는 곳은 이 계정에 묶는다. 보내기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내지 않는다
-    if (next) onUser(next.id, (transactions) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(transactions) : [])));
+    if (next) onUser(next.id, purchasesOf(next.id));
     else onUser(null);
     if (next) {
       view.setState({ signedIn: true, email: next.email, method: next.method });
@@ -476,10 +482,14 @@ export function createSyncController({
       .then((current) => {
         if (disposed) return;
         if (current && returningFromLogin) loginCompleted();
+        // 처음부터 손님이면 setUser는 바뀐 것이 없어 알리지 않는다. 기기에 남은 앞 계정의 단골을 지우도록 알린다
+        if (current === null && user === null) onUser(null);
         setUser(current);
         view.setState({ authKnown: true });
       })
       .catch(fail);
+  } else {
+    onUser(null);
   }
 
   return view;

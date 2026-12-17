@@ -475,7 +475,7 @@
       "renews": "{plan}、{date}に更新",
       "ends": "{plan}、{date}に終了",
       "manage": "サブスクリプションの管理",
-      "manageValue": "App Store",
+      "manageValue": "{store, select, play {Google Play} other {App Store}}",
       "restore": "購入を復元",
       "box": "常連さんの箱",
       "appIcon": "アプリアイコン"
@@ -889,9 +889,9 @@
         "busy": "支払い中"
       },
       "notes": {
-        "trial": "年間は{days}日間の無料体験のあと{price}が支払われ、1年ごとに自動更新されます。解約はいつでもApp Storeのサブスクリプション設定からできます。",
-        "yearly": "年間は{price}がすぐに支払われ、1年ごとに自動更新されます。すでに無料体験を使ったアカウントのため、体験なしで始まります。解約はいつでもApp Storeのサブスクリプション設定からできます。",
-        "monthly": "月間は{price}がすぐに支払われ、毎月自動更新されます。解約はいつでもApp Storeのサブスクリプション設定からできます。"
+        "trial": "年間は{days}日間の無料体験のあと{price}が支払われ、1年ごとに自動更新されます。解約はいつでも{store, select, play {Google Play} other {App Store}}のサブスクリプション設定からできます。",
+        "yearly": "年間は{price}がすぐに支払われ、1年ごとに自動更新されます。すでに無料体験を使ったアカウントのため、体験なしで始まります。解約はいつでも{store, select, play {Google Play} other {App Store}}のサブスクリプション設定からできます。",
+        "monthly": "月間は{price}がすぐに支払われ、毎月自動更新されます。解約はいつでも{store, select, play {Google Play} other {App Store}}のサブスクリプション設定からできます。"
       },
       "terms": "利用規約",
       "privacy": "プライバシーポリシー",
@@ -902,14 +902,14 @@
         "retry": "もう一度試す",
         "pending": "承認を待っています。承認されるとすぐに開きます。",
         "restored": "常連さんが見つかりました。飾った庭もそのままです。",
-        "none": "このApple アカウントには復元できる常連さんの購入がありません。",
+        "none": "{store, select, play {このGoogle Playアカウント} other {このApple アカウント}}には復元できる常連さんの購入がありません。",
         "restoreFailed": "購入を復元できませんでした。少ししてからもう一度お試しください。"
       }
     },
     "welcome": {
       "title": "常連さんになりました",
       "trial": "今日から{days}日間、無料で過ごしてみてください。{date}に{price}が支払われます。体験中に解約すれば支払いは発生しません。",
-      "subscribed": "今日から常連さんです。解約はいつでもApp Storeのサブスクリプション設定からできます。",
+      "subscribed": "今日から常連さんです。解約はいつでも{store, select, play {Google Play} other {App Store}}のサブスクリプション設定からできます。",
       "lifetime": "今日からずっと常連さんです。もう支払いはありません。",
       "login": "ログインしておけば、スマホを替えても飾った庭がそのままです。",
       "toYard": "庭へ行く",

@@ -5,6 +5,7 @@ import { LEGAL_PATHS } from "@fumineko/legal/versions";
 import { useLocale, useTranslations } from "next-intl";
 import { useState, type ReactNode } from "react";
 import type { DangolOffer } from "@/platform/billing/types";
+import { storeInText } from "@/platform/shell";
 import { ctaOf, firstPick, notesOf, perMonthOf, type PickedPlan } from "./paywallModel";
 import styles from "./PlanPanel.module.css";
 
@@ -78,7 +79,7 @@ export function PlanPanel({
             </button>
           )}
           <p className={styles.status} role="status" data-line={line ?? undefined}>
-            {line && <span>{t(`status.${line}`)}</span>}
+            {line && <span>{t(`status.${line}`, { store: storeInText() })}</span>}
             {line === "failed" && onRetry && (
               <button type="button" className={styles.retry} onClick={onRetry} disabled={busy} data-press>
                 {t("status.retry")}
@@ -95,7 +96,7 @@ export function PlanPanel({
               return (
                 notes && (
                   <p key={plan} className={styles.notes} aria-hidden={plan !== picked}>
-                    {t(notes.key, notes.values)}
+                    {t(notes.key, { ...notes.values, store: storeInText() })}
                   </p>
                 )
               );

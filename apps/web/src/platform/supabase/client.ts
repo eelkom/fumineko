@@ -3,6 +3,8 @@ import {
   DANGOL_TRANSACTIONS_FUNCTION,
   type DangolTransactionResult,
   type DangolTransactionsRequest,
+  PLAY_PURCHASES_FUNCTION,
+  type PlayPurchasesRequest,
   PULL_PAGE_SIZE,
   REVOKE_APPLE_TOKEN_FUNCTION,
   type RevokeAppleTokenRequest,
@@ -10,6 +12,7 @@ import {
 import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
+import type { DangolProofs } from "@/platform/billing/types";
 import { reportError } from "@/platform/reportError";
 import { appLoginMethods } from "@/platform/nativeLogin/appLoginMethods";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
@@ -71,6 +74,27 @@ function readResults(data: unknown, count: number): DangolTransactionResult[] {
   if (!Array.isArray(results) || results.length !== count || !results.every(known)) throw new Error("supabase dangol record: unexpected response");
   return results;
 }
+
+/** 구매 증명을 받는 함수와 본문. 스토어마다 함수가 다르다 */
+function dangolRequest(proofs: DangolProofs) {
+  if (proofs.store === "play") {
+    const body: PlayPurchasesRequest = { purchases: proofs.purchases };
+    return { name: PLAY_PURCHASES_FUNCTION, body, count: proofs.purchases.length };
+  }
+  const body: DangolTransactionsRequest = { transactions: proofs.transactions };
+  return { name: DANGOL_TRANSACTIONS_FUNCTION, body, count: proofs.transactions.length };
+}
+
+/** `dangol_purchases`에서 읽는 열 */
+type DangolPurchaseRow = {
+  store: "app_store" | "play";
+  product_id: string;
+  environment: string;
+  purchased_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  trial_used: boolean;
+};
 
 /**
  * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
@@ -191,11 +215,24 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
       },
     },
     dangol: {
-      async record(transactions) {
-        const body: DangolTransactionsRequest = { transactions: [...transactions] };
-        const { data, error } = await client.functions.invoke(DANGOL_TRANSACTIONS_FUNCTION, { body });
+      async record(proofs) {
+        const request = dangolRequest(proofs);
+        const { data, error } = await client.functions.invoke(request.name, { body: request.body });
         if (error) throw new Error(`supabase dangol record: ${functionErrorKind(error)}`);
-        return readResults(data, transactions.length);
+        return readResults(data, request.count);
+      },
+      async read() {
+        const { data, error } = await client.from("dangol_purchases").select("store,product_id,environment,purchased_at,expires_at,revoked_at,trial_used");
+        throwIfError("dangol read", error);
+        return ((data ?? []) as DangolPurchaseRow[]).map((row) => ({
+          store: row.store,
+          productId: row.product_id,
+          environment: row.environment,
+          purchasedAt: row.purchased_at,
+          expiresAt: row.expires_at,
+          revokedAt: row.revoked_at,
+          trialUsed: row.trial_used,
+        }));
       },
     },
     sync: {

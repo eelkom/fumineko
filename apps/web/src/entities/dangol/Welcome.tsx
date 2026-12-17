@@ -4,6 +4,7 @@ import { DANGOL_TRIAL_DAYS } from "@fumineko/contracts/billing";
 import { usePathname, useRouter } from "next/navigation";
 import { useLocale, useTranslations } from "next-intl";
 import { LoginSheetHost } from "@/entities/login/LoginSheetHost";
+import { storeInText } from "@/platform/shell";
 import { Dialog, dialogStyles } from "@/shared/ui/Dialog";
 import { useCanLogin, useSignedIn } from "@/store/AppStoreProvider";
 import { useStartLogin } from "@/store/useStartLogin";
@@ -54,5 +55,5 @@ function leadOf({ status, offer }: Purchased, t: (key: string, values?: Record<s
     return t("trial", { days: DANGOL_TRIAL_DAYS, date, price: offer.priceString });
   }
   if (offer.plan === "lifetime") return t("lifetime");
-  return t("subscribed");
+  return t("subscribed", { store: storeInText() });
 }

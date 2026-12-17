@@ -21,7 +21,7 @@ function renderSection(yard?: YardState) {
   );
 }
 
-const FREE: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
+const FREE: DangolStatus = { active: false, plan: null, source: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
 const store = vi.hoisted(() => ({
   available: true,
   status: null as unknown as DangolStatus,
@@ -66,7 +66,10 @@ beforeEach(() => {
   store.listeners.clear();
   icon.available = false;
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const section = () => screen.findByRole("region", { name: "단골" });
 /** 줄마다 [이름과 값, 링크면 주소] */
@@ -86,7 +89,7 @@ describe("설정의 단골 묶음", () => {
   });
 
   it("AC-8 구독 단골이면 요금제와 갱신일, App Store 구독 관리, 구매 복원이다(Figma 256:24549)", async () => {
-    store.status = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
+    store.status = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
     renderSection();
     const root = await section();
     await within(root).findByText("연간, 2027년 12월 19일 갱신");
@@ -98,11 +101,11 @@ describe("설정의 단골 묶음", () => {
   });
 
   it("AC-8 해지한 구독은 끝나는 날을, 평생은 평생을 보이고 평생에는 구독 관리가 없다", async () => {
-    store.status = { active: true, plan: "monthly", trialEndsAt: null, willRenew: false, periodEndsAt: new Date(2027, 0, 5, 10) };
+    store.status = { active: true, plan: "monthly", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: new Date(2027, 0, 5, 10) };
     renderSection();
     await within(await section()).findByText("월간, 2027년 1월 5일 끝");
     cleanup();
-    store.status = { active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null };
+    store.status = { active: true, plan: "lifetime", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: null };
     renderSection();
     const root = await section();
     await within(root).findByText("평생");
@@ -112,12 +115,35 @@ describe("설정의 단골 묶음", () => {
     ]);
   });
 
+  it("#632 AC-9 계정 기록으로 열린 구독은 요금제 이름만 보이고, 날짜도 구독 관리도 없다", async () => {
+    store.status = { active: true, plan: "yearly", source: "account", trialEndsAt: null, willRenew: null, periodEndsAt: new Date(2027, 11, 20, 10) };
+    renderSection();
+    const root = await section();
+    await within(root).findByText("연간");
+    expect(rows(root)).toEqual([
+      ["단골 연간", null],
+      ["구매 복원", null],
+    ]);
+  });
+
+  it("#632 AC-9 AC-10 로그인하지 않은 Android 구독은 요금제 이름만 보이고 Google Play 구독 관리로 간다", async () => {
+    vi.stubGlobal("Capacitor", { getPlatform: () => "android" });
+    store.status = { active: true, plan: "monthly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: null };
+    store.restore = { outcome: "none", status: store.status };
+    renderSection();
+    const root = await section();
+    await within(root).findByText("월간");
+    expect(rows(root).map(([name]) => name)).toEqual(["단골 월간", "구독 관리 Google Play", "구매 복원"]);
+    await userEvent.click(within(root).getByRole("button", { name: "구매 복원" }));
+    expect((await within(root).findByRole("status")).textContent).toBe("이 Google Play 계정에는 복원할 단골 구매가 없어요.");
+  });
+
   it.each([
     { outcome: "restored" as const, text: "단골을 다시 찾았어요. 꾸민 마당도 그대로예요." },
     { outcome: "none" as const, text: "이 Apple 계정에는 복원할 단골 구매가 없어요." },
     { outcome: "failed" as const, text: "구매 복원을 마치지 못했어요. 잠시 뒤 다시 해 주세요." },
   ])("AC-4 구매 복원 결과($outcome)를 묶음 아래 한 줄로 알린다", async ({ outcome, text }) => {
-    const found: DangolStatus = { active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null };
+    const found: DangolStatus = { active: true, plan: "lifetime", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: null };
     store.restore = { outcome, status: outcome === "restored" ? found : FREE };
     renderSection();
     const root = await section();
@@ -127,7 +153,7 @@ describe("설정의 단골 묶음", () => {
   });
 
   it("AC-8 단골 상태가 바뀌면(체험 끝, 해지) 행이 바로 바뀐다", async () => {
-    store.status = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
+    store.status = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
     renderSection();
     const root = await section();
     await within(root).findByText("연간, 2027년 12월 19일 갱신");
@@ -139,7 +165,7 @@ describe("설정의 단골 묶음", () => {
     renderSection();
     const root = await section();
     await userEvent.click(await within(root).findByRole("button", { name: /단골/ }));
-    store.listeners.forEach((l) => l({ active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null }));
+    store.listeners.forEach((l) => l({ active: true, plan: "lifetime", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: null }));
     await within(root).findByText("평생");
     expect(screen.getByRole("dialog", { name: "단골 결제 화면" })).toBeTruthy();
   });
@@ -157,7 +183,7 @@ describe("설정의 단골 묶음", () => {
   });
 
   it("AC-4 구독 단골이 복원하다 실패하면 단골 행은 그대로이고 실패 줄만 나온다", async () => {
-    const yearly: DangolStatus = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
+    const yearly: DangolStatus = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
     store.status = yearly;
     store.restore = { outcome: "failed", status: FREE };
     renderSection();
@@ -187,7 +213,7 @@ describe("설정의 단골 묶음", () => {
   });
 
   it("AC-7 단골이어도 넣어 둔 것이 있으면 단골 상자 행이 있다(Figma 256:24549)", async () => {
-    store.status = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
+    store.status = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 19, 10) };
     renderSection(wearInYard(emptyYard(), "head", "beret"));
     const root = await section();
     await within(root).findByText("단골 상자");
