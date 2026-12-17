@@ -40,7 +40,10 @@ beforeEach(() => {
   state.fail = false;
   state.set = [];
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const names = ["기본", "우표 허리", "노랑", "밤", "겨울"];
 const choice = (name: string | RegExp) => screen.getByRole("button", { name });
@@ -85,6 +88,15 @@ describe("앱 아이콘 화면", () => {
     await waitFor(() => expect(choice("겨울").getAttribute("aria-pressed")).toBe("true"));
     expect(state.set).toEqual(["winter"]);
     expect(choice("기본").getAttribute("aria-pressed")).toBe("false");
+  });
+
+  it.each([
+    ["ios", "고르면 바로 홈 화면 아이콘이 바뀌어요."],
+    ["android", "앱을 나가면 홈 화면 아이콘이 바뀌어요."],
+  ])("#639 AC-5 %s 앱의 안내는 아이콘이 바뀌는 때를 말한다", async (platform, note) => {
+    vi.stubGlobal("Capacitor", { getPlatform: () => platform, isNativePlatform: () => true });
+    renderWithIntl(<AppIconScreen />);
+    expect(await screen.findByText(note)).toBeTruthy();
   });
 
   it("AC-5 단골이 아니면 단골 아이콘 넷이 잠겨 있고 누르면 결제 화면이 열리며 아이콘은 그대로다", async () => {

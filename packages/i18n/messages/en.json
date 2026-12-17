@@ -494,6 +494,7 @@
         "winter": "Winter"
       },
       "note": "Your Home Screen icon changes as soon as you pick.",
+      "noteOnLeave": "Your Home Screen icon changes when you leave the app.",
       "lockedNote": "Members can pick from four more icons.\nWhen membership ends, the basic icon comes back.",
       "cta": "See member perks",
       "failed": "We couldn’t change the icon. Try again?"
