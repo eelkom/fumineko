@@ -23,11 +23,6 @@
             android:screenOrientation="portrait"
             android:theme="@style/AppTheme.Launch">
 
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-            </intent-filter>
-
             <!-- 홈 화면 위젯이 여는 주소. 화면을 고르는 곳은 apps/web/src/platform/widgetLink다 -->
             <intent-filter>
                 <action android:name="android.intent.action.VIEW" />
@@ -36,6 +31,67 @@
                 <data android:scheme="fumineko" />
             </intent-filter>
         </activity>
+
+        <!-- 홈 화면 아이콘 다섯. 켜진 이름 하나만 홈 화면에 보이고, 단골이 고르면 plugins/appIcon이 켜진 것을 바꾼다 -->
+        <activity-alias
+            android:name=".AppIcon"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AppIconLong"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_long"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AppIconShort"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_short"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AppIconNight"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_night"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
+
+        <activity-alias
+            android:name=".AppIconWinter"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_winter"
+            android:targetActivity=".MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+        </activity-alias>
 
         <!-- 홈 화면 위젯 넷. 그리는 코드는 apps/mobile/plugins/widget/android다 -->
         <receiver

@@ -1,6 +1,7 @@
 package com.fumineko.app
 
 import android.content.Intent
+import android.content.IntentSender
 import android.graphics.Color
 import android.os.Bundle
 import android.view.MotionEvent
@@ -11,6 +12,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.fumineko.app.appicon.FuminekoAppIconPlugin
 import com.fumineko.app.billing.FuminekoBillingPlugin
 import com.fumineko.app.widget.FuminekoWidgetPlugin
 import com.getcapacitor.BridgeActivity
@@ -20,11 +22,20 @@ import com.getcapacitor.CapConfig
 class MainActivity : BridgeActivity() {
     private var launchCover: LaunchCover? = null
 
+    /** 앱이 스스로 다른 화면(웹 페이지, 스토어, 메일)을 열어 자리를 비운 상태인가. 사람이 앱을 나간 것과 가른다 */
+    var openedOther = false
+        private set
+
+    /** 사람이 홈, 최근 앱, 뒤로 가기로 앱을 나갔는가. 전화나 알람이 화면을 덮은 것과 가른다 */
+    var leftByUser = false
+        private set
+
     override fun onCreate(savedInstanceState: Bundle?) {
         installSplashScreen()
         // 화면이 밝은 종이 하나라, 시스템이 어두운 모드여도 막대의 글자를 어둡게 둔다
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         config = lightBarsConfig()
+        registerPlugin(FuminekoAppIconPlugin::class.java)
         registerPlugin(FuminekoBillingPlugin::class.java)
         registerPlugin(FuminekoWidgetPlugin::class.java)
         forgetUsedWidgetLink(savedInstanceState)
@@ -60,6 +71,38 @@ class MainActivity : BridgeActivity() {
     }
 
     override fun dispatchTouchEvent(event: MotionEvent): Boolean = launchCover?.isCovering == true || super.dispatchTouchEvent(event)
+
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun startActivityForResult(intent: Intent, requestCode: Int, options: Bundle?) {
+        super.startActivityForResult(intent, requestCode, options)
+        openedOther = true
+    }
+
+    /** 시스템 창(Google 계정 고르기)은 이 길로 열린다. 그 창에서 계정 추가로 넘어가도 앱을 나간 것이 아니다 */
+    @Suppress("DEPRECATION")
+    @Deprecated("Deprecated in Java")
+    override fun startIntentSenderForResult(intent: IntentSender, requestCode: Int, fillIn: Intent?, mask: Int, values: Int, extraFlags: Int, options: Bundle?) {
+        super.startIntentSenderForResult(intent, requestCode, fillIn, mask, values, extraFlags, options)
+        openedOther = true
+    }
+
+    override fun onResume() {
+        super.onResume()
+        openedOther = false
+        leftByUser = false
+    }
+
+    override fun onUserLeaveHint() {
+        super.onUserLeaveHint()
+        leftByUser = true
+    }
+
+    /** 뒤로 가기로 나갈 때(`minimizeApp`) 불린다. 이때는 onUserLeaveHint가 오지 않을 수 있다 */
+    override fun moveTaskToBack(nonRoot: Boolean): Boolean {
+        leftByUser = true
+        return super.moveTaskToBack(nonRoot)
+    }
 
     /** 첫 파일이 언어를 고르기 전에 기기 언어 목록을 넣는다. 앱별 언어를 정했으면 그 언어가 맨 앞이다. 넣지 못하는 오래된 웹뷰는 자기 언어 목록으로 고른다 */
     private fun addDeviceLanguages(webView: WebView) {
