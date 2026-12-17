@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'org.jetbrains.kotlin.plugin.compose'
 
 // 업로드 키는 저장소에 없다. 이 기기의 local.properties(커밋하지 않는다)나 환경 변수에서 읽고, 없으면 release를 서명 없이 빌드한다
 def localProperties = new Properties()
@@ -17,6 +18,7 @@ android {
         // 업로드할 때 -PversionCode로 main 병합 수를 넘긴다. 1은 로컬 빌드용이다
         versionCode = (findProperty('versionCode') ?: 1) as Integer
         versionName = "1.0"
+        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
     }
     sourceSets {
         // 자체 플러그인은 npm 패키지가 아니라 cap sync가 찾지 못한다. 소스를 앱에 함께 넣고 MainActivity에서 등록한다
@@ -43,7 +45,7 @@ android {
     buildTypes {
         release {
             minifyEnabled = true
-            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt')
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (uploadStore) signingConfig = signingConfigs.upload
         }
     }
@@ -54,9 +56,14 @@ dependencies {
     implementation "androidx.core:core-ktx:${rootProject.ext.androidxCoreVersion}"
     implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
     implementation "androidx.webkit:webkit:${rootProject.ext.androidxWebkitVersion}"
+    implementation "androidx.glance:glance-appwidget:${rootProject.ext.glanceVersion}"
     implementation "com.android.billingclient:billing:${rootProject.ext.playBillingVersion}"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:${rootProject.ext.junitVersion}"
+    // 안드로이드 묶음의 JSON은 기기 밖에서 빈 껍데기라 시험에는 같은 이름의 구현을 쓴다
+    testImplementation "org.json:json:${rootProject.ext.jsonVersion}"
+    androidTestImplementation "androidx.test.ext:junit:${rootProject.ext.androidxJunitVersion}"
+    androidTestImplementation "androidx.test:runner:${rootProject.ext.androidxTestRunnerVersion}"
 }
 
 apply from: 'capacitor.build.gradle'
