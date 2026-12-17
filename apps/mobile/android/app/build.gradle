@@ -23,6 +23,18 @@ android {
     sourceSets {
         // 자체 플러그인은 npm 패키지가 아니라 cap sync가 찾지 못한다. 소스를 앱에 함께 넣고 MainActivity에서 등록한다
         main.kotlin.directories.add('../../plugins/billing/android')
+        main.kotlin.directories.add('../../plugins/widget/android')
+        // 위젯의 계약 값, 색, 직접 가진 문구는 pnpm gen이 만든다
+        main.kotlin.directories.add('../../../../packages/contracts/generated')
+        main.kotlin.directories.add('../../../../packages/tokens/generated')
+        main.res.directories.add('../../../../packages/i18n/generated/android')
+        // 위젯 그림, 손글씨, 잠긴 위젯의 예시는 iOS 위젯과 같은 파일을 쓴다
+        main.assets.directories.add('../../ios/App/Widget/Assets.xcassets')
+        main.assets.directories.add('../../ios/App/Widget/Fonts')
+        main.assets.directories.add('../../../../packages/contracts/samples')
+        test.resources.directories.add('../../../../packages/contracts/test/fixtures')
+        androidTest.assets.directories.add('../../../../packages/i18n/messages')
+        androidTest.assets.directories.add('../../../../packages/contracts/test/fixtures')
     }
     androidResources {
         // 라이브러리가 가진 다른 언어를 빼야 시스템이 고르는 앱 이름의 언어가 화면이 고르는 언어와 같다
