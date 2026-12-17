@@ -52,8 +52,13 @@ export type AccountPurchase = {
   trialUsed: boolean;
 };
 
-/** 구매 증명을 로그인한 계정의 구매 기록에 남기고 증명마다의 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
-export type DangolRecorder = (proofs: DangolProofs) => Promise<readonly DangolTransactionResult[]>;
+/** 로그인한 계정의 구매 기록. 계정 쪽 저장소가 준다 */
+export interface DangolAccount {
+  /** 구매 증명을 남기고 증명마다의 결과를 준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다 */
+  record(proofs: DangolProofs): Promise<readonly DangolTransactionResult[]>;
+  /** 이 계정의 기록을 모두 읽는다. 읽기 전에 다른 사람이 되었으면 null이다 */
+  read(): Promise<readonly AccountPurchase[] | null>;
+}
 
 /** 단골 결제의 입구. 화면은 이 약속으로만 묻고, 결제 SDK는 이 폴더 밖에서 가져오지 않는다 */
 export interface BillingService {
@@ -64,8 +69,8 @@ export interface BillingService {
   isPro(): Promise<boolean>;
   status(): Promise<DangolStatus>;
   /**
-   * 스토어가 답한 단골 상태. status와 달리 스토어에 묻지 못해 답을 모르면 단골이 아니라고 하지 않고 null이다.
-   * 한 번 답한 뒤 묻지 못하면 마지막 답을 준다. 단골이 끝났다고 되돌리는 일(앱 아이콘)처럼 모름과 아님을 갈라야 할 때 쓴다
+   * 확인된 단골 상태. status와 달리 스토어에 묻지 못했거나, 계정 기록의 기간이 지났는데 다시 확인하지 못했으면 단골이 아니라고 하지 않고 null이다.
+   * 스토어가 한 번 답한 뒤 묻지 못하면 마지막 답을 준다. 단골이 끝났다고 되돌리는 일(앱 아이콘)처럼 모름과 아님을 갈라야 할 때 쓴다
    */
   storeStatus(): Promise<DangolStatus | null>;
   /** 연간, 월간, 평생 순서. 상품을 받지 못하면 빈 목록이다 */
@@ -74,9 +79,10 @@ export interface BillingService {
   restore(): Promise<{ outcome: RestoreOutcome; status: DangolStatus }>;
   /**
    * 로그인하면 계정 id를 다음 구매에 싣고, 로그아웃하면 뺀다.
-   * record를 주면 지금 권한과 앞으로 바뀌는 권한(구매, 복원, 갱신)의 서명 거래를 그 계정의 구매 기록에 남긴다
+   * purchases를 주면 지금 권한과 앞으로 바뀌는 권한(구매, 복원, 갱신)을 그 계정의 구매 기록에 남기고, 그 기록으로도 단골을 연다.
+   * 로그아웃하거나 다른 계정이면 앞 계정의 기록을 기기에서 지운다
    */
-  identify(userId: string | null, record?: DangolRecorder): Promise<void>;
+  identify(userId: string | null, purchases?: DangolAccount): Promise<void>;
   /** 단골 상태가 바뀔 때마다(체험 끝, 해지, 다른 기기 구매) 부른다. 돌려준 함수로 그만 듣는다 */
   subscribe(listener: (status: DangolStatus) => void): () => void;
 }

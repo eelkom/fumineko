@@ -1,6 +1,6 @@
 import { createEntry, profileChoices, type DomainDeps } from "@fumineko/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { DangolProofs, DangolRecorder } from "@/platform/billing/types";
+import type { DangolAccount, DangolProofs } from "@/platform/billing/types";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { AuthUser, SignInResult, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
@@ -146,21 +146,24 @@ describe("동기화 시점", () => {
     expect(onUser.mock.calls[1]).toEqual([null]);
   });
 
-  it("AC-8 로그인하면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다", async () => {
+  it("AC-8 로그인하면 그 계정의 단골 구매 기록을 함께 준다", async () => {
     const { controller, onUser, services } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const record = onUser.mock.calls[0]?.[1] as DangolRecorder;
-    await expect(record(PROOFS)).resolves.toEqual(["applied"]);
+    const purchases = onUser.mock.calls[0]?.[1] as DangolAccount;
+    await expect(purchases.record(PROOFS)).resolves.toEqual(["applied"]);
     expect(services.dangol.record).toHaveBeenCalledWith(PROOFS);
+    await expect(purchases.read()).resolves.toEqual([]);
   });
 
-  it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 곳이 아무것도 보내지 않는다", async () => {
+  it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 기록이 아무것도 보내거나 읽지 않는다", async () => {
     const { controller, onUser, services, listeners } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const forFirst = onUser.mock.calls[0]?.[1] as DangolRecorder;
+    const forFirst = onUser.mock.calls[0]?.[1] as DangolAccount;
     listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
-    await expect(forFirst(PROOFS)).resolves.toEqual([]);
+    await expect(forFirst.record(PROOFS)).resolves.toEqual([]);
+    await expect(forFirst.read()).resolves.toBeNull();
     expect(services.dangol.record).not.toHaveBeenCalled();
+    expect(services.dangol.read).not.toHaveBeenCalled();
   });
 
   it("#632 AC-7 로그인한 흔적이 있어 물었는데 로그인하지 않았으면, 기기에 남은 단골 기록을 지우도록 알린다", async () => {

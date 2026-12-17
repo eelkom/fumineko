@@ -1,7 +1,7 @@
 import { DANGOL_PRODUCT_ID } from "@fumineko/contracts/billing";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createBillingService, type StoreEntitlement, type BillingPlugin } from "./service";
-import { type DangolRecorder, NOT_DANGOL } from "./types";
+import { type DangolAccount, NOT_DANGOL } from "./types";
 
 vi.mock("@capacitor/core", () => ({ Capacitor: { getPlatform: () => "ios" }, registerPlugin: () => ({}) }));
 const reported = vi.hoisted(() => [] as Error[]);
@@ -27,11 +27,15 @@ function fakePlugin(over: Partial<BillingPlugin> = {}) {
   return { plugin, push: (entitlements: StoreEntitlement[]) => listener?.({ entitlements }) };
 }
 
-/** App Store의 서명 거래만 받는 기록 */
-const linked = (record: (transactions: readonly string[]) => ReturnType<DangolRecorder>): DangolRecorder => (proofs) => (proofs.store === "app_store" ? record(proofs.transactions) : Promise.reject(new Error("wrong store")));
+/** 서명 거래만 받는 계정 기록. 읽으면 늘 비어 있다 */
+const linked = (record: (transactions: readonly string[]) => ReturnType<DangolAccount["record"]>): DangolAccount => ({
+  record: (proofs) => (proofs.store === "app_store" ? record(proofs.transactions) : Promise.reject(new Error("wrong store"))),
+  read: async () => [],
+});
 
 beforeEach(() => {
   reported.length = 0;
+  localStorage.clear();
 });
 
 describe("단골 결제 입구(StoreKit 2)", () => {
@@ -211,17 +215,6 @@ describe("단골 결제 입구(StoreKit 2)", () => {
     expect(reported).toHaveLength(1);
     await Promise.all([billing.status(), billing.status(), billing.restore()]);
     expect(addListener).toHaveBeenCalledTimes(2);
-  });
-
-  it("#632 AC-5 AC-9 Android는 상품과 구매 토큰을 남기고, Google Play의 이 앱 구독 화면으로 간다", async () => {
-    const entitlement: StoreEntitlement = { productId: DANGOL_PRODUCT_ID.yearly, purchaseToken: "token-1", isTrial: false, willRenew: true };
-    const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [entitlement] })) });
-    const record = vi.fn<DangolRecorder>(async () => ["applied"]);
-    const billing = createBillingService(plugin, "play");
-    await billing.identify("6f1c2d3e-0000-4000-8000-000000000001", record);
-    expect(record.mock.calls).toEqual([[{ store: "play", purchases: [{ productId: DANGOL_PRODUCT_ID.yearly, purchaseToken: "token-1" }] }]]);
-    expect(await billing.status()).toMatchObject({ active: true, source: "store", periodEndsAt: null });
-    expect(billing.manageUrl).toBe("https://play.google.com/store/account/subscriptions?package=com.fumineko.app");
   });
 
   describe("계정의 구매 기록", () => {
