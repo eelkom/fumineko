@@ -21,7 +21,7 @@ vi.mock("@/platform/billing/service", () => ({
     status: () =>
       build.pending
         ? new Promise(() => undefined)
-        : Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
+        : Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, source: build.active ? "store" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
     subscribe: () => () => undefined,
     // 결제 화면이 묻는 상품 목록. 이 시험은 결제 화면이 열리는지만 본다
     offers: () => new Promise(() => undefined),

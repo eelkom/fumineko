@@ -11,24 +11,40 @@ export type DangolOffer = {
   trial: boolean;
 };
 
-/** 지금 단골인가. 기기의 StoreKit 현재 권한이 정본이다 */
+/** 지금 단골인가. 이 기기의 스토어 구매가 먼저이고, 없으면 로그인한 계정의 구매 기록이다(ADR 0024) */
 export type DangolStatus = {
   active: boolean;
   plan: DangolPlan | null;
+  /** 무엇으로 열렸는가. 이 기기의 스토어 구매(store)이거나 계정의 기록(account, 다른 기기나 다른 스토어에서 샀다)이다 */
+  source: "store" | "account" | null;
   /** 무료 체험 중이면 체험이 끝나는 시각 */
   trialEndsAt: Date | null;
-  /** 구독이 다음 결제로 이어지는가. 해지했거나 평생이면 false */
-  willRenew: boolean;
-  /** 구독의 이번 기간이 끝나는 시각(이어지면 갱신일, 해지했으면 끝나는 날). 평생이면 null */
+  /** 구독이 다음 결제로 이어지는가. 해지했거나 평생이면 false, 계정 기록으로 열려 모르면 null */
+  willRenew: boolean | null;
+  /**
+   * 구독의 이번 기간이 끝나는 시각(이어지면 갱신일, 해지했으면 끝나는 날). 평생이거나, 로그인하지 않은 Android라 모르면 null이다.
+   * 계정 기록이면 단골로 인정하는 마지막 시각(만료 뒤 하루)이라 사람에게 날짜로 보이지 않는다
+   */
   periodEndsAt: Date | null;
 };
 
-export const NOT_DANGOL: DangolStatus = { active: false, plan: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
+export const NOT_DANGOL: DangolStatus = { active: false, plan: null, source: null, trialEndsAt: null, willRenew: false, periodEndsAt: null };
 
 /** 결제 결과. 사람이 닫았으면 cancelled, 승인을 기다리면(자녀 구매 승인 등) pending이다 */
 export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
 /** 구매 복원 결과. 복원했지만 단골 기록이 없으면 none이다 */
 export type RestoreOutcome = "restored" | "none" | "failed";
+
+/** 계정에 남은 구매 하나(`dangol_purchases`의 한 행). 시각은 ISO 글이고, 평생이면 expiresAt이 null이다 */
+export type AccountPurchase = {
+  store: "app_store" | "play";
+  productId: string;
+  environment: string;
+  purchasedAt: string;
+  expiresAt: string | null;
+  revokedAt: string | null;
+  trialUsed: boolean;
+};
 
 /** 서명 거래를 로그인한 계정의 구매 기록에 남기고 거래별 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
 export type DangolRecorder = (transactions: readonly string[]) => Promise<readonly DangolTransactionResult[]>;

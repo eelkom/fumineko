@@ -16,6 +16,14 @@ export function recall(key: string): string | null {
   }
 }
 
+export function forget(key: string): void {
+  try {
+    localStorage.removeItem(deviceMemoryKey(key));
+  } catch {
+    // 막혀 있으면 남은 기억도 읽지 못한다
+  }
+}
+
 export function remember(key: string, value: string): void {
   try {
     localStorage.setItem(deviceMemoryKey(key), value);

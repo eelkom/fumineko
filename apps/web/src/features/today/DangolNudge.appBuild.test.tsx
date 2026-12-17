@@ -57,7 +57,7 @@ describe("앱의 첫 답장 뒤 단골 카드", () => {
     const user = await sendAndReadReply();
     await user.click(await screen.findByRole("button", { name: "단골 혜택 보기" }));
     const dialog = await screen.findByRole("dialog", { name: "단골이 되면 후미네 마당이 북적여요" });
-    act(() => fake.notify({ active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
+    act(() => fake.notify({ active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
     expect(screen.queryByRole("dialog")).toBe(dialog);
     await user.click(within(dialog).getByRole("button", { name: "닫기" }));
     await expect.poll(() => screen.queryByRole("dialog")).toBeNull();
@@ -67,7 +67,7 @@ describe("앱의 첫 답장 뒤 단골 카드", () => {
   it.each([
     { title: "결제가 없는 앱", set: { pay: false } },
     { title: "단골인지 아직 모르는 사람", set: { hold: true } },
-    { title: "이미 단골인 사람", set: { status: { active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null } as DangolStatus } },
+    { title: "이미 단골인 사람", set: { status: { active: true, plan: "lifetime", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: null } as DangolStatus } },
   ])("AC-7 $title에게는 카드가 오지 않는다", async ({ set }) => {
     Object.assign(fake, set);
     renderToday(createMemoryRepository(), evening);

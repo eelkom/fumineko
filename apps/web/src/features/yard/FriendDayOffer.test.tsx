@@ -34,7 +34,7 @@ vi.mock("@/platform/billing/service", () => ({
   },
 }));
 
-const ACTIVE: DangolStatus = { active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 14) };
+const ACTIVE: DangolStatus = { active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date(2027, 11, 14) };
 const OFFER_TITLE = "매일 친구가 놀러 오는 마당, 7일 무료로 지내 볼래요?";
 /** 시험의 지금(12월 14일 오후 1시). 마당 화면은 저장소 시계가 아니라 실제 시계로 오늘을 정해, 시스템 시각도 이 시각에 둔다 */
 const NOW = new Date(2026, 11, 14, 13);

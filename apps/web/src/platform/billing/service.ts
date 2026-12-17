@@ -27,7 +27,7 @@ function statusOf(list: StoreEntitlement[]): DangolStatus {
     const e = list.find((x) => x.productId === DANGOL_PRODUCT_ID[plan]);
     if (!e) continue;
     const periodEndsAt = e.expiresAt ? new Date(e.expiresAt) : null;
-    return { active: true, plan, trialEndsAt: e.isTrial ? periodEndsAt : null, willRenew: e.willRenew, periodEndsAt };
+    return { active: true, plan, source: "store", trialEndsAt: e.isTrial ? periodEndsAt : null, willRenew: e.willRenew, periodEndsAt };
   }
   return NOT_DANGOL;
 }

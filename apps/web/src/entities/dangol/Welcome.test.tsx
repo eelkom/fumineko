@@ -25,7 +25,7 @@ afterEach(() => {
 
 const YEARLY: DangolOffer = { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true };
 const LIFETIME: DangolOffer = { plan: "lifetime", priceString: "99,000원", price: 99000, currencyCode: "KRW", trial: false };
-const TRIAL: DangolStatus = { active: true, plan: "yearly", trialEndsAt: new Date(2026, 11, 19, 10), willRenew: true, periodEndsAt: new Date(2026, 11, 19, 10) };
+const TRIAL: DangolStatus = { active: true, plan: "yearly", source: "store", trialEndsAt: new Date(2026, 11, 19, 10), willRenew: true, periodEndsAt: new Date(2026, 11, 19, 10) };
 
 function wrap(ui: React.ReactNode, signedIn = false) {
   const repo = createMemoryRepository();

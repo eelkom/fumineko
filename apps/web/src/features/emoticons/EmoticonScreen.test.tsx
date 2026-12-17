@@ -16,7 +16,7 @@ vi.mock("@/platform/billing/service", () => ({
     get available() {
       return build.available;
     },
-    status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
+    status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, source: build.active ? "store" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
     subscribe: (onChange: (status: object) => void) => {
       build.notify = onChange;
       return () => undefined;
@@ -64,7 +64,7 @@ describe("이모티콘 화면", () => {
     renderScreen();
     await userEvent.click(await screen.findByRole("button", { name: "단골 알아보기" }));
     await screen.findByRole("dialog");
-    act(() => build.notify({ active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
+    act(() => build.notify({ active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: null }));
     await screen.findByRole("button", { name: "최고야!", hidden: true });
     expect(screen.queryByRole("dialog")).not.toBeNull();
   });

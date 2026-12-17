@@ -77,13 +77,13 @@ describe("단골 결제 입구(StoreKit 2)", () => {
     const { plugin } = fakePlugin({ purchase: vi.fn(async () => ({ result: "purchased" as const, entitlements: [owned(DANGOL_PRODUCT_ID.yearly, { isTrial: true, expiresAt: "2026-12-20T09:30:00Z" })] })) });
     const { outcome, status } = await createBillingService(plugin, true).purchase("yearly");
     expect(outcome).toBe("purchased");
-    expect(status).toEqual({ active: true, plan: "yearly", trialEndsAt: new Date("2026-12-20T09:30:00Z"), willRenew: true, periodEndsAt: new Date("2026-12-20T09:30:00Z") });
+    expect(status).toEqual({ active: true, plan: "yearly", source: "store", trialEndsAt: new Date("2026-12-20T09:30:00Z"), willRenew: true, periodEndsAt: new Date("2026-12-20T09:30:00Z") });
   });
 
   it("AC-8 구독은 이번 기간이 끝나는 시각(갱신일)을, 평생은 null을 주고, 구독 관리는 App Store 구독 화면이다", async () => {
     const { plugin } = fakePlugin({ entitlements: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.yearly, { expiresAt: "2027-12-19T01:00:00Z" })] })) });
     const billing = createBillingService(plugin, true);
-    await expect(billing.status()).resolves.toEqual({ active: true, plan: "yearly", trialEndsAt: null, willRenew: true, periodEndsAt: new Date("2027-12-19T01:00:00Z") });
+    await expect(billing.status()).resolves.toEqual({ active: true, plan: "yearly", source: "store", trialEndsAt: null, willRenew: true, periodEndsAt: new Date("2027-12-19T01:00:00Z") });
     expect(billing.manageUrl).toBe("https://apps.apple.com/account/subscriptions");
   });
 
@@ -135,7 +135,7 @@ describe("단골 결제 입구(StoreKit 2)", () => {
 
   it("AC-8 구매 복원은 단골 기록이 있으면 restored, 없으면 none, 실패하면 failed다", async () => {
     const found = fakePlugin({ restore: vi.fn(async () => ({ entitlements: [owned(DANGOL_PRODUCT_ID.lifetime, { willRenew: false })] })) });
-    await expect(createBillingService(found.plugin, true).restore()).resolves.toEqual({ outcome: "restored", status: { active: true, plan: "lifetime", trialEndsAt: null, willRenew: false, periodEndsAt: null } });
+    await expect(createBillingService(found.plugin, true).restore()).resolves.toEqual({ outcome: "restored", status: { active: true, plan: "lifetime", source: "store", trialEndsAt: null, willRenew: false, periodEndsAt: null } });
     await expect(createBillingService(fakePlugin().plugin, true).restore()).resolves.toEqual({ outcome: "none", status: NOT_DANGOL });
     const broken = fakePlugin({ restore: vi.fn(async () => Promise.reject(new Error("net"))) });
     await expect(createBillingService(broken.plugin, true).restore()).resolves.toEqual({ outcome: "failed", status: NOT_DANGOL });

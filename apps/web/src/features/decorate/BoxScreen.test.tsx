@@ -13,7 +13,7 @@ vi.mock("@/platform/buildTarget", () => ({ isAppBuild: true }));
 vi.mock("@/platform/billing/service", () => ({
   billing: {
     available: true,
-    status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
+    status: () => Promise.resolve({ active: build.active, plan: build.active ? "yearly" : null, source: build.active ? "store" : null, trialEndsAt: null, willRenew: build.active, periodEndsAt: null }),
     subscribe: () => () => undefined,
     offers: () => Promise.resolve([]),
   },
