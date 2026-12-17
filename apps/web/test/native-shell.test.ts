@@ -180,6 +180,12 @@ describe("Android 앱 껍데기", () => {
     expect(android("app/stable-ids.txt")).toBe("com.fumineko.app:drawable/ic_stat_fumi = 0x7f08007a\n");
   });
 
+  it("#645 AC-2 단골 결제(Android): 자동 재연결을 켜지 않아 Play에 연결된 뒤에만 구매를 묻는다", () => {
+    const code = read("../mobile/plugins/billing/android/PlayStore.kt").replace(/\/\*[\s\S]*?\*\/|\/\/.*/g, "");
+    expect(code).toContain("BillingClient.newBuilder(");
+    expect(code).not.toContain("enableAutoServiceReconnection");
+  });
+
   it("#632 단골 결제 플러그인의 이름, 체험 길이가 웹과 계약과 같고, 메서드가 iOS와 같다", () => {
     const rulesKt = read("../mobile/plugins/billing/android/DangolRules.kt");
     expect(rulesKt).toContain(`const val TRIAL_DAYS = ${DANGOL_TRIAL_DAYS}L`);
