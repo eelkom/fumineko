@@ -34,14 +34,17 @@ class PlayStore(context: Context, private val onChanged: () -> Unit) {
     private val client = BillingClient.newBuilder(context.applicationContext)
         .setListener { result, purchases -> main.post { onPurchases(result, purchases.orEmpty()) } }
         .enablePendingPurchases(PendingPurchasesParams.newBuilder().enableOneTimeProducts().build())
-        .enableAutoServiceReconnection()
         .build()
     private val waiting = mutableListOf<(BillingResult) -> Unit>()
     private var buying: Buying? = null
 
     private class Buying(val productId: String, val onTrial: Boolean, val done: (Result<PurchaseResult>) -> Unit)
 
-    /** 연결된 뒤에 부른다. 여러 곳이 함께 기다려도 연결은 한 번만 건다 */
+    /**
+     * 연결된 뒤에 부른다. 여러 곳이 함께 기다려도 연결은 한 번만 건다. 끊기면 다음 질문이 다시 연결한다.
+     * 라이브러리의 자동 재연결은 켜지 않는다. 켜면 연결 전에도 isReady가 true라 기다리지 않고 묻게 되고,
+     * 질문마다 작업 스레드를 하나씩 잡은 채 연결을 기다린다. 스레드는 코어 수만큼이라 코어가 적은 기기에서는 연결이 끝나지 못한다
+     */
     private fun connected(done: (BillingResult?) -> Unit) {
         main.post { connect(done) }
     }
