@@ -3,7 +3,7 @@ import { emptyYard, WIDGET_DAYS, widgetDays, type Entry, type ReportData, type S
 import { LOCALES, messages, type Locale } from "@fumineko/i18n";
 import { createTranslator } from "next-intl";
 import { describe, expect, it } from "vitest";
-import { widgetSnapshot } from "./snapshot";
+import { widgetSnapshot, type WidgetDangol } from "./snapshot";
 
 const meta = (n: number) => ({ id: `20000000-0000-4000-8000-${String(n).padStart(12, "0")}`, createdAt: "2026-12-01T00:00:00.000Z", updatedAt: "2026-12-01T00:00:00.000Z" });
 
@@ -21,9 +21,9 @@ function week(): ReportData {
 }
 
 const OPENED: YardState = { ...emptyYard(), lastOpenedOn: "2026-12-08" };
-const REGULAR = { regular: true, until: null };
+const REGULAR: WidgetDangol = { regular: true, source: "store", until: null };
 
-const build = (locale: Locale, data: ReportData = week(), name = "후미", newsOn = true, state: YardState = OPENED, dangol: { regular: boolean; until: Date | null } = REGULAR) =>
+const build = (locale: Locale, data: ReportData = week(), name = "후미", newsOn = true, state: YardState = OPENED, dangol: WidgetDangol = REGULAR) =>
   widgetSnapshot({
     days: widgetDays(data, "2026-12-08"),
     locale,
@@ -134,8 +134,8 @@ describe("위젯 자료 한 벌", () => {
 
   it("FR-WIDGET-06 AC-6 AC-7 단골 여부와 끝나는 시각, 잠긴 위젯 글을 담는다", () => {
     const until = new Date("2026-12-20T09:30:00Z");
-    expect(build("ko", week(), "후미", true, OPENED, { regular: true, until }).dangol).toEqual({ regular: true, until: "2026-12-20T09:30:00.000Z" });
-    expect(build("ko", week(), "후미", true, OPENED, { regular: false, until }).dangol).toEqual({ regular: false, until: null });
+    expect(build("ko", week(), "후미", true, OPENED, { regular: true, source: "account", until }).dangol).toEqual({ regular: true, source: "account", until: "2026-12-20T09:30:00.000Z" });
+    expect(build("ko", week(), "후미", true, OPENED, { regular: false, source: "store", until }).dangol).toEqual({ regular: false, source: null, until: null });
     expect(build("ko").lock).toEqual({ yard: "후미네 마당", calendar: "감정 달력", letter: "후미의 편지", body: "단골 전용", action: "눌러서 단골 혜택 보기" });
   });
 

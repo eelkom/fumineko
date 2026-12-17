@@ -5,6 +5,8 @@ buildscript {
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:9.4.1'
+        // AGP에 든 Kotlin과 같은 판이어야 한다. 홈 화면 위젯(Glance)의 화면 함수를 컴파일한다
+        classpath 'org.jetbrains.kotlin:compose-compiler-gradle-plugin:2.2.10'
     }
 }
 

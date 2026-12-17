@@ -2,10 +2,11 @@ import { DAY_PARTS, FRIEND_IDS, HEAD_WEAR, localDateSchema, NECK_WEAR, patternId
 import * as z from "zod/mini";
 
 /**
- * 앱이 iOS 홈 화면 위젯에 넘기는 자료. 앱이 App Group 공유 폴더에 이 모양의 JSON 한 벌(`WIDGET_SNAPSHOT_FILE`)을 쓰고,
- * 위젯 확장은 기기 로컬 날짜로 `days`에서 그날을 골라 배치만 한다. 오늘보다 앞이면 첫날, 마지막 날을 지났으면 마지막 날을 보인다.
+ * 앱이 홈 화면 위젯에 넘기는 자료. 앱이 이 모양의 JSON 한 벌(`WIDGET_SNAPSHOT_FILE`)을 iOS는 App Group 공유 폴더, Android는 앱 내부 저장소에 쓰고,
+ * 위젯은 기기 로컬 날짜로 `days`에서 그날을 골라 배치만 한다. 오늘보다 앞이면 첫날, 마지막 날을 지났으면 마지막 날을 보인다.
  * 문구는 앱이 고른 언어로 이미 풀어 쓴 글이라 위젯은 번역 파일을 갖지 않는다. 한 줄 기록 글은 담지 않는다.
- * 모양을 바꾸면 `WIDGET_SNAPSHOT_VERSION`을 올린다. 위젯은 모르는 버전을 자료 없음으로 본다
+ * 모양을 바꾸면 `WIDGET_SNAPSHOT_VERSION`을 올린다. 위젯은 모르는 버전을 자료 없음으로 본다.
+ * 옛 위젯이 무시해도 되는 값을 더할 때는 올리지 않는다
  */
 export const WIDGET_SNAPSHOT_VERSION = 3;
 export const WIDGET_SNAPSHOT_FILE = "widget.json";
@@ -83,9 +84,10 @@ export const widgetSnapshotSchema = z.object({
   locale: z.enum(["ko", "en", "ja"]),
   /**
    * 단골인가. 마당, 감정 달력, 편지 위젯은 단골일 때만 열리고 아니면 잠긴 모습이다.
+   * source는 무엇으로 열렸는가다(단골이 아니면 null). Android 위젯은 스토어 구매면 기기의 Play 구매를 다시 묻고, 계정 기록이면 until만 본다. iOS 위젯은 읽지 않는다.
    * until은 갱신하지 않는 단골(끝나는 체험, 해지한 구독)이 끝나는 ISO 시각이고, 위젯은 그 시각부터 잠근다. 갱신되거나 평생이면 null이다
    */
-  dangol: z.object({ regular: z.boolean(), until: z.nullable(text) }),
+  dangol: z.object({ regular: z.boolean(), source: z.nullable(z.enum(["store", "account"])), until: z.nullable(text) }),
   /** 마당 위젯 캡션의 머리 글("FUMI'S YARD"), 집 간판 글("후미네"), 0시부터 23시까지의 시각 글("저녁 6시") */
   yard: z.object({ label: text, home: text, hours: z.array(text).check(z.length(24)) }),
   /** 잠긴 위젯의 위젯 이름과 두 줄 */

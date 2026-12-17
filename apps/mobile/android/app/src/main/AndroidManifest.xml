@@ -37,6 +37,67 @@
             </intent-filter>
         </activity>
 
+        <!-- 홈 화면 위젯 넷. 그리는 코드는 apps/mobile/plugins/widget/android다 -->
+        <receiver
+            android:name=".widget.FumiWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_fumi_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_fumi" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.CalendarWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_calendar_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_calendar" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.LetterWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_letter_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_letter" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.YardWidgetReceiver"
+            android:exported="false"
+            android:label="@string/widget_yard_name">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/widget_yard" />
+        </receiver>
+
+        <receiver
+            android:name=".widget.WidgetRefreshReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+                <action android:name="android.intent.action.LOCALE_CHANGED" />
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Capacitor가 파일을 고르거나 나눌 때 찾는 이름이다 -->
         <provider
             android:name="androidx.core.content.FileProvider"

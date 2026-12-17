@@ -3,6 +3,7 @@
   "locale": "ko",
   "dangol": {
     "regular": true,
+    "source": "store",
     "until": null
   },
   "yard": {
@@ -52,7 +53,13 @@
         "status": "오늘 봉투 보냈어요",
         "bubble": "봉투 잘 받았어.",
         "band": [
-          "ribbon"
+          "ribbon",
+          "knit",
+          "knit",
+          "stripe",
+          "hearts",
+          "dots",
+          "stripe"
         ]
       },
       "week": {

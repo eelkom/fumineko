@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pnpm gen이 messages/ko.json의 widget 절에서 만든다. 손으로 고치지 않는다. -->
+<resources>
+    <string name="widget_empty">앱을 열어 후미를 만나 보세요</string>
+    <string name="widget_fumi_name">후미</string>
+    <string name="widget_fumi_about">후미와 만난 날, 오늘 봉투를 보냈는지 봐요</string>
+    <string name="widget_calendar_name">감정 달력</string>
+    <string name="widget_calendar_about">날마다 붙인 기분 우표를 달력으로 봐요. 단골 전용이에요.</string>
+    <string name="widget_letter_name">후미의 편지</string>
+    <string name="widget_letter_about">후미가 두고 간 오늘의 편지를 봐요. 단골 전용이에요.</string>
+    <string name="widget_yard_name">후미네 마당</string>
+    <string name="widget_yard_about">마당의 후미와 놀러 온 친구를 봐요. 단골 전용이에요.</string>
+</resources>
