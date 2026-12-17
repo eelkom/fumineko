@@ -24,3 +24,24 @@ export type DangolTransactionsError = (typeof DANGOL_TRANSACTIONS_ERRORS)[number
 
 /** App Store Server Notifications V2를 받는 웹훅 함수. App Store Connect의 앱 정보에 이 함수 주소를 넣는다 */
 export const APP_STORE_NOTIFICATIONS_FUNCTION = "app-store-notifications";
+
+/**
+ * Google Play 구매를 계정에 남기는 서버 함수(ADR 0024). 앱은 서명 거래 대신 상품 ID와 구매 토큰을 보내고, 함수가 Google에 물어 확인한다.
+ * 한 번에 보내는 수의 상한과 구매마다의 결과는 dangol-transactions와 같다
+ */
+export const PLAY_PURCHASES_FUNCTION = "play-purchases";
+export type PlayPurchasesRequest = { purchases: { productId: string; purchaseToken: string }[] };
+
+/** 요청 전체의 실패 종류. play_unavailable은 Google에 묻지 못한 것이라 다음에 다시 보낸다 */
+export const PLAY_PURCHASES_ERRORS = [...DANGOL_TRANSACTIONS_ERRORS, "play_unavailable"] as const;
+export type PlayPurchasesError = (typeof PLAY_PURCHASES_ERRORS)[number];
+
+/** Play 실시간 개발자 알림(RTDN)을 받는 웹훅 함수. Pub/Sub 푸시 구독에 이 함수 주소를 넣는다 */
+export const PLAY_NOTIFICATIONS_FUNCTION = "play-notifications";
+
+/** Play에서 파는 상품과 종류. 상품 ID는 App Store와 같다(테스트가 `billing.ts`의 DANGOL_PRODUCT_ID와 대조한다) */
+export const PLAY_PRODUCT_KINDS = {
+  "com.fumineko.app.dangol.yearly": "subscription",
+  "com.fumineko.app.dangol.monthly": "subscription",
+  "com.fumineko.app.dangol.lifetime": "product",
+} as const;
