@@ -18,6 +18,10 @@ android {
         versionCode = (findProperty('versionCode') ?: 1) as Integer
         versionName = "1.0"
     }
+    sourceSets {
+        // 자체 플러그인은 npm 패키지가 아니라 cap sync가 찾지 못한다. 소스를 앱에 함께 넣고 MainActivity에서 등록한다
+        main.kotlin.directories.add('../../plugins/billing/android')
+    }
     androidResources {
         // 라이브러리가 가진 다른 언어를 빼야 시스템이 고르는 앱 이름의 언어가 화면이 고르는 언어와 같다
         localeFilters += ["ko", "en", "ja"]
