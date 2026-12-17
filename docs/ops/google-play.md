@@ -6,8 +6,9 @@ Google Play Console(이하 Console)에 넣는 문구와 답을 한곳에 둔다.
 ## 출시 범위
 
 - 싱크런 랩스 조직 계정으로 낸다. 비공개 테스트 12명, 14일 조건은 개인 계정에만 걸려 해당하지 않는다. 내부 테스트 다음 바로 프로덕션이다
-- Google Play가 되는 모든 나라에 낸다. 문구는 한국어, 영어, 일본어를 모두 넣고 기본 언어는 영어(미국)다
+- Google Play가 되는 모든 나라(177곳과 "기타 국가")에 낸다. 문구는 한국어, 영어, 일본어를 모두 넣고 기본 언어는 영어(미국)다
 - 휴대폰만 낸다. 태블릿용 스크린샷은 넣지 않는다
+- 첫 출시에는 관리형 게시를 쓸 수 없다. 심사를 통과하면 바로 공개된다
 
 문구는 App Store와 같은 글에서 시작하되 둘이 다르다. Play는 이름, 설명, 그림에 가격이나 순위를 내세우는 말("무료", "최고")을 쓰지 못하게 하므로 구독 안내의 "무료 체험" 말고는 쓰지 않는다. 해지 안내는 Google Play를 말한다.
 
@@ -201,6 +202,32 @@ Contact contact@fumineko.com
 | 개인정보처리방침 URL | `https://fumineko.com/en/privacy` |
 | 계정 삭제 URL | `https://fumineko.com/en/account/delete` |
 
+## 사업자 정보
+
+인앱 상품이 있는 한국 개발자는 개발자 계정의 "대한민국 개발자용 추가 요구사항" 세 칸을 채워야 한다. 비우면 저장도 심사 제출도 되지 않는다. 입력은 **직접** 한다.
+
+| 칸 | 값 |
+| --- | --- |
+| 사업자 등록 번호 | 싱크런 랩스의 번호 |
+| 전자상거래 라이선스 번호(통신판매업 신고번호) | `간이과세자 신고 면제` |
+| 대행사(신고를 받은 시·군·구청) | `해당 없음` |
+
+Google 안내에는 신고 면제인 사업자가 어떻게 적는지 나와 있지 않다. 이 칸 때문에 거절되면 같은 내용으로 다시 내지 않고, 통신판매업을 신고해 번호를 받은 뒤 낸다. 번호가 생기면 두 칸과 `packages/legal/src/operator.ts`를 함께 고친다.
+
+## 출시 노트
+
+```
+<en-US>
+This is the first version of Fumineko for Android.
+</en-US>
+<ja-JP>
+ふみねこのAndroid版、最初のバージョンです。
+</ja-JP>
+<ko-KR>
+후미냥 안드로이드 첫 버전입니다.
+</ko-KR>
+```
+
 ## 이미지
 
 원본은 Figma "App Store 스크린샷 6.9인치" 페이지다. 언어별 묶음 여덟 장을 그대로 쓰고, 넷째 장(위젯)과 대표 그래픽만 같은 페이지의 "Google Play용" 묶음에서 가져온다. 넷째 장은 보조 글에서 "무료"를 뺀 것이다.
@@ -211,16 +238,21 @@ Contact contact@fumineko.com
 | 대표 그래픽 | 1024×500 JPG 또는 투명 없는 PNG. 필수 | "Google Play용" 묶음, 언어마다 하나 |
 | 휴대폰 스크린샷 | 2~8장, 변마다 320~3,840px, 긴 변이 짧은 변의 2.3배 이하, 장마다 8MB 이하 | 1320×2868(2.17배) 여덟 장, 언어마다 |
 
+스토어 등록정보의 AI 선언은 "애셋 라벨 지정 안함"으로 둔다.
+
 ## 앱 콘텐츠 답
+
+저장하는 순서가 있다. 타겟층은 앱 액세스를 저장해야 열리고, 데이터 보안은 타겟층을 저장해야 끝까지 저장된다. 앱 액세스에는 프로모션 코드가 필요하고 코드는 상품이 활성이어야 만들 수 있으므로, 상품부터 만든다. 저장한 답은 "게시 개요"에 모였다가 제출할 때 한꺼번에 심사로 간다.
 
 | 항목 | 답 |
 | --- | --- |
 | 광고 | 없음 |
 | 광고 ID | 쓰지 않음 |
-| 앱 액세스 | 특별한 액세스 권한 없이 쓸 수 있지만 일부가 구독 뒤에 있다. 아래 "심사 메모"를 안내로 넣는다 |
+| 앱 액세스 | 특별한 액세스 권한 없이 쓸 수 있지만 일부가 구독 뒤에 있다. 아래 "심사 메모"를 안내로 넣고 "전체 액세스 권한 제공"을 체크한다 |
 | 타겟층 | 16~17세, 18세 이상. 계정은 만 14세부터 만들 수 있고, 13세 미만을 고르면 가족 정책이 걸린다. "어린이의 관심을 끌 수 있는가"를 물으면 어린이를 위해 만든 앱이 아니라고 답한다 |
 | 건강 앱 | 건강 기능 없음. 기분을 우표로 남기는 일기이고 진단, 치료, 스트레스 관리 안내가 없다. 쉬어 가기(FR-TIMER)를 만들면 다시 답한다 |
 | 뉴스, 정부, 금융 기능 | 모두 없음 |
+| 판매자 상태(유럽) | 판매자다. 약관 주소는 `https://fumineko.com/en/terms` |
 | 민감한 권한 | 신고할 것이 없다. 알림 권한은 사용자가 켤 때 묻고, 정확한 알람 권한은 매니페스트에서 뺐다 |
 
 콘텐츠 등급(IARC) 설문은 게임이 아닌 앱으로 답한다. 폭력, 성적 내용, 욕설, 약물, 도박, 공포는 모두 없음이다. 사용자끼리 대화하거나 글을 나누는 기능이 없고 위치를 다른 사람에게 보이지 않는다. 디지털 상품 구매는 "있음"이다(무작위 상품은 없다).
@@ -253,46 +285,48 @@ Contact contact@fumineko.com
 
 ## 심사 메모
 
-앱 액세스의 안내 칸에 영어로 넣는다. 단골 기능은 결제 없이 볼 수 있어야 하므로 평생 상품의 프로모션 코드를 Console에서 만들어 `<CODES>` 자리에 넣는다. 코드는 저장소에 적지 않는다.
+앱 액세스의 안내에 이름 `Membership (no account needed)`로 넣는다. 안내 칸은 500자까지다. 심사자는 결제하거나 무료 체험을 쓰지 않으므로 평생 상품의 프로모션 코드 세 개를 `<CODES>` 자리에 넣는다. 코드는 저장소에 적지 않는다.
 
 ```
-No account is needed. Open the app, pick a mood stamp and send it to see the whole core flow. Signing in with Google is optional and only adds sync across devices. Any Google account works. To delete an account: Fumi tab > gear icon (top right) > Account > Delete account.
-
-Membership unlocks extra features (more visits from friends, outfits, stickers, three more widgets, app icons). To see them without paying, redeem one of these codes for the lifetime membership in the Google Play app (profile icon > Payments & subscriptions > Redeem code), then reopen the app: <CODES>
-The purchase screen: Fumi tab > card at the bottom. Restore purchases is at the top right of that screen.
-
-The app does not give medical advice and does not use AI. Fumi's replies are written by us and picked on the device.
+No account is needed: open the app, pick a mood stamp and send it. Google sign-in is optional (sync only) and any Google account works. Membership adds outfits, stickers, widgets and app icons. To see it without paying, redeem a lifetime code in the Google Play app (profile icon > Payments & subscriptions > Redeem code), then reopen the app. Codes: <CODES>
 ```
+
+코드는 Console의 프로모션 코드에서 평생 상품으로 만든다. 지금 쓰는 묶음은 `Play review 1.0`(10개, 2027-12-10까지)이고, 코드 값은 "코드 다운로드" 파일로만 볼 수 있다. 기한이 지나면 새로 만들어 안내를 바꾼다.
 
 ## 출시 순서
 
 앞 단계가 끝나야 다음을 할 수 있다. **직접**은 사용자가 손으로 하는 일, **확인**은 에이전트가 내용을 알리고 사용자의 확인을 받은 뒤 하는 일이다.
 
-1. [ ] **직접** 업로드 키를 만들고 다른 곳에 하나 더 보관한다. 자리와 이름은 `apps/mobile/AGENTS.md` "Android"
-2. [ ] 업로드 키의 SHA-1로 Google 로그인 클라이언트를 만든다
-3. [ ] **확인** 운영 DB에 `android_version_policy`, `dangol_purchases_store` 마이그레이션을 적용하고 함수 둘을 배포한다
-4. [ ] Google Cloud의 서비스 계정 둘과 Pub/Sub를 만든다. **직접** 키를 비밀 설정에 넣는다
-5. [ ] main 커밋에서 `build:web`과 `sync`를 돌린 뒤(`apps/mobile/AGENTS.md` "명령"과 "Android") 서명한 묶음 파일을 만든다. 첫 업로드는 `clean`부터 빌드하고, 함께 만든 APK에서 `aapt2 dump resources`로 `drawable/ic_stat_fumi`의 번호가 `app/stable-ids.txt`와 같은지 본다(`aapt2`는 AAB를 읽지 못한다)
+1. [ ] **직접** 업로드 키를 만들고(끝남) 다른 곳에 하나 더 보관한다. 자리와 이름은 `apps/mobile/AGENTS.md` "Android"
+2. [x] 업로드 키의 SHA-1로 Google 로그인 클라이언트를 만든다
+3. [x] **확인** 운영 DB에 `android_version_policy`, `dangol_purchases_store` 마이그레이션을 적용하고 함수 둘을 배포한다
+4. [x] Google Cloud의 서비스 계정 둘과 Pub/Sub를 만든다. **직접** 키를 비밀 설정에 넣는다
+5. [x] main 커밋에서 `build:web`과 `sync`를 돌린 뒤(`apps/mobile/AGENTS.md` "명령"과 "Android") 서명한 묶음 파일을 만든다. 첫 업로드는 `clean`부터 빌드하고, 함께 만든 APK에서 `aapt2 dump resources`로 `drawable/ic_stat_fumi`의 번호가 `app/stable-ids.txt`와 같은지 본다(`aapt2`는 AAB를 읽지 못한다)
    ```bash
    ./gradlew clean bundleRelease assembleRelease -PversionCode=$(git rev-list --count --first-parent HEAD)
    ```
-6. [ ] **확인** Console에 앱을 만들고 위 문구, 이미지, 답을 넣는다. 개발자 프로그램 정책과 미국 수출법 동의는 **직접** 한다
-7. [ ] **확인** 묶음 파일을 내부 테스트 트랙에 올린다(버전 이름, 빌드 번호, 커밋을 알린다)
-8. [ ] Console의 Play 앱 서명 키 SHA-1로 Google 로그인 클라이언트를 하나 더 만든다
-9. [ ] **확인** 상품 셋과 나라별 가격을 `DANGOL_PRICES`대로 등록하고 체험 혜택, `play-billing` 초대, 실시간 개발자 알림까지 마친다(`accounts-and-secrets.md` "단골 결제(Android)"의 Play Console 목록)
-10. [ ] **확인** 평생 상품의 프로모션 코드를 만들어 앱 액세스 안내의 `<CODES>`를 채운다. 상품이 활성이어야 만들 수 있다
-11. [ ] 라이선스 테스터 계정으로 내부 테스트 앱을 받아 아래 "제출 전 확인"을 본다
-12. [ ] **확인** 프로덕션에 제출한다. 제출한 빌드 번호와 커밋을 여기에 남긴다
+6. [x] **확인** Console에 앱을 만들고 위 문구, 이미지, 답을 넣는다. 개발자 프로그램 정책과 미국 수출법 동의는 **직접** 한다
+7. [x] **확인** 묶음 파일을 내부 테스트 트랙에 올린다(버전 이름, 빌드 번호, 커밋을 알린다)
+8. [x] Console의 앱 무결성 화면에 나오는 앱 서명 키마다 그 SHA-1로 Google 로그인 클라이언트를 만든다. 키가 셋이다(`accounts-and-secrets.md` "앱 로그인(Android)")
+9. [x] **확인** 상품 셋과 나라별 가격을 `DANGOL_PRICES`대로 등록하고 체험 혜택, `play-billing` 초대, 실시간 개발자 알림까지 마친다(`accounts-and-secrets.md` "단골 결제(Android)"의 Play Console 목록)
+10. [x] **확인** 평생 상품의 프로모션 코드를 만들어 앱 액세스 안내의 `<CODES>`를 채운다. 상품이 활성이어야 만들 수 있다
+11. [x] 라이선스 테스터 계정으로 내부 테스트 앱을 받아 아래 "제출 전 확인"을 본다. 새로 올린 묶음 파일이 내려오기까지 길면 1시간쯤 걸리니 설치된 빌드 번호부터 본다
+12. [x] **확인** 프로덕션에 제출한다. 제출한 빌드: 1.0 (332), `9ba7c640`
+13. [ ] 심사 결과를 받는다
 
 ## 제출 전 확인
 
-내부 테스트 트랙에서 받은 앱으로 본다. 실제 휴대폰이 없으면 Google Play가 든 에뮬레이터로 하고, 못 본 것을 이슈에 적는다.
+내부 테스트 트랙에서 받은 앱으로 본다. 실제 휴대폰이 없으면 Google Play가 든 에뮬레이터로 하고, 못 본 것을 이슈에 적는다. 아래 체크는 1.0을 에뮬레이터(Google Play 이미지)에서 본 결과다.
 
-- [ ] 처음 켜서 봉투를 보내고, 완전히 닫았다 열어도 기록이 남아 있다
-- [ ] Google 로그인, 로그아웃, 회원탈퇴
-- [ ] 연간(체험), 월간, 평생 구매와 해지, 구매 복원, 다른 기기에서 같은 계정의 단골
-- [ ] 심사 메모의 프로모션 코드로 평생 단골이 열린다. 공개 전 앱에서 코드를 쓸 수 없으면 심사 메모를 연간의 무료 체험으로 보는 길로 바꾼다
+- [x] 처음 켜고 Google로 로그인하면 계정의 기록이 돌아온다
+- [x] 연간(체험) 시험 구매, 서버 기록, 갱신 알림, 끝난 뒤 잠김
+- [x] 코어 2개(`emulator -cores 2`)에서 앱을 껐다 켜도 단골이 열려 있다. Play에 연결하는 방식을 바꾸면 다시 본다. 코어가 넉넉한 기기에서는 드러나지 않는 막힘이 있다
+- [ ] 봉투를 보내고 완전히 닫았다 열어도 기록이 남아 있다
+- [ ] 로그아웃, 회원탈퇴
+- [ ] 월간, 평생 구매와 해지, 구매 복원, 다른 기기에서 같은 계정의 단골
+- [ ] 심사 메모의 프로모션 코드로 평생 단골이 열린다
 - [ ] 결제 창이 떠 있는 동안과 돌아온 뒤 앱 아이콘 바꾸기가 쓰던 화면을 닫지 않는다
 - [ ] 소식 알림 허용 창과 알림
 - [ ] 위젯 넷이 그날 자료를 보여 주고 단골이 끝나면 잠긴다
+- [ ] 실제 휴대폰에서 위 항목
 - [ ] Console의 출시 전 보고서에 비정상 종료가 없다

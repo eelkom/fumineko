@@ -97,8 +97,8 @@ Android 앱은 Google 계정 창(Credential Manager)으로 ID 토큰을 받아 i
 서명 키마다 Android 클라이언트가 하나씩 필요하다(패키지 이름 `com.fumineko.app`은 같다).
 
 - [x] 개발용 `fumineko-android-debug`: 빌드 기기의 `~/.android/debug.keystore` 지문. 기기마다 키가 다르므로 다른 컴퓨터에서 빌드하면 하나 더 만든다
-- [ ] 업로드 키: 업로드 키로 서명한 빌드를 직접 설치해 볼 때 쓴다
-- [ ] Play 앱 서명 키: 스토어에서 받은 앱이 쓴다. Play Console의 앱 무결성 화면에 있는 SHA-1이다. 이것이 없으면 내부 테스트와 출시 앱에서 로그인이 되지 않는다
+- [x] 업로드 키 `fumineko-android-upload`: 업로드 키로 서명한 빌드를 직접 설치해 볼 때 쓴다
+- [x] Play 앱 서명 키: 스토어에서 받은 앱이 쓴다. Play Console의 앱 무결성 화면에 지금 키, 양자 내성 키, 기존 키의 SHA-1이 따로 있어 셋 다 등록했다(`fumineko-android-play`, `fumineko-android-play-pqc`, `fumineko-android-play-previous`). 이것이 없으면 내부 테스트와 출시 앱에서 로그인이 되지 않는다
 - [x] 앱 빌드 기기의 `apps/web/.env`에 `NEXT_PUBLIC_GOOGLE_WEB_CLIENT_ID`(웹 클라이언트 ID)를 넣는다
 
 지문은 `keytool -list -v -keystore <키 파일> -alias <별칭>`의 SHA1 줄이다.
@@ -125,22 +125,23 @@ Google Play로 팔고, 로그인한 사람의 구매 기록과 Play 알림은 Su
 
 Supabase와 Google Cloud(상품보다 먼저 할 수 있다):
 
-- [ ] Supabase에 마이그레이션 `dangol_purchases_store`를 적용한다. 앱보다 먼저 한다. 이미 배포한 App Store 함수는 그대로 돈다
-- [ ] Google Cloud(로그인 클라이언트가 있는 프로젝트)에서 Google Play Android Developer API와 Cloud Pub/Sub API를 켠다
-- [ ] 서비스 계정 둘을 만든다. `play-billing`은 Play에 묻는 계정이고 Google Cloud 역할은 주지 않는다. `play-push`는 Pub/Sub 푸시에 쓰고 키를 만들지 않는다
-- [ ] `play-billing`의 키(JSON)를 내려받아 Supabase → Edge Functions → Secrets에 `GOOGLE_PLAY_SERVICE_ACCOUNT`로 파일 내용 전체를 넣고, 파일은 비밀번호 관리자에 두고 지운다. `PLAY_PUSH_SERVICE_ACCOUNT`에는 `play-push`의 이메일을 넣는다
-- [ ] `play-purchases`, `play-notifications`를 배포한다
-- [ ] Pub/Sub 주제 `play-billing`을 만들고 `google-play-developer-notifications@system.gserviceaccount.com`에 게시자 역할을 준다
-- [ ] 그 주제에 푸시 구독을 만든다. 엔드포인트와 대상(audience)은 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/play-notifications`이고, 인증을 켜고 서비스 계정 `play-push`를 고른다
+- [x] Supabase에 마이그레이션 `dangol_purchases_store`를 적용한다. 앱보다 먼저 한다. 이미 배포한 App Store 함수는 그대로 돈다
+- [x] Google Cloud(로그인 클라이언트가 있는 프로젝트)에서 Google Play Android Developer API와 Cloud Pub/Sub API를 켠다
+- [x] 서비스 계정 둘을 만든다. `play-billing`은 Play에 묻는 계정이고 Google Cloud 역할은 주지 않는다. `play-push`는 Pub/Sub 푸시에 쓰고 키를 만들지 않는다
+- [ ] (서버 설정은 끝남, 파일 옮기기는 남음) `play-billing`의 키(JSON)를 내려받아 Supabase → Edge Functions → Secrets에 `GOOGLE_PLAY_SERVICE_ACCOUNT`로 파일 내용 전체를 넣고, 파일은 비밀번호 관리자에 두고 지운다. `PLAY_PUSH_SERVICE_ACCOUNT`에는 `play-push`의 이메일을 넣는다
+  - Google Cloud 조직 정책 `iam.disableServiceAccountKeyCreation`이 키 만들기를 막는다. 키를 바꿀 때는 조직 정책 관리자 역할을 잠깐 붙여 이 프로젝트만 예외로 열고, 키를 만든 뒤 예외와 역할을 바로 되돌린다. 보안 설정을 여는 일이라 사용자 확인을 먼저 받는다
+- [x] `play-purchases`, `play-notifications`를 배포한다
+- [x] Pub/Sub 주제 `play-billing`을 만들고 `google-play-developer-notifications@system.gserviceaccount.com`에 게시자 역할을 준다
+- [x] 그 주제에 푸시 구독을 만든다. 엔드포인트와 대상(audience)은 둘 다 `https://<Supabase 프로젝트 ref>.supabase.co/functions/v1/play-notifications`이고, 인증을 켜고 서비스 계정 `play-push`를 고른다
 
 Play Console(결제 프로필을 만들고, 결제가 든 묶음 파일을 트랙에 올린 뒤):
 
-- [ ] 사용자 및 권한에서 `play-billing` 이메일을 초대하고 이 앱의 "재무 데이터 보기"와 "주문 및 구독 관리"만 준다
-- [ ] 구독 둘을 만든다. 상품 ID는 `com.fumineko.app.dangol.yearly`와 `com.fumineko.app.dangol.monthly`, 기본 요금제 ID는 `yearly`와 `monthly`(자동 갱신, 1년과 1개월), 가격은 `packages/contracts`의 `DANGOL_PRICES`다. 유예 기간은 기본값 그대로 둔다
-- [ ] 연간 기본 요금제에 혜택 `trial`을 만든다. 무료 체험 7일, 자격은 신규 고객 확보에서 "이 앱의 구독을 쓴 적 없음"이다(월간을 쓰던 사람도 받지 않는다)
-- [ ] 일회성 상품 `com.fumineko.app.dangol.lifetime`을 만든다. 소비하지 않는 상품 하나이고 수량은 여럿을 켜지 않는다
-- [ ] 수익 창출 설정의 실시간 개발자 알림에 주제 전체 이름(`projects/<프로젝트>/topics/play-billing`)을 넣고 "구독과 일회성 상품의 알림 모두"를 고른다. 그 밖의 설정은 평생의 승인과 환불을 알려 주지 않는다. 테스트 알림을 보내 함수 로그에 `nothing to apply`가 남는지 본다
-- [ ] 설정 → 라이선스 테스트에 시험 계정을 넣고 내부 테스트 트랙에서 산다. 시험 구매는 기록의 `environment`가 `Sandbox`라 다른 기기의 단골을 열지 않는다. 시험 구매의 체험은 3분, 1년은 30분이고, 승인하지 않으면 몇 분 안에 환불된다
+- [x] 사용자 및 권한에서 `play-billing` 이메일을 초대하고 이 앱의 "재무 데이터 보기"와 "주문 및 구독 관리"만 준다
+- [x] 구독 둘을 만든다. 상품 ID는 `com.fumineko.app.dangol.yearly`와 `com.fumineko.app.dangol.monthly`, 기본 요금제 ID는 `yearly`와 `monthly`(자동 갱신, 1년과 1개월), 가격은 `packages/contracts`의 `DANGOL_PRICES`다. 유예 기간은 기본값 그대로 둔다
+- [x] 연간 기본 요금제에 혜택 `trial`을 만든다. 무료 체험 7일, 자격은 신규 고객 확보에서 "이 앱의 구독을 쓴 적 없음"이다(월간을 쓰던 사람도 받지 않는다)
+- [x] 일회성 상품 `com.fumineko.app.dangol.lifetime`을 만든다. 소비하지 않는 상품 하나이고 수량은 여럿을 켜지 않는다
+- [x] 수익 창출 설정의 실시간 개발자 알림에 주제 전체 이름(`projects/<프로젝트>/topics/play-billing`)을 넣고 "구독과 일회성 상품의 알림 모두"를 고른다. 그 밖의 설정은 평생의 승인과 환불을 알려 주지 않는다. 테스트 알림을 보내 함수 로그에 `nothing to apply`가 남는지 본다
+- [x] 설정 → 라이선스 테스트에 시험 계정을 넣고 내부 테스트 트랙에서 산다. 시험 구매는 기록의 `environment`가 `Sandbox`라 다른 기기의 단골을 열지 않는다. 시험 구매의 체험은 3분, 1년은 30분이고, 승인하지 않으면 몇 분 안에 환불된다
 
 ### 환경 변수
 
