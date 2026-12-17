@@ -9,6 +9,7 @@ const supabase = vi.hoisted(() => ({
   invoke: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
   rpc: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
   signOut: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
+  select: null as unknown as Mock<(...args: unknown[]) => Promise<unknown>>,
 }));
 const reported = vi.hoisted(() => ({ reportError: vi.fn() }));
 const analytics = vi.hoisted(() => ({ markInternalDevice: vi.fn(), identifyAccount: vi.fn(), resetAnalyticsIdentity: vi.fn() }));
@@ -29,6 +30,7 @@ vi.mock("@supabase/supabase-js", () => ({
     },
     functions: { invoke: (...args: unknown[]) => supabase.invoke(...args) },
     rpc: (...args: unknown[]) => supabase.rpc(...args),
+    from: (table: string) => ({ select: (columns: string) => supabase.select(table, columns) }),
   }),
 }));
 
@@ -263,6 +265,15 @@ describe("단골 구매 기록", () => {
     const purchases = [{ productId: "com.fumineko.app.dangol.yearly", purchaseToken: "token-1" }];
     expect(await services().dangol.record({ store: "play", purchases })).toEqual(["applied"]);
     expect(supabase.invoke).toHaveBeenCalledWith("play-purchases", { body: { purchases } });
+  });
+
+  it("#632 AC-7 자기 계정의 구매 기록을 읽고, 읽지 못하면 던진다", async () => {
+    const row = { store: "play", product_id: "p", environment: "Production", purchased_at: "2026-12-17T00:00:00Z", expires_at: null, revoked_at: null, trial_used: false };
+    supabase.select = vi.fn(async () => ({ data: [row], error: null }));
+    expect(await services().dangol.read()).toEqual([{ store: "play", productId: "p", environment: "Production", purchasedAt: "2026-12-17T00:00:00Z", expiresAt: null, revokedAt: null, trialUsed: false }]);
+    expect(supabase.select).toHaveBeenCalledWith("dangol_purchases", "store,product_id,environment,purchased_at,expires_at,revoked_at,trial_used");
+    supabase.select = vi.fn(async () => ({ data: null, error: { message: "down" } }));
+    await expect(services().dangol.read()).rejects.toThrow("dangol read");
   });
 
   it("AC-8 함수가 실패하거나 답의 모양이 다르면 거래 내용 없이 던진다", async () => {

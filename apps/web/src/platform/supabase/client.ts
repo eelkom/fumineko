@@ -85,6 +85,17 @@ function dangolRequest(proofs: DangolProofs) {
   return { name: DANGOL_TRANSACTIONS_FUNCTION, body, count: proofs.transactions.length };
 }
 
+/** `dangol_purchases`에서 읽는 열 */
+type DangolPurchaseRow = {
+  store: "app_store" | "play";
+  product_id: string;
+  environment: string;
+  purchased_at: string;
+  expires_at: string | null;
+  revoked_at: string | null;
+  trial_used: boolean;
+};
+
 /**
  * Supabase SDK를 쓰는 유일한 곳. 브라우저에서 PKCE로 로그인하고, 공개 키와 RLS로 자기 행만 다룬다.
  * native가 있으면(앱 빌드) 로그인은 네이티브 시트로 받은 ID 토큰으로 하고 페이지를 떠나지 않는다.
@@ -209,6 +220,19 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
         const { data, error } = await client.functions.invoke(request.name, { body: request.body });
         if (error) throw new Error(`supabase dangol record: ${functionErrorKind(error)}`);
         return readResults(data, request.count);
+      },
+      async read() {
+        const { data, error } = await client.from("dangol_purchases").select("store,product_id,environment,purchased_at,expires_at,revoked_at,trial_used");
+        throwIfError("dangol read", error);
+        return ((data ?? []) as DangolPurchaseRow[]).map((row) => ({
+          store: row.store,
+          productId: row.product_id,
+          environment: row.environment,
+          purchasedAt: row.purchased_at,
+          expiresAt: row.expires_at,
+          revokedAt: row.revoked_at,
+          trialUsed: row.trial_used,
+        }));
       },
     },
     sync: {

@@ -93,7 +93,7 @@ type Deps = {
   loginAttempt?: LoginAttempt;
   /** 이 기기에서 마지막으로 쓴 로그인 수단 */
   lastLoginMethod?: LastLoginMethod;
-  /** 로그인한 사람이 바뀌었다(로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다 */
+  /** 로그인한 사람이 바뀌었거나, 열 때 로그인하지 않은 것을 확인했다(둘 다 로그아웃이면 null). 로그인했으면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다 */
   onUser?: (userId: string | null, record?: DangolPurchaseRepository["record"]) => void;
 };
 
@@ -476,10 +476,14 @@ export function createSyncController({
       .then((current) => {
         if (disposed) return;
         if (current && returningFromLogin) loginCompleted();
+        // 처음부터 손님이면 setUser는 바뀐 것이 없어 알리지 않는다. 기기에 남은 앞 계정의 단골을 지우도록 알린다
+        if (current === null && user === null) onUser(null);
         setUser(current);
         view.setState({ authKnown: true });
       })
       .catch(fail);
+  } else {
+    onUser(null);
   }
 
   return view;

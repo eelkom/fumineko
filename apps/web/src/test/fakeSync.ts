@@ -42,7 +42,7 @@ export function fakeSync(store: AppStore, repo: WebRepository, user: AuthUser | 
       },
       sync: { push: async () => 0, pull: async (cursor) => ({ records: [], cursor, more: false }) },
       legal: { hasConsented: async () => consented || calls.consents.length > 0, record: async (v) => void calls.consents.push(v) },
-      dangol: { record: async () => [] },
+      dangol: { record: async () => [], read: async () => [] },
     }),
   });
   return { sync, calls };

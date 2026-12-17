@@ -1,5 +1,5 @@
 import type { DangolTransactionResult, SyncRecord } from "@fumineko/contracts";
-import type { DangolProofs } from "@/platform/billing/types";
+import type { AccountPurchase, DangolProofs } from "@/platform/billing/types";
 
 /** 로그인 수단. 웹과 Android 앱은 Google 하나, iOS 앱은 Google과 Apple이다 */
 export type LoginMethod = "google" | "apple";
@@ -49,10 +49,12 @@ export interface LegalConsentRepository {
   record(consent: { terms: string; privacy: string; ageConfirmed: boolean }): Promise<void>;
 }
 
-/** 계정의 단골 구매 기록. 단골 판정은 기기가 하고, 이것은 계정에 근거를 남긴다 */
+/** 계정의 단골 구매 기록. 이 기기에 스토어 구매가 없으면 이 기록으로도 단골을 연다 */
 export interface DangolPurchaseRepository {
   /** 현재 권한의 구매 증명을 그 스토어의 함수로 보내 로그인한 계정에 남기고, 증명마다의 결과를 요청 순서대로 돌려준다 */
   record(proofs: DangolProofs): Promise<DangolTransactionResult[]>;
+  /** 로그인한 계정의 구매 기록을 모두 읽는다(RLS가 자기 행만 준다) */
+  read(): Promise<AccountPurchase[]>;
 }
 
 export type SupabaseServices = { auth: AuthService; sync: SyncRepository; legal: LegalConsentRepository; dangol: DangolPurchaseRepository };

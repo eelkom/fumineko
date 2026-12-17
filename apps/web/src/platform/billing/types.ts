@@ -35,12 +35,15 @@ export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
 /** 구매 복원 결과. 복원했지만 단골 기록이 없으면 none이다 */
 export type RestoreOutcome = "restored" | "none" | "failed";
 
+/** 단골을 파는 스토어. 계정 기록의 구분과 같은 값이다 */
+export type Store = "app_store" | "play";
+
 /** 구매 증명. App Store는 서명 거래, Google Play는 서버가 Google에 물을 구매 토큰이다 */
 export type DangolProofs = { store: "app_store"; transactions: string[] } | ({ store: "play" } & PlayPurchasesRequest);
 
 /** 계정에 남은 구매 하나(`dangol_purchases`의 한 행). 시각은 ISO 글이고, 평생이면 expiresAt이 null이다 */
 export type AccountPurchase = {
-  store: "app_store" | "play";
+  store: Store;
   productId: string;
   environment: string;
   purchasedAt: string;
