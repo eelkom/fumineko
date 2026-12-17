@@ -9,3 +9,6 @@ export const inNativeShell = (): boolean => capacitor()?.isNativePlatform?.() ==
 
 /** Android 앱 안에서 도는가. iOS 앱과 다르게 보일 화면이 이것으로 가른다 */
 export const onAndroidApp = (): boolean => capacitor()?.getPlatform?.() === "android";
+
+/** 문구에 넣는 스토어 구분. 번역 문구의 store 값으로 쓴다(play면 Google Play, 그 밖에는 App Store) */
+export const storeInText = (): "play" | "app_store" => (onAndroidApp() ? "play" : "app_store");

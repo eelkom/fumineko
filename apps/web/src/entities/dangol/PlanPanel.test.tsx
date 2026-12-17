@@ -7,7 +7,10 @@ import { axeViolations } from "@/test/axe";
 import { renderWithIntl } from "@/test/renderWithIntl";
 import { PlanPanel, type StatusLine } from "./PlanPanel";
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.unstubAllGlobals();
+});
 
 const YEARLY: DangolOffer = { plan: "yearly", priceString: "39,000원", price: 39000, currencyCode: "KRW", trial: true };
 const MONTHLY: DangolOffer = { plan: "monthly", priceString: "4,900원", price: 4900, currencyCode: "KRW", trial: false };
@@ -38,6 +41,11 @@ describe("결제 칸", () => {
     expect(within(region).getByRole("link", { name: "이용약관" }).getAttribute("href")).toBe("/ko/terms");
     expect(within(region).getByRole("link", { name: "개인정보처리방침" }).getAttribute("href")).toBe("/ko/privacy");
     expect(await axeViolations(region)).toEqual([]);
+  });
+
+  it("#632 AC-10 Android 앱에서는 해지 안내가 Google Play를 말한다", () => {
+    vi.stubGlobal("Capacitor", { getPlatform: () => "android" });
+    expect(panel().notes()).toEqual(["연간은 7일 무료 체험 뒤 39,000원이 결제되고 1년마다 자동 갱신돼요. 해지는 언제든 Google Play 구독 설정에서 할 수 있어요."]);
   });
 
   it("AC-1 필수 안내는 세금을 말하지 않는다", () => {

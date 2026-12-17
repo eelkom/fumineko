@@ -475,7 +475,7 @@
       "renews": "{plan}, renews {date}",
       "ends": "{plan}, ends {date}",
       "manage": "Manage subscription",
-      "manageValue": "App Store",
+      "manageValue": "{store, select, play {Google Play} other {App Store}}",
       "restore": "Restore purchases",
       "box": "Member box",
       "appIcon": "App icon"
@@ -889,9 +889,9 @@
         "busy": "Processing payment"
       },
       "notes": {
-        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. You can cancel anytime in your App Store subscription settings.",
-        "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your App Store subscription settings.",
-        "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your App Store subscription settings."
+        "trial": "Yearly is billed {price} after a {days}-day free trial and renews every year. You can cancel anytime in your {store, select, play {Google Play} other {App Store}} subscription settings.",
+        "yearly": "Yearly is billed {price} right away and renews every year. This account has already used the free trial, so it starts without one. You can cancel anytime in your {store, select, play {Google Play} other {App Store}} subscription settings.",
+        "monthly": "Monthly is billed {price} right away and renews every month. You can cancel anytime in your {store, select, play {Google Play} other {App Store}} subscription settings."
       },
       "terms": "Terms of Service",
       "privacy": "Privacy Policy",
@@ -902,14 +902,14 @@
         "retry": "Try again",
         "pending": "Waiting for approval. It opens as soon as it's approved.",
         "restored": "We found your membership again. Your decorated yard is just as you left it.",
-        "none": "There's no membership purchase to restore on this Apple account.",
+        "none": "There's no membership purchase to restore on {store, select, play {this Google Play account} other {this Apple account}}.",
         "restoreFailed": "We couldn't restore purchases. Please try again in a moment."
       }
     },
     "welcome": {
       "title": "You're a member now",
       "trial": "Enjoy {days} days free starting today. {price} will be billed on {date}. Cancel during the trial and you won't be charged.",
-      "subscribed": "You're a member from today. You can cancel anytime in your App Store subscription settings.",
+      "subscribed": "You're a member from today. You can cancel anytime in your {store, select, play {Google Play} other {App Store}} subscription settings.",
       "lifetime": "You're a lifetime member from today. You won't be charged again.",
       "login": "Sign in and your decorated yard stays the same even on a new phone.",
       "toYard": "Go to the yard",

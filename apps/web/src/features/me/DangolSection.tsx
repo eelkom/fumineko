@@ -9,6 +9,7 @@ import { isSubscription, useDangolStatus } from "@/entities/dangol/useDangolStat
 import { appIconBridge } from "@/platform/appIcon/appIconBridge";
 import { billing } from "@/platform/billing/service";
 import type { DangolStatus, RestoreOutcome } from "@/platform/billing/types";
+import { storeInText } from "@/platform/shell";
 import { appPath } from "@/shared/lib/appPaths";
 import { useHasBox } from "@/entities/pet/useHasBox";
 import styles from "./Settings.module.css";
@@ -85,7 +86,7 @@ function DangolRows() {
         {isSubscription(status) && billing.manageUrl && (
           <li>
             <a className={styles.row} href={billing.manageUrl}>
-              <RowText label={t("settings.dangol.manage")} value={t("settings.dangol.manageValue")} go />
+              <RowText label={t("settings.dangol.manage")} value={t("settings.dangol.manageValue", { store: storeInText() })} go />
             </a>
           </li>
         )}
@@ -108,7 +109,7 @@ function DangolRows() {
         </li>
       </ul>
       <p className={styles.note} role="status">
-        {line && t(RESTORE_LINE[line])}
+        {line && t(RESTORE_LINE[line], { store: storeInText() })}
       </p>
     </section>
   );
