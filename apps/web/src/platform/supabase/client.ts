@@ -3,6 +3,8 @@ import {
   DANGOL_TRANSACTIONS_FUNCTION,
   type DangolTransactionResult,
   type DangolTransactionsRequest,
+  PLAY_PURCHASES_FUNCTION,
+  type PlayPurchasesRequest,
   PULL_PAGE_SIZE,
   REVOKE_APPLE_TOKEN_FUNCTION,
   type RevokeAppleTokenRequest,
@@ -10,6 +12,7 @@ import {
 import { createClient, type User } from "@supabase/supabase-js";
 import { resetAnalyticsIdentity, identifyAccount, markInternalDevice } from "@/platform/analytics";
 import { createNonce, LoginCancelled, type NativeCredential, type NativeLogin } from "@/platform/nativeLogin/nativeLogin";
+import type { DangolProofs } from "@/platform/billing/types";
 import { reportError } from "@/platform/reportError";
 import { appLoginMethods } from "@/platform/nativeLogin/appLoginMethods";
 import { AUTH_STORAGE_KEY, type SupabaseConfig } from "./config";
@@ -70,6 +73,16 @@ function readResults(data: unknown, count: number): DangolTransactionResult[] {
   const known = (value: unknown): value is DangolTransactionResult => (DANGOL_TRANSACTION_RESULTS as readonly unknown[]).includes(value);
   if (!Array.isArray(results) || results.length !== count || !results.every(known)) throw new Error("supabase dangol record: unexpected response");
   return results;
+}
+
+/** 구매 증명을 받는 함수와 본문. 스토어마다 함수가 다르다 */
+function dangolRequest(proofs: DangolProofs) {
+  if (proofs.store === "play") {
+    const body: PlayPurchasesRequest = { purchases: proofs.purchases };
+    return { name: PLAY_PURCHASES_FUNCTION, body, count: proofs.purchases.length };
+  }
+  const body: DangolTransactionsRequest = { transactions: proofs.transactions };
+  return { name: DANGOL_TRANSACTIONS_FUNCTION, body, count: proofs.transactions.length };
 }
 
 /**
@@ -191,11 +204,11 @@ export function createSupabaseServices({ url, key }: SupabaseConfig, native?: Na
       },
     },
     dangol: {
-      async record(transactions) {
-        const body: DangolTransactionsRequest = { transactions: [...transactions] };
-        const { data, error } = await client.functions.invoke(DANGOL_TRANSACTIONS_FUNCTION, { body });
+      async record(proofs) {
+        const request = dangolRequest(proofs);
+        const { data, error } = await client.functions.invoke(request.name, { body: request.body });
         if (error) throw new Error(`supabase dangol record: ${functionErrorKind(error)}`);
-        return readResults(data, transactions.length);
+        return readResults(data, request.count);
       },
     },
     sync: {

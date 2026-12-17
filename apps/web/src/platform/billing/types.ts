@@ -1,4 +1,4 @@
-import type { DangolTransactionResult } from "@fumineko/contracts";
+import type { DangolTransactionResult, PlayPurchasesRequest } from "@fumineko/contracts";
 import type { DangolPlan } from "@fumineko/contracts/billing";
 
 /** 스토어가 준 단골 상품 하나. 화면은 priceString(현지 가격 글)을 그대로 쓴다 */
@@ -35,6 +35,9 @@ export type PurchaseOutcome = "purchased" | "cancelled" | "pending" | "failed";
 /** 구매 복원 결과. 복원했지만 단골 기록이 없으면 none이다 */
 export type RestoreOutcome = "restored" | "none" | "failed";
 
+/** 구매 증명. App Store는 서명 거래, Google Play는 서버가 Google에 물을 구매 토큰이다 */
+export type DangolProofs = { store: "app_store"; transactions: string[] } | ({ store: "play" } & PlayPurchasesRequest);
+
 /** 계정에 남은 구매 하나(`dangol_purchases`의 한 행). 시각은 ISO 글이고, 평생이면 expiresAt이 null이다 */
 export type AccountPurchase = {
   store: "app_store" | "play";
@@ -46,12 +49,12 @@ export type AccountPurchase = {
   trialUsed: boolean;
 };
 
-/** 서명 거래를 로그인한 계정의 구매 기록에 남기고 거래별 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
-export type DangolRecorder = (transactions: readonly string[]) => Promise<readonly DangolTransactionResult[]>;
+/** 구매 증명을 로그인한 계정의 구매 기록에 남기고 증명마다의 결과를 돌려준다. 보내기 전에 다른 사람이 되었으면 보내지 않고 빈 배열이다. 계정 쪽 저장소가 준다 */
+export type DangolRecorder = (proofs: DangolProofs) => Promise<readonly DangolTransactionResult[]>;
 
 /** 단골 결제의 입구. 화면은 이 약속으로만 묻고, 결제 SDK는 이 폴더 밖에서 가져오지 않는다 */
 export interface BillingService {
-  /** 이 빌드에서 살 수 있는가(iOS 앱). 웹은 false다 */
+  /** 이 빌드에서 살 수 있는가(iOS와 Android 앱). 웹은 false다 */
   readonly available: boolean;
   /** 스토어의 구독 관리 화면 주소. 살 수 없는 빌드는 null이다 */
   readonly manageUrl: string | null;

@@ -254,16 +254,23 @@ describe("앱 Apple 계정 탈퇴", () => {
 describe("단골 구매 기록", () => {
   it("AC-8 서명 거래를 구매 기록 함수로 보내고 거래별 결과를 돌려준다", async () => {
     supabase.invoke = vi.fn(async () => ({ data: { results: ["applied", "stale"] }, error: null }));
-    expect(await services().dangol.record(["jws-1", "jws-2"])).toEqual(["applied", "stale"]);
+    expect(await services().dangol.record({ store: "app_store", transactions: ["jws-1", "jws-2"] })).toEqual(["applied", "stale"]);
     expect(supabase.invoke).toHaveBeenCalledWith("dangol-transactions", { body: { transactions: ["jws-1", "jws-2"] } });
+  });
+
+  it("#632 AC-5 Play 구매는 상품과 구매 토큰을 play-purchases로 보낸다", async () => {
+    supabase.invoke = vi.fn(async () => ({ data: { results: ["applied"] }, error: null }));
+    const purchases = [{ productId: "com.fumineko.app.dangol.yearly", purchaseToken: "token-1" }];
+    expect(await services().dangol.record({ store: "play", purchases })).toEqual(["applied"]);
+    expect(supabase.invoke).toHaveBeenCalledWith("play-purchases", { body: { purchases } });
   });
 
   it("AC-8 함수가 실패하거나 답의 모양이 다르면 거래 내용 없이 던진다", async () => {
     supabase.invoke = vi.fn(async () => ({ data: null, error: Object.assign(new Error("jws-secret"), { name: "FunctionsHttpError" }) }));
-    await expect(services().dangol.record(["jws-1"])).rejects.toThrow("supabase dangol record: FunctionsHttpError");
+    await expect(services().dangol.record({ store: "app_store", transactions: ["jws-1"] })).rejects.toThrow("supabase dangol record: FunctionsHttpError");
     supabase.invoke = vi.fn(async () => ({ data: { results: ["applied"] }, error: null }));
-    await expect(services().dangol.record(["jws-1", "jws-2"])).rejects.toThrow("unexpected response");
+    await expect(services().dangol.record({ store: "app_store", transactions: ["jws-1", "jws-2"] })).rejects.toThrow("unexpected response");
     supabase.invoke = vi.fn(async () => ({ data: { results: ["weird"] }, error: null }));
-    await expect(services().dangol.record(["jws-1"])).rejects.toThrow("unexpected response");
+    await expect(services().dangol.record({ store: "app_store", transactions: ["jws-1"] })).rejects.toThrow("unexpected response");
   });
 });

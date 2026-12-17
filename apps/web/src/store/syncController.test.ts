@@ -1,5 +1,6 @@
 import { createEntry, profileChoices, type DomainDeps } from "@fumineko/domain";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import type { DangolProofs, DangolRecorder } from "@/platform/billing/types";
 import { createMemoryRepository } from "@/platform/storage/memory";
 import type { AuthUser, SignInResult, SupabaseServices } from "@/platform/supabase/types";
 import { createAppStore } from "./appStore";
@@ -8,6 +9,7 @@ import { runSync } from "./syncEngine";
 
 let n = 0;
 const deps: DomainDeps = { now: () => new Date("2026-11-27T21:00:00"), uuid: () => `60000000-0000-4000-8000-${String(++n).padStart(12, "0")}` };
+const PROOFS: DangolProofs = { store: "app_store", transactions: ["jws-1"] };
 const config = { url: "https://example.supabase.co", key: "sb_publishable_test" };
 
 function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null, consented = true, hint = true, outcome = "synced" as "synced" | "needs_consent" | "other_account", loginAttempt = { mark: vi.fn(), take: () => null } as LoginAttempt, loginReturn = (() => false) as () => boolean, track = vi.fn(), onUser = vi.fn() } = {}) {
@@ -28,7 +30,7 @@ function setup({ user = { id: "u1", email: "a@example.com" } as AuthUser | null,
     },
     sync: { push: vi.fn(), pull: vi.fn() },
     legal: { hasConsented: vi.fn(async () => consented), record: vi.fn(async () => {}) },
-    dangol: { record: vi.fn(async (transactions: readonly string[]) => transactions.map(() => "applied" as const)) },
+    dangol: { record: vi.fn<SupabaseServices["dangol"]["record"]>(async () => ["applied"]) },
   };
   const loadServices = vi.fn(async () => services);
   const controller = createSyncController({ store, repo, now: deps.now, config, hint: () => hint, loadServices, loadEngine: async () => engine, lock: (fn) => fn(), loginAttempt, loginReturn, analytics: { track }, lastLoginMethod: memoryLastMethod(), onUser });
@@ -147,17 +149,17 @@ describe("동기화 시점", () => {
   it("AC-8 로그인하면 그 계정의 단골 구매 기록에 남기는 곳을 함께 준다", async () => {
     const { controller, onUser, services } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const record = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
-    await expect(record(["jws-1"])).resolves.toEqual(["applied"]);
-    expect(services.dangol.record).toHaveBeenCalledWith(["jws-1"]);
+    const record = onUser.mock.calls[0]?.[1] as DangolRecorder;
+    await expect(record(PROOFS)).resolves.toEqual(["applied"]);
+    expect(services.dangol.record).toHaveBeenCalledWith(PROOFS);
   });
 
   it("AC-8 다른 사람이 된 뒤에는 앞사람 몫으로 받은 곳이 아무것도 보내지 않는다", async () => {
     const { controller, onUser, services, listeners } = setup();
     await vi.waitFor(() => expect(controller.getState().status).toBe("synced"));
-    const forFirst = onUser.mock.calls[0]?.[1] as (t: readonly string[]) => Promise<unknown>;
+    const forFirst = onUser.mock.calls[0]?.[1] as DangolRecorder;
     listeners.forEach((l) => l({ id: "u2", email: "b@example.com" } as AuthUser));
-    await expect(forFirst(["jws-1"])).resolves.toEqual([]);
+    await expect(forFirst(PROOFS)).resolves.toEqual([]);
     expect(services.dangol.record).not.toHaveBeenCalled();
   });
 

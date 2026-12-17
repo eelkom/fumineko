@@ -192,7 +192,7 @@ export function createSyncController({
     generation++;
     pending = NOTHING_CHOSEN;
     // 보내는 곳은 이 계정에 묶는다. 보내기 전에 다른 사람이 되었으면 그 사람의 세션으로 보내지 않는다
-    if (next) onUser(next.id, (transactions) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(transactions) : [])));
+    if (next) onUser(next.id, (proofs) => ensureServices().then((s) => (user?.id === next.id ? s.dangol.record(proofs) : [])));
     else onUser(null);
     if (next) {
       view.setState({ signedIn: true, email: next.email, method: next.method });

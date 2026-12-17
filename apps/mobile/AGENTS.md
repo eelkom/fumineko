@@ -50,6 +50,8 @@ Xcode 없이 시뮬레이터용으로 빌드할 때는 `ios/App`에서 `xcodebui
 - 아이콘: 적응형 아이콘 108dp의 가운데 72dp에 iOS 아이콘을 그대로 두고, 왼쪽 끝 픽셀을 늘려 몸을 잇는다.
 - 앱 이름은 `res/values{,-ko,-ja}/strings.xml`이다. `build.gradle`의 `localeFilters`로 라이브러리의 다른 언어를 뺀다. 빼지 않으면 휴대폰 언어가 프랑스어, 일본어 순일 때 이름만 영어로 나온다.
 - 뒤로 가기 규칙은 `apps/web/src/platform/backButton/`에 있다.
+- 자체 플러그인은 `plugins/<기능>/android`에 두고 `app/build.gradle`의 `sourceSets`에 더한 뒤 `MainActivity.kt`의 `super.onCreate` 앞에서 `registerPlugin`한다. 이름, 메서드, 이벤트는 iOS 플러그인과 같게 둔다.
+- 단골 결제(`plugins/billing/android`, ADR 0024): 판정 규칙은 Android 없이 시험하도록 `DangolRules.kt`에, Play와 말하는 부분은 `PlayStore.kt`에 둔다. Play는 끝나는 시각을 주지 않으니 기기에서 날짜를 셈해 보이지 않는다(길이가 정해진 체험만 셈한다). 실제 상품과 구매는 Play Console에 상품이 있고 그 앱을 트랙에서 받은 기기에서만 나오며, 개발 빌드에서는 결제 화면에 요금제를 불러오지 못했다는 안내가 보인다.
 - 소식 알림: 거는 곳은 `apps/web/src/platform/newsAlert/localAlerts.ts`다. 알림을 더 만들면 같은 옵션을 준다. 정확한 알람 허락이 없는데 `isExactNotification`을 켜면 걸 때 "알람 및 리마인더" 설정 화면이 열리고, 채널을 정하지 않으면 플러그인 기본 채널(영어 이름, 알람 음량)로 간다. 작은 아이콘 `ic_stat_fumi`는 Figma 기본 앱 아이콘 `252:11311`에서 바탕을 빼고 후미를 한 색으로 채운 뒤 눈, 입, 수염을 뚫은 것이다(Android는 이 자리에 한 색만 그린다). 걸어 둔 알림이 아이콘을 번호로 기억하므로 `app/stable-ids.txt`의 번호를 바꾸지 않는다.
 - 앱 버전은 `app/build.gradle`의 `versionName`이고 iOS와 같게 둔다. `versionCode`는 iOS 빌드 번호처럼 main 병합 수를 `-PversionCode=`로 넘긴다.
 - 업로드 키는 저장소에 없다. 이 기기의 `android/local.properties`(커밋하지 않는다)나 환경 변수의 `FUMINEKO_UPLOAD_STORE_FILE`, `FUMINEKO_UPLOAD_STORE_PASSWORD`, `FUMINEKO_UPLOAD_KEY_ALIAS`, `FUMINEKO_UPLOAD_KEY_PASSWORD`에서 읽는다. 값을 출력하지 않는다.

@@ -1,8 +1,8 @@
 import type { LocalDate } from "@fumineko/domain";
 
 /**
- * 단골 결제 상품. 결제는 앱(App Store)에서만 받고, 셋 모두 단골 권한 `dangol` 하나를 연다.
- * 상품 ID는 App Store Connect에 같은 값으로 만든다. 연간에만 7일 무료 체험(소개 혜택)이 있다
+ * 단골 결제 상품. 결제는 앱(App Store, Google Play)에서만 받고, 셋 모두 단골 권한 `dangol` 하나를 연다.
+ * 상품 ID는 App Store Connect와 Play Console에 같은 값으로 만든다. 연간에만 7일 무료 체험(소개 혜택)이 있다
  */
 export const DANGOL_PLANS = ["yearly", "monthly", "lifetime"] as const;
 export type DangolPlan = (typeof DANGOL_PLANS)[number];

@@ -2,6 +2,7 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { APP_ICON_IDS, APP_ICONS } from "@fumineko/contracts";
+import { DANGOL_TRIAL_DAYS } from "@fumineko/contracts/billing";
 import { LEGAL_LOCALES, legalMarkdown } from "@fumineko/legal";
 import { ColorBg, ColorMood4, MotionDurationFast } from "@fumineko/tokens";
 import { describe, expect, it } from "vitest";
@@ -176,6 +177,18 @@ describe("Android 앱 껍데기", () => {
   it("#629 업데이트 전에 걸어 둔 알림이 같은 아이콘을 가리키게 번호를 고정한다", () => {
     expect(android("app/build.gradle")).toContain("--stable-ids");
     expect(android("app/stable-ids.txt")).toBe("com.fumineko.app:drawable/ic_stat_fumi = 0x7f08007a\n");
+  });
+
+  it("#632 단골 결제 플러그인의 이름, 체험 길이가 웹과 계약과 같고, 메서드가 iOS와 같다", () => {
+    const rulesKt = read("../mobile/plugins/billing/android/DangolRules.kt");
+    expect(rulesKt).toContain(`const val TRIAL_DAYS = ${DANGOL_TRIAL_DAYS}L`);
+    const plugin = read("../mobile/plugins/billing/android/FuminekoBillingPlugin.kt");
+    const ios = read("../mobile/plugins/billing/ios/FuminekoBillingPlugin.swift");
+    expect(plugin).toContain('@CapacitorPlugin(name = "FuminekoBilling")');
+    expect(read("src/platform/billing/service.ts")).toContain('registerPlugin<BillingPlugin>("FuminekoBilling")');
+    const names = (code: string, pattern: RegExp) => [...code.matchAll(pattern)].map((m) => m[1]).sort();
+    expect(names(plugin, /@PluginMethod\s+fun (\w+)/g)).toEqual(names(ios, /CAPPluginMethod\(name: "(\w+)"/g));
+    expect(read("../mobile/android/app/src/main/java/com/fumineko/app/MainActivity.kt")).toMatch(/registerPlugin\(FuminekoBillingPlugin::class\.java\)[\s\S]*super\.onCreate/);
   });
 
   it("AC-8 홈 화면 위젯이 여는 주소의 스킴을 받는다", () => {
