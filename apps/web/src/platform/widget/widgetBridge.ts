@@ -1,8 +1,8 @@
 import { Capacitor, registerPlugin } from "@capacitor/core";
 
-/** 자체 플러그인 `apps/mobile/plugins/widget`의 JS 쪽 모양. 네이티브는 App Group 폴더에 쓰고 위젯을 다시 그리게 한다 */
+/** 자체 플러그인 `apps/mobile/plugins/widget`의 JS 쪽 모양. 네이티브는 위젯이 읽는 자리에 쓰고 위젯을 다시 그리게 한다 */
 type WidgetPlugin = {
-  /** json을 App Group 공유 폴더의 위젯 자료 파일로 쓰고 `WidgetCenter.reloadAllTimelines()`를 부른다 */
+  /** json을 위젯 자료 파일로 쓰고(iOS는 App Group 공유 폴더, Android는 앱 내부 저장소) 놓인 위젯을 다시 그리게 한다 */
   save(options: { json: string }): Promise<void>;
 };
 
@@ -14,10 +14,10 @@ export interface WidgetBridge {
 
 const plugin = registerPlugin<WidgetPlugin>("FuminekoWidget");
 
-/** iOS 앱에서만 넘긴다. 앱 묶음을 브라우저로 열었거나 Android면 위젯이 없다 */
+/** iOS와 Android 앱에서 넘긴다. 앱 묶음을 브라우저로 열었으면 위젯이 없다 */
 export const widgetBridge: WidgetBridge = {
   async save(json) {
-    if (Capacitor.getPlatform() !== "ios") return;
+    if (Capacitor.getPlatform() === "web") return;
     await plugin.save({ json });
   },
 };

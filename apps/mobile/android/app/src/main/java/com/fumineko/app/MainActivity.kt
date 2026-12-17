@@ -1,5 +1,6 @@
 package com.fumineko.app
 
+import android.content.Intent
 import android.graphics.Color
 import android.os.Bundle
 import android.view.MotionEvent
@@ -11,6 +12,7 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
 import com.fumineko.app.billing.FuminekoBillingPlugin
+import com.fumineko.app.widget.FuminekoWidgetPlugin
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 
@@ -24,9 +26,20 @@ class MainActivity : BridgeActivity() {
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         config = lightBarsConfig()
         registerPlugin(FuminekoBillingPlugin::class.java)
+        registerPlugin(FuminekoWidgetPlugin::class.java)
+        forgetUsedWidgetLink(savedInstanceState)
         super.onCreate(savedInstanceState)
         val clear = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = clear, navigationBarStyle = clear)
+    }
+
+    /**
+     * 위젯이 연 화면은 누른 그때만 연다. 시스템은 앱을 처음 켠 주소를 기억해 두었다가, 종료된 앱을 최근 앱 목록에서 열거나
+     * 되살릴 때 다시 넘긴다. 그대로 두면 평소 첫 화면 대신 예전에 누른 위젯의 화면이 열린다
+     */
+    private fun forgetUsedWidgetLink(savedInstanceState: Bundle?) {
+        val reopened = savedInstanceState != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0
+        if (reopened && intent.scheme == "fumineko") intent = Intent(this, MainActivity::class.java).setAction(Intent.ACTION_MAIN)
     }
 
     /**

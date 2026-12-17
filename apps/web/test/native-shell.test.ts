@@ -9,6 +9,7 @@ import { describe, expect, it } from "vitest";
 import { webOnly } from "../next.config";
 import { APP_DEVICE_LANGUAGES } from "../src/platform/appLocale";
 import { LAUNCH_READY_HANDLER } from "../src/platform/launchCover/LaunchReady";
+import { screenOfWidgetUrl } from "../src/platform/widgetLink/widgetUrl";
 
 const read = (path: string) => readFileSync(join(__dirname, "..", path), "utf8");
 const rules = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "").trim();
@@ -189,6 +190,40 @@ describe("Android 앱 껍데기", () => {
     const names = (code: string, pattern: RegExp) => [...code.matchAll(pattern)].map((m) => m[1]).sort();
     expect(names(plugin, /@PluginMethod\s+fun (\w+)/g)).toEqual(names(ios, /CAPPluginMethod\(name: "(\w+)"/g));
     expect(read("../mobile/android/app/src/main/java/com/fumineko/app/MainActivity.kt")).toMatch(/registerPlugin\(FuminekoBillingPlugin::class\.java\)[\s\S]*super\.onCreate/);
+  });
+
+  it("#634 위젯 플러그인의 이름과 메서드가 웹, iOS와 같다", () => {
+    const plugin = read("../mobile/plugins/widget/android/FuminekoWidgetPlugin.kt");
+    const ios = read("../mobile/plugins/widget/ios/FuminekoWidgetPlugin.swift");
+    expect(plugin).toContain('@CapacitorPlugin(name = "FuminekoWidget")');
+    expect(read("src/platform/widget/widgetBridge.ts")).toContain('registerPlugin<WidgetPlugin>("FuminekoWidget")');
+    const names = (code: string, pattern: RegExp) => [...code.matchAll(pattern)].map((m) => m[1]).sort();
+    expect(names(plugin, /@PluginMethod\s+fun (\w+)/g)).toEqual(names(ios, /CAPPluginMethod\(name: "(\w+)"/g));
+    expect(main("java/com/fumineko/app/MainActivity.kt")).toMatch(/registerPlugin\(FuminekoWidgetPlugin::class\.java\)[\s\S]*super\.onCreate/);
+  });
+
+  it("#634 AC-1 위젯마다 이름, 설명, 세 언어의 예시 그림이 있다", () => {
+    const files = (dir: string) => readdirSync(join(__dirname, "../../mobile/android/app/src/main/res", dir));
+    for (const widget of ["fumi", "calendar", "letter", "yard"]) {
+      expect(main("AndroidManifest.xml")).toContain(`android:label="@string/widget_${widget}_name"`);
+      expect(main(`res/xml/widget_${widget}.xml`)).toContain(`android:description="@string/widget_${widget}_about"`);
+      expect(main(`res/xml/widget_${widget}.xml`)).toContain(`android:previewImage="@drawable/widget_preview_${widget}"`);
+      for (const dir of ["drawable-xhdpi", "drawable-ko-xhdpi", "drawable-ja-xhdpi"]) expect(files(dir)).toContain(`widget_preview_${widget}.webp`);
+    }
+  });
+
+  it("#634 출시용 빌드가 위젯 클래스와 이름으로 불러 만드는 생성자를 지우거나 합치지 않는다", () => {
+    expect(read("../mobile/android/app/build.gradle")).toMatch(/release \{[^}]*'proguard-rules\.pro'/);
+    const rules = read("../mobile/android/app/proguard-rules.pro");
+    expect(rules).toContain("-keep class * extends androidx.glance.appwidget.GlanceAppWidget\n");
+    expect(rules).toContain("-keep class * extends androidx.room.RoomDatabase { <init>(); }");
+    expect(rules).toContain("-keep class * extends androidx.work.InputMerger { <init>(); }");
+  });
+
+  it("#634 AC-8 위젯이 여는 주소를 웹이 모두 안다", () => {
+    const urls = [...read("../mobile/plugins/widget/android/WidgetRules.kt").matchAll(/"(fumineko:\/\/\w+)"/g)].map((m) => m[1]!);
+    expect(new Set(urls)).toEqual(new Set(["fumineko://today", "fumineko://report", "fumineko://yard"]));
+    for (const url of urls) expect(screenOfWidgetUrl(url)).not.toBeNull();
   });
 
   it("AC-8 홈 화면 위젯이 여는 주소의 스킴을 받는다", () => {
