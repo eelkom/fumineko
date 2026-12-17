@@ -50,6 +50,7 @@ dependencies {
     implementation "androidx.core:core-ktx:${rootProject.ext.androidxCoreVersion}"
     implementation "androidx.core:core-splashscreen:${rootProject.ext.coreSplashScreenVersion}"
     implementation "androidx.webkit:webkit:${rootProject.ext.androidxWebkitVersion}"
+    implementation "com.android.billingclient:billing:${rootProject.ext.playBillingVersion}"
     implementation project(':capacitor-android')
     testImplementation "junit:junit:${rootProject.ext.junitVersion}"
 }
