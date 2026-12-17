@@ -10,6 +10,7 @@ import androidx.appcompat.app.AppCompatDelegate
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import androidx.webkit.WebViewCompat
 import androidx.webkit.WebViewFeature
+import com.fumineko.app.billing.FuminekoBillingPlugin
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.CapConfig
 
@@ -22,6 +23,7 @@ class MainActivity : BridgeActivity() {
         // 화면이 밝은 종이 하나라, 시스템이 어두운 모드여도 막대의 글자를 어둡게 둔다
         AppCompatDelegate.setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_NO)
         config = lightBarsConfig()
+        registerPlugin(FuminekoBillingPlugin::class.java)
         super.onCreate(savedInstanceState)
         val clear = SystemBarStyle.light(Color.TRANSPARENT, Color.TRANSPARENT)
         enableEdgeToEdge(statusBarStyle = clear, navigationBarStyle = clear)
