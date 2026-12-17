@@ -29,7 +29,7 @@ See the [Privacy Policy](/privacy) for details.
 
 ## Good to know
 
-- Deleting your account does not cancel your App Store subscription. Cancel your membership in your device Settings under your Apple Account's Subscriptions. With the same Apple Account, you can still get your membership back in the app with Restore purchases.
+- Deleting your account does not cancel your App Store or Google Play subscription. On iPhone, cancel in your device Settings under your Apple Account's Subscriptions. On Android, cancel under Subscriptions in the Google Play app. With the same Apple Account or Google Play account, you can still get your membership back in the app with Restore purchases.
 - Logging out does not delete your account. The account and its records stay.
 - Records left on other devices or browsers must be deleted there. Deleting that browser's site data deletes them too.
 - If you sign in again with the same Google or Apple account after deleting, you start with a new, empty account.

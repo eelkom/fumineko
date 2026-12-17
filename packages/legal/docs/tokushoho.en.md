@@ -12,4 +12,4 @@ These are the terms of sale for the membership sold in the app, provided under J
 - **Automatic renewal**: Yearly and monthly plans have no fixed contract term and renew for the same period until you cancel.
 - **Cancellation**: Cancel anytime in the subscription settings of the app store. The cutoff time for cancelling follows the app store's guidance. You can keep using the membership until the period you paid for ends.
 - **Returns and refunds**: As this is a digital product, we do not accept returns for change of mind after purchase. Refunds are requested from the app store under its refund policy. Your rights under the law are not limited.
-- **System requirements**: iPhone with iOS 16.0 or later
+- **System requirements**: iPhone with iOS 16.0 or later, or a phone with Android 8.0 or later

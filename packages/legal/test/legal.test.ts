@@ -157,6 +157,26 @@ describe("원문", () => {
     }
   });
 
+  it("두 스토어 AC-1 회원탈퇴 안내가 탈퇴해도 남는 App Store와 Google Play 구독을 각각 어디서 해지하고 다시 쓰는지 세 언어로 적는다", () => {
+    const says = {
+      ko: ["탈퇴해도 App Store나 Google Play 구독은 해지되지 않습니다", "iPhone은 기기의 설정에서 Apple 계정의 구독으로", "Android는 Google Play 앱의 정기 결제로", "같은 Apple 계정이나 Google Play 계정이면"],
+      en: ["does not cancel your App Store or Google Play subscription", "On iPhone, cancel in your device Settings under your Apple Account's Subscriptions", "On Android, cancel under Subscriptions in the Google Play app", "With the same Apple Account or Google Play account"],
+      ja: ["退会してもApp StoreやGoogle Playのサブスクリプションは解約されません", "iPhoneは端末の設定でAppleアカウントのサブスクリプションを開き", "AndroidはGoogle Playアプリの定期購入を開き", "同じAppleアカウントまたはGoogle Playアカウントなら"],
+    } as const;
+    for (const locale of LEGAL_LOCALES) for (const text of says[locale]) expect(LEGAL_SOURCES["account-delete"][locale], locale).toContain(text);
+  });
+
+  it("두 스토어 AC-2 앱 마켓의 정의, 결제 수단을 처리하는 곳, 동작 환경이 iPhone과 Android를 함께 적는다", () => {
+    const says = {
+      ko: { terms: '"앱 마켓"은 App Store나 Google Play처럼', privacy: "결제 수단 정보는 Apple이나 Google이 처리하며", tokushoho: "iOS 16.0 이상의 iPhone, Android 8.0 이상의 휴대폰" },
+      en: { terms: "such as the App Store or Google Play where", privacy: "Payment method details are handled by Apple or Google;", tokushoho: "iPhone with iOS 16.0 or later, or a phone with Android 8.0 or later" },
+      ja: { terms: "App StoreやGoogle Playのように", privacy: "お支払い方法の情報はAppleまたはGoogleが処理し", tokushoho: "iOS 16.0以上のiPhone、Android 8.0以上のスマートフォン" },
+    } as const;
+    for (const locale of LEGAL_LOCALES) {
+      for (const doc of ["terms", "privacy", "tokushoho"] as const) expect(LEGAL_SOURCES[doc][locale], `${doc} ${locale}`).toContain(says[locale][doc]);
+    }
+  });
+
   it("AC-9 원문에 대시와 가운뎃점을 쓰지 않는다", () => {
     expect(JSON.stringify(LEGAL_SOURCES)).not.toMatch(/[–—·]/);
   });
