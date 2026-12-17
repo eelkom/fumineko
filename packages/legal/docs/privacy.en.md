@@ -26,7 +26,7 @@ The Operator processes personal information only for the purposes below. If a pu
 | Inquiries | Email address and the content of your message | When you email us |
 | Membership purchases | Product bought, purchase and renewal times, whether a free trial was used, store transaction number, account identifier | When you buy a membership or restore purchases in the app while signed in, or sign in while you have a membership |
 
-We do not send personal records such as the text of your lines, character names or your email to analytics. Payment method details are handled by Apple; neither the Operator nor its processors receive them.
+We do not send personal records such as the text of your lines, character names or your email to analytics. Payment method details are handled by Apple or Google; neither the Operator nor its processors receive them.
 
 ## 3. Retention and destruction
 

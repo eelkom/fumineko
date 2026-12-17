@@ -10,7 +10,7 @@ These Terms set out the conditions and procedures for using Fumineko (the "Servi
 2. An "account" is what a user creates by signing in with Google or Apple, used to keep records and carry them across devices.
 3. "Records" are the mood stamps, lines on envelopes, segments, rest records, character names and settings a user leaves in the Service.
 4. "Membership" is the paid pass that unlocks the Service's paid features.
-5. An "app store" is a place such as the App Store where the Service's app is downloaded and Membership is paid for.
+5. An "app store" is a place such as the App Store or Google Play where the Service's app is downloaded and Membership is paid for.
 
 ## Article 3 Posting and changing the Terms
 
