@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pnpm gen이 messages/ja.json의 widget 절에서 만든다. 손으로 고치지 않는다. -->
+<resources>
+    <string name="widget_empty">アプリを開いてふみに会ってみてください</string>
+    <string name="widget_fumi_name">ふみ</string>
+    <string name="widget_fumi_about">ふみと出会って何日か、今日の封筒を送ったかを見られます</string>
+    <string name="widget_calendar_name">気分カレンダー</string>
+    <string name="widget_calendar_about">毎日貼った気分の切手をカレンダーで見られます。常連さん専用です。</string>
+    <string name="widget_letter_name">ふみの手紙</string>
+    <string name="widget_letter_about">ふみが置いていった今日の手紙を読めます。常連さん専用です。</string>
+    <string name="widget_yard_name">ふみの庭</string>
+    <string name="widget_yard_about">庭のふみと遊びに来た友だちを見られます。常連さん専用です。</string>
+</resources>

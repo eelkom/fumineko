@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- pnpm gen이 messages/en.json의 widget 절에서 만든다. 손으로 고치지 않는다. -->
+<resources>
+    <string name="widget_empty">Open the app to meet Fumi</string>
+    <string name="widget_fumi_name">Fumi</string>
+    <string name="widget_fumi_about">See Fumi, how long you\'ve been together, and whether today\'s envelope is sent</string>
+    <string name="widget_calendar_name">Mood calendar</string>
+    <string name="widget_calendar_about">See the mood stamps you put on each day as a calendar. For regulars only.</string>
+    <string name="widget_letter_name">Letter from Fumi</string>
+    <string name="widget_letter_about">Read today\'s letter Fumi left for you. For regulars only.</string>
+    <string name="widget_yard_name">Fumi\'s yard</string>
+    <string name="widget_yard_about">See Fumi and visiting friends in the yard. For regulars only.</string>
+</resources>

@@ -33,6 +33,22 @@ StyleDictionary.registerFormat({
     [`// ${header}`, "import SwiftUI", "", "enum FuminekoColor {", ...dictionary.allTokens.map((token) => `    static let ${swiftName(token.name)} = ${swiftColor(token.$value)}`), "}", ""].join("\n"),
 });
 
+// Android 위젯(Kotlin)은 같은 색을 0xAARRGGBB 정수로 쓴다
+const kotlinColor = (value) => {
+  const hex = /^#([0-9a-f]{6})$/i.exec(value);
+  const rgba = /^rgba?\(([^)]+)\)$/.exec(value);
+  if (!hex && !rgba) throw new Error(`Kotlin으로 옮길 수 없는 색: ${value}`);
+  if (hex) return `0xFF${hex[1].toUpperCase()}.toInt()`;
+  const [r, g, b, a = 1] = rgba[1].split(",").map(Number);
+  const bytes = [Math.round(a * 255), r, g, b].map((n) => n.toString(16).padStart(2, "0")).join("");
+  return `0x${bytes.toUpperCase()}.toInt()`;
+};
+StyleDictionary.registerFormat({
+  name: "kotlin/colors",
+  format: ({ dictionary }) =>
+    [`// ${header}`, "package com.fumineko.app.generated", "", "object FuminekoColor {", ...dictionary.allTokens.map((token) => `    const val ${swiftName(token.name)} = ${kotlinColor(token.$value)}`), "}", ""].join("\n"),
+});
+
 const sd = new StyleDictionary({
   source: ["src/tokens.json"],
   usesDtcg: true,
@@ -57,6 +73,11 @@ const sd = new StyleDictionary({
       transforms: ["attribute/cti", "name/camel"],
       buildPath: "generated/",
       files: [{ destination: "FuminekoColor.swift", format: "swiftui/colors", filter: (token) => token.$type === "color" }],
+    },
+    kotlin: {
+      transforms: ["attribute/cti", "name/camel"],
+      buildPath: "generated/",
+      files: [{ destination: "FuminekoColor.kt", format: "kotlin/colors", filter: (token) => token.$type === "color" }],
     },
   },
 });
