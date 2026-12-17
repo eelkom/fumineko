@@ -20,3 +20,13 @@ Deno.test("실패 응답이나 모르는 결과면 던진다", async () => {
   await assertRejects(() => reply("applied", 500)({}));
   await assertRejects(() => reply("weird", 200)({}));
 });
+
+Deno.test("#632 AC-5 Play 구매는 스토어를 함께 넘기는 기록 함수를 부른다", async () => {
+  const urls: string[] = [];
+  const fetcher = (async (input: string | URL | Request) => {
+    urls.push(String(input));
+    return new Response(JSON.stringify("applied"), { status: 200 });
+  }) as typeof fetch;
+  await restRecorder("https://x.supabase.co", "k", fetcher, "record_dangol_purchase")({ p_store: "play" });
+  assertEquals(urls, ["https://x.supabase.co/rest/v1/rpc/record_dangol_purchase"]);
+});
