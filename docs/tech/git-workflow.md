@@ -68,7 +68,7 @@ Conventional Commits를 따른다: 제목 `type(scope): 한국어 요약`, 본�
 
 PR마다 변경 성격에 맞는 것만 로컬에서 돌린다. 무거운 검사는 한 번에 하나만 돌린다는 원칙은 `AGENTS.md`에 있다. turbo는 로컬에서 `--concurrency=1`로 돌린다.
 
-"바뀐 패키지 검사"는 `pnpm turbo run lint typecheck test --filter=...[origin/main] --concurrency=1`이다. E2E(`pnpm --filter @fumineko/web e2e --workers=2`)는 프로덕션 빌드를 스스로 하므로 웹 빌드를 따로 돌리지 않고, 웹 의존성이나 라우트가 바뀌었으면 E2E 뒤 `pnpm --filter @fumineko/web size`를 더한다.
+"바뀐 패키지 검사"는 `pnpm turbo run lint typecheck test --filter=...[origin/main] --concurrency=1`이다. E2E(`pnpm --filter @fumineko/web e2e --workers=2`)는 프로덕션 빌드를 스스로 하므로 웹 빌드를 따로 돌리지 않고, 웹 의존성이나 라우트가 바뀌었으면 E2E 뒤 `pnpm --filter @fumineko/web size`를, 글꼴이나 `[lang]/layout.tsx`가 바뀌었으면 `pnpm --filter @fumineko/web fonts`도 더한다.
 
 | 변경 | 로컬에서 돌릴 것 |
 | --- | --- |

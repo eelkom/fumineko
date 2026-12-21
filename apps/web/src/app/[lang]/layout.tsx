@@ -17,6 +17,7 @@ import { RememberAppLocale } from "@/platform/RememberAppLocale";
 import { APPLE_TOUCH_ICON, FAVICON } from "@/seo/appIcons";
 import { siteUrl } from "@/seo/siteUrl";
 import { fontVariables } from "../fonts";
+import { LazyJaFonts } from "../LazyJaFonts";
 import { rootViewport } from "../viewport";
 import "../globals.css";
 // 앱 빌드에서만 규칙이 있다. 웹 빌드는 빈 파일로 바뀐다(next.config.ts). globals.css 뒤에 와야 같은 속성에서 이긴다
@@ -50,6 +51,8 @@ export default async function LocaleLayout({ children, params }: Props) {
   return (
     <html lang={lang} className={fontVariables}>
       <body>
+        {/* 일본어 글꼴은 여기서 바로 가져오지 않는다. 가져오면 모든 언어의 HTML이 그 선언 CSS를 연결한다 */}
+        {lang === "ja" && <LazyJaFonts />}
         <NextIntlClientProvider>
           {children}
           {/* 앱 빌드는 켤 때 최소 지원 버전을 확인하고, Android의 뒤로 가기를 화면에 잇는다 */}
