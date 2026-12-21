@@ -24,10 +24,15 @@ vi.mock("@/platform/billing/service", () => ({
   },
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
 
 async function renderYard() {
   const now = new Date(2026, 11, 14, 13);
+  // 마당은 기기 시각으로 며칠째인지 센다. 고정하지 않으면 여드레째 되는 실제 날부터 첫 친구 결제 화면이 저절로 열린다
+  vi.useFakeTimers({ now, toFake: ["Date"] });
   const repo = createMemoryRepository({ segments: [createSegment({ now: () => now, uuid: () => "70000000-0000-4000-8000-000000000001" }, { source: "gift" })] });
   renderWithIntl(
     <AppStoreProvider store={createAppStore(repo, clockAt(now))}>
