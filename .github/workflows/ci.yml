@@ -92,11 +92,12 @@ jobs:
           affected=$(pnpm -s turbo ls --affected --output=json | node -e 'let s = ""; process.stdin.on("data", (d) => (s += d)).on("end", () => console.log(JSON.parse(s).packages.items.some((p) => p.name === "@fumineko/web")))')
           echo "affected=$affected" >> "$GITHUB_OUTPUT"
 
-      - name: 웹 앱 첫 진입 JS 예산
+      - name: 웹 앱 첫 진입 JS 예산과 언어별 글꼴 선언
         if: ${{ !cancelled() && steps.web.outputs.affected == 'true' }}
         run: |
           pnpm turbo run build --filter=@fumineko/web
           pnpm --filter @fumineko/web size
+          pnpm --filter @fumineko/web fonts
 
       # 캐시는 실행마다 다시 저장되므로 오래 안 쓴 항목을 지워 크기를 묶는다
       - name: 일주일 넘은 turbo 캐시 지우기
