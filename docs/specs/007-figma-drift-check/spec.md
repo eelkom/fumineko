@@ -9,7 +9,7 @@
 
 ## 수용 기준
 
-- AC-1: WHEN Figma 데스크톱에서 "syncrun local bridge" 플러그인이 켜져 있으면 `pnpm --filter @fumineko/web figma:snapshot` SHALL 대조 대상마다 노드 수치(좌표, 크기, 글꼴, 색, 테두리) JSON과 대상 범위의 2배 PNG를 `apps/web/e2e/figma/snapshots/`에 쓴다. 플러그인이 꺼져 있거나 포트를 못 잡으면 켜는 법을 알리고 실패한다.
+- AC-1: WHEN Figma 데스크톱의 정본 파일에서 "Figma Local Bridge" 플러그인이 이름 `fumineko`로 켜져 있으면 `pnpm --filter @fumineko/web figma:snapshot` SHALL 대조 대상마다 노드 수치(좌표, 크기, 글꼴, 색, 테두리) JSON과 대상 범위의 2배 PNG를 `apps/web/e2e/figma/snapshots/`에 쓴다. 플러그인이 꺼져 있거나 로컬 브리지 폴더가 없으면 고치는 법을 알리고 실패한다.
 - AC-2: `pnpm --filter @fumineko/web e2e figma --project=chromium` SHALL Figma 없이 저장된 스냅샷만으로 375 폭 화면을 재어, 허용 오차(위치·크기 1px, 색은 채널마다 4/255, 글자 크기·굵기 정확히)를 넘는 값을 노드 ID, 속성, Figma 값, 화면 값의 표로 한 번에 보이고 실패한다.
 - AC-3: 같은 검사 SHALL 대상마다 Figma PNG(위)와 같은 범위의 화면 캡처(아래)를 세로로 붙인 이미지를 `test-results/figma/<대상>.png`에 남기고 리포트에 붙인다. 이 이미지는 통과·실패를 정하지 않는다.
 - AC-4: 첫 대상으로 후미 탭 꾸미기 칸(`252:2402`의 `252:2572`~`252:2639`)과 숫자 셋(`252:4076`의 `252:4078`~`252:4086`)이 통과한다. 검사가 main 화면에서 찾은 틀어짐은 같은 PR에서 고치고, 문서에 근거가 있는 차이만 예외로 둔다.
@@ -25,7 +25,7 @@
 
 ## 설계
 
-**(a) 스냅샷 스크립트** `apps/web/scripts/figma-snapshot.mjs`. 로컬 브리지의 MCP 서버가 쓰는 웹소켓 포트(3846)를 스크립트가 직접 잡고 플러그인에 `run`·`export` 명령을 보낸다. MCP 도구 결과를 사람이나 AI가 옮겨 적지 않아 스냅샷이 손을 타지 않는다. 다른 세션의 브리지가 포트를 쥐고 있으면 풀릴 때까지(브리지는 쓰지 않으면 포트를 놓는다) 2분까지 기다린다. 대상 범위는 프레임을 2배로 내보낸 뒤 Playwright의 Chromium으로 잘라 저장한다(새 이미지 의존성 없이). 노드 수치는 Plugin API에서 프레임 기준 좌표, 크기, 첫 보이는 단색 채우기·테두리(hex), 테두리 두께, 글자면 글자 크기·굵기(wght)·글자를 읽는다.
+**(a) 스냅샷 스크립트** `apps/web/scripts/figma-snapshot.mjs`. 로컬 브리지(figma-local-bridge)의 클라이언트로 프로젝트 `fumineko`에 연결된 파일에 `run`·`export` 명령을 보낸다. 클라이언트는 이 컴퓨터의 폴더(`~/dev/figma-local-bridge`, 다르면 `FIGMA_BRIDGE_DIR`)에서 불러온다. 스냅샷은 Figma가 켜진 컴퓨터에서만 뽑으므로 패키지 의존성으로 두지 않는다. MCP 도구 결과를 사람이나 AI가 옮겨 적지 않아 스냅샷이 손을 타지 않는다. Claude 세션이 같은 파일을 쓰고 있어도 중계 서버가 요청을 차례로 보내므로 함께 쓸 수 있다. 그림을 내보낸 뒤 수치를 다시 재서, 그사이 다른 세션이 대조하는 노드를 바꿨으면 그 대상을 저장하지 않고 실패한다. 대상 범위는 프레임을 2배로 내보낸 뒤 Playwright의 Chromium으로 잘라 저장한다(새 이미지 의존성 없이). 노드 수치는 Plugin API에서 프레임 기준 좌표, 크기, 첫 보이는 단색 채우기·테두리(hex), 테두리 두께, 글자면 글자 크기·굵기(wght)·글자를 읽는다.
 
 **(b) 수치 대조 E2E** `apps/web/e2e/figma.spec.ts`(`@figma`). 375×812, 2배 화면에서 대상 경로를 열고 노드마다 `targets.ts`가 준 로케이터로 요소를 찾아 잰다. 상자는 `getBoundingClientRect`와 배경·테두리 색, 글자는 글자 범위(Range)의 가로 범위와 세로 가운데에서 `line-height`만큼을 글자 상자로 삼는다(Figma 글자 상자와 같은 뜻). 가로는 화면 왼쪽에서 왼쪽 끝(x), 오른쪽 끝(right), 가운데(cx) 중 글자 맞춤에 맞는 것을 재고, 세로는 대상의 기준 노드에서 잰다. 위 내용이 길어져 화면 전체가 밀려도 그 대상 안의 배치만 본다. 다른 프레임의 노드(예: 꾸미기 화면의 잠금 딱지)는 색 같은 모양 속성만 대조한다. 색 허용 4/255는 Figma 색이 토큰을 눈으로 옮겨 한두 단계 어긋난 것(#d9d2c8과 fold #d9d3c8)을 같은 색으로 보려는 것이고, 토큰이 다른 색(#2e2620과 ink #111111)은 잡힌다.
 
