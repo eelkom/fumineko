@@ -32,7 +32,7 @@ Figma를 따르는 웹 화면은 수치로 대조한다(설계: [007 스펙](../
 
 ```bash
 pnpm --filter @fumineko/web figma:affected                               # 이 브랜치에서 돌릴 대상과 명령을 알린다
-pnpm --filter @fumineko/web figma:snapshot [대상]                          # Figma 플러그인을 켜고 스냅샷을 뽑는다
+pnpm --filter @fumineko/web figma:snapshot [대상]                          # Figma Local Bridge 플러그인을 켜고 스냅샷을 뽑는다
 E2E_PORT=3105 pnpm --filter @fumineko/web e2e figma --project=chromium   # 375 폭에서 대조, 다르면 표로 실패
 ```
 

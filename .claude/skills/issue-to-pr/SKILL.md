@@ -76,7 +76,7 @@ git switch -c <type>/<짧은-영문-이름> origin/main
     - 리뷰 뒤 더한 테스트: "리뷰 뒤 더함"이라고 적고, 할 수 있으면 고치기 전 코드에서도 실패하는지 확인해 함께 적는다.
     - 예: `| AC-5 | 예 | "AC-5 동의 기록이 없는 계정이면 동기화하지 않는다". 레드: expected 'synced' to be 'needs_terms'. 그린: syncController.test.ts 통과 | 충족 |`
 
-- **Figma를 따르는 화면**: 화면을 Figma에 맞춰 새로 만들거나 크게 고치면 그 화면이 Figma 대조 대상(`apps/web/e2e/figma/targets.ts`)에 있는지 보고, 없으면 대상과 스냅샷을 더한다. 만드는 동안에는 필요할 때 대조 검사를 돌린다. 명령과 규칙은 `docs/design/design-system.md` "Figma 대조 검사". Figma 플러그인이 연결되지 않으면 사용자에게 Figma 데스크톱에서 "syncrun local bridge"를 켜 달라고 한다.
+- **Figma를 따르는 화면**: 화면을 Figma에 맞춰 새로 만들거나 크게 고치면 그 화면이 Figma 대조 대상(`apps/web/e2e/figma/targets.ts`)에 있는지 보고, 없으면 대상과 스냅샷을 더한다. 만드는 동안에는 필요할 때 대조 검사를 돌린다. 명령과 규칙은 `docs/design/design-system.md` "Figma 대조 검사". Figma 플러그인이 연결되지 않으면 사용자에게 Figma 데스크톱에서 "Figma Local Bridge"를 이름 `fumineko`로 켜 달라고 한다.
 
 ## 6. 검토한다
 

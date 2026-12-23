@@ -4,86 +4,29 @@
  *   pnpm --filter @fumineko/web figma:snapshot            # 모든 대상
  *   pnpm --filter @fumineko/web figma:snapshot yard-decorate
  *
- * Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "syncrun local bridge"를 켠 채 돌린다.
- * 브리지 MCP 서버 대신 이 스크립트가 웹소켓 포트를 잡고 플러그인에 명령을 보낸다. 다른 Claude 세션의 브리지가 포트를 쥐고 있으면
- * 그 세션이 Figma 도구를 한동안 쓰지 않아 포트를 놓을 때까지 기다린다.
+ * Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "Figma Local Bridge"를 이름 `fumineko`로 켠 채 돌린다.
+ * 로컬 브리지(figma-local-bridge)의 클라이언트를 이 컴퓨터의 폴더에서 불러온다. 스냅샷은 Figma가 켜진 컴퓨터에서만 뽑으므로
+ * 패키지 의존성으로 두지 않는다. 폴더가 `~/dev/figma-local-bridge`가 아니면 `FIGMA_BRIDGE_DIR`로 알린다. Claude 세션과 함께 써도 된다.
  */
+import { existsSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
-import { fileURLToPath } from "node:url";
+import { homedir } from "node:os";
+import { join } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { chromium } from "@playwright/test";
-import { WebSocketServer } from "ws";
 import { FIGMA_FILE_KEY, FIGMA_TARGETS, FRAME_WIDTH, POSITION_PROPS } from "../e2e/figma/targets.ts";
 
-const PORT = Number(process.env.FIGMA_BRIDGE_PORT || 3846);
-const PORT_WAIT_MS = 120_000;
-const PLUGIN_WAIT_MS = 30_000;
+const BRIDGE_DIR = process.env.FIGMA_BRIDGE_DIR || join(homedir(), "dev/figma-local-bridge");
+const BRIDGE_PROJECT = "fumineko";
 const SCALE = 2;
 const OUT = fileURLToPath(new URL("../e2e/figma/snapshots/", import.meta.url));
-const PLUGIN_HINT = 'Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "syncrun local bridge"를 켜세요. 켜져 있는데 다른 브리지가 막 포트를 놓은 뒤라면 한 번 더 돌리면 붙습니다.';
+const PLUGIN_HINT = `Figma 데스크톱에서 정본 파일을 열고 Plugins → Development → "Figma Local Bridge"를 켜세요. 플러그인 창의 프로젝트 이름은 ${BRIDGE_PROJECT}입니다.`;
 
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-
-/** 포트를 잡는다. 다른 브리지가 쥐고 있으면 놓을 때까지 다시 시도한다 */
-async function listen() {
-  const until = Date.now() + PORT_WAIT_MS;
-  let told = false;
-  for (;;) {
-    try {
-      return await new Promise((resolve, reject) => {
-        const s = new WebSocketServer({ host: "127.0.0.1", port: PORT, maxPayload: 200 * 1024 * 1024 });
-        s.once("listening", () => resolve(s));
-        s.once("error", (e) => {
-          s.close();
-          reject(e);
-        });
-      });
-    } catch (e) {
-      if (e.code !== "EADDRINUSE") throw e;
-      if (Date.now() > until) throw new Error(`포트 ${PORT}을 ${PORT_WAIT_MS / 1000}초 동안 다른 브리지가 쥐고 있었습니다. 그 Claude 세션이 Figma 도구를 쓰지 않으면 풀립니다.`);
-      if (!told) console.error(`포트 ${PORT}을 다른 브리지가 쥐고 있어 풀리기를 기다립니다(최대 ${PORT_WAIT_MS / 1000}초).`);
-      told = true;
-      await sleep(3000);
-    }
-  }
-}
-
-function waitForPlugin(server) {
-  return new Promise((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`플러그인이 ${PLUGIN_WAIT_MS / 1000}초 안에 붙지 않았습니다. ${PLUGIN_HINT}`)), PLUGIN_WAIT_MS);
-    server.once("connection", (ws) => {
-      clearTimeout(timer);
-      resolve(ws);
-    });
-  });
-}
-
-/** 플러그인에 명령 하나를 보내고 답을 받는다(브리지 플러그인의 `{ id, cmd, args }` 약속) */
-function caller(ws) {
-  let seq = 0;
-  const pending = new Map();
-  ws.on("message", (raw) => {
-    let msg;
-    try {
-      msg = JSON.parse(raw.toString());
-    } catch {
-      return;
-    }
-    const p = pending.get(msg.id);
-    if (!p) return;
-    pending.delete(msg.id);
-    if (msg.ok) p.resolve(msg.result);
-    else p.reject(new Error(msg.error || "plugin error"));
-  });
-  ws.on("close", () => {
-    for (const p of pending.values()) p.reject(new Error("플러그인 연결이 끊겼습니다"));
-    pending.clear();
-  });
-  return (cmd, args) =>
-    new Promise((resolve, reject) => {
-      const id = ++seq;
-      pending.set(id, { resolve, reject });
-      ws.send(JSON.stringify({ id, cmd, args }));
-    });
+async function openBridge() {
+  const client = join(BRIDGE_DIR, "src/client.js");
+  if (!existsSync(client)) throw new Error(`로컬 브리지가 ${BRIDGE_DIR}에 없습니다. figma-local-bridge를 받은 폴더를 FIGMA_BRIDGE_DIR로 알려 주세요.`);
+  const { FigmaBridge } = await import(pathToFileURL(client).href);
+  return new FigmaBridge({ project: BRIDGE_PROJECT });
 }
 
 /**
@@ -150,15 +93,15 @@ async function main() {
   const unknown = names.filter((n) => !FIGMA_TARGETS.some((t) => t.name === n));
   if (unknown.length) throw new Error(`없는 대상: ${unknown.join(", ")}. 대상: ${FIGMA_TARGETS.map((t) => t.name).join(", ")}`);
 
-  const server = await listen();
-  const browser = await chromium.launch();
+  const figma = await openBridge();
+  let browser;
   try {
-    console.error(`ws://127.0.0.1:${PORT}에서 플러그인을 기다립니다.`);
-    const call = caller(await waitForPlugin(server));
+    await figma.status();
+    browser = await chromium.launch();
     await mkdir(OUT, { recursive: true });
     for (const target of targets) {
       const ids = Object.values(target.nodes).map((n) => n.id);
-      const data = await call("run", { code: EXTRACT(ids) });
+      const data = await figma.run(EXTRACT(ids));
       const frame = data.frames[target.frame];
       if (!frame) throw new Error(`${target.name}: 위치를 대조하는 노드가 프레임 ${target.frame} 안에 하나도 없습니다`);
       if (frame.w !== FRAME_WIDTH) throw new Error(`${target.name}: 프레임 폭이 ${frame.w}입니다. 검사 화면 폭은 ${FRAME_WIDTH}입니다`);
@@ -170,7 +113,9 @@ async function main() {
       const origin = data.nodes[target.nodes[target.origin].id];
       const top = Math.max(0, Math.floor(origin.y - target.capture.above));
       const height = Math.min(frame.h - top, Math.ceil(origin.y + target.capture.below) - top);
-      const exported = await call("export", { nodeId: target.frame, format: "PNG", scale: SCALE });
+      const exported = await figma.export({ nodeId: target.frame, format: "PNG", scale: SCALE });
+      // 다른 세션의 요청이 두 명령 사이에 끼어들 수 있다. 수치와 그림이 같은 순간의 것인지 다시 재서 본다
+      if (JSON.stringify(await figma.run(EXTRACT(ids))) !== JSON.stringify(data)) throw new Error(`${target.name}: 뽑는 동안 Figma에서 이 화면이 바뀌었습니다. 고치는 작업이 끝난 뒤 다시 돌리세요`);
       const png = await crop(browser, exported.base64, top, height);
       const snapshot = { fileKey: FIGMA_FILE_KEY, file: data.file, frame: { id: target.frame, ...frame }, capture: { top, height, scale: SCALE }, frames: data.frames, nodes: data.nodes };
       await writeFile(`${OUT}${target.name}.json`, `${JSON.stringify(snapshot, null, 2)}\n`);
@@ -178,13 +123,12 @@ async function main() {
       console.log(`${target.name}: 노드 ${ids.length}개, 그림 ${FRAME_WIDTH}x${height} (2배)`);
     }
   } finally {
-    await browser.close();
-    for (const c of server.clients) c.terminate();
-    server.close();
+    await browser?.close();
+    figma.close();
   }
 }
 
 main().catch((e) => {
-  console.error(e.message);
+  console.error(e.code === "PROJECT_NOT_FOUND" ? `${e.message}\n${PLUGIN_HINT}` : e.message);
   process.exit(1);
 });
